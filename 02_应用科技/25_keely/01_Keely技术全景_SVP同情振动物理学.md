@@ -315,8 +315,8 @@ Keely 在 1893 年说过：
 
 > **关联文件**:
 > - [02_369与Fibonacci_数字宇宙学与PKS关联.md](./02_369与Fibonacci_数字宇宙学与PKS关联.md)
-> - [../24_searl/瑟尔技术总结SEG-Concept-Review/02_SEG_vs_Schauberger飞碟_全面对比.md](../24_searl/瑟尔技术总结SEG-Concept-Review/02_SEG_vs_Schauberger飞碟_全面对比.md)
-> - [../初学者避坑简单的永动机设计方案/永动机避坑指南_建立正确宇宙科学观.md](../初学者避坑简单的永动机设计方案/永动机避坑指南_建立正确宇宙科学观.md)
+> - [../24_searl_SEG/瑟尔技术总结SEG-Concept-Review/02_SEG_vs_Schauberger飞碟_全面对比.md](../24_searl_SEG/瑟尔技术总结SEG-Concept-Review/02_SEG_vs_Schauberger飞碟_全面对比.md)
+> - [../../05_参考资料/初学者避坑简单的永动机设计方案/永动机避坑指南_建立正确宇宙科学观.md](../../05_参考资料/初学者避坑简单的永动机设计方案/永动机避坑指南_建立正确宇宙科学观.md)
 
 ---
 

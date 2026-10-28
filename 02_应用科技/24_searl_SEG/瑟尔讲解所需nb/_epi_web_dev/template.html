@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>瑟尔滚筒轨迹融合工作台 · SeArl Roller Studio</title>
+<style>
+:root{
+  --bg:#0e0c14; --panel:#171426; --panel2:#1d1930; --line:#2c2544;
+  --txt:#e8e4f5; --dim:#9a92b8; --acc:#a97bff; --acc2:#6ee7ff; --warn:#ffcf6b;
+  --cy:#00ffff; --ye:#ffff00; --bl:#0000ff; --re:#ff0000; --gr:#00aa00;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  margin:0;background:radial-gradient(1200px 700px at 30% 0%,#1a1530 0%,var(--bg) 60%);
+  color:var(--txt);font:14px/1.5 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+}
+header{padding:13px 18px 9px 18px;border-bottom:1px solid #221c38;
+  position:sticky;top:0;z-index:40;background:rgba(14,12,20,.86);backdrop-filter:blur(6px)}
+h1{margin:0;font-size:17px;font-weight:600;letter-spacing:.3px}
+h1 .en{color:var(--dim);font-size:12.5px;font-weight:400;margin-left:8px;letter-spacing:0}
+.sub{margin:3px 0 0;color:var(--dim);font-size:12px}
+
+/* ---------- 播放条 ---------- */
+#transport{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:9px}
+#transport .sp{color:var(--dim);font-size:11.8px}
+#bar{flex:1 1 220px;min-width:160px;height:5px;border-radius:4px;background:#332a52;
+  position:relative;cursor:pointer}
+#barfill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:4px;
+  background:linear-gradient(90deg,var(--acc),var(--acc2))}
+#tnum{font-family:Consolas,Menlo,monospace;color:var(--acc2);font-size:12px;min-width:52px;text-align:right}
+
+main{padding:14px 374px 46px 16px;transition:padding .22s ease}
+body.off main{padding-right:20px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(392px,1fr));gap:14px;align-items:start}
+.vc{background:linear-gradient(180deg,var(--panel),#141126);border:1px solid var(--line);
+  border-radius:12px;padding:11px 12px 12px;box-shadow:0 10px 26px rgba(0,0,0,.38)}
+.vc h3{margin:0 0 3px;font-size:13.6px;font-weight:600;color:#e4ddf6;display:flex;
+  align-items:center;gap:7px;flex-wrap:wrap}
+.vc h3 .src{font-size:11px;font-weight:400;color:var(--dim)}
+.vc .cap{margin:0 0 8px;font-size:11.6px;color:#8f87ab;line-height:1.5}
+.cvs{display:grid;gap:8px}
+.cvs.two{grid-template-columns:1fr 1fr}
+.cvs.three{grid-template-columns:repeat(3,1fr)}
+.cvn{font-size:11.2px;color:var(--dim);margin:0 0 3px;display:flex;justify-content:space-between}
+canvas{display:block;width:100%;background:#fff;border-radius:8px;
+  box-shadow:0 4px 14px rgba(0,0,0,.4)}
+canvas.sq{aspect-ratio:1/1}
+canvas.wide{aspect-ratio:1/1}
+.eq{margin:9px 0 0;font-size:11.6px;font-family:Consolas,Menlo,monospace;color:#c9c1e6;
+  background:#120f20;border:1px solid #2a2342;border-radius:8px;padding:7px 9px;
+  white-space:pre-wrap;line-height:1.75}
+.eq b{font-weight:600}
+.mini{display:grid;grid-template-columns:auto auto auto 1fr;gap:2px 10px;font-size:11.5px;
+  font-family:Consolas,Menlo,monospace;margin-top:8px}
+.mini .k{color:var(--dim)}
+.mini .v{color:var(--acc2)}
+
+/* ---------- 右侧浮窗 ---------- */
+.panel{position:fixed;top:12px;right:12px;width:352px;max-height:calc(100vh - 24px);
+  overflow-y:auto;overflow-x:hidden;padding:11px;z-index:50;
+  background:linear-gradient(180deg,var(--panel),#141126);
+  border:1px solid var(--line);border-radius:13px;
+  box-shadow:0 16px 40px rgba(0,0,0,.55);
+  transition:transform .22s ease,opacity .22s ease}
+body.off .panel{transform:translateX(calc(100% + 26px));opacity:0;pointer-events:none}
+.panel::-webkit-scrollbar{width:9px}
+.panel::-webkit-scrollbar-thumb{background:#372a58;border-radius:9px}
+.panel::-webkit-scrollbar-track{background:transparent}
+.panel h2{margin:0 0 8px;font-size:12.5px;cursor:pointer;user-select:none;
+  display:flex;align-items:center;gap:6px;color:#cfc6ea}
+.panel h2::after{content:"\25BE";color:var(--dim);font-size:10px;transition:transform .18s}
+.panel h2 .badge{margin-left:auto;font-size:10.5px;font-weight:400;color:var(--dim)}
+.card{background:var(--panel2);border:1px solid #251f3c;border-radius:10px;
+  padding:9px 11px;margin-bottom:8px}
+.card.fold h2{margin-bottom:0}
+.card.fold h2::after{transform:rotate(-90deg)}
+.card.fold > *:not(h2){display:none}
+
+#ptoggle{position:fixed;top:50%;right:374px;transform:translateY(-50%);z-index:60;
+  width:26px;height:52px;border-radius:9px 0 0 9px;cursor:pointer;
+  background:var(--panel);border:1px solid var(--line);border-right:none;
+  color:var(--acc);font-size:13px;line-height:1;transition:right .22s ease}
+body.off #ptoggle{right:0}
+#ptoggle:hover{color:#fff;background:#221c3a}
+
+/* ---------- 控件 ---------- */
+.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.grow{display:grid;grid-template-columns:96px 1fr 60px;gap:7px;align-items:center;margin:7px 0}
+.grow .nm{color:var(--dim);font-size:12px;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.grow .nm i{display:inline-block;width:8px;height:8px;border-radius:2px;border:1px solid rgba(255,255,255,.25)}
+.grow.dis .nm{opacity:.42}
+.grow.dis input[type=range]{opacity:.35;pointer-events:none}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:3px;
+  background:#332a52;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;
+  background:var(--acc);border:2px solid #241c3d;cursor:pointer;
+  box-shadow:0 0 0 3px rgba(169,123,255,.18)}
+input[type=number]{width:100%;padding:3px 5px;font:12.5px/1.3 Consolas,Menlo,monospace;
+  color:var(--txt);background:#120f20;border:1px solid #332a52;border-radius:6px;text-align:right}
+input[type=number]:focus{border-color:var(--acc);background:#171331}
+input[type=color]{width:40px;height:23px;padding:0;border:1px solid #332a52;border-radius:6px;
+  background:#120f20;cursor:pointer}
+button{padding:4px 9px;font-size:12.2px;color:var(--txt);cursor:pointer;
+  background:#241d3c;border:1px solid #332a52;border-radius:7px;transition:.14s}
+button:hover{background:#2f2650;border-color:#4a3d75}
+button.on{background:linear-gradient(180deg,#6d43c9,#5a34ab);border-color:#8b63e0;color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.gg{padding:3px 7px;font-size:11.6px}
+label.nm{color:var(--dim);font-size:12.2px;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+input[type=checkbox]{accent-color:var(--acc);width:14px;height:14px;cursor:pointer}
+
+.read{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.3px;margin:0}
+.read dt{color:var(--dim);white-space:nowrap}
+.read dd{margin:0;font-family:Consolas,Menlo,monospace;color:var(--acc2)}
+.note{font-size:11.6px;line-height:1.65;color:#a49cc0;margin:7px 0 0}
+.note code{color:#cbb6ff;background:#221b3a;padding:0 4px;border-radius:4px;
+  font-family:Consolas,Menlo,monospace;font-size:11.3px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg.tg button{padding:4px 8px}
+.seg.tg button .dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;
+  vertical-align:-1px;border:1px solid rgba(255,255,255,.25)}
+.sub2{font-size:11.4px;color:var(--dim);margin:8px 0 3px;border-top:1px dashed #2c2544;padding-top:6px}
+.sub2:first-child{border-top:none;padding-top:0}
+.tbl{width:100%;border-collapse:collapse;font-size:11.4px;margin-top:5px}
+.tbl th,.tbl td{border:1px solid #2c2544;padding:3px 5px;text-align:center}
+.tbl th{color:var(--dim);font-weight:400;background:#191530}
+.tbl td.f{font-family:Consolas,Menlo,monospace;color:var(--acc2)}
+.wg{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:11.5px;margin-top:5px}
+.wg .k{color:var(--dim)}
+
+@media (max-width:1180px){ .panel{width:314px} #ptoggle{right:336px} main{padding-right:336px} }
+@media (max-width:880px){
+  main{padding:12px}
+  .panel{position:static;width:auto;max-height:none;margin:0 12px 12px}
+  #ptoggle{display:none}
+  .cvs.three{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>瑟尔滚筒轨迹融合工作台<span class="en">SeArl Roller · Epitrochoid Studio</span></h1>
+  <p class="sub">融合三份 nb：
+    <b>Epitrochoids</b>（Wolfram Demonstration，Bruce Fast）·
+    <b>searl单滚筒轨迹</b>（自建稿，5 个实质单元）·
+    <b>Multiple Ferris Wheels</b>（Wolfram Demonstration，Ben Dillon &amp; Charles Logue）
+    —— 先去重、后整合，共 4 个动态视窗 / 7 块画面
+  </p>
+  <div id="transport">
+    <button id="bGif" title="把每一块动态画面按 τ 扫一整圈，逐块编码成高清 GIF（单张控制在 5 MB 以内）。会先让你选一个归档目录，取消则保存到浏览器下载目录。">🎞 导出全部 GIF</button>
+    <span id="gifNote" class="sp" title="GIF 导出进度 / 结果"></span>
+    <button id="bPlay">▶ 播放</button>
+    <button id="bReset">⟲ 复位</button>
+    <span class="sp">速度</span>
+    <input type="range" id="sSpeed" min="0.1" max="4" step="0.1" value="1" style="width:92px">
+    <span id="vSpeed" class="sp" style="min-width:30px">1.0×</span>
+    <div id="bar" title="点击/拖动定位"><div id="barfill"></div></div>
+    <span id="tnum">τ 0.000</span>
+  </div>
+</header>
+
+<button id="ptoggle" title="收起 / 展开参数面板">▸</button>
+
+<main>
+  <div class="grid">
+
+    <!-- ================= 视窗 ① ================= -->
+    <section class="vc" id="v1">
+      <h3>① 单滚筒 · 几何构造<span class="src">nb#1 Epitrochoids ＋ nb#2 单元1/3</span></h3>
+      <p class="cap">定子（半径 R）上滚动半径 r 的滚筒，滚筒上距圆心 ρ·r 的笔尖描出外摆线。
+        原版两套配色（nb#1 半透明盘 / nb#2 描边圆）可在右侧切换。</p>
+      <div class="cvs"><div>
+        <div class="cvn"><span>几何构造</span><span id="v1badge"></span></div>
+        <canvas id="cv1" class="sq"></canvas>
+      </div></div>
+      <div class="mini" id="v1mini"></div>
+    </section>
+
+    <!-- ================= 视窗 ② ================= -->
+    <section class="vc" id="v2">
+      <h3>② 本轮分解 · 两向量之和<span class="src">去重出的统一内核</span></h3>
+      <p class="cap">三份 nb 的每一条曲线都是 <b>两个旋转向量之和</b>：
+        P(t)=A·cis(ω<sub>A</sub>t+φ<sub>A</sub>)＋B·cis(ω<sub>B</sub>t+φ<sub>B</sub>)。
+        这里把它显式画出来 —— 蓝色大圆 ＋ 红色小圆（本轮）＝ 合成笔尖。</p>
+      <div class="cvs"><div>
+        <div class="cvn"><span>向量合成</span><span id="v2badge"></span></div>
+        <canvas id="cv2" class="sq"></canvas>
+      </div></div>
+      <div class="mini" id="v2mini"></div>
+    </section>
+
+    <!-- ================= 视窗 ③ ================= -->
+    <section class="vc" id="v3" style="grid-column:1/-1">
+      <h3>③ 等价构造 · 双生成与线族包络<span class="src">nb#2 单元4/5</span></h3>
+      <p class="cap">同一条外摆线的两种等价画法：<b>面板A</b> 半径 r 的滚筒沿定子 n·r 外侧滚动；
+        <b>面板B</b>「双生成」——半径 (n+1)r 的大圆在半径 r 的小圆上滚动，笔尖走过的仍是同一条曲线；
+        <b>面板C</b> 把曲线看作一族动弦的包络（切线的集合）。</p>
+      <div class="cvs three">
+        <div><div class="cvn"><span>面板A · 真滚动圆</span><span id="v3abadge"></span></div>
+             <canvas id="cv3a" class="sq"></canvas></div>
+        <div><div class="cvn"><span>面板B · 双生成大圆</span><span id="v3bbadge"></span></div>
+             <canvas id="cv3b" class="sq"></canvas></div>
+        <div><div class="cvn"><span>面板C · 线族包络</span><span id="v3cbadge"></span></div>
+             <canvas id="cv3c" class="sq"></canvas></div>
+      </div>
+      <div class="mini" id="v3mini"></div>
+    </section>
+
+    <!-- ================= 视窗 ④ ================= -->
+    <section class="vc" id="v4" style="grid-column:1/-1">
+      <h3>④ 多滚筒 · 定子 ＋ n 个外围转子<span class="src">＝ 第 ① 套系统的 n 个副本（nb#3 Multiple Ferris Wheels）</span></h3>
+      <p class="cap"><b>定子（红圈，半径 R）</b>外面套 <b>n 个转子（半径 r）</b>，转子圆心均匀落在半径 R+r 的圆上、彼此错开 2π/n。
+        这三样全部由 ① 的统一模型派生（R = n·r、转子数 = n、转子半径 = r），
+        <b>右边浮窗一动，这里立刻跟着变</b>。左：俯视轨迹（每条曲线 = ① 同一条外摆线的时间平移）；
+        右：n 条 y(θ) 波形，与参数方程同源。</p>
+      <div class="cvs two">
+        <div><div class="cvn"><span>俯视轨迹</span><span id="v4abadge"></span></div>
+             <canvas id="cv4a" class="sq"></canvas></div>
+        <div><div class="cvn"><span>高度波形 y(t)</span><span id="v4bbadge"></span></div>
+             <canvas id="cv4b" class="wide"></canvas></div>
+      </div>
+      <div class="eq" id="v4eq"></div>
+    </section>
+
+  </div>
+
+  <aside class="panel" id="panel">
+
+    <div class="card" id="cardG">
+      <h2>全局播放 <span class="badge">驱动全部视窗</span></h2>
+      <div class="row">
+        <button id="bPlay2">▶ 播放</button>
+        <button id="bReset2">⟲ 复位</button>
+        <button id="bLoop">🔁 循环</button>
+      </div>
+      <p class="note">三份原版各有自己的动画机制（nb#1 <code>AutorunSequencing-&gt;{3,4}</code> 轮播 α、θ；
+        nb#2 <code>Animate</code> 扫 u；nb#3 <code>AutorunSequencing-&gt;{1}</code> 扫 θ）。
+        融合后合并成<b>一条 τ 进度条</b>，同时驱动 4 个视窗。</p>
+    </div>
+
+    <div class="card" id="cardRead">
+      <h2>实时读数</h2>
+      <dl class="read">
+        <dt>统一核</dt><dd id="rCore">—</dd>
+        <dt>① 笔尖</dt><dd id="rP1">—</dd>
+        <dt>② 合成点</dt><dd id="rP2">—</dd>
+        <dt>③ 曲线半径</dt><dd id="rP3">—</dd>
+        <dt>④ 四点 y</dt><dd id="rP4">—</dd>
+      </dl>
+    </div>
+
+    <div class="card" id="cardV1">
+      <h2>① 单滚筒参数 <span class="badge">＝ 统一模型</span></h2>
+      <p class="note" style="margin-top:2px">★ 下面这三个量就是全站的<b>统一模型</b>。<b>改它们，四张动态图一起变</b>；
+        ② ③ ④ 的对应参数会自动跟着算出来（不锁定时也能单独改）。</p>
+      <div class="grow"><span class="nm">n 定子/滚筒整数比</span>
+        <input type="range" id="sUn" min="1" max="24" step="1">
+        <input type="number" id="vUn" min="1" max="24" step="1"></div>
+      <div class="grow"><span class="nm">r 滚筒半径</span>
+        <input type="range" id="sur" min="0.05" max="3" step="0.01">
+        <input type="number" id="vur" min="0.05" max="3" step="0.01"></div>
+      <div class="grow"><span class="nm">ρ 笔距比（0 ~ 1）</span>
+        <input type="range" id="surho" min="0" max="1" step="0.01">
+        <input type="number" id="vurho" min="0" max="1" step="0.01"></div>
+      <div class="row" style="margin-top:5px">
+        <span class="nm">R 定子半径</span><b id="Rdisp" style="color:#ffd479;font-family:Consolas,monospace">2.00</b>
+        <span class="nm">= n × r（自动，整数比恒成立）</span>
+      </div>
+      <div class="row" style="margin-top:5px">
+        <span class="nm">笔距方向</span>
+        <button class="gg" id="bSign">在外（+ρ）</button>
+        <span class="nm" id="signHint">本征角速 ωB/ωA = n+1 = 5</span>
+      </div>
+      <div class="grow"><span class="nm">θ 展开角</span>
+        <input type="range" id="sTh" min="0.01" max="12.57" step="0.01">
+        <input type="number" id="vTh" min="0.01" max="12.57" step="0.01"></div>
+      <div class="sub2">配色方案（两套原版外观）</div>
+      <div class="seg">
+        <button data-skin="nb1">nb#1 半透明盘</button>
+        <button data-skin="nb2">nb#2 描边圆</button>
+      </div>
+      <div class="sub2">图层</div>
+      <div class="seg tg" id="segL1">
+        <button data-l1="stator"><i class="dot" style="background:#00aa00"></i>定子</button>
+        <button data-l1="roller"><i class="dot" style="background:#222"></i>滚筒</button>
+        <button data-l1="pen"><i class="dot" style="background:#88f"></i>笔距</button>
+        <button data-l1="arm"><i class="dot" style="background:#444"></i>臂</button>
+        <button data-l1="trace"><i class="dot" style="background:#5e81b5"></i>轨迹</button>
+        <button data-l1="pt"><i class="dot" style="background:#f00"></i>笔尖</button>
+        <button data-l1="grid"><i class="dot" style="background:#ddd"></i>网格</button>
+      </div>
+      <div class="grow"><span class="nm">网格步长</span>
+        <input type="range" id="sGs" min="0.1" max="2" step="0.05">
+        <input type="number" id="vGs" min="0.1" max="2" step="0.05"></div>
+      <div class="row" style="margin-top:6px">
+        <span class="nm">θ 上限</span>
+        <button class="gg" data-thm="one">1 圈 2π（闭合）</button>
+        <button class="gg" data-thm="nb">2 圈 4π（原版 2(p+1)π）</button>
+        <button class="gg" data-thm="close">3 圈 6π</button>
+      </div>
+    </div>
+
+    <div class="card" id="cardV2">
+      <h2>② 本轮参数 <span class="badge">＝ 统一核</span></h2>
+      <div class="row" style="margin-top:2px">
+        <label class="nm"><input type="checkbox" id="ckLock2">🔒 跟随统一模型（六元组由 ① 派生）</label>
+      </div>
+      <p class="note" id="v2derived" style="margin-top:3px">—</p>
+      <div class="grow"><span class="nm">A 主圆半径</span>
+        <input type="range" id="sA" min="-15" max="15" step="0.01">
+        <input type="number" id="vA" min="-15" max="15" step="0.01"></div>
+      <div class="grow"><span class="nm">ω<sub>A</sub> 主圆角速</span>
+        <input type="range" id="swA" min="0" max="8" step="0.01">
+        <input type="number" id="vwA" min="0" max="8" step="0.01"></div>
+      <div class="grow"><span class="nm">φ<sub>A</sub> 主圆相位</span>
+        <input type="range" id="spA" min="0" max="6.2832" step="0.01">
+        <input type="number" id="vpA" min="0" max="6.2832" step="0.01"></div>
+      <div class="grow"><span class="nm">B 本轮半径</span>
+        <input type="range" id="sB" min="-15" max="15" step="0.01">
+        <input type="number" id="vB" min="-15" max="15" step="0.01"></div>
+      <div class="grow"><span class="nm">ω<sub>B</sub> 本轮角速</span>
+        <input type="range" id="swB" min="0" max="14" step="0.01">
+        <input type="number" id="vwB" min="0" max="14" step="0.01"></div>
+      <div class="grow"><span class="nm">φ<sub>B</sub> 本轮相位</span>
+        <input type="range" id="spB" min="0" max="6.2832" step="0.01">
+        <input type="number" id="vpB" min="0" max="6.2832" step="0.01"></div>
+      <div class="grow"><span class="nm">t 上限</span>
+        <input type="range" id="sT2" min="0.5" max="37.7" step="0.01">
+        <input type="number" id="vT2" min="0.5" max="37.7" step="0.01"></div>
+      <div class="seg" style="margin-top:7px">
+        <button class="gg" data-pp="c2">nb#2 单元2 双圆</button>
+        <button class="gg" data-pp="c3">nb#2 单元3 (r=1)</button>
+        <button class="gg" data-pp="roll">滚动外摆线 R=6 r=.5</button>
+        <button class="gg" data-pp="w1">四滚筒轮1</button>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <button class="gg" id="bSync">↔ 由①同步</button>
+        <button class="gg" id="bInteg">取整周期</button>
+      </div>
+      <div class="sub2">图层</div>
+      <div class="seg tg" id="segL2">
+        <button data-l2="vec"><i class="dot" style="background:#00f"></i>向量</button>
+        <button data-l2="circ"><i class="dot" style="background:#ff0"></i>两个圆</button>
+        <button data-l2="trace"><i class="dot" style="background:#5e81b5"></i>轨迹</button>
+        <button data-l2="pt"><i class="dot" style="background:#f00"></i>笔尖</button>
+      </div>
+      <p class="note" id="v2roll">—</p>
+    </div>
+
+    <div class="card" id="cardV3">
+      <h2>③ 等价构造参数</h2>
+      <div class="grow"><span class="nm">n 定子倍率 <b style="color:#7fd1a8">＝①的 n</b></span>
+        <input type="range" id="sN" min="1" max="24" step="1">
+        <input type="number" id="vN" min="1" max="24" step="1"></div>
+      <div class="grow"><span class="nm">r 滚筒半径 <b style="color:#7fd1a8">＝①的 r</b></span>
+        <input type="range" id="sR3" min="0.05" max="3" step="0.01">
+        <input type="number" id="vR3" min="0.05" max="3" step="0.01"></div>
+      <div class="grow"><span class="nm">u 滚动角</span>
+        <input type="range" id="sU" min="0" max="6.2832" step="0.001">
+        <input type="number" id="vU" min="0" max="6.2832" step="0.001"></div>
+      <div class="grow"><span class="nm">m 线族条数</span>
+        <input type="range" id="sM" min="3" max="201" step="1">
+        <input type="number" id="vM" min="3" max="201" step="1"></div>
+      <div class="grow"><span class="nm">步进段数</span>
+        <input type="range" id="sMs" min="4" max="120" step="1">
+        <input type="number" id="vMs" min="4" max="120" step="1"></div>
+      <div class="sub2">显示</div>
+      <div class="seg tg" id="segL3">
+        <button data-l3="A"><i class="dot" style="background:#00f"></i>面板A</button>
+        <button data-l3="B"><i class="dot" style="background:#00f"></i>面板B</button>
+        <button data-l3="C"><i class="dot" style="background:#f00"></i>面板C</button>
+        <button data-l3="lines"><i class="dot" style="background:#c00"></i>线族</button>
+        <button data-l3="curve"><i class="dot" style="background:#f00"></i>曲线</button>
+        <button data-l3="partial"><i class="dot" style="background:#999"></i>只画到 u</button>
+      </div>
+      <p class="note"><b>n 与 r 就是统一模型的 n、r</b>（定子半径 = n·r），改这里 ① ② ④ 一起变。
+        原版 nb#2 单元4 写死 <code>n=3, r=1</code>、单元5 写死 <code>n=12, r=1</code>；这里已并成一处。</p>
+    </div>
+
+    <div class="card" id="cardV4">
+      <h2>④ 多滚筒参数 <span class="badge">＝ 第 ① 套系统的 n 个副本</span></h2>
+      <div class="row" style="margin-top:2px">
+        <span class="nm">定子圈半径 R</span><b id="Rdisp4" style="color:#ff8a8a;font-family:Consolas,monospace">2.00</b>
+        <span class="nm">｜ 转子个数</span><b id="Ndisp4" style="color:#ffd479;font-family:Consolas,monospace">4</b>
+        <span class="nm">｜ 转子半径</span><b id="rdisp4" style="color:#ffd479;font-family:Consolas,monospace">0.50</b>
+        <span class="nm">（全部由 ① 派生）</span>
+      </div>
+      <div class="grow"><span class="nm">θ 骑行角</span>
+        <input type="range" id="sTh4" min="0.0001" max="12.5664" step="0.0001">
+        <input type="number" id="vTh4" min="0.0001" max="12.5664" step="0.0001"></div>
+      <div class="tbl" style="margin-top:8px">
+        <table class="tbl" id="t4">
+          <thead><tr><th>转子</th><th>开</th><th>半径</th><th>方向</th><th>角速 s</th><th>笔尖 (x, y)</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="row" style="margin-top:7px">
+        <button class="gg" data-p4="orig">原版四轮</button>
+        <button class="gg" data-p4="std">全部标准外摆线</button>
+        <button class="gg" data-p4="rev">交替反向</button>
+        <button class="gg" data-p4="slow">慢速</button>
+      </div>
+      <p class="note">★ 定子红圈的半径 = <code>n·r</code>、转子个数 = <code>n</code>、转子半径 = <code>r</code>
+        —— 全部与前面三张图<b>同一个来源</b>。每个转子的「半径」是只读的（=r）；<b>开 / 方向 / 角速</b>仍可逐轮单独改。
+        原版默认 <code>θ=0.0001</code>（画面几乎空白），按 <b>▶ 播放</b> 看「骑行」过程。</p>
+    </div>
+
+    <div class="card" id="cardDedup">
+      <h2>去重对照表</h2>
+      <table class="tbl">
+        <thead><tr><th>原始功能</th><th>来源</th><th>合并后落点</th></tr></thead>
+        <tbody>
+          <tr><td>定子＋滚筒＋臂＋轨迹</td><td>①②③④ 全部</td><td class="f">①（几何管线）</td></tr>
+          <tr><td>轨迹参数化</td><td>①②③④</td><td class="f">②（统一核）</td></tr>
+          <tr><td>半透明盘外观</td><td>nb#1</td><td class="f">① 配色 nb#1</td></tr>
+          <tr><td>描边圆＋网格＋笔尖点</td><td>nb#2 单元1</td><td class="f">① 配色 nb#2</td></tr>
+          <tr><td>p/q 有理比＋α 笔距</td><td>nb#1</td><td class="f">① 有理比锁定</td></tr>
+          <tr><td>R、r、a 自由滑条</td><td>nb#2 单元1/3</td><td class="f">① R/r/ρ 滑条</td></tr>
+          <tr><td>两圆和（本轮）实验</td><td>nb#2 单元2</td><td class="f">② 预设</td></tr>
+          <tr><td>(1+r)cisθ＋a cis(1+r)θ</td><td>nb#2 单元3</td><td class="f">② 预设</td></tr>
+          <tr><td>双生成＋线族包络</td><td>nb#2 单元4/5</td><td class="f">③ 三面板</td></tr>
+          <tr><td>四轮半径/方向/速度</td><td>nb#3</td><td class="f">④ 轮表</td></tr>
+          <tr><td>y(t) 波形</td><td>nb#3</td><td class="f">④ 右画面</td></tr>
+          <tr><td>参数方程显示</td><td>nb#3</td><td class="f">④ 方程条</td></tr>
+          <tr><td>三套动画机制</td><td>①②③④</td><td class="f">全局 τ 播放条</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" id="cardExtra">
+      <h2>附加</h2>
+      <div class="row">
+        <button id="bPng">保存各视窗 PNG</button>
+        <button id="bOrig">恢复三份原版默认</button>
+      </div>
+      <p class="note" id="cpNote">—</p>
+    </div>
+
+    <div class="card fold" id="cardNote">
+      <h2>原理（统一核）</h2>
+      <p class="note">
+        三份 nb 的曲线全部可以写成<b>两个旋转向量之和</b>：<br>
+        <code>P(t) = A·cis(ω_A·t + φ_A) + B·cis(ω_B·t + φ_B)</code>，<code>cis x = (cos x, sin x)</code>。<br><br>
+        <b>① 单滚筒（滚动式）</b>：定子 R、滚筒 r、笔距比 ρ →<br>
+        <code>A = R+r，ω_A = 1，B = ρ·r，ω_B = (R+r)/r</code>（∓ 号即 ρ 的正负）。<br>
+        滚动条件 <code>ω_B = A/r</code> 是它与自由本轮的分水岭。<br><br>
+        <b>③ 双生成</b>：取 <code>A = (n+1)r，B = −r，ω_B = n+1</code>，正好满足滚动条件，
+        所以它既是「半径 r 的圆在半径 n r 外滚」，也是「半径 (n+1)r 的圆在半径 r 外滚」——同一条线两种生成。<br><br>
+        <b>④ 四滚筒</b>：第 i 轮取 <code>A = 开关，φ_A = iπ/2，B = 开关·r_i，ω_B = s_i·d_i</code>。
+        大轮周期长（ω=1）、小轮周期短，正是原版说明里「大轮用小频率、小轮用高频率的正弦和」。
+      </p>
+    </div>
+
+  </aside>
+</main>
+
+<script id="app">/*__APP__*/</script>
+</body>
+</html>

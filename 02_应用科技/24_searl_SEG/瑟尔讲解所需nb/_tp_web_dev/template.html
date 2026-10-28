@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>圆环表面绕行模拟 · Torus Paths</title>
+<style>
+:root{
+  --bg:#0e0c14; --panel:#171426; --panel2:#1d1930; --line:#2c2544;
+  --txt:#e8e4f5; --dim:#9a92b8; --acc:#a97bff; --acc2:#6ee7ff; --warn:#ffcf6b;
+  --cy:#00ffff; --ye:#ffff00; --bl:#0000ff; --re:#ff0000; --gr:#00aa00;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:radial-gradient(1200px 700px at 30% 0%,#1a1530 0%,var(--bg) 60%);
+  color:var(--txt);font:14px/1.5 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  overflow:hidden;
+}
+header{padding:14px 18px 6px 18px}
+h1{margin:0;font-size:17px;font-weight:600;letter-spacing:.3px}
+h1 .en{color:var(--dim);font-size:12.5px;font-weight:400;margin-left:8px;letter-spacing:0}
+.sub{margin:3px 0 0;color:var(--dim);font-size:12px}
+
+main{position:relative;height:calc(100vh - 62px)}
+#stage{display:flex;align-items:center;justify-content:center;height:100%;
+  padding-right:372px;transition:padding .22s ease}
+body.off #stage{padding-right:24px}
+#wrap{position:relative;line-height:0}
+canvas#main{display:block;border-radius:8px;background:#fff;
+  box-shadow:0 10px 34px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06) inset;
+  cursor:grab;touch-action:none}
+canvas#main.drag{cursor:grabbing}
+#hint{position:absolute;left:10px;bottom:8px;font-size:11.5px;color:#6b6486;
+  text-shadow:0 0 6px rgba(255,255,255,.9);pointer-events:none;line-height:1.4}
+
+/* ---------- 右侧浮窗 ---------- */
+.panel{
+  position:fixed;top:12px;right:12px;width:352px;max-height:calc(100vh - 24px);
+  overflow-y:auto;overflow-x:hidden;padding:11px;z-index:50;
+  background:linear-gradient(180deg,var(--panel),#141126);
+  border:1px solid var(--line);border-radius:13px;
+  box-shadow:0 16px 40px rgba(0,0,0,.55);
+  transition:transform .22s ease,opacity .22s ease;
+}
+body.off .panel{transform:translateX(calc(100% + 26px));opacity:0;pointer-events:none}
+.panel::-webkit-scrollbar{width:9px}
+.panel::-webkit-scrollbar-thumb{background:#372a58;border-radius:9px}
+.panel::-webkit-scrollbar-track{background:transparent}
+.panel h2{margin:0 0 8px;font-size:12.5px;cursor:pointer;user-select:none;
+  display:flex;align-items:center;gap:6px;color:#cfc6ea}
+.panel h2::after{content:"\25BE";color:var(--dim);font-size:10px;transition:transform .18s}
+.card{background:var(--panel2);border:1px solid #251f3c;border-radius:10px;
+  padding:9px 11px;margin-bottom:8px}
+.card.fold h2{margin-bottom:0}
+.card.fold h2::after{transform:rotate(-90deg)}
+.card.fold > *:not(h2){display:none}
+
+#ptoggle{
+  position:fixed;top:50%;right:374px;transform:translateY(-50%);z-index:60;
+  width:26px;height:52px;border-radius:9px 0 0 9px;cursor:pointer;
+  background:var(--panel);border:1px solid var(--line);border-right:none;
+  color:var(--acc);font-size:13px;line-height:1;
+  transition:right .22s ease;
+}
+body.off #ptoggle{right:0}
+#ptoggle:hover{color:#fff;background:#221c3a}
+
+/* ---------- 控件 ---------- */
+.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.grow{display:grid;grid-template-columns:88px 1fr 62px;gap:7px;align-items:center;margin:7px 0}
+.grow .nm{color:var(--dim);font-size:12px;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.grow.dis .nm{opacity:.42}
+.grow.dis input[type=range]{opacity:.35;pointer-events:none}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:3px;
+  background:#332a52;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;
+  background:var(--acc);border:2px solid #241c3d;cursor:pointer;
+  box-shadow:0 0 0 3px rgba(169,123,255,.18)}
+input[type=number]{width:100%;padding:3px 5px;font:12.5px/1.3 Consolas,Menlo,monospace;
+  color:var(--txt);background:#120f20;border:1px solid #332a52;border-radius:6px;text-align:right}
+input[type=number]:focus{border-color:var(--acc);background:#171331}
+input[type=color]{width:42px;height:24px;padding:0;border:1px solid #332a52;border-radius:6px;
+  background:#120f20;cursor:pointer}
+button{padding:4px 9px;font-size:12.2px;color:var(--txt);cursor:pointer;
+  background:#241d3c;border:1px solid #332a52;border-radius:7px;transition:.14s}
+button:hover{background:#2f2650;border-color:#4a3d75}
+button.on{background:linear-gradient(180deg,#6d43c9,#5a34ab);border-color:#8b63e0;color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+label.nm{color:var(--dim);font-size:12.2px;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+input[type=checkbox]{accent-color:var(--acc);width:14px;height:14px;cursor:pointer}
+
+.read{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.3px;margin:0}
+.read dt{color:var(--dim);white-space:nowrap}
+.read dd{margin:0;font-family:Consolas,Menlo,monospace;color:var(--acc2)}
+.note{font-size:11.6px;line-height:1.6;color:#a49cc0;margin:7px 0 0}
+.note code{color:#cbb6ff;background:#221b3a;padding:0 4px;border-radius:4px;
+  font-family:Consolas,Menlo,monospace;font-size:11.3px}
+.tag{display:inline-block;padding:1px 6px;border-radius:5px;font-size:11px;
+  background:#2a2246;color:#c3b4ef;border:1px solid #3a2f5e}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg.tg button{padding:4px 8px}
+.seg.tg button .dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;
+  vertical-align:-1px;border:1px solid rgba(255,255,255,.25)}
+.sub2{font-size:11.4px;color:var(--dim);margin:6px 0 3px}
+#kr{font-family:Consolas,Menlo,monospace;color:var(--warn);font-size:12.2px;margin-top:6px;display:block}
+@media (max-width:1180px){
+  .panel{width:314px}
+  #ptoggle{right:336px}
+  #stage{padding-right:342px}
+}
+@media (max-width:880px){
+  body{overflow:auto}
+  #stage{padding-right:0;height:auto;padding:12px}
+  .panel{position:static;width:auto;max-height:none;margin:12px}
+  #ptoggle{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>圆环表面绕行模拟<span class="en">Torus Paths</span></h1>
+  <p class="sub">原版 Wolfram Demonstration（作者 Tom Verhoeff，埃因霍温理工大学）· 网页复刻，9 个控件与原版一一对应</p>
+</header>
+
+<button id="ptoggle" title="收起 / 展开参数面板">▸</button>
+
+<main>
+  <div id="stage">
+    <div id="wrap">
+      <canvas id="main"></canvas>
+      <div id="hint">拖拽旋转 · 滚轮缩放 · 双击复位</div>
+    </div>
+  </div>
+
+  <aside class="panel" id="panel">
+
+    <div class="card" id="cardRead">
+      <h2>实时读数</h2>
+      <dl class="read">
+        <dt>路径型</dt><dd id="rType">—</dd>
+        <dt>扭结</dt><dd id="rKnot">—</dd>
+        <dt>采样点</dt><dd id="rPts">—</dd>
+        <dt>场景</dt><dd id="rEls">—</dd>
+        <dt>相机</dt><dd id="rCam">—</dd>
+      </dl>
+      <span id="kr"></span>
+    </div>
+
+    <div class="card" id="cardShape">
+      <h2>图形参数（原版滑条）</h2>
+      <div class="grow"><span class="nm">R 环面半径</span>
+        <input type="range" id="sR" min="0.05" max="2" step="any">
+        <input type="number" id="vR" min="0.05" max="2" step="any"></div>
+      <div class="grow"><span class="nm">n 绕洞次数</span>
+        <input type="range" id="sN" min="0" max="10" step="1">
+        <input type="number" id="vN" min="0" max="10" step="1"></div>
+      <div class="grow"><span class="nm">k 穿洞次数</span>
+        <input type="range" id="sK" min="0" max="10" step="1">
+        <input type="number" id="vK" min="0" max="10" step="1"></div>
+      <div class="grow"><span class="nm">p 路径点数</span>
+        <input type="range" id="sP" min="1" max="100" step="1">
+        <input type="number" id="vP" min="1" max="100" step="1"></div>
+      <div class="grow"><span class="nm">s 点偏移</span>
+        <input type="range" id="sS" min="0" max="1" step="any">
+        <input type="number" id="vS" min="0" max="1" step="any"></div>
+      <p class="note">原版 <code>n</code>、<code>k</code> 步长为 1（整数）；<code>R</code>、<code>s</code> 是连续量。</p>
+    </div>
+
+    <div class="card" id="cardTube">
+      <h2>管与透明度（原版滑条）</h2>
+      <div class="grow" id="gR"><span class="nm">r 管半径</span>
+        <input type="range" id="sRt" min="0.01" max="0.5" step="any">
+        <input type="number" id="vRt" min="0.01" max="0.5" step="any"></div>
+      <div class="grow" id="gT"><span class="nm">t 环面不透明度</span>
+        <input type="range" id="sT" min="0" max="1" step="any">
+        <input type="number" id="vT" min="0" max="1" step="any"></div>
+      <p class="note" id="tNote">原版联动：<code>r</code> 仅在 <b>tube / tubes</b> 任一开启时可调；
+        <code>t</code> 仅在 <b>torus</b> 开启时可调。</p>
+    </div>
+
+    <div class="card" id="cardShow">
+      <h2>显示元素（原版 show / extra）</h2>
+      <div class="sub2">show（主体元素）</div>
+      <div class="seg tg" id="segShow">
+        <button data-sh="torus"><i class="dot" style="background:#00ffff"></i>环面</button>
+        <button data-sh="path"><i class="dot" style="background:#000"></i>路径</button>
+        <button data-sh="tube"><i class="dot" style="background:#fff"></i>管</button>
+        <button data-sh="points"><i class="dot" style="background:#ff0"></i>点</button>
+        <button data-sh="lines"><i class="dot" style="background:#000"></i>折线</button>
+        <button data-sh="tubes"><i class="dot" style="background:#0f0"></i>管段</button>
+      </div>
+      <div class="sub2">extra（附加元素）</div>
+      <div class="seg tg" id="segExtra">
+        <button data-ex="mesh"><i class="dot" style="background:#000"></i>网格</button>
+        <button data-ex="around"><i class="dot" style="background:#ff0"></i>绕洞圈</button>
+        <button data-ex="through"><i class="dot" style="background:#ff0"></i>穿洞圈</button>
+      </div>
+      <p class="note">原版颜色联动：<b>环面开启</b>时绕洞圈/穿洞圈为 <span style="color:var(--ye)">黄</span>（粗）、
+        点为 <span style="color:var(--ye)">黄</span>；<b>环面关闭</b>时两圈变 <span style="color:#8cf">蓝</span>（细）、
+        点变 <span style="color:#f77">红</span>。</p>
+    </div>
+
+    <div class="card" id="cardView">
+      <h2>视角与背景</h2>
+      <div class="row">
+        <button data-view="default">原版视角</button>
+        <button data-view="top">俯视</button>
+        <button data-view="front">正视</button>
+        <button data-view="side">侧视</button>
+        <button data-view="reset">复位</button>
+      </div>
+      <div class="row" style="margin-top:7px">
+        <button id="bSpin">⟳ 自动旋转</button>
+        <span class="nm" style="margin-left:2px">背景</span>
+        <input type="color" id="cBg" value="#ffffff">
+        <button data-bgp="#ffffff">白</button>
+        <button data-bgp="#e8e8ec">浅灰</button>
+        <button data-bgp="#20222c">深</button>
+        <button data-bgp="#000000">黑</button>
+      </div>
+    </div>
+
+    <div class="card" id="cardPreset">
+      <h2>预设（环面扭结）</h2>
+      <div class="seg">
+        <button data-ps="trefoil">(2,3) 三叶结</button>
+        <button data-ps="surgeon">(2,5) 外科结</button>
+        <button data-ps="t34">(3,4)</button>
+        <button data-ps="solomon">(2,4) 所罗门链</button>
+        <button data-ps="torus">纯环面</button>
+        <button data-ps="beads">点串珠</button>
+      </div>
+      <p class="note">原版说明：<i>“(2,3) 环面路径构成三叶结，(2,5) 构成外科结。”</i></p>
+    </div>
+
+    <div class="card" id="cardExtra">
+      <h2>附加</h2>
+      <div class="row">
+        <button id="bPng">保存 PNG</button>
+        <button id="bCopy">复制参数</button>
+        <button id="bOrig">恢复原版默认</button>
+        <button id="bAuto">▶ 自动演示</button>
+      </div>
+      <p class="note" id="cpNote">原版 <code>AutorunSequencing -&gt; {1,2,3}</code> 对应自动轮播 R、n、k。</p>
+    </div>
+
+    <div class="card fold" id="cardNote">
+      <h2>原理</h2>
+      <p class="note">
+        环面参数化 <code>Torus[u,v,R] = ((1+R cos v)cos u, (1+R cos v)sin u, R sin v)</code>。
+        路径取 <code>u = n·a</code>、<code>v = k·a</code>，即 <code>TorusPath[a,R,n,k] = Torus[n a, k a, R]</code>：
+        绕洞 <b>n</b> 圈的同时穿洞 <b>k</b> 圈。<br>
+        <b>绕洞圈</b> = <code>Torus[a,π,R]</code>（v 固定在 π 的整圈）；
+        <b>穿洞圈</b> = <code>TorusPath[a,R,0,1]</code>（u 固定在 0 的整圈）。<br>
+        路径上的 <code>p</code> 个等分点取 <code>a = 2π(i+s)/p</code>，<code>i = 0…p−1</code>；
+        <b>折线</b>与<b>管段</b>把这些点首尾相连（<code>close</code>）。<br>
+        光照照抄 Mathematica 的 <code>Lighting-&gt;Automatic</code>：
+        环境光 <code>RGB(0.4,0.2,0.2)</code> + 四个随画面固定的方向光
+        <code>RGB(0,0.18,0.5)</code>、<code>RGB(0.18,0.5,0.18)</code>、<code>RGB(0.5,0.18,0)</code>、<code>RGB(0,0,0.18)</code>。
+      </p>
+    </div>
+
+  </aside>
+</main>
+
+<script src="three.min.js"></script>
+<script id="app">(function () {
+'use strict';
+
+/* =========================================================================
+   圆环表面绕行模拟 · Torus Paths —— 网页复刻
+   原版：Wolfram Demonstration "Torus Paths"，作者 Tom Verhoeff（TU Eindhoven）
+   nb 定义（逐字照抄）：
+     Torus[u_,v_,R_]                 := {Cos[u](1+R Cos[v]), Sin[u](1+R Cos[v]), R Sin[v]}
+     TorusPath[a_,R_,n_,k_]          := Torus[n a, k a, R]
+     TorusPathPoints[R_,n_,k_,p_,s_] := Table[TorusPath[2Pi(i+s)/p, R,n,k], {i,0,p-1}]
+     close[{a_,z___}]                := {a,z,a}
+   场景（照抄 scene 数组，顺序与 select 语义都不动）：
+     select[w,obj,alt] := If[MemberQ[show,w]||MemberQ[extra,w], obj, alt]
+     torus 曲面(含 Mesh) / path / around / through / tube / points / lines / tubes
+   ========================================================================= */
+
+/* ---------- 1. 参数范围（照抄原版控件定义） ---------- */
+const RANGE = {
+  R:  { lo: 0.05, hi: 2,   step: 0.001, def: 0.5,  int: false, dec: 3 },
+  n:  { lo: 0,    hi: 10,  step: 1,     def: 2,    int: true,  dec: 0 },
+  k:  { lo: 0,    hi: 10,  step: 1,     def: 3,    int: true,  dec: 0 },
+  r:  { lo: 0.01, hi: 0.5, step: 0.001, def: 0.05, int: false, dec: 3 },
+  p:  { lo: 1,    hi: 100, step: 1,     def: 24,   int: true,  dec: 0 },
+  s:  { lo: 0,    hi: 1,   step: 0.001, def: 0,    int: false, dec: 3 },
+  t:  { lo: 0,    hi: 1,   step: 0.001, def: 0.8,  int: false, dec: 3 }
+};
+/* 原版 show / extra 两个 TogglerBar */
+const SHOW_ITEMS  = ['torus', 'path', 'tube', 'points', 'lines', 'tubes'];
+const EXTRA_ITEMS = ['mesh', 'around', 'through'];
+const SHOW_DEF    = ['torus', 'path'];
+const EXTRA_DEF   = ['mesh'];
+
+/* 原版配色（Mathematica 具名色） */
+const C = {
+  torus: 0x00ffff,   /* Cyan  */
+  path:  0x000000,   /* Black */
+  aroundOn: 0xffff00, aroundOff: 0x0000ff,  /* Yellow / Blue */
+  pointsOn: 0xffff00, pointsOff: 0xff0000,  /* Yellow / Red  */
+  tube:  0xffffff,   /* White */
+  lines: 0x000000,   /* Black（原版 {Thick, Line[...]} 未指定颜色 ⇒ 黑） */
+  tubes: 0x00ff00,   /* Green（Mathematica 的 Green = RGBColor[0,1,0] 纯绿，不是 CSS 的 #0a0） */
+  mesh:  0x000000
+};
+/* 原版 Lighting->Automatic 的显式设置：环境光 + 4 个随画面固定的方向光 */
+const LIGHTS = [
+  { c: [0, 0.18, 0.5],    p: [2, 0, 2] },
+  { c: [0.18, 0.5, 0.18], p: [2, 2, 3] },
+  { c: [0.5, 0.18, 0],    p: [0, 2, 2] },
+  { c: [0, 0, 0.18],      p: [0, 0, 2] }
+];
+const AMBIENT = [0.4, 0.2, 0.2];
+/* Three.js r155+ 的光照改成了物理单位（内部多出一个 1/π 的 BRDF 因子），
+   想还原 Mathematica 那种「颜色值即光强」的效果，强度要乘 π 补偿。 */
+const LIGHT_SCALE = Math.PI;
+
+/* 渲染细分与线宽（Mathematica 端：曲面 Mesh->15、曲线 PlotPoints->75 + MaxRecursion->3） */
+const CFG = {
+  NFU: 160, NFV: 80,          /* 环面四边形网格 */
+  SPLIT_U: 8, SPLIT_V: 4,     /* 曲面分片数（给 Three.js 透明排序用） */
+  MESH_N: 15,                 /* Mesh->15：每方向 15 条网格线 */
+  CURVE_N: 720,               /* 曲线采样段（足够密） */
+  TUBE_RADIAL: 10,
+  R_PATH: 0.011,              /* Thick 路径 */
+  R_LINE: 0.007,              /* Thick 折线 */
+  R_RING: [0.009, 0.0035],    /* 绕洞/穿洞圈：环面开时粗 / 关时细 */
+  DOT: 7.5,                   /* PointSize[Large] ≈ 屏幕 7~8 px */
+  MESH_OFF: 0.006,            /* 网格线沿法向外移，避免 z-fighting */
+  FOV: 45, MARGIN: 1.13
+};
+
+/* ---------- 2. 状态 ---------- */
+const S = {
+  R: RANGE.R.def, n: RANGE.n.def, k: RANGE.k.def,
+  r: RANGE.r.def, p: RANGE.p.def, s: RANGE.s.def, t: RANGE.t.def,
+  show: SHOW_DEF.slice(), extra: EXTRA_DEF.slice(),
+  bg: '#ffffff', spin: false, auto: false
+};
+const CAM = { az: -1.0734, el: 0.6327, zoom: 1, dist: 8 };   /* 原版 ViewPoint{1.3,-2.4,2} */
+
+/* ---------- 3. 几何（纯函数，与 nb 逐字对应） ---------- */
+function Torus(u, v, R) {
+  const rr = 1 + R * Math.cos(v);
+  return [Math.cos(u) * rr, Math.sin(u) * rr, R * Math.sin(v)];
+}
+function TorusNormal(u, v) {                       /* 解析法向（单位） */
+  return [Math.cos(v) * Math.cos(u), Math.cos(v) * Math.sin(u), Math.sin(v)];
+}
+function TorusPath(a, R, n, k) { return Torus(n * a, k * a, R); }
+function TorusPathPoints(R, n, k, p, s) {
+  const out = [];
+  for (let i = 0; i < p; i++) out.push(TorusPath(2 * Math.PI * (i + s) / p, R, n, k));
+  return out;
+}
+function closePath(pts) { return pts.concat([pts[0]]); }
+/* 路径曲线（连续采样，画 path / tube 用） */
+function pathCurve(R, n, k, nSeg) {
+  const N = nSeg || CFG.CURVE_N, out = [];
+  for (let j = 0; j <= N; j++) out.push(TorusPath(2 * Math.PI * j / N, R, n, k));
+  return out;
+}
+/* 绕洞圈：Torus[a,π,R]（v 固定 π） */
+function aroundCurve(R, nSeg) {
+  const N = nSeg || CFG.CURVE_N, out = [];
+  for (let j = 0; j <= N; j++) out.push(Torus(2 * Math.PI * j / N, Math.PI, R));
+  return out;
+}
+/* 穿洞圈：TorusPath[a,R,0,1] = Torus[0,a,R] */
+function throughCurve(R, nSeg) {
+  const N = nSeg || CFG.CURVE_N, out = [];
+  for (let j = 0; j <= N; j++) out.push(TorusPath(2 * Math.PI * j / N, R, 0, 1));
+  return out;
+}
+/* select[what,obj,alt] 的 JS 版 */
+function has(what) { return S.show.indexOf(what) !== -1 || S.extra.indexOf(what) !== -1; }
+
+/* ---------- 4. 场景构建（只造对象，不碰 WebGL ⇒ 可在 Node 里测） ---------- */
+function V(p) { return new THREE.Vector3(p[0], p[1], p[2]); }
+
+function torusGeometry(R, i0, i1, j0, j1) {
+  const nu = CFG.NFU, nv = CFG.NFV;
+  const pos = [], nor = [], idx = [];
+  for (let i = i0; i <= i1; i++) {
+    const u = 2 * Math.PI * i / nu;
+    for (let j = j0; j <= j1; j++) {
+      const v = 2 * Math.PI * j / nv;
+      const rr = 1 + R * Math.cos(v);
+      pos.push(Math.cos(u) * rr, Math.sin(u) * rr, R * Math.sin(v));
+      const nn = TorusNormal(u, v);
+      nor.push(nn[0], nn[1], nn[2]);
+    }
+  }
+  const w = j1 - j0 + 1;
+  for (let i = 0; i < i1 - i0; i++)
+    for (let j = 0; j < j1 - j0; j++) {
+      const a = i * w + j, b = a + 1, c = a + w, d = c + 1;
+      idx.push(a, c, b, b, c, d);
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setIndex(idx);
+  return g;
+}
+function addTorusSurface(parent, R, t) {
+  const su = CFG.NFU / CFG.SPLIT_U, sv = CFG.NFV / CFG.SPLIT_V;
+  for (let a = 0; a < CFG.SPLIT_U; a++)
+    for (let b = 0; b < CFG.SPLIT_V; b++) {
+      const g = torusGeometry(R, a * su, (a + 1) * su, b * sv, (b + 1) * sv);
+      const m = new THREE.MeshPhongMaterial({
+        color: C.torus, opacity: t, transparent: true,
+        side: THREE.DoubleSide, shininess: 22, specular: 0x222222,
+        depthWrite: false, flatShading: false
+      });
+      const mesh = new THREE.Mesh(g, m);
+      mesh.userData.kind = 'torusSurface';
+      parent.add(mesh);
+    }
+}
+function lineFromPoints(pts, colorHex, off) {
+  const pos = [];
+  for (const p of pts) pos.push(p[0], p[1], p[2]);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  const m = new THREE.LineBasicMaterial({ color: colorHex });
+  const l = new THREE.Line(g, m);
+  if (off) l.renderOrder = 2;
+  return l;
+}
+function addMeshLines(parent, R) {
+  const n = CFG.MESH_N, N = CFG.CURVE_N, off = CFG.MESH_OFF;
+  const push = (u, v) => {
+    const p = Torus(u, v, R), nn = TorusNormal(u, v);
+    return [p[0] + nn[0] * off, p[1] + nn[1] * off, p[2] + nn[2] * off];
+  };
+  for (let i = 0; i < n; i++) {                        /* u 固定、v 走一圈 */
+    const u = 2 * Math.PI * i / n, pts = [];
+    for (let j = 0; j <= N; j++) pts.push(push(u, 2 * Math.PI * j / N));
+    const l = lineFromPoints(pts, C.mesh, true); l.userData.kind = 'meshLine'; parent.add(l);
+  }
+  for (let j = 0; j < n; j++) {                        /* v 固定、u 走一圈 */
+    const v = 2 * Math.PI * j / n, pts = [];
+    for (let i = 0; i <= N; i++) pts.push(push(2 * Math.PI * i / N, v));
+    const l = lineFromPoints(pts, C.mesh, true); l.userData.kind = 'meshLine'; parent.add(l);
+  }
+}
+function tubeFromPoints(pts, r, colorHex, kind) {
+  const v3 = pts.map(V);
+  const curve = new THREE.CatmullRomCurve3(v3, true, 'catmullrom', 0.5);
+  const g = new THREE.TubeGeometry(curve, Math.min(800, Math.max(24, pts.length)), r, CFG.TUBE_RADIAL, true);
+  const m = new THREE.MeshPhongMaterial({ color: colorHex, shininess: 40, specular: 0x333333 });
+  const mesh = new THREE.Mesh(g, m);
+  mesh.userData.kind = kind || 'tube';
+  return mesh;
+}
+/* 分段直管（lines 的折线 / tubes 的管段） */
+function addSegmentTubes(parent, pts, r, colorHex, kind) {
+  const closed = closePath(pts);
+  for (let i = 0; i + 1 < closed.length; i++) {
+    const a = V(closed[i]), b = V(closed[i + 1]);
+    const d = new THREE.Vector3().subVectors(b, a);
+    const len = d.length();
+    if (!(len > 1e-9)) continue;
+    const g = new THREE.CylinderGeometry(r, r, len, 12, 1, false);
+    const m = new THREE.MeshPhongMaterial({ color: colorHex, shininess: 40, specular: 0x333333 });
+    const mesh = new THREE.Mesh(g, m);
+    mesh.position.copy(a).add(b).multiplyScalar(0.5);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+    mesh.userData.kind = kind || 'seg';
+    parent.add(mesh);
+  }
+}
+function addPoints(parent, pts, colorHex) {
+  const pos = [];
+  for (const p of pts) pos.push(p[0], p[1], p[2]);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  const m = new THREE.PointsMaterial({ color: colorHex, size: CFG.DOT, sizeAttenuation: false });
+  const o = new THREE.Points(g, m);
+  o.userData.kind = 'points';
+  parent.add(o);
+}
+
+/* buildScene —— 严格按原版 scene 数组的顺序与 select 语义 */
+function buildScene() {
+  const R = S.R, t = S.t, on = has('torus');
+  const G = new THREE.Group();
+  G.userData.kind = 'root';
+
+  /* 1) torus（含 Mesh 选项；整个对象只在 show 里有 torus 时加入） */
+  if (has('torus')) {
+    addTorusSurface(G, R, t);
+    if (has('mesh')) addMeshLines(G, R);
+  }
+  /* 2) path */
+  if (has('path')) {
+    const o = tubeFromPoints(pathCurve(R, S.n, S.k), CFG.R_PATH, C.path, 'path');
+    G.add(o);
+  }
+  /* 3) around —— 颜色/粗细随 torus 开关切换（原版 select 嵌套） */
+  if (has('around')) {
+    const o = tubeFromPoints(aroundCurve(R), on ? CFG.R_RING[0] : CFG.R_RING[1],
+                             on ? C.aroundOn : C.aroundOff, 'around');
+    G.add(o);
+  }
+  /* 4) through */
+  if (has('through')) {
+    const o = tubeFromPoints(throughCurve(R), on ? CFG.R_RING[0] : CFG.R_RING[1],
+                             on ? C.aroundOn : C.aroundOff, 'through');
+    G.add(o);
+  }
+  /* 5) tube —— 整条路径加粗成管 */
+  if (has('tube')) {
+    const o = tubeFromPoints(pathCurve(R, S.n, S.k), S.r, C.tube, 'tube');
+    G.add(o);
+  }
+  /* 6)~8) 采样点 / 折线 / 管段 */
+  const pts = TorusPathPoints(R, S.n, S.k, S.p, S.s);
+  if (has('points')) addPoints(G, pts, on ? C.pointsOn : C.pointsOff);
+  if (has('lines'))  addSegmentTubes(G, pts, CFG.R_LINE, C.lines, 'lines');
+  if (has('tubes'))  addSegmentTubes(G, pts, S.r, C.tubes, 'tubes');
+
+  return G;
+}
+/* ---------- 5. 相机（SphericalRegion：旋转不变焦，距离只由内容尺寸与 zoom 决定） ---------- */
+function contentRadius() {
+  let rad = 1 + S.R;                                        /* 环面外接球 */
+  if (has('tube') || has('tubes')) rad += S.r;
+  return rad * CFG.MARGIN;
+}
+function fitDist() {
+  const half = (CFG.FOV / 2) * Math.PI / 180;
+  return contentRadius() / Math.sin(half);
+}
+function camPos() {
+  const d = CAM.dist, ce = Math.cos(CAM.el);
+  return [d * ce * Math.cos(CAM.az), d * ce * Math.sin(CAM.az), d * Math.sin(CAM.el)];
+}
+function applyCam() {
+  CAM.dist = fitDist() / CAM.zoom;
+  if (!camera) return;
+  const p = camPos();
+  camera.up.set(0, 0, 1);
+  camera.position.set(p[0], p[1], p[2]);
+  camera.lookAt(0, 0, 0);
+  camera.near = Math.max(0.01, CAM.dist * 0.01);
+  camera.far = CAM.dist * 12 + 60;
+  camera.updateProjectionMatrix();
+}
+
+/* ---------- 6. 渲染器 ---------- */
+let renderer = null, scene = null, camera = null, root = null, lights = [], rafId = 0, lastT = 0;
+let dirtyScene = true;
+
+function q(id) { return document.getElementById(id); }
+
+function disposeTree(obj) {
+  obj.traverse(function (o) {
+    if (o.geometry && o.geometry.dispose) o.geometry.dispose();
+    if (o.material) (Array.isArray(o.material) ? o.material : [o.material])
+      .forEach(function (m) { if (m.dispose) m.dispose(); });
+  });
+}
+function rebuildScene() {
+  const g = buildScene();
+  if (root && scene) { scene.remove(root); disposeTree(root); }
+  root = g;
+  if (scene) scene.add(g);
+}
+function updateLights() {
+  if (!camera) return;
+  camera.updateMatrixWorld();
+  for (let i = 0; i < lights.length; i++) {
+    const L = LIGHTS[i];
+    const v = new THREE.Vector3(L.p[0] - 0.5, L.p[1] - 0.5, -(L.p[2] - 0.5));
+    v.normalize().multiplyScalar(20).applyMatrix4(camera.matrixWorld);
+    lights[i].position.copy(v);
+    lights[i].target.position.set(0, 0, 0);
+    lights[i].target.updateMatrixWorld();
+  }
+}
+let bgColor = null, bgHex = null;
+function applyBg() {
+  if (!scene) return;
+  if (bgHex !== S.bg) { bgHex = S.bg; bgColor = new THREE.Color(S.bg); }
+  scene.background = bgColor;
+  /* 画布上的操作提示随背景明暗切换，保证任何底色下都看得清 */
+  const hint = q('hint');
+  if (hint) {
+    const lum = 0.2126 * bgColor.r + 0.7152 * bgColor.g + 0.0722 * bgColor.b;
+    const dark = lum > 0.22;
+    hint.style.color = dark ? 'rgba(58,54,78,.78)' : 'rgba(228,225,244,.8)';
+    hint.style.textShadow = dark ? '0 1px 3px rgba(255,255,255,.9)' : '0 1px 3px rgba(0,0,0,.75)';
+  }
+}
+function render() {
+  if (!renderer || !scene || !camera) return;
+  if (dirtyScene) { rebuildScene(); dirtyScene = false; }
+  applyBg();
+  applyCam();
+  updateLights();
+  renderer.render(scene, camera);
+}
+function markDirty(readoutOnly) {
+  dirtyScene = !readoutOnly;
+  syncReadout();
+  requestRender();
+}
+let pendingRaf = false;
+function requestRender() {
+  if (pendingRaf || !renderer) return;
+  pendingRaf = true;
+  requestAnimationFrame(function () { pendingRaf = false; render(); });
+}
+/* 持续循环：只在「自动旋转 / 自动演示 / 场景脏」时真正重绘 */
+function loop(now) {
+  rafId = requestAnimationFrame(loop);
+  const dt = Math.min(0.1, lastT ? (now - lastT) / 1000 : 0);
+  lastT = now;
+  let need = false;
+  if (S.spin) { CAM.az += 0.85 * dt; need = true; }
+  if (S.auto && autoTick(dt)) need = true;
+  if (dirtyScene || need) render();
+}
+
+/* ---------- 7. 自动演示（原版 AutorunSequencing -> {1,2,3} 即 R、n、k） ---------- */
+const AUTO_SEQ = [
+  { key: 'R', from: 0.05, to: 2, span: 2.2 },
+  { key: 'n', from: 0, to: 10, span: 1.7 },
+  { key: 'k', from: 0, to: 10, span: 1.7 }
+];
+let autoIdx = 0, autoT = 0;
+function autoTick(dt) {
+  const cur = AUTO_SEQ[autoIdx];
+  autoT += dt;
+  if (autoT >= cur.span) { autoT = 0; autoIdx = (autoIdx + 1) % AUTO_SEQ.length; }
+  const c2 = AUTO_SEQ[autoIdx];
+  const u = Math.max(0, Math.min(1, autoT / c2.span));
+  const v = c2.from + (c2.to - c2.from) * u;
+  S[c2.key] = RANGE[c2.key].int ? Math.round(v) : +v.toFixed(RANGE[c2.key].dec);
+  syncControls();
+  dirtyScene = true;
+  syncReadout();
+  return true;
+}
+
+/* ---------- 8. 读数 ---------- */
+const NAME_CN = { torus: '环面', path: '路径', tube: '管', points: '点', lines: '折线',
+                  tubes: '管段', mesh: '网格', around: '绕洞圈', through: '穿洞圈' };
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a; }
+function knotName(n, k) {
+  if (n === 0 && k === 0) return '退化单点（n=k=0）';
+  if (n === 0) return '(0,' + k + ') 纯穿洞圈 · 不是结';
+  if (k === 0) return '(' + n + ',0) 纯绕洞圈 · 不是结';
+  const g = gcd(n, k);
+  if (g > 1) return '(' + n + ',' + k + ') 环面链 · ' + g + ' 个分支（相扣）';
+  const key = [n, k].sort(function (a, b) { return a - b; }).join(',');
+  if (key === '2,3') return '(2,3) 三叶结 trefoil';
+  if (key === '2,5') return '(2,5) 外科结 surgeon\u2019s knot';
+  if (key === '3,4') return '(3,4) 环面结';
+  if (key === '3,5') return '(3,5) 环面结';
+  if (key === '5,7') return '(5,7) 环面结';
+  return '(' + n + ',' + k + ') 环面结';
+}
+function syncReadout() {
+  const set = function (id, txt) { const e = q(id); if (e) e.textContent = txt; };
+  set('rType', '(' + S.n + ', ' + S.k + ') 型 · u = ' + S.n + 'a, v = ' + S.k + 'a');
+  set('rKnot', knotName(S.n, S.k));
+  set('rPts', S.p + ' 个点' + (has('lines') || has('tubes') ? ' · 连成 ' + (S.p > 1 ? S.p : 1) + ' 段' : ''));
+  const els = S.show.concat(S.extra).map(function (w) { return NAME_CN[w] || w; });
+  set('rEls', els.length ? els.join(' · ') : '（无）');
+  set('rCam', 'az ' + (CAM.az * 180 / Math.PI).toFixed(0) + '° · el ' +
+              (CAM.el * 180 / Math.PI).toFixed(0) + '° · ×' + CAM.zoom.toFixed(2));
+  const kr = q('kr');
+  if (kr) {
+    const msg = [];
+    if (!has('torus') && S.extra.indexOf('mesh') !== -1)
+      msg.push('环面已隐藏 ⇒ 网格线（原版把 Mesh 挂在环面上）也跟着消失。');
+    if (S.n === 0 && S.k === 0) msg.push('n = k = 0 ⇒ 路径退化成一点。');
+    if (gcd(S.n, S.k) > 1 && S.n > 0 && S.k > 0) msg.push('gcd(' + S.n + ',' + S.k + ') = ' + gcd(S.n, S.k) + ' ⇒ 是链不是结。');
+    kr.textContent = msg.join(' ');
+  }
+}
+
+/* ---------- 9. 控件同步与交互 ---------- */
+const CTRL = [
+  { key: 'R', s: 'sR',  v: 'vR'  },
+  { key: 'n', s: 'sN',  v: 'vN'  },
+  { key: 'k', s: 'sK',  v: 'vK'  },
+  { key: 'p', s: 'sP',  v: 'vP'  },
+  { key: 's', s: 'sS',  v: 'vS'  },
+  { key: 'r', s: 'sRt', v: 'vRt' },
+  { key: 't', s: 'sT',  v: 'vT'  }
+];
+function syncControls() {
+  for (const c of CTRL) {
+    const rg = RANGE[c.key];
+    const si = q(c.s), vi = q(c.v);
+    if (si) si.value = S[c.key];
+    if (vi && document.activeElement !== vi)
+      vi.value = rg.int ? String(S[c.key]) : (+S[c.key]).toFixed(rg.dec);
+  }
+  /* 原版 Enabled 联动 */
+  const gR = q('gR'), gT = q('gT');
+  const rOn = S.show.indexOf('tube') !== -1 || S.show.indexOf('tubes') !== -1;
+  const tOn = S.show.indexOf('torus') !== -1;
+  if (gR) gR.classList.toggle('dis', !rOn);
+  if (gT) gT.classList.toggle('dis', !tOn);
+  if (q('sRt')) q('sRt').disabled = !rOn;
+  if (q('vRt')) q('vRt').disabled = !rOn;
+  if (q('sT')) q('sT').disabled = !tOn;
+  if (q('vT')) q('vT').disabled = !tOn;
+  /* TogglerBar 高亮 */
+  document.querySelectorAll('#segShow button').forEach(function (b) {
+    b.classList.toggle('on', S.show.indexOf(b.dataset.sh) !== -1);
+  });
+  document.querySelectorAll('#segExtra button').forEach(function (b) {
+    b.classList.toggle('on', S.extra.indexOf(b.dataset.ex) !== -1);
+  });
+  const bs = q('bSpin'); if (bs) bs.classList.toggle('on', S.spin);
+  const ba = q('bAuto'); if (ba) ba.classList.toggle('on', S.auto);
+}
+function clampTo(key, val) {
+  const rg = RANGE[key];
+  let x = Number(val);
+  if (!isFinite(x)) return S[key];
+  if (rg.int) x = Math.round(x);
+  return Math.max(rg.lo, Math.min(rg.hi, x));
+}
+function setP(key, val) {
+  const x = clampTo(key, val);
+  if (x === S[key]) { syncControls(); return false; }
+  S[key] = x;
+  syncControls(); markDirty();
+  return true;
+}
+function toggleItem(which, item) {
+  const list = which === 'show' ? SHOW_ITEMS : EXTRA_ITEMS;
+  if (list.indexOf(item) === -1) return false;
+  const arr = which === 'show' ? S.show : S.extra;
+  const i = arr.indexOf(item);
+  if (i === -1) arr.push(item); else arr.splice(i, 1);
+  syncControls(); markDirty();
+  return true;
+}
+function setShow(arr) { S.show = arr.filter(function (x) { return SHOW_ITEMS.indexOf(x) !== -1; }); }
+function setExtra(arr) { S.extra = arr.filter(function (x) { return EXTRA_ITEMS.indexOf(x) !== -1; }); }
+
+const PRESETS = {
+  trefoil: { R: 0.5, n: 2, k: 3, r: 0.05, p: 24, s: 0, t: 0.8,
+             show: ['torus', 'path'], extra: ['mesh'] },
+  surgeon: { R: 0.5, n: 2, k: 5, r: 0.05, p: 30, s: 0, t: 0.8,
+             show: ['torus', 'path'], extra: ['mesh'] },
+  t34:     { R: 0.6, n: 3, k: 4, r: 0.05, p: 36, s: 0, t: 0.8,
+             show: ['torus', 'path'], extra: ['mesh'] },
+  solomon: { R: 0.5, n: 2, k: 4, r: 0.06, p: 24, s: 0, t: 0.8,
+             show: ['torus', 'path', 'tubes'], extra: ['mesh'] },
+  torus:   { R: 0.5, n: 2, k: 3, r: 0.05, p: 24, s: 0, t: 0.8,
+             show: ['torus'], extra: ['mesh', 'around'] },
+  beads:   { R: 0.35, n: 2, k: 3, r: 0.08, p: 36, s: 0.5, t: 0.8,
+             show: ['torus', 'path', 'points'], extra: ['mesh'] }
+};
+function setPreset(name) {
+  const P = PRESETS[name];
+  if (!P) return false;
+  for (const k of ['R', 'n', 'k', 'r', 'p', 's', 't']) if (P[k] !== undefined) S[k] = P[k];
+  if (P.show) setShow(P.show);
+  if (P.extra) setExtra(P.extra);
+  syncControls(); markDirty();
+  return true;
+}
+function resetOrig() { return setPreset('trefoil'); }
+
+/* ---------- 10. 视角 / 背景 ---------- */
+const VIEWS = {
+  default: { az: -1.0734, el: 0.6327 },
+  top:     { az: -Math.PI / 2, el: Math.PI / 2 - 0.02 },
+  front:   { az: -Math.PI / 2, el: 0.001 },
+  side:    { az: 0, el: 0.001 },
+  reset:   null
+};
+function applyView(name) {
+  if (name === 'reset') { CAM.az = VIEWS.default.az; CAM.el = VIEWS.default.el; CAM.zoom = 1; }
+  else if (VIEWS[name]) { CAM.az = VIEWS[name].az; CAM.el = VIEWS[name].el; CAM.zoom = 1; }
+  else return false;
+  syncReadout(); requestRender();
+  return true;
+}
+function setBg(css) {
+  if (typeof css !== 'string' || !css) return false;
+  S.bg = css;
+  const c = q('cBg'); if (c) c.value = css;
+  markDirty(true); requestRender();
+  return true;
+}
+function setSpin(on) { S.spin = !!on; syncControls(); if (S.spin) requestRender(); return S.spin; }
+function setAuto(on) { S.auto = !!on; autoIdx = 0; autoT = 0; syncControls(); return S.auto; }
+
+/* ---------- 11. 交互绑定 ---------- */
+function dragOrbit(ev) {
+  const cv = q('main'); if (!cv) return;
+  cv.classList.add('drag');
+  let px = ev.clientX, py = ev.clientY, moved = 0;
+  const mv = function (e) {
+    const dx = e.clientX - px, dy = e.clientY - py;
+    px = e.clientX; py = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+    CAM.az -= dx * 0.008;
+    CAM.el = Math.max(-1.5533, Math.min(1.5533, CAM.el + dy * 0.008));
+    syncReadout(); render();
+  };
+  const up = function () {
+    cv.classList.remove('drag');
+    window.removeEventListener('mousemove', mv);
+    window.removeEventListener('mouseup', up);
+  };
+  window.addEventListener('mousemove', mv);
+  window.addEventListener('mouseup', up);
+  ev.preventDefault();
+}
+let bound = false;
+function bindAll() {
+  if (bound) return;          /* 幂等：重复 boot 不会把监听器叠两遍 */
+  bound = true;
+  for (const c of CTRL) {
+    const si = q(c.s), vi = q(c.v);
+    if (si) si.addEventListener('input', function (e) { setP(c.key, e.target.value); });
+    if (vi) {
+      vi.addEventListener('input', function (e) { setP(c.key, e.target.value); });
+      vi.addEventListener('change', function (e) { setP(c.key, e.target.value); syncControls(); });
+      vi.addEventListener('blur', function (e) { setP(c.key, e.target.value); syncControls(); });
+    }
+  }
+  const segS = q('segShow'), segE = q('segExtra');
+  if (segS) segS.addEventListener('click', function (e) {
+    const b = e.target.closest('button[data-sh]'); if (b) toggleItem('show', b.dataset.sh);
+  });
+  if (segE) segE.addEventListener('click', function (e) {
+    const b = e.target.closest('button[data-ex]'); if (b) toggleItem('extra', b.dataset.ex);
+  });
+  const pv = document.querySelector('#cardView');
+  if (pv) pv.addEventListener('click', function (e) {
+    const v = e.target.closest('button[data-view]'); if (v) { applyView(v.dataset.view); return; }
+    const g = e.target.closest('button[data-bgp]'); if (g) { setBg(g.dataset.bgp); return; }
+  });
+  if (q('bSpin')) q('bSpin').addEventListener('click', function () { setSpin(!S.spin); });
+  if (q('bAuto')) q('bAuto').addEventListener('click', function () { setAuto(!S.auto); });
+  if (q('cBg')) q('cBg').addEventListener('input', function (e) { setBg(e.target.value); });
+  const pp = q('cardPreset');
+  if (pp) pp.addEventListener('click', function (e) {
+    const b = e.target.closest('button[data-ps]'); if (b) setPreset(b.dataset.ps);
+  });
+  if (q('bOrig')) q('bOrig').addEventListener('click', function () { resetOrig(); });
+  if (q('bPng')) q('bPng').addEventListener('click', savePng);
+  if (q('bCopy')) q('bCopy').addEventListener('click', copyParams);
+  /* 折叠卡片 */
+  document.querySelectorAll('.panel .card h2').forEach(function (h) {
+    h.addEventListener('click', function () { h.parentElement.classList.toggle('fold'); });
+  });
+  if (q('ptoggle')) q('ptoggle').addEventListener('click', function () {
+    document.body.classList.toggle('off');
+    if (q('ptoggle')) q('ptoggle').textContent = document.body.classList.contains('off') ? '◂' : '▸';
+    setTimeout(onResize, 240);
+  });
+  const cv = q('main');
+  if (cv) {
+    cv.addEventListener('mousedown', dragOrbit);
+    cv.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      CAM.zoom = Math.max(0.25, Math.min(6, CAM.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)));
+      syncReadout(); requestRender();
+    }, { passive: false });
+    cv.addEventListener('dblclick', function () { applyView('reset'); });
+  }
+}
+function savePng() {
+  if (!renderer) return false;
+  render();
+  const url = q('main').toDataURL('image/png');
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '环面路径_n' + S.n + '_k' + S.k + '_R' + S.R + '.png';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  return true;
+}
+function paramText() {
+  return 'R=' + S.R + ', n=' + S.n + ', k=' + S.k + ', r=' + S.r + ', p=' + S.p +
+         ', s=' + S.s + ', t=' + S.t + '\nshow={' + S.show.join(',') + '}, extra={' + S.extra.join(',') + '}';
+}
+function copyParams() {
+  const txt = paramText();
+  const note = q('cpNote');
+  const done = function (ok) {
+    if (note) note.textContent = ok ? '已复制到剪贴板：' + txt.replace(/\n/g, ' ') : '复制失败，请手动选取：' + txt;
+  };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { done(true); }, function () { done(false); });
+      return true;
+    }
+  } catch (e) { /* 落到 fallback */ }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand && document.execCommand('copy');
+    document.body.removeChild(ta); done(!!ok);
+  } catch (e2) { done(false); }
+  return true;
+}
+
+/* ---------- 12. 尺寸 ---------- */
+function onResize() {
+  const st = q('stage');
+  if (!st || !renderer) return;
+  const cs = window.getComputedStyle(st);
+  const aw = st.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
+  const ah = st.clientHeight - parseFloat(cs.paddingTop || 0) - parseFloat(cs.paddingBottom || 0);
+  const side = Math.max(180, Math.round(Math.min(aw, ah) - 24));
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  renderer.setPixelRatio(dpr);
+  renderer.setSize(side, side, true);
+  requestRender();
+}
+
+/* ---------- 13. 启动 ---------- */
+function boot() {
+  const cv = q('main');
+  if (!cv) return false;
+  if (typeof THREE === 'undefined') {
+    const h = q('hint');
+    if (h) h.innerHTML = '<b>Three.js 未加载</b>（内联库缺失或被浏览器拦截）';
+    return false;
+  }
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false,
+                                         preserveDrawingBuffer: true });
+  } catch (e) {
+    renderer = null;
+    const h = q('hint');
+    if (h) h.innerHTML = '<b>WebGL 初始化失败</b>：' + (e && e.message ? e.message : String(e)) +
+      '<br>请用较新的 Chrome / Edge 打开，或在浏览器设置里开启硬件加速。';
+    return false;
+  }
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(CFG.FOV, 1, 0.1, 400);
+  scene.add(camera);
+  scene.add(new THREE.AmbientLight(new THREE.Color(AMBIENT[0], AMBIENT[1], AMBIENT[2]), LIGHT_SCALE));
+  lights = LIGHTS.map(function (L) {
+    const dl = new THREE.DirectionalLight(new THREE.Color(L.c[0], L.c[1], L.c[2]), LIGHT_SCALE);
+    dl.position.set(0, 0, 20);
+    scene.add(dl); scene.add(dl.target);
+    return dl;
+  });
+  syncControls(); syncReadout(); bindAll(); onResize();
+  window.addEventListener('resize', onResize);
+  rafId = requestAnimationFrame(loop);
+  render();
+  return true;
+}
+
+/* ---------- 14. 测试导出 ---------- */
+if (typeof globalThis !== 'undefined') {
+  globalThis.__T = {
+    S: S, CAM: CAM, RANGE: RANGE, CFG: CFG, C: C, LIGHTS: LIGHTS, AMBIENT: AMBIENT,
+    SHOW_ITEMS: SHOW_ITEMS, EXTRA_ITEMS: EXTRA_ITEMS, PRESETS: PRESETS,
+    Torus: Torus, TorusNormal: TorusNormal, TorusPath: TorusPath,
+    TorusPathPoints: TorusPathPoints, closePath: closePath,
+    pathCurve: pathCurve, aroundCurve: aroundCurve, throughCurve: throughCurve,
+    has: has, buildScene: buildScene, gcd: gcd, knotName: knotName,
+    setP: setP, clampTo: clampTo, toggleItem: toggleItem, setShow: setShow, setExtra: setExtra,
+    setPreset: setPreset, resetOrig: resetOrig, applyView: applyView, setBg: setBg,
+    setSpin: setSpin, setAuto: setAuto,
+    contentRadius: contentRadius, fitDist: fitDist, camPos: camPos, applyCam: applyCam,
+    syncControls: syncControls, syncReadout: syncReadout, onResize: onResize,
+    render: render, boot: boot, markDirty: markDirty, paramText: paramText,
+    THREE: (typeof THREE !== 'undefined' ? THREE : null)
+  };
+}
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+}
+})();</script>
+</body>
+</html>

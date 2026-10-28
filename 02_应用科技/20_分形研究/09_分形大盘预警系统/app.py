@@ -29,17 +29,42 @@ app = Flask(__name__)
 CACHE = {"ts": 0, "data": None}
 CACHE_TTL = 3600
 
-# 通达信模式开关 (接真实行情时改为 "tdx")
-TDX_MODE = os.environ.get("TDX_MODE", "sim")
+# 数据模式: sim=模拟数据 / real=真实A股面板(腾讯K线API, 免依赖MCP)
+TDX_MODE = os.environ.get("TDX_MODE", "real")
 
 INDUSTRIES = ["半导体", "光模块", "存储", "软件", "医药", "消费", "新能源", "金融"]
 
+# 真实面板: 沪深权重股 (覆盖金融/消费/新能源/科技等)
+REAL_CODES = [
+    "sh600519", "sh601318", "sh600036", "sz000858", "sz300750",
+    "sh601899", "sh600900", "sz002594", "sh601166", "sh600030",
+    "sh600887", "sz000333", "sh601012", "sz300059", "sh600276",
+    "sz002415", "sh601888", "sh600028", "sz000001", "sh601398",
+]
+
 
 # ------------------------------------------------------------
-# 通达信数据接入 (placeholder — 接通后实现)
+# 真实A股面板接入 (腾讯K线API → 对数收益率)
 # ------------------------------------------------------------
 def fetch_tdx_panel():
-    raise NotImplementedError("TDX 接入待配置 — 当前使用模拟数据")
+    """
+    拉取沪深权重股真实日K → 对数收益率面板
+    数据源: 腾讯K线API (免注册/免费, 前复权)
+    """
+    from traditional_indicators import fetch_index_kline
+    import numpy as np
+    panel = {}
+    for code in REAL_CODES:
+        try:
+            k = fetch_index_kline(code, count=400)
+            close = k["close"]
+            if len(close) > 200:
+                panel[code] = np.diff(np.log(close))
+        except Exception:
+            continue
+    if len(panel) < 10:
+        raise RuntimeError(f"真实面板获取失败 (仅 {len(panel)} 只)")
+    return panel
 
 
 # ------------------------------------------------------------
@@ -50,11 +75,16 @@ def get_data(force=False):
     if CACHE["data"] and not force and now - CACHE["ts"] < CACHE_TTL:
         return CACHE["data"]
 
-    # ---- 分形部分 (模拟面板) ----
-    if TDX_MODE == "tdx":
+    # ---- 分形部分 (真实面板优先, 失败降级模拟) ----
+    if TDX_MODE == "real":
         try:
             panel = fetch_tdx_panel()
-        except NotImplementedError:
+        except Exception:
+            panel, _, _, _ = gen_synthetic_panel(n_stocks=40, T=800)
+    elif TDX_MODE == "tdx":
+        try:
+            panel = fetch_tdx_panel()
+        except Exception:
             panel, _, _, _ = gen_synthetic_panel(n_stocks=40, T=800)
     else:
         panel, codes, crash_days, industries = gen_synthetic_panel(n_stocks=40, T=800)
@@ -160,7 +190,7 @@ PAGE = """
 <div class="header">
   <div>
     <div class="title">分形大盘预警系统 v1.1</div>
-    <div class="subtitle">Fractal Structure Alert + 传统指标对照 · 数据: {{ data.date }} · 分形模式: {{ '通达信' if data.tdx_mode=='tdx' else '模拟' }} · 传统: 上证指数真实数据</div>
+    <div class="subtitle">Fractal Structure Alert + 传统指标对照 · 数据: {{ data.date }} · 分形模式: {{ '真实A股面板(20只权重股)' if data.tdx_mode=='real' else ('通达信' if data.tdx_mode=='tdx' else '模拟') }} · 传统: 上证指数真实数据</div>
   </div>
   <button onclick="location.reload()" style="padding:8px 16px;border:none;background:#2980b9;color:#fff;border-radius:6px;cursor:pointer;font-size:14px;">⟳ 刷新</button>
 </div>

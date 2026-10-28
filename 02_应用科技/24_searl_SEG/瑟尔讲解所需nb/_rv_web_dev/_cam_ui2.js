@@ -1,0 +1,24 @@
+'use strict';
+const http = require('http'), fs = require('fs');
+const PORT = 9385;
+const getJSON = (u) => new Promise((res, rej) => { http.get(u, r => { let d = ''; r.on('data', c => d += c); r.on('end', () => { try { res(JSON.parse(d)) } catch (e) { rej(e) } }) }).on('error', rej) });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  const list = await getJSON('http://127.0.0.1:' + PORT + '/json/list');
+  const t = list.find(x => x.type === 'page' && /RecursiveExercisesVITori/.test(decodeURIComponent(x.url)));
+  const ws = new WebSocket(t.webSocketDebuggerUrl);
+  await new Promise(r => ws.addEventListener('open', r));
+  let seq = 0, pend = new Map();
+  ws.addEventListener('message', e => { const o = JSON.parse(e.data); if (o.id && pend.has(o.id)) { pend.get(o.id)(o); pend.delete(o.id); } });
+  const call = (m, p) => new Promise(res => { const id = ++seq; pend.set(id, res); ws.send(JSON.stringify({ id, method: m, params: p })) });
+  const ev = async x => { const r = await call('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true }); if (r.result && r.result.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0,500)); return r.result.result.value; };
+  await call('Runtime.enable'); await call('Page.enable');
+  await ev(`(function(){document.body.classList.remove('off'); var pn=document.querySelector('.panel'), c=document.getElementById('cardCam'); pn.scrollTop = c.offsetTop - 10;})()`);
+  await sleep(500);
+  const s = await call('Page.captureScreenshot', { format: 'png' });
+  fs.writeFileSync('_ui_view.png', Buffer.from(s.result.data, 'base64'));
+  const info = await ev(`(function(){var c=document.getElementById('cardCam'); var r=c.getBoundingClientRect();
+     return {top:Math.round(r.top),left:Math.round(r.left),w:Math.round(r.width),h:Math.round(r.height),scrollY:Math.round(window.scrollY),docH:document.body.scrollHeight, winH:window.innerHeight};})()`);
+  console.log(JSON.stringify(info));
+  ws.close(); process.exit(0);
+})().catch(e => { console.error('X', e.message); process.exit(1); });

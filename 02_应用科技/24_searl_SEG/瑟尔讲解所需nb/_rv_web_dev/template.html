@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分形环套环 · Recursive Exercises VI: Tori（nb 网页版）</title>
+<style>
+:root{
+  --bg:#0e0c14; --panel:#171426; --panel2:#1d1930; --line:#2c2544;
+  --txt:#e8e4f5; --dim:#9a92b8; --acc:#a97bff; --acc2:#6ee7ff; --warn:#ffcf6b;
+  --green:#3ddc84;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  margin:0;background:radial-gradient(1200px 700px at 30% 0%,#1a1530 0%,var(--bg) 60%);
+  color:var(--txt);font:14px/1.5 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+}
+header{padding:13px 18px 9px 18px;border-bottom:1px solid #221c38;
+  position:sticky;top:0;z-index:40;background:rgba(14,12,20,.86);backdrop-filter:blur(6px)}
+h1{margin:0;font-size:17px;font-weight:600;letter-spacing:.3px}
+h1 .en{color:var(--dim);font-size:12.5px;font-weight:400;margin-left:8px;letter-spacing:0}
+.sub{margin:3px 0 0;color:var(--dim);font-size:12px}
+.sub b{color:#c9b8ff;font-weight:600}
+
+#transport{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:9px}
+#transport .sp{color:var(--dim);font-size:11.8px}
+#bar{flex:1 1 180px;min-width:140px;height:5px;border-radius:4px;background:#332a52;
+  position:relative;cursor:pointer}
+#barfill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:4px;
+  background:linear-gradient(90deg,var(--acc),var(--acc2))}
+#tnum,#rvTag{font-family:Consolas,Menlo,monospace;color:var(--acc2);font-size:12px}
+#tnum{min-width:52px;text-align:right}
+#gifNote{color:var(--warn);font-size:11.6px;max-width:38ch;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+
+main{padding:14px 374px 46px 16px;transition:padding .22s ease}
+body.off main{padding-right:20px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(392px,1fr));gap:14px;align-items:start}
+.vc{background:linear-gradient(180deg,var(--panel),#141126);border:1px solid var(--line);
+  border-radius:12px;padding:11px 12px 12px;box-shadow:0 10px 26px rgba(0,0,0,.38)}
+.vc.full{grid-column:1/-1}
+.vc h3{margin:0 0 3px;font-size:13.6px;font-weight:600;color:#e4ddf6;display:flex;
+  align-items:center;gap:7px;flex-wrap:wrap}
+.vc h3 .src{font-size:11px;font-weight:400;color:var(--dim)}
+.vc .cap{margin:0 0 8px;font-size:11.6px;color:#8f87ab;line-height:1.6}
+.vc .cap code,.note code,.eq code{color:#cbb6ff;background:#221b3a;padding:0 4px;
+  border-radius:4px;font-family:Consolas,Menlo,monospace;font-size:11.3px}
+canvas{display:block;width:100%;border-radius:8px;background:#0b0912;
+  box-shadow:0 4px 14px rgba(0,0,0,.4)}
+canvas.cnb{aspect-ratio:500/350}
+canvas.c43{aspect-ratio:4/3}
+#cvMain{cursor:grab;touch-action:none}
+#cvMain.drag{cursor:grabbing}
+.eq{margin:9px 0 0;font-size:11.4px;font-family:Consolas,Menlo,monospace;color:#c9c1e6;
+  background:#120f20;border:1px solid #2a2342;border-radius:8px;padding:8px 10px;
+  white-space:pre-wrap;line-height:1.75;overflow-x:auto}
+.eq b{font-weight:600;color:#d9c9ff}
+.mini{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:3px 12px;font-size:11.5px;
+  font-family:Consolas,Menlo,monospace;margin-top:8px}
+.mini .k{color:var(--dim)}
+.mini .v{color:var(--acc2)}
+.mini .v.big{color:#ffd98a}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:11.4px;color:var(--dim)}
+.legend i{display:inline-block;width:15px;height:9px;border-radius:2px;margin-right:5px;
+  vertical-align:middle}
+.seq{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.seq figure{margin:0}
+.seq figcaption{font-size:11px;color:var(--dim);text-align:center;margin-top:4px;
+  font-family:Consolas,Menlo,monospace}
+.seq figcaption b{color:var(--acc2);font-weight:400}
+.sptab{width:100%;border-collapse:collapse;font-family:Consolas,Menlo,monospace;font-size:11.4px;
+  margin-top:6px}
+.sptab td{padding:1.5px 5px;border-bottom:1px solid #241e3a;color:var(--dim)}
+.sptab td.n{color:var(--acc2);text-align:right}
+.sptab td.b{color:#ffd98a;text-align:right}
+.sptab td.tag{color:#c9b8ff}
+
+.panel{position:fixed;top:12px;right:12px;width:352px;max-height:calc(100vh - 24px);
+  overflow-y:auto;overflow-x:hidden;padding:11px;z-index:50;
+  background:linear-gradient(180deg,var(--panel),#141126);
+  border:1px solid var(--line);border-radius:13px;
+  box-shadow:0 16px 40px rgba(0,0,0,.55);
+  transition:transform .22s ease,opacity .22s ease}
+body.off .panel{transform:translateX(calc(100% + 26px));opacity:0;pointer-events:none}
+.panel::-webkit-scrollbar{width:9px}
+.panel::-webkit-scrollbar-thumb{background:#372a58;border-radius:9px}
+.panel::-webkit-scrollbar-track{background:transparent}
+.panel h2{margin:0 0 8px;font-size:12.5px;cursor:pointer;user-select:none;
+  display:flex;align-items:center;gap:6px;color:#cfc6ea}
+.panel h2::after{content:"\25BE";color:var(--dim);font-size:10px;transition:transform .18s}
+.panel h2 .badge{margin-left:auto;font-size:10.5px;font-weight:400;color:var(--dim);
+  font-family:Consolas,Menlo,monospace}
+.card{background:var(--panel2);border:1px solid #251f3c;border-radius:10px;
+  padding:9px 11px;margin-bottom:8px}
+.card.fold h2{margin-bottom:0}
+.card.fold h2::after{transform:rotate(-90deg)}
+.card.fold > *:not(h2){display:none}
+
+#ptoggle{position:fixed;top:50%;right:374px;transform:translateY(-50%);z-index:60;
+  width:26px;height:52px;border-radius:9px 0 0 9px;cursor:pointer;
+  background:var(--panel);border:1px solid var(--line);border-right:none;
+  color:var(--acc);font-size:13px;line-height:1;transition:right .22s ease}
+body.off #ptoggle{right:0}
+#ptoggle:hover{color:#fff;background:#221c3a}
+
+.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.grow{display:grid;grid-template-columns:104px 1fr 62px;gap:7px;align-items:center;margin:7px 0}
+.grow .nm{color:var(--dim);font-size:12px;white-space:nowrap;display:flex;align-items:center;gap:5px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:3px;
+  background:#332a52;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;
+  background:var(--acc);border:2px solid #241c3d;cursor:pointer;
+  box-shadow:0 0 0 3px rgba(169,123,255,.18)}
+input[type=number]{width:100%;padding:3px 5px;font:12.5px/1.3 Consolas,Menlo,monospace;
+  color:var(--txt);background:#120f20;border:1px solid #332a52;border-radius:6px;text-align:right}
+input[type=number]:focus{border-color:var(--acc);background:#171331}
+select{padding:3px 7px;font-size:12.2px;color:var(--txt);background:#120f20;
+  border:1px solid #332a52;border-radius:7px;cursor:pointer;outline:none;max-width:100%}
+select:focus{border-color:var(--acc)}
+button{padding:4px 9px;font-size:12.2px;color:var(--txt);cursor:pointer;
+  background:#241d3c;border:1px solid #332a52;border-radius:7px;transition:.14s}
+button:hover{background:#2f2650;border-color:#4a3d75}
+button.on{background:linear-gradient(180deg,#6d43c9,#5a34ab);border-color:#8b63e0;color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.gg{padding:3px 7px;font-size:11.6px}
+label.nm{color:var(--dim);font-size:12.2px;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+input[type=checkbox]{accent-color:var(--acc);width:14px;height:14px;cursor:pointer}
+
+.note{font-size:11.6px;line-height:1.65;color:#a49cc0;margin:7px 0 0}
+.tag{display:inline-block;padding:0 6px;border-radius:20px;font-size:11px;
+  border:1px solid #3a3159;color:#c9b8ff;background:#1e1836;font-family:Consolas,Menlo,monospace}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>分形环套环<span class="en">Recursive Exercises VI: Tori</span></h1>
+  <p class="sub">把 <b>n 个圆环</b>摆成一圈，再在<b>每个环的主圆上</b>摆 n 个更小的环，如此递归 <b>g</b> 层 ——<br>
+     <code>generate</code> 只有 6 行，却长出一个「环里套环、环上生环」的分形。默认 a=5, p=3, g=1。</p>
+  <div id="transport">
+    <button id="bGif" title="绕相机轴扫一圈，把主视窗存成一张 GIF（单张 &lt; 5 MB）">🎞 导出 GIF</button>
+    <button id="bPng" class="gg" title="主视窗存一张 PNG">🖼 存 PNG</button>
+    <button id="bPlay">▶ 播放旋转</button>
+    <button id="bReset">⟲ 复位</button>
+    <button id="bLoop" class="on">🔁 循环</button>
+    <span class="sp">速度</span>
+    <input type="range" id="sSpd" min="0.2" max="3" step="0.1" value="1" style="width:88px">
+    <div id="bar"><div id="barfill"></div></div>
+    <span id="tnum">0°</span>
+    <span id="rvTag">a=5 · p=3 · g=1</span>
+    <span id="gifNote"></span>
+  </div>
+</header>
+
+<main>
+  <div class="grid">
+
+    <div class="vc full" id="cardMain">
+      <h3>主视窗 · 递归环套环<span class="src">nb: Show[ParametricPlot3D[Apply[torus, h, 1], {φ,0,2π}, {θ,0,2π}]]</span>
+        <span class="tag" id="rvTag2">…</span></h3>
+      <p class="cap">每个环都是同一张曲面片：<b>φ 绕主圆一圈、θ 绕管一圈</b>。整个场景按<b>离视点远近</b>排序后绘制（远的先画），
+        所以近处的环会正确遮住远处的环。<br>
+        <b>鼠标拖动旋转 · 滚轮缩放 · 双击回到 nb 原版视角。</b></p>
+      <canvas id="cvMain" class="cnb"></canvas>
+      <div class="legend">
+        <span><i style="background:#739ff5"></i>L0 主环（主半径 a）</span>
+        <span><i style="background:#54dda0"></i>L1（a/2）</span>
+        <span><i style="background:#ffc14d"></i>L2（a/4）</span>
+        <span><i style="background:#ff738f"></i>L3（a/8）</span>
+        <span>管半径恒为 <b>0.5</b></span>
+      </div>
+      <div class="mini" id="mMain"></div>
+    </div>
+
+    <div class="vc full" id="cardSeq">
+      <h3>四个层次定格<span class="src">同一个 p，g 从 1 长到 4</span></h3>
+      <p class="cap">环数 = <code>1 + p + p² + … + p^g</code>。g=1 是 nb 的默认（4 个环）；一路到 g=4，就是 121 个环堆成的一颗球。
+        <b>注意最深那层的环有多「胖」</b>：主半径只有 a/2^g，管半径却还是 0.5。</p>
+      <div class="seq">
+        <figure><canvas id="cvQ0" class="c43"></canvas><figcaption><b>g=1</b> · <span id="sq0">4</span> 环</figcaption></figure>
+        <figure><canvas id="cvQ1" class="c43"></canvas><figcaption><b>g=2</b> · <span id="sq1">13</span> 环</figcaption></figure>
+        <figure><canvas id="cvQ2" class="c43"></canvas><figcaption><b>g=3</b> · <span id="sq2">40</span> 环</figcaption></figure>
+        <figure><canvas id="cvQ3" class="c43"></canvas><figcaption><b>g=4</b> · <span id="sq3">121</span> 环</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="vc" id="cardSpec">
+      <h3>层级账本<span class="src">每层的环数 / 主半径 / 细分数</span></h3>
+      <p class="cap">主半径严格 <b>逐层减半</b>（<code>sU(L) = a / 2^L</code>），是因为 <code>u1 = (sU/(2 sV))·v</code> 把新切向量的长度恰好压成一半。</p>
+      <table class="sptab" id="stTab"></table>
+      <p class="note" id="stNote"></p>
+    </div>
+
+    <div class="vc" id="cardInfo">
+      <h3>nb 原文<span class="src">这一页的全部内容就是下面这两条式子</span></h3>
+      <div class="eq" id="eqBox"></div>
+      <p class="note" id="eqNote"></p>
+    </div>
+
+  </div>
+</main>
+
+<aside class="panel" id="panel">
+  <h2>⚙ 参数<span class="badge" id="pbadge">nb 三个控件</span></h2>
+
+  <div class="card" id="cardParam">
+    <h2>① a / p / g<span class="badge">nb 的全部输入</span></h2>
+    <div class="grow">
+      <span class="nm">a 厚度</span>
+      <input type="range" id="sA" min="1" max="10" step="1" value="5">
+      <input type="number" id="vA" min="1" max="10" step="1" value="5">
+    </div>
+    <div class="grow">
+      <span class="nm">p 每环数</span>
+      <input type="range" id="sP" min="2" max="4" step="1" value="3">
+      <input type="number" id="vP" min="2" max="4" step="1" value="3">
+    </div>
+    <div class="grow">
+      <span class="nm">g 层数</span>
+      <input type="range" id="sG" min="1" max="4" step="1" value="1">
+      <input type="number" id="vG" min="1" max="4" step="1" value="1">
+    </div>
+    <p class="note">原版：<code>{{a,5,"thickness"},10,1,-1}</code>、<code>{{p,3,"number of tori"},Range[2,4]}</code>、<code>{{g,1,"level"},Range[4]}</code>。<br>
+      <code>a</code> 同时决定顶层主环半径与初始切线长（<code>u={a,0,0}, v={0,a,0}</code>）；<code>p</code> 是每环里的子环数；<code>g</code> 是递归深度。</p>
+    <div class="row" style="margin-top:6px">
+      <button class="gg" data-preset="5,3,1">nb 默认 5,3,1</button>
+      <button class="gg" data-preset="5,3,2">5,3,2</button>
+      <button class="gg" data-preset="5,3,3">5,3,3</button>
+      <button class="gg" data-preset="5,4,4">5,4,4（341 环·重）</button>
+      <button class="gg" data-preset="10,2,4">10,2,4（细长）</button>
+      <button class="gg" data-preset="3,4,3">3,4,3（胖环）</button>
+    </div>
+  </div>
+
+  <div class="card" id="cardCam">
+    <h2>② 视角<span class="badge" id="bCam">3/4 正交</span></h2>
+    <div class="grow">
+      <span class="nm">方位 yaw</span>
+      <input type="range" id="sYaw" min="-180" max="180" step="1" value="-58">
+      <input type="number" id="vYaw" min="-180" max="180" step="1" value="-58">
+    </div>
+    <div class="grow">
+      <span class="nm">仰角 pit</span>
+      <input type="range" id="sPit" min="-89" max="89" step="1" value="26">
+      <input type="number" id="vPit" min="-89" max="89" step="1" value="26">
+    </div>
+    <div class="grow">
+      <span class="nm">缩放 zoom</span>
+      <input type="range" id="sZom" min="0.4" max="3.2" step="0.02" value="1">
+      <input type="number" id="vZom" min="0.4" max="3.2" step="0.02" value="1">
+    </div>
+    <div class="row" style="margin-top:2px">
+      <button class="gg" id="bCamNb">nb 原版（沿 z 正交）</button>
+      <button class="gg" data-cam="iso">3/4 等轴测</button>
+      <button class="gg" data-cam="3q">另一侧 3/4</button>
+      <button class="gg" data-cam="front">正视 z</button>
+      <button class="gg" data-cam="side">侧视</button>
+      <button class="gg" data-cam="top">俯视</button>
+    </div>
+    <p class="note">原版 <code>ViewPoint→{0,0,100}</code>（配 <code>ViewAngle→0.01</code> 的近正交）⇒ 相机在 <b>+z</b> 上沿 <b>−z</b> 看。<br>
+      本页全部视角都用<b>正交投影</b>（和 nb 一样），3/4 视角只是把相机绕着场景转。双击画布等于「nb 原版」。</p>
+  </div>
+
+  <div class="card" id="cardShow">
+    <h2>③ 显示</h2>
+    <div class="row" style="margin:6px 0">
+      <span class="nm" style="font-size:12px">配色</span>
+      <select id="selScheme" style="flex:1 1 120px">
+        <option value="level">层级配色（推荐）</option>
+        <option value="param">参数彩虹（近似原版）</option>
+        <option value="mono">单色银</option>
+      </select>
+    </div>
+    <div class="row" style="margin:6px 0">
+      <label class="nm"><input type="checkbox" id="ckWire"> 线框</label>
+      <label class="nm"><input type="checkbox" id="ckHalf"> 半透明</label>
+    </div>
+    <p class="note">「层级配色」按递归深度上色 —— 一眼看出哪几个环是同一层的（这也是本页想讲的事）。
+      「参数彩虹」按每只环自己的 <code>(φ,θ)</code> 参数上色，接近 <code>ParametricPlot3D</code> 不给 <code>ColorFunction</code> 时的样子。</p>
+  </div>
+
+  <div class="card" id="cardQual">
+    <h2>④ 曲面精细度</h2>
+    <div class="grow">
+      <span class="nm">倍率</span>
+      <input type="range" id="sQual" min="0.6" max="1.6" step="0.1" value="1" style="grid-column:2/4">
+    </div>
+    <p class="note">每只环的细分数按它在<b>屏幕上的周长</b>自适应：环越小、段数越少。
+      原版 <code>PlotPoints→20</code> 是固定 20×20；本页改成自适应，所以 g=4（341 环）也还能转得动。
+      播放旋转时会自动再降一档。</p>
+  </div>
+
+  <div class="card" id="cardHow">
+    <h2>⑤ 怎么读这张图</h2>
+    <p class="note">
+      ① <b>先停在 nb 默认（a=5, p=3, g=1）</b>：一个大环上挂着 3 个竖环，3 个竖环的主圆正好落在大环的主圆上。<br>
+      ② <b>把 g 推到 2</b>：每个竖环的主圆上又挂 3 个环 —— 递归就是这么长出来的。<br>
+      ③ <b>看「层级账本」</b>：L0 有 1 环、L1 有 p 环、L2 有 p² 环……主半径每层减半。<br>
+      ④ <b>把 a 拉小</b>（比如 1）：主环半径只剩 1，而管半径还是 0.5 —— 环被"管"塞满，变成一串胖珠。<br>
+      ⑤ <b>把 a 拉大</b>（比如 10）：管细、环大，g=3 时像一盘精致的金属线圈。<br>
+      ⑥ <b>p=4, g=4</b> 是极限（341 环）：会很重，可以先把精细度调低。<br>
+      ⑦ <b>相机是绕 z 轴（屏幕竖直方向）公转的</b>。p 为偶数时，子环所在方位角恰好左右对称，
+      整圈里的后半圈与前半圈一模一样 —— 所以 GIF 导出在这种情况下<b>只扫半圈</b>，同样的帧数换成更细的角度。
+    </p>
+  </div>
+
+  <div class="card" id="cardNb">
+    <h2>⑥ 与 nb 的对照</h2>
+    <p class="note">
+      <b>一字未改</b>：<code>torus</code> 的参数式（同一套 <code>û, v̂, ŵ</code> 三正交方向 + <code>sU</code> 主半径 + <code>r</code> 管半径）；
+      <code>generate</code> 的两个定义（基例 <code>{{u,v,t,0.5}}</code>、递归里 <code>u1=(sU/(2 sV))v</code>、<code>v1=(t1−t)×v</code>、<code>α=2π/n</code>、<code>i=1..n</code> 与 <code>Flatten[Append[p, generate[…,0]], 1]</code> 的拼接顺序）；
+      <code>1.{{a,0,0},{0,a,0},{0,0,0},p}</code> 的初值；<code>φ,θ ∈ [0,2π]</code>；<code>Boxed→False, Axes→False</code>；
+      <code>ImageSize→{500,350}</code>（画布保持 500:350）；<code>ViewPoint→{0,0,100}</code> + <code>ViewAngle→0.01</code> 的正交投影；三个控件与默认值。<br>
+      <b>网页版另加</b>：拖动旋转、缩放、层级配色、线框 / 半透明、层级账本、四个层次定格、GIF/PNG 导出、自适应精细度。<br>
+      <b>要说明的三点</b>：① 原版 <code>ParametricPlot3D</code> 的默认表面配色（依参数渐变的彩虹）本页只能近似，默认用的是<b>层级配色</b>；
+      ② 曲面细分数原版固定 <code>PlotPoints→20</code>，本页改成随屏幕尺寸自适应，逐像素质感不完全相同；
+      ③ 原版用的是 Mathematica 自己的 3D 合成，本页是画家算法逐面排序，遮挡关系一致但抗锯齿细节不同。<br>
+      <b>GIF 的扫描范围</b>：原版没有这个功能。本页默认绕相机轴扫一圈；当场景本身有「半圈对称」时（p 为偶数）
+      只扫半圈，否则后半圈只是前半圈的复本。
+    </p>
+  </div>
+</aside>
+
+<button id="ptoggle" title="收起 / 展开参数面板">▸</button>
+
+<script>
+/*__M3__*/
+/*__GIF__*/
+/*__APP__*/
+</script>
+</body>
+</html>

@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>财富分配与洛伦兹曲线可视化</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.6.0/math.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+            display: flex;
+            min-height: 100vh;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            position: absolute;
+            width: 100%;
+            top: 0;
+            left: 0;
+            margin-top: 10px;
+        }
+        .control-panel {
+            width: 300px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-right: 20px;
+            position: sticky;
+            top: 20px;
+            height: calc(100vh - 60px);
+            overflow-y: auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .chart-container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .subplot-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .subplot {
+            flex: 1;
+            min-width: 400px;
+            height: 300px;
+            background: white;
+            border-radius: 8px;
+            padding: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .slider-with-input {
+            margin-bottom: 15px;
+        }
+        .slider-container {
+            margin-bottom: 5px;
+        }
+        .input-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 5px;
+        }
+        .input-container input[type="number"] {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="range"] {
+            width: 100%;
+        }
+        .value-display {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f4fc;
+            border-radius: 8px;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+        }
+        .result-summary {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f8f5;
+            border-radius: 8px;
+        }
+        .fixed-param {
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+        @media (max-width: 1000px) {
+            body {
+                flex-direction: column;
+            }
+            .control-panel {
+                width: auto;
+                position: static;
+                height: auto;
+                margin-right: 0;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>财富分配与洛伦兹曲线可视化</h1>
+    
+    <div class="control-panel">
+        <h2>参数设置</h2>
+        
+        <div class="fixed-param">
+            <p><strong>固定参数:</strong></p>
+            <p>a = 0.5</p>
+            <p>公式: L(n) = a - 0.5·n² + S/n</p>
+        </div>
+
+        <div class="slider-with-input">
+            <label for="SValue">线和 (S):</label>
+            <div class="slider-container">
+                <input type="range" id="SValue" min="1" max="21756735" value="4410" step="1">
+                <div class="value-display">
+                    <span>1</span>
+                    <span id="SValueDisplay">4,410</span>
+                    <span>21756735</span>
+                </div>
+            </div>
+            <div class="input-container">
+                <input type="number" id="SInput" min="1" max="21756735" value="4410" step="1">
+            </div>
+        </div>
+
+        <div class="slider-container">
+            <label for="startN">起始n值:</label>
+            <input type="number" id="startN" min="1" max="705" value="3">
+        </div>
+
+        <button id="updateBtn">计算并更新图表</button>
+        <div class="loading" id="loadingIndicator">计算中，请稍候...</div>
+
+        <div class="result-summary" id="resultSummary">
+            <h3>计算结果摘要:</h3>
+            <p id="sumN">n: </p>
+            <p id="sumN2">n²: </p>
+            <p id="sumLevel">Level: </p>
+            <p id="sumEnergy">Energy: </p>
+            <p id="giniCoeff">基尼系数: </p>
+            <p id="population">总人口: </p>
+            <p id="totalWealth">总财富: </p>
+        </div>
+
+        <div class="info">
+            <h3>公式说明:</h3>
+            <p>L(n) = 0.5 - 0.5·n² + S/n</p>
+            <p>其中:</p>
+            <ul>
+                <li>S: 线和 (可调整)</li>
+                <li>n: 整数变量 (从起始n值到自动计算的最大n值)</li>
+                <li>L(n): 计算结果 (当为整数时记录)</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="subplot-container">
+            <div class="subplot" id="nPlot"></div>
+            <div class="subplot" id="n2Plot"></div>
+        </div>
+        <div class="subplot-container">
+            <div class="subplot" id="levelPlot"></div>
+            <div class="subplot" id="energyPlot"></div>
+        </div>
+        <div class="chart-container" id="lorenzPlot"></div>
+    </div>
+
+    <script>
+        // 获取DOM元素
+        const SValueSlider = document.getElementById('SValue');
+        const SInput = document.getElementById('SInput');
+        const SValueDisplay = document.getElementById('SValueDisplay');
+        const startNInput = document.getElementById('startN');
+        const updateBtn = document.getElementById('updateBtn');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const sumN = document.getElementById('sumN');
+        const sumN2 = document.getElementById('sumN2');
+        const sumLevel = document.getElementById('sumLevel');
+        const sumEnergy = document.getElementById('sumEnergy');
+        const giniCoeff = document.getElementById('giniCoeff');
+        const population = document.getElementById('population');
+        const totalWealth = document.getElementById('totalWealth');
+
+        // 固定参数
+        const a = 0.5;
+
+        // 计算推荐n值
+        function calculateRecommendedN(S) {
+            // 使用牛顿迭代法求解方程 0 = a - 0.5·n² + S/n
+            let n = Math.sqrt(S / 0.5); // 初始猜测值
+
+            for (let i = 0; i < 10; i++) { // 迭代10次通常足够收敛
+                const f = a - 0.5 * n * n + S / n;
+                const df = -n - S / (n * n); // 导数
+                n = n - f / df;
+
+                // 防止负数或NaN
+                if (n <= 0 || isNaN(n)) {
+                    n = Math.sqrt(S / 0.5);
+                    break;
+                }
+            }
+
+            return Math.floor(n) + 3; // 取整数部分并加3作为缓冲
+        }
+
+        // 更新显示的值
+        function updateDisplayValues() {
+            const value = parseInt(SValueSlider.value);
+            SValueDisplay.textContent = value.toLocaleString();
+            SInput.value = value;
+        }
+
+        // 同步S值输入
+        function syncSValue(source) {
+            let value = parseInt(source.value);
+
+            // 验证输入范围
+            if (isNaN(value)) value = 4410;
+            if (value > 21756735) value = 21756735;
+
+            // 同步两个输入控件
+            SValueSlider.value = value;
+            SInput.value = value;
+
+            updateDisplayValues();
+        }
+
+        // 初始化显示值
+        updateDisplayValues();
+
+        // 事件监听
+        SValueSlider.addEventListener('input', () => syncSValue(SValueSlider));
+        SInput.addEventListener('input', () => syncSValue(SInput));
+
+        // 计算函数
+        function calculateResults() {
+            const S = parseInt(SValueSlider.value);
+            const startN = parseInt(startNInput.value);
+            const maxN = calculateRecommendedN(S);
+
+            const results_n = [];
+            const results_n2 = [];
+            const results_L = [];
+            const results_E = [];
+
+            for (let n = startN; n <= maxN; n++) {
+                const l_value = a - (0.5 * Math.pow(n, 2)) + (S / n);
+                if (l_value <= 0) break;
+
+                // 检查是否为整数（允许一定误差）
+                if (Math.abs(l_value - Math.round(l_value)) < 0.0001) {
+                    results_n.push(n);
+                    results_n2.push(Math.pow(n, 2));
+                    results_L.push(Math.round(l_value));
+                    results_E.push(n * S);
+                }
+            }
+
+            return {
+                S: S,
+                n: results_n,
+                n2: results_n2,
+                L: results_L,
+                E: results_E
+            };
+        }
+
+        // 计算洛伦兹曲线和基尼系数
+        function calculateLorenz(results) {
+            const sequence = [];
+
+            for (let i = 0; i < results.E.length; i++) {
+                sequence.push(...Array(results.n2[i]).fill(results.E[i] / results.n2[i]));
+            }
+
+            sequence.sort((a, b) => a - b);
+            const sampleCount = sequence.length;
+
+            const cw = [0];
+            for (let i = 0; i < sampleCount; i++) {
+                cw.push(cw[cw.length - 1] + sequence[i]);
+            }
+
+            const totalWealth = cw[cw.length - 1];
+            for (let i = 0; i < cw.length; i++) {
+                cw[i] = cw[i] / totalWealth;
+            }
+
+            const cp = [0];
+            for (let i = 1; i <= sampleCount; i++) {
+                cp.push(i / sampleCount);
+            }
+
+            let B = 0;
+            for (let i = 1; i <= sampleCount; i++) {
+                B += (cw[i] + cw[i - 1]) * (cp[i] - cp[i - 1]) / 2;
+            }
+
+            const A = 0.5 - B;
+            const gini_coefficient = A / (A + B);
+
+            return {
+                cp: cp,
+                cw: cw,
+                gini: gini_coefficient,
+                sequence: sequence,
+                totalWealth: totalWealth,
+                population: sampleCount,
+                poorest: sequence[0],
+                richest: sequence[sequence.length - 1]
+            };
+        }
+
+        // 创建水平条形图（通用）
+        function createHorizontalBarChart(data, title, color, containerId, isFunnel = false) {
+            const yLabels = data.map((_, i) => `Item ${data.length - i}`);
+            const maxVal = Math.max(...data);
+
+            // 如果是漏斗图（n²图），计算居中位置
+            const xValues = isFunnel ?
+                data.map(d => (maxVal - d) / 2) : // 计算居中位置
+                data; // 普通条形图使用原始数据
+
+            const trace = {
+                x: isFunnel ? data.map(d => d) : data, // 漏斗图使用原始数据作为宽度
+                y: yLabels,
+                type: 'bar',
+                orientation: 'h',
+                marker: {
+                    color: color,
+                    line: {
+                        width: 1
+                    }
+                },
+                hoverinfo: 'x',
+                text: data.map(String),
+                textposition: 'inside',
+                // 如果是漏斗图，设置基础位置
+                base: isFunnel ? xValues : 0
+            };
+
+            const annotations = data.map((d, i) => ({
+                x: isFunnel ? (maxVal / 2) : -0.05 * maxVal, // 漏斗图注释居中
+                y: yLabels[i],
+                text: String(d),
+                showarrow: false,
+                font: {
+                    color: 'purple',
+                    weight: 'bold'
+                },
+                xanchor: isFunnel ? 'center' : 'right' // 漏斗图注释居中
+            }));
+
+            const layout = {
+                title: title,
+                xaxis: {
+                    showgrid: true,
+                    zeroline: false,
+                    range: isFunnel ? [0, maxVal] : undefined // 漏斗图固定x轴范围
+                },
+                yaxis: {
+                    showticklabels: false,
+                    showgrid: false,
+                    zeroline: false
+                },
+                margin: {
+                    l: 50,
+                    r: 50,
+                    b: 50,
+                    t: 50,
+                    pad: 4
+                },
+                annotations: annotations,
+                bargap: isFunnel ? 0.1 : 0.4 // 漏斗图间距更小
+            };
+
+            Plotly.newPlot(containerId, [trace], layout);
+        }
+        // 创建洛伦兹曲线图
+        function createLorenzPlot(lorenzData, results, containerId) {
+            const middle_index = Math.floor(lorenzData.cp.length / 2);
+
+            const fig = {
+                data: [
+                    {
+                        x: lorenzData.cp,
+                        y: lorenzData.cw,
+                        mode: 'lines',
+                        name: '洛伦兹曲线',
+                        line: {color: 'blue', dash: 'dash'}
+                    },
+                    {
+                        x: lorenzData.cp,
+                        y: lorenzData.cp,
+                        mode: 'lines',
+                        name: '平等线',
+                        line: {color: 'red'}
+                    },
+                    {
+                        x: [lorenzData.cp[middle_index]],
+                        y: [lorenzData.cw[middle_index]],
+                        mode: 'markers',
+                        marker: {color: 'black', size: 10},
+                        name: '中点'
+                    },
+                    {
+                        x: lorenzData.cp.concat(lorenzData.cp.slice().reverse()),
+                        y: lorenzData.cw.concat(lorenzData.cp.slice().reverse()),
+                        fill: 'toself',
+                        fillcolor: 'red',
+                        opacity: 0.2,
+                        line: {color: 'rgba(255,255,255,0)'},
+                        name: '区域A'
+                    },
+                    {
+                        x: lorenzData.cp,
+                        y: lorenzData.cw,
+                        fill: 'tonexty',
+                        fillcolor: 'green',
+                        opacity: 0.2,
+                        line: {color: 'rgba(255,255,255,0)'},
+                        name: '区域B'
+                    }
+                ],
+                layout: {
+                    title: `总财富: ${lorenzData.totalWealth.toFixed(2)} | 基尼系数: ${lorenzData.gini.toFixed(3)}<br>最穷工资: ${lorenzData.poorest.toFixed(2)} | 最富工资: ${lorenzData.richest.toFixed(2)} | 人口: ${lorenzData.population}`,
+                    xaxis: {
+                        title: '人口百分比',
+                        tickformat: ',.0%',
+                        range: [0, 1]
+                    },
+                    yaxis: {
+                        title: '财富百分比',
+                        tickformat: ',.0%',
+                        range: [0, 1]
+                    },
+                    legend: {
+                        yanchor: "top",
+                        y: 0.99,
+                        xanchor: "left",
+                        x: 0.01
+                    },
+                    annotations: [
+                        {
+                            x: 0.5,
+                            y: 0.4,
+                            text: "A",
+                            showarrow: false,
+                            font: {size: 20, color: "black"}
+                        },
+                        {
+                            x: 0.75,
+                            y: 0.1,
+                            text: "B",
+                            showarrow: false,
+                            font: {size: 20, color: "black"}
+                        }
+                    ]
+                }
+            };
+
+            Plotly.newPlot(containerId, fig.data, fig.layout);
+        }
+
+        // 更新所有图表
+        function updateAllCharts() {
+            updateBtn.disabled = true;
+            loadingIndicator.style.display = 'block';
+
+            setTimeout(() => {
+                try {
+                    const results = calculateResults();
+                    const lorenzData = calculateLorenz(results);
+
+                    // 更新结果摘要
+                    sumN.textContent = `n: [${results.n.join(', ')}] 总和: ${results.n.reduce((a, b) => a + b, 0)}`;
+                    sumN2.textContent = `n²: [${results.n2.join(', ')}] 总和: ${results.n2.reduce((a, b) => a + b, 0)}`;
+                    sumLevel.textContent = `Level: [${results.L.join(', ')}] 总和: ${results.L.reduce((a, b) => a + b, 0)}`;
+                    sumEnergy.textContent = `Energy: [${results.E.join(', ')}] 总和: ${results.E.reduce((a, b) => a + b, 0)}`;
+                    giniCoeff.textContent = `基尼系数: ${lorenzData.gini.toFixed(3)}`;
+                    population.textContent = `总人口: ${lorenzData.population}`;
+                    totalWealth.textContent = `总财富: ${lorenzData.totalWealth.toFixed(2)}`;
+
+                    // 创建图表 - 注意n2Plot现在使用isFunnel=true
+                    createHorizontalBarChart(results.n, 'n值分布', '#2ecc71', 'nPlot');
+                    createHorizontalBarChart(results.n2, 'n²值分布', '#3498db', 'n2Plot', true); // 添加true参数表示漏斗图
+                    createHorizontalBarChart(results.L, 'Level值分布', '#e74c3c', 'levelPlot');
+                    createHorizontalBarChart(results.E, 'Energy值分布', '#f39c12', 'energyPlot');
+                    createLorenzPlot(lorenzData, results, 'lorenzPlot');
+
+                } catch (error) {
+                    console.error(error);
+                } finally {
+                    updateBtn.disabled = false;
+                    loadingIndicator.style.display = 'none';
+                }
+            }, 100);
+        }
+
+        // 初始计算和绘图
+        updateAllCharts();
+
+        // 点击按钮更新图表
+        updateBtn.addEventListener('click', updateAllCharts);
+
+        // 参数变化时自动更新图表
+        SValueSlider.addEventListener('change', updateAllCharts);
+        SInput.addEventListener('change', updateAllCharts);
+        startNInput.addEventListener('change', updateAllCharts);
+    </script>
+</body>
+</html>

@@ -1,0 +1,263 @@
+======================================================================
+MODULE: ThisWorkbook.cls
+======================================================================
+Attribute VB_Name = "ThisWorkbook"
+Attribute VB_Base = "0{00020819-0000-0000-C000-000000000046}"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = True
+Attribute VB_Exposed = True
+Attribute VB_TemplateDerived = False
+Attribute VB_Customizable = True
+
+
+======================================================================
+MODULE: 模块2.bas
+======================================================================
+Attribute VB_Name = "模块2"
+Sub 真理表主程序()
+a = Cells(2, 2)
+b = Cells(3, 2)
+c = Cells(4, 2)
+d = Cells(5, 2)
+'布局幻和列
+For i = 12 To d
+Cells(-8 + i, 5) = i
+Next i
+'布局阶数行
+For j = a To b
+Cells(3, 4 + j) = j
+Next j
+'布局幻和增量值
+
+For i = a To b
+u = i * (i ^ 2 + 1) / 2 - i
+v = (d - u) \ i + 1
+For j = 1 To v
+Cells(i * (j - 1) + u - 8, 7 - a + i) = j
+Next j
+Next i
+'统计数量
+For i = 1 To d
+t = 0
+For j = a To b
+If Cells(3 + i, 6 - a + j) > 0 Then t = t + 1
+Next j
+Cells(3 + i, 6) = t
+Next i
+Cells(3, 5) = "幻和序数"
+Cells(3, 6) = "共享个数统计"
+Cells(2, 7) = "幻方阶数"
+End Sub
+Sub 清除内容三()
+Range("d2:zt80000").Clear
+End Sub
+Sub 幻方阶数组合呈现()
+a = Cells(3, 3)
+b = Cells(4, 3)
+c = Cells(5, 3)
+d = Cells(6, 3)
+e = Cells(7, 3)
+
+s = 0
+For i = c To d
+
+If Sheets("布局表").Cells(i - 8, 6) = e Then
+s = s + 1
+t = 0
+Cells(s + 3, 5) = Sheets("布局表").Cells(i - 8, 5)
+Cells(s + 3, 4) = s
+For j = 1 To b
+If Sheets("布局表").Cells(i - 8, j + 6) > 0 Then t = t + 1: Cells(s + 3, t + 5) = Sheets("布局表").Cells(3, j + 6)
+Next j
+End If
+Next i
+Cells(2, 4) = s
+Cells(2, 5) = Str(e) + "个阶数组合" + "共有" + Str(s) + "个"
+
+Cells(3, 4) = "序数"
+Cells(3, 5) = "幻和"
+For i = 1 To e
+Cells(3, 5 + i) = "阶数" + Str(i)
+Next i
+
+For i = 1 To s
+w = 0
+For j = 1 To e
+If Cells(i + 3, j + 5) Mod 2 = 1 Then w = w + 1
+Next j
+Cells(i + 3, 6 + e) = w: Cells(i + 3, 7 + e) = Round(w / e, 8)
+Next i
+Cells(3, 6 + e) = "奇数阶个数"
+Cells(3, 7 + e) = "奇总比"
+End Sub
+Sub 获得指定的幻方阶数()
+a = Cells(7, 3)
+b = Cells(2, 4)
+c = Cells(10, 3)
+e = Cells(7, 3)
+Dim x(1 To 8)
+
+For k = 1 To c
+x(k) = Cells(10 + k, 3)
+Next k
+t = 0
+For i = 1 To b
+
+w = 0
+For k = 1 To c
+For j = 1 To a
+If Cells(i + 3, j + 5) = x(k) Then w = w + 1
+Next j
+Next k
+
+If w = c Then
+For y = 1 To a + 3
+ Cells(3 + t, 18 + y) = Cells(i + 3, 4 + y)
+ Next y
+ t = t + 1
+End If
+Next i
+Cells(1, 20) = "包含指定的幻方阶数的组合为" + Str(t) + "个"
+If t = 0 Then Cells(2, 20) = "这几个阶数不能共享"
+
+Cells(2, 19) = "幻和"
+For i = 1 To e
+Cells(2, 19 + i) = "阶数" + Str(i)
+Next i
+Cells(2, 20 + e) = "奇数阶个数"
+Cells(2, 21 + e) = "奇总比"
+
+End Sub
+
+
+
+
+======================================================================
+MODULE: Sheet4.cls
+======================================================================
+Attribute VB_Name = "Sheet4"
+Attribute VB_Base = "0{00020820-0000-0000-C000-000000000046}"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = True
+Attribute VB_Exposed = True
+Attribute VB_TemplateDerived = False
+Attribute VB_Customizable = True
+
+
+======================================================================
+MODULE: Sheet3.cls
+======================================================================
+Attribute VB_Name = "Sheet3"
+Attribute VB_Base = "0{00020820-0000-0000-C000-000000000046}"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = True
+Attribute VB_Exposed = True
+Attribute VB_TemplateDerived = False
+Attribute VB_Customizable = True
+
+
+======================================================================
+MODULE: 模块10.bas
+======================================================================
+Attribute VB_Name = "模块10"
+Sub 幻方阶数组合()
+a = Cells(5, 2)
+b = Cells(3, 2)
+c = Cells(6, 2)
+d = Cells(7, 2)
+u = -c
+For k = c To d
+u = u + k
+s = 0
+For i = 1 To a
+
+If Sheets("真理表").Cells(i + 3, 4) >= k Then
+s = s + 1
+t = 0
+For j = 1 To b
+If Sheets("真理表").Cells(i + 3, j + 6) <> "*" Then
+t = t + 1
+Cells((s - 1) * 4 + 3, t + u + 3) = Sheets("真理表").Cells(3, j + 6)
+f = Cells((s - 1) * 4 + 3, t + u + 3)
+Cells((s - 1) * 4 + 4, t + u + 3) = Sheets("真理表").Cells(i + 3, j + 6)
+g = Cells((s - 1) * 4 + 4, t + u + 3)
+Cells((s - 1) * 4 + 5, t + u + 3) = (g - 2) * f + (f * f + 1) * f / 2
+Cells((s - 1) * 4 + 2, u + 4) = "第" + Str(s) + "个幻方阶数组合"
+End If
+Next j
+End If
+Next i
+Cells(1, u + 4) = Str(k) + "个阶数组合" + "共有" + Str(s) + "个"
+Cells(2, u + 8) = k: Cells(2, u + 9) = s
+Cells(1, u + 8) = "共享个数": Cells(1, u + 9) = "组合总数"
+Next k
+End Sub
+Sub 无用数无共享数统计()
+a = Cells(5, 2)
+s = 1
+For i = 1 To a
+u = Sheets("真理表").Cells(i + 4, 6) - Sheets("真理表").Cells(i + 3, 6)
+If u = 1 Then GoTo 123456
+If u = 2 Then s = s + 1: Cells(s, 3) = Sheets("真理表").Cells(i + 3, 6) + 1
+If u = 3 Then
+s = s + 1: Cells(s, 3) = Sheets("真理表").Cells(i + 3, 6) + 1
+s = s + 1: Cells(s, 3) = Sheets("真理表").Cells(i + 3, 6) + 2
+End If
+123456
+Next i
+Cells(1, 3) = "0个阶数组合" + "共有" + Str(s - 1) + "个"
+
+End Sub
+
+Sub 呈现指定的幻方阶数()
+a = Cells(2, 8)
+b = Cells(2, 9)
+c = Cells(22, 2)
+
+Dim x(1 To 8)
+For k = 1 To c
+x(k) = Cells(22 + k, 2)
+Next k
+t = 0
+For i = 1 To b
+w = 0
+For k = 1 To c
+For j = 1 To a
+If Cells((i - 1) * 4 + 3, j + 3) = x(k) Then w = w + 1
+Next j
+Next k
+If w = c Then
+For y = 1 To a
+ Cells(3 + t, 18 + y) = Cells((i - 1) * 4 + 3, 3 + y)
+ Next y
+ Cells(3 + t, 18 + a + 1) = Cells((i - 1) * 4 + 5, 4)
+t = t + 1
+End If
+Next i
+Cells(2, 20) = "包含指定的幻方阶数的组合"
+End Sub
+
+Sub 最值和共享值()
+a = Cells(2, 8)
+b = Cells(2, 9)
+Cells(2, 13) = "序数": Cells(2, 14) = "共享值": Cells(2, 15) = "最小阶数": Cells(2, 16) = "最大阶数"
+ For i = 1 To b
+Cells(i + 2, 13) = i
+Cells(i + 2, 14) = Cells((i - 1) * 4 + 5, 4)
+Cells(i + 2, 15) = Cells((i - 1) * 4 + 3, 4)
+Cells(i + 2, 16) = Cells((i - 1) * 4 + 3, 3 + a)
+Next i
+End Sub
+
+Sub 清除内容()
+Range("c1:zt80000").Clear
+End Sub
+
+Sub 清除内容二()
+Range("s1:zt80000").Clear
+End Sub
+
+

@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>循环素数 · 德布罗意物质波轨道</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#070b14;color:#dbe6f5;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","WenQuanYi Micro Hei","Microsoft YaHei",sans-serif}
+  #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+  .glass{background:rgba(14,21,36,.9);border:1px solid rgba(120,180,255,.20);
+    border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.45);backdrop-filter:blur(8px)}
+
+  #hud{position:fixed;left:10px;top:10px;z-index:40;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100vw - 20px)}
+  .btn{padding:7px 11px;font-size:12px;border-radius:9px;cursor:pointer;user-select:none;
+    background:rgba(24,34,56,.95);border:1px solid rgba(120,180,255,.28);color:#cfe0f7;white-space:nowrap}
+  .btn:hover{background:rgba(40,60,96,.98);border-color:rgba(140,200,255,.55)}
+  .btn.on{background:#1d5fa8;border-color:#4aa8ff;color:#fff}
+
+  #panels{position:absolute;inset:0;pointer-events:none;z-index:30}
+  .panel{position:absolute;width:268px;pointer-events:auto;font-size:12px;overflow:hidden}
+  .hd{display:flex;align-items:center;gap:6px;padding:8px 10px;cursor:grab;
+    background:linear-gradient(180deg,rgba(40,60,96,.75),rgba(20,30,52,.6));
+    border-bottom:1px solid rgba(120,180,255,.18)}
+  .hd b{font-size:12.5px;font-weight:600;flex:1;color:#eaf2ff;letter-spacing:.3px}
+  .hd .tog{cursor:pointer;opacity:.75;font-size:11px;padding:1px 5px;border-radius:5px;
+    border:1px solid rgba(120,180,255,.3)}
+  .bd{padding:9px 10px 11px;max-height:62vh;overflow-y:auto}
+  .panel.collapsed .bd{display:none}
+  .row{margin:0 0 9px}
+  .row.faded{opacity:.42;pointer-events:none}
+  .lb{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:#9fb4d4;margin-bottom:3px}
+  .lb i{font-style:normal;color:#7fd3ff;font-variant-numeric:tabular-nums}
+  select{width:100%;padding:5px 6px;font-size:11.5px;border-radius:7px;background:#101a2c;
+    color:#dbe6f5;border:1px solid rgba(120,180,255,.25);outline:none}
+  input[type=range]{width:100%;height:20px;-webkit-appearance:none;background:transparent;margin:0}
+  input[type=range]::-webkit-slider-runnable-track{height:3px;background:rgba(120,180,255,.25);border-radius:3px}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;margin-top:-6px;
+    border-radius:50%;background:#4aa8ff;border:2px solid #0b1220;box-shadow:0 0 6px rgba(74,168,255,.7)}
+  input[type=range]::-moz-range-track{height:3px;background:rgba(120,180,255,.25)}
+  input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid #0b1220;border-radius:50%;background:#4aa8ff}
+  .ck{display:flex;align-items:center;gap:7px;font-size:11.5px;color:#c3d3ea;cursor:pointer;padding:2px 0}
+  .ck input{width:15px;height:15px;accent-color:#4aa8ff}
+  .note{font-size:10.5px;line-height:1.65;color:#93a8c8;background:rgba(10,16,30,.6);
+    border-left:2px solid #4aa8ff;padding:6px 8px;border-radius:0 7px 7px 0;margin:2px 0 9px}
+  .note code{color:#ffd479;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  .stat{display:flex;justify-content:space-between;font-size:11px;padding:2.5px 0;
+    border-bottom:1px dashed rgba(120,180,255,.12)}
+  .stat span{color:#8fa6c6}.stat b{color:#eaf2ff;font-weight:600;font-variant-numeric:tabular-nums}
+  #ifc{width:100%;height:66px;display:block;margin-top:7px;border-radius:7px;background:rgba(8,13,26,.85);
+    border:1px solid rgba(120,180,255,.15)}
+  #tip{position:fixed;z-index:50;pointer-events:none;display:none;padding:7px 9px;font-size:11px;
+    line-height:1.55;max-width:230px;border-radius:9px;background:rgba(8,14,28,.96);
+    border:1px solid rgba(120,200,255,.35);color:#dbe6f5;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+  #tip .k{color:#8fa6c6}#tip .v{color:#7fd3ff;font-variant-numeric:tabular-nums}
+  #hint{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:20;font-size:10.5px;
+    color:#6f86a8;background:rgba(8,13,26,.7);padding:4px 10px;border-radius:20px;pointer-events:none;
+    white-space:nowrap;max-width:96vw;overflow:hidden;text-overflow:ellipsis}
+  body.light{background:#eef2f8}
+  body.mobile #panels{position:fixed;left:0;right:0;bottom:0;top:auto;height:46vh;
+    overflow-y:auto;overflow-x:hidden;pointer-events:auto;display:none;
+    background:rgba(6,10,20,.86);border-top:1px solid rgba(120,180,255,.25);padding:8px 8px 60px}
+  body.mobile #panels.show{display:block}
+  body.mobile .panel{position:static!important;width:100%;margin-bottom:8px}
+  body.mobile .bd{max-height:none}
+  @media (max-width:760px){ #hud .btn{padding:6px 9px;font-size:11.5px} }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="hud" class="glass" style="padding:6px">
+  <div class="btn" id="bPanels">☰ 参数面板</div>
+  <div class="btn" id="bPlay">▶ 动画</div>
+  <div class="btn" id="bFit">⤢ 适配</div>
+  <div class="btn" id="bZoomIn">＋</div>
+  <div class="btn" id="bZoomOut">－</div>
+  <div class="btn" id="bReset">↺ 重置</div>
+  <div class="btn" id="bPng">⤓ PNG</div>
+</div>
+
+<div id="panels"></div>
+<div id="tip"></div>
+<div id="hint">滚轮/双指缩放 · 拖拽平移 · 悬停某圈看它的波数与闭合误差</div>
+
+<script>
+"use strict";
+/* =======================================================================
+   循环素数 A068652  →  德布罗意物质波轨道
+   ---------------------------------------------------------------------
+   模型：
+     数字/值 v  →  相对波数 f(v)
+     德布罗意：λ = h/p ，k = 2π/λ ，取 p ∝ f(v)  ⇒  k_i = 2π·f(v_i)/λ₀
+     第 i 圈（由内到外，等间距）：r_i = r₀ + i·Δr ，周长 C_i = 2π·r_i
+     绕行波数（Bohr–Sommerfeld 量子数） w_i = C_i/λ_i = k_i·r_i
+       ⇒  w_i = G · f(v_i) · (r_i / R₁)^κ
+     量子化：w_i 取整为 n_i（闭合），残差 δ_i = w_i − n_i（接缝误差）
+     波函数：ψ_i(θ,t) = A_i·cos(n_i·θ + φ₀ − ω_i·t)   （φ₀ 全圈一致 → 起点对齐 +x 轴）
+     色散：ω ∝ k⁰ / k¹ / k²（德布罗意物质波）/ k⁻¹
+   ======================================================================= */
+
+const TAU = Math.PI*2;
+
+/* ---------- 数据：A068652 前 55 项（非 repunit 全部）+ 最后两名 R19 / R23 ---------- */
+const TERMS_BASE = ("2 3 5 7 11 13 17 31 37 71 73 79 97 113 131 197 199 311 337 373 719 733 "+
+"919 971 991 1193 1931 3119 3779 7793 7937 9311 9377 11939 19391 19937 37199 39119 "+
+"71993 91193 93719 93911 99371 193939 199933 319993 331999 391939 393919 919393 "+
+"933199 939193 939391 993319 999331").split(" ");
+const REPS = ["1".repeat(19), "1".repeat(23)];   // R19 = a(56), R23 = a(57)
+
+/* ---------- 状态 ---------- */
+const DEF = {
+  grain:"term", includeRep:false, source:"last",
+  fmap:"linear", normalize:false, gain:1.0, kappa:0.40, R1:120, quantize:true,
+  r0:70, dr:16, amp:6.0, ampTrend:0.15, lw:1.3, clampAmp:true,
+  waveType:"travel", phase:"crest", omega0:0.80, disp:"k2", dir:1, play:true, showStart:true,
+  colorMode:"digit", glow:0.45, alpha:0.92, showOrbit:true, showLabels:false, seamMark:false,
+  quality:1, bg:"dark", autoFit:true, showInterf:true
+};
+let S = Object.assign({}, DEF);
+let userZoom = 1, panX = 0, panY = 0, t = 0, hover = -1;
+let rings = [], fmin = 1, fmax = 9, fitZ = 1;
+const DIGITCOL = {0:"#78909c",1:"#4fc3f7",2:"#ef5350",3:"#66bb6a",4:"#26c6da",
+                  5:"#ffee58",6:"#5c6bc0",7:"#ffa726",8:"#ec407a",9:"#ab47bc"};
+
+/* ---------- 面板定义 ---------- */
+const PANELS = [
+ {id:"p1", title:"① 数据 / 轨道粒度", x:10, y:56, open:true, items:[
+   ["select","grain","圈的粒度",[["term","每项一圈（55 / 57 圈）"],["class","每循环类一圈（19 / 21 圈）"],["digit","每位数字一圈（212 / 254 圈）"]]],
+   ["check","includeRep","含最后两名 R19 / R23"],
+   ["select","source","波数取值 v",[["last","末位数字 = N mod 10"],["first","首位数字"],["sum","数字和"],
+     ["sum9","数字和 mod 9"],["mod5","N mod 5"],["len","位数"],["mean","数字均值"]]],
+   ["note","<b>公式</b><br><code>r_i = r₀ + i·Δr</code>（等间距轨道）<br><code>λ = h/p</code>，<code>k = 2π/λ</code>，取 <code>p ∝ f(v)</code><br><code>w_i = k_i·r_i = G·f(v_i)·(r_i/R₁)^κ</code><br>取整闭合即 Bohr–Sommerfeld 量子化<br><code>δ_i = w_i − n_i</code> 为接缝误差"]
+ ]},
+ {id:"p2", title:"② 德布罗意波数映射", x:286, y:56, open:true, items:[
+   ["select","fmap","f(v)：值 → 相对波数",[["linear","线性 f=v"],["square","平方 f=v²"],["sqrt","平方根 f=√v"],
+     ["inv","倒数 f=1/v"],["log","对数 f=ln(1+v)"],["comp","mod10 互补 f=10−v"],["idx","素数码 1,3,7,9→1,2,3,4"],["mod9","f=v mod 9"]]],
+   ["check","normalize","归一化 f 到 1–9"],
+   ["slider","gain","波数增益 G",0.05,5,0.05],
+   ["slider","kappa","轨道耦合 κ（1 = 纯 Bohr n∝r）",0,1,0.02],
+   ["slider","R1","参考半径 R₁ (px)",20,400,5]
+ ]},
+ {id:"p3", title:"③ 轨道几何", x:562, y:56, open:true, items:[
+   ["slider","r0","内圈半径 r₀ (px)",10,300,2],
+   ["slider","dr","圈间距 Δr (px)（等间距）",2,60,0.5],
+   ["slider","amp","波振幅 A (px)",0,40,0.5],
+   ["slider","ampTrend","振幅随半径趋势",-1,1,0.05],
+   ["slider","lw","线宽",0.3,4,0.1],
+   ["check","clampAmp","限制 A ≤ 0.45·Δr（防串圈）"]
+ ]},
+ {id:"p4", title:"④ 相位 / 色散 / 动画", x:10, y:400, open:true, items:[
+   ["select","waveType","波型",[["travel","行波 cos(nθ−ωt)"],["stand","驻波 cos(nθ)·cos(ωt)"],["breathe","呼吸行波（振幅调制）"]]],
+   ["select","phase","起点相位（全圈对齐 +x 轴）",[["crest","波峰 φ₀ = 0"],["zero","零点上升 φ₀ = −π/2"],["trough","波谷 φ₀ = π"]]],
+   ["slider","omega0","基础角速度 ω₀",0,4,0.05],
+   ["select","disp","色散 ω(k)",[["k0","匀速 ω=ω₀（无色散）"],["k1","ω∝k（光子型）"],
+     ["k2","ω∝k²（德布罗意物质波）"],["km1","ω∝1/k"]]],
+   ["select","dir","传播方向",[["1","逆时针 +θ"],["-1","顺时针 −θ"]]],
+   ["check","play","▶ 播放动画"],
+   ["check","showStart","标出 +x 轴起点（相位对齐）"]
+ ]},
+ {id:"p5", title:"⑤ 配色 / 渲染", x:286, y:400, open:true, items:[
+   ["select","colorMode","配色依据",[["digit","按数字 1/3/7/9 分色"],["value","按波数大小（连续）"],
+     ["len","按位数"],["delta","按闭合误差 |δ|"],["order","按由内到外序号"],["mono","单色"]]],
+   ["slider","glow","辉光强度",0,1,0.05],
+   ["slider","alpha","不透明度",0.1,1,0.05],
+   ["check","autoFit","自动适配视图（缩放随圈数自适应）"],
+   ["check","showOrbit","显示基准圆轨道"],
+   ["check","showLabels","显示数字标签"],
+   ["check","seamMark","标记未闭合接缝"],
+   ["select","quality","渲染精度",[["0.6","低"],["1","中"],["1.8","高"]]],
+   ["select","bg","背景",[["dark","深空"],["darker","纯黑"],["light","浅色"]]]
+ ]},
+ {id:"p6", title:"⑥ 预设", x:562, y:400, open:true, items:[["preset"]]},
+ {id:"p7", title:"⑦ 实时读数", x:838, y:56, open:true, items:[["readout"]]}
+];
+
+/* ---------- 工具 ---------- */
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+let W = 0, H = 0, DPR = 1;
+function resize(){
+  DPR = Math.min(2, window.devicePixelRatio||1);
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+function rgba(hex,a){
+  const n = parseInt(hex.slice(1),16);
+  return "rgba("+(n>>16&255)+","+(n>>8&255)+","+(n&255)+","+a+")";
+}
+function canon(s){ let b=s; for(let i=1;i<s.length;i++){const r=s.slice(i)+s.slice(0,i); if(r<b) b=r;} return b; }
+
+/* ---------- 构建数据 ---------- */
+function termValue(s){
+  const ds = s.split("").map(Number), sum = ds.reduce((a,b)=>a+b,0);
+  switch(S.source){
+    case "last":  return ds[ds.length-1];
+    case "first": return ds[0];
+    case "sum":   return sum;
+    case "sum9":  { const m = sum%9; return m===0?9:m; }
+    case "mod5":  return +s % 5;
+    case "len":   return s.length;
+    case "mean":  return +(sum/s.length).toFixed(2);
+  }
+  return ds[ds.length-1];
+}
+function fRaw(v){
+  switch(S.fmap){
+    case "linear": return v;
+    case "square": return v*v;
+    case "sqrt":   return Math.sqrt(Math.max(0,v));
+    case "inv":    return 1/Math.max(1,v);
+    case "log":    return Math.log(1+Math.abs(v));
+    case "comp":   { const d = (Math.round(v)%10+10)%10; return d===0?10:10-d; }
+    case "idx":    { const i = [1,3,7,9].indexOf(Math.round(v)); return i<0?v:i+1; }
+    case "mod9":   { const m = Math.round(v)%9; return m===0?9:m; }
+  }
+  return v;
+}
+function buildRings(){
+  const terms = S.includeRep ? TERMS_BASE.concat(REPS) : TERMS_BASE.slice();
+  let items = [];
+  if(S.grain==="term"){
+    items = terms.map(s=>({label:s, value:termValue(s), len:s.length, last:s[s.length-1], extra:""}));
+  }else if(S.grain==="class"){
+    const m = new Map();
+    terms.forEach(s=>{ const c=canon(s); if(!m.has(c)) m.set(c,[]); m.get(c).push(s); });
+    items = [...m.keys()].map(c=>({label:c, value:termValue(c), len:c.length,
+      last:c[c.length-1], extra:"×"+m.get(c).length}));
+  }else{
+    const all = terms.join("");
+    for(const ch of all) items.push({label:ch, value:+ch, len:1, last:ch, extra:""});
+  }
+  const N = items.length;
+  const fr = items.map(it=>fRaw(it.value));
+  fmin = Math.min.apply(null,fr); fmax = Math.max.apply(null,fr);
+  const nf = S.normalize && fmax>fmin ? fr.map(f=>1+8*(f-fmin)/(fmax-fmin)) : fr;
+
+  rings = items.map((it,i)=>{
+    const r = S.r0 + i*S.dr;
+    const f = nf[i];
+    const w = S.gain * f * Math.pow(r/S.R1, S.kappa);
+    const n = S.quantize ? Math.max(1, Math.round(w)) : Math.max(0.05, w);
+    return Object.assign({}, it, {i, r, f, w, n, delta:w-n, lambda:TAU*r/n});
+  });
+  const nmax = Math.max.apply(null, rings.map(r=>r.n)) || 1;
+  rings.forEach(r=>{
+    const k = r.n/nmax;
+    r.omega = S.omega0 * (S.disp==="k0"?1 : S.disp==="k1"?k : S.disp==="k2"?k*k : 1/Math.max(k,0.02));
+    const u = N>1 ? i2u(r.i,N-1) : 0;
+    r.amp = S.amp * Math.pow(1+Math.abs(S.ampTrend), u*Math.sign(S.ampTrend));
+  });
+  if(S.clampAmp){ const cap = 0.45*S.dr; rings.forEach(r=> r.amp = Math.min(r.amp, cap)); }
+  const rmax = rings.length ? rings[rings.length-1].r : 1;
+  fitZ = Math.min(W,H)/2 / (rmax + S.amp + 14);
+  return rings;
+}
+function i2u(i,n){ return n<=0?0:i/n; }
+
+function colorOf(rg, a){
+  if(S.colorMode==="mono") return "rgba(127,211,255,"+a+")";
+  if(S.colorMode==="digit"){
+    const d = String(rg.last);
+    return rgba(DIGITCOL[d]||"#78909c", a);
+  }
+  if(S.colorMode==="value"){
+    const t = (rg.f-fmin)/((fmax-fmin)||1);
+    return "hsla("+(205+155*t)+",82%,"+(58+8*t)+"%,"+a+")";
+  }
+  if(S.colorMode==="len"){
+    const t = Math.min(1,(rg.len-1)/5);
+    return "hsla("+(200+140*t)+",80%,60%,"+a+")";
+  }
+  if(S.colorMode==="delta"){
+    const t = Math.min(1, Math.abs(rg.delta)/0.5);
+    return "hsla("+(130-130*t)+",85%,"+(58)+"%,"+a+")";
+  }
+  const n = rings.length||1, tt = rg.i/n;
+  return "hsla("+(tt*300)+",78%,62%,"+a+")";
+}
+function ph0(){
+  return S.phase==="crest" ? 0 : S.phase==="zero" ? -Math.PI/2 : Math.PI;
+}
+function psi(rg, th){
+  const A = rg.amp, ph = ph0();
+  if(S.waveType==="travel")  return A*Math.cos(rg.n*th + ph - S.dir*rg.omega*t);
+  if(S.waveType==="stand")   return A*Math.cos(rg.n*th + ph)*Math.cos(rg.omega*t);
+  return A*Math.cos(rg.n*th + ph - S.dir*rg.omega*t)*(0.65+0.35*Math.cos(rg.omega*t*0.35));
+}
+
+/* ---------- 绘制 ---------- */
+function bgFill(){
+  const b = S.bg;
+  ctx.fillStyle = b==="light" ? "#eef2f8" : b==="darker" ? "#000000" : "#070b14";
+  ctx.fillRect(0,0,W,H);
+  if(b!=="darker"){
+    const g = ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*0.7);
+    g.addColorStop(0, b==="light" ? "#ffffff" : "#0e1728");
+    g.addColorStop(1, b==="light" ? "#dde5f0" : "#05080f");
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  }
+}
+function draw(){
+  if(!rings.length) buildRings();
+  bgFill();
+  const z = S.autoFit ? fitZ*userZoom : userZoom;
+  const cx = W/2 + panX, cy = H/2 + panY;
+  ctx.save(); ctx.translate(cx,cy); ctx.scale(z,z);
+  ctx.lineJoin="round"; ctx.lineCap="round";
+
+  if(S.showOrbit){
+    ctx.lineWidth = Math.max(0.4, 0.6/z);
+    ctx.strokeStyle = S.bg==="light" ? "rgba(40,60,90,.13)" : "rgba(150,190,240,.10)";
+    for(const rg of rings){ ctx.beginPath(); ctx.arc(0,0,rg.r,0,TAU); ctx.stroke(); }
+  }
+  // +x 轴（相位对齐基准线）
+  const rmax = rings[rings.length-1].r;
+  ctx.strokeStyle = S.bg==="light" ? "rgba(30,60,110,.28)" : "rgba(120,200,255,.30)";
+  ctx.lineWidth = Math.max(0.4,0.8/z);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(rmax+S.amp+6,0); ctx.stroke();
+
+  const q = parseFloat(S.quality);
+  ctx.globalCompositeOperation = S.bg==="light" ? "source-over" : "lighter";
+  for(const rg of rings){
+    const steps = Math.max(120, Math.min(3600, Math.round((rg.n*13+90)*q)));
+    const isHv = rg.i===hover;
+    ctx.beginPath();
+    for(let s=0;s<=steps;s++){
+      const th = s/steps*TAU, rr = rg.r + psi(rg,th);
+      const x = rr*Math.cos(th), y = rr*Math.sin(th);
+      s ? ctx.lineTo(x,y) : ctx.moveTo(x,y);
+    }
+    const a = isHv ? 1 : S.alpha;
+    ctx.strokeStyle = colorOf(rg, a);
+    ctx.lineWidth = Math.max(0.5,(isHv? S.lw*2.2 : S.lw)/z);
+    if(S.glow>0){ ctx.shadowBlur = S.glow*10; ctx.shadowColor = colorOf(rg, Math.min(1,a*0.9)); }
+    else ctx.shadowBlur = 0;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    if(isHv){
+      ctx.beginPath(); ctx.arc(0,0,rg.r,0,TAU);
+      ctx.strokeStyle="rgba(255,255,255,.35)"; ctx.lineWidth=Math.max(0.4,0.7/z); ctx.stroke();
+    }
+    if(S.seamMark && !S.quantize){
+      const rr = rg.r + psi(rg,TAU);
+      ctx.beginPath(); ctx.arc(rr,0,Math.max(1.2,2.2/z),0,TAU);
+      ctx.fillStyle="rgba(255,90,90,.9)"; ctx.fill();
+    }
+    if(S.showStart){
+      const rr = rg.r + psi(rg,0);
+      ctx.beginPath(); ctx.arc(rr,0,Math.max(0.8,1.6/z),0,TAU);
+      ctx.fillStyle = S.bg==="light" ? "rgba(20,40,70,.75)" : "rgba(255,255,255,.8)"; ctx.fill();
+    }
+  }
+  ctx.globalCompositeOperation="source-over";
+
+  if(S.showLabels && rings.length<=60){
+    ctx.font = (11/z)+"px ui-monospace,Menlo,monospace";
+    ctx.textBaseline="middle";
+    for(const rg of rings){
+      const rr = rg.r + psi(rg,0);
+      ctx.fillStyle = S.bg==="light" ? "rgba(20,40,70,.8)" : colorOf(rg,0.95);
+      ctx.fillText(rg.label + (rg.extra||""), rr+4/z, 0);
+    }
+  }
+  ctx.restore();
+}
+
+/* ---------- 读数面板 ---------- */
+const statsEl = {};
+function updateReadout(){
+  const N = rings.length; if(!N) return;
+  const ns = rings.map(r=>r.n), ls = rings.map(r=>r.lambda);
+  const perfect = rings.filter(r=>Math.abs(r.delta)<0.01).length;
+  const rms = Math.sqrt(rings.reduce((a,r)=>a+r.delta*r.delta,0)/N);
+  const set = (k,v)=>{ if(statsEl[k]) statsEl[k].textContent = v; };
+  set("n", N + " 圈");
+  set("grain", S.grain==="term"?"每项一圈":S.grain==="class"?"每循环类一圈":"每位数字一圈");
+  set("rep", S.includeRep?"含 R19 / R23":"不含（止于 999331）");
+  set("r", S.r0.toFixed(0)+" → "+(S.r0+(N-1)*S.dr).toFixed(0)+" px");
+  set("nn", Math.min.apply(null,ns).toFixed(S.quantize?0:2)+" → "+Math.max.apply(null,ns).toFixed(S.quantize?0:2));
+  set("lam", Math.min.apply(null,ls).toFixed(1)+" → "+Math.max.apply(null,ls).toFixed(1)+" px");
+  set("perf", perfect+" / "+N+(S.quantize?"（已取整）":""));
+  set("rms", rms.toFixed(4));
+  set("om", (Math.min.apply(null,rings.map(r=>r.omega))).toFixed(3)+" → "+
+            (Math.max.apply(null,rings.map(r=>r.omega))).toFixed(3));
+  set("fps", lastFps.toFixed(0)+" fps");
+}
+let lastFps = 0, fpsT = performance.now(), fpsN = 0;
+function drawInterf(){
+  const c = document.getElementById("ifc"); if(!c || !rings.length) return;
+  const g = c.getContext("2d"), w = c.clientWidth||260, h = 66;
+  if(c.width !== Math.round(w*DPR)){ c.width=Math.round(w*DPR); c.height=Math.round(h*DPR); }
+  g.setTransform(DPR,0,0,DPR,0,0);
+  g.clearRect(0,0,w,h);
+  const M = 260, v = new Float64Array(M); let mx = 1e-9;
+  for(let j=0;j<M;j++){
+    const th = j/M*TAU; let s=0;
+    for(const rg of rings) s += psi(rg,th);
+    v[j] = s/rings.length; mx = Math.max(mx, Math.abs(v[j]));
+  }
+  g.strokeStyle="rgba(120,180,255,.22)"; g.lineWidth=1;
+  g.beginPath(); g.moveTo(0,h/2); g.lineTo(w,h/2); g.stroke();
+  g.strokeStyle="#7fd3ff"; g.lineWidth=1.3; g.beginPath();
+  for(let j=0;j<M;j++){
+    const x = j/(M-1)*w, y = h/2 - (v[j]/mx)*(h/2-5);
+    j? g.lineTo(x,y) : g.moveTo(x,y);
+  }
+  g.stroke();
+  g.fillStyle="rgba(160,190,225,.75)"; g.font="9px ui-monospace,monospace";
+  g.fillText("全圈在 +x 轴同相叠加后的干涉图样  |ψ|max="+mx.toFixed(2), 5, 10);
+}
+
+/* ---------- UI 构建 ---------- */
+function buildUI(){
+  const host = document.getElementById("panels");
+  const mobile = window.innerWidth <= 760;
+  document.body.classList.toggle("mobile", mobile);
+  PANELS.forEach(p=>{
+    const el = document.createElement("div");
+    el.className = "panel glass" + (p.open?"":" collapsed");
+    el.id = p.id;
+    if(!mobile){ el.style.left = p.x+"px"; el.style.top = p.y+"px"; }
+    const hd = document.createElement("div"); hd.className="hd";
+    hd.innerHTML = "<b>"+p.title+"</b><span class='tog'>"+(p.open?"−":"+")+"</span>";
+    const bd = document.createElement("div"); bd.className="bd";
+    hd.querySelector(".tog").onclick = e=>{
+      e.stopPropagation(); el.classList.toggle("collapsed");
+      hd.querySelector(".tog").textContent = el.classList.contains("collapsed")?"+":"−";
+    };
+    p.items.forEach(it=>{
+      const [type,key,label] = it;
+      if(type==="note"){
+        const d=document.createElement("div"); d.className="note"; d.innerHTML=label; bd.appendChild(d); return;
+      }
+      if(type==="preset"){ bd.appendChild(buildPresets()); return; }
+      if(type==="readout"){ bd.appendChild(buildReadout()); return; }
+      const row = document.createElement("div"); row.className="row"; row.dataset.key=key;
+      if(type==="slider"){
+        const [mn,mx,st] = [it[3],it[4],it[5]];
+        row.innerHTML = "<div class='lb'><span>"+label+"</span><i></i></div>"+
+          "<input type='range' min='"+mn+"' max='"+mx+"' step='"+st+"' value='"+S[key]+"'>";
+        const inp = row.querySelector("input"), out = row.querySelector("i");
+        const show = ()=> out.textContent = (+S[key]).toFixed(st<1?2:0);
+        show();
+        inp.oninput = ()=>{ S[key] = parseFloat(inp.value); show(); onChange(); };
+      }else if(type==="select"){
+        row.innerHTML = "<div class='lb'><span>"+label+"</span></div><select></select>";
+        const sel = row.querySelector("select");
+        it[3].forEach(o=>{ const op=document.createElement("option"); op.value=o[0]; op.textContent=o[1];
+          if(String(S[key])===String(o[0])) op.selected=true; sel.appendChild(op); });
+        sel.onchange = ()=>{ S[key] = (key==="dir"||key==="quality")?parseFloat(sel.value):sel.value; onChange(); };
+      }else if(type==="check"){
+        row.innerHTML = "<label class='ck'><input type='checkbox'><span>"+label+"</span></label>";
+        const c = row.querySelector("input"); c.checked = !!S[key];
+        c.onchange = ()=>{ S[key] = c.checked; onChange(); };
+      }
+      bd.appendChild(row);
+    });
+    el.appendChild(hd); el.appendChild(bd); host.appendChild(el);
+    if(!mobile) makeDraggable(el, hd);
+  });
+  // 数字位粒度时，波数取值失效
+  syncDisabled();
+}
+function syncDisabled(){
+  document.querySelectorAll(".row").forEach(r=>{
+    if(r.dataset.key==="source") r.classList.toggle("faded", S.grain==="digit");
+    if(r.dataset.key==="showLabels") r.classList.toggle("faded", rings.length>60);
+  });
+}
+function buildReadout(){
+  const w = document.createElement("div");
+  const rows = [["n","圈数"],["grain","粒度"],["rep","数据范围"],["r","半径 r"],["nn","绕行波数 n"],
+                ["lam","波长 λ"],["perf","完美闭合"],["rms","闭合误差 RMS"],["om","角速度 ω"],["fps","帧率"]];
+  rows.forEach(([k,lab])=>{
+    const d = document.createElement("div"); d.className="stat";
+    d.innerHTML = "<span>"+lab+"</span><b>–</b>"; w.appendChild(d);
+    statsEl[k] = d.querySelector("b");
+  });
+  const c = document.createElement("canvas"); c.id="ifc"; w.appendChild(c);
+  return w;
+}
+function buildPresets(){
+  const w = document.createElement("div"); w.className="grid2";
+  const P = [
+    ["默认 · 末位波数", {grain:"term",includeRep:false,source:"last",fmap:"linear",kappa:0.4,gain:1,
+      dr:16,r0:70,amp:6,colorMode:"digit",disp:"k2",quantize:true,phase:"crest",waveType:"travel"}],
+    ["Bohr 纯量子化 κ=1", {grain:"term",source:"last",kappa:1,gain:0.35,quantize:true,amp:5,disp:"k1"}],
+    ["mod 10 四族 κ=0", {grain:"term",source:"last",kappa:0,gain:1.4,quantize:true,amp:6,colorMode:"digit",disp:"k0"}],
+    ["按位数着色", {grain:"term",source:"len",fmap:"linear",kappa:0,colorMode:"len",quantize:true,amp:6}],
+    ["19 个循环类", {grain:"class",source:"last",fmap:"linear",kappa:0.5,gain:1,dr:30,r0:80,amp:11,colorMode:"digit",showLabels:true}],
+    ["212 位全展开", {grain:"digit",fmap:"linear",kappa:0.35,gain:1,dr:14,r0:60,amp:4,colorMode:"digit",showLabels:false}],
+    ["含 R19 / R23", {grain:"term",includeRep:true,source:"last",kappa:0.4,colorMode:"len",showLabels:true}],
+    ["数字和 mod 9", {grain:"term",source:"sum9",fmap:"linear",kappa:0,gain:1.6,colorMode:"value",quantize:true,amp:7}],
+    ["不取整（看接缝）", {quantize:false,seamMark:true,amp:6,kappa:0.4}],
+    ["孪生环 193939/199933", {grain:"class",source:"len",colorMode:"digit",showLabels:true,dr:60,r0:60,amp:20,kappa:0,gain:2}],
+    ["驻波模式", {waveType:"stand",disp:"k1",omega0:1.2,play:true}],
+    ["浅色 / 出版风", {bg:"light",glow:0,alpha:1,lw:1.1,showOrbit:true}]
+  ];
+  P.forEach(([name,obj])=>{
+    const b = document.createElement("div"); b.className="btn"; b.textContent=name;
+    b.style.fontSize="10.5px"; b.style.padding="7px 6px";
+    b.onclick = ()=>{ Object.assign(S,obj); refreshUI(); onChange(); };
+    w.appendChild(b);
+  });
+  return w;
+}
+function refreshUI(){
+  document.querySelectorAll(".row").forEach(r=>{
+    const k = r.dataset.key; if(!(k in S)) return;
+    const inp = r.querySelector("input[type=range]"), sel = r.querySelector("select"), ck = r.querySelector("input[type=checkbox]");
+    if(inp){ inp.value = S[k]; const st = parseFloat(inp.step)||1;
+      r.querySelector("i").textContent = (+S[k]).toFixed(st<1?2:0); }
+    if(sel) sel.value = String(S[k]);
+    if(ck) ck.checked = !!S[k];
+  });
+}
+function makeDraggable(el, hd){
+  let sx=0, sy=0, ox=0, oy=0, on=false;
+  hd.addEventListener("pointerdown", e=>{
+    if(e.target.classList.contains("tog")) return;
+    on=true; sx=e.clientX; sy=e.clientY;
+    ox=parseFloat(el.style.left)||0; oy=parseFloat(el.style.top)||0;
+    hd.setPointerCapture(e.pointerId);
+  });
+  hd.addEventListener("pointermove", e=>{
+    if(!on) return;
+    el.style.left = Math.max(2, Math.min(window.innerWidth-60, ox+e.clientX-sx))+"px";
+    el.style.top  = Math.max(2, Math.min(window.innerHeight-40, oy+e.clientY-sy))+"px";
+  });
+  hd.addEventListener("pointerup", e=>{ on=false; try{hd.releasePointerCapture(e.pointerId);}catch(_){} });
+}
+
+/* ---------- 交互 ---------- */
+function onChange(){
+  buildRings(); syncDisabled(); updateReadout(); draw(); if(S.showInterf) drawInterf();
+}
+cv.addEventListener("wheel", e=>{
+  e.preventDefault();
+  const f = Math.exp(-e.deltaY*0.0016);
+  userZoom = Math.max(0.15, Math.min(12, userZoom*f));
+  draw();
+}, {passive:false});
+
+let dragging=false, lastX=0, lastY=0;
+cv.addEventListener("pointerdown", e=>{
+  if(e.pointerType==="touch") return;
+  dragging=true; lastX=e.clientX; lastY=e.clientY; cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener("pointermove", e=>{
+  if(dragging){
+    panX += e.clientX-lastX; panY += e.clientY-lastY; lastX=e.clientX; lastY=e.clientY; draw(); return;
+  }
+  if(e.pointerType==="touch") return;
+  const z = S.autoFit ? fitZ*userZoom : userZoom;
+  const dx = (e.clientX-(W/2+panX))/z, dy = (e.clientY-(H/2+panY))/z;
+  const d = Math.hypot(dx,dy);
+  let idx = Math.round((d-S.r0)/S.dr);
+  idx = (idx<0||idx>=rings.length)? -1 : idx;
+  if(idx!==hover){ hover=idx; draw(); }
+  showTip(e.clientX, e.clientY, idx);
+});
+cv.addEventListener("pointerup", ()=>{ dragging=false; });
+cv.addEventListener("pointerleave", ()=>{ hover=-1; document.getElementById("tip").style.display="none"; draw(); });
+
+function showTip(x,y,idx){
+  const tip = document.getElementById("tip");
+  if(idx<0){ tip.style.display="none"; return; }
+  const rg = rings[idx];
+  tip.style.display="block";
+  const cl = S.colorMode==="digit" ? (DIGITCOL[String(rg.last)]||"") : "";
+  tip.innerHTML =
+    "<div style='font-size:13px;font-weight:700;color:"+(cl||"#7fd3ff")+";margin-bottom:3px'>"+
+      rg.label+(rg.extra?" "+rg.extra:"")+"</div>"+
+    "<div><span class='k'>圈序号</span> <span class='v'>"+(idx+1)+" / "+rings.length+"</span></div>"+
+    "<div><span class='k'>半径 r</span> <span class='v'>"+rg.r.toFixed(1)+" px</span></div>"+
+    "<div><span class='k'>取值 v</span> <span class='v'>"+rg.value+"</span>  <span class='k'>f(v)</span> <span class='v'>"+rg.f.toFixed(3)+"</span></div>"+
+    "<div><span class='k'>绕行波数 w</span> <span class='v'>"+rg.w.toFixed(4)+"</span></div>"+
+    "<div><span class='k'>量子化 n</span> <span class='v'>"+(S.quantize?rg.n:rg.n.toFixed(3))+"</span>  <span class='k'>δ</span> <span class='v'>"+rg.delta.toFixed(4)+"</span></div>"+
+    "<div><span class='k'>波长 λ</span> <span class='v'>"+rg.lambda.toFixed(2)+" px</span></div>"+
+    "<div><span class='k'>角速度 ω</span> <span class='v'>"+rg.omega.toFixed(3)+"</span></div>";
+  const r = tip.getBoundingClientRect();
+  tip.style.left = Math.min(window.innerWidth-r.width-8, x+14)+"px";
+  tip.style.top  = Math.max(8, Math.min(window.innerHeight-r.height-8, y+14))+"px";
+}
+
+/* 触摸：单指平移 / 双指缩放 */
+let td = 0;
+cv.addEventListener("touchstart", e=>{
+  if(e.touches.length===2){
+    td = Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY);
+  }
+}, {passive:true});
+cv.addEventListener("touchmove", e=>{
+  e.preventDefault();
+  if(e.touches.length===2){
+    const d = Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY);
+    if(td>0){ userZoom = Math.max(0.15, Math.min(12, userZoom*(d/td))); draw(); }
+    td = d;
+  }else if(e.touches.length===1){
+    const t0 = e.touches[0];
+    if(lastTouch){ panX += t0.clientX-lastTouch.x; panY += t0.clientY-lastTouch.y; draw(); }
+    lastTouch = {x:t0.clientX, y:t0.clientY};
+  }
+}, {passive:false});
+let lastTouch=null;
+cv.addEventListener("touchend", ()=>{ lastTouch=null; td=0; }, {passive:true});
+
+/* 按钮 */
+const bPlay = document.getElementById("bPlay");
+function syncPlay(){ bPlay.textContent = S.play?"⏸ 暂停":"▶ 动画"; bPlay.classList.toggle("on", S.play); }
+bPlay.onclick = ()=>{ S.play=!S.play; syncPlay(); document.querySelector('.row[data-key=play] input').checked=S.play; };
+document.getElementById("bFit").onclick = ()=>{ userZoom=1; panX=0; panY=0; S.autoFit=true;
+  document.querySelector('.row[data-key=autoFit] input') && (document.querySelector('.row[data-key=autoFit] input').checked=true); draw(); };
+document.getElementById("bZoomIn").onclick  = ()=>{ userZoom=Math.min(12,userZoom*1.25); draw(); };
+document.getElementById("bZoomOut").onclick = ()=>{ userZoom=Math.max(0.15,userZoom/1.25); draw(); };
+document.getElementById("bReset").onclick = ()=>{ S=Object.assign({},DEF); userZoom=1; panX=0; panY=0;
+  refreshUI(); onChange(); syncPlay(); };
+document.getElementById("bPng").onclick = ()=>{
+  const a = document.createElement("a");
+  a.download = "循环素数_德布罗意物质波轨道.png";
+  a.href = cv.toDataURL("image/png"); a.click();
+};
+document.getElementById("bPanels").onclick = ()=>{
+  document.getElementById("panels").classList.toggle("show");
+  document.querySelectorAll(".panel").forEach(p=>{
+    p.style.display = (p.style.display==="none") ? "" : (document.body.classList.contains("mobile")?"":"none");
+  });
+};
+
+/* ---------- 主循环 ---------- */
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(0.05,(now-last)/1000); last = now;
+  fpsN++; if(now-fpsT>500){ lastFps = fpsN*1000/(now-fpsT); fpsT=now; fpsN=0; updateReadout(); }
+  if(S.play){ t += dt; draw(); if(S.showInterf) drawInterf(); }
+  requestAnimationFrame(loop);
+}
+window.addEventListener("resize", ()=>{
+  const wasMobile = document.body.classList.contains("mobile");
+  resize(); buildRings(); draw();
+  if(wasMobile !== (window.innerWidth<=760)) location.reload();
+});
+window.addEventListener("keydown", e=>{
+  if(e.key===" "){ e.preventDefault(); S.play=!S.play; syncPlay(); }
+  if(e.key==="f"){ userZoom=1; panX=0; panY=0; draw(); }
+});
+
+/* ---------- 启动 ---------- */
+resize();
+buildUI();
+onChange();
+syncPlay();
+document.getElementById("panels").classList.add("show");
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

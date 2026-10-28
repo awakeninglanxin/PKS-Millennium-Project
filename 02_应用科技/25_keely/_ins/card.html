@@ -1,0 +1,38 @@
+<div class="viz">
+  <div class="vt">图 3a · 音阶乘法闭合探索器：七比连乘 ⇒ 2<sup>n</sup>（组合在右侧浮窗「②-b」里切换）</div>
+  <div class="vc">
+    上面那条 <b>15/8 × 16/15 = 2</b> 不是巧合。把每个音程比写成 <b>2<sup>p</sup>·3<sup>q</sup>·5<sup>s</sup></b>
+    （Keely 体系只有 2、3、5 这三个素数），七个比连乘就变成指数相加 = <b>2<sup>Σp</sup>·3<sup>Σq</sup>·5<sup>Σs</sup></b>。
+    要落回纯八度 <b>2<sup>n</sup></b>，充要条件是 <b>Σq = 0 且 Σs = 0</b>，此时 n = Σp（必须为整数）。
+    <br>⇒ <b>闭合只取决于七个比怎么计数，与排列顺序完全无关</b>（乘法交换律）。左图是七步台阶（横轴 = 累积音分），
+    右图是三个素数的指数账户 —— 3 与 5 的账一归零，就精确落在 2<sup>n</sup> 上，一个音分都不差。
+    <br>⚠ 计数口径：<b>7 个音 + 1 个闭合音</b> ⇒ 8 个音点、7 个比（前 6 个是音阶内相邻比，第 7 个是"回到高八度"的闭合比），
+    与本节表格 A ÷ B♭ = 15/8、再乘 16/15 = 2 完全同构。
+  </div>
+  <canvas id="cvScale" width="1120" height="440"></canvas>
+  <div class="rd">
+    <div class="r"><div class="n" id="sc1">—</div><div class="l">七比连乘（精确）</div><div class="x" id="sc1x">精确分数</div></div>
+    <div class="r"><div class="n" id="sc2">—</div><div class="l">目标 2<sup>n</sup></div><div class="x" id="sc2x">n 在浮窗里可改</div></div>
+    <div class="r"><div class="n" id="sc3">—</div><div class="l">指数账户 (Σp, Σq, Σs)</div><div class="x" id="sc3x">Σq = Σs = 0 ⇒ 可闭合</div></div>
+    <div class="r"><div class="n" id="sc4">—</div><div class="l">与目标的音分误差</div><div class="x" id="sc4x">1200·log₂(连乘 ÷ 2ⁿ)</div></div>
+    <div class="r"><div class="n" id="sc5">—</div><div class="l">该计数下的排列数</div><div class="x" id="sc5x">计数守恒 ⇒ 与顺序无关</div></div>
+  </div>
+  <div class="legend"><span><i style="background:#1b4f9c"></i>音阶内的步</span>
+    <span><i style="background:#b4531f"></i>闭合步（回到 2ⁿ）</span>
+    <span><i style="background:#177245"></i>精确落点 2ⁿ</span>
+    <span><i style="background:#9aa5b1"></i>八度线</span></div>
+</div>
+
+<div class="card">
+  <h4 style="margin-top:0">穷举：到底有多少种「七步回到 2<sup>n</sup>」的组合？</h4>
+  <p>
+    上面那条"只与计数有关"的结论可以直接穷举验证：给定音程候选集合，把 7 步的<b>计数</b>（每种比用几步）全部枚举出来，
+    挑出 Σq = Σs = 0 的那些，再把每个计数的排列数 7!/(∏c<sub>i</sub>!) 累加 —— 就是"能精确闭合的 7 音音阶总数"。
+    按钮在右悬浮窗「②-b」，结果打到下面这张表；每个方案后面可以一键把它载入上面那张图。
+    <br>⚠ 这里枚举的是<b>计数</b>而不是逐条音阶：因为闭合与顺序无关，同一计数的所有排列结论完全一样，
+    只需再乘一个多项系数 7!/(∏c<sub>i</sub>!) 就得到音阶条数。这样 3<sup>7</sup>~7<sup>7</sup> 的枚举量被压到千余次。
+  </p>
+  <div id="scEnumOut">
+    <div class="note">还没有跑。点浮窗里的「穷举 {9/8, 10/9, 16/15}」开始。</div>
+  </div>
+</div>

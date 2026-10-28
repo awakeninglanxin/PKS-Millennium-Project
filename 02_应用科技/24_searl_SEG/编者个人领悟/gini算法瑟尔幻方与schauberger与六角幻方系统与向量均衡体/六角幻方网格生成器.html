@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>炫彩六角网格生成器</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 20px;
+            background-color: #f0f0f0;
+        }
+        .container {
+            margin: 20px auto;
+            max-width: 800px;
+        }
+        #hexGrid {
+            margin: 20px auto;
+            position: relative;
+            height: 600px;
+        }
+        .hexagon {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background-color: rgba(240, 240, 240, 0.8);
+            clip-path: polygon(
+                50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%
+            );
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .hexagon::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg,
+                #ff0000, #ff7300, #fffb00, #48ff00,
+                #00ffd5, #002bff, #7a00ff, #ff00c8, #ff0000);
+            background-size: 400%;
+            clip-path: polygon(
+                50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%
+            );
+            z-index: -1;
+            opacity: 0.7;
+            animation: animateBorder 20s linear infinite;
+            filter: blur(1px);
+        }
+        .hexagon:hover {
+            transform: scale(1.1);
+            z-index: 1;
+        }
+        @keyframes animateBorder {
+            0% {
+                background-position: 0 0;
+            }
+            50% {
+                background-position: 400% 0;
+            }
+            100% {
+                background-position: 0 0;
+            }
+        }
+        input, button {
+            padding: 10px 15px;
+            margin: 10px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        input {
+            width: 60px;
+            text-align: center;
+        }
+        button {
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+        h1 {
+            color: #333;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>炫彩六角网格生成器</h1>
+        <div>
+            <p>输入阶数n（例如n=3对应19个六边形）：</p>
+            <input type="number" id="nValue" min="1" max="10" value="3">
+            <button onclick="drawHexGrid()">生成网格</button>
+        </div>
+        <div id="hexGrid"></div>
+    </div>
+
+    <script>
+        function drawHexGrid() {
+            const n = parseInt(document.getElementById("nValue").value);
+            const hexGrid = document.getElementById("hexGrid");
+            hexGrid.innerHTML = ""; // 清空之前的内容
+
+            const centerX = 400; // 网格中心X坐标
+            const centerY = 300; // 网格中心Y坐标
+            const hexSize = 30; // 六边形大小（半径）
+            const hexWidth = hexSize * Math.sqrt(3); // 六边形宽度
+            const hexHeight = hexSize * 1.2; // 六边形高度
+            const gap = 12; // 六边形间隙
+
+            // 计算六边形坐标并绘制
+            let hexCount = 0;
+            for (let layer = 0; layer < n; layer++) {
+                for (let i = -layer; i <= layer; i++) {
+                    for (let j = -layer; j <= layer; j++) {
+                        for (let k = -layer; k <= layer; k++) {
+                            // 六边形坐标约束：i + j + k = 0
+                            if (i + j + k === 0) {
+                                const x = centerX + (i - k) * (hexWidth + gap) * 0.5;
+                                const y = centerY + j * (hexHeight + gap);
+
+                                const hex = document.createElement("div");
+                                hex.className = "hexagon";
+                                hex.style.left = `${x}px`;
+                                hex.style.top = `${y}px`;
+                                hex.style.width = `${hexSize * 2}px`;
+                                hex.style.height = `${hexSize * 2}px`;
+
+                                hexGrid.appendChild(hex);
+                                hexCount++;
+                            }
+                        }
+                    }
+                }
+            }
+            console.log(`绘制完成，共 ${hexCount} 个六边形`);
+        }
+    </script>
+</body>
+</html>

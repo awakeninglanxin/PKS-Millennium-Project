@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数学物理跨界关联 · 134 件工具与它们之间的理由</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#ffffff; --panel:#f8f9fc; --panel2:#f2f5fa; --line:#e2e7ef; --line2:#eef1f6;
+  --text:#16181d; --muted:#68727f; --accent:#2b5fd9; --warm:#e2580c;
+}
+a{color:#2b5fd9;text-decoration:none}a:hover{text-decoration:underline}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+#app{display:grid;grid-template-columns:256px 1fr 312px;grid-template-rows:100vh;height:100vh}
+
+/* ---------- 左栏 ---------- */
+#left{background:var(--panel);border-right:1px solid var(--line);padding:16px 14px;overflow-y:auto}
+h1{font-size:16.5px;margin:0 0 4px;letter-spacing:.2px}
+.sub{font-size:12.2px;color:var(--muted);margin:0 0 12px;line-height:1.65}
+.sub b{color:var(--text)}
+#q{width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;
+  font:13.5px/1.4 inherit;color:var(--text);outline:none}
+#q:focus{border-color:#b9c8e8;box-shadow:0 0 0 3px rgba(43,95,217,.08)}
+#hits{margin:6px 0 2px}
+.hit{display:block;width:100%;text-align:left;border:0;background:#fff;border:1px solid var(--line2);
+  border-radius:5px;padding:4px 8px;margin:3px 0;font:12.6px/1.5 inherit;color:var(--text);cursor:pointer}
+.hit:hover{border-color:#b9c8e8;background:#f4f8ff}
+.hit span{color:var(--muted);font-size:11.5px;margin-left:4px}
+h2{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.08em;margin:16px 0 7px}
+#legend{display:flex;flex-direction:column;gap:2px}
+.lg{display:flex;align-items:center;gap:7px;padding:3px 6px;border-radius:5px;cursor:pointer;
+  font-size:12.8px;user-select:none}
+.lg:hover{background:#eef2f9}
+.lg.off{opacity:.34;text-decoration:line-through}
+.dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.lg .n{margin-left:auto;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.btns button{border:1px solid var(--line);background:#fff;border-radius:5px;padding:4px 8px;
+  font:12.3px/1.4 inherit;color:var(--text);cursor:pointer}
+.btns button:hover{border-color:#b9c8e8;background:#f4f8ff}
+.btns button.on{background:#eaf1ff;border-color:#b9c8e8;color:#1e4bb8}
+.hint{font-size:11.6px;color:var(--muted);line-height:1.75;margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.hint code{background:#eef1f6;border-radius:3px;padding:0 3px;font-size:11px}
+.stats{display:flex;gap:10px;font-size:11.6px;color:var(--muted);margin:8px 0 0}
+.stats b{color:var(--text);font-variant-numeric:tabular-nums}
+
+/* ---------- 画布 ---------- */
+#stage{position:relative;overflow:hidden;background:#fff}
+#cv{display:block;width:100%;height:100%;cursor:grab}
+#cv.drag{cursor:grabbing}
+#tip{position:absolute;pointer-events:none;background:#16181d;color:#fff;font-size:11.8px;
+  padding:3px 7px;border-radius:4px;opacity:0;transform:translate(-50%,-160%);white-space:nowrap;
+  transition:opacity .12s}
+#tip.on{opacity:.92}
+#bar{position:absolute;left:14px;top:12px;right:14px;display:flex;justify-content:space-between;
+  align-items:center;gap:10px;pointer-events:none}
+#bar .pill{pointer-events:auto;background:rgba(255,255,255,.92);border:1px solid var(--line);
+  border-radius:20px;padding:4px 11px;font-size:12px;color:var(--muted);backdrop-filter:blur(4px)}
+#bar .pill b{color:var(--text)}
+#zoom{display:flex;gap:0;pointer-events:auto;background:rgba(255,255,255,.92);border:1px solid var(--line);
+  border-radius:6px;overflow:hidden;backdrop-filter:blur(4px)}
+#zoom button{border:0;background:transparent;padding:5px 10px;font:13px/1 inherit;cursor:pointer;color:var(--text)}
+#zoom button:hover{background:#eef2f9}
+
+/* ---------- 右栏 ---------- */
+#right{background:var(--panel);border-left:1px solid var(--line);padding:16px 15px;overflow-y:auto}
+#panel h3{font-size:15.5px;margin:0 0 2px;line-height:1.45}
+#panel .en{font-size:11.8px;color:var(--muted);margin:0 0 9px;letter-spacing:.2px}
+#panel .meta{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 11px}
+.tag{font-size:11px;border-radius:3px;padding:1px 7px;background:#eef1f6;color:#41505f}
+.tag.c{color:#fff}
+#panel .desc{font-size:13.4px;line-height:1.78;margin:0 0 14px}
+#panel .sec{font-size:11.6px;color:var(--muted);letter-spacing:.08em;margin:14px 0 6px;
+  border-top:1px solid var(--line);padding-top:10px}
+.rel{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line2);
+  border-radius:6px;padding:7px 9px;margin:5px 0;cursor:pointer;font:12.6px/1.6 inherit;color:var(--text)}
+.rel:hover{border-color:#b9c8e8;background:#f7faff}
+.rel .hd{font-weight:600;font-size:12.8px}
+.rel .hd i{font-style:normal;color:var(--muted);font-weight:400}
+.rel .why{color:#43505f;margin-top:2px;font-size:12.2px}
+.rel .why:before{content:"因为：";color:#8b95a3}
+.empty{font-size:13px;color:var(--muted);line-height:1.8}
+.kv{font-size:12.6px;color:#43505f;margin:3px 0}
+.kv b{color:var(--text)}
+.warn{background:#fff7f2;border:1px solid #f3d3bd;border-left:3px solid var(--warm);
+  border-radius:5px;padding:8px 10px;font-size:12.2px;line-height:1.7;color:#5b3a22;margin:10px 0}
+.warn b{color:#8a3b0e}
+
+@media(max-width:1080px){
+  #app{grid-template-columns:210px 1fr 270px}
+  #panel .desc{font-size:13px}
+}
+@media(max-width:880px){
+  html,body{height:auto;overflow:auto}
+  #app{display:block;height:auto}
+  #stage{height:58vh;border-bottom:1px solid var(--line)}
+  #left,#right{max-height:none;overflow:visible}
+  #left{border-right:0;border-bottom:1px solid var(--line)}
+  #right{border-left:0;border-top:1px solid var(--line)}
+  #legend{flex-direction:row;flex-wrap:wrap;gap:4px 10px}
+  .lg .n{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="left">
+    <h1>数学物理跨界关联</h1>
+    <p class="sub">节点 = 一件数学工具／分支；<b>每条连线都写了理由</b>。点节点看它的邻居，点连线看"为什么连"。</p>
+    <input id="q" placeholder="搜工具：层、鞅、Lean、筛法…" autocomplete="off">
+    <div id="hits"></div>
+    <div class="stats"><span>节点 <b id="sn">0</b></span><span>连线 <b id="se">0</b></span><span>分类 <b id="sc">0</b></span></div>
+    <h2>分类（点击开关）</h2>
+    <div id="legend"></div>
+    <div class="btns">
+      <button id="bFit">重置视图</button>
+      <button id="bRelayout">重新布局</button>
+      <button id="bLabels">显示全部标签</button>
+      <button id="bCore">精简视图</button>
+    </div>
+    <div class="hint">
+      拖节点可移动；滚轮缩放；拖空白处平移。<br>
+      <code>双击</code>节点 = 以它为心重新聚焦；<code>Esc</code> 取消选中。<br><br>
+      数据来源：元宝 2026-10 原版 93 节点 / 243 边，本页扩至 <b>134 / 347</b>，
+      新增部分偏重"20 世纪的机器"（层、概形、辛、随机分析、多重网格）与 2026 年 AI 那一簇。<br>
+      <a href="_archive/数学工具之网_元宝原版_2026-10.html">→ 原版归档（85 KB，深色版）</a>
+    </div>
+  </aside>
+
+  <main id="stage">
+    <canvas id="cv"></canvas>
+    <div id="bar">
+      <div class="pill" id="crumb">总览 · 134 件工具</div>
+      <div id="zoom">
+        <button id="zi">＋</button><button id="zo">－</button><button id="zf">⤢</button>
+      </div>
+    </div>
+    <div id="tip"></div>
+  </main>
+
+  <aside id="right">
+    <div id="panel"></div>
+  </aside>
+</div>
+
+<script>
+const DATA = __DATA__;
+const CATS = {
+  foundation:{n:"基础与算术",c:"#c08a00"},
+  algebra:{n:"代数与结构",c:"#6b4ee6"},
+  geometry:{n:"几何与拓扑",c:"#d0453f"},
+  analysis:{n:"分析与方程",c:"#0e9a72"},
+  number:{n:"数论",c:"#c46a00"},
+  probstat:{n:"概率与统计",c:"#2b6fd0"},
+  logic:{n:"逻辑与计算",c:"#c2185b"},
+  numeric:{n:"数值与优化",c:"#0f8a9e"},
+  applied:{n:"应用与交叉",c:"#5c8a12"},
+  ai:{n:"AI 前沿（2026）",c:"#e2580c"}
+};
+const N = DATA.nodes.map(n=>Object.assign({},n,{x:0,y:0,vx:0,vy:0,deg:0,r:5,hidden:false,fixed:false}));
+const byId = {}; N.forEach(n=>byId[n.id]=n);
+const E = DATA.edges.filter(e=>byId[e.s]&&byId[e.t])
+  .map((e,i)=>({i,a:byId[e.s],b:byId[e.t],r:e.r}));
+E.forEach(e=>{e.a.deg++;e.b.deg++;});
+N.forEach(n=>n.r = 5.8 + Math.min(n.deg,14)*1.05);
+
+/* ---------- 初始布局：按分类分扇区 ---------- */
+const ck = Object.keys(CATS);
+const CENT = {};
+ck.forEach((k,i)=>{ const a=i/ck.length*Math.PI*2; CENT[k]={x:Math.cos(a)*640,y:Math.sin(a)*495}; });
+function seed(){
+  N.forEach(n=>{
+    const ci = Math.max(0,ck.indexOf(n.cat));
+    const ang = ci/ck.length*Math.PI*2;
+    const rad = 250 + Math.random()*150;
+    n.x = Math.cos(ang)*rad + (Math.random()-.5)*110;
+    n.y = Math.sin(ang)*rad + (Math.random()-.5)*110;
+    n.vx = n.vy = 0; n.fixed = false;
+  });
+}
+seed();
+
+/* ---------- 力导向 ---------- */
+const REP=9800, L0=108, K=0.017, G=0.0004, DAMP=.85, HARD=34, CATK=0.016;
+let alpha=1;
+function tick(){
+  const vis = N.filter(n=>!n.hidden);
+  for(let i=0;i<vis.length;i++){
+    const a=vis[i];
+    for(let j=i+1;j<vis.length;j++){
+      const b=vis[j];
+      let dx=b.x-a.x, dy=b.y-a.y;
+      let d2=dx*dx+dy*dy; if(d2<1) d2=1;
+      if(d2>260000) continue;
+      const d=Math.sqrt(d2);
+      let f=REP/d2;
+      if(d<HARD) f += (HARD-d)*1.3;
+      const fx=dx/d*f, fy=dy/d*f;
+      a.vx-=fx; a.vy-=fy; b.vx+=fx; b.vy+=fy;
+    }
+  }
+  for(const e of E){
+    if(e.a.hidden||e.b.hidden) continue;
+    const dx=e.b.x-e.a.x, dy=e.b.y-e.a.y;
+    const d=Math.hypot(dx,dy)||1;
+    const f=(d-L0)*K, fx=dx/d*f, fy=dy/d*f;
+    e.a.vx+=fx; e.a.vy+=fy; e.b.vx-=fx; e.b.vy-=fy;
+  }
+  for(const n of vis){
+    const c = CENT[n.cat] || {x:0,y:0};
+    n.vx += (0-n.x)*G + (c.x-n.x)*CATK;
+    n.vy += (0-n.y)*G + (c.y-n.y)*CATK;
+    if(n.fixed){n.vx=0;n.vy=0;continue;}
+    n.vx*=DAMP; n.vy*=DAMP;
+    const sp=Math.hypot(n.vx,n.vy);
+    if(sp>8){n.vx=n.vx/sp*8;n.vy=n.vy/sp*8;}
+    n.x+=n.vx*alpha; n.y+=n.vy*alpha;
+  }
+  alpha*=0.9915; if(alpha<0.012) alpha=0.012;
+}
+function settle(n){ for(let i=0;i<n;i++){ alpha=Math.max(alpha,0.5); tick(); } alpha=0.55; }
+settle(520);
+
+/* ---------- 视图 ---------- */
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1,scale=1,ox=0,oy=0;
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  W=cv.clientWidth||800; H=cv.clientHeight||600;
+  cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+const SX=x=>x*scale+ox, SY=y=>y*scale+oy;
+const WX=x=>(x-ox)/scale, WY=y=>(y-oy)/scale;
+
+function bbox(){
+  const v=N.filter(n=>!n.hidden);
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  for(const n of v){ if(n.x<x0)x0=n.x; if(n.x>x1)x1=n.x; if(n.y<y0)y0=n.y; if(n.y>y1)y1=n.y; }
+  if(x0>x1) return null;
+  return {x0,x1,y0,y1};
+}
+function fit(pad){
+  const b=bbox(); if(!b) return;
+  pad = pad==null?40:pad;
+  const bw=Math.max(b.x1-b.x0,1), bh=Math.max(b.y1-b.y0,1);
+  const s=Math.min((W-pad*2)/bw,(H-pad*2)/bh);
+  scale=Math.max(0.18,Math.min(1.55,s));
+  ox=W/2-((b.x0+b.x1)/2)*scale;
+  oy=H/2-((b.y0+b.y1)/2)*scale;
+  render();
+}
+function zoomAt(cx,cy,f){
+  const wx0=WX(cx), wy0=WY(cy);
+  scale=Math.max(0.16,Math.min(3.4,scale*f));
+  ox=cx-wx0*scale; oy=cy-wy0*scale;
+  render();
+}
+function centerOn(n){
+  scale=Math.max(scale,0.85);
+  ox=W/2-n.x*scale; oy=H/2-n.y*scale;
+  render();
+}
+
+/* ---------- 状态 ---------- */
+let hover=null, focus=null, selEdge=null, showAllLabels=false, coreOnly=false;
+let hiddenCat={};
+const neigh=new Set();
+
+function recomputeNeigh(){
+  neigh.clear();
+  const a = hover||focus;
+  if(!a) return;
+  neigh.add(a.id);
+  for(const e of E){
+    if(e.a===a) neigh.add(e.b.id);
+    if(e.b===a) neigh.add(e.a.id);
+  }
+}
+
+/* ---------- 绘制 ---------- */
+function edgeCurve(e){
+  const x1=SX(e.a.x), y1=SY(e.a.y), x2=SX(e.b.x), y2=SY(e.b.y);
+  const mx=(x1+x2)/2, my=(y1+y2)/2;
+  const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy)||1;
+  const k=0.075*L;
+  return {x1,y1,x2,y2,cx:mx-dy/L*k, cy:my+dx/L*k};
+}
+function hull(pts){
+  if(pts.length<3) return pts.slice();
+  const p=pts.slice().sort((a,b)=>a.x-b.x||a.y-b.y);
+  const cross=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x);
+  const lo=[]; for(const q of p){ while(lo.length>=2&&cross(lo[lo.length-2],lo[lo.length-1],q)<=0) lo.pop(); lo.push(q); }
+  const up=[]; for(let i=p.length-1;i>=0;i--){ const q=p[i]; while(up.length>=2&&cross(up[up.length-2],up[up.length-1],q)<=0) up.pop(); up.push(q); }
+  lo.pop(); up.pop(); return lo.concat(up);
+}
+function drawHulls(){
+  for(const k of ck){
+    if(hiddenCat[k]) continue;
+    const pts=N.filter(n=>n.cat===k && !n.hidden).map(n=>({x:SX(n.x),y:SY(n.y)}));
+    if(pts.length<3) continue;
+    const cx=pts.reduce((a,p)=>a+p.x,0)/pts.length, cy=pts.reduce((a,p)=>a+p.y,0)/pts.length;
+    const ex=pts.map(p=>{ const dx=p.x-cx, dy=p.y-cy, d=Math.hypot(dx,dy)||1;
+      return {x:p.x+dx/d*26, y:p.y+dy/d*26}; });
+    const h=hull(ex);
+    ctx.beginPath();
+    const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+    let m0=mid(h[h.length-1],h[0]); ctx.moveTo(m0.x,m0.y);
+    for(let i=0;i<h.length;i++){ const p1=h[i], p2=h[(i+1)%h.length], m=mid(p1,p2); ctx.quadraticCurveTo(p1.x,p1.y,m.x,m.y); }
+    ctx.closePath();
+    const c=(CATS[k]||{c:"#999"}).c;
+    ctx.globalAlpha=.085; ctx.fillStyle=c; ctx.fill(); ctx.globalAlpha=1;
+  }
+}
+
+function render(){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.clearRect(0,0,W,H);
+  const act = hover||focus;
+  drawHulls();
+  const actId = act?act.id:null;
+
+  // edges
+  for(const e of E){
+    if(e.a.hidden||e.b.hidden) continue;
+    if(coreOnly && e.a.deg<4 && e.b.deg<4) continue;
+    const c=edgeCurve(e);
+    const hot = actId && (e.a.id===actId||e.b.id===actId);
+    const isSel = selEdge===e;
+    ctx.beginPath();
+    ctx.moveTo(c.x1,c.y1); ctx.quadraticCurveTo(c.cx,c.cy,c.x2,c.y2);
+    if(isSel){ ctx.strokeStyle="#e2580c"; ctx.lineWidth=2.6; }
+    else if(hot){ ctx.strokeStyle="#7d9de0"; ctx.lineWidth=1.65; }
+    else { ctx.strokeStyle="#d9e0ea"; ctx.lineWidth=1; }
+    ctx.stroke();
+  }
+
+  // nodes
+  for(const n of N){
+    if(n.hidden) continue;
+    if(coreOnly && n.deg<4) continue;
+    const x=SX(n.x), y=SY(n.y), r=Math.max(3.2,n.r*Math.max(scale,0.6)*0.95);
+    const dim = actId && !neigh.has(n.id);
+    ctx.globalAlpha = dim?0.22:1;
+    ctx.beginPath(); ctx.arc(x,y,r,0,7);
+    ctx.fillStyle = (CATS[n.cat]||{c:"#888"}).c;
+    ctx.fill();
+    ctx.lineWidth = 1.6; ctx.strokeStyle="#ffffff"; ctx.stroke();
+    if(n===act){ ctx.beginPath(); ctx.arc(x,y,r+3.2,0,7); ctx.strokeStyle="#16181d"; ctx.lineWidth=1.1; ctx.stroke(); }
+    ctx.globalAlpha = 1;
+  }
+
+  // 类别名 + 标签（带碰撞规避：密度高的中心不再糊成一片）
+  const placed=[];
+  const collides=(x,y,w,h)=>placed.some(r=>Math.abs(x-r.x)*2<(w+r.w) && Math.abs(y-r.y)*2<(h+r.h));
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  if(!coreOnly){
+    for(const k of ck){
+      if(hiddenCat[k]) continue;
+      const pts=N.filter(n=>n.cat===k && !n.hidden).map(n=>({x:SX(n.x),y:SY(n.y)}));
+      if(pts.length<3) continue;
+      let mx=0,my=0; pts.forEach(p=>{mx+=p.x;my+=p.y;}); mx/=pts.length; my/=pts.length;
+      let far=pts[0], fd=-1;
+      for(const p of pts){ const d=(p.x-mx)*(p.x-mx)+(p.y-my)*(p.y-my); if(d>fd){fd=d;far=p;} }
+      const ux=(far.x-mx)/(Math.hypot(far.x-mx,far.y-my)||1), uy=(far.y-my)/(Math.hypot(far.x-mx,far.y-my)||1);
+      mx=far.x+ux*26; my=far.y+uy*18;
+      const nm=(CATS[k]||{n:k}).n;
+      ctx.font="600 10.5px -apple-system,'Microsoft YaHei',sans-serif";
+      const w=ctx.measureText(nm).width;
+      if(collides(mx,my,w+6,13)) continue;
+      ctx.globalAlpha=.62; ctx.lineWidth=3; ctx.strokeStyle='#fff';
+      ctx.strokeText(nm,mx,my);
+      ctx.fillStyle=(CATS[k]||{c:"#999"}).c;
+      ctx.fillText(nm,mx,my); ctx.globalAlpha=1;
+      placed.push({x:mx,y:my,w:w+6,h:13});
+    }
+  }
+
+  const cand=[];
+  for(const n of N){
+    if(n.hidden) continue;
+    if(coreOnly && n.deg<4) continue;
+    const must = (n===focus)||(n===hover)||(actId&&neigh.has(n.id));
+    if(!(showAllLabels||must||n.deg>=12||scale>1.35)) continue;
+    cand.push({n,must:must?1:0,deg:n.deg});
+  }
+  cand.sort((a,b)=>(b.must-a.must)||(b.deg-a.deg));
+  for(const it of cand){
+    const n=it.n;
+    const x=SX(n.x), y=SY(n.y)+n.r*Math.max(scale,0.6)*0.95+11;
+    ctx.font=(n===act?"600 ":"")+"12px -apple-system,'Microsoft YaHei',sans-serif";
+    const w=ctx.measureText(n.name).width;
+    if(!it.must && collides(x,y,w+8,22)) continue;
+    const dim = actId && !neigh.has(n.id);
+    ctx.globalAlpha = dim?0.18:(actId?1:.94);
+    ctx.lineWidth=3.4; ctx.strokeStyle="#ffffff"; ctx.strokeText(n.name,x,y);
+    ctx.fillStyle = n===act?"#16181d":"#2a3441";
+    ctx.fillText(n.name,x,y);
+    ctx.globalAlpha=1;
+    placed.push({x,y,w:w+8,h:22});
+  }
+  updateCrumb();
+}
+
+function updateCrumb(){
+  const el=document.getElementById('crumb');
+  if(selEdge){
+    el.innerHTML = `<b>${selEdge.a.name}</b> → <b>${selEdge.b.name}</b> · 点右侧看理由`;
+  }else if(focus){
+    el.innerHTML = `<b>${focus.name}</b> · ${focus.deg} 条连线 · Esc 取消`;
+  }else{
+    el.innerHTML = `总览 · ${N.length} 件工具 · ${E.length} 条连线`;
+  }
+}
+
+/* ---------- 命中 ---------- */
+function nodeAt(mx,my){
+  let best=null,bd=1e9;
+  for(const n of N){
+    if(n.hidden) continue;
+    if(coreOnly && n.deg<4) continue;
+    const dx=SX(n.x)-mx, dy=SY(n.y)-my;
+    const d=Math.hypot(dx,dy);
+    const r=Math.max(3.2,n.r*Math.max(scale,0.6)*0.95)+5;
+    if(d<r && d<bd){ bd=d; best=n; }
+  }
+  return best;
+}
+function edgeAt(mx,my){
+  let best=null,bd=7;
+  for(const e of E){
+    if(e.a.hidden||e.b.hidden) continue;
+    const c=edgeCurve(e);
+    for(let t=0;t<=20;t++){
+      const u=t/20, iu=1-u;
+      const x=iu*iu*c.x1+2*iu*u*c.cx+u*u*c.x2;
+      const y=iu*iu*c.y1+2*iu*u*c.cy+u*u*c.y2;
+      const d=Math.hypot(x-mx,y-my);
+      if(d<bd){ bd=d; best=e; }
+    }
+  }
+  return best;
+}
+
+/* ---------- 交互 ---------- */
+let dragging=null, panning=false, last={x:0,y:0}, moved=false;
+cv.addEventListener('mousedown',ev=>{
+  const r=cv.getBoundingClientRect();
+  const mx=ev.clientX-r.left, my=ev.clientY-r.top;
+  const n=nodeAt(mx,my);
+  moved=false; last={x:mx,y:my};
+  if(n){ dragging=n; n.fixed=true; cv.classList.add('drag'); }
+  else { panning=true; cv.classList.add('drag'); }
+});
+window.addEventListener('mousemove',ev=>{
+  const r=cv.getBoundingClientRect();
+  const mx=ev.clientX-r.left, my=ev.clientY-r.top;
+  if(dragging){
+    dragging.x=WX(mx); dragging.y=WY(my); moved=true; render(); return;
+  }
+  if(panning){
+    ox+=mx-last.x; oy+=my-last.y; last={x:mx,y:my}; moved=true; render(); return;
+  }
+  if(mx<0||my<0||mx>W||my>H) return;
+  const n=nodeAt(mx,my);
+  if(n!==hover){
+    hover=n; recomputeNeigh();
+    const tip=document.getElementById('tip');
+    if(n){ tip.textContent=n.name; tip.style.left=mx+'px'; tip.style.top=my+'px'; tip.classList.add('on'); }
+    else tip.classList.remove('on');
+    render();
+  }else if(n){
+    const tip=document.getElementById('tip');
+    tip.style.left=mx+'px'; tip.style.top=my+'px';
+  }
+});
+window.addEventListener('mouseup',()=>{
+  if(dragging){ dragging.fixed=false; dragging=null; }
+  panning=false; cv.classList.remove('drag');
+});
+cv.addEventListener('click',ev=>{
+  if(moved) return;
+  const r=cv.getBoundingClientRect();
+  const mx=ev.clientX-r.left, my=ev.clientY-r.top;
+  const n=nodeAt(mx,my);
+  if(n){ focus=n; selEdge=null; recomputeNeigh(); panelNode(n); render(); return; }
+  const e=edgeAt(mx,my);
+  if(e){ selEdge=e; focus=null; hover=null; recomputeNeigh(); panelEdge(e); render(); return; }
+  focus=null; selEdge=null; hover=null; recomputeNeigh(); panelHome(); render();
+});
+cv.addEventListener('dblclick',ev=>{
+  const r=cv.getBoundingClientRect();
+  const n=nodeAt(ev.clientX-r.left,ev.clientY-r.top);
+  if(n){ centerOn(n); }
+});
+cv.addEventListener('wheel',ev=>{
+  ev.preventDefault();
+  const r=cv.getBoundingClientRect();
+  zoomAt(ev.clientX-r.left,ev.clientY-r.top, ev.deltaY<0?1.12:1/1.12);
+},{passive:false});
+window.addEventListener('keydown',ev=>{
+  if(ev.key==='Escape'){ focus=null; selEdge=null; hover=null; recomputeNeigh(); panelHome(); render(); }
+});
+
+/* ---------- 右栏 ---------- */
+const esc = s => String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function tag(n){
+  const c=(CATS[n.cat]||{n:n.cat,c:"#888"});
+  return `<span class="tag c" style="background:${c.c}">${esc(c.n)}</span>`;
+}
+function panelHome(){
+  document.getElementById('panel').innerHTML = `
+    <h3>怎么读这张网</h3>
+    <p class="en">nodes = tools · edges = reasons</p>
+    <p class="desc">这张网收录 <b>${N.length}</b> 件数学工具／分支、<b>${E.length}</b> 条联系。
+    每条边都不是"看起来有关"，而是<b>一句能查证的理由</b>——比如"概形 = 环的谱 + 结构层"。</p>
+    <div class="sec">三种读法</div>
+    <p class="kv"><b>① 顺流而下</b>：从「计数」出发，沿着边看数学怎么一层层长出来。</p>
+    <p class="kv"><b>② 逆流而上</b>：点任一节点，看它站在谁的肩膀上（左侧列表就是它的"来源"）。</p>
+    <p class="kv"><b>③ 找桥</b>：点「层」「最优传输」「随机矩阵」这类节点——它们的价值在于同时连着好几个领域。</p>
+    <div class="sec">本页的三个口径</div>
+    <div class="warn"><b>AI 簇要标"宣称"：</b>NS 的 C/D、准黎曼、UGC、CM 阿贝尔簇的霍奇，都是 2026 年 AI 的<b>宣称</b>结果，
+    多数未经同行评议；Lean 只保证"证明匹配陈述"，不保证陈述忠实。</div>
+    <div class="warn"><b>已修正原版一处错边：</b>原版把「AI 722 篇」直连到「纳维-斯托克斯」。
+    报道明确说那批不含千禧问题的解——本版已删除该边，改成「NS 的 C/D → NS 方程」。</div>
+    <p class="kv" style="color:#68727f">数据：元宝 2026-10 原版 93 节点／243 边 → 本页 ${N.length}／${E.length}。</p>
+  `;
+}
+function panelNode(n){
+  const out=E.filter(e=>e.a===n), inn=E.filter(e=>e.b===n);
+  const item=(e,dir)=>{
+    const other = dir==='out'?e.b:e.a;
+    return `<button class="rel" data-go="${other.id}" data-edge="${e.i}">
+      <div class="hd">${dir==='out'?'→ 去向':'← 来源'}：${esc(other.name)} <i>· ${esc((CATS[other.cat]||{n:''}).n)}</i></div>
+      <div class="why">${esc(e.r)}</div></button>`;
+  };
+  document.getElementById('panel').innerHTML = `
+    <h3>${esc(n.name)}</h3>
+    <p class="en">${esc(n.en||'')}</p>
+    <div class="meta">${tag(n)}<span class="tag">${esc(n.era||'')}</span><span class="tag">${n.deg} 条连线</span></div>
+    <p class="desc">${esc(n.desc||'')}</p>
+    ${inn.length?`<div class="sec">它站在谁的肩膀上（${inn.length}）</div>`+inn.map(e=>item(e,'in')).join(''):''}
+    ${out.length?`<div class="sec">它通向哪里（${out.length}）</div>`+out.map(e=>item(e,'out')).join(''):''}
+    ${(!inn.length&&!out.length)?'<p class="empty">这个节点还没有连线。</p>':''}
+  `;
+  bindRel();
+}
+function panelEdge(e){
+  document.getElementById('panel').innerHTML = `
+    <h3>${esc(e.a.name)} <span style="color:#9aa4b2">→</span> ${esc(e.b.name)}</h3>
+    <p class="en">这条边为什么存在</p>
+    <p class="desc">${esc(e.r)}</p>
+    <div class="sec">两端</div>
+    <button class="rel" data-go="${e.a.id}"><div class="hd">${esc(e.a.name)}</div><div class="why">${esc(e.a.desc||'')}</div></button>
+    <button class="rel" data-go="${e.b.id}"><div class="hd">${esc(e.b.name)}</div><div class="why">${esc(e.b.desc||'')}</div></button>
+    <div class="sec">操作</div>
+    <p class="kv">点上方任一端可跳到该节点；Esc 返回总览。</p>
+  `;
+  bindRel();
+}
+function bindRel(){
+  document.querySelectorAll('#panel .rel').forEach(b=>{
+    b.onclick=()=>{
+      const id=b.getAttribute('data-go'); const n=byId[id];
+      if(n){ focus=n; selEdge=null; recomputeNeigh(); panelNode(n); centerOn(n); }
+    };
+  });
+}
+
+/* ---------- 左栏 ---------- */
+function buildLegend(){
+  const box=document.getElementById('legend');
+  const cnt={}; N.forEach(n=>cnt[n.cat]=(cnt[n.cat]||0)+1);
+  box.innerHTML = ck.map(k=>{
+    const c=CATS[k];
+    return `<div class="lg" data-cat="${k}"><span class="dot" style="background:${c.c}"></span>
+      <span>${c.n}</span><span class="n">${cnt[k]||0}</span></div>`;
+  }).join('');
+  box.querySelectorAll('.lg').forEach(el=>{
+    el.onclick=()=>{
+      const k=el.getAttribute('data-cat');
+      hiddenCat[k]=!hiddenCat[k];
+      el.classList.toggle('off',!!hiddenCat[k]);
+      N.forEach(n=>{ if(n.cat===k) n.hidden=!!hiddenCat[k]; });
+      recomputeNeigh(); render();
+    };
+  });
+}
+const q=document.getElementById('q'), hits=document.getElementById('hits');
+q.addEventListener('input',()=>{
+  const s=q.value.trim().toLowerCase();
+  if(!s){ hits.innerHTML=''; return; }
+  const m=N.filter(n=>(n.name+' '+(n.en||'')+' '+n.id).toLowerCase().includes(s)).slice(0,8);
+  hits.innerHTML = m.length?m.map(n=>`<button class="hit" data-go="${n.id}">${esc(n.name)}<span>${esc((CATS[n.cat]||{n:''}).n)}</span></button>`).join(''):'<div class="empty" style="font-size:12px">没找到</div>';
+  hits.querySelectorAll('.hit').forEach(b=>{
+    b.onclick=()=>{ const n=byId[b.getAttribute('data-go')]; focus=n; selEdge=null; recomputeNeigh(); panelNode(n); centerOn(n); };
+  });
+});
+
+document.getElementById('bFit').onclick=()=>fit();
+document.getElementById('bRelayout').onclick=()=>{ seed(); settle(360); fit(); };
+document.getElementById('bLabels').onclick=(e)=>{
+  showAllLabels=!showAllLabels;
+  e.target.classList.toggle('on',showAllLabels);
+  e.target.textContent = showAllLabels?'只看重要标签':'显示全部标签';
+  render();
+};
+document.getElementById('bCore').onclick=(e)=>{
+  coreOnly=!coreOnly;
+  e.target.classList.toggle('on',coreOnly);
+  render();
+};
+document.getElementById('zi').onclick=()=>zoomAt(W/2,H/2,1.18);
+document.getElementById('zo').onclick=()=>zoomAt(W/2,H/2,1/1.18);
+document.getElementById('zf').onclick=()=>fit();
+
+/* ---------- 启动 ---------- */
+function boot(){
+  document.getElementById('sn').textContent=N.length;
+  document.getElementById('se').textContent=E.length;
+  document.getElementById('sc').textContent=ck.length;
+  buildLegend(); panelHome();
+  resize(); fit();
+}
+window.addEventListener('resize',()=>{
+  const pw=W, ph=H;
+  resize();
+  ox+=(W-pw)/2; oy+=(H-ph)/2;
+  render();
+});
+boot();
+window.__net={N,E,byId,sx:SX,sy:SY,fit,render};
+// 动画：alpha 未收敛时继续跑
+(function loop(){
+  if(alpha>0.02){ tick(); render(); }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

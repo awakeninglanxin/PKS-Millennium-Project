@@ -1,0 +1,14 @@
+========================================================================
+[Input]
+{torus[u_,v_,t_,r_]:=Module[{sU,sV,sW,w=u[Cross]v},[IndentingNewLine]{sU,sV,sW}=1.Sqrt[{u.u,v.v,w.w}];[IndentingNewLine]t+{Cos[φ](sU+r  Cos[θ]), r Sin[θ], Sin[φ](sU+r  Cos[θ])}.{(u)/(sU),(v)/(sV),(w)/(sW)}][IndentingNewLine], [IndentingNewLine], generate[{u_,v_,t_,_},0]:={{u,v,t,0.5}}, [IndentingNewLine], generate[{u_,v_,t_,n_},depth_]:=Module[{sU,sV,sW,w=u[Cross]v,α=2.π/n,i,t1,u1,v1,p},[IndentingNewLine]{sU,sV,sW}=1.Sqrt[{u.u,v.v,w.w}];[IndentingNewLine]p=Table[t1=t+sU{Cos[α i],0,Sin[α i]}.{(u)/(sU),(v)/(sV),(w)/(sW)};[IndentingNewLine]u1=((sU)/(2 sV))v;[IndentingNewLine]v1=(t1-t)[Cross]v;[IndentingNewLine]generate[{u1,v1,t1,n},depth-1],{i,n}];[IndentingNewLine]Flatten[Append[p,generate[{u,v,t,n},0]],1]]}
+========================================================================
+[Input]
+Manipulate[[IndentingNewLine]h=generate[1.{{a,0,0},{0,a,0},{0,0,0},p},g] ;[IndentingNewLine]hlist=Apply[torus,h,1];[IndentingNewLine]Show[ParametricPlot3D[ hlist,\n    {φ,0,2π},{θ,0,2 π},Boxed->False,Axes->False,PlotPoints->20,Mesh->None,PerformanceGoal->"\<Speed\>"],PlotRange->All,ImageSize->{500,350}],[IndentingNewLine]{{a,5,"\<thickness\>"},10,1,-1},[IndentingNewLine]{{p,3,"\<number of tori\>"},Range[2,4]},[IndentingNewLine]{{g,1,"\<level\>"},Range[4]},SaveDefinitions->True,TrackedSymbols->True]
+========================================================================
+[Input]
+895
+========================================================================
+[Input]
+5496
+
+cells: 4

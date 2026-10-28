@@ -397,7 +397,7 @@ Searl SEG 的 Bv 磁场（630~3030 Gauss）在 ELF 范围内（滚柱旋转频�
 > - [01_Keely技术全景_SVP同情振动物理学.md](./01_Keely技术全景_SVP同情振动物理学.md)
 > - [03_Keely的40条振动定律_现代物理学术语全译.md](./03_Keely的40条振动定律_现代物理学术语全译.md)
 > - [05_Keely七大维度体系_六力平衡与重力干涉仪.md](./05_Keely七大维度体系_六力平衡与重力干涉仪.md)
-> - [../24_searl/瑟尔技术总结SEG-Concept-Review/03_统一数学框架_外摆线蛋形SEG磁场.md](../24_searl/瑟尔技术总结SEG-Concept-Review/03_统一数学框架_外摆线蛋形SEG磁场.md)
+> - [../24_searl_SEG/瑟尔技术总结SEG-Concept-Review/03_统一数学框架_外摆线蛋形SEG磁场.md](../24_searl_SEG/瑟尔技术总结SEG-Concept-Review/03_统一数学框架_外摆线蛋形SEG磁场.md)
 
 ---
 

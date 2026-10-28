@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>曲速泡与场推进 · WHIP / Kerr / 微波波导 / Hull 配平 v1.0 · 浅色主题</title>
+<style>
+  :root { --bg:#f0f4fb; --panel:#e8eef7; --panel2:#e3eaf5; --panel3:#dee5f2; --line:#bfcce3;
+    --txt:#0f1f35; --dim:#32425b; --accent:#00568f; --n:#8b000e; --s:#1b6a50;
+    --dc:#935600; --ac:#4f0076; --ph:#00568f; --warn:#875f00; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--txt); font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+    line-height:1.6; padding-bottom:70px; }
+  header { text-align:center; padding:26px 16px 14px; border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#e8edf9 0%,var(--bg) 100%); }
+  header h1 { font-size:24px; letter-spacing:1.5px; }
+  header h1 .hl { color:var(--accent); }
+  header p.sub { color:var(--dim); font-size:12.5px; margin-top:6px; max-width:1180px; margin-left:auto; margin-right:auto; }
+  .toolbar { display:flex; justify-content:center; gap:8px; margin-top:12px; flex-wrap:wrap; align-items:center; }
+  .toolbar button { background:var(--panel2); border:1px solid var(--line); color:var(--dim); padding:5px 14px;
+    border-radius:6px; cursor:pointer; font-size:12.5px; font-family:inherit; }
+  .toolbar button:hover { color:var(--accent); border-color:var(--accent); }
+  .toolbar a { background:var(--panel2); border:1px solid var(--line); color:var(--dim); padding:5px 14px;
+    border-radius:6px; text-decoration:none; font-size:12.5px; }
+  .toolbar a:hover { color:var(--accent); border-color:var(--accent); }
+  .hint { color:#4d5d7a; font-size:12px; }
+  .disclaimer { max-width:1180px; margin:12px auto 0; padding:9px 15px; border:1px dashed #fff2cb;
+    background:#fcf9f0; border-radius:8px; color:#7f621e; font-size:12px; text-align:left; }
+  nav.tabs { display:flex; justify-content:center; gap:9px; padding:14px 0 0; flex-wrap:wrap;
+    max-width:1280px; margin:0 auto; }
+  nav.tabs button { background:var(--panel); color:var(--dim); border:1px solid var(--line); border-radius:20px;
+    padding:8px 18px; font-size:13.5px; cursor:pointer; transition:all .18s; font-family:inherit; }
+  nav.tabs button:hover { color:var(--txt); border-color:var(--accent); }
+  nav.tabs button.active { background:var(--accent); color:#eef5fd; font-weight:bold; border-color:var(--accent); }
+  main { max-width:1280px; margin:0 auto; padding:20px 16px; }
+  section.view { display:none; }
+  section.view.active { display:block; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:17px; margin-bottom:16px; }
+  .card h2 { font-size:17.5px; color:var(--accent); margin-bottom:4px; }
+  .card h3 { font-size:14.5px; margin:8px 0 6px; }
+  .card p.desc { color:var(--dim); font-size:12.5px; margin-bottom:11px; }
+  .row { display:flex; gap:15px; flex-wrap:wrap; }
+  .row > .col { flex:1 1 400px; min-width:320px; }
+  canvas.sim { width:100%; background:#f2f6fb; border:1px solid var(--line); border-radius:8px; display:block; }
+  .ctrl { display:flex; flex-wrap:wrap; gap:12px 16px; align-items:center; margin-top:10px; padding:9px 13px;
+    background:var(--panel2); border-radius:8px; font-size:12.5px; }
+  .ctrl label { color:var(--dim); white-space:nowrap; }
+  .ctrl input[type=range] { width:150px; accent-color:var(--accent); vertical-align:middle; }
+  .ctrl .val { color:var(--accent); font-family:Consolas,monospace; min-width:76px; display:inline-block; }
+  .ctrl button { background:var(--accent); color:#eef5fd; border:none; border-radius:6px; padding:6px 16px;
+    cursor:pointer; font-weight:bold; font-size:12.5px; font-family:inherit; }
+  .ctrl button.ghost { background:transparent; color:var(--accent); border:1px solid var(--accent); }
+  .ctrl button.ghost.on { background:var(--accent); color:#eef5fd; }
+  table.spec { width:100%; border-collapse:collapse; font-size:12.5px; margin-top:8px; }
+  table.spec th, table.spec td { border:1px solid var(--line); padding:6px 9px; text-align:left; vertical-align:top; }
+  table.spec th { background:var(--panel2); color:var(--accent); white-space:nowrap; }
+  table.spec td.num { font-family:Consolas,monospace; color:var(--dc); white-space:normal; overflow-wrap:break-word; }
+  table.spec td.ok { color:#1b6a50; } table.spec td.bad { color:#8b000e; } table.spec td.warn { color:#875f00; }
+  table.spec tr.grp td { background:#e9eff8; color:var(--accent); font-weight:bold; font-size:11.5px; letter-spacing:1px; }
+  .note { font-size:12px; color:var(--dim); margin-top:8px; }
+  .note b { color:var(--txt); }
+  .srcnote { font-size:11.5px; color:var(--dim); margin-top:7px; line-height:1.6; }
+  blockquote.q { border-left:3px solid var(--accent); background:rgba(0,86,143,.06); padding:9px 13px;
+    border-radius:0 6px 6px 0; font-size:12.5px; color:var(--txt); margin:10px 0; }
+  blockquote.q .en { display:block; color:var(--dim); font-size:11.6px; font-style:italic; margin-top:4px; }
+  blockquote.q .zi { display:block; margin-top:3px; }
+  .badge { display:inline-block; padding:1px 7px; border-radius:10px; font-size:11px; }
+  .badge.ok { background:#e5f7f0; color:#146b45; border:1px solid #d2f2e5; }
+  .badge.q { background:#f7f3e5; color:var(--warn); border:1px solid #f2ebd2; }
+  .badge.bad { background:#f7e5e6; color:#6d000a; border:1px solid #f2d2d6; }
+  .ev { display:inline-block; padding:0 5px; border-radius:8px; font-size:10.5px; font-weight:bold; white-space:nowrap; }
+  .ev.a { background:#e7f8f1; color:#0d7042; border:1px solid #d2f2e5; }
+  .ev.b { background:#f8f0e4; color:#875f00; border:1px solid #f8edd2; }
+  .ev.c { background:#f7e7eb; color:#64000a; border:1px solid #f2d2d8; }
+  code { font-family:Consolas,monospace; font-size:11.6px; background:#eaeff8; color:#003a61;
+    padding:0 4px; border-radius:3px; }
+  .kv { font-family:Consolas,monospace; color:var(--dc); }
+  .hl { color:var(--accent); }
+  h3.h3s { font-size:13.5px; color:var(--accent); margin:18px 0 7px; padding-left:8px; border-left:3px solid var(--accent); }
+  .gapbox { border:1px solid #f2d2d8; background:linear-gradient(180deg,#f8ebee,#faf2f5);
+    border-radius:10px; padding:13px 16px; margin:11px 0; }
+  .gapbox .big { color:#8b000e; font-size:16px; font-weight:bold; letter-spacing:.4px; }
+  .pill { padding:6px 13px; border-radius:8px; font-size:12.5px; border:1px solid var(--line);
+    background:var(--panel2); color:var(--dim); display:inline-block; margin:0 6px 6px 0; }
+  .pill b { font-family:Consolas,monospace; color:var(--txt); font-size:13.5px; }
+  .pill.ok { border-color:#d2f2e5; background:#e9f8f2; color:#0d7042; }
+  .pill.ok b { color:#005c33; }
+  .pill.bad { border-color:#f2d2d6; background:#f7e9ec; color:#64000a; }
+  .pill.bad b { color:#4e0008; }
+  .pill.warn { border-color:#f2ebd2; background:#f7f4e9; color:var(--warn); }
+  .pill.warn b { color:#5c4200; }
+  details.fold { margin:10px 0; background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:8px 12px; }
+  details.fold summary { cursor:pointer; font-size:12.5px; color:var(--accent); font-weight:bold; padding:3px 0; }
+  details.fold .bd { font-size:12px; color:var(--dim); line-height:1.7; padding-top:7px; }
+  footer { text-align:center; color:var(--dim); font-size:12px; margin-top:26px; }
+  /* ══ 本页新增：公式块 / 谱系链 ══ */
+  .eq { font-family:Consolas,monospace; font-size:12.8px; line-height:1.75; background:#eef3fb;
+    border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:6px;
+    padding:9px 13px; margin:9px 0; color:#003a61; overflow-x:auto; white-space:pre-wrap; }
+  .eq .lbl { color:#5a6b88; font-size:11px; }
+  .chain { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:10px 0; font-size:12px; }
+  .chain .n { background:#e6eefb; border:1px solid #cfe0f5; color:#0a3f72; border-radius:8px; padding:4px 10px; }
+  .chain .n.mine { background:#efe8f8; border-color:#e0d3f2; color:#4a1a72; }
+  .chain .n.warn { background:#f8efe2; border-color:#f0e0c9; color:#7a4a00; }
+  .chain .ar { color:#7f8ea8; }
+  .figcap { font-size:11.5px; color:var(--dim); margin-top:6px; line-height:1.6; }
+  .figcap b { color:var(--txt); }
+  @media print { body { background:#fff; color:#000; } header, nav.tabs, footer, .toolbar { display:none; }
+    section.view { display:block !important; page-break-after:always; } .card { border-color:#999; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>曲速泡与场推进 · <span class="hl">WHIP / Kerr / 微波波导 / Hull 配平</span>
+    <span style="font-size:13px;color:#32425b">v1.0</span></h1>
+  <p class="sub">
+    本页把「<b>用场直接把时空弯掉、或用场把飞船推走</b>」这一路的四份底本摊开：<b>WHIP 磁虫洞推进</b>（Eric W. Davis, NIDS）、
+    <b>Kerr 度规空间翘曲</b>（StarDrive 术语表）、<b>微波类比</b>（Cetin BAL）、<b>Hull 构型配平表</b>（Electrodynamic Field Generator）。<br>
+    <b>四份底本都是本轮从 IMA 知识库取出的原文全文逐段复核</b>，不是回忆、不是转述；<b>本页自己的复算一律标 <span class="ev c">C</span></b>。<br>
+    <b>为什么要和 SEG 放一起</b>：它们共用「<b>环形</b>」「<b>磁场造曲率</b>」这几个词，但<b>做法和证据结构完全不同</b>。
+    第 <b>Ⅶ</b> 视图专门做这件事：<b>把能搬回 SEG 的东西挑出来，把不能对等的东西列清楚。</b>
+  </p>
+  <div class="toolbar">
+    <button id="btnPrint">🖨 打印</button>
+    <a href="飞碟科技横向对比_八体系共性解剖.html">📊 子页 · 八体系共性解剖</a>
+    <a href="飞碟工程图纸集_剖面与3D.html">🖼 子页 · 工程图纸集</a>
+    <a href="IGV飞碟_三环启动与月球航线.html">🛸 姊妹页 · IGV</a>
+    <a href="SEG充磁三明治_三种磁场仿真.html">🧲 母页 · 充磁</a>
+    <span class="hint">← → 切视图　｜　Ⅱ 视图的 a(B) 曲线可拖动阈值</span>
+  </div>
+  <div class="disclaimer">
+    ⚠️ <b>本页性质</b>：这是<b>文献整理 + 公式复核 + 复算</b>，<b>不是</b>推进方案、<b>不是</b> FEA、<b>不是</b>实测。
+    本页出现的<b>每一条公式、每一个数字</b>都注明了是<b>原文给的</b>还是<b>本页算的</b>。
+    <b>凡本页算的，都给了算式与假设，可以当场核对。</b>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button data-v="v1" class="active">Ⅰ 三条路子</button>
+  <button data-v="v2">Ⅱ WHIP 公式链</button>
+  <button data-v="v3">Ⅲ 自我否定案例</button>
+  <button data-v="v4">Ⅳ Kerr 环奇点</button>
+  <button data-v="v5">Ⅴ 微波波导类比</button>
+  <button data-v="v6">Ⅵ Hull 配平表</button>
+  <button data-v="v7">Ⅶ 与 SEG 对照</button>
+  <button data-v="v8">Ⅷ 不可比清单与来源</button>
+</nav>
+
+<main>

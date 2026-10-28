@@ -1,7 +1,17 @@
 # 分形大盘预警系统 · 使用说明
 
 > 目录：`PKS_千禧难题_GitHub版/02_应用科技/20_分形研究/09_分形大盘预警系统`
-> 版本：**v1.1**（修复布局 + 新增传统预警对照） ｜ 2026-08-03 ｜ 基于元宝链接方法论工程化实现
+> 版本：**v1.3**（智能启动脚本 + 运维排障） ｜ 更新 2026-09-02 ｜ 基于元宝链接方法论工程化实现
+> 状态：✅ 分形面板走真实数据（腾讯行情 20 只权重股）｜✅ 传统面板走上证指数真实数据
+
+## v1.3 更新内容（2026-09-02）
+
+1. **智能启动脚本** `启动分形预警.bat`：端口检测复用 → Python 环境自动探测 → 后台拉起 → 轮询就绪 → 自动开浏览器。
+2. **停止脚本** `停止分形预警.bat`：按端口 5002 反查 PID 终止。
+3. **脚本生成器** `_生成启动脚本.py`：改它再运行即重新生成两个 bat（保证 GBK + CRLF）。
+4. **文档同步**：修正过时的 fractal-env 路径、"真实数据未接通"等描述，补录本地代理导致的假 502 排查要点。
+
+> 详见文末「十一、v1.3 运维改进」。
 
 ## v1.1 更新内容
 
@@ -47,11 +57,20 @@
 ## 三、快速启动
 
 ```
-方式一：双击「启动分形预警.bat」（推荐）
-方式二：命令行
-  C:\Users\ThinkPad\.workbuddy\binaries\python\envs\fractal-env\Scripts\python.exe app.py
+方式一（推荐）：双击「启动分形预警.bat」—— 智能启动，自动完成：
+  ① 检测端口 5002（已监听则直接复用，不重复起进程）
+  ② 遍历候选 Python，实测 import flask+pandas+numpy 后自动选中可用的
+  ③ 最小化窗口后台拉起，输出写入 logs\app.log
+  ④ 每 2 秒探测一次（上限 75 轮），就绪后自动打开浏览器
+方式二：双击「停止分形预警.bat」—— 按端口 5002 反查 PID 终止服务
+方式三：命令行
+  cd "D:\AAA我的文件\PKS_千禧难题_GitHub版\02_应用科技\20_分形研究\09_分形大盘预警系统"
+  D:\Program Files\Python312\python.exe -u app.py
 → 浏览器打开 http://127.0.0.1:5002
 ```
+
+> ⚠️ 命令行启动**不要用 `&` 挂后台**：进程会随 shell 退出被回收（表现为空日志 + 端口无监听）。
+> 需常驻请用受管后台方式运行。
 
 ## 四、网页仪表盘内容
 
@@ -69,23 +88,32 @@
 9. **RSI(14) + BOLL %B**（含 70/30 超买超卖带）
 10. **传统信号明细** + 操作建议（与分形预警并排对照）
 
-## 五、接通达信真实数据
+## 五、真实数据接入（✅ 已实现，2026-08-19 起默认开启）
 
-1. 修改 `app.py` 顶部：`TDX_MODE = "tdx"`
-2. 在 `fetch_tdx_panel()` 中实现通达信 K 线拉取：
-   - 使用通达信 MCP `tdx_kline`（前复权）
-   - 或 westock-data / akshare 拉沪深300权重股日K
-3. 返回格式：`{代码: 对数收益率ndarray}`
+分形面板默认走**真实数据**（`TDX_MODE = "real"`），数据源为腾讯行情 K 线 API，
+无需注册、无需通达信客户端在线：
+
+```
+https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh000001,day,,,500,qfq
+```
+
+实现要点（`fetch_tdx_panel()`）：
+
+- 样本：**20 只权重股** × 近 **400 个交易日**前复权日 K
+- 特征：`np.diff(np.log(close))` 对数收益率序列
+- 返回：`{代码: 对数收益率 ndarray}`，与传统面板共用同一套分形管线
 
 ```python
-# 示例（伪代码）
-from tdx_connector import get_kline
+# 实际实现（app.py）
 panel = {}
-for code in hs300_codes:   # 沪深300成分股
-    k = get_kline(code, period="day", count=500)
-    close = np.array([r[4] for r in k])
+for code in WEIGHT_CODES:                 # 20 只权重股
+    k = fetch_kline_tencent(code, 400)    # 腾讯行情，前复权
+    close = np.array([r["close"] for r in k], dtype=float)
     panel[code] = np.diff(np.log(close))
 ```
+
+> 通达信 MCP（`TDX_MODE = "tdx"`）曾作为备选接入，但因连接不稳定已回退到腾讯 API。
+> 若日后需要切回，改 `app.py` 顶部常量即可，接口签名保持一致。
 
 ## 六、核心参数（fractal_analysis.py 内调整）
 
@@ -101,14 +129,17 @@ for code in hs300_codes:   # 沪深300成分股
 ## 七、环境依赖
 
 ```
-Python 3.13 + numpy + scipy + flask
-（已建专用 venv: C:\Users\ThinkPad\.workbuddy\binaries\python\envs\fractal-env）
+实测可用：D:\Program Files\Python312\python.exe
+          flask 3.1.3 + pandas 3.0.1 + numpy + scipy
 ```
+
+> ⚠️ `C:\Users\ThinkPad\.workbuddy\binaries\python\envs\fractal-env` 虽存在但**缺 pandas**，
+> 用它启动会直接崩。启动脚本会自动探测并跳过，选中系统 Python312。
 
 ## 八、注意事项
 
-- 当前默认**模拟数据**（8 行业 × 5 只 = 40 只，植入 3 个崩盘日），用于演示管线
-- 模拟数据簇跳率基线偏高（合成随机性），真实数据基线约 24-46%
+- 当前默认**真实数据**（20 只权重股 × 400 日，腾讯行情）；模拟面板仍可通过 `gen_synthetic_panel()` 调用
+- 真实数据簇跳率基线约 20-35%，模拟数据基线偏高（合成随机性）
 - 分形信号是**结构预警**不是点位预测；存在漏报（7.5-15%）与参数敏感性
 - 不构成投资建议，建议与 DCF 估值、基本面分析组合使用
 
@@ -139,3 +170,21 @@ Python 3.13 + numpy + scipy + flask
    - MACD 死叉 → 红色三角 ▼
 2. **Y 轴满量程**：簇跳率图 max:100%
 3. **锚定聚类**：簇跳率基线恢复真实水平（20-35%），预警信号有区分度
+
+## 十一、v1.3 运维改进（2026-09-02）
+
+1. **智能启动脚本** `启动分形预警.bat`：
+   - 端口检测复用（杜绝重复起进程导致的"页面打不开"）
+   - Python 环境自动探测（绕开缺 pandas 的 fractal-env）
+   - `start /MIN cmd /c "..."` 正确重定向日志到 `logs\app.log`
+   - curl 轮询就绪（每 2s，上限 75 轮）后自动开浏览器，不再"黑窗口一闪"
+2. **停止脚本** `停止分形预警.bat`：按端口 5002 反查 PID 并终止
+3. **脚本生成器** `_生成启动脚本.py`：改它再运行可重新生成两个 bat，保证 GBK + CRLF
+
+**写入 bat 的三个坑**（已规避，勿改回）：
+- `if (...)` / `for (...) do (...)` 块内 `echo` **不能含半角括号** → 会报"此时不应有"，已改用全角「（）」
+- `start "标题" cmd >log 2>&1` 的重定向作用在 **start 自身**，日志永远空 → 必须 `cmd /c` 包一层
+- `timeout /t N` 在 PATH 含 Git Bash 时误命中 GNU coreutils 的 timeout.exe → 改用 `ping -n N+1 127.0.0.1 >nul`
+
+**排查提示**：环境有全局 `HTTP_PROXY=127.0.0.1:26041`，本地探测会返回**假的 502**，
+验证服务时用 `curl -s --noproxy '*' http://127.0.0.1:5002/`。

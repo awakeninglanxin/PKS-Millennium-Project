@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>勾股树 · Pythagoras Tree</title>
+<style>
+:root{
+  --bg:#0e0c14; --panel:#171426; --panel2:#1d1930; --line:#2c2544;
+  --txt:#e8e4f5; --dim:#9a92b8; --acc:#a97bff; --acc2:#6ee7ff; --warn:#ffcf6b;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:radial-gradient(1200px 700px at 30% 0%,#1a1530 0%,var(--bg) 60%);
+  color:var(--txt);font:14px/1.5 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  overflow:hidden;
+}
+header{padding:14px 18px 6px 18px}
+h1{margin:0;font-size:17px;font-weight:600;letter-spacing:.3px}
+h1 .en{color:var(--dim);font-size:12.5px;font-weight:400;margin-left:8px;letter-spacing:0}
+.sub{margin:3px 0 0;color:var(--dim);font-size:12px}
+
+main{position:relative;height:calc(100vh - 62px)}
+#stage{display:flex;align-items:center;justify-content:center;height:100%;
+  padding-right:392px;transition:padding .22s ease}
+body.off #stage{padding-right:24px}
+canvas#main{display:block;border-radius:8px;
+  box-shadow:0 10px 34px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06) inset}
+
+/* ---------- 右侧浮窗 ---------- */
+.panel{
+  position:fixed;top:12px;right:12px;width:364px;max-height:calc(100vh - 24px);
+  overflow-y:auto;overflow-x:hidden;padding:11px;z-index:50;
+  background:linear-gradient(180deg,var(--panel),#141126);
+  border:1px solid var(--line);border-radius:13px;
+  box-shadow:0 16px 40px rgba(0,0,0,.55);
+  transition:transform .22s ease,opacity .22s ease;
+}
+body.off .panel{transform:translateX(calc(100% + 26px));opacity:0;pointer-events:none}
+.panel::-webkit-scrollbar{width:9px}
+.panel::-webkit-scrollbar-thumb{background:#372a58;border-radius:9px}
+.panel::-webkit-scrollbar-track{background:transparent}
+.panel h2{margin:0 0 8px;font-size:12.5px;cursor:pointer;user-select:none;
+  display:flex;align-items:center;gap:6px;color:#cfc6ea}
+.panel h2::after{content:"\25BE";color:var(--dim);font-size:10px;transition:transform .18s}
+.card{background:var(--panel2);border:1px solid #251f3c;border-radius:10px;
+  padding:9px 11px;margin-bottom:8px}
+.card.fold h2{margin-bottom:0}
+.card.fold h2::after{transform:rotate(-90deg)}
+.card.fold > *:not(h2){display:none}
+.card.hot{border-color:#3b2f5e;box-shadow:0 0 0 1px rgba(169,123,255,.13) inset}
+
+#ptoggle{
+  position:fixed;top:50%;right:386px;transform:translateY(-50%);z-index:60;
+  width:26px;height:52px;border-radius:9px 0 0 9px;cursor:pointer;
+  background:var(--panel);border:1px solid var(--line);border-right:none;
+  color:var(--acc);font-size:13px;line-height:1;transition:right .22s ease;
+}
+body.off #ptoggle{right:0}
+#ptoggle:hover{color:#fff;background:#221c3a}
+
+/* ---------- 控件 ---------- */
+.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.grow{display:grid;grid-template-columns:88px 1fr 66px;gap:7px;align-items:center;margin:7px 0}
+.grow .nm{color:var(--dim);font-size:12px;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:3px;
+  background:#332a52;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;
+  background:var(--acc);border:2px solid #241c3d;cursor:pointer;
+  box-shadow:0 0 0 3px rgba(169,123,255,.18)}
+input[type=number]{width:100%;padding:3px 5px;font:12.5px/1.3 Consolas,Menlo,monospace;
+  color:var(--txt);background:#120f20;border:1px solid #332a52;border-radius:6px;text-align:right}
+input[type=number]:focus{border-color:var(--acc);background:#171331}
+input[type=color]{width:42px;height:24px;padding:0;border:1px solid #332a52;border-radius:6px;
+  background:#120f20;cursor:pointer}
+select{width:100%;padding:3px 5px;font:12.4px/1.35 "Microsoft YaHei","PingFang SC",sans-serif;
+  color:var(--txt);background:#120f20;border:1px solid #332a52;border-radius:6px;cursor:pointer}
+select:focus{border-color:var(--acc);background:#171331}
+#cmapBar{height:11px;border-radius:6px;margin:7px 0 2px;border:1px solid #2c2544;background:#120f20}
+button{padding:4px 9px;font-size:12.2px;color:var(--txt);cursor:pointer;
+  background:#241d3c;border:1px solid #332a52;border-radius:7px;transition:.14s}
+button:hover{background:#2f2650;border-color:#4a3d75}
+button.on{background:linear-gradient(180deg,#6d43c9,#5a34ab);border-color:#8b63e0;color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+label.nm{color:var(--dim);font-size:12.2px;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+input[type=checkbox]{accent-color:var(--acc);width:14px;height:14px;cursor:pointer}
+
+.read{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.3px;margin:0}
+.read dt{color:var(--dim);white-space:nowrap}
+.read dd{margin:0;font-family:Consolas,Menlo,monospace;color:var(--acc2)}
+.note{font-size:11.6px;line-height:1.6;color:#a49cc0;margin:7px 0 0}
+.note code{color:#cbb6ff;background:#221b3a;padding:0 4px;border-radius:4px;
+  font-family:Consolas,Menlo,monospace;font-size:11.3px}
+.tag{display:inline-block;padding:1px 6px;border-radius:5px;font-size:11px;
+  background:#2a2246;color:#c3b4ef;border:1px solid #3a2f5e}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+@media (max-width:1220px){
+  .panel{width:330px}
+  #ptoggle{right:352px}
+  #stage{padding-right:358px}
+}
+@media (max-width:900px){
+  body{overflow:auto}
+  #stage{padding-right:0;height:auto;padding:12px}
+  .panel{position:static;width:auto;max-height:none;margin:12px}
+  #ptoggle{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>勾股树<span class="en">Pythagoras Tree</span></h1>
+  <p class="sub">原版 Wolfram 代码（作者 Ed Pegg Jr. 风格的分形树）· 网页复刻，两个参数与原版一一对应</p>
+</header>
+
+<button id="ptoggle" title="收起 / 展开参数面板">▸</button>
+
+<main>
+  <div id="stage"><canvas id="main"></canvas></div>
+</main>
+
+<aside class="panel" id="panel">
+
+  <div class="card" id="cardRead">
+    <h2>实时读数</h2>
+    <dl class="read">
+      <dt>方块数 N</dt><dd id="rN">210</dd>
+      <dt>steps m</dt><dd id="rM">3</dd>
+      <dt>折角 f = π/bend</dt><dd id="rF">33.64° (0.5872 rad)</dd>
+      <dt>bend n</dt><dd id="rB">5.35</dd>
+      <dt>包围盒</dt><dd id="rBox">2.805 × 4.173</dd>
+      <dt>配色</dt><dd id="rCmap">Rainbow / 原版</dd>
+    </dl>
+  </div>
+
+  <div class="card hot" id="cardParam">
+    <h2>图形参数（原版 2 个控件）</h2>
+
+    <div class="grow"><span class="nm">steps</span>
+      <input type="range" id="sSteps" min="1" max="4" step="1" value="3"
+             title="steps：内部 p = 2^steps，递归步数（原版 1~4，步长 1）">
+      <input type="number" id="vSteps" min="1" max="4" step="1" value="3"
+             title="可直接敲整数 1 ~ 4"></div>
+
+    <div class="grow"><span class="nm">bend</span>
+      <input type="range" id="sBend" min="2" max="10" step="0.01" value="5.35"
+             title="bend：折角参数，f = π/bend 是每层子方块相对父边的转角（原版 2~10，连续）">
+      <input type="number" id="vBend" min="2" max="10" step="0.01" value="5.35"
+             title="可直接敲数值 2 ~ 10（可带小数）"></div>
+
+    <div class="seg" style="margin-top:8px">
+      <button id="btnOri" title="把 bend 设回原版默认 5.35">原版 5.35</button>
+      <button id="btn45" title="bend = 4 ⇒ f = 45°，左右对称的标准勾股树">45° 对称</button>
+      <button id="btnMax" title="steps = 4（上限）">steps 拉满</button>
+    </div>
+
+    <p class="note">原版的两个可调参数（<code>steps / bend</code>）全部保留，
+      滑条 + 可敲数字框双向同步，超范围自动夹到边界。
+      <code>bend = 4</code> 时 f = π/4，左右两个子方块等大 —— 就是课本上那棵标准勾股树。</p>
+  </div>
+
+  <div class="card" id="cardShow">
+    <h2>显示（原版 Thickness / Opacity / Background）</h2>
+    <div class="row" style="margin:6px 0 2px">
+      <label class="nm"><input type="checkbox" id="kFill" checked> 填充（原版 Opacity[.7]）</label>
+      <label class="nm"><input type="checkbox" id="kEdge" checked> 描边（原版 Thickness[.005]、色 = 反序 Rainbow）</label>
+    </div>
+    <div class="grow" style="margin-top:6px"><span class="nm">填充不透明度</span>
+      <input type="range" id="sFill" min="0" max="1" step="0.01" value="0.7">
+      <input type="number" id="vFill" min="0" max="1" step="0.01" value="0.7"></div>
+    <div class="grow"><span class="nm">描边粗细</span>
+      <input type="range" id="sLw" min="0.0005" max="0.02" step="0.0005" value="0.005"
+             title="Thickness 是相对「图宽」的比例，原版 .005 ⇒ 宽度 0.5%">
+      <input type="number" id="vLw" min="0.0005" max="0.02" step="0.0005" value="0.005"></div>
+    <div class="row" style="margin-top:6px">
+      <label class="nm"><input type="checkbox" id="kBgFollow" checked> 背景跟随配色（原版 <code>Append[Rainbow[0.5], .3]</code>）</label>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <span class="nm" style="min-width:88px">背景色</span>
+      <input type="color" id="cBg" value="#ffffff" title="只在「背景跟随配色」关闭时生效">
+      <button data-bgc="#ffffff">白</button>
+      <button data-bgc="#000000">黑</button>
+      <button data-bgc="#808080">Gray</button>
+      <button data-bgc="#1b2a4a">深蓝</button>
+    </div>
+    <p class="note">原版背景是 <code>Rainbow[0.5]</code> 叠 30% 透明 —— 合成在白色页面上就是<b>淡薄荷绿</b>；
+      网页按同一语义算成实色。</p>
+  </div>
+
+  <div class="card" id="cardAnim">
+    <h2>动画</h2>
+    <div class="row">
+      <button id="btnScan" title="让 bend 在 2~10 之间来回扫动，直接看见树形连续变化">▶ 扫描 bend</button>
+      <span class="nm" style="margin-left:4px">速度</span>
+      <input type="range" id="sScan" min="0.1" max="3" step="0.05" value="0.6" style="flex:1">
+      <input type="number" id="vScan" min="0.1" max="3" step="0.05" value="0.6" style="width:60px">
+    </div>
+    <p class="note">原版靠拖动 <code>bend</code> 滑条看树形变化；这里是同一件事的自动版
+      —— 扫动时 bend 仍会写回滑条与数字框，随时停下继续手动调。</p>
+  </div>
+
+  <div class="card" id="cardPreset">
+    <h2>预设</h2>
+    <div class="seg">
+      <button data-preset="0">① 原版默认</button>
+      <button data-preset="1">② 只 1 步</button>
+      <button data-preset="2">③ 满 4 步</button>
+      <button data-preset="3">④ 45° 对称</button>
+      <button data-preset="4">⑤ 细长 bend=8</button>
+      <button data-preset="5">⑥ 宽扁 bend=10</button>
+    </div>
+  </div>
+
+  <div class="card" id="cardExtra">
+    <h2>附加（原版没有）</h2>
+
+    <div class="grow"><span class="nm">配色 cmap</span>
+      <select id="selCmap" title="默认就是原版用的 Rainbow；另外可换 18 种 matplotlib 配色"></select>
+      <span></span></div>
+    <div id="cmapBar" title="当前配色条"></div>
+
+    <div class="seg" style="margin-top:9px">
+      <button id="btnPng" title="把当前画布存成 PNG">保存 PNG</button>
+      <button id="btnCopy" title="把当前参数复制成一段可粘贴的文本">复制参数</button>
+      <button id="btnReset" title="恢复成原版默认值">重置为原版默认</button>
+    </div>
+    <p class="note">配色只影响上色，不改几何 —— 与原版 Rainbow 可随时互相切换。
+      首项 <code>Rainbow（Mathematica 风格·默认）</code> 是用控制点拟合出来的（见说明书 §5）。</p>
+    <p class="note" id="copyOut"></p>
+  </div>
+
+  <div class="card fold" id="cardAbout">
+    <h2>原理（与原版逐行对应）</h2>
+    <p class="note">
+      递归函数 <code>PythagorasTree[p1, bend]</code> 用 <b>显式栈</b>（不是递归调用）走一棵二叉分形树：
+      每次拿当前「父边」向量 <code>(x, y) = (u1 − x1, v1 − y1)</code>，由两个复乘子算出两个子边
+    </p>
+    <ul class="note" style="padding-left:18px;margin:6px 0 0">
+      <li><code>a = −cc·ss + i·cc²</code> —— 模长 <code>cc = cos(π/bend)</code></li>
+      <li><code>b = a·(1 − i)</code> —— 模长 <code>ss = sin(π/bend)</code></li>
+    </ul>
+    <p class="note">
+      两个子方块边长就是 <code>cc</code> 和 <code>ss</code>，而 <code>cc² + ss² = 1</code> 恰好等于父边长²
+      —— 这就是「勾股」二字的来源。<br>
+      每个多边形是 7 个顶点：<b>两个子方块的并集</b>（只在公共角点相碰），
+      按非零环绕规则填充即得并集，描边也只走真实的方边。<br>
+      绘制顺序 <code>MapIndexed</code>：第 <code>i</code> 块（共 N 块）用
+      <code>Rainbow[i/N]</code> 填、<code>Rainbow[1 − i/N]</code> 描边，
+      半透明叠加 → 就是那种「由内向外渐层」的观感。
+    </p>
+  </div>
+
+</aside>
+
+<script>
+/*__CMAPS__*/
+
+/*__APP__*/
+</script>
+</body>
+</html>

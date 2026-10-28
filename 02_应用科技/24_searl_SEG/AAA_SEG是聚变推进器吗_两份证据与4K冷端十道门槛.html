@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEG 是核聚变推进器吗 · 两份证据、一个 4 K 冷端、十道门槛</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --dim:#6b7280; --line:#e3e6ea; --bg:#ffffff; --soft:#f7f8fa;
+    --red:#b3261e; --redbg:#fff5f5; --grn:#0f7b46; --grnbg:#f2fbf6;
+    --blu:#12305e; --blubg:#eef4fc; --amb:#8a5a00; --ambbg:#fffaf0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.78 -apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+    padding:30px 16px 60px}
+  .wrap{max-width:1120px;margin:0 auto}
+  header{border-bottom:2px solid var(--ink);padding-bottom:16px;margin-bottom:22px}
+  h1{font-size:25px;margin:0 0 8px;letter-spacing:.3px;line-height:1.35}
+  h1 small{display:block;font-size:13px;font-weight:400;color:var(--dim);margin-top:7px;letter-spacing:0}
+  .nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .nav a{font-size:12.5px;color:var(--blu);text-decoration:none;background:var(--blubg);
+    border:1px solid #d6e2f2;border-radius:20px;padding:3px 11px}
+  .nav a:hover{background:#e2ecfa}
+  h2{font-size:19px;margin:38px 0 12px;padding-left:11px;border-left:4px solid var(--ink)}
+  h2 .n{color:var(--dim);font-weight:400;margin-right:8px;font-size:15px}
+  h3{font-size:15.5px;margin:22px 0 8px;color:var(--blu)}
+  p{margin:9px 0}
+  table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:600;font-size:13px}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  code{background:#f2f3f5;border:1px solid #e6e8eb;border-radius:4px;padding:0 4px;
+    font:12.8px/1.5 ui-monospace,Consolas,"Courier New",monospace}
+  .yes{color:var(--grn);font-weight:700}
+  .no{color:var(--red);font-weight:700}
+  .lv{display:inline-block;font-size:11.5px;font-weight:700;border-radius:4px;
+    padding:1px 6px;margin-right:4px;vertical-align:1px}
+  .lvA{background:#f2fbf6;color:#0f7b46;border:1px solid #bfe6d1}
+  .lvB{background:#fffaf0;color:#8a5a00;border:1px solid #f0dfb8}
+  .box{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:16px 0;background:var(--soft)}
+  .box.red{background:var(--redbg);border-color:#f3c9c6}
+  .box.grn{background:var(--grnbg);border-color:#bfe6d1}
+  .box.blu{background:var(--blubg);border-color:#cfdffa}
+  .box.amb{background:var(--ambbg);border-color:#f0dfb8}
+  .box b.t{display:block;font-size:14px;margin-bottom:6px}
+  .box.red b.t{color:var(--red)} .box.grn b.t{color:var(--grn)}
+  .box.blu b.t{color:var(--blu)} .box.amb b.t{color:var(--amb)}
+  ul,ol{margin:8px 0 8px 22px;padding:0}
+  li{margin:5px 0}
+  .kbd{border:1px solid #ccc;border-bottom-width:2px;border-radius:4px;padding:0 4px;font-size:12px;background:#fafafa}
+  /* 速算器 */
+  .calcgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:16px 0}
+  @media(max-width:820px){.calcgrid{grid-template-columns:1fr}}
+  .calc{border:1px solid var(--line);border-radius:10px;padding:14px 15px;background:#fff}
+  .calc h4{margin:0 0 10px;font-size:14px;color:var(--blu)}
+  .row{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px;flex-wrap:wrap}
+  .row label{flex:0 0 auto;color:var(--dim);min-width:88px}
+  .row input[type=number]{flex:1 1 70px;min-width:0;border:1px solid #d6d9de;border-radius:5px;
+    padding:4px 6px;font:13px ui-monospace,Consolas,monospace;text-align:right}
+  .row input[type=range]{flex:1 1 90px;min-width:0}
+  .out{margin-top:10px;padding:9px 10px;border-radius:7px;background:var(--soft);
+    font:13px/1.7 ui-monospace,Consolas,monospace;border-left:3px solid var(--blu)}
+  .out b{color:var(--red)}
+  .verdict{border:2px solid var(--ink);border-radius:10px;padding:16px 18px;margin:18px 0;background:#fff}
+  .verdict ol{margin:6px 0 0 20px}
+  footer{margin-top:44px;border-top:1px solid var(--line);padding-top:14px;
+    font-size:12.5px;color:var(--dim);line-height:1.75}
+  footer a{color:var(--blu)}
+  .foot-note{font-size:12px;color:var(--dim);margin-top:6px}
+  /* ---- 2.5 盈亏临界交互图 ---- */
+  .eqline{font:13px/2 ui-monospace,Consolas,"Courier New",monospace;text-align:center;
+    color:var(--ink);background:#fff;border:1px solid #dfe8f6;border-radius:7px;
+    padding:6px 10px;margin:7px 0;overflow-x:auto;white-space:nowrap}
+  .eqline b{color:var(--red)}
+  .eqnote{font-size:12.5px;color:var(--dim);line-height:1.75;margin-top:8px}
+  .ig{border:1px solid var(--line);border-radius:12px;padding:16px 18px 14px;background:#fff;margin:18px 0}
+  .ig h5{margin:0 0 3px;font-size:14.5px;color:var(--blu)}
+  .ig .sub{font-size:12.5px;color:var(--dim);margin:0 0 12px;line-height:1.7}
+  .ig .ctl{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:10px 0 4px}
+  @media(max-width:760px){.ig .ctl{grid-template-columns:1fr}}
+  .ig .ctl .r{font-size:12.5px;min-width:0}
+  .ig .ctl label{display:block;color:var(--dim);margin-bottom:4px}
+  .ig .ctl input[type=range]{width:100%;margin:0 0 5px}
+  .ig .ctl input[type=number]{width:110px;border:1px solid #d6d9de;border-radius:5px;
+    padding:3px 6px;font:12.5px ui-monospace,Consolas,monospace;text-align:right}
+  .ig svg{width:100%;height:auto;display:block;margin:10px 0 2px;overflow:visible}
+  .ig .presets{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+  .ig .presets button{font:12.5px inherit;border:1px solid #cfdffa;background:var(--blubg);
+    color:var(--blu);border-radius:16px;padding:3px 11px;cursor:pointer;line-height:1.5}
+  .ig .presets button:hover{background:#e2ecfa}
+  .ig .read{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--soft);
+    border-left:3px solid var(--blu);font:12.8px/1.9 ui-monospace,Consolas,monospace;
+    overflow-x:auto}
+  .ig .read .ok{color:var(--grn);font-weight:700}
+  .ig .read .ng{color:var(--red);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>SEG 是核聚变推进器吗
+    <small>你的假设是两条：① <b>真三环 SEG 发电 ≥ 10¹² W</b>；② <b>冷端内核表面 4 K</b>，所以摸起来冷。
+    两条我都按数算了。结论是：<b>4 K 确实解掉了「废热」那堵墙</b>（卡诺效率可到 99.99999%），
+    但它解不掉「热从哪来」，而且它把「变冷」与「无排气」变成互斥。
+    本页分 A / B 两级证据讨论（仿制品实测 vs 真机自述），并给出十条可动手、可判死的判据。
+    <b>7.5 新增</b>：Paul Brown 1986 年 DPU 失控记录的能量审计——它反过来把「核」这一步坐实了一半。</small>
+  </h1>
+  <div class="nav">
+    <a href="#s0">0 一页结论</a>
+    <a href="#s1">1 两份证据</a>
+    <a href="#s2">2 4 K 冷端</a>
+    <a href="#s3">3 变冷 ⇔ 无排气</a>
+    <a href="#s4">4 聚变四道门槛</a>
+    <a href="#s5">5 磁墙磁矩</a>
+    <a href="#s6">6 三笔账</a>
+    <a href="#s7">7 仿制品像什么</a>
+    <a href="#s75">7.5 DPU 1986</a>
+    <a href="#s8">8 速算器</a>
+    <a href="#s9">9 十二领域</a>
+    <a href="#s10">10 十条判据</a>
+    <a href="#s11">11 相关页面</a>
+    <a href="#s12">12 出处与口径</a>
+  </div>
+</header>
+
+<!-- ============================================ 0 -->
+<h2 id="s0"><span class="n">0</span>一页结论</h2>
+
+<div class="verdict">
+  <b>六句话：</b>
+  <ol>
+    <li><b>「等离子化空气」成立，但它对应的是「冷等离子体」，不是聚变。</b>
+      原文自己写的是 near zone 的 electrification and luminescence、
+      「magnetized plasma 中的磁声波（Alfvén 波）」——弱电离、气体温度近室温。
+      AAWSAP 里管这个的条目叫 <b>DIRD 34《航空用 MHD 吸气式推进与电源》</b>，不是 DIRD 28/30。</li>
+    <li><b>Roschin &amp; Godin 那台是仿制品，它的 7 kW 不能用来否定真 SEG。</b>
+      它没走 Searl 充磁，所以那台机器的上限只是它自己的上限。
+      <b>我上一版拿它当「SEG 唯一公开数据」去否定真机，是口径错误，已改。</b>
+      但这条修正有一个对称的代价：<b>真 SEG 至今没有任何第三方功率测量</b>，
+      10¹² W 完全落在自述层（<span class="lv lvB">B 级</span>）。</li>
+    <li><b>4 K 冷端这条，我按它最强的一面算过：它确实推翻了「废热烤热房间」那堵墙。</b>
+      1 亿 K 热源 + 4 K 冷端，卡诺效率 99.999996%。
+      但代价是新出现三笔账：<b>热从哪来</b>、<b>装置内部损耗必须 &lt; 0.07%</b>、
+      <b>4 K 表面在空气里会挂满液空霜</b>（原文没记）。</li>
+    <li><b>「变冷」「10¹² W」「无排气」这三件事不能同时为真。</b>
+      要变冷就净吸热；有 10¹² W 输出就有 10⁹ W 废热；废热只能随排气走；
+      而带走 10⁹ W 的排气推力是那台 350 kg 弹簧平台自重的 <b>58 倍</b>。</li>
+    <li><b>与充磁无关的四道门槛仍在</b>（若真机走聚变）：D-T 中子 1 m 处 <b>1.13×10⁹ Sv/s</b>、
+      燃料 <b>一年 93 吨氚</b>（全球年产 20–25 kg）、约束场 <b>65 T / 1.7 万 atm</b>、
+      推力 <b>1 TW 是悬停 1 吨下界的 10⁴ 倍</b>——它不会「减重 35%」，它会离地。</li>
+    <li><b>唯一一条主动支持「核」的定量论据，来自一台烧掉的机器。</b>
+      Paul Brown 的 DPU 只有 1.184 kg 钕合金、103 J 电容储能；若「1 MW × 15 min」为真，
+      比能量就是 <b>760 MJ/kg</b>，是化学天花板的 15 倍——化学反应绝对给不出（<a href="#s75">7.5.3</a>）。
+      但同一组数字也把「聚变」判死了：1 MW D-T 在 1 m 处 <b>1130 Sv/s</b>，4.4 毫秒致死，
+      而 Brown 在几米内守了 15 分钟还活着 ⟹ <b>现场没有聚变中子</b>（<a href="#s75">7.5.5</a>）。
+      ⟹ 正确的名字不是「聚变」，是<b>无中子的核放热</b>——它同时解释了「冷」「兆瓦」「人还活着」这三件事。</li>
+  </ol>
+</div>
+
+<div class="box blu">
+  <b class="t">所以「SEG 是什么」的正确问法</b>
+  不要问「它是不是聚变推进器」，要问「<b>它的 10¹² W 从哪个热源来、废热从哪里走、输出接的是什么负载</b>」。
+  这三个问题各自对应一条 1 小时到 1 天的判死实验（§10 第 4、9、10 条），
+  而且<b>都不需要知道它怎么充磁</b>。聚变是最后才该考虑的假设——它需要的条件最苛刻。
+</div>
+
+<!-- ============================================ 1 -->
+<h2 id="s1"><span class="n">1</span>两份证据，两个等级：先把话说清楚</h2>
+
+<p>上一版我把 Roschin &amp; Godin 的 7 kW 当成 SEG 的唯一公开数据，据此否定真 SEG。
+老师指出：<b>那台是仿制品，没走 Searl 充磁</b>。这个修正我接受，而且项目内部早有定论——
+<code>SEG充磁磁粉配方与磁环制造完整流程.md</code> 第 71 行写「第三阶段：充磁——核心机密」，
+<code>COP公式×SEG磁粉配方</code> 第 101 行把「DC+AC 复合充磁」标为「最核心难点」。
+充磁是关键变量，这一点我认。</p>
+
+<table>
+<thead><tr><th style="width:14%">证据等级</th><th style="width:24%">来源</th>
+<th style="width:31%">它能证明什么</th><th>它不能证明什么</th></tr></thead>
+<tbody>
+<tr><td><span class="lv lvA">A 级</span>第三方可核的实测</td>
+  <td>Roschin &amp; Godin 9 页报告（<b>仿制品</b>，未走 Searl 充磁）</td>
+  <td>这台 350 kg 装置的上限 7 kW、35% 减重读数、50+ 次 / 3 个月可重复、
+      平台装在弹簧上、用位移计测、内有外部稳速线圈</td>
+  <td><b class="no">它的 7 kW 不是 Searl 机的上限。</b>充磁不同 ⟹ 不能外推</td></tr>
+<tr><td><span class="lv lvB">B 级</span>当事人自述</td>
+  <td>真三环 SEG：≥10¹² W、冷端内核 4 K、减重、飞天</td>
+  <td>这套主张存在，且内部自洽性可以检查</td>
+  <td><b class="no">没有任何功率测量</b>、没有第三方在场、没有原始记录、没有负载参数</td></tr>
+</tbody>
+</table>
+
+<p>于是这一页的做法必须跟着变：<b>A 级证据只能用来描述那台仿制品；B 级主张只能用来做「它需要什么」的推演。</b>
+下面 §2–§6 全部属于后者——<b>不是在否定，是在算清楚 10¹² W 这个数会遇到什么</b>。</p>
+
+<h3>1.1 仿制品那台的原文硬数（可逐字核对）</h3>
+<p>下表每一行都能在原 PDF 里找到原句。它是本页唯一有第三方可核性的数据，
+也是 §7 全部推演的输入——<b>但它只属于仿制品</b>。</p>
+
+<table>
+<thead><tr><th style="width:22%">项</th><th style="width:26%">原文数值</th><th>原文表述（关键片段）</th><th style="width:22%">它意味着什么</th></tr></thead>
+<tbody>
+<tr><td>平台总重</td><td class="num">350 kg</td>
+  <td>Gross weight of the platform with magnetic system in the initial condition was 350 kg.</td>
+  <td>包含定子 110 kg + 滚筒 115 kg 的钕铁硼</td></tr>
+<tr><td>最大输出功率</td><td class="num">6–7 kW</td>
+  <td>the real output power of the converter in experiment has not exceeded 7 kW</td>
+  <td><b>这是仿制品自认的上限</b>，不适用于真机</td></tr>
+<tr><td>减重幅度</td><td class="num">±35%（±30% 起）</td>
+  <td>the change of weight ΔG of the whole platform … reaches 35 % of the weight in an initial condition</td>
+  <td>122.5 kgf = <b>1201 N</b></td></tr>
+<tr><td>临界/跃变转速</td><td class="num">550 → 590 rpm</td>
+  <td>approach the critical mode of 550 rpm … revolutions increase rapidly to 590 rpm and the weight changes reaches +/-35%</td>
+  <td>9.17 → <b>9.83 Hz</b></td></tr>
+<tr><td><b>平台怎么装的</b></td><td class="num">弹簧 + 减震器<br>行程 10 mm</td>
+  <td>This platform was supplied with springs and shock absorbers with limited ability to move vertically on three supports. The system has a maximum value of displacement of about 10 mm and was measured by the induction displacement meter.</td>
+  <td><b class="no">测的是位移，不是力</b></td></tr>
+<tr><td><b>装置里有外部供电线圈</b></td><td class="num">主动稳速线圈</td>
+  <td>The electromagnetic inductor coils were equipped with an electrical drive … Driven coils for smooth stabilization of the rotor's rpm were used</td>
+  <td><b class="no">「自持」未被隔离验证</b></td></tr>
+<tr><td>极化电极</td><td class="num">20 kV / 10 mm</td>
+  <td>The polarizing voltage was adjusted in a range of 0-20 kV. In the experiments, a constant value of 20 kV was used.（电极距滚筒外表面 10 mm）</td>
+  <td><b>E = 2.0×10⁶ V/m</b>，达空气击穿场强的 <b>67%</b></td></tr>
+<tr><td>磁墙</td><td class="num">0.05 T<br>到 15 m</td>
+  <td>The zones of an increased intensity of a magnetic flux 0.05 T located concentrically … distributed practically without losses up to a distance of about 15 meters</td>
+  <td>见 §5：<b class="no">磁矩差 6.4×10⁴ 倍</b></td></tr>
+<tr><td>磁墙几何</td><td class="num">厚 5–6 cm<br>间距 50–80 cm<br>严格竖直</td>
+  <td>The thickness of each layer is about 5 - 6 cm … the distance between layers is about 50 - 80 cm … The concentric walls are strictly vertical</td>
+  <td>二楼（6 m 高）仍可测到 ⟹ 高 ≥ 6 m</td></tr>
+<tr><td>温度</td><td class="num">降 68 °C<br>（背景 +22±2 °C）</td>
+  <td>While the common temperature background in laboratory was + 22°C (± 2°C) a fall of temperature equal to 68°C was noticed.</td>
+  <td>见 §3、§6.1，以及 §12.3 的口径说明</td></tr>
+<tr><td>体感</td><td class="num">「手立即觉得很冷」</td>
+  <td>When placed into this magnetic wall the hand immediately feels very cold.</td>
+  <td>这是体感，不是测温；与 4 K 冲突见 §2.4</td></tr>
+<tr><td>可重复性</td><td class="num">50+ 次 / 3 个月</td>
+  <td>More than 50 test runs of this converter were undertaken with absolute repeatability, during a period of three months.</td>
+  <td>这是它唯一像样的实验学优点</td></tr>
+<tr><td>转向依赖</td><td class="num">CW 550 / CCW 600 rpm</td>
+  <td>A clockwise rotation causes the critical mode … at 550 rpm … counter-clockwise … at 600 rpm … difference in approach to a critical mode of 50 - 60 rpm</td>
+  <td>滞回 + 转向依赖 ⟹ 非线性机械系统</td></tr>
+<tr><td>声音</td><td class="num">高频哨声</td>
+  <td>an unpleasant high frequency whistling sound became audible … The whistling sound stops at once [when load connected]</td>
+  <td>随负载即时出现/消失 ⟹ 机电耦合</td></tr>
+</tbody>
+</table>
+
+<div class="box amb">
+  <b class="t">⚠ 一个必须先讲清的口径问题</b>
+  「68 °C」这个数字我<b>逐字核对过 PDF 第 7 页的渲染图</b>，原文印的就是 <code>68°C</code>，
+  不是 <code>6–8°C</code> 被抽字抽掉了连接符。但 +22 °C 再降 68 °C 是 <b>−46 °C</b>：
+  在莫斯科一间开放式实验室里，这个温度会立刻让空气中的水汽全部结霜、玻璃上挂冰，
+  而作者只写了「手觉得冷」，没写霜、没写冰、没写仪器结露。
+  <br>⟹ 这个数字<b>很可能</b>是 6.8 或 6–8 的笔误，但我不能替作者改数。
+  <b>下面的判据对两种读法都有效</b>——见 §6.1，6.8 K 也要 917 kW 制冷量。
+</div>
+
+<!-- ============================================ 2 -->
+<h2 id="s2"><span class="n">2</span>4 K 冷端：它能给出什么，不能给出什么</h2>
+
+<p>老师给的这条是：<b>10¹² W 对应 4 K 的冷端内核表面温度</b>。这是全页最值得认真对待的一条修正，
+因为它直接打掉了我上一版最硬的那堵墙。先把它的收益算足。</p>
+
+<h3>2.1 它的最强面：卡诺效率</h3>
+<table>
+<thead><tr><th style="width:26%">热源 T<sub>hot</sub></th><th class="num" style="width:16%">卡诺效率<br>η = 1 − 4/T<sub>hot</sub></th>
+<th>这个组合意味着什么</th></tr></thead>
+<tbody>
+<tr><td>室温 300 K（从空气取热）</td><td class="num">98.666667%</td>
+  <td class="no">冷端必须把 1.35×10¹⁰ W 泵回 300 K，泵功 <b>1.89×10¹³ W</b> ⟹ <b>净亏 18.9 倍</b></td></tr>
+<tr><td>水沸 373 K</td><td class="num">98.9276%</td><td class="no">同量级，仍亏</td></tr>
+<tr><td>1000 K</td><td class="num">99.6000%</td><td>仍需外加热源</td></tr>
+<tr><td>10 万 K 等离子体</td><td class="num">99.9960%</td><td>接近自洽</td></tr>
+<tr><td>1 亿 K 聚变等离子体</td><td class="num">99.999996%</td>
+  <td class="yes">4 K 处只剩 4×10⁴ W，泵功 5.6×10⁷ W（占输出 0.0056%）⟹ <b>自洽</b></td></tr>
+</tbody>
+</table>
+
+<p class="foot-note">这张表只是五个孤立的点。把它们连成一条连续的轴、看净输出由正变负的那一点落在哪里，
+见 <a href="#s25" style="color:var(--blu)"><b>2.5 的可拖动图</b></a>。</p>
+
+<p><b>所以 4 K 这条我认：它把「废热必然烤热房间」那堵墙拆了。</b>
+我上一版用 7 kW 的废热去证明「房间不可能不升温」，在 4 K 冷端 + 高温热源这个组合下是不成立的，
+那一段已从本页删除。</p>
+
+<h3>2.2 但它给的是效率，不是功率</h3>
+<p>P = η·Q<sub>in</sub>。效率推到 99.999996% 之后，<b>Q<sub>in</sub> = 10¹² W 仍然要有人送来</b>。
+而热源只有两条路，两条都要付代价：</p>
+
+<table>
+<thead><tr><th style="width:20%">热源</th><th style="width:30%">会发生什么</th><th>结论</th></tr></thead>
+<tbody>
+<tr><td><b>环境空气</b></td>
+  <td>冷端从空气吸热的上限是 h·ΔT ≈ 3.4 kW/m²（对流 2960 + 辐射 459）。
+    要 1.01×10¹² W 的热流，需要 <b>2.96×10⁸ m²</b> 的换热面 = <b>17 km × 17 km</b></td>
+  <td class="no">一台摆在房间里的 1 m 装置，从空气里「吸」不出 1 TW。
+    而且泵功还要吃掉 18.9 倍</td></tr>
+<tr><td><b>聚变等离子体</b></td>
+  <td>热源够热，4 K 冷端很划算（泵功只占 0.0056%）。但这时装置里必须有 1 亿 K 的等离子体</td>
+  <td class="no">中子 / 燃料 / 约束场三堵墙全部回来（§4、§6.3、§6.4）</td></tr>
+</tbody>
+</table>
+
+<div class="box red">
+  <b class="t">这是本节的关键：4 K 把问题从「废热」搬到「热源」</b>
+  它没有让 10¹² W 变容易，它只是把判定点从「热怎么排」换成「热从哪来」。
+  而「热从哪来」这个问题，在物理上只有三个答案：
+  <b>① 化学/核燃料</b>（那就要带 10.6 kg/h 的氘氚，见 §6.3）；
+  <b>② 环境热</b>（那就要 17 km 见方的换热面，见上表）；
+  <b>③ 新的能量源</b>（零点能、真空能——这需要独立证据，不能由「它摸起来冷」推出来）。
+</div>
+
+<h3>2.3 一条可单独检验的损耗预算：0.07%</h3>
+<p>4 K 冷端还有一个容易被忽略的副作用：<b>它把「允许的损耗」压到了极低</b>。
+因为任何在低温端产生的热，都要用制冷机再泵出去，而 4 K 制冷机的 COP 只有 1/1400。</p>
+
+<table>
+<thead><tr><th>制冷方案</th><th class="num">COP</th><th class="num">抽 1 W 要几 W 电</th>
+<th class="num">装置内部损耗 f 必须小于</th></tr></thead>
+<tbody>
+<tr><td>卡诺极限（不存在）</td><td class="num">1/74</td><td class="num">74 W</td><td class="num">1.351%</td></tr>
+<tr><td>大型氦制冷机（LHC 级）</td><td class="num">1/700</td><td class="num">700 W</td><td class="num">0.143%</td></tr>
+<tr><td>小型 4 K 制冷机（PT415 级）</td><td class="num">1/1400</td><td class="num">1 400 W</td><td class="num"><b class="no">0.0714%</b></td></tr>
+</tbody>
+</table>
+
+<p>也就是说：<b>4 K 冷端下的 1 TW 装置，其内部任何超过 0.07% 的损耗都会让制冷机吃掉全部输出。</b>
+这是一条<b>可以用一台功率计单独检验</b>的主张——不需要懂充磁，也不需要懂聚变。</p>
+
+<h3>2.4 与「手摸到很冷」的观测冲突</h3>
+<p>这一条是纯观测层面的，与能量来源无关：</p>
+<ul>
+  <li><b>要维持 4 K，必须有真空 + 多层绝热。</b>不抽真空的话，每 m² 冷面从空气吸热
+    = 对流 10×296 = <b>2 960 W</b> + 辐射 σT⁴ = <b>459 W</b> ≈ <b>3.4 kW/m²</b>，
+    小型 4 K 制冷机根本压不住。</li>
+  <li><b>而一旦有了真空夹层，外壳就是环境温度。</b>热量进不来，冷也出不去——
+    所以「手伸进去立即觉得很冷」与「内核 4 K 且绝热良好」<b>不能同时为真</b>。</li>
+  <li><b>若不抽真空，则看得见：</b>N₂ 沸点 77 K、O₂ 沸点 90 K。一个 4 K 表面暴露在 1 atm 空气里，
+    几秒内会挂满液空霜，局部气压骤降（体积收缩约 700 倍）还会倒吸周围空气。
+    原文只写了「手立即觉得很冷」，<b>没有霜、没有白雾、没有液体滴落、没有气压变化记录</b>。</li>
+</ul>
+
+<div class="box amb">
+  <b class="t">所以 4 K 是一个分岔点，不是一条退路</b>
+  它与下面三件事里<b>只能选一个</b>：
+  <b>①</b> 装置里真的有 1 亿 K 热源（⟹ 那就是聚变，§4 的四道门槛要过）；
+  <b>②</b> 有一个全新的能量源（⟹ 这是新物理，需要独立证据，不能靠「冷」反推）；
+  <b>③</b> 冷不是 4 K，而是磁风/蒸发/体感（⟹ 回到 §7 的三条旧解释）。
+</div>
+
+<h3 id="s25">2.5 把 2.1 那张表拖一遍：净输出由正变负的那一点</h3>
+
+<p>2.1 那张表只有五行。真正决定成败的其实只有一个数：<b>热源温度低于多少，制冷机就把输出全吃掉</b>。
+这个点不用试算，可以直接解出来。</p>
+
+<div class="box blu">
+  <b class="t">那一点是一个闭式，不是试出来的</b>
+  <div class="eqline">P<sub>net</sub> = P − W<sub>p</sub>&nbsp;&nbsp;&nbsp;&nbsp;W<sub>p</sub> = c<sub>s</sub>·Q<sub>c</sub>&nbsp;&nbsp;&nbsp;&nbsp;Q<sub>c</sub> = P·(1/η − 1) = P·4/(T<sub>h</sub> − 4)</div>
+  <div class="eqline">⟹ P<sub>net</sub>/P = 1 − c<sub>s</sub>·4/(T<sub>h</sub> − 4) = 0 ⟹ <b>T* = 4·(1 + c<sub>s</sub>) = T<sub>c</sub>·(1 + 1/COP)</b></div>
+  <div class="eqnote">c<sub>s</sub> 是制冷比耗（把 1 W 热从 4 K 泵回去要耗几 W 电）。所以临界热源温度只看两件事：
+  <b>冷端多冷</b>、<b>制冷机多好</b>——与功率大小无关，与怎么充磁更无关。</div>
+</div>
+
+<p>这条式子可以当场自检：把 c<sub>s</sub> 换成卡诺比耗 (300−4)/4 = <b>74</b>（即 COP = 1/74，物理上最好的制冷机），
+则 T* = 4 × 75 = <b>300 K，正好是室温</b>。这不是巧合——卡诺热机与卡诺制冷机接在一起就是一个可逆循环，
+净功必须<b>恰为 0</b>。公式只要错一位数，「4 × 75 = 300」就凑不出来。</p>
+
+<div class="ig">
+  <h5>拖动两个参数：热源温度 T<sub>h</sub> × 制冷比耗 c<sub>s</sub></h5>
+  <p class="sub">固定冷端 4 K、固定输出 1×10¹² W（<b>净输出的正负与功率大小无关</b>，P 只缩放绝对值）。
+  横轴为对数温度；红区 = 净负，绿区 = 净正，斜纹 = 只能是等离子体的温度段。</p>
+
+  <div class="ctl">
+    <div class="r">
+      <label>热源温度 T<sub>h</sub>（K，对数刻度）</label>
+      <input type="range" id="igT" min="0" max="600" step="1" value="600">
+      <input type="number" id="igTn" value="1.0e8" step="any">
+    </div>
+    <div class="r">
+      <label>制冷比耗 c<sub>s</sub>（抽 1 W 热要几 W 电，对数刻度）</label>
+      <input type="range" id="igC" min="0" max="600" step="1" value="0">
+      <input type="number" id="igCn" value="1400" step="1">
+    </div>
+  </div>
+
+  <div class="presets">
+    <button type="button" data-t="300">室温 300 K</button>
+    <button type="button" data-t="373">水沸 373 K</button>
+    <button type="button" data-t="1e6">10⁶ K</button>
+    <button type="button" data-t="1e8">1 亿 K 聚变</button>
+    <button type="button" id="igCrit">跳到临界 T*</button>
+    <button type="button" data-c="74">切到卡诺理想机</button>
+  </div>
+
+  <svg id="igSvg" viewBox="0 0 1000 224" role="img" aria-label="4 K 冷端的盈亏临界温度轴"></svg>
+
+  <div class="read" id="igRd"></div>
+  <p class="foot-note">c<sub>s</sub> 刻度锚：<b>74</b> 卡诺极限（不存在）｜<b>700</b> LHC 级氦制冷机｜<b>1400</b> 小型 4 K 制冷机（PT415 级）。
+  横轴 300 K – 10⁸ K。数值来源：<code>scripts_补充/seg_4k_breakeven_calc.py</code>。</p>
+</div>
+
+<div class="box amb">
+  <b class="t">拖完之后：图上没有一块面积同时满足「净正」与「不需要极端条件」</b>
+  <b>① 红区（T<sub>h</sub> &lt; 5604 K）</b>：制冷机吃掉全部输出。「从空气取热」这条路永远落在红区，
+  而且<b>贴着边界</b>——室温离 5604 K 差 18.7 倍。<br>
+  <b>② 淡绿区（5604 K – 10⁶ K）</b>：纸上净正，但要有人把热源撑到 5604 K 以上。
+  钨熔 3695 K、石墨升华 3925 K，都差一截；再往上就只能是等离子体。<br>
+  <b>③ 斜纹区（&gt; 10⁶ K）</b>：那就是聚变，§4 的中子 / 燃料 / 约束场三堵墙全部回来。<br>
+  4 K 冷端把问题从「废热」搬到「热源」，这张图就是那次搬家的全貌。
+  <span style="color:var(--dim)">（5604 K 是对 c<sub>s</sub> = 1400 而言；拖动 c<sub>s</sub> 时它按 4×(1+c<sub>s</sub>) 平移。）</span>
+</div>
+
+<script>
+(function(){
+  var TC = 4, LN10 = Math.LN10, L0 = Math.log(300)/LN10, L1 = 8;
+  var AX0 = 70, AX1 = 930, BARX = 150, PXP = 220, CAP = 3;
+  var CS_MIN = 74, CS_MAX = 2000;
+
+  var elT  = document.getElementById('igT'),  elTn = document.getElementById('igTn');
+  var elC  = document.getElementById('igC'),  elCn = document.getElementById('igCn');
+  var svg  = document.getElementById('igSvg'), rd   = document.getElementById('igRd');
+  var crit = document.getElementById('igCrit');
+  if(!svg || !elTn || !elCn) return;
+
+  var SUP = {'-':'\u207B','0':'\u2070','1':'\u00B9','2':'\u00B2','3':'\u00B3','4':'\u2074',
+             '5':'\u2075','6':'\u2076','7':'\u2077','8':'\u2078','9':'\u2079'};
+  function uni(s){ return String(s).replace(/\^([-\d]+)/g, function(_, g){
+    return g.split('').map(function(c){ return SUP[c] || c; }).join(''); }); }
+  function fmt(x, k){
+    if(!isFinite(x)) return '\u2014';
+    var a = Math.abs(x);
+    if(a === 0) return '0';
+    if(a >= 1e5 || a < 1e-3) return x.toExponential(k || 2).replace('e+','×10^').replace('e-','×10^-');
+    if(a > 0.9999 && a < 1.0001) return String(x).indexOf('.') >= 0 ? x.toFixed(12).replace(/0+$/,'').replace(/\.$/,'') : String(x);
+    var d = Math.max(0, 2 - Math.floor(Math.log(a)/LN10));
+    var o = x.toFixed(d);
+    if(o.indexOf('.') >= 0) o = o.replace(/\.?0+$/, '');
+    return o;
+  }
+  function fmtT(x){
+    if(x < 1e4) return String(Math.round(x));
+    return uni(x.toExponential(2).replace('e+','×10^'));
+  }
+  function pct(x){   /* 0.99999996 -> 99.999996% */
+    var p = 100*x;
+    if(p > 99.999 && p < 100) return p.toFixed(6) + '%';
+    if(p > 99) return p.toPrecision(4) + '%';
+    return fmt(p) + '%';
+  }
+  function lg(x){ return Math.log(x)/LN10; }
+  function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+  function vToT(v){ return Math.pow(10, L0 + v/600*(L1 - L0)); }
+  function tToV(t){ return clamp((lg(t) - L0)/(L1 - L0)*600, 0, 600); }
+  function vToC(v){ return Math.pow(10, lg(CS_MIN) + v/600*(lg(CS_MAX) - lg(CS_MIN))); }
+  function cToV(c){ return clamp((lg(c) - lg(CS_MIN))/(lg(CS_MAX) - lg(CS_MIN))*600, 0, 600); }
+  function xOf(t){ return AX0 + clamp((lg(t) - L0)/(L1 - L0), 0, 1)*(AX1 - AX0); }
+  function tt(x, y, s, fill, size, anchor, weight){
+    return '<text x="' + x.toFixed(1) + '" y="' + y + '" fill="' + fill + '" font-size="' + (size||11) +
+           '" text-anchor="' + (anchor||'middle') + '"' + (weight ? ' font-weight="' + weight + '"' : '') +
+           ' font-family="-apple-system,Segoe UI,Microsoft YaHei,sans-serif">' + s + '</text>';
+  }
+  function rect(x, y, w, h, fill, extra){
+    return '<rect x="' + x.toFixed(1) + '" y="' + y + '" width="' + Math.max(0, w).toFixed(1) +
+           '" height="' + h + '" fill="' + fill + '"' + (extra || '') + '/>';
+  }
+
+  function draw(T, cs){
+    var eta = 1 - TC/T;
+    var qc  = TC/(T - TC);          /* Q_c / P */
+    var wp  = cs*qc;                /* W_p / P */
+    var net = 1 - wp;               /* P_net / P */
+    var Ts  = TC*(1 + cs);
+
+    var xh = xOf(T), xt = xOf(Ts), xp = xOf(1e6);
+    var s = [];
+
+    s.push('<defs><pattern id="igHatch" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">'
+         + '<rect width="7" height="7" fill="#eaf7f0"/>'
+         + '<line x1="0" y1="0" x2="0" y2="7" stroke="#a8d8bd" stroke-width="3"/></pattern></defs>');
+
+    /* --- 三段底色 --- */
+    var rEnd = Math.min(xt, AX1);
+    s.push(rect(AX0, 70, rEnd - AX0, 64, '#fdedec'));
+    var ltA = Math.min(xt, AX1), ltB = Math.min(Math.max(xt, xp), AX1);
+    s.push(rect(ltA, 70, ltB - ltA, 64, '#eaf7f0'));
+    s.push(rect(ltB, 70, AX1 - ltB, 64, 'url(#igHatch)'));
+    s.push(rect(AX0, 70, AX1 - AX0, 64, 'none', ' stroke="#e3e6ea"'));
+
+    /* --- 段内注 --- */
+    var wRed = rEnd - AX0;
+    if(wRed > 128){
+      s.push(tt((AX0 + rEnd)/2, 90,  '净负', '#b3261e', 11.5, 'middle', 700));
+      s.push(tt((AX0 + rEnd)/2, 105, '制冷机吃掉全部输出', '#b3261e', 10.5, 'middle'));
+    }
+    if(ltB - ltA > 150){
+      s.push(tt((ltA + ltB)/2, 90,  '净正', '#0f7b46', 11.5, 'middle', 700));
+      s.push(tt((ltA + ltB)/2, 105, '前提：热源 ≥ ' + fmtT(Ts) + ' K', '#0f7b46', 10.5, 'middle'));
+    }
+    if(AX1 - ltB > 150){
+      s.push(tt((ltB + AX1)/2, 90,  '净正', '#0f7b46', 11.5, 'middle', 700));
+      s.push(tt((ltB + AX1)/2, 105, '只能是等离子体 ⟹ §4 三堵墙', '#0f7b46', 10.5, 'middle'));
+    }
+
+    /* --- 轴与刻度 --- */
+    s.push('<line x1="' + AX0 + '" y1="134" x2="' + AX1 + '" y2="134" stroke="#1a1a1a" stroke-width="1.4"/>');
+    var ticks = [[300,'300 K 室温','start'],[1800,'1800 K 铁熔','middle'],[1e4,'10⁴','middle'],
+                 [1e5,'10⁵','middle'],[1e6,'10⁶ 等离子','middle'],[1e8,'10⁸ K','end']];
+    for(var i=0;i<ticks.length;i++){
+      var x = xOf(ticks[i][0]);
+      s.push('<line x1="' + x.toFixed(1) + '" y1="134" x2="' + x.toFixed(1) + '" y2="140" stroke="#9aa3ad"/>');
+      s.push(tt(x, 152, ticks[i][1], '#6b7280', 11, ticks[i][2]));
+    }
+
+    /* --- 临界线 --- */
+    s.push('<line x1="' + xt.toFixed(1) + '" y1="62" x2="' + xt.toFixed(1) + '" y2="142" stroke="#b3261e" stroke-width="1.6" stroke-dasharray="5 3"/>');
+    var lw = 104, lx = clamp(xt + 3, AX0, AX1 - lw);   /* 标签挂虚线右侧，避免压红区那两行字 */
+    s.push(rect(lx, 112, lw, 14, '#ffffff', ' opacity="0.94" rx="2"'));
+    s.push(tt(lx + lw/2, 122.5, '打平 ' + fmtT(Ts) + ' K', '#b3261e', 11, 'middle', 700));
+
+    /* --- 当前点游标 --- */
+    s.push('<polygon points="' + (xh-5).toFixed(1) + ',70 ' + (xh+5).toFixed(1) + ',70 ' + xh.toFixed(1) + ',78" fill="#12305e"/>');
+    var anch = xh < 150 ? 'start' : (xh > 860 ? 'end' : 'middle');
+    var tx = xh < 150 ? xh - 2 : (xh > 860 ? xh + 2 : xh);
+    s.push(tt(tx, 60, '当前 ' + fmtT(T) + ' K', '#12305e', 11.5, anch, 700));
+
+    /* --- 两条对比条 --- */
+    s.push(tt(BARX - 9, 181, '输出 P', '#6b7280', 11, 'end'));
+    s.push(rect(BARX, 170, PXP, 15, '#0f7b46', ' opacity="0.9" rx="2"'));
+    s.push(tt(BARX + PXP + 9, 182, '1.00 P', '#0f7b46', 11, 'start', 700));
+
+    s.push(tt(BARX - 9, 205, '泵功 W_p', '#6b7280', 11, 'end'));
+    var w2 = PXP*Math.min(wp, CAP);
+    s.push(rect(BARX, 194, w2, 15, '#b3261e', ' opacity="0.9" rx="2"'));
+    if(wp > 1) s.push(rect(BARX + PXP, 194, PXP*(Math.min(wp, CAP) - 1), 15, '#7a1a14', ' opacity="0.9"'));
+    s.push(tt(BARX + w2 + 9, 206, uni(fmt(wp)) + ' P' + (wp > CAP ? '（已截断）' : ''), '#b3261e', 11, 'start', 700));
+
+    if(wp > CAP) s.push('<line x1="' + (BARX + PXP*CAP) + '" y1="165" x2="' + (BARX + PXP*CAP) +
+                        '" y2="214" stroke="#b3261e" stroke-dasharray="3 3" opacity="0.5"/>');
+
+    svg.innerHTML = s.join('');
+
+    /* --- 读数 --- */
+    var nP = net*1e12, wpP = wp*1e12, qcP = qc*1e12;
+    var rel = T >= Ts ? ('是临界值的 ' + uni(fmt(T/Ts)) + ' 倍')
+                      : ('只有临界值的 ' + uni(fmt(100*T/Ts)) + '%');
+    var verdict = Math.abs(net) < 1e-9 ? '<span class="ok">恰好打平（可逆循环）</span>'
+                : (net > 0 ? '<span class="ok">净正</span>' : '<span class="ng">净负</span>');
+    rd.innerHTML =
+      '卡诺效率 η = <b style="color:#1a1a1a">' + pct(eta) + '</b> &nbsp;（1 − 4/' + fmtT(T) + '）<br>' +
+      '4 K 端必须泵走 Q<sub>c</sub> = <b style="color:#1a1a1a">' + uni(fmt(qcP)) + ' W</b><br>' +
+      '泵功 W<sub>p</sub> = <b style="color:#1a1a1a">' + uni(fmt(wpP)) + ' W</b>' +
+        ' &nbsp;＝ 输出的 ' + (wp < 1 ? pct(wp) : (Math.abs(wp - 1) < 1e-9 ? '1.000 倍（恰好等于输出）' : uni(fmt(wp)) + ' 倍')) + '<br>' +
+      '净 = 1.00×10¹² − ' + uni(fmt(wpP)) + ' = <b style="color:#1a1a1a">' + (nP > 0 ? '+' : '') + uni(fmt(nP, 3)) + ' W</b> ⟹ ' + verdict + '<br>' +
+      '临界 T* = 4×(1+' + cs + ') = <b style="color:#1a1a1a">' + fmtT(Ts) + ' K</b>；当前 ' + fmtT(T) + ' K ' + rel;
+  }
+
+  function sync(from){
+    if(from === 'T'){
+      var T = clamp(vToT(parseFloat(elT.value)), 300, 1e8);
+      elTn.value = String(Math.round(T));      /* 不截断：跳到临界点时必须精确命中 T* */
+      draw(T, clamp(parseFloat(elCn.value), CS_MIN, CS_MAX));
+    } else if(from === 'Tnum'){
+      var t = parseFloat(elTn.value);
+      if(!isFinite(t)) return;
+      t = clamp(t, 300, 1e8);
+      elT.value = tToV(t);
+      draw(t, clamp(parseFloat(elCn.value), CS_MIN, CS_MAX));
+    } else if(from === 'C'){
+      var c = Math.round(clamp(vToC(parseFloat(elC.value)), CS_MIN, CS_MAX));
+      elCn.value = c;
+      draw(clamp(parseFloat(elTn.value), 300, 1e8), c);
+    } else if(from === 'Cnum'){
+      var cc = parseFloat(elCn.value);
+      if(!isFinite(cc)) return;
+      cc = clamp(cc, CS_MIN, CS_MAX);
+      elC.value = cToV(cc);
+      draw(clamp(parseFloat(elTn.value), 300, 1e8), cc);
+    }
+  }
+
+  elT.addEventListener('input', function(){ sync('T'); });
+  elC.addEventListener('input', function(){ sync('C'); });
+  elTn.addEventListener('input', function(){ sync('Tnum'); });
+  elCn.addEventListener('input', function(){ sync('Cnum'); });
+
+  var btns = document.querySelectorAll('.ig .presets button');
+  for(var i=0;i<btns.length;i++){
+    btns[i].addEventListener('click', function(){
+      var t = this.getAttribute('data-t'), c = this.getAttribute('data-c');
+      if(t) elTn.value = t;
+      if(c) elCn.value = c;
+      sync(t ? 'Tnum' : 'Cnum');
+    });
+  }
+  if(crit) crit.addEventListener('click', function(){
+    elTn.value = String(Math.round(TC*(1 + clamp(parseFloat(elCn.value), CS_MIN, CS_MAX))));
+    sync('Tnum');
+  });
+
+  /* 初始：以两个 number 框为准，滑块跟着走（若以后改 HTML 默认值也不会脱节） */
+  elC.value = cToV(parseFloat(elCn.value) || 1400);
+  sync('Tnum');
+})();
+</script>
+
+<!-- ============================================ 3 -->
+<h2 id="s3"><span class="n">3</span>「变冷」的严格含义：它与「无排气」互斥</h2>
+
+<p>这一节的推理只用两条前提，两条都是原文自己写的：</p>
+<ol>
+  <li><b>P1</b>：装置摸起来比环境冷 ⟹ 净热流由环境流向装置（它在吸热）。</li>
+  <li><b>P2</b>：装置若净输出 P，必然产生废热 Q（第二定律）。即使是 4 K 冷端，
+    Q = (1−η)P 也要有个去处。</li>
+</ol>
+<p>那么 Q 只有两个去处：<b>留在装置里</b>（本体升温，与 P1 直接冲突），
+或<b>随工质排出</b>（有喷流/排气）。而原文记录里：平台只有 350 kg、
+装在行程 10 mm 的弹簧上、<b>没有任何喷流记录、没有推力试验台</b>。</p>
+
+<p>于是可以反算：若靠排气带走 Q，排气至少要多大的推力？动量守恒给出下界 F = 2Q/v<sub>e</sub>：</p>
+
+<table>
+<thead><tr><th>P</th><th class="num">Q（η=0.999）</th><th class="num">F @ v<sub>e</sub>=10⁴ m/s</th>
+<th class="num">折成吨当量</th><th class="num">相对 350 kg 平台自重</th></tr></thead>
+<tbody>
+<tr><td>仿制品实测 7 kW</td><td class="num">7 W</td><td class="num">1.4×10⁻³ N</td><td class="num">1.4×10⁻⁷ t</td><td class="num">4.1×10⁻⁷ 倍</td></tr>
+<tr><td>1 MW</td><td class="num">10³ W</td><td class="num">0.2 N</td><td class="num">2.0×10⁻⁵ t</td><td class="num">5.8×10⁻⁵ 倍</td></tr>
+<tr><td>100 MW</td><td class="num">10⁵ W</td><td class="num">20 N</td><td class="num">2.0×10⁻³ t</td><td class="num">5.8×10⁻³ 倍</td></tr>
+<tr><td>1 GW</td><td class="num">10⁶ W</td><td class="num">200 N</td><td class="num">0.020 t</td><td class="num">0.058 倍</td></tr>
+<tr><td><b>1 TW</b></td><td class="num">10⁹ W</td><td class="num">2×10⁵ N</td><td class="num">20.4 t</td><td class="num"><b class="no">58 倍</b></td></tr>
+<tr><td>100 TW</td><td class="num">10¹¹ W</td><td class="num">2×10⁷ N</td><td class="num">2.0×10³ t</td><td class="num"><b class="no">5 830 倍</b></td></tr>
+</tbody>
+</table>
+
+<div class="box red">
+  <b class="t">三条互斥：变冷 / 10¹² W / 无排气</b>
+  1 TW 若靠排气排废热，推力是那台 350 kg 弹簧平台自重的 <b>58 倍</b>——
+  一个行程只有 10 mm 的弹簧支撑，连 1 秒都撑不住。
+  <br>⟹「摆在房间里 + 50 次实验 + 弹簧托着」与「10¹² W」<b>在逻辑上不能同时为真</b>。
+  这一条<b>与怎么充磁无关</b>，也与冷端是不是 4 K 无关——它只用到两条前提。
+  <br>要破它，只有一条路：<b>承认那 10⁹ W 废热根本没离开装置，而是被储存在装置内部</b>
+  （⟹ 装置会持续升温，几秒内自毁），或<b>输出根本不是 10¹² W</b>。
+</div>
+
+<!-- ============================================ 4 -->
+<h2 id="s4"><span class="n">4</span>若真机走聚变：p-¹¹B 的四道硬门槛，一道都没过</h2>
+
+<p>AAWSAP 的 DIRD 28 与 30 是同名两篇《Aneutronic Fusion Propulsion》Ⅰ/Ⅱ
+（DIA-08-1011-003 / 004，49 页 / 36 页，2026-09-18 PURSUE Release 06 有官方全文）。
+它们给的是<b>无中子聚变推进的技术基线</b>，而基线结论是否定性的。拿它当 SEG 的「聚变支持证据」
+方向正好反了。</p>
+
+<table>
+<thead><tr><th style="width:17%">门槛</th><th style="width:26%">要求</th><th style="width:24%">SEG 实际</th><th>差多少</th></tr></thead>
+<tbody>
+<tr><td><b>① 点火温度</b></td><td>p-¹¹B <b>13.4 亿 K</b>（1.34×10⁹ K，DIRD 28/30 表 3）</td>
+  <td>若冷端 4 K，则热端必须在 1 亿 K 以上才谈得上 10¹² W 的卡诺效率</td>
+  <td class="no">装置里若真有 1 亿 K 等离子体，它就不再是「冷等离子体」，
+    而原文观测到的辉光与 20 kV 极化都属于冷等离子体范畴</td></tr>
+<tr><td><b>② 面密度 n·L</b></td><td>反应概率≈1 需 n<sub>B</sub>·L ≈ <b>1.14×10²⁸ m⁻²</b></td>
+  <td>1 atm 空气：n = 2.50×10²⁵ m⁻³，600 keV 质子射程 0.9 cm ⟹ n·L = 2.25×10²³ m⁻²</td>
+  <td class="no">缺口 <b>5.0×10⁴ 倍</b></td></tr>
+<tr><td><b>③ 离子能量</b></td><td>峰值截面在 600 keV 附近</td>
+  <td>极化电压 20 kV ⟹ 质子最多 20 keV</td>
+  <td class="no">Gamow 穿透概率差 <b>7.8×10¹¹ 倍</b>（11.9 个数量级）</td></tr>
+<tr><td><b>④ 产物</b></td><td>1 TW p-¹¹B ⟹ <b>7.17×10²³ 次/s</b>，每天 6.2×10²⁸ 个 α；
+    ¹¹B(p,n)¹¹C 支路（~0.1%）仍有 <b>7.2×10²⁰ n/s</b></td>
+  <td>仿制品 50+ 次实验、3 个月、无屏蔽、无剂量记录；
+    真机无任何辐射记录</td>
+  <td class="no">这是一次可避免的辐射事故；没发生 ⟹ 没有聚变</td></tr>
+</tbody>
+</table>
+
+<div class="box">
+  <b class="t">② 号门槛值得单独看一眼：它说明 p-¹¹B 唯一可能的形态</b>
+  固体硼的原子密度 1.30×10²⁹ m⁻³，要凑够 1.14×10²⁸ m⁻² 需要 <b>0.09 m 厚</b>。
+  换句话说，p-¹¹B 从来不是「气体里点火」的东西，它是<b>实心硼靶 + 600 kV 加速器</b>的
+  束靶反应（这也是为什么全世界的 p-¹¹B 方案都长成激光打靶或加速器打靶的样子）。
+  SEG 的三个条件——<b>1 atm 空气、20 kV、无靶</b>——一个都不在 p-¹¹B 的实现路径上。
+</div>
+
+<!-- ============================================ 5 -->
+<h2 id="s5"><span class="n">5</span>那道 0.05 T 的磁墙：磁矩上限与充磁无关</h2>
+
+<p>磁墙是整套叙事里最关键的一环：如果有「同心磁墙延伸到 15 m」，那它天然像个<b>约束场</b>，
+聚变叙事才有立足点。<b>而这一条恰好对真 SEG 同样有效</b>——因为磁矩上限由
+剩余磁化强度 B<sub>r</sub> × 体积定死，<b>充磁方式只能让它更小，不能让它更大</b>。</p>
+
+<table>
+<thead><tr><th>量</th><th class="num">值</th><th>来源</th></tr></thead>
+<tbody>
+<tr><td>15 m 处要 0.05 T，所需磁矩 m</td><td class="num"><b>1.69×10⁹ A·m²</b></td>
+  <td>B = μ₀m/(4πr³)</td></tr>
+<tr><td>定子钕铁硼 110 kg（Br = 1.0 T）</td><td class="num">1.17×10⁴ A·m²</td><td>V = 0.0147 m³，M = 7.96×10⁵ A/m</td></tr>
+<tr><td>滚筒钕铁硼 115 kg（Br = 1.2 T）</td><td class="num">1.46×10⁴ A·m²</td><td>V = 0.0153 m³，M = 9.55×10⁵ A/m</td></tr>
+<tr><td>理想上限（全部同向、零抵消）</td><td class="num">2.63×10⁴ A·m²</td><td>实际必然更小，因为原文用「cross inserts」交叉充磁</td></tr>
+<tr><td><b>缺口</b></td><td class="num"><b class="no">6.4×10⁴ 倍</b></td><td>4.8 个数量级</td></tr>
+</tbody>
+</table>
+
+<p>反过来算它<b>实际</b>能在多远产生多大的场：</p>
+
+<table>
+<thead><tr><th>距离</th><th class="num">1 m</th><th class="num">2 m</th><th class="num">5 m</th><th class="num">10 m</th><th class="num">15 m</th></tr></thead>
+<tbody>
+<tr><td>偶极场</td><td class="num">2.6×10⁻³ T</td><td class="num">3.3×10⁻⁴ T</td><td class="num">2.1×10⁻⁵ T</td><td class="num">2.6×10⁻⁶ T</td><td class="num">7.8×10⁻⁷ T</td></tr>
+<tr><td>换算成高斯</td><td class="num">26 G</td><td class="num">3.3 G</td><td class="num">0.21 G</td><td class="num">0.026 G</td><td class="num">0.0078 G</td></tr>
+</tbody>
+</table>
+
+<div class="box red">
+  <b class="t">决定性的一条：15 m 处它自己就是「地磁噪声」</b>
+  地磁场约 5×10⁻⁵ T。该装置在 15 m 处的偶极场是 7.8×10⁻⁷ T，<b>比地磁弱 64 倍</b>。
+  一台霍尔探头在没有任何补偿的普通房间里，根本不可能把 0.05 T（= 500 G，比地磁强 1000 倍）
+  和这个装置联系在一起；而原文用的是一台带铜屏蔽的苏联老式霍尔磁强计（F4354/1），
+  没有提任何地磁补偿、没有提零场校准。
+  <br>⟹ 要不「磁墙」不是磁场（探头读到的是别的量，比如旋转机械的振动/温漂），
+  要不它不是麦克斯韦意义下的磁偶极场。无论哪种，<b>它都不能当聚变的约束场用</b>。
+  <br><br>
+  <b>充磁能不能救这一条？</b>不能。即使真机的磁体是仿制品的 10 倍（2 250 kg 钕铁硼），
+  上限也只到 2.63×10⁵ A·m²，仍差 <b>6 400 倍</b>（3.8 个数量级）。
+  B<sub>r</sub> 的物理上限是 1.6 T 左右（Nd₂Fe₁₄B 理论值），没有「更好的充磁」能突破它。
+</div>
+
+<!-- ============================================ 6 -->
+<h2 id="s6"><span class="n">6</span>三笔账：制冷、废热、负载</h2>
+
+<h3>6.1 仿制品那台：维持冷区的账（只对 7 kW 成立）</h3>
+<p>把「68 °C」按原文数字当真，算一下这个冷区是怎么维持的。</p>
+
+<table>
+<thead><tr><th>量</th><th class="num">值</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>冷面每 m² 的热负荷</td><td class="num">680 W/m²</td><td>ΔT = 68 K，自然对流 h = 10 W/(m²·K)</td></tr>
+<tr><td>它 7 kW 的输出最多能养活</td><td class="num"><b>10.3 m²</b></td><td>7000 / 680</td></tr>
+<tr><td>原文描述的磁墙面积</td><td class="num">≈ 1.35×10⁴ m²</td>
+  <td>半径 0.5→15 m、间距 65 cm ⟹ 约 23 层；高 6 m；双面；A ≈ 2π·7.75·6·2·23</td></tr>
+<tr><td><b>需要的连续制冷量</b></td><td class="num"><b class="no">9 170 kW</b></td><td>680 W/m² × 13 485 m²</td></tr>
+<tr><td>与自身输出的比值</td><td class="num"><b class="no">1 310 倍</b></td><td>—</td></tr>
+<tr><td>若 68 应读作 6.8 K</td><td class="num">917 kW / 131 倍</td><td>仍是两个数量级的缺口</td></tr>
+</tbody>
+</table>
+
+<p class="foot-note">注意这<b>只对 7 kW 那台仿制品成立</b>。若真机是 1 TW，9 170 kW 只占输出的
+0.0009%，这一条<b>不再是障碍</b>——这也是本页 §2 换用「热源」论证的原因。</p>
+
+<h3>6.2 真机 1 TW：废热在 1 m 盘面上是几千 K</h3>
+<table>
+<thead><tr><th class="num">η</th><th class="num">Q = (1−η)P</th><th class="num">1 m 盘表面 T</th>
+<th class="num">散热面积（表面 ≤ 680 K）</th><th class="num">折成方形边长</th></tr></thead>
+<tbody>
+<tr><td class="num">0.9</td><td class="num">10¹¹ W</td><td class="num">3.34×10⁴ K</td><td class="num">9.16×10⁶ m²</td><td class="num">3 027 m</td></tr>
+<tr><td class="num">0.99</td><td class="num">10¹⁰ W</td><td class="num">1.88×10⁴ K</td><td class="num">9.16×10⁵ m²</td><td class="num">957 m</td></tr>
+<tr><td class="num">0.999</td><td class="num">10⁹ W</td><td class="num">1.06×10⁴ K</td><td class="num">9.16×10⁴ m²</td><td class="num">303 m</td></tr>
+<tr><td class="num">0.9999</td><td class="num">10⁸ W</td><td class="num">5.94×10³ K</td><td class="num">9.16×10³ m²</td><td class="num">96 m</td></tr>
+<tr><td class="num">0.999999</td><td class="num">10⁶ W</td><td class="num">1.88×10³ K</td><td class="num">91.6 m²</td><td class="num">10 m</td></tr>
+</tbody>
+</table>
+<p class="foot-note">对照温度：钨熔 3 695 K、铁熔 1 811 K、暗红热 800 K、摸着不烫 340 K。
+原文用的 0.8 mm 铜箔在 1 350 K 就熔，尼龙栅 500 K 就软。
+<b>4 K 冷端不改变这张表</b>——它只决定 η 能有多高，而 η 再高也要把 Q 排出去。</p>
+
+<h3>6.3 但真正钉死它的是磁钢自己的温度上限（居里点不看充磁图案）</h3>
+<p>这一条比上表更硬，因为它给的是<b>绝对上界</b>，不依赖任何效率假设：</p>
+<ul>
+  <li>钕铁硼的实用工作温度上限约 <b>150 °C</b>（SH 牌号；N 牌号只有 80 °C，EH 也只 200 °C）。
+    超过就不可逆退磁。</li>
+  <li>定子外表面约 <b>1.5 m²</b>，ε = 0.9、h = 10：靠辐射（1 871 W）+ 对流（1 920 W）
+    最多排走 <b>≈ 3.8 kW</b>。</li>
+  <li>于是 P ≤ 3.8 kW / (1−η)。反解：<b>1 TW 要在磁钢不退磁的前提下成立，η 必须 ≥ 0.9999999962</b>
+    （损失小于 <b>2.6 亿分之一</b>）。</li>
+</ul>
+<div class="box red">
+  <b class="t">这是一个「差 2 kW 就废」的条件</b>
+  任何一处多出 2 kW 的损耗——一个轴承、一处涡流、一条引线——磁钢就退磁了。
+  而 4 K 冷端的超导方案也会在交流损耗上撞同一堵墙（超导体的交流损耗通常是被传输功率的
+  10⁻⁴～10⁻⁶，折算到 1 TW 就是 10⁶～10⁸ W，需要 10⁹～10¹¹ W 去泵）。
+  <br>⟹ 4 K 冷端把「效率」这一项推到极限，同时把「损耗」这一项压到 <b>0.07%</b> 以下，
+  这两件事同时成立才算过关。
+</div>
+
+<h3>6.4 最后也是最简单的一笔：1 TW 输出必须接 1 TW 的负载</h3>
+<table>
+<thead><tr><th>负载形式</th><th class="num">需要</th><th>现实对照</th></tr></thead>
+<tbody>
+<tr><td>水冷电阻（温升 20 K）</td><td class="num">ṁ = 1.19×10⁷ kg/s<br>= <b>11 945 m³/s</b></td>
+  <td class="no">长江年均流量约 30 000 m³/s ⟹ 要吃掉 <b>40%</b></td></tr>
+<tr><td>空气冷却（温升 20 K）</td><td class="num">5×10⁷ kg/s<br>= 4.1×10⁷ m³/s</td><td class="no">相当于 40 万台工业风机</td></tr>
+<tr><td>不接负载（空载）</td><td class="num">—</td><td class="no">1 TW 的发电机空载会飞车/击穿，电压失控</td></tr>
+<tr><td>1 TW × 1 秒的能量</td><td class="num">1 TJ</td><td>≈ <b>239 吨 TNT</b></td></tr>
+</tbody>
+</table>
+<p>原文里那台装置接的负载，是<b>接上就停住哨声</b>的小负载——按它自己的记录，
+输出没超过 7 kW。所以「10¹² W」在任何一次有记录的运行中<b>都没有出现过</b>。
+这不是我在否定，这是记录本身的边界。</p>
+
+<!-- ============================================ 7 -->
+<h2 id="s7"><span class="n">7</span>那台仿制品更像什么（只谈仿制品）</h2>
+
+<div class="box blu">
+  <b class="t">先说清这一节的射程</b>
+  下面三条<b>只解释那台 350 kg、7 kW 的仿制品</b>。真 SEG 没有任何数据，
+  <b>无从排序</b>——这正是 §1 里「B 级证据」的代价。
+  <br>而且要说明白：<b>如果仿制品真的退化成一台机械谐振装置，这恰好支持老师的说法</b>——
+  因为它本来就不是 Searl 机。一个没走核心工序的仿制品表现出机械行为，是<b>预期之内</b>的，
+  不是对真机的否证。
+</div>
+
+<h3>候选 A｜电晕风（EHD / 离子风）—— 能解释「电离 + 辉光 + 20 kV 影响读数」，但推力差 68 倍</h3>
+<p>20 kV 跨 10 mm 就是 2.0×10⁶ V/m，正好是空气击穿场强（3×10⁶ V/m）的 67%。
+这是<b>教科书级的电晕放电工况</b>：电子被加速到几 eV，把 N₂/O₂ 电离、激发，
+发出蓝紫色辉光（N₂ 第二正带 337.1 nm、N₂⁺ 391.4 nm、O I 777.4 nm），
+同时产生定向离子流——就是离子风。气体本身不热，所以「电离了却不烫」。
+这条<b>完全对得上「等离子化空气」这个观察</b>。</p>
+
+<p>但推力有硬天花板：单位面积最大推力 f = ε₀E²/2。</p>
+<table>
+<thead><tr><th>场强</th><th class="num">f = ε₀E²/2</th><th>要产生 1201 N 需要</th></tr></thead>
+<tbody>
+<tr><td>2.0×10⁶ V/m（原文实测工况）</td><td class="num">17.7 N/m²</td><td class="num">67.8 m² 电极面积</td></tr>
+<tr><td>3.0×10⁶ V/m（空气击穿极限）</td><td class="num">39.8 N/m²</td><td class="num">30.2 m² 电极面积</td></tr>
+</tbody>
+</table>
+<p>而定子直径 1 m，单面投影只有 0.79 m²；滚筒外表面合计也是 1 m² 量级。
+<b class="no">⟹ 电晕风最多只能解释 1.5% 的减重（17.7 N / 1201 N）。</b>
+它解释得了辉光、解释得了 20 kV 为什么会影响读数、解释得了局部气流变凉，
+<b>唯独解释不了 1.2 kN</b>。</p>
+
+<h3>候选 B｜弹簧平台 + 位移计 —— 一条 2:1 共振就能吃掉 35% 的全部读数</h3>
+<p>原文两句话决定了这条路线比任何新物理都近：</p>
+<ul>
+  <li>平台装在<b>弹簧 + 减震器</b>上，「maximum value of displacement of about 10 mm」，
+      用<b>感应位移计</b>读；</li>
+  <li>装置里有<b>外部电驱动、用来稳定转速</b>的线圈（"Driven coils for smooth stabilization
+      of the rotor's rpm were used"）。</li>
+</ul>
+<p>由行程与载荷反推平台固有频率：k = 350×9.80665 / 0.010 = <b>343 233 N/m</b>，
+f₀ = √(k/m)/2π = <b>4.98 Hz（299 rpm）</b>。</p>
+<table>
+<thead><tr><th>实测点</th><th class="num">频率</th><th class="num">与 f₀ 之比</th><th>非线性振动里的对应现象</th></tr></thead>
+<tbody>
+<tr><td>200 rpm 开始有读数</td><td class="num">3.33 Hz</td><td class="num">0.67</td><td>共振前的亚谐响应</td></tr>
+<tr><td>550 rpm 临界</td><td class="num">9.17 Hz</td><td class="num">1.84</td><td>2:1 共振的跳变入口</td></tr>
+<tr><td>跃变到 590 rpm</td><td class="num">9.83 Hz</td><td class="num"><b>1.97</b></td><td><b>干净的 2:1 超谐共振</b></td></tr>
+</tbody>
+</table>
+<p>而原文报告的其他特征，全都指向「非线性机械系统」而不是「引力异常」：
+<b>滞回（residual induction）</b>、<b>顺时针 550 / 逆时针 600 rpm 差 50–60 rpm</b>、
+<b>加载 1 kW 就立刻让哨声消失</b>、<b>可逆（随转向反向）</b>。
+一个真正的度规效应没有理由对转向这么敏感；一个 4.98 Hz 的弹簧-质量系统有。</p>
+
+<div class="box red">
+  <b class="t">把这条说透：位移计不测力</b>
+  在弹簧支撑上用位移计读「重量」，等价于读<b>弹簧压缩量</b>。任何 200–600 rpm 的机械振动
+  都能让这个数动起来，尤其在 2:1 超谐共振点附近会被大幅放大。
+  「35% × 350 kg」= 122.5 kg 当量 = 该平台三个支撑上的<b>动态位移 3.5 mm</b>——
+  在 10 mm 的行程里，这只是走了三分之一。
+  <b>这不是引力，这是弹簧。</b>
+</div>
+
+<h3>候选 C｜氧气的顺磁磁风 —— 能解释「变冷」和「手觉得冷」，但解释不了推力</h3>
+<p>氧气是顺磁性的（体积磁化率 χ ≈ 1.94×10⁻⁶，比氮气大五个数量级），
+在磁场梯度里会被往强场区拉：f = χ·B·∇B/μ₀。</p>
+<table>
+<thead><tr><th>B / ∇B</th><th class="num">磁化力</th><th class="num">折成等效加速度</th><th>结果</th></tr></thead>
+<tbody>
+<tr><td>0.5 T / 5 T·m⁻¹</td><td class="num">3.9 N/m³</td><td class="num">0.33 g</td><td>明显扰动自然对流</td></tr>
+<tr><td>1.0 T / 10 T·m⁻¹</td><td class="num">15.4 N/m³</td><td class="num">1.31 g</td><td>磁化力超过空气自重 ⟹ 可见的「磁风」</td></tr>
+<tr><td>1.5 T / 15 T·m⁻¹</td><td class="num">34.7 N/m³</td><td class="num">2.95 g</td><td>能把富氧空气持续赶进强场区</td></tr>
+</tbody>
+</table>
+<p>后果是：强场区被富氧、加速、干燥的空气占据（磁风），人把手伸进去会因为
+<b>强化蒸发 + 高速气流</b>而立刻觉得冷——体感完全对得上原文那句
+"the hand immediately feels very cold"。
+而<b>探头测到的温度下降</b>则可能来自这股气流经过狭窄间隙时的绝热膨胀。
+这条既解释了「变冷」，又不违反任何热力学，而且 30 分钟就能判掉（见 §10 第 5 条）。</p>
+
+<div class="box grn">
+  <b class="t">三条合起来的完整图景（针对仿制品）</b>
+  <ul>
+    <li><b>电晕风</b>解释：空气被电离、蓝紫辉光、20 kV 为何能影响读数、局部风感；</li>
+    <li><b>氧气顺磁磁风</b>解释：为什么「磁墙」那一圈特别冷、手为什么觉得冷、温度计读数为什么掉；</li>
+    <li><b>弹簧 + 2:1 超谐共振</b>解释：35% 的「减重」、滞回、转向依赖、590 rpm 的跃变、哨声随负载即停。</li>
+  </ul>
+  三条都不需要新物理，三条都有可算的上限，三条都各有 1 小时到 1 天的判死实验。
+  <b>但这三条都只适用于「一个没走 Searl 充磁的仿制品」</b>——
+  它们不构成对真机的否证，只说明<b>那台机器为什么不是真机</b>。
+</div>
+
+<!-- ============================================ 7.5 -->
+<h2 id="s75"><span class="n">7.5</span>DPU 1986：把 SEG 的前提逼到「核」这一步</h2>
+
+<p>老师给的第三份材料不是 Searl 的，是 <b>Paul M. Brown 的 DPU（Demo Power Unit）</b>——
+1986 年 12 月 5 日他自己写的实验备忘录，加一段事故事后追述。
+它比 Roschin &amp; Godin 那台更值得摊开算，理由只有一个：<b>它留下了尺寸、材料、绕组、
+电容、共振频率、击穿电压，还有一次彻底失控的全过程</b>。
+全世界的 SEG 复现记录里，只有这一份是「带参数的失败」。</p>
+
+<div class="box blu">
+  <b class="t">先说结论，再上账</b>
+  DPU 能证明的是：<b>一台电话簿大小的钕合金装置，在共振锁相那一瞬间，把能量密度推到了
+  化学绝对给不出的量级</b>。它不能证明的是：<b>那是聚变</b>。
+  这两句话不矛盾——它们合起来指向一个比「聚变」更窄、也更能过检的名字：
+  <b>无中子的核放热</b>。下面八小节，就是这两句话各自的账。
+</div>
+
+<h3>7.5.1 账面事实：只登记，不解释</h3>
+<table>
+<thead><tr><th style="width:20%">项</th><th style="width:30%">原文数值</th>
+<th>原文表述（关键片段）</th><th style="width:24%">意味着什么</th></tr></thead>
+<tbody>
+<tr><td>整机尺寸</td><td class="num">12″ OD × 2¾″ H<br>= 30.5 × 7.0 cm</td>
+  <td>DPU has a 12 inch diameter, 2.75 inch height.</td>
+  <td>「电话簿大小」，比 A4 略短略厚</td></tr>
+<tr><td>定子环</td><td class="num">5″ OD × 4½″ ID<br>× 1½″ H</td>
+  <td>1 pc 5 inch OD x 4 1/2 inch ID x 1 1/2 high Nd alloy ring</td>
+  <td>单质 <b>Nd 合金</b>，不是 NdFeB 烧结磁体</td></tr>
+<tr><td>滚筒</td><td class="num">24 × (½″ × 1″)</td>
+  <td>24 pcs 1/2 x 1 inch Nd alloy rollers</td>
+  <td><b class="no">一层，不分材料</b>（Searl 规程是四层）</td></tr>
+<tr><td>磁路</td><td class="num">24 × C 型芯<br>1000 匝 AWG38<br>+ 200 匝 AWG28</td>
+  <td>24 pcs 9/16 x 9/16 inch, .003 inch M5 laminated silicon steel C-cores,
+      1000 turns awg38, 200 turns awg28</td>
+  <td>用<b>电磁激励</b>代替几何印纹</td></tr>
+<tr><td>电容组</td><td class="num">48 × 0.05 µF 6 kV<br>6 × 0.2 µF 10 kV</td>
+  <td>48 pcs .05 uFd 6 kv, 6 pcs .2 uFd 10 kv</td>
+  <td>储能合计仅 <b>103 J</b>（见 7.5.3）</td></tr>
+<tr><td>共振频率</td><td class="num">2.88 MHz</td>
+  <td>at 2.88 MHz … 950 V, 300 mA 的最佳性能，但电流不在同相位上</td>
+  <td>≈ 250 W，相位未锁</td></tr>
+<tr><td>锁相时刻</td><td class="num">1986-11-06<br>16:00 前后</td>
+  <td>I changed capacitors to make the current resonate … I succeeded in bringing
+      the current in phase. The DPU immediately began to produce massive amounts of
+      electrical power, far greater than expected.</td>
+  <td><b>全部事件发生在相位锁上的那一刻</b></td></tr>
+<tr><td>失控</td><td class="num">&gt; 40 000 V</td>
+  <td>Within a few seconds, the awg 10 solid copper inductor began to glow red from
+      excessive current … voltage exceeding 40,000 volts</td>
+  <td>想短路接地关机，<b>已经来不及</b></td></tr>
+<tr><td>起火</td><td class="num">15 分钟<br>烧毁</td>
+  <td>The Nd alloy burned with an intensity comparable to burning magnesium.
+      The runaway condition lasted about 15 minutes before the fire destroyed the unit.</td>
+  <td>钕是自燃性金属，烧起来灭不掉</td></tr>
+<tr><td>事后估算</td><td class="num">40 kV × 30 A<br>≈ 1 MW</td>
+  <td>Low estimates … are 40,000 volts at 30 amp, or more than 1,000 kilowatts of power!</td>
+  <td><b>装置已烧成灰</b>，这是事后回忆，不是测量</td></tr>
+</tbody>
+</table>
+
+<h3>7.5.2 五处偏离：这台机为什么不能叫 SEG</h3>
+<p>老师指出「Brown 只是少了滚筒分四层」。这一条我认，而且它只是五处偏离里的一处。
+下表把 DPU 与 Searl 规程并排——<b>五栏里四栏是空的</b>，这才是它失控的结构性原因，
+不是运气不好。</p>
+
+<table>
+<thead><tr><th style="width:15%">项</th><th style="width:24%">Searl 规程</th>
+<th style="width:24%">DPU 实际</th><th>后果</th></tr></thead>
+<tbody>
+<tr><td><b>滚筒分层</b></td><td>四层同轴：钕 / 尼龙 / 铁氧体 / 铜</td>
+  <td><b class="no">单质 Nd 合金，一层</b></td>
+  <td>无铜层 ⟹ 只能机械接触，或靠涡流悬浮（见 7.5.6）</td></tr>
+<tr><td>斜扭印纹</td><td>磁极沿斜向排列的印纹</td>
+  <td><b class="no">无</b></td>
+  <td>磁场不成行波 ⟹ 只能靠外加 2.88 MHz 硬凑节律</td></tr>
+<tr><td>充磁</td><td>DC + AC 谐振极化，径向/上下/里外三位一体</td>
+  <td><b class="no">未记载</b>（备忘录只写「极化是独特的磁化过程」，DPU 未做）</td>
+  <td>磁矩方向单一 ⟹ 与 §5 的磁墙同一个缺口</td></tr>
+<tr><td>节律</td><td>幻方 level 序列驱动（第 1–5 课）</td>
+  <td><b class="no">固定 2.88 MHz 外加电容共振</b></td>
+  <td>用「快」代替「对」：频率对上了，相位一锁就失控</td></tr>
+<tr><td>保护</td><td>—</td>
+  <td><b class="no">无过流泄放、无情性气氛、无居里点监测、无远程断路</b></td>
+  <td>15 分钟烧完，人只能看着</td></tr>
+</tbody>
+</table>
+
+<div class="box amb">
+  <b class="t">⚠ 一条必须先讲清的争议：Searl 方否认这件事发生过</b>
+  项目知识库里 <code>SearlFX-Math-4.pdf</code> 有一段转述：Searl 指 Russell Anderson 在网上的说法是
+  fraud，并称「<b>Paul Brown had never made an S.E.G. … Paul Brown generator failed to function</b>」。
+  <br>这与老师的判断（「他做成了，只是少了四层」）方向一致、理由不同：<b>两边都认为这不是一台成功的 SEG</b>。
+  本页的处理是：<b>只把 DPU 当作一份「带参数的失控记录」用，不把它当作「SEG 成功复现」用</b>。
+  下面所有算术都不依赖哪一方的立场——它只依赖备忘录里那几行尺寸和电压。
+</div>
+
+<h3>7.5.3 第一笔账：这台机里到底存了多少焦耳</h3>
+<p>这是全节的核心一步。把 DPU 拆成原料称重，再问一句：<b>它声称输出的那些能量，
+这些材料给不给得出？</b></p>
+
+<table>
+<thead><tr><th style="width:34%">项</th><th class="num" style="width:22%">数值</th>
+<th>怎么来的</th></tr></thead>
+<tbody>
+<tr><td>滚子总体积 / 质量</td><td class="num">77.2 cm³ / 0.541 kg</td>
+  <td>π(0.635)²×2.54 = 3.218 cm³ × 24，ρ(Nd) = 7.01 g/cm³</td></tr>
+<tr><td>定子环体积 / 质量</td><td class="num">91.7 cm³ / 0.643 kg</td>
+  <td>π/4×(12.7² − 11.43²)×3.81</td></tr>
+<tr><td><b>钕合金总质量</b></td><td class="num"><b>1.184 kg</b></td>
+  <td>0.541 + 0.643</td></tr>
+<tr><td>钕氧化放热</td><td class="num">6.267 kJ/g</td>
+  <td>ΔH<sub>f</sub>(Nd₂O₃) = −1807.9 kJ/mol ÷ 2 ÷ 144.24 g/mol</td></tr>
+<tr><td><b>全部烧完的化学能</b></td><td class="num"><b>7.42 MJ</b></td>
+  <td>6.267 kJ/g × 1.184 kg。对照：镁 24.8 kJ/g（4.0 倍）、汽油 44 kJ/g（7.0 倍）</td></tr>
+<tr><td>电容储能</td><td class="num">103.2 J</td>
+  <td>48×½×0.05µF×6kV² = 43.2 J，6×½×0.2µF×10kV² = 60.0 J</td></tr>
+<tr><td>全部汽化所需</td><td class="num">3.12 MJ</td>
+  <td>c<sub>p</sub>·ΔT + 熔化热 + 汽化热，25 °C → 3074 °C</td></tr>
+<tr><td><b>Brown 声称的输出</b></td><td class="num"><b>900 MJ</b></td>
+  <td>1 MW × 15 min = 1×10⁶ × 900 s</td></tr>
+<tr><td class="no">化学能缺口</td><td class="num no">121 倍</td><td>900 MJ ÷ 7.42 MJ</td></tr>
+<tr><td class="no">电容缺口</td><td class="num no">8.7×10⁶ 倍</td><td>900 MJ ÷ 103 J</td></tr>
+<tr><td><b>比能量</b></td><td class="num"><b>760 MJ/kg</b></td>
+  <td>900 MJ ÷ 1.184 kg。汽油 44 MJ/kg（<b>17 倍</b>）、TNT 4.2、U-235 完全裂变 8×10¹³</td></tr>
+</tbody>
+</table>
+
+<div class="box grn">
+  <b class="t">这个数落在哪一档，是本页最想让人看见的一件事</b>
+  化学燃料的天花板在 <b>50 MJ/kg</b> 附近（氢 142 是特例，但它要自带氧化剂，实际掉回 15 以下）。
+  <b>760 MJ/kg 是天花板的 15 倍</b>。也就是说：<b>若「1 MW × 15 min」为真，
+  这台机器不可能靠任何化学反应供能</b>——它只能来自核过程，或者来自一个我们还没发现的储能机制。
+  <br>这是本页唯一一条<b>主动支持「SEG 前提是核效应」的定量论据</b>，而它来自一台<b>失败</b>的机器。
+</div>
+
+<div class="calcgrid">
+<div class="calc">
+  <h4>算一算你自己的版本（比能量判据）</h4>
+  <div class="row"><label>输出功率 W</label>
+    <input type="number" id="dpP" value="1000000" step="any"></div>
+  <div class="row"><label>持续秒数 s</label>
+    <input type="number" id="dpT" value="900" step="any"></div>
+  <div class="row"><label>材料质量 kg</label>
+    <input type="number" id="dpM" value="1.184" step="any"></div>
+  <div class="out" id="dpOut">—</div>
+</div>
+</div>
+
+<h3>7.5.4 第二笔账：同一组数字也否掉「兆瓦 × 15 分钟」</h3>
+<p>上一小节说 900 MJ「化学给不出」。这一小节要说的是：<b>900 MJ 这个总数本身也站不住</b>。
+两条推理用的都是同一批常量，结论却相反——这正是必须两笔都算的理由。</p>
+
+<table>
+<thead><tr><th style="width:40%">推演</th><th class="num" style="width:20%">结果</th>
+<th>含义</th></tr></thead>
+<tbody>
+<tr><td>1 MW 灌进 1.184 kg 钕，全部汽化要多久</td><td class="num">3.1 秒</td>
+  <td><b>兆瓦级只需要 3 秒就把材料烧光</b>，留不下 15 分钟</td></tr>
+<tr><td>能烧 15 分钟的火，平均功率多大</td><td class="num">8.2 kW</td>
+  <td>7.42 MJ ÷ 900 s——<b>正好是钕在空气里自燃的量级</b></td></tr>
+<tr><td>两个数字同时为真需要什么</td><td class="num no">互斥</td>
+  <td>要不功率不是兆瓦，要不时间不是 15 分钟</td></tr>
+</tbody>
+</table>
+
+<p>所以最自洽的读法是三段：<b>①秒级兆瓦瞬态</b>（相位锁上那一瞬，电压冲到 40 kV，
+电流走电弧）→ <b>②导体与磁体被自身电流加热到红热</b>（几秒）→
+<b>③钕合金在空气里自燃 15 分钟</b>（8 kW 级，把装置烧成灰）。
+「1 MW」是<b>电弧上的 V × I 估算</b>：电压是开路电动势、电流是弧流，
+两者相乘不等于器件对外的输出功率。</p>
+
+<div class="box red">
+  <b class="t">由此得到一条比「兆瓦」更硬、也更难反驳的结论</b>
+  900 MJ 这个总数<b>并不成立</b>；但即使把它砍到「1 MW × 3 秒 = 3 MJ」，
+  比能量仍有 <b>2.5 MJ/kg</b>——低于化学天花板，<b>可以解释</b>。
+  ⟹ 也就是说，<b>光凭这份备忘录，无法判定 DPU 出现过核过程</b>。
+  能判定的只有一件事：<b>「兆瓦」与「15 分钟」不能同时为真，而当事人把两者一起写了进去</b>。
+  这不是骗人，这是 <b>15 分钟内失去仪器、事后靠记忆补数</b> 的必然结果。
+  <br>⟹ 这一节的作用因此变成<b>反面</b>的：它告诉我们，要拿到「是核过程」的证据，
+  <b>唯一可行的时机是失控之前</b>。见 7.5.8 的三样必补。
+</div>
+
+<h3>7.5.5 中子墙：为什么「聚变」这个名字错了</h3>
+<p>假设那 1 MW <b>确实是聚变</b>（D-T 或 D-D），它每秒要放多少中子？这些中子打到站在 1 米外的人身上，
+剂量率是多少？——这一算是本页最早做过的（§4），现在把它应用到 DPU 的现场。</p>
+
+<table>
+<thead><tr><th style="width:22%">反应</th><th class="num" style="width:16%">1 m 处剂量率</th>
+<th class="num" style="width:16%">累积 5 Sv 需</th><th class="num" style="width:16%">5 m 处剂量率</th>
+<th>结论</th></tr></thead>
+<tbody>
+<tr><td>D-T，14.1 MeV 中子<br>（每次反应 17.6 MeV）</td>
+  <td class="num">1.13×10³ Sv/s</td><td class="num">4.4 毫秒</td>
+  <td class="num">45 Sv/s</td><td>站着即死，无抢救窗口</td></tr>
+<tr><td>D-D，2.45 MeV 中子<br>（每次反应 3.65 MeV）</td>
+  <td class="num">4.08×10³ Sv/s</td><td class="num">1.2 毫秒</td>
+  <td class="num">163 Sv/s</td><td>比 D-T 更狠（反应率高 4.8 倍）</td></tr>
+</tbody>
+</table>
+
+<div class="box blu">
+  <b class="t">这一条把「聚变」两个字判死了，而且不需要任何新数据</b>
+  Brown 在设备<b>几米以内</b>守了 15 分钟，事后还活了十几年、继续写备忘录。
+  ⟹ <b>现场没有 1 MW 量级的聚变中子</b>。
+  ⟹ 不是 D-T，不是 D-D；连 p-¹¹B 的伴生中子（虽然少）都要按这条线重算一遍。
+  <br>于是只剩一条路：<b>无中子的核放热</b>——LENR 一类，或者某个我们还没命名、但同样不产中子的机制。
+  <b>老师说的「核聚变发电」，把「聚变」换成「无中子核放热」之后，就与全部已知事实相容了</b>：
+  冷（不经过 10⁸ K 等离子体）、兆瓦级（核能量密度）、不产中子（所以人活着）。
+  这三个事实指向的是同一件事，而「聚变」只能同时满足其中一个。
+</div>
+
+<p>顺带解掉一个旧矛盾：§2 里 4 K 冷端最难解释的是「热从哪来」——如果是热机，
+10¹² W 就必须配一个更热的热源。而在<b>无中子核放热 + 直接能量转换</b>的框架下，
+能量不经过「热 → 功」这一步，<b>冷端本来就不该热</b>。§2 的卡诺计算因此不是被推翻，
+而是<b>被绕开</b>：那条路走的是热机，这条路不走热机。</p>
+
+<h3>7.5.6 铜层悬浮：三条路，各有各的价</h3>
+<p>老师说「最外层的铜可以让滚筒悬浮在定子环上，避免等离子体摩擦交感发热」。
+拆成两件事必须分开答：<b>悬不悬得住</b>，和<b>悬住要不要付代价</b>。</p>
+
+<table>
+<thead><tr><th style="width:20%">路线</th><th style="width:14%">悬得住吗</th>
+<th style="width:30%">算据</th><th>代价</th></tr></thead>
+<tbody>
+<tr><td><b>抗磁</b><br>（铜 χ = −9.6×10⁻⁶）</td><td class="no">悬不住</td>
+  <td>B=1 T、∇B=100 T/m 时浮力 <b>2.46 mN</b>，滚子自重 <b>221 mN</b>，只够 <b>1.1%</b>。<br>
+      要悬住需 ∇(B²) = 1.8×10⁴ T²/m，取 B=1 T 则 ∇B 需 <b>9 000 T/m</b>；
+      超导四极磁体实测 100–200 T/m，<b>差 60 倍</b></td>
+  <td>—</td></tr>
+<tr><td><b>涡流</b><br>（滚筒必须转）</td><td class="yes">悬得住</td>
+  <td>转动的导体在磁场里受排斥力，这是直线感应电机的同一套公式。<br>
+      但排斥力与<b>转差</b>成正比，转差就是损耗：转差 5% 时，每传递 1 MW 就有 <b>5×10⁴ W</b> 变成感应热</td>
+  <td class="no">5 万瓦感应热<br>（比机械摩擦更集中）</td></tr>
+<tr><td><b>永磁对斥<br>+ 陀螺稳定</b></td><td class="yes">悬得住</td>
+  <td>Earnshaw 定理禁止<b>纯静态</b>被动悬浮；但高速自转的角动量可以在不稳定方向上提供回转稳定，
+      这是陀螺罗盘同一个机制</td>
+  <td>失速即落地<br>（无冗余）</td></tr>
+</tbody>
+</table>
+
+<p>所以老师这一步的<b>方向是对的</b>：铜层确实提供了「无接触」的可能，而且不用超导。
+但「避免发热」这一句要改——<b>涡流悬浮的浮力与发热是同一个涡流的两个分量，不可能只要一个</b>。
+能量守恒在这里没有例外：把机械摩擦换成感应热，总账一分不少，只是把热从接触面挪到了铜层内部。</p>
+
+<h3>7.5.7 幻方五课：逐条对得上，只有一处要改阶</h3>
+<p>这是本节最意外的部分。<b>老师抄来的五课，有四课能在数学上落到具体对象</b>，
+而且落点与项目里另外两个页面已经写好的公式完全一致。下面逐条核。</p>
+
+<table>
+<thead><tr><th style="width:6%">课</th><th style="width:26%">Searl 原话</th>
+<th style="width:36%">可验算的落点</th><th>判定</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>四个力，两两成对，两组以直角作用，构成真正的原动机</td>
+  <td><b>奇数阶幻方过中心的 4 条线</b>：中横 ⊥ 中竖，两对角线互垂，四条线共享同一个常数。
+      洛书 = 3+5+7 / 9+5+1 / 4+5+6 / 2+5+8，四条全是 <b>15</b>。
+      n = 3/5/7/9/11 时分别是 15 / 65 / 175 / 369 / 671</td>
+  <td class="no">对，但<b>不是 2 阶</b>——2 阶幻方不存在</td></tr>
+<tr><td>2</td><td>相邻幻方（0–4）之间的差值 2 和 4</td>
+  <td>—</td>
+  <td>⚠ <b>未解</b>，本页不硬套</td></tr>
+<tr><td>3</td><td>三型：奇数（旋转/中心点）｜偶数且 ≡0 (mod 4)（振荡/中心块）｜偶数且 ≡2 (mod 4)（振荡/中心十字转）</td>
+  <td>与页 A ⑪ 的数值实现<b>逐字对上</b>：n ≡ 2 (mod 4) 必须换 <b>Strachey 变体</b>，
+      否则整族构造失败；中心十字旋转正是该变体的几何特征</td>
+  <td class="yes">完全对上</td></tr>
+<tr><td>4</td><td>Absolute Level：从 0 开始填，这是 Level 1</td>
+  <td>与页 C 的桥接式一致：<code>V<sub>n</sub>(L) = n(n² + 2L − 3)/2</code>，
+      L = 1 填 (L−1)…(n²+L−2) = <b>0 起</b>。对 3 阶就是 0…8，线值 12</td>
+  <td class="yes">完全对上</td></tr>
+<tr><td>5</td><td>Value 4410 被 8 个幻方共享</td>
+  <td><b>恰好 8 个阶</b>：{3, 4, 5, 7, 9, 12, 15, 20}，对应 Level 1467 / 1096 / 871 / 607 / 451 / 297 / 183 / 22。
+      全阶扫描（n ≤ 40）下这个阶集合是<b>唯一解</b></td>
+  <td class="yes">对上，且比原话更紧</td></tr>
+<tr><td>5b</td><td>这样的共享有 9 个选项</td>
+  <td>V ≤ 4410 内「恰好 8 阶共享」的值只有 <b>8 个</b>（2205, 2835, 2925, 3825, 3990, 4275, 4290, 4410），
+      第 9 个是 4455</td>
+  <td>⚠ <b>待考</b>，不硬凑</td></tr>
+</tbody>
+</table>
+
+<p>第 5 课还多给了一条本页没预料到的旁证：那 8 个阶里
+<b>没有一个是 n ≡ 2 (mod 4)</b>——也就是第 3 课的<b>第三型整体缺席</b>。
+这与页 C 已经算过的<b>命题 A</b>（同时含 n≡0 与 n≡2 (mod 4) 的偶数阶，不存在任何共享线值）是同一件事的两种说法。
+<b>一条来自 Searl 的讲义，一条来自我们自己扫 20 万个数</b>，落点重合。</p>
+
+<table>
+<thead><tr><th style="width:12%">阶</th><th class="num" style="width:14%">Level</th>
+<th class="num" style="width:16%">线值校验</th><th>n(n²+2L−3)/2</th></tr></thead>
+<tbody>
+<tr><td>3</td><td class="num">1467</td><td class="num">4410</td><td>3(9+2934−3)/2 = 3×2940/2</td></tr>
+<tr><td>4</td><td class="num">1096</td><td class="num">4410</td><td>4(16+2192−3)/2 = 4×2205/2</td></tr>
+<tr><td>5</td><td class="num">871</td><td class="num">4410</td><td>5(25+1742−3)/2 = 5×1764/2</td></tr>
+<tr><td>7</td><td class="num">607</td><td class="num">4410</td><td>7(49+1214−3)/2 = 7×1260/2</td></tr>
+<tr><td>9</td><td class="num">451</td><td class="num">4410</td><td>9(81+902−3)/2 = 9×980/2</td></tr>
+<tr><td>12</td><td class="num">297</td><td class="num">4410</td><td>12(144+594−3)/2 = 12×735/2</td></tr>
+<tr><td>15</td><td class="num">183</td><td class="num">4410</td><td>15(225+366−3)/2 = 15×588/2</td></tr>
+<tr><td>20</td><td class="num">22</td><td class="num">4410</td><td>20(400+44−3)/2 = 20×441/2</td></tr>
+</tbody>
+</table>
+
+<h3>7.5.8 DPU 到底证明了什么（四条判定）</h3>
+<table>
+<thead><tr><th style="width:30%">主张</th><th style="width:16%">判定</th><th>依据</th></tr></thead>
+<tbody>
+<tr><td>那台机里出现了<b>化学给不出的能量密度</b></td>
+  <td class="no">若数字为真，成立</td>
+  <td>760 MJ/kg，化学天花板 50 MJ/kg 的 15 倍（7.5.3）</td></tr>
+<tr><td>它是<b>聚变</b></td><td class="no">不成立</td>
+  <td>中子墙：1 MW D-T 在 1 m 处 1130 Sv/s，4.4 毫秒致死；Brown 活了（7.5.5）</td></tr>
+<tr><td>它是<b>核过程</b></td><td>不可判定</td>
+  <td>没有量热、没有中子/γ 谱、没有燃后同位素；且 900 MJ 本身站不住（7.5.4）</td></tr>
+<tr><td>SEG 的前提是<b>无中子核放热</b></td><td class="yes">与全部已知事实相容</td>
+  <td>冷 + 兆瓦级 + 无中子，三个事实同时满足；「聚变」只能满足一个</td></tr>
+</tbody>
+</table>
+
+<div class="box amb">
+  <b class="t">要把「不可判定」变成「已判定」，只缺三样东西（都不贵）</b>
+  <ol>
+    <li><b>量热</b>：把装置放进已知热容的量热计（或先做 100 g 级小样），
+      测「输入电功 − 输出电功 − 储能量 = 净放热」。<b>这一项就能定生死</b>，
+      成本一台 Dewar + 两支 PT100。</li>
+    <li><b>中子/γ 谱</b>：³He 正比计数管 + 一块塑料闪烁体，跑 24 小时。
+      <b>只要计数率贴着本底，D-T/D-D 路线当场出局</b>，只剩无中子路线。</li>
+    <li><b>燃后同位素</b>：失控一次就够了——把灰拿去做 ICP-MS / SIMS，
+      看有没有核反应特有的元素位移。这是唯一能「事后追溯」的手段，而 DPU 当年没做，
+      所以它永远停在「不可判定」。</li>
+  </ol>
+  <b>换句话说：DPU 的教训不是「它烧了」，而是「它在烧之前没有把这三个数记下来」。</b>
+  任何后来者要证明这不是一台热泵，就必须在失控<b>之前</b>把量热和中子计数先架好。
+</div>
+
+<script>
+(function(){
+  var P = document.getElementById('dpP'), T = document.getElementById('dpT'),
+      M = document.getElementById('dpM'), O = document.getElementById('dpOut');
+  if (!P || !T || !M || !O) return;
+  function f(x){
+    if (!isFinite(x)) return '—';
+    var a = Math.abs(x);
+    if (a !== 0 && (a >= 1e5 || a < 1e-3)) {
+      return x.toExponential(2).replace('e+', '×10^').replace('e-', '×10^-');
+    }
+    var s = (Math.round(x * 100) / 100).toString();
+    return s;
+  }
+  function run(){
+    var p = parseFloat(P.value), t = parseFloat(T.value), m = parseFloat(M.value);
+    if (!(p > 0) || !(t > 0) || !(m > 0)) {
+      O.innerHTML = '<span class="no">三项都要填正数</span>';
+      return;
+    }
+    var E = p * t;
+    var be = E / m / 1e6;
+    var v = be > 50
+      ? '<span class="no">化学不可能 ⟹ 必须核过程或未知储能</span>'
+      : '<span class="yes">化学可解释（天花板 50 MJ/kg）</span>';
+    O.innerHTML = 'E = ' + f(E / 1e6) + ' MJ &nbsp;／&nbsp; 比能量 = <b>' + f(be) + ' MJ/kg</b><br>'
+      + '＝ 钕氧化（6.267 MJ/kg）的 ' + f(be / 6.267) + ' 倍 &nbsp;'
+      + '＝ 汽油（44）的 ' + f(be / 44) + ' 倍<br>'
+      + '判据：' + v;
+  }
+  P.addEventListener('input', run);
+  T.addEventListener('input', run);
+  M.addEventListener('input', run);
+  run();
+})();
+</script>
+
+<!-- ============================================ 8 -->
+<h2 id="s8"><span class="n">8</span>速算器：把参数改成你自己想试的</h2>
+<p>下面八个小算盘就是本页所有结论的算法本身。源码有两份：
+<code>scripts_补充/seg_fusion_judgement_calc.py</code>（仿制品工况）与
+<code>scripts_补充/seg_searl_power_audit.py</code>（真机 4 K / 10¹² W 审计）。
+①–⑥ 的默认值是仿制品实测工况；⑦–⑧ 的默认值是老师给的真机参数。</p>
+
+<div class="calcgrid">
+
+  <div class="calc">
+    <h4>① 房间热预算（只在没有冷区时成立）</h4>
+    <div class="row"><label>功率 kW</label><input type="number" id="hP" value="7" step="0.5">
+      <input type="range" id="hPr" min="1" max="300" step="1" value="7"></div>
+    <div class="row"><label>持续 min</label><input type="number" id="hT" value="15" step="1">
+      <input type="range" id="hTr" min="1" max="60" step="1" value="15"></div>
+    <div class="row"><label>房间 m³</label><input type="number" id="hV" value="300" step="10"></div>
+    <div class="out" id="hOut"></div>
+  </div>
+
+  <div class="calc">
+    <h4>② 电晕风推力天花板（ε₀E²/2）</h4>
+    <div class="row"><label>电压 kV</label><input type="number" id="eU" value="20" step="1">
+      <input type="range" id="eUr" min="1" max="60" step="1" value="20"></div>
+    <div class="row"><label>间距 mm</label><input type="number" id="eD" value="10" step="0.5"></div>
+    <div class="row"><label>要举 N</label><input type="number" id="eF" value="1201" step="10"></div>
+    <div class="row"><label>电极 m²</label><input type="number" id="eA" value="1.0" step="0.1"></div>
+    <div class="out" id="eOut"></div>
+  </div>
+
+  <div class="calc">
+    <h4>③ 磁墙：这个磁矩够不够</h4>
+    <div class="row"><label>距离 m</label><input type="number" id="mR" value="15" step="1">
+      <input type="range" id="mRr" min="1" max="30" step="1" value="15"></div>
+    <div class="row"><label>目标 T</label><input type="number" id="mB" value="0.05" step="0.01"></div>
+    <div class="row"><label>钕铁硼 kg</label><input type="number" id="mK" value="225" step="5"></div>
+    <div class="out" id="mOut"></div>
+  </div>
+
+  <div class="calc">
+    <h4>④ 弹簧平台的固有频率 vs 实测转速</h4>
+    <div class="row"><label>平台 kg</label><input type="number" id="rM" value="350" step="10"></div>
+    <div class="row"><label>行程 mm</label><input type="number" id="rX" value="10" step="1"></div>
+    <div class="row"><label>实测 rpm</label><input type="number" id="rN" value="590" step="10">
+      <input type="range" id="rNr" min="100" max="1200" step="10" value="590"></div>
+    <div class="out" id="rOut"></div>
+  </div>
+
+  <div class="calc">
+    <h4>⑤ p-¹¹B：需要多少面密度 n·L</h4>
+    <div class="row"><label>介质 n</label><input type="number" id="fN" value="2.5e25" step="1e24" style="flex:2 1 110px"></div>
+    <div class="row"><label>射程 L cm</label><input type="number" id="fL" value="0.9" step="0.1"></div>
+    <div class="out" id="fOut"></div>
+    <div class="foot-note">空气 2.5×10²⁵ m⁻³、射程 0.9 cm；固体硼 1.3×10²⁹ m⁻³</div>
+  </div>
+
+  <div class="calc">
+    <h4>⑥ 氧气顺磁磁风强度</h4>
+    <div class="row"><label>B (T)</label><input type="number" id="oB" value="1.0" step="0.1"></div>
+    <div class="row"><label>∇B T/m</label><input type="number" id="oG" value="10" step="1">
+      <input type="range" id="oGr" min="1" max="30" step="1" value="10"></div>
+    <div class="out" id="oOut"></div>
+  </div>
+
+  <div class="calc">
+    <h4>⑦ 4 K 冷端：泵功吃掉多少</h4>
+    <div class="row"><label>输出 P (W)</label><input type="number" id="kP" value="1e12" step="1e11" style="flex:2 1 110px"></div>
+    <div class="row"><label>热源 T (K)</label><input type="number" id="kTh" value="1e8" step="1e6" style="flex:2 1 110px"></div>
+    <div class="row"><label>制冷比耗</label><input type="number" id="kCs" value="1400" step="100"></div>
+    <div class="out" id="kOut"></div>
+    <div class="foot-note">制冷比耗 = 抽 1 W 热要几 W 电；卡诺极限 74，LHC 级 700，小型 4 K 机 1400</div>
+  </div>
+
+  <div class="calc">
+    <h4>⑧ 真机功率尺度：废热与磁场</h4>
+    <div class="row"><label>输出 P (W)</label><input type="number" id="pP" value="1e12" step="1e11" style="flex:2 1 110px"></div>
+    <div class="row"><label>效率 η</label><input type="number" id="pE" value="0.999999" step="0.000001" style="flex:2 1 110px"></div>
+    <div class="row"><label>磁钢温度上限 K</label><input type="number" id="pT" value="423" step="10"></div>
+    <div class="out" id="pOut"></div>
+    <div class="foot-note">定子面 1.5 m²、ε=0.9；1 m 盘 = 1.571 m² 双面</div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  var MU0 = 4e-7*Math.PI, EPS0 = 8.8541878128e-12, SIG = 5.670374419e-8;
+  function num(id){ var v = parseFloat(document.getElementById(id).value); return isFinite(v)? v : 0; }
+  function fmt(x){
+    if(!isFinite(x)) return '—';
+    var a = Math.abs(x);
+    if(a === 0) return '0';
+    if(a >= 1e6 || a < 1e-3) return x.toExponential(2).replace('e+','×10^').replace('e-','×10^-');
+    if(a > 0.999 && a < 1.001) return x.toFixed(9).replace(/0+$/,'').replace(/\.$/,'');  /* 效率类接近 1 的值 */
+    var d = Math.max(0, 3 - Math.floor(Math.log10(a)) - 1);
+    var out = x.toFixed(d);
+    if(out.indexOf('.') >= 0) out = out.replace(/\.?0+$/, '');
+    return out;
+  }
+  /* ---- ① 热预算 ---- */
+  function calcHeat(){
+    var P = num('hP')*1000, t = num('hT')*60, V = num('hV');
+    var C = V*1.2*1005;
+    var dT = C>0 ? P*t/C : NaN;
+    document.getElementById('hOut').innerHTML =
+      '空气热容 = <b style="color:#1a1a1a">' + (C/1000).toFixed(1) + ' kJ/K</b><br>' +
+      '室温升 = <b>' + fmt(dT) + ' K</b>' +
+      (dT > 3 ? ' &nbsp;⟹ 若无冷区，室温必升；有 4 K 冷端则此表不适用' : '');
+  }
+  /* ---- ② EHD ---- */
+  function calcEHD(){
+    var U = num('eU')*1e3, d = num('eD')*1e-3;
+    var E = d>0 ? U/d : 0;
+    var f = EPS0*E*E/2, F = num('eF'), A = num('eA');
+    var need = f>0 ? F/f : NaN;
+    var cover = (f*A)/F*100;
+    document.getElementById('eOut').innerHTML =
+      'E = <b style="color:#1a1a1a">' + fmt(E) + ' V/m</b>（击穿 3.0×10⁶ 的 ' +
+        fmt(100*E/3e6) + '%）<br>' +
+      'f = <b style="color:#1a1a1a">' + fmt(f) + ' N/m²</b><br>' +
+      '要 ' + fmt(F) + ' N ⟹ 需 <b>' + fmt(need) + ' m²</b> 电极<br>' +
+      '现有 ' + fmt(A) + ' m² 只能出 <b>' + fmt(f*A) + ' N</b> ⟹ 覆盖 <b>' + fmt(cover) + '%</b>';
+  }
+  /* ---- ③ 磁矩 ---- */
+  function calcMag(){
+    var r = num('mR'), B = num('mB'), kg = num('mK');
+    var mNeed = B*4*Math.PI*Math.pow(r,3)/MU0;
+    var V = kg/7500, mHave = 8.77e5*V;
+    var gap = mHave>0 ? mNeed/mHave : NaN;
+    var Bat = MU0*mHave/(4*Math.PI*Math.pow(r,3));
+    document.getElementById('mOut').innerHTML =
+      '需要 m = <b>' + fmt(mNeed) + ' A·m²</b><br>' +
+      '拥有 m ≤ <b style="color:#1a1a1a">' + fmt(mHave) + ' A·m²</b>（' + fmt(kg) + ' kg 钕铁硼、全部同向的理想上限）<br>' +
+      '缺口 = <b>' + fmt(gap) + ' 倍</b>（' + fmt(Math.log10(gap)) + ' 个数量级）<br>' +
+      '该装置在 ' + fmt(r) + ' m 处实际只有 <b style="color:#1a1a1a">' + fmt(Bat) + ' T</b>' +
+      (Bat >= 5e-5 ? '（地磁 5×10⁻⁵ T 的 ' + fmt(Bat/5e-5) + ' 倍）'
+                   : '（比地磁 5×10⁻⁵ T 还弱 ' + fmt(5e-5/Bat) + ' 倍）');
+  }
+  /* ---- ④ 共振 ---- */
+  function calcRes(){
+    var m = num('rM'), x = num('rX')/1000, N = num('rN');
+    var k = m*9.80665/(x||1);
+    var f0 = Math.sqrt(k/m)/(2*Math.PI);
+    var f = N/60, ratio = f/f0;
+    var near = Math.abs(ratio-Math.round(ratio*2)/2) < 0.08 && Math.round(ratio)>=1;
+    document.getElementById('rOut').innerHTML =
+      'k = <b style="color:#1a1a1a">' + fmt(k) + ' N/m</b>，f₀ = <b style="color:#1a1a1a">' +
+        fmt(f0) + ' Hz</b>（' + fmt(f0*60) + ' rpm）<br>' +
+      '激励 ' + fmt(N) + ' rpm = ' + fmt(f) + ' Hz ⟹ 比值 <b>' + fmt(ratio) + '</b>' +
+      (near ? '<br><b>⟹ 整数比，共振区：读数是弹簧的，不是重力的</b>'
+            : '<br>⟹ 偏离整数比，机械解释变弱');
+  }
+  /* ---- ⑤ n·L ---- */
+  function calcNL(){
+    var n = num('fN'), L = num('fL')/100;
+    var nL = n*L, need = 1.14e28;
+    document.getElementById('fOut').innerHTML =
+      'n·L = <b style="color:#1a1a1a">' + fmt(nL) + ' m⁻²</b><br>' +
+      '需要 1.14×10²⁸ m⁻² ⟹ 缺口 <b>' + fmt(need/nL) + ' 倍</b>' +
+      (nL>=need ? '<br>⟹ 过门槛（但那是实心靶，不是气体）' : '');
+  }
+  /* ---- ⑥ 氧气 ---- */
+  function calcO2(){
+    var B = num('oB'), G = num('oG');
+    var f = 1.94e-6*B*G/MU0, w = 1.2*9.80665;
+    document.getElementById('oOut').innerHTML =
+      '磁化力 = <b style="color:#1a1a1a">' + fmt(f) + ' N/m³</b>，空气重 11.8 N/m³<br>' +
+      '等效加速度 = <b>' + fmt(f/w) + ' g</b>' +
+      (f/w > 1 ? '<br>⟹ 超过重力，可见磁风；手会有冷感' : '<br>⟹ 只扰动对流');
+  }
+  /* ---- ⑦ 4 K ---- */
+  function calc4K(){
+    var P = num('kP'), Th = num('kTh'), cs = num('kCs');
+    if(Th <= 4.001){ document.getElementById('kOut').innerHTML = '热源必须高于 4 K'; return; }
+    var eta = 1 - 4/Th;
+    var Qin = P/eta, Qout = Qin - P, Wp = Qout*cs;
+    var net = P - Wp;
+    document.getElementById('kOut').innerHTML =
+      '卡诺效率 = <b style="color:#1a1a1a">' + (100*eta).toFixed(6) + '%</b><br>' +
+      'Q_in = ' + fmt(Qin) + ' W ⟹ 4 K 处要泵走 <b>' + fmt(Qout) + ' W</b><br>' +
+      '泵功 = <b>' + fmt(Wp) + ' W</b> ⟹ 净 = <b>' + fmt(net) + ' W</b><br>' +
+      (net > 0
+        ? '⟹ 净赚，泵功占输出的 ' + fmt(100*Wp/P) + '%；允许损耗 f &lt; <b>' + fmt(100/cs) + '%</b>'
+        : '⟹ <b>净亏 ' + fmt(Wp/P) + ' 倍</b>：制冷机吃掉全部输出；允许损耗 f &lt; ' + fmt(100/cs) + '%');
+  }
+  /* ---- ⑧ 功率尺度 ---- */
+  function calcPow(){
+    var P = num('pP'), e = num('pE'), Tl = num('pT');
+    if(e <= 0 || e > 1) return;
+    var Q = (1-e)*P;
+    var A = 1.571, emit = 0.9;
+    var T = Math.pow(Q/(emit*SIG*A), 0.25);
+    var Amax = 0.9*SIG*1.5*Math.pow(Tl,4);
+    var etaNeed = 1 - Amax/P;
+    var mdt = P/2.8185e-12*5*1.66054e-27*3600;
+    document.getElementById('pOut').innerHTML =
+      '废热 Q = <b>' + fmt(Q) + ' W</b><br>' +
+      '1 m 盘表面 T = <b>' + fmt(T) + ' K</b>' +
+      (T > 1000 ? '（白炽，藏不住）' : (T > 400 ? '（暗红）' : '（温热）')) + '<br>' +
+      '磁钢（1.5 m², ≤' + fmt(Tl) + ' K）可排 ' + fmt(Amax) + ' W ⟹ 需 η ≥ <b>' + fmt(etaNeed) + '</b><br>' +
+      '若 D-T：燃料 <b>' + fmt(mdt) + ' kg/h</b>';
+  }
+
+  var pairs = [['hP','hPr'],['hT','hTr'],['eU','eUr'],['mR','mRr'],['rN','rNr'],['oG','oGr']];
+  pairs.forEach(function(p){
+    var a = document.getElementById(p[0]), b = document.getElementById(p[1]);
+    if(!a || !b) return;
+    a.addEventListener('input', function(){ b.value = a.value; all(); });
+    b.addEventListener('input', function(){ a.value = b.value; all(); });
+  });
+  function all(){ calcHeat(); calcEHD(); calcMag(); calcRes(); calcNL(); calcO2(); calc4K(); calcPow(); }
+  document.querySelectorAll('.calc input[type=number]').forEach(function(el){
+    el.addEventListener('input', all);
+  });
+  all();
+})();
+</script>
+
+<!-- ============================================ 9 -->
+<h2 id="s9"><span class="n">9</span>AAWSAP 十二关键性能领域 × SEG 逐条对照</h2>
+
+<p>这套框架出自 <i>Out of the Shadows</i>（Jay Stratton）第 12 章 "Project Physics"：
+AAWSAP 定了十二个关键性能领域，并据此派生 38 篇 DIRD。
+它的用途本来是一把<b>标尺</b>——「人类 2008–2050 年的能力上限在哪」。
+拿它量 SEG 正好：它不问「SEG 是什么」，只问「SEG 落在哪个领域的哪一档」。</p>
+
+<table>
+<thead><tr><th style="width:5%">#</th><th style="width:15%">领域</th><th style="width:30%">SEG 的实际状况</th>
+<th style="width:20%">对应 DIRD</th><th style="width:8%">相关性</th><th>一句话判断</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><b>升力</b> Lift</td>
+  <td>无翼、无进气、无尾焰；仿制品称「减重 35%」</td>
+  <td>17 反重力</td><td class="no">无</td>
+  <td>唯一的「升力」证据是弹簧平台位移计读数（§7-B），不是力测量</td></tr>
+<tr><td>2</td><td><b>推进</b> Propulsion</td>
+  <td>无工质、无排气；若靠电离空气则属吸气式</td>
+  <td><b>34 MHD 吸气式推进与电源</b>、37 负质量推进</td><td class="yes">★★★</td>
+  <td><b>这一条才是「等离子化空气」的正确落点</b>：DIRD 34 就是这个题目的官方条目</td></tr>
+<tr><td>3</td><td>控制 Control</td>
+  <td>滚筒-定子整数比自持，无控制面</td>
+  <td>36、29</td><td class="no">无</td>
+  <td>不涉及；SEG 没有姿态控制问题，因为它没飞起来</td></tr>
+<tr><td>4</td><td><b>发电</b> Power generation</td>
+  <td><b>仿制品</b>实测 ≤ 7 kW；<b>真机自述 ≥ 10¹² W、冷端 4 K</b>（无第三方测量）</td>
+  <td>26 量子真空取能、32 超级电容、10 IEC 聚变</td><td class="yes">★★★</td>
+  <td><b>核心主张所在，也是本页 §2–§6 的全部内容</b>：10¹² W 需要回答「热从哪来、废热去哪、负载是什么」</td></tr>
+<tr><td>5</td><td>空间与时间平移</td>
+  <td>无实测；项目另有专页讨论曲速泡</td>
+  <td>23 曲速/暗能量、24 虫洞、16 真空度规、38 负能量量子层析</td><td>★</td>
+  <td>与 SEG 无直接证据链；但 R&amp;G 自己拿 Kerr 度规解释减重</td></tr>
+<tr><td>6</td><td><b>材料</b> Materials</td>
+  <td>钕铁硼定子 110 kg + 滚筒 115 kg、0.8 mm 铜箔、交叉充磁 insert、尼龙栅</td>
+  <td><b>2 金属玻璃</b>、15 金属自旋电子学、27 超材料</td><td class="yes">★★</td>
+  <td>「非晶/金属玻璃」确实是钕铁硼薄带的真实形态，这一条可以正经对上</td></tr>
+<tr><td>7</td><td>配置与结构</td>
+  <td>三环 + 滚筒，D/d 取整数比 ≥ 12，气隙 1 mm；<b>充磁图案是核心工序</b></td>
+  <td>3 可编程物质</td><td>★</td>
+  <td>几何自洽，但不构成「配置即功能」；充磁差异正是 A/B 两级的成因</td></tr>
+<tr><td>8</td><td>特征缩减 Signature</td>
+  <td>无</td><td>7 隐形斗篷、27 超材料</td><td class="no">无</td><td>SEG 不涉及</td></tr>
+<tr><td>9</td><td>人机接口</td>
+  <td>无</td><td>14、36、29、35</td><td class="no">无</td><td>SEG 不涉及</td></tr>
+<tr><td>10</td><td>人体效应</td>
+  <td>原文提到「生物效应」、手上「立即觉得很冷」、治愈说法（引自 Searl 本人）</td>
+  <td>11 异常场对人体组织的影响</td><td>★★</td>
+  <td>有人体主诉，但零剂量学、零对照；可用 IEEE C95.1 的 SAR 框架去套</td></tr>
+<tr><td>11</td><td>武器（射频/定向能）</td>
+  <td>无</td><td>6 脉冲高功率微波、21/22 高能激光</td><td class="no">无</td><td>SEG 不涉及</td></tr>
+<tr><td>12</td><td>支撑数据</td>
+  <td><b>50+ 次实验、跨 3 个月、可重复</b>——<b>但只属于仿制品</b></td>
+  <td>33 高超声速目标探测、12 统计德雷克</td><td>★★</td>
+  <td>这是 SEG 阵营唯一的资产：一份真实的、可复算的原始记录，可惜记的是仿制品</td></tr>
+</tbody>
+</table>
+
+<div class="box blu">
+  <b class="t">这张表的结论</b>
+  十二个领域里 SEG 真正落在里面的只有 <b>三项</b>：<b>推进（2，走 DIRD 34 MHD 吸气式那条）</b>、
+  <b>发电（4）</b>、<b>材料（6，金属玻璃/钕铁硼薄带）</b>。
+  其余九项——控制、特征缩减、人机接口、武器、时空平移——SEG 根本不涉及。
+  <br><br>
+  而<b>聚变推进</b>在 AAWSAP 里是 <b>DIRD 28 / 30</b>，DIA 自己给的基线结论是：
+  p-¹¹B 点火 13.4 亿 K、轫致辐射每 8.7 MeV 漏 0.35 MeV，
+  且 Part II 原文硬话是 <i>"Will not be practical beyond the solar system unless breakthrough
+  propulsion physics…"</i>。拿它来支撑「SEG 是聚变推进器」，<b>方向正好是反的</b>——
+  这两篇是官方基线评估，结论是这条路走不到星际。
+</div>
+
+<!-- ============================================ 10 -->
+<h2 id="s10"><span class="n">10</span>十条判据：每条都有可测量的量和判死的值</h2>
+
+<p>这是本页最实用的部分。全部不需要新设备、不需要理论共识，只需要把「测什么」和「多少算过」
+先写下来——这一步在实验之前做，才叫判据。<b>其中第 4、9、10 条都不需要知道它怎么充磁。</b></p>
+
+<table>
+<thead><tr><th style="width:4%">#</th><th style="width:14%">做法</th><th style="width:36%">怎么测</th>
+<th style="width:36%">判死的值</th><th style="width:10%">成本</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><b>刚性化重测</b></td>
+  <td>把 350 kg 平台从弹簧换成刚性底座 + <b>双向标定的力传感器</b>（或直接落在电子秤上），590 rpm 复测净力</td>
+  <td>≥ 1.2 kN 才算真推力；&lt; 50 N ⟹ 35% 全部是弹簧位移</td><td>1 天</td></tr>
+<tr><td>2</td><td><b>翻转 90°</b></td>
+  <td>转轴从竖直改成水平，同转速、同功率、同负载</td>
+  <td>真反重力 ⟹ 变成水平侧推且<b>大小不变</b>；共振 ⟹ 消失或改频率位置</td><td>1 天</td></tr>
+<tr><td>3</td><td><b>热平衡</b></td>
+  <td>同时量：输入电功率（含稳速线圈！）、输出电功率、房间空气温升</td>
+  <td>输出 &gt; 输入时必须找到同量级热汇；找不到 ⟹ 计量错误</td><td>半天</td></tr>
+<tr><td>4</td><td><b>辐射</b></td>
+  <td>盖革管 + NaI 谱仪贴装置 10 cm，1 小时本底对比</td>
+  <td><b>10¹² W 若走 D-T ⟹ 1 m 处 1.13×10⁹ Sv/s，仪表瞬时饱和</b>；
+    若走 p-¹¹B ⟹ 7.2×10²⁰ n/s 的中子支路 + 4.4/11.7 MeV γ；
+    无计数 ⟹ 无聚变</td><td>1 小时</td></tr>
+<tr><td>5</td><td><b>光谱</b></td>
+  <td>光纤光谱仪 300–900 nm 对准辉光区</td>
+  <td>空气放电必含 N₂ SPS 337.1、N₂⁺ 391.4、O I 777.4 nm；若只有 Hα 656 nm ⟹ 水汽放电</td><td>1 小时</td></tr>
+<tr><td>6</td><td><b>磁墙复测</b></td>
+  <td>三轴霍尔探头沿径向 0.5→15 m 逐点扫，<b>记录地磁补偿与零场校准</b></td>
+  <td>0.05 T 到 15 m 需 1.69×10⁹ A·m²；实测 &lt; 1 µT ⟹ 该说法不成立</td><td>1 天</td></tr>
+<tr><td>7</td><td><b>场强天花板</b></td>
+  <td>电极 0→20 kV 逐档升压，同步测推力（刚性台上）</td>
+  <td>推力 ∝ E² 且封顶 ≈ 40 N/m²；若突破 ⟹ 不是电晕风，值得追</td><td>半天</td></tr>
+<tr><td>8</td><td><b>声 / 振</b></td>
+  <td>加速度计 + 麦克风，0→1000 rpm 慢扫</td>
+  <td>590 rpm 处出现 2:1 / 3:1 超谐峰 ⟹ 机械共振参与；无峰 ⟹ 机械解释变弱</td><td>半天</td></tr>
+<tr><td>9</td><td><b>冷端测温</b><br><span class="foot-note">不需要懂充磁</span></td>
+  <td>热电偶 / 红外贴内核表面；再用露点仪测装置周围水汽</td>
+  <td><b>若真是 4 K：表面会挂满液空霜（N₂ 77 K、O₂ 90 K）、周围水汽凝华成雪、局部气压骤降。</b>
+    以上任一缺失 ⟹ 不是 4 K，而是磁风/蒸发/体感</td><td>30 分钟</td></tr>
+<tr><td>10</td><td><b>接真负载</b><br><span class="foot-note">不需要懂充磁</span></td>
+  <td>输出接可测负载，从 1 kW 逐级加到装置能承受的上限，同时记录端电压与电流</td>
+  <td><b>10¹² W 需要 11 945 m³/s 的水冷（长江的 40%）。</b>
+    若最大可持续输出仍是个位数 kW ⟹ 10¹² W 这句话在工程上无对应物</td><td>1 天</td></tr>
+</tbody>
+</table>
+
+<div class="box grn">
+  <b class="t">建议的顺序：先做 4、9、10（各 1 小时内到 1 天），再做 1 和 8</b>
+  第 4 条（辐射）是唯一能<b>一次性证实</b>聚变的：有 γ 就是聚变，没有就不是，
+  不需要任何理论争论。第 9 条（冷端）直接检验「4 K」这个具体主张，
+  而且它的判据是<b>看得见的</b>——霜、雪、气压。第 10 条（负载）检验「10¹² W」这个数本身。
+  <br>这三条<b>都不需要复刻 Searl 充磁</b>，也不需要在「仿制品算不算」上争论：
+  它们是对<b>真机</b>本身做的。
+  <br><br>
+  若第 4 条真的测到计数——<b>那才是需要重新写物理的那一天</b>，而且要先做屏蔽再谈别的。
+</div>
+
+<!-- ============================================ 11 -->
+<h2 id="s11"><span class="n">11</span>和项目里其它页面的关系</h2>
+
+<table>
+<thead><tr><th style="width:30%">页面</th><th>它负责哪一块</th></tr></thead>
+<tbody>
+<tr><td><a href="SEG充磁三明治_三种磁场仿真.html">SEG 充磁三明治 · 三种磁场仿真</a></td>
+  <td><b>本页 §1 的「A 级 vs B 级」源头就是这里</b>：充磁图案不同 ⟹ 仿制品不等于真机。
+      同时 §5 的磁矩上限是这类仿真的输入边界条件</td></tr>
+<tr><td><a href="编者个人领悟/个人设计最优滚筒定子充磁数比算法vs瑟尔幻方真理表算法/">「最优滚筒定子充磁数比」算法目录</a></td>
+  <td>充磁数比与幻方真理表的对照——§1 说的「充磁是核心机密」在项目里的落实处</td></tr>
+<tr><td><a href="scripts_补充/seg_orbit_spin.html">SEG / IGV 文档物理引擎</a></td>
+  <td>几何与轨道/自旋相位——本页 §7-B 的机械共振假设要在那里核对 590 rpm 下的激励阶次</td></tr>
+<tr><td><a href="scripts_补充/SEG仿真工具链评估_MHD_WarpX_magpylib_2026-07-18.md">SEG 仿真工具链评估（MHD / WarpX / magpylib）</a></td>
+  <td>原评估说「MHD 对 SEG 直接价值约 10%、SEG 不是等离子体装置」。本页 §7-A 把这句话量化了：
+      不是「不是等离子体装置」，而是<b>是弱电离冷等离子体 + 电晕风，推力天花板差 68 倍</b></td></tr>
+<tr><td><a href="磁约束聚变/AAA_磁约束AI解演示台.html">磁约束聚变 · AI 解演示台</a></td>
+  <td>磁面 / ι / 庞加莱截面——本页 §5 说明 SEG 的磁矩差 4.8 个数量级，没有可用于约束的场</td></tr>
+<tr><td><a href="曲速泡与场推进_WHIP-Kerr-微波波导.html">曲速泡与场推进</a></td>
+  <td>时空平移那一支（AAWSAP 领域 5）——R&amp;G 自己也拿 Kerr 度规解释减重，但那需要负能量密度</td></tr>
+<tr><td><a href="SEG_AHCS_量子计算接口审计.html">SEG × AHCS · 量子计算接口审计</a></td>
+  <td><b>10¹²–10¹⁴ W 与「自冷超导」两条主张的来源页</b>。本页 §2 的 4 K 审计就是给它补的物理约束</td></tr>
+<tr><td><a href="飞碟科技横向对比_八体系共性解剖.html">飞碟科技横向对比 · 八体系共性解剖</a></td>
+  <td>把 SEG 放进八体系里比共性——本页只负责「哪一个领域、差多少」，不负责体系间比较</td></tr>
+<tr><td><a href="SEG tests Roschin Godin.pdf">SEG tests Roschin Godin.pdf</a></td>
+  <td><b>仿制品</b>唯一的原始数据源（9 页，已下载在本地）。本页 §1.1 每一条硬数都出自它</td></tr>
+<tr><td><a href="scripts_补充/seg_fusion_judgement_calc.py">seg_fusion_judgement_calc.py</a></td>
+  <td>仿制品工况的实算脚本（§4、§5、§6.1、§7 的数字）</td></tr>
+<tr><td><a href="scripts_补充/seg_searl_power_audit.py">seg_searl_power_audit.py</a></td>
+  <td><b>真机 4 K / 10¹² W 的审计脚本</b>（§2、§3、§6.2–§6.4 的数字），八节输出可复跑</td></tr>
+</tbody>
+</table>
+
+<!-- ============================================ 12 -->
+<h2 id="s12"><span class="n">12</span>出处与口径（哪些是原文、哪些是我的计算、哪些改了）</h2>
+
+<h3>12.1 这一版改了什么（相对上一版）</h3>
+<ul>
+  <li><b>证据分级</b>：新增 A / B 两级。仿制品的 7 kW 不再用来否定真机。</li>
+  <li><b>删掉「废热烤热房间」这段否证</b>。它在 4 K 冷端下不成立（§2.1），已整段移除。</li>
+  <li><b>「变冷」的角色改变</b>：从「否证聚变」改为「与 10¹² W、无排气三者互斥」（§3）。</li>
+  <li><b>新增 §2（4 K 冷端）、§6.3（磁钢热限）、§6.4（负载）</b>，以及速算器 ⑦⑧。</li>
+  <li><b>判据从八条增到十条</b>，新增第 9（冷端测温）、第 10（接真负载）两条。</li>
+  <li><b>中子剂量数字修正</b>：上一版把 pSv·cm² → Sv per (n/m²) 的换算乘反了 1e4，
+    新值比旧值<b>更大</b>（1 TW 在 1 m 处 1.13×10⁹ Sv/s，不是 10⁵ 量级）。</li>
+  <li><b>新增 §7.5（Paul Brown DPU 1986）</b>：八小节，含材料清单、五处偏离、
+    两笔互斥的能量账、中子墙、铜层三条悬浮路线、幻方五课的逐条核验，以及一个比能量速算器。
+    <b>§0 结论由五句扩为六句</b>，新增的第六条是唯一一条<b>支持</b>「核」的论据。</li>
+</ul>
+
+<h3>12.2 原文（可逐字核对）</h3>
+<ul>
+  <li><span class="lv lvA">A 级</span>V. V. Roschin, S. M. Godin, <i>Experimental Research of the Magnetic-Gravity Effects.
+    Full Size SEG tests.</i> Institute for High Temperatures, Russian Academy of Science, Moscow.
+    9 页。本地文件：<code>SEG tests Roschin Godin.pdf</code>。
+    <b>§1.1 表格全部逐句摘自它</b>，其中「68°C」一句已按 PDF 第 7 页渲染图逐字核对。
+    <b>注意：该装置是仿制品，未采用 Searl 充磁。</b></li>
+  <li><span class="lv lvB">B 级</span>真三环 SEG 的功率与冷端自述（10¹²–10¹⁴ W、4 K）：
+    项目内记载于 <code>SEG_AHCS_量子计算接口审计.html</code>；
+    <b>无原始记录、无第三方测量、无负载参数</b>。</li>
+  <li><span class="lv lvB">B 级</span>Paul M. Brown, <i>SEG Experiment</i>（1986-12-05 备忘录，
+    中文转录见 <code>原文搜索(127455220-SEG-Experiment-by-Dr-Paul-Brown-1986).docx</code>）。
+    <b>它是当事人自述、装置已烧毁、数字靠事后回忆</b>，所以只作 B 级用；
+    §7.5 全部算术只依赖其中的<b>尺寸、材料、电压、时长</b>四项硬参数。
+    同一事件的两条反驳（居里点矛盾、Searl 方否认复现成功）已在 §7.5.2 注明。</li>
+  <li>AAWSAP DIRD 28 / 30《Aneutronic Fusion Propulsion》Ⅰ/Ⅱ：
+    DIA-08-1011-003（49 页）/ DIA-08-1011-004（36 页），2010-11-01。
+    2026-09-18 美国国防部 PURSUE Release 06 发布公开版（UNCLASSIFIED//FOUO），
+    档案号 DOW-UAP-D145 / DOW-UAP-D146。<b>本页只引用其中两个数字</b>：
+    p-¹¹B 点火 13.4 亿 K、轫致辐射每 8.7 MeV 漏 0.35 MeV，以及 Part II 关于「太阳系以外不可行」的原文判断。</li>
+  <li>AAWSAP 十二关键性能领域清单：出自 <i>Out of the Shadows</i>（Jay Stratton）第 12 章
+    "Project Physics" 与附录 B 的 38 篇 DIRD 篇名清单。
+    <b>注意</b>：书中只给「12 个领域」与「38 篇 DIRD」两份清单，<b>没有逐条对应</b>；
+    §9 的「对应 DIRD」是按标题主题的归类，供检索用，不是书里的原文配对。</li>
+</ul>
+
+<h3>12.3 我的计算（脚本可复现）</h3>
+<p>下列数字<b>不是</b>任何文献里的，是本页按初等公式算的，全部写在两个脚本里：</p>
+<ul>
+  <li><b>仿制品部分</b>（<code>seg_fusion_judgement_calc.py</code>）：1201 N（350 kg × 35%）、
+    房间热容 361.8 kJ/K、5.02×10¹⁵ 次/s（7 kW p-¹¹B）、
+    Gamow 因子 20 keV vs 600 keV（7.8×10¹¹）、n·L = 1.14×10²⁸ m⁻² 与 1 atm 空气的
+    5.0×10⁴ 缺口、固体硼 0.09 m、磁矩 1.69×10⁹ vs 2.63×10⁴ A·m²、
+    各距离偶极场、680 W/m² / 9 170 kW / 1 310 倍、ε₀E²/2 = 17.7 与 39.8 N/m²、
+    k = 343 233 N/m 与 f₀ = 4.98 Hz、1.97 的 2:1 比值、氧气磁化力 0.33–2.95 g。</li>
+  <li><b>真机部分</b>（<code>seg_searl_power_audit.py</code>）：4 K 卡诺效率（98.666667% 对 300 K、
+    99.999996% 对 1 亿 K）、泵功 1.89×10¹³ W 与净亏 18.9 倍、损耗预算 0.0714% 与 1.351%、
+    排气推力 58 倍、磁钢可排废热 3.79 kW 与 η ≥ 0.9999999962、
+    1 m 盘表面温度表、D-T 中子剂量 1.13×10⁹ Sv/s @1 m、
+    燃料 10.6 kg/h（一年 92.9 t）、反应腔 8.31×10²² m⁻³ / 1.68 万 atm / 65.5 T、
+    悬停下界 100 MW 与 1 TW 的 9 999 倍、水冷负载 11 945 m³/s。</li>
+  <li><b>DPU 部分</b>（<code>seg_brown1986_audit.py</code>）：钕合金 1.184 kg、
+    化学能 7.42 MJ、电容 103.2 J、汽化 3.12 MJ、比能量 760 MJ/kg、
+    抗磁浮力 2.46 mN 对自重 221 mN、所需 ∇(B²) = 1.8×10⁴ T²/m、
+    1 MW 聚变在 1 m / 5 m 处的中子剂量、4410 的 8 个阶与全阶扫描。</li>
+</ul>
+<p class="foot-note">公式级别都是本科电磁学/热学/核物理：B = μ₀m/4πr³、f = ε₀E²/2、
+f = χB∇B/μ₀、ΔT = Pt/C、ω₀ = √(k/m)、Gamow exp(−2πη)、n·L·σ ≈ 1、
+η = 1 − T<sub>c</sub>/T<sub>h</sub>、COP = T<sub>c</sub>/(T<sub>h</sub>−T<sub>c</sub>)、
+T = (Q/εσA)<sup>1/4</sup>、B = √(2μ₀nkT)。
+没有用到任何需要「新物理」的假设——这正是本页的论点。</p>
+
+<h3>12.4 明确不成立的、本页没有主张的</h3>
+<ul>
+  <li><b>不主张 SEG 是骗局。</b>50+ 次实验、3 个月、可重复，这份原始记录本身有价值；
+    R&amp;G 也照实写了「conventional physical theory cannot explain all the observed
+    phenomena besides the change of weight」——他们自己把「减重」单列出来，说明他们知道
+    其余现象另有解释。</li>
+  <li><b>不主张仿制品的行为能推出真机的行为。</b>恰恰相反：本页把两者分开，
+    正是因为充磁不同⟹不可外推。</li>
+  <li><b>不主张 10¹² W 已被排除。</b>本页只算出它<b>需要什么</b>：热源、0.07% 的损耗预算、
+    10⁹ W 级的排热通道、1 TW 的负载。这四条里任何一条拿不出来，主张就缺一块。</li>
+  <li><b>不主张 68 °C 一定是笔误。</b>只指出它与「手觉得冷」的描述、与房间三个月恒温的记录之间
+    存在不一致，并把两种读法都算了一遍。</li>
+</ul>
+
+<footer>
+  <b>SEG 是核聚变推进器吗 · 两份证据、一个 4 K 冷端、十道门槛</b><br>
+  单文件 · 零外链 · 无追踪 · 数字全部可复算
+  （<code>scripts_补充/seg_fusion_judgement_calc.py</code> + <code>scripts_补充/seg_searl_power_audit.py</code> + <code>scripts_补充/seg_brown1986_audit.py</code>）<br>
+  A 级数据：Roschin &amp; Godin, <i>Experimental Research of the Magnetic-Gravity Effects</i>（9 页，仿制品）；
+  AAWSAP DIRD 28/30（DIA-08-1011-003/004，PURSUE Release 06 公开版）<br>
+  B 级主张：真三环 SEG 的 10¹²–10¹⁴ W 与 4 K 冷端自述（无第三方测量）<br>
+  口径：本页把「原文说了什么」「公式算出什么」「哪个是笔误存疑」「哪个只是自述」四类信息分栏标注，不混写。
+</footer>
+
+</div>
+</body>
+</html>

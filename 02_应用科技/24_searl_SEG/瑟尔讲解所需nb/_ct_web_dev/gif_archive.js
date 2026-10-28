@@ -1,0 +1,90 @@
+/* gif_archive.js —— 用真实 Chrome（CDP）把页面的 GIF 导出接口抓成文件
+ * 用法：node gif_archive.js <调试端口> <输出目录>
+ * 页面需已打开；脚本会先 reload 一次，保证跑的是最新构建
+ */
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const PORT = +(process.argv[2] || 9361);
+const OUTDIR = process.argv[3] || '.';
+const CHUNK = 200 * 1024;
+
+const getJSON = (url) => new Promise((res, rej) => {
+  http.get(url, (r) => { let d = ''; r.on('data', (c) => d += c); r.on('end', () => { try { res(JSON.parse(d)); } catch (e) { rej(e); } }); }).on('error', rej);
+});
+
+(async () => {
+  const list = await getJSON(`http://127.0.0.1:${PORT}/json/list`);
+  const target = list.find((t) => t.type === 'page' && /^file:/.test(t.url) &&
+    /ChartForATorus/.test(decodeURIComponent(t.url)));
+  if (!target) { console.error('✗ 没找到 ChartForATorus 的页面 target'); process.exit(1); }
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((r) => ws.addEventListener('open', r));
+  let seq = 0;
+  const call = (method, params) => new Promise((res) => {
+    const id = ++seq;
+    const h = (ev) => { const m = JSON.parse(ev.data); if (m.id === id) { ws.removeEventListener('message', h); res(m); } };
+    ws.addEventListener('message', h);
+    ws.send(JSON.stringify({ id, method, params }));
+  });
+  const evalJs = async (expr) => {
+    const r = await call('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
+    if (r.result && r.result.exceptionDetails) {
+      throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 500));
+    }
+    return r.result && r.result.result ? r.result.result.value : undefined;
+  };
+
+  await call('Page.enable', {});
+  await call('Runtime.enable', {});
+  /* 先刷新，保证页面跑的是刚构建出来的那份 */
+  await call('Page.navigate', { url: target.url });
+  await new Promise((r) => setTimeout(r, 2600));
+
+  const has = await evalJs('typeof window.__CT__ === "object"');
+  if (!has) { console.error('✗ 页面没导出 __CT__（构建或载入失败）'); process.exit(1); }
+
+  console.log('开始抓帧 …');
+  const t0 = Date.now();
+  const meta = await evalJs('window.__CT__.gifPrepOne()');
+  console.log('  页面产出 ' + JSON.stringify(meta) + '  用时 ' + (Date.now() - t0) + ' ms');
+  if (!meta) { console.error('✗ 抓帧没产出'); process.exit(1); }
+  const b64len = meta.b64len || Math.ceil(meta.bytes / 3) * 4;
+  if (!(b64len > 0)) {
+    console.error('✗ gifPrepOne 返回的 b64len 为 0（接口少了字段或页面是旧版）');
+    process.exit(1);
+  }
+
+  let b64 = '';
+  for (let off = 0; off < b64len; off += CHUNK) {
+    const s = await evalJs('window.__CT__.gifChunk(' + off + ',' + CHUNK + ')');
+    if (typeof s !== 'string') { console.error('✗ 分片 ' + off + ' 取回非字符串'); process.exit(1); }
+    b64 += s;
+  }
+  await evalJs('window.__CT__.gifClear()');
+
+  if (b64.length !== b64len) {
+    console.error('✗ 分片重组长度不符：' + b64.length + ' vs ' + b64len);
+    process.exit(1);
+  }
+  const buf = Buffer.from(b64, 'base64');
+  if (buf.length !== meta.bytes) {
+    console.error('✗ 解出的字节数与页面自报不符：' + buf.length + ' vs ' + meta.bytes);
+    process.exit(1);
+  }
+  if (buf.length < 1000 || buf.toString('latin1', 0, 6) !== 'GIF89a') {
+    console.error('✗ 解出的不是合法 GIF89a（前 6 字节 = ' +
+      JSON.stringify(buf.toString('latin1', 0, 6)) + '）');
+    process.exit(1);
+  }
+
+  fs.mkdirSync(OUTDIR, { recursive: true });
+  const file = path.join(OUTDIR, meta.name + '.gif');
+  fs.writeFileSync(file, buf);
+  console.log('✔ ' + file + '  ' + (buf.length / 1048576).toFixed(2) + ' MB  ' +
+    meta.w + '×' + meta.h + '  ' + meta.frames + ' 帧');
+  ws.close();
+  process.exit(0);
+})().catch((e) => { console.error('✗ ' + e.message); process.exit(1); });

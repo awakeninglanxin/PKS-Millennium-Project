@@ -1,0 +1,254 @@
+<footer>
+  <p>曲速泡与场推进 · WHIP / Kerr / 微波波导 / Hull 配平 &nbsp;|&nbsp; v1.0 &nbsp;|&nbsp; 浅色主题</p>
+  <p style="margin-top:6px">底本四份：WHIP（Eric W. Davis）· Kerr Metric Space Warp · The Microwave Analogy（Cetin BAL）· Hull Configuration Spreadsheet</p>
+  <p style="margin-top:6px">同目录姊妹页：
+    <a href="飞碟科技横向对比_八体系共性解剖.html" style="color:#00568f">八体系共性解剖</a> ·
+    <a href="飞碟工程图纸集_剖面与3D.html" style="color:#00568f">工程图纸集</a> ·
+    <a href="IGV飞碟_三环启动与月球航线.html" style="color:#00568f">IGV 三环启动</a> ·
+    <a href="SEG充磁三明治_三种磁场仿真.html" style="color:#00568f">SEG 充磁三明治</a>
+  </p>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  var NAV = ['v1','v2','v3','v4','v5','v6','v7','v8'];
+  function show(id){
+    if (NAV.indexOf(id) < 0) return;
+    var vs = document.querySelectorAll('section.view');
+    for (var i=0;i<vs.length;i++) vs[i].classList.toggle('active', vs[i].id === id);
+    var bs = document.querySelectorAll('nav.tabs button');
+    for (var j=0;j<bs.length;j++) bs[j].classList.toggle('active', bs[j].getAttribute('data-v') === id);
+    try { window.scrollTo({ top:0, behavior:'smooth' }); } catch(e) { window.scrollTo(0,0); }
+    if (history.replaceState) history.replaceState(null, '', '#' + id);
+    if (id === 'v2') drawAB();
+  }
+  window.go = show;
+  var bs = document.querySelectorAll('nav.tabs button');
+  for (var i=0;i<bs.length;i++){
+    (function(b){ b.addEventListener('click', function(){ show(b.getAttribute('data-v')); }); })(bs[i]);
+  }
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    var cur = 0, vs = document.querySelectorAll('section.view');
+    for (var i=0;i<vs.length;i++) if (vs[i].classList.contains('active')) cur = NAV.indexOf(vs[i].id);
+    var nx = (e.key === 'ArrowRight') ? cur + 1 : cur - 1;
+    if (nx < 0) nx = NAV.length - 1;
+    if (nx >= NAV.length) nx = 0;
+    show(NAV[nx]);
+  });
+  document.getElementById('btnPrint').addEventListener('click', function(){ window.print(); });
+
+  /* ─── Ⅱ.5 a(B) 双对数曲线 ─── */
+  var K = 3.4840e18;          // Tesla·m
+  var LY = 9.46e15, AU = 1.50e11;
+  var cv = document.getElementById('cAB');
+  var rB = document.getElementById('rB');
+  var vB = document.getElementById('vB');
+  var vA = document.getElementById('vA');
+  var bMark = document.getElementById('bMark');
+  var showMarks = true;
+  var TXT='#0f1f35', DIM='#32425b', ACC='#00568f', RED='#8b000e', GRN='#1b6a50', WRN='#875f00', LINE='#bfcce3';
+
+  function fmt(x, d){
+    d = d || 2;
+    if (x === 0) return '0';
+    var e = Math.floor(Math.log10(Math.abs(x)));
+    var m = x / Math.pow(10, e);
+    return m.toFixed(d) + '×10' + sup(e);
+  }
+  function sup(n){
+    var map = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+    return String(n).split('').map(function(ch){ return map[ch] || ch; }).join('');
+  }
+
+  function drawAB(){
+    if (!cv) return;
+    var dpr = window.devicePixelRatio || 1;
+    var W = cv.clientWidth || 900, H = 470;
+    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+    cv.style.height = H + 'px';
+    var g = cv.getContext('2d');
+    g.setTransform(dpr,0,0,dpr,0,0);
+    g.clearRect(0,0,W,H);
+    g.fillStyle = '#f2f6fb'; g.fillRect(0,0,W,H);
+
+    var L=62, R=W-18, T=26, Bm=H-46;   /* ★ Bm 是「绘图区底边」= H − 下边距，不是下边距本身 */
+    var x0=0, x1=18;                     // log10 B
+    var y0=0, y1=18;                     // log10 a
+    function X(lb){ return L + (lb-x0)/(x1-x0)*(R-L); }
+    function Y(la){ return Bm + (y1-la)/(y1-y0)*(T-Bm); }
+
+    // 现有技术竖带
+    g.fillStyle = 'rgba(0,109,50,0.10)';
+    g.fillRect(X(Math.log10(1)), T, X(Math.log10(300))-X(Math.log10(1)), Bm-T);
+    g.fillStyle = 'rgba(135,95,0,0.14)';
+    g.fillRect(X(Math.log10(1000)), T, X(Math.log10(3000))-X(Math.log10(1000)), Bm-T);
+    g.fillStyle = 'rgba(139,0,14,0.13)';
+    g.fillRect(X(9), T, X(10)-X(9), Bm-T);
+
+    // 网格
+    g.strokeStyle = LINE; g.lineWidth = 1;
+    g.font = '10px Consolas, monospace'; g.textAlign='center'; g.fillStyle = DIM;
+    for (var e=0; e<=18; e++){
+      var x = X(e);
+      g.globalAlpha = (e % 3 === 0) ? 0.9 : 0.4;
+      g.beginPath(); g.moveTo(x, T); g.lineTo(x, Bm); g.stroke();
+      g.globalAlpha = 1;
+      if (e % 3 === 0){ g.fillText('10' + sup(e), x, Bm + 15); }
+      var y = Y(e);
+      g.globalAlpha = (e % 3 === 0) ? 0.9 : 0.4;
+      g.beginPath(); g.moveTo(L, y); g.lineTo(R, y); g.stroke();
+      g.globalAlpha = 1;
+      if (e % 3 === 0){ g.textAlign='right'; g.fillText('10' + sup(e), L - 6, y + 3.5); g.textAlign='center'; }
+    }
+    // 轴
+    g.strokeStyle = '#8fa2bf'; g.lineWidth = 1.4;
+    g.beginPath(); g.moveTo(L, T); g.lineTo(L, Bm); g.lineTo(R, Bm); g.stroke();
+    g.fillStyle = ACC; g.font='bold 11.5px "Microsoft YaHei", sans-serif';
+    g.textAlign='left'; g.fillText('曲率半径 a  (m)', L, T - 10);
+    g.textAlign='right'; g.fillText('磁场 B  (T)', R, Bm + 30);
+
+    // 图例几何先算出来，好让尺度标签避开它
+    var LGX = L + 5, LGY = T + 22, LGW = 252, LGH = 70;
+    var lgL = LGX - 5, lgT = LGY - 15, lgR = lgL + LGW, lgB = lgT + LGH;
+
+    // 尺度横线
+    var refs = [[LY,'1 光年', RED], [AU,'1 AU', GRN], [100,'100 m', WRN], [1,'1 m', WRN]];
+    g.font = '10.5px "Microsoft YaHei", sans-serif';
+    for (var i=0;i<refs.length;i++){
+      var la = Math.log10(refs[i][0]);
+      if (la < y0 || la > y1) continue;
+      g.strokeStyle = refs[i][2]; g.lineWidth = 1; g.setLineDash([6,4]); g.globalAlpha = 0.75;
+      g.beginPath(); g.moveTo(L, Y(la)); g.lineTo(R, Y(la)); g.stroke();
+      g.setLineDash([]); g.globalAlpha = 1;
+      /* ★ 标签若落进图例带，就改成右对齐，免得被图例白框盖住；
+         若贴到绘图区顶边（会撞轴标题），就改画到虚线下方 */
+      var ry = Y(la) - 3.5;
+      if (ry < T + 10) ry = Y(la) + 11;
+      var inLg = (ry >= lgT - 4 && ry <= lgB + 4);
+      var rx = inLg ? (R - 6) : (L + 5);
+      g.textAlign = inLg ? 'right' : 'left'; g.lineJoin = 'round';
+      g.fillStyle = refs[i][2];
+      g.strokeStyle = 'rgba(255,255,255,0.94)'; g.lineWidth = 3.2;
+      g.strokeText(refs[i][1], rx, ry);
+      g.lineWidth = 1;
+      g.fillText(refs[i][1], rx, ry);
+      g.textAlign = 'left';
+    }
+
+    // a = K / B 主线：log a = 18.5421 - log B
+    var lK = Math.log10(K);
+    g.strokeStyle = ACC; g.lineWidth = 2.6; g.beginPath();
+    for (var px = L; px <= R; px += 2){
+      var lb = x0 + (px - L)/(R - L) * (x1 - x0);
+      var la2 = lK - lb;
+      if (la2 < y0 || la2 > y1) { continue; }
+      var yy = Y(la2);
+      if (px === L) g.moveTo(px, yy); else g.lineTo(px, yy);
+    }
+    g.stroke();
+
+    // 关键档位（★ 每档带独立 dy 微调，避免标注互压；文字加白描边保证可读）
+    if (showMarks){
+      var marks = [
+        [300,    '稳态/混合/脉冲磁体\n~300 T',      -16, 'left'],
+        [1500,   '化学爆磁\n1000~3000 T',              20, 'left'],
+        [1e9,    '核爆磁通压缩\n≥10⁹ T',             -16, 'right'],
+        [1e10,   'Davis 可测门槛\n10⁹~10¹⁰ T',         24, 'right']
+      ];
+      g.font = '10px "Microsoft YaHei", sans-serif';
+      for (var m=0;m<marks.length;m++){
+        var lb2 = Math.log10(marks[m][0]);
+        var la3 = lK - lb2;
+        if (la3 < y0 || la3 > y1) continue;
+        var mx = X(lb2), my = Y(la3);
+        g.fillStyle = RED; g.beginPath(); g.arc(mx, my, 4, 0, Math.PI*2); g.fill();
+        g.strokeStyle = '#fff'; g.lineWidth = 1.4; g.stroke();
+        var tA = marks[m][3], tX = (tA === 'left') ? mx + 8 : mx - 8;
+        var lines = marks[m][1].split('\n'), tY0 = my - 6 + marks[m][2];
+        g.textAlign = tA;
+        g.lineJoin = 'round';
+        for (var q=0;q<lines.length;q++){
+          var ly2 = tY0 + q*12;
+          g.strokeStyle = 'rgba(255,255,255,0.94)'; g.lineWidth = 3.2;
+          g.strokeText(lines[q], tX, ly2);
+          g.fillStyle = RED; g.lineWidth = 1;
+          g.fillText(lines[q], tX, ly2);
+        }
+        g.textAlign = 'center';
+      }
+    }
+
+    // 当前滑块点
+    var B = Math.pow(10, x0 + (rB.value/180) * (x1 - x0));
+    var a = K / B;
+    var cx = X(Math.log10(B));
+    var cy = Y(Math.log10(a));
+    if (cy >= T && cy <= Bm){
+      g.strokeStyle = RED; g.lineWidth = 1.4; g.setLineDash([4,3]);
+      g.beginPath(); g.moveTo(cx, Bm); g.lineTo(cx, cy); g.lineTo(L, cy); g.stroke();
+      g.setLineDash([]);
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, cy, 6, 0, Math.PI*2); g.fill();
+      g.strokeStyle = RED; g.lineWidth = 2.4; g.beginPath(); g.arc(cx, cy, 6, 0, Math.PI*2); g.stroke();
+    }
+
+    // 图例（垫一层白底，免得压在曲线/虚线上看不清）
+    g.font = '10.5px "Microsoft YaHei", sans-serif'; g.textAlign='left';
+    var lx = LGX, ly = LGY;
+    g.fillStyle = 'rgba(255,255,255,0.90)';
+    g.beginPath();
+    if (g.roundRect) { g.roundRect(lgL, lgT, LGW, LGH, 6); }
+    else { g.rect(lgL, lgT, LGW, LGH); }
+    g.fill();
+    g.strokeStyle = 'rgba(143,162,191,0.60)'; g.lineWidth = 1; g.stroke();
+    g.fillStyle = ACC; g.fillRect(lx, ly - 8, 14, 3);
+    g.fillStyle = DIM; g.fillText('a = 3.4840×10¹⁸ / B　（原文式(2)）', lx + 20, ly - 3);
+    g.fillStyle = 'rgba(0,109,50,0.35)'; g.fillRect(lx, ly + 6, 14, 10);
+    g.fillStyle = DIM; g.fillText('稳态磁体（10~300 T）', lx + 20, ly + 14);
+    g.fillStyle = 'rgba(135,95,0,0.45)'; g.fillRect(lx, ly + 22, 14, 10);
+    g.fillStyle = DIM; g.fillText('化学爆磁（1000~3000 T）', lx + 20, ly + 30);
+    g.fillStyle = 'rgba(139,0,14,0.35)'; g.fillRect(lx, ly + 38, 14, 10);
+    g.fillStyle = RED; g.fillText('Davis 说的"可测门槛"（10⁹~10¹⁰ T）', lx + 20, ly + 46);
+
+    vB.textContent = fmt(B, 1) + ' T';
+    vA.textContent = 'a = ' + fmt(a, 2) + ' m';
+  }
+  if (rB){
+    rB.addEventListener('input', drawAB);
+    bMark.addEventListener('click', function(){
+      showMarks = !showMarks;
+      bMark.classList.toggle('on', showMarks);
+      drawAB();
+    });
+    bMark.classList.add('on');
+  }
+  var rt = null;
+  window.addEventListener('resize', function(){
+    if (rt) clearTimeout(rt);
+    rt = setTimeout(function(){
+      var v2 = document.getElementById('v2');
+      if (v2 && v2.classList.contains('active')) drawAB();
+    }, 160);
+  });
+
+  if (location.hash){
+    var h = location.hash.replace('#','');
+    if (NAV.indexOf(h) >= 0) show(h);
+  }
+
+  /* ★ 首屏 v2 是隐藏的 ⇒ clientWidth = 0；只在 v2 可见时才画，
+     并挂 ResizeObserver：容器一变尺寸就重画（否则会被拉伸/压扁） */
+  function drawIfVisible(){
+    var v2 = document.getElementById('v2');
+    if (v2 && v2.classList.contains('active')) drawAB();
+  }
+  if (window.ResizeObserver && cv){
+    try { new ResizeObserver(function(){ drawIfVisible(); }).observe(cv); } catch(e){}
+  }
+  setTimeout(drawIfVisible, 80);
+})();
+</script>
+</body>
+</html>

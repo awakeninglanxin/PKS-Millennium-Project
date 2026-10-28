@@ -1,0 +1,47 @@
+<div class="viz">
+  <div class="vt">图 1b · 谐振管布置（SVP 复原）＋ pintograph 对应映射</div>
+  <div class="vc">
+    上排是声场，这排把同一件事翻译成两种图：<b>左 = 赤道截面上的真实布置</b>
+    （蓝圈 = 球壳内壁、绿方块 = 内环 <span id="nIn">7</span> 根驱动管、橙块 = 外环
+    <span id="nOut">24</span> 根被动管），<b>右 = pintograph 笔迹</b> ——
+    两根绕固定销旋转的杆的<b>交点</b>所画出的轨迹。
+    两杆角速度取<b>场的主导角向阶数</b> n₁ 与 n₂ = n₁+k，所以左图长几重对称、
+    右图就转出几瓣：<b>它们是同一个整数的两种写法</b>。
+  </div>
+
+  <div class="stage">
+    <figure><canvas id="cvLay" width="320" height="320"></canvas>
+      <figcaption>赤道截面：内环驱动管 + 外环 8 组三联</figcaption></figure>
+    <figure><canvas id="cvPin" width="320" height="320"></canvas>
+      <figcaption>pintograph 笔迹：与场 n 重对称一一对应</figcaption></figure>
+  </div>
+
+  <div class="ctl">
+    <label>模型 <select id="sPinMode">
+        <option value="vector" selected>矢量合成（瓣数 = n₁）</option>
+        <option value="linkage">双曲柄连杆（真机构）</option>
+      </select></label>
+    <label>第二臂偏移 k <input type="range" id="sPinK" min="1" max="5" step="1" value="1">
+      <span class="val" id="vPinK">n₂ = n₁+1</span></label>
+    <label>两臂相位差 <input type="range" id="sPinPhi" min="0" max="360" step="1" value="90">
+      <span class="val" id="vPinPhi">90°</span></label>
+    <label>转盘中心距 D <input type="range" id="sPinD" min="0.20" max="1.00" step="0.01" value="0.90">
+      <span class="val" id="vPinD">0.90</span></label>
+    <button id="bPinTr">⟲ 重描</button>
+  </div>
+
+  <div class="note" style="margin-top:10px;font-size:11px;color:var(--ink-3, #5d6873);line-height:1.6;padding:8px 10px;background:#fbf8f2;border-left:3px solid #d9a441;border-radius:4px">
+    <b>★ 史料复原，逐字对照：</b><br>
+    <b>内环</b>（Keely 原文，SVP 20.02）：<i>"a ring which has seven tubes or graduating resonators,
+    the ring being <b>2/3 the diameter of the globe</b> (or 8" ID), the resonators
+    <b>three inches long and 3/4 in. diameter</b>, each one to be set on the chord of <b>B flat</b>"</i>
+    ⇒ 7 根，环半径 = 球半径 × 2/3，<b>七根全部同调 B♭</b>（不是七个不同的音）。<br>
+    <b>外环</b>（Dale Pond 注）：<i>"The <b>24 resonators</b>, tuned to musical thirds, placed in
+    <b>eight triplets</b> around the <b>Ring of Resonation</b> are coincident to each of the
+    <b>three-sided corners of the cube</b>"</i> ⇒ 24 = 8 组 × 3 根，对应立方体的 8 个三面角。<br>
+    <b>⚠ 必须诚实的一点：SVP 原文没有任何角度数值</b> —— 7 根是否等分、8 组是否按 45° 等分，
+    两处都查不到。所以这里把角分布做成可选，<b>默认等分只是"无依据时的最无偏假设"，不是史实</b>。
+    想验证等分与非等分的差别，把"内环角分布"切到<b>七声音阶</b>即可：角间隔会从 51.43° 变成
+    60.9 / 61.5 / 27.0 / 61.2 / 60.9 / 61.2 / 27.3°。
+  </div>
+</div>

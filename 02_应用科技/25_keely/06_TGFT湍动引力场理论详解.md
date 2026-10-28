@@ -351,8 +351,8 @@ SEG 截面              TGFT 对应
 
 > **关联文件**:
 > - [04_FranDeAquino引力质量控制_理论与实验.md](./04_FranDeAquino引力质量控制_理论与实验.md)
-> - [../19_打通暗能量与磁场与cop公式/暗能量_COP公式全集.md](../19_打通暗能量与磁场与cop公式/暗能量_COP公式全集.md)
-> - [../24_searl/瑟尔技术总结SEG-Concept-Review/03_统一数学框架_外摆线蛋形SEG磁场.md](../24_searl/瑟尔技术总结SEG-Concept-Review/03_统一数学框架_外摆线蛋形SEG磁场.md)
+> - [../../01_基础理论/19_打通暗能量与磁场与cop公式/暗能量_COP公式全集.md](../../01_基础理论/19_打通暗能量与磁场与cop公式/暗能量_COP公式全集.md)
+> - [../24_searl_SEG/瑟尔技术总结SEG-Concept-Review/03_统一数学框架_外摆线蛋形SEG磁场.md](../24_searl_SEG/瑟尔技术总结SEG-Concept-Review/03_统一数学框架_外摆线蛋形SEG磁场.md)
 
 ---
 

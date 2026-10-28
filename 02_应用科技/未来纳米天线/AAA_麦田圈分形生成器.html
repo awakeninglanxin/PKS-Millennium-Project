@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>麦田圈背后的算法 · 三圆相切 / 圆簇递归 / 阿波罗尼奥斯垫片</title>
+<style>
+:root{
+  --bg:#fbf8f1; --ink:#1d2430; --ink2:#48505f; --mute:#8a8f9a; --line:#e8e1d2;
+  --card:#ffffff; --gold:#b8873b; --pink:#e0a0bf; --blue:#8fb8dd; --green:#9ccfae;
+  --shadow:0 1px 2px rgba(30,35,45,.04),0 8px 24px rgba(30,35,45,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--gold);text-decoration:none}
+.wrap{max-width:1560px;margin:0 auto;padding:26px 26px 60px}
+
+/* ---------- 头部 ---------- */
+header{margin-bottom:18px}
+h1{font-size:24px;letter-spacing:.3px;margin:0 0 6px;font-weight:650}
+h1 .thin{font-weight:400;color:var(--ink2)}
+.sub{color:var(--ink2);font-size:13.5px;margin:0}
+.rule{height:3px;width:132px;margin:12px 0 0;border-radius:3px;
+  background:linear-gradient(90deg,var(--pink),var(--blue),var(--green))}
+.chain{margin:14px 0 0;font-size:12.5px;color:var(--mute);line-height:2}
+.chain b{color:var(--ink2);font-weight:600}
+.chain em{font-style:normal;color:var(--gold)}
+
+/* ---------- 布局 ---------- */
+.main{display:grid;grid-template-columns:minmax(0,1fr) 356px;
+  grid-template-areas:"stage panel" "analysis panel";
+  gap:16px;align-items:start;margin-top:18px}
+.stage{grid-area:stage;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;position:relative}
+.analysis{grid-area:analysis}
+.panel{grid-area:panel}
+#cv{display:block;width:100%;height:auto;aspect-ratio:2/1;cursor:grab;touch-action:none}
+#cv.drag{cursor:grabbing}
+.hud{position:absolute;left:14px;top:12px;font-size:11.5px;color:var(--mute);pointer-events:none;
+  background:rgba(255,255,255,.72);backdrop-filter:blur(6px);padding:5px 9px;border-radius:8px;border:1px solid rgba(0,0,0,.04)}
+.tools{position:absolute;right:12px;top:10px;display:flex;gap:8px}
+.tools button{
+  font:inherit;font-size:12.5px;padding:6px 11px;border-radius:9px;cursor:pointer;
+  border:1px solid var(--line);background:rgba(255,255,255,.9);color:var(--ink2);
+  backdrop-filter:blur(6px);transition:.15s}
+.tools button:hover{background:#fff;color:var(--ink);border-color:#d8cfba}
+
+/* ---------- 控制面板 ---------- */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:6px 16px 16px}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:12px 0 10px;border-bottom:1px dashed var(--line);margin-bottom:8px}
+.presets button{
+  font:inherit;font-size:12.5px;padding:8px 6px;border-radius:10px;border:1px solid var(--line);
+  background:#fdfbf6;color:var(--ink2);cursor:pointer;transition:.15s}
+.presets button:hover{border-color:var(--pink);background:#fff}
+.presets button.on{background:linear-gradient(135deg,#fdeef5,#eaf4fc);border-color:#e3c9d8;color:var(--ink)}
+
+details{border-bottom:1px dashed var(--line);padding:4px 0}
+details:last-of-type{border-bottom:0}
+summary{cursor:pointer;font-size:13px;font-weight:600;padding:9px 0;list-style:none;display:flex;align-items:center;gap:8px;color:var(--ink)}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none;opacity:.75}
+details[open] summary::before{background:var(--pink)}
+.row{display:grid;grid-template-columns:74px 1fr 46px;gap:8px;align-items:center;margin:7px 0 9px}
+.row label{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row output{font-size:11.5px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:3px;background:#eae3d4;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;
+  background:#fff;border:2px solid var(--gold);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chk{display:grid;grid-template-columns:74px 1fr;gap:8px;align-items:center;margin:7px 0}
+.chk label{font-size:12px;color:var(--ink2)}
+.switch{position:relative;width:38px;height:21px;border-radius:99px;background:#eae3d4;cursor:pointer;transition:.18s}
+.switch::after{content:"";position:absolute;top:2.5px;left:2.5px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.switch.on{background:linear-gradient(90deg,var(--pink),var(--blue))}
+.switch.on::after{left:19.5px}
+.sel{display:grid;grid-template-columns:74px 1fr;gap:8px;align-items:center;margin:8px 0}
+.sel label{font-size:12px;color:var(--ink2)}
+select{font:inherit;font-size:12px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:#fdfbf6;color:var(--ink2);width:100%}
+.hint{font-size:11.5px;color:var(--mute);margin:2px 0 8px;line-height:1.55;padding-left:2px}
+
+/* ---------- 分析区 ---------- */
+.analysis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px 16px 16px}
+.card h3{margin:0 0 3px;font-size:13px;font-weight:650;display:flex;align-items:center;gap:8px}
+.card h3 span{font-size:11px;font-weight:400;color:var(--mute)}
+.card p{margin:0 0 10px;font-size:11.5px;color:var(--mute);line-height:1.6}
+.card canvas{display:block;width:100%;height:auto;border-radius:9px;border:1px solid var(--line)}
+#cvPix{border:0}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--mute);margin-top:9px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.peaks{font-size:11.5px;color:var(--ink2);margin-top:8px}
+.peaks b{color:var(--gold)}
+
+footer{margin-top:26px;font-size:11.5px;color:var(--mute);line-height:1.9;border-top:1px dashed var(--line);padding-top:14px}
+footer code{background:#f3eee2;padding:1px 5px;border-radius:4px;font-size:11px;color:var(--ink2)}
+
+@media (max-width:1080px){
+  .main{grid-template-columns:1fr;grid-template-areas:"stage" "panel" "analysis"}
+  .analysis{grid-template-columns:1fr}
+  .panel{position:static;max-height:none}
+  .wrap{padding:18px 14px 44px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>麦田圈背后的算法 <span class="thin">· 三圆相切 × 圆簇递归 × 阿波罗尼奥斯垫片</span></h1>
+  <p class="sub">按参考航拍图的实测比例重建：三个等圆、圆心距 = 半径、每个圆穿过邻圆圆心；两侧圆簇自相似递归；最外层珠链逐级变小。</p>
+  <div class="rule"></div>
+  <div class="chain">
+    <b>①</b> 三圆相切（Hawkins 母题）&nbsp;→&nbsp;
+    <b>②</b> 圆簇递归：每层按 <em>s</em> 缩放、按 <em>n</em> 复制&nbsp;→&nbsp;
+    <b>③</b> 笛卡尔圆定理填缝（<em>k₄=k₁+k₂+k₃±2√(k₁k₂+k₂k₃+k₃k₁)</em>）&nbsp;→&nbsp;
+    <b>④</b> 相位量化 2<sup>b</sup> 级&nbsp;→&nbsp;
+    <b>⑤</b> 远场 = 二维 FFT
+  </div>
+</header>
+
+<div class="main">
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div class="hud" id="hud">—</div>
+    <div class="tools">
+      <button id="btnFit">适配</button>
+      <button id="btnRnd">随机</button>
+      <button id="btnPng">导出 PNG</button>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <div class="presets" id="presets"></div>
+    <div id="controls"></div>
+  </aside>
+
+<div class="analysis">
+  <div class="card">
+    <h3>① 相位图 <span id="pixInfo">—</span></h3>
+    <p>把每条圆线按「到最近圆边的距离」量化成 2<sup>b</sup> 个相位级，压成像素格——就是参考图里那层粉色方格想表达的东西。这一格一格，正是编码超表面的单元。</p>
+    <canvas id="cvPix"></canvas>
+    <div class="legend" id="pixLegend"></div>
+  </div>
+  <div class="card">
+    <h3>② 远场 <span>128×128 FFT · ±8 阶</span></h3>
+    <p>把这层相位当成孔径做傅里叶变换。注意：<b>稀疏线框的远场没有集中的衍射级次</b>，能量摊成散斑——这正是它「像」光栅却「不是」光栅的证据。归一化用窗口内 p99，因为全局最大落在奈奎斯特角，是网格量化伪影。</p>
+    <canvas id="cvFFT"></canvas>
+    <div class="legend"><span><i style="background:#f0e6d0"></i>弱</span><span><i style="background:#c9a05a"></i>中</span><span><i style="background:#3a2b16"></i>强</span></div>
+  </div>
+  <div class="card">
+    <h3>③ 角向功率谱 <span>判据</span></h3>
+    <p>沿角度采样孔径后做一维 DFT：若有离散尖峰，说明它含确定的重数对称（等价于光栅，有衍射意义）；若只有连续谱，那它就只是几何装饰。</p>
+    <canvas id="cvSpec"></canvas>
+    <div class="peaks" id="specInfo">—</div>
+  </div>
+</div>
+
+</div>
+
+<footer>
+  <b>关于这个模型要说清的一点：</b>下面这些是<b>按航拍图实测比例做的几何重建</b>——三圆半径相等、圆心距 ≈ 1R、每个圆正好穿过邻圆圆心；侧簇中心距侧圆圆心 ≈ 1.5R；外层珠链间距按 ≈1.11 倍递增。公开文献里<b>没有任何一份这个图案的作图记录或原作者的构造说明</b>，所以这不是"复原某个已公布算法"，而是一个<b>能生成同族图案的参数发生器</b>：参数调到与参考图一致时它就画得像，参数推到极值它就长成别的结构。<br><br>
+  生成模型：三圆半径 1、圆心距 <code>gap</code>（默认 1.00）；圆簇按 <code>s=sizeRatio</code> 逐层缩放、<code>n</code> 重排布、<code>jitter</code> 加不规则；垫片用复数笛卡尔圆定理<br>
+  <code>k₄ = k₁+k₂+k₃ ± 2√(k₁k₂+k₂k₃+k₃k₁)</code> 递归求第四相切圆，种子取外圆 + 三个互切等圆（ρ = √3/(2+√3) ≈ 0.4641R）。<br>
+  圆数统计包含所有可见圆（含垫片）。远场为 128×128 离散傅里叶变换，仅作定性对照，不是严格的电磁场求解；角向谱取自 128×128 孔径按 512 个角度径向累加的一维 DFT。<br>
+  参考图源自《Thrive》(2011) 影片截图，原始航拍档案编号未确认。
+</footer>
+</div>
+
+<script>
+"use strict";
+
+/* ==================== 0. 常量与状态 ==================== */
+const WORLD = { hx: 4.05, hy: 2.03 };          // 半宽 / 半高（世界单位）
+const TWO_PI = Math.PI * 2;
+
+const PALETTES = {
+  wheat:  { name:'麦田',   bg:'#f6efdd', grid:'rgba(224,120,170,.30)',
+            stroke:['#8a6a30','#a07f3c','#b8974f','#cbb078'], fill:'#d9b96a', fg:'#f4ead2', fg2:'#c9a05a', fg3:'#3a2b16',
+            phase:['#f7f0de','#e6cb93','#c39a4f','#7a5c28'] },
+  ink:    { name:'青墨',   bg:'#ffffff', grid:'rgba(224,120,170,.28)',
+            stroke:['#1f2937','#3b465c','#5b6a83','#8593ab'], fill:'#c9d3e2', fg:'#eef2f7', fg2:'#7c93b3', fg3:'#16202e',
+            phase:['#f4f7fb','#c8d6e6','#7f9dc0','#2b4a6b'] },
+  macaron:{ name:'马卡龙', bg:'#fdf7fa', grid:'rgba(224,120,170,.32)',
+            stroke:['#d6779f','#6ea8d4','#77c092','#e0a95f'], fill:'#f2c4d8', fg:'#fbeaf2', fg2:'#d98fb3', fg3:'#5b2f45',
+            phase:['#fdf6f9','#f2c3d7','#d895ba','#a2597e'] },
+  cyan:   { name:'蓝晒',   bg:'#f4f8fb', grid:'rgba(224,120,170,.28)',
+            stroke:['#2b6b99','#3d84b8','#5199c9','#79b3d8'], fill:'#bcd9ee', fg:'#eaf3f9', fg2:'#6ea6cd', fg3:'#123449',
+            phase:['#f2f8fc','#c2dcee','#79a8c9','#2c5f83'] }
+};
+
+const S = {
+  gap:1.00, pearl:0.60,
+  levels:3, nCluster:6, sizeRatio:0.50, ringRatio:0.80, twist:18, jitter:0.16,
+  nSide:2, sideR:0.60, sideFan:0.82,
+  nRays:3, beadCount:5, beadR:0.062, beadStart:2.30, beadSpread:20, beadGap:1.11, beadShrink:0.88,
+  apoOn:false, apoDepth:3,
+  bits:2, band:0.17, res:64,
+  palette:'wheat', lw:1.5, tone:true, lens:true, grid:false
+};
+
+let SEED = 20261025, BASE_SEED = 20261025;
+function rnd(){
+  SEED |= 0; SEED = SEED + 0x6D2B79F5 | 0;
+  let t = Math.imul(SEED ^ SEED >>> 15, 1 | SEED);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0) / 4294967296;
+}
+
+let CIRCLES = [];                 // {x,y,r,col}
+let VIEW = { z:1, px:0, py:0 };
+let PAL = PALETTES[S.palette];
+
+/* ==================== 1. 几何生成 ==================== */
+function addCluster(out, x, y, r, level, tone){
+  if (r < 0.0035 || level <= 0) return;
+  out.push({ x, y, r, col: tone });
+  if (level <= 1) return;
+  const n = S.nCluster, sr = S.sizeRatio, rr = S.ringRatio, jt = S.jitter;
+  const tw = S.twist * Math.PI / 180;
+  for (let i = 0; i < n; i++){
+    const a = i * TWO_PI / n + tw * (level % 2 ? 1 : -1) + (level * 0.17);
+    const cr = r * sr * (1 + jt*(rnd()-0.5));
+    const ring = r * rr * (1 + jt*(rnd()-0.5));
+    addCluster(out, x + ring * Math.cos(a), y + ring * Math.sin(a), cr, level - 1, tone + 1);
+  }
+}
+
+/* 复数小工具 */
+const cadd = (a,b) => ({ re:a.re+b.re, im:a.im+b.im });
+const cmul = (a,b) => ({ re:a.re*b.re - a.im*b.im, im:a.re*b.im + a.im*b.re });
+const cscale = (a,s) => ({ re:a.re*s, im:a.im*s });
+const cdiv = (a,b) => { const d=b.re*b.re+b.im*b.im; return { re:(a.re*b.re+a.im*b.im)/d, im:(a.im*b.re-a.re*b.im)/d }; };
+function csqrt(a){
+  const m = Math.hypot(a.re, a.im);
+  const re = Math.sqrt(Math.max(0,(m + a.re)/2));
+  let im = Math.sqrt(Math.max(0,(m - a.re)/2));
+  if (a.im < 0) im = -im;
+  return { re, im };
+}
+
+/* 给定三个两两相切的圆，求第四个（排除已知的那个） */
+function fourthCircle(A,B,C,excl){
+  const k1=A.k, k2=B.k, k3=C.k;
+  const s = k1*k2 + k2*k3 + k3*k1;
+  if (!(s > 0)) return null;
+  const rootK = 2*Math.sqrt(s);
+  const z1={re:A.x,im:A.y}, z2={re:B.x,im:B.y}, z3={re:C.x,im:C.y};
+  const base = cadd(cadd(cscale(z1,k1), cscale(z2,k2)), cscale(z3,k3));
+  const inner = cadd(cadd(cscale(cmul(z1,z2),k1*k2), cscale(cmul(z2,z3),k2*k3)), cscale(cmul(z3,z1),k3*k1));
+  if (inner.re*inner.re + inner.im*inner.im < 1e-18) return null;
+  const sq = csqrt(inner);
+
+  for (const sig of [1,-1]){
+    const k4 = k1+k2+k3 + sig*rootK;
+    if (Math.abs(k4) < 1e-9) continue;
+    const num = cadd(base, cscale(sq, 2*sig));
+    const z4 = { re: num.re/k4, im: num.im/k4 };   // 标量除法（曾误用复数除法 → NaN）
+    const r = 1/k4;
+    if (!isFinite(z4.re) || !isFinite(z4.im) || !(r > 0)) continue;
+    const dx = z4.re-excl.x, dy = z4.im-excl.y;
+    if (Math.hypot(dx,dy) < 1e-4) continue;      // 就是被排除的那个
+    return { x:z4.re, y:z4.im, r, k:k4 };
+  }
+  return null;
+}
+
+/* 阿波罗尼奥斯垫片：在一个圆内递归填缝
+   终止条件按「圆半径」而不是「层数」——否则小缝和大缝得到同样层数，
+   中心会挤成一团、外围留大片空白（不是真垫片的样子）。 */
+function apollonian(out, cx, cy, R, depth, tone){
+  if (depth <= 0 || R < 0.02) return;
+  const minR = 0.30 * Math.pow(0.52, Math.max(0, depth-1));
+  // 非退化种子：外圆 + 三个互相相切且内切于外圆的等圆（ρ = √3/(2+√3) ≈ 0.4641）
+  const rho = Math.sqrt(3)/(2 + Math.sqrt(3)) * R;
+  const rad = R - rho;
+  const C0 = { x:cx, y:cy, r:R, k:-1/R };
+  const inner = [90, 210, 330].map(a => {
+    const t = a*Math.PI/180;
+    return { x:cx + rad*Math.cos(t), y:cy + rad*Math.sin(t), r:rho, k:1/rho };
+  });
+  let budget = 700;
+  // 广度优先：让所有缝同步推进，密度才均匀；深度优先会把预算全吃在第一个缝里
+  const q = [[C0, inner[0], inner[1], inner[2]]];
+  let guard = 0;
+  while (q.length && budget > 0 && guard++ < 40000){
+    const quad = q.shift();
+    for (let i = 0; i < 4 && budget > 0; i++){
+      const tri = [], other = quad[i];
+      for (let j = 0; j < 4; j++) if (j !== i) tri.push(quad[j]);
+      const nc = fourthCircle(tri[0], tri[1], tri[2], other);
+      if (!nc) continue;
+      if (nc.r < minR || nc.r > R) continue;
+      if (Math.hypot(nc.x-cx, nc.y-cy) + nc.r > R + 1e-3) continue;
+      out.push({ x:nc.x, y:nc.y, r:nc.r, col:tone+2 });
+      budget--;
+      q.push([tri[0], tri[1], tri[2], nc]);
+    }
+  }
+}
+
+function build(){
+  const out = [];
+  const d = S.gap;
+  SEED = BASE_SEED;
+
+  /* --- 三圆 --- */
+  out.push({ x:0,  y:0, r:1, col:0 });
+  out.push({ x:-d, y:0, r:1, col:0 });
+  out.push({ x: d, y:0, r:1, col:0 });
+
+  /* --- 中央宝珠 --- */
+  const pr = 0.16 + 0.52 * S.pearl;
+  out.push({ x:0, y:0, r:pr*0.24, col:3 });
+  out.push({ x:0, y:0, r:pr*0.58, col:2 });
+  out.push({ x:0, y:0, r:pr,      col:1 });
+
+  /* --- 两侧圆簇 --- */
+  const dist = 1.48;
+  const nS = Math.max(1, Math.round(S.nSide));
+  const CL = [];
+  for (const sgn of [-1, 1]){
+    const baseAng = sgn > 0 ? 0 : Math.PI;
+    for (let i = 0; i < nS; i++){
+      const off = (i - (nS-1)/2) * S.sideFan;
+      const a = baseAng + (sgn > 0 ? 1 : -1) * off;
+      const cx = sgn*d + dist*Math.cos(a);
+      const cy = dist*Math.sin(a);
+      const rr = S.sideR * (1 - 0.14*Math.abs(off));
+      addCluster(out, cx, cy, rr, S.levels, 2);
+      CL.push({ x:cx, y:cy, r:rr, dir:sgn });
+    }
+  }
+
+  /* --- 珠链：从每个簇心向外放射 --- */
+  const nR = Math.round(S.nRays);
+  if (nR > 0 && S.beadCount > 0){
+    for (const c of CL){
+      for (let j = 0; j < nR; j++){
+        const t = nR === 1 ? 0 : (j/(nR-1) - 0.5) * 2;      // -1 … +1
+        const a = (c.dir > 0 ? 0 : Math.PI) + t * 1.05;
+        let rr = c.r * 1.55, br = S.beadR;
+        for (let k = 0; k < S.beadCount; k++){
+          const x = c.x + Math.cos(a)*rr, y = c.y + Math.sin(a)*rr;
+          if (Math.abs(x) > WORLD.hx-0.06 || Math.abs(y) > WORLD.hy-0.06) break;
+          out.push({ x, y, r: br, col:3 });
+          rr *= S.beadGap; br *= S.beadShrink;
+          if (br < 0.006) break;
+        }
+      }
+    }
+  }
+
+  /* --- 垫片 --- */
+  if (S.apoOn){
+    apollonian(out,  0, 0, 1,     S.apoDepth, 0);
+    apollonian(out, -d, 0, 1,     Math.max(1,S.apoDepth-1), 0);
+    apollonian(out,  d, 0, 1,     Math.max(1,S.apoDepth-1), 0);
+  }
+
+  CIRCLES = out;
+}
+
+/* ==================== 2. 绘制 ==================== */
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let CW = 0, CH = 0, SC = 1;
+
+function layout(){
+  const rect = cv.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  CW = rect.width; CH = rect.height;
+  cv.width = Math.round(CW*dpr); cv.height = Math.round(CH*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  SC = Math.min(CW/(WORLD.hx*2), CH/(WORLD.hy*2));
+}
+
+const w2px = x => CW/2 + x*SC*VIEW.z + VIEW.px;
+const w2py = y => CH/2 - y*SC*VIEW.z + VIEW.py;
+
+function draw(){
+  const pal = PAL;
+  ctx.clearRect(0,0,CW,CH);
+  ctx.fillStyle = pal.bg;
+  ctx.fillRect(0,0,CW,CH);
+
+  /* 分析网格（参考图里那层粉色格） */
+  if (S.grid){
+    const step = 0.25 * SC * VIEW.z;
+    ctx.strokeStyle = pal.grid;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    const ox = w2px(0) % step, oy = w2py(0) % step;
+    for (let x = ox; x < CW; x += step){ ctx.moveTo(x,0); ctx.lineTo(x,CH); }
+    for (let y = oy; y < CH; y += step){ ctx.moveTo(0,y); ctx.lineTo(CW,y); }
+    ctx.stroke();
+  }
+
+  /* 实心交叠（模拟压伏的麦秆） */
+  if (S.lens){
+    const bigs = CIRCLES.filter(c => Math.abs(c.r-1) < 1e-6);
+    ctx.save();
+    ctx.fillStyle = pal.fill;
+    ctx.globalAlpha = 0.15;
+    for (let i = 0; i < bigs.length; i++)
+      for (let j = i+1; j < bigs.length; j++){
+        const A = bigs[i], B = bigs[j];
+        const dd = Math.hypot(A.x-B.x, A.y-B.y);
+        if (dd > A.r + B.r) continue;
+        ctx.save();
+        ctx.beginPath(); ctx.arc(w2px(A.x), w2py(A.y), A.r*SC*VIEW.z, 0, TWO_PI); ctx.clip();
+        ctx.beginPath(); ctx.arc(w2px(B.x), w2py(B.y), B.r*SC*VIEW.z, 0, TWO_PI); ctx.fill();
+        ctx.restore();
+      }
+    ctx.restore();
+  }
+
+  /* 按「颜色 × 线宽档」分组，每组一条路径，一次描边 */
+  const groups = new Map();
+  for (const c of CIRCLES){
+    const ci = S.tone ? (c.col % 4) : 0;
+    const wi = c.r > 0.55 ? 0 : c.r > 0.14 ? 1 : 2;
+    const key = ci + '_' + wi;
+    if (!groups.has(key)) groups.set(key, new Path2D());
+    const p = groups.get(key);
+    const px = w2px(c.x), py = w2py(c.y), rr = c.r*SC*VIEW.z;
+    if (rr < 0.4) continue;
+    p.moveTo(px+rr, py);
+    p.arc(px, py, rr, 0, TWO_PI);
+  }
+  ctx.lineJoin = 'round';
+  for (const [key, p] of groups){
+    const [ci, wi] = key.split('_').map(Number);
+    ctx.strokeStyle = pal.stroke[ci % pal.stroke.length];
+    ctx.lineWidth = S.lw * [1, 0.86, 0.72][wi];
+    ctx.globalAlpha = ci === 0 ? 1 : 0.90;
+    ctx.stroke(p);
+  }
+  ctx.globalAlpha = 1;
+
+  document.getElementById('hud').textContent =
+    `圆 ${CIRCLES.length} 个 · 层级 ${S.levels} · 缩放 ${VIEW.z.toFixed(2)}×`;
+}
+
+/* ==================== 3. 相位图 / 远场 / 谱 ==================== */
+const cvPix = document.getElementById('cvPix'), ctxPix = cvPix.getContext('2d');
+const cvFFT = document.getElementById('cvFFT'), ctxFFT = cvFFT.getContext('2d');
+const cvSpec = document.getElementById('cvSpec'), ctxSpec = cvSpec.getContext('2d');
+
+let FIELD = null, FIELD_FFT = null;
+
+/* 空间索引：避免每个像素遍历全部圆 */
+function circleIndex(circles, cell, pad){
+  const g = new Map();
+  for (const c of circles){
+    if (c.r < 0.012) continue;
+    const x0 = Math.floor((c.x-c.r-pad)/cell), x1 = Math.floor((c.x+c.r+pad)/cell);
+    const y0 = Math.floor((c.y-c.r-pad)/cell), y1 = Math.floor((c.y+c.r+pad)/cell);
+    for (let gx = x0; gx <= x1; gx++)
+      for (let gy = y0; gy <= y1; gy++){
+        const k = gx + '|' + gy;
+        let a = g.get(k);
+        if (!a){ a = []; g.set(k, a); }
+        a.push(c);
+      }
+  }
+  return g;
+}
+
+function buildFieldAt(N){
+  const half = WORLD.hx;
+  const phi = new Uint8Array(N*N);
+  const soft = new Float32Array(N*N);
+  const band = S.band;
+  const lv = Math.pow(2, S.bits);
+  const cell = 0.34;
+  const G = circleIndex(CIRCLES, cell, band);
+  const step = 2*half/N;
+
+  for (let j = 0; j < N; j++){
+    const wy = half - (j+0.5)*step;
+    const gy = Math.floor(wy/cell);
+    for (let i = 0; i < N; i++){
+      const wx = -half + (i+0.5)*step;
+      const list = G.get(Math.floor(wx/cell) + '|' + gy);
+      let dmin = 1e9;
+      if (list){
+        for (let c = 0; c < list.length; c++){
+          const o = list[c];
+          const dd = Math.abs(Math.hypot(wx-o.x, wy-o.y) - o.r);
+          if (dd < dmin) dmin = dd;
+        }
+      }
+      const k = j*N + i;
+      if (dmin < band){
+        const t = 1 - dmin/band;                  // 1 = 线心，0 = 带宽边缘
+        soft[k] = t;
+        let v = 1 + Math.floor(t * (lv-1) * 0.999);
+        phi[k] = v >= lv ? lv-1 : v;
+      }
+    }
+  }
+  return { N, phi, soft, lv };
+}
+
+function buildField(){
+  FIELD = buildFieldAt(Math.round(S.res));
+  FIELD_FFT = buildFieldAt(128);
+  return FIELD;
+}
+
+function drawPix(){
+  const { N, phi, lv } = FIELD;
+  const size = 300;
+  cvPix.width = size; cvPix.height = size;
+  const cell = size / N;
+  ctxPix.fillStyle = PAL.fg;
+  ctxPix.fillRect(0,0,size,size);
+
+  const grad = ramp(PAL.phase, lv);
+  for (let j = 0; j < N; j++)
+    for (let i = 0; i < N; i++){
+      const v = phi[j*N+i];
+      if (!v) continue;
+      ctxPix.fillStyle = grad[v % lv];
+      ctxPix.fillRect(i*cell, j*cell, Math.ceil(cell), Math.ceil(cell));
+    }
+
+  document.getElementById('pixInfo').textContent = `${N}×${N} · ${lv} 级相位`;
+  const names = lv === 2 ? ['0','π'] : lv === 4 ? ['0','π/2','π','3π/2'] : ['0','π/4','π/2','3π/4','π','5π/4','3π/2','7π/4'];
+  document.getElementById('pixLegend').innerHTML =
+    names.map((n,i)=>`<span><i style="background:${grad[i]}"></i>${n}</span>`).join('') +
+    `<span><i style="background:${PAL.fg};border:1px solid #ddd"></i>底色</span>`;
+}
+
+function mix(a,b,t){
+  const pa = hex(a), pb = hex(b);
+  return [
+    Math.round(pa[0]+(pb[0]-pa[0])*t),
+    Math.round(pa[1]+(pb[1]-pa[1])*t),
+    Math.round(pa[2]+(pb[2]-pa[2])*t)
+  ];
+}
+const css = a => `rgb(${a[0]},${a[1]},${a[2]})`;
+function ramp(cols, n){
+  const out = [];
+  for (let i = 0; i < n; i++){
+    const t = n === 1 ? 0 : i/(n-1);
+    const s = t*(cols.length-1);
+    const i0 = Math.floor(s), i1 = Math.min(cols.length-1, i0+1);
+    out.push(css(mix(cols[i0], cols[i1], s-i0)));
+  }
+  return out;
+}
+function hex(h){
+  h = h.replace('#','');
+  if (h.length === 3) h = h.split('').map(c=>c+c).join('');
+  return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+}
+
+/* --- 基-2 FFT --- */
+function fft1(re, im, inverse){
+  const n = re.length;
+  for (let i=1, j=0; i<n; i++){
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j){
+      let t = re[i]; re[i] = re[j]; re[j] = t;
+      t = im[i]; im[i] = im[j]; im[j] = t;
+    }
+  }
+  for (let len = 2; len <= n; len <<= 1){
+    const ang = TWO_PI/len * (inverse ? 1 : -1);
+    const wr = Math.cos(ang), wi = Math.sin(ang);
+    const h = len >> 1;
+    for (let i = 0; i < n; i += len){
+      let cr = 1, ci = 0;
+      for (let k = 0; k < h; k++){
+        const a = i+k, b = i+k+h;
+        const vr = re[b]*cr - im[b]*ci;
+        const vi = re[b]*ci + im[b]*cr;
+        re[b] = re[a]-vr; im[b] = im[a]-vi;
+        re[a] += vr;      im[a] += vi;
+        const ncr = cr*wr - ci*wi;
+        ci = cr*wi + ci*wr; cr = ncr;
+      }
+    }
+  }
+}
+
+function farField(){
+  const { N, phi, lv, soft } = FIELD_FFT;
+  const re = new Float64Array(N*N), im = new Float64Array(N*N);
+  const half = WORLD.hx;
+  for (let j = 0; j < N; j++){
+    const wy = half - (j+0.5)*(2*half/N);
+    for (let i = 0; i < N; i++){
+      const k = j*N + i;
+      if (soft[k] <= 0) continue;           // 孔径之外振幅为 0，否则频谱退化成散斑
+      const wx = -half + (i+0.5)*(2*half/N);
+      // 圆对称余弦渐变窗（apodization）：去掉方形边界带来的假条纹
+      const rr = Math.hypot(wx, wy)/half;
+      const win = rr >= 1 ? 0 : 0.5*(1 + Math.cos(Math.PI*rr));
+      const ang = TWO_PI * (phi[k] / lv);
+      re[k] = soft[k]*win*Math.cos(ang);
+      im[k] = soft[k]*win*Math.sin(ang);
+    }
+  }
+  // 行
+  const tr = new Float64Array(N), ti = new Float64Array(N);
+  for (let j = 0; j < N; j++){
+    for (let i = 0; i < N; i++){ tr[i] = re[j*N+i]; ti[i] = im[j*N+i]; }
+    fft1(tr, ti, false);
+    for (let i = 0; i < N; i++){ re[j*N+i] = tr[i]; im[j*N+i] = ti[i]; }
+  }
+  // 列
+  for (let i = 0; i < N; i++){
+    for (let j = 0; j < N; j++){ tr[j] = re[j*N+i]; ti[j] = im[j*N+i]; }
+    fft1(tr, ti, false);
+    for (let j = 0; j < N; j++){ re[j*N+i] = tr[j]; im[j*N+i] = ti[j]; }
+  }
+  return { N, re, im };
+}
+
+function drawFFT(){
+  const { N, re, im } = farField();
+  const view = 17;                     // 只显示 ±8 阶：这个图案的有用信息就集中在这里
+  const c0 = N >> 1;
+  const mag = new Float64Array(view*view);
+  for (let j = 0; j < view; j++)
+    for (let i = 0; i < view; i++){
+      const sj = (c0 - (view>>1) + j + N) % N;
+      const si = (c0 - (view>>1) + i + N) % N;
+      mag[j*view+i] = Math.hypot(re[sj*N+si], im[sj*N+si]);
+    }
+  // 用窗口内 p99 归一化：全局最大在奈奎斯特角，是网格量化伪影，会压平一切
+  const sorted = Array.from(mag).filter(v => v > 0).sort((a,b)=>a-b);
+  const p99 = sorted.length ? sorted[Math.floor(sorted.length*0.985)] : 1;
+  const mx = p99 > 0 ? p99 : 1;
+
+  const tmp = document.createElement('canvas');
+  tmp.width = view; tmp.height = view;
+  const tctx = tmp.getContext('2d');
+  const img = tctx.createImageData(view, view);
+  for (let j = 0; j < view; j++)
+    for (let i = 0; i < view; i++){
+      let v = Math.min(1, mag[j*view+i]/mx);
+      v = Math.pow(v, 0.75);
+      const p = mix(PAL.fg, PAL.fg3, v);
+      const o = (j*view+i)*4;
+      img.data[o] = p[0]; img.data[o+1] = p[1]; img.data[o+2] = p[2]; img.data[o+3] = 255;
+    }
+  tctx.putImageData(img, 0, 0);
+
+  const out = 272;
+  cvFFT.width = out; cvFFT.height = out;
+  ctxFFT.imageSmoothingEnabled = true;
+  ctxFFT.imageSmoothingQuality = 'high';
+  ctxFFT.drawImage(tmp, 0, 0, out, out);
+}
+
+/* --- 角向谱 --- */
+function drawSpec(){
+  const { N, soft } = FIELD_FFT;
+  const M = 512, R = N/2 - 1;
+  const prof = new Float64Array(M);
+  let nonzero = 0;
+  for (let t = 0; t < M; t++){
+    const a = t*TWO_PI/M;
+    let s = 0;
+    for (let k = 2; k < R; k++){
+      const x = Math.round(N/2 + k*Math.cos(a));
+      const y = Math.round(N/2 - k*Math.sin(a));
+      if (x < 0 || y < 0 || x >= N || y >= N) continue;
+      if (soft[y*N+x] > 0.02) s++;
+    }
+    prof[t] = s;
+    nonzero += s;
+  }
+  if (nonzero === 0){ ctxSpec.clearRect(0,0,300,140); return; }
+
+  const re = Float64Array.from(prof), im = new Float64Array(M);
+  fft1(re, im, false);
+  const MAXM = 20;
+  const pw = [];
+  for (let m = 0; m <= MAXM; m++){
+    const idx = m;
+    pw.push(Math.hypot(re[idx], im[idx]) / M);
+  }
+  pw[0] = 0;   // 去掉直流
+  let mx = Math.max(...pw, 1e-9);
+
+  const W = 300, H = 146;
+  cvSpec.width = W; cvSpec.height = H;
+  ctxSpec.clearRect(0,0,W,H);
+  ctxSpec.fillStyle = '#fff';
+  ctxSpec.fillRect(0,0,W,H);
+
+  const padL = 22, padB = 20, bw = (W-padL-8)/(MAXM+1);
+  // 轴线
+  ctxSpec.strokeStyle = '#e8e1d2'; ctxSpec.lineWidth = 1;
+  ctxSpec.beginPath(); ctxSpec.moveTo(padL, 8); ctxSpec.lineTo(padL, H-padB); ctxSpec.lineTo(W-6, H-padB); ctxSpec.stroke();
+
+  const peaks = [];
+  for (let m = 1; m <= MAXM; m++){
+    const v = Math.sqrt(pw[m]/mx);        // 开方压缩，弱峰也能看见
+    const h = v*(H-padB-14);
+    const x = padL + m*bw + bw*0.18;
+    const raw = pw[m]/mx;
+    const isPeak = raw > 0.22 && raw >= pw[m-1]/mx && (m === MAXM || raw >= pw[m+1]/mx);
+    ctxSpec.fillStyle = isPeak ? PAL.fg2 : '#ded4bd';
+    ctxSpec.fillRect(x, H-padB-h, bw*0.64, h);
+    if (isPeak) peaks.push(m);
+    if (m % 2 === 0 || m <= 6){
+      ctxSpec.fillStyle = '#a8a29a';
+      ctxSpec.font = '9px -apple-system,sans-serif';
+      ctxSpec.textAlign = 'center';
+      ctxSpec.fillText(String(m), x + bw*0.32, H-padB+11);
+    }
+  }
+  ctxSpec.fillStyle = '#8a8f9a'; ctxSpec.font = '9px -apple-system,sans-serif';
+  ctxSpec.textAlign = 'left';
+  ctxSpec.fillText('m', 8, H-padB+11);
+
+  document.getElementById('specInfo').innerHTML = peaks.length
+    ? `离散峰：<b>m = ${peaks.join(', ')}</b> —— 有确定的重数对称，具备光栅/衍射意义。`
+    : `无显著离散峰 —— 只有连续谱，几何自洽但无周期性。`;
+}
+
+/* ==================== 4. 调度 ==================== */
+let t1 = 0, t2 = 0;
+function renderFast(){ draw(); }
+function renderSlow(){
+  buildField();
+  drawPix();
+  drawFFT();
+  drawSpec();
+}
+function schedule(){
+  clearTimeout(t1); clearTimeout(t2);
+  t1 = setTimeout(()=>{ build(); draw(); }, 40);
+  t2 = setTimeout(()=>{ if (!CIRCLES.length) build(); renderSlow(); }, 220);
+}
+
+/* ==================== 5. 控件 ==================== */
+const GROUPS = [
+  { title:'骨架：三圆与宝珠', open:true, items:[
+    { k:'gap',    label:'三圆间距', min:0.6, max:1.45, step:0.01, hint:'1.00 = 每圆正好穿过邻圆圆心（参考图实测值）' },
+    { k:'pearl',  label:'宝珠大小', min:0,   max:1,    step:0.01, hint:'中央点 / 环 / 外圈三层' },
+  ]},
+  { title:'圆簇递归（分形层）', open:true, items:[
+    { k:'levels',    label:'层级数',   min:1, max:7,    step:1,    int:true, hint:'1 = 只有大圆簇；7 = 嵌套七代，圆数暴增' },
+    { k:'nCluster',  label:'每层子圆', min:2, max:9,    step:1,    int:true, hint:'每个圆上有几个子圆' },
+    { k:'sizeRatio', label:'子圆缩放 s', min:0.20, max:0.80, step:0.01, hint:'子代半径 = 父代 × s；0.46 接近参考图' },
+    { k:'ringRatio', label:'环距比',   min:0.50, max:1.50, step:0.01, hint:'子圆圆心到父圆心的距离 / 父半径' },
+    { k:'twist',     label:'逐层扭转', min:0,    max:90,   step:1,    hint:'相邻两代错开的角度，避免完全对齐' },
+    { k:'jitter',    label:'手作抖动', min:0,    max:0.45, step:0.01, hint:'给圆簇加一点不规则，像真的踩出来的；0 = 完美数学' },
+    { k:'nSide',     label:'每侧簇数', min:1,    max:4,    step:1,    int:true },
+    { k:'sideR',     label:'簇半径',   min:0.2,  max:0.9,  step:0.01 },
+    { k:'sideFan',   label:'簇散角',   min:0,    max:1.4,  step:0.01 },
+  ]},
+  { title:'珠链（最外层）', open:false, items:[
+    { k:'nRays',     label:'每条簇链数', min:0, max:9,  step:1,    int:true },
+    { k:'beadCount', label:'珠数',      min:0, max:10,  step:1,    int:true },
+    { k:'beadR',     label:'珠半径',    min:0.02, max:0.20, step:0.005 },
+    { k:'beadGap',   label:'间距增长',  min:1.02, max:1.40, step:0.01, hint:'相邻两珠的距离比；1.11 约等于参考图' },
+    { k:'beadShrink',label:'收缩比',    min:0.60, max:1.0, step:0.01 },
+  ]},
+  { title:'阿波罗尼奥斯垫片', open:false, items:[
+    { k:'apoOn',    label:'启用',   type:'switch', hint:'用笛卡尔圆定理在三圆内递归填缝' },
+    { k:'apoDepth', label:'递归深度', min:1, max:6, step:1, int:true, hint:'每 +1，圆数约 ×3' },
+  ]},
+  { title:'相位量化与远场', open:true, items:[
+    { k:'bits', label:'量化位数', type:'select', opts:[[1,'1-bit（0 / π）'],[2,'2-bit（四级）'],[3,'3-bit（八级）']] },
+    { k:'band', label:'相位带宽', min:0.03, max:0.40, step:0.005, hint:'线画多粗——决定多少个像素被点亮' },
+    { k:'res',  label:'像素分辨率', min:32, max:96, step:8, int:true, hint:'越高越细，计算越慢' },
+  ]},
+  { title:'外观', open:false, items:[
+    { k:'palette', label:'配色', type:'select', opts:[['wheat','麦田'],['ink','青墨'],['macaron','马卡龙'],['cyan','蓝晒']] },
+    { k:'lw',      label:'线宽', min:0.4, max:3.0, step:0.05 },
+    { k:'tone',    label:'分层配色', type:'switch' },
+    { k:'lens',    label:'实心交叠', type:'switch' },
+    { k:'grid',    label:'分析网格', type:'switch', hint:'复刻参考图那层粉色方格' },
+  ]},
+];
+
+const PRESETS = {
+  '原图复刻': { gap:1.00, pearl:0.60, levels:3, nCluster:6, sizeRatio:0.50, ringRatio:0.80, twist:18, jitter:0.16,
+                nSide:2, sideR:0.66, sideFan:0.82, nRays:3, beadCount:5, beadR:0.062,
+                beadGap:1.11, beadShrink:0.88, apoOn:false, apoDepth:3, bits:1, band:0.17, res:64, lw:1.5, tone:true, lens:true },
+  '深分形':   { levels:6, nCluster:4, sizeRatio:0.56, ringRatio:0.78, twist:36, jitter:0.10, nSide:2, sideR:0.68,
+                apoOn:false, nRays:0, bits:2, band:0.11, lw:1.0, beadCount:0, lens:false, apoDepth:3 },
+  '垫片':     { apoOn:true, apoDepth:5, levels:2, nCluster:4, sizeRatio:0.44, ringRatio:0.9, jitter:0,
+                nSide:1, sideR:0.50, nRays:0, beadCount:0, bits:2, band:0.12, lw:1.0, lens:false },
+  '编码超表面': { bits:3, band:0.24, res:64, apoOn:false, levels:3, nCluster:6, lens:false, jitter:0,
+                palette:'ink', lw:1.1, nRays:3, nSide:1, sideR:0.72 },
+};
+
+function buildControls(){
+  const host = document.getElementById('controls');
+  host.innerHTML = '';
+  for (const g of GROUPS){
+    const det = document.createElement('details');
+    if (g.open) det.open = true;
+    const sum = document.createElement('summary');
+    sum.textContent = g.title;
+    det.appendChild(sum);
+
+    for (const it of g.items){
+      if (it.type === 'switch'){
+        const w = document.createElement('div'); w.className = 'chk';
+        w.innerHTML = `<label>${it.label}</label>`;
+        const sw = document.createElement('div');
+        sw.className = 'switch' + (S[it.k] ? ' on' : '');
+        sw.onclick = () => {
+          S[it.k] = !S[it.k];
+          sw.classList.toggle('on', S[it.k]);
+          if (it.k === 'palette') {}
+          applyPalette();
+          schedule();
+        };
+        w.appendChild(sw); det.appendChild(w);
+        if (it.hint){ const h = document.createElement('div'); h.className='hint'; h.textContent = it.hint; det.appendChild(h); }
+      } else if (it.type === 'select'){
+        const w = document.createElement('div'); w.className = 'sel';
+        w.innerHTML = `<label>${it.label}</label>`;
+        const sel = document.createElement('select');
+        for (const [v,t] of it.opts){
+          const o = document.createElement('option'); o.value = v; o.textContent = t;
+          if (String(S[it.k]) === String(v)) o.selected = true;
+          sel.appendChild(o);
+        }
+        sel.onchange = () => {
+          const raw = sel.value;
+          S[it.k] = isNaN(+raw) ? raw : +raw;
+          applyPalette(); schedule();
+        };
+        w.appendChild(sel); det.appendChild(w);
+        if (it.hint){ const h = document.createElement('div'); h.className='hint'; h.textContent = it.hint; det.appendChild(h); }
+      } else {
+        const w = document.createElement('div'); w.className = 'row';
+        const lab = document.createElement('label'); lab.textContent = it.label;
+        const inp = document.createElement('input');
+        inp.type = 'range'; inp.min = it.min; inp.max = it.max; inp.step = it.step; inp.value = S[it.k];
+        const out = document.createElement('output'); out.textContent = fmt(S[it.k], it);
+        inp.oninput = () => {
+          let v = parseFloat(inp.value);
+          if (it.int) v = Math.round(v);
+          S[it.k] = v;
+          out.textContent = fmt(v, it);
+          schedule();
+        };
+        w.appendChild(lab); w.appendChild(inp); w.appendChild(out);
+        det.appendChild(w);
+        if (it.hint){ const h = document.createElement('div'); h.className='hint'; h.textContent = it.hint; det.appendChild(h); }
+      }
+    }
+    host.appendChild(det);
+  }
+}
+function fmt(v, it){
+  if (it.int) return String(v);
+  return (Math.round(v*100)/100).toFixed(2);
+}
+
+function buildPresets(){
+  const host = document.getElementById('presets');
+  Object.keys(PRESETS).forEach(name => {
+    const b = document.createElement('button');
+    b.textContent = name;
+    b.onclick = () => {
+      Object.assign(S, PRESETS[name]);
+      applyPalette();
+      buildControls();
+      VIEW = { z:1, px:0, py:0 };
+      schedule();
+      [...host.children].forEach(c => c.classList.remove('on'));
+      b.classList.add('on');
+    };
+    host.appendChild(b);
+  });
+}
+
+function applyPalette(){
+  PAL = PALETTES[S.palette] || PALETTES.wheat;
+  document.body.style.background = S.palette === 'ink' ? '#ffffff' : '#fbf8f1';
+}
+
+/* ==================== 6. 交互 ==================== */
+let dragging = false, last = null;
+cv.addEventListener('pointerdown', e => {
+  dragging = true; last = { x:e.clientX, y:e.clientY };
+  cv.classList.add('drag'); cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  VIEW.px += e.clientX - last.x;
+  VIEW.py += e.clientY - last.y;
+  last = { x:e.clientX, y:e.clientY };
+  draw();
+});
+cv.addEventListener('pointerup', e => {
+  dragging = false; cv.classList.remove('drag');
+  try { cv.releasePointerCapture(e.pointerId); } catch(_){}
+});
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const k = e.deltaY < 0 ? 1.12 : 1/1.12;
+  const rect = cv.getBoundingClientRect();
+  const mx = e.clientX - rect.left - CW/2;
+  const my = e.clientY - rect.top - CH/2;
+  const nz = Math.min(12, Math.max(0.4, VIEW.z*k));
+  const ratio = nz/VIEW.z;
+  VIEW.px = mx - (mx - VIEW.px)*ratio;
+  VIEW.py = my - (my - VIEW.py)*ratio;
+  VIEW.z = nz;
+  draw();
+}, { passive:false });
+
+document.getElementById('btnFit').onclick = () => { VIEW = { z:1, px:0, py:0 }; draw(); };
+document.getElementById('btnRnd').onclick = () => {
+  const rnd = (a,b) => a + Math.random()*(b-a);
+  S.levels = Math.round(rnd(2,6));
+  S.nCluster = Math.round(rnd(3,8));
+  S.sizeRatio = rnd(0.34,0.62);
+  S.ringRatio = rnd(0.70,1.05);
+  S.twist = Math.round(rnd(0,60));
+  S.gap = rnd(0.85,1.15);
+  S.sideR = rnd(0.42,0.75);
+  S.apoOn = Math.random() < 0.45;
+  S.nRays = Math.round(rnd(0,6));
+  BASE_SEED = Math.floor(Math.random()*1e9);
+  buildControls(); schedule();
+};
+document.getElementById('btnPng').onclick = () => {
+  const k = 2;
+  const tmp = document.createElement('canvas');
+  tmp.width = cv.width*k; tmp.height = cv.height*k;
+  const c2 = tmp.getContext('2d');
+  c2.drawImage(cv, 0, 0, tmp.width, tmp.height);
+  const a = document.createElement('a');
+  a.download = `麦田圈_层级${S.levels}_${Date.now()}.png`;
+  a.href = tmp.toDataURL('image/png');
+  a.click();
+};
+
+let rz;
+window.addEventListener('resize', () => {
+  clearTimeout(rz);
+  rz = setTimeout(() => { layout(); draw(); }, 120);
+});
+
+/* ==================== 7. 启动 ==================== */
+function init(){
+  layout();
+  build();
+  draw();
+  buildPresets();
+  buildControls();
+  applyPalette();
+  buildField(); drawPix(); drawFFT(); drawSpec();
+  window.__ready = true;
+}
+init();
+</script>
+</body>
+</html>

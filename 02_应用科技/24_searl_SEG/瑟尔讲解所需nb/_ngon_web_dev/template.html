@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>（超美）多边形可变反射迭代图形 · Iteratively Reflected n-gons</title>
+<style>
+:root{
+  --bg:#0e0c14; --panel:#171426; --panel2:#1d1930; --line:#2c2544;
+  --txt:#e8e4f5; --dim:#9a92b8; --acc:#a97bff; --acc2:#6ee7ff; --warn:#ffcf6b;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  margin:0;background:radial-gradient(1200px 700px at 30% 0%,#1a1530 0%,var(--bg) 60%);
+  color:var(--txt);font:14px/1.5 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+}
+header{padding:13px 18px 9px 18px;border-bottom:1px solid #221c38;
+  position:sticky;top:0;z-index:40;background:rgba(14,12,20,.86);backdrop-filter:blur(6px)}
+h1{margin:0;font-size:17px;font-weight:600;letter-spacing:.3px}
+h1 .en{color:var(--dim);font-size:12.5px;font-weight:400;margin-left:8px;letter-spacing:0}
+.sub{margin:3px 0 0;color:var(--dim);font-size:12px}
+
+/* ---------- 播放条 ---------- */
+#transport{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:9px}
+#transport .sp{color:var(--dim);font-size:11.8px}
+#bar{flex:1 1 200px;min-width:150px;height:5px;border-radius:4px;background:#332a52;
+  position:relative;cursor:pointer}
+#barfill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:4px;
+  background:linear-gradient(90deg,var(--acc),var(--acc2))}
+#tnum{font-family:Consolas,Menlo,monospace;color:var(--acc2);font-size:12px;min-width:52px;text-align:right}
+#gifNote{color:var(--warn);font-size:11.6px;max-width:46ch;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+
+main{padding:14px 374px 46px 16px;transition:padding .22s ease}
+body.off main{padding-right:20px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(392px,1fr));gap:14px;align-items:start}
+.vc{background:linear-gradient(180deg,var(--panel),#141126);border:1px solid var(--line);
+  border-radius:12px;padding:11px 12px 12px;box-shadow:0 10px 26px rgba(0,0,0,.38)}
+.vc.full{grid-column:1/-1}
+.vc h3{margin:0 0 3px;font-size:13.6px;font-weight:600;color:#e4ddf6;display:flex;
+  align-items:center;gap:7px;flex-wrap:wrap}
+.vc h3 .src{font-size:11px;font-weight:400;color:var(--dim)}
+.vc .cap{margin:0 0 8px;font-size:11.6px;color:#8f87ab;line-height:1.5}
+.cvs{display:grid;gap:8px}
+.cvs.two{grid-template-columns:1fr 1fr}
+.cvn{font-size:11.2px;color:var(--dim);margin:0 0 3px;display:flex;justify-content:space-between}
+.cvn b{color:var(--acc2);font-weight:400;font-family:Consolas,Menlo,monospace}
+canvas{display:block;width:100%;background:#fff;border-radius:8px;
+  box-shadow:0 4px 14px rgba(0,0,0,.4)}
+canvas.r54{aspect-ratio:500/400}
+.eq{margin:9px 0 0;font-size:11.6px;font-family:Consolas,Menlo,monospace;color:#c9c1e6;
+  background:#120f20;border:1px solid #2a2342;border-radius:8px;padding:7px 9px;
+  white-space:pre-wrap;line-height:1.75}
+.eq b{font-weight:600;color:#d9c9ff}
+.mini{display:grid;grid-template-columns:auto auto auto auto;gap:2px 10px;font-size:11.5px;
+  font-family:Consolas,Menlo,monospace;margin-top:8px}
+.mini .k{color:var(--dim)}
+.mini .v{color:var(--acc2)}
+.mini .v.big{color:#ffd98a}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:11.4px;color:var(--dim)}
+.legend i{display:inline-block;width:22px;height:3px;border-radius:2px;margin-right:5px;
+  vertical-align:middle}
+
+/* ---------- 右侧浮窗 ---------- */
+.panel{position:fixed;top:12px;right:12px;width:352px;max-height:calc(100vh - 24px);
+  overflow-y:auto;overflow-x:hidden;padding:11px;z-index:50;
+  background:linear-gradient(180deg,var(--panel),#141126);
+  border:1px solid var(--line);border-radius:13px;
+  box-shadow:0 16px 40px rgba(0,0,0,.55);
+  transition:transform .22s ease,opacity .22s ease}
+body.off .panel{transform:translateX(calc(100% + 26px));opacity:0;pointer-events:none}
+.panel::-webkit-scrollbar{width:9px}
+.panel::-webkit-scrollbar-thumb{background:#372a58;border-radius:9px}
+.panel::-webkit-scrollbar-track{background:transparent}
+.panel h2{margin:0 0 8px;font-size:12.5px;cursor:pointer;user-select:none;
+  display:flex;align-items:center;gap:6px;color:#cfc6ea}
+.panel h2::after{content:"\25BE";color:var(--dim);font-size:10px;transition:transform .18s}
+.panel h2 .badge{margin-left:auto;font-size:10.5px;font-weight:400;color:var(--dim);
+  font-family:Consolas,Menlo,monospace}
+.card{background:var(--panel2);border:1px solid #251f3c;border-radius:10px;
+  padding:9px 11px;margin-bottom:8px}
+.card.fold h2{margin-bottom:0}
+.card.fold h2::after{transform:rotate(-90deg)}
+.card.fold > *:not(h2){display:none}
+
+#ptoggle{position:fixed;top:50%;right:374px;transform:translateY(-50%);z-index:60;
+  width:26px;height:52px;border-radius:9px 0 0 9px;cursor:pointer;
+  background:var(--panel);border:1px solid var(--line);border-right:none;
+  color:var(--acc);font-size:13px;line-height:1;transition:right .22s ease}
+body.off #ptoggle{right:0}
+#ptoggle:hover{color:#fff;background:#221c3a}
+
+/* ---------- 控件 ---------- */
+.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.grow{display:grid;grid-template-columns:104px 1fr 62px;gap:7px;align-items:center;margin:7px 0}
+.grow .nm{color:var(--dim);font-size:12px;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.grow.dis .nm{opacity:.42}
+.grow.dis input[type=range]{opacity:.35;pointer-events:none}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:3px;
+  background:#332a52;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;
+  background:var(--acc);border:2px solid #241c3d;cursor:pointer;
+  box-shadow:0 0 0 3px rgba(169,123,255,.18)}
+input[type=number]{width:100%;padding:3px 5px;font:12.5px/1.3 Consolas,Menlo,monospace;
+  color:var(--txt);background:#120f20;border:1px solid #332a52;border-radius:6px;text-align:right}
+input[type=number]:focus{border-color:var(--acc);background:#171331}
+select{padding:3px 7px;font-size:12.2px;color:var(--txt);background:#120f20;
+  border:1px solid #332a52;border-radius:7px;cursor:pointer;outline:none}
+select:focus{border-color:var(--acc)}
+button{padding:4px 9px;font-size:12.2px;color:var(--txt);cursor:pointer;
+  background:#241d3c;border:1px solid #332a52;border-radius:7px;transition:.14s}
+button:hover{background:#2f2650;border-color:#4a3d75}
+button.on{background:linear-gradient(180deg,#6d43c9,#5a34ab);border-color:#8b63e0;color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.gg{padding:3px 7px;font-size:11.6px}
+label.nm{color:var(--dim);font-size:12.2px;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+input[type=checkbox]{accent-color:var(--acc);width:14px;height:14px;cursor:pointer}
+
+.read{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.3px;margin:0}
+.read dt{color:var(--dim);white-space:nowrap}
+.read dd{margin:0;font-family:Consolas,Menlo,monospace;color:var(--acc2)}
+.note{font-size:11.6px;line-height:1.65;color:#a49cc0;margin:7px 0 0}
+.note code{color:#cbb6ff;background:#221b3a;padding:0 4px;border-radius:4px;
+  font-family:Consolas,Menlo,monospace;font-size:11.3px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>（超美）多边形可变反射迭代图形<span class="en">Iteratively Reflected n-gons</span></h1>
+  <p class="sub">把多边形的每一条边都当成镜子，把整个多边形照过去；新得到的每条边又都是镜子，如此反复迭代 —— 铺出来的就是这种近乎分形的对称网格。<b>o 是迭代层数，每多一层，条数就乘以 2n。</b></p>
+  <div id="transport">
+    <button id="bGif" title="按 τ 扫一整圈，把主视窗的两种动态（逐代渐显 / α 扫描）各存成一张高清 GIF，单张控制在 5 MB 以内">🎞 导出全部 GIF</button>
+    <button id="bPng" class="gg" title="把主视窗与 4 张逐代分解图各存一张 PNG">🖼 存 PNG</button>
+    <button id="bPlay">▶ 播放</button>
+    <button id="bReset">⟲ 复位</button>
+    <button id="bLoop" class="on">🔁 循环</button>
+    <label class="nm">动画
+      <select id="selMode">
+        <option value="gen">逐代渐显</option>
+        <option value="alpha">α 扫描</option>
+      </select>
+    </label>
+    <span class="sp">速度</span>
+    <input type="range" id="sSpd" min="0.1" max="3" step="0.1" value="1" style="width:88px">
+    <div id="bar"><div id="barfill"></div></div>
+    <span id="tnum">1.000</span>
+    <span id="gifNote"></span>
+  </div>
+</header>
+
+<main>
+  <div class="grid">
+
+    <div class="vc full" id="cardMain">
+      <h3>主视窗 · 完整迭代图<span class="src">nb: iteratedReflectedGraphics[o, n, α, pl]</span></h3>
+      <p class="cap">原版的 <code>ImageSize-&gt;{500,400}</code>、<code>ImagePadding-&gt;{{20,20},{20,20}}</code> 与分轴独立的 <code>PlotRange</code> 都按原样复刻，所以画面比例与原版一致。图层顺序也照抄：<b>祖先画在最上层</b>，后代压在底下。</p>
+      <canvas id="cvMain" class="r54"></canvas>
+      <div class="legend" id="lgMain"></div>
+      <div class="mini" id="mMain"></div>
+    </div>
+
+    <div class="vc" id="cardDec">
+      <h3>逐代分解<span class="src">NestList 的每一代单独看</span></h3>
+      <p class="cap">第 g 代恰好有 <code>(2n)<sup>g</sup></code> 条折线。每格按自身范围自适应缩放，看得清每一层的形状。</p>
+      <div class="cvs two">
+        <div><p class="cvn"><span>第 0 代 · 初始</span><b id="nd0">—</b></p><canvas id="cvG0" class="r54"></canvas></div>
+        <div><p class="cvn"><span>第 1 代</span><b id="nd1">—</b></p><canvas id="cvG1" class="r54"></canvas></div>
+        <div><p class="cvn"><span>第 2 代</span><b id="nd2">—</b></p><canvas id="cvG2" class="r54"></canvas></div>
+        <div><p class="cvn"><span>第 3 代</span><b id="nd3">—</b></p><canvas id="cvG3" class="r54"></canvas></div>
+      </div>
+    </div>
+
+    <div class="vc" id="cardInfo">
+      <h3>原理<span class="src">四段定义 + 一个等距变换的事实</span></h3>
+      <p class="cap">整个 nb 只有四段代码，全部逐字复刻。</p>
+      <div class="eq" id="eqBox"></div>
+      <p class="note" id="eqNote"></p>
+    </div>
+
+  </div>
+</main>
+
+<aside class="panel" id="panel">
+  <h2>⚙ 参数<span class="badge" id="pbadge"></span></h2>
+
+  <div class="card" id="cardGeo">
+    <h2>① 几何参数</h2>
+    <div class="grow" id="rowN">
+      <span class="nm">n 半边数</span>
+      <input type="range" id="sN" min="2" max="12" step="1" value="5">
+      <input type="number" id="vN" min="2" max="12" step="1" value="5">
+    </div>
+    <p class="note">初始多边形有 <code>2n</code> 个顶点，角度 <code>kπ/n</code>。原版 <code>n ∈ [2,12]</code>。</p>
+    <div class="grow" id="rowA">
+      <span class="nm">α 内外半径比</span>
+      <input type="range" id="sA" min="-2" max="2" step="0.001" value="1.385">
+      <input type="number" id="vA" min="-2" max="2" step="0.001" value="1.385">
+    </div>
+    <p class="note">偶数顶点半径恒为 1，奇数顶点半径为 α。<br>
+      <code>α = 1</code> → 正 2n 边形；<code>|α| &lt; 1</code> → 内凹锯齿星；<code>α &lt; 0</code> → 内外反相。原版默认 <code>1.385</code>。</p>
+    <div class="grow" id="rowO">
+      <span class="nm">o 迭代层数</span>
+      <input type="range" id="sO" min="0" max="3" step="1" value="2">
+      <input type="number" id="vO" min="0" max="3" step="1" value="2">
+    </div>
+    <p class="note">原版 <code>o ∈ [0,3]</code>，步长 1。条数按 <code>(2n)<sup>o</sup></code> 爆炸：n=12、o=3 就是 <b>14 425 条</b>。</p>
+    <div class="row">
+      <button class="gg" data-preset="orig">原版默认</button>
+      <button class="gg" data-preset="poly">正多边形 α=1</button>
+      <button class="gg" data-preset="star">深星形 α=0.35</button>
+      <button class="gg" data-preset="neg">负 α=−0.6</button>
+      <button class="gg" data-preset="big">大 n=12</button>
+      <button class="gg" data-preset="deep">深迭代 o=3</button>
+    </div>
+  </div>
+
+  <div class="card" id="cardDisp">
+    <h2>② 显示</h2>
+    <div class="row" id="segPl" style="margin:7px 0">
+      <span class="nm" style="font-size:12px;color:var(--dim)">图元 <code>pl</code></span>
+      <button class="gg on" data-pl="line">线 Line</button>
+      <button class="gg" data-pl="polygon">面 Polygon</button>
+    </div>
+    <div class="grow" id="rowOp">
+      <span class="nm">不透明度</span>
+      <input type="range" id="sOp" min="0.05" max="1" step="0.01" value="0.5">
+      <input type="number" id="vOp" min="0.05" max="1" step="0.01" value="0.5">
+    </div>
+    <p class="note">原版 <code>ControlActive[Opacity[1],Opacity[.5]]</code>：拖动时 1、静止时 0.5。这里放成滑条。</p>
+    <div class="grow" id="rowLw">
+      <span class="nm">线宽倍率</span>
+      <input type="range" id="sLw" min="0.2" max="3" step="0.05" value="1">
+      <input type="number" id="vLw" min="0.2" max="3" step="0.05" value="1">
+    </div>
+    <p class="note">原版 <code>Thickness[(o+2−k)·0.005]</code>：<b>祖先粗、后代细</b>。这里是整体倍率。</p>
+    <div class="row" style="margin:7px 0">
+      <span class="nm" style="font-size:12px;color:var(--dim)">图层</span>
+      <span id="segLy" style="display:flex;gap:5px;flex-wrap:wrap"></span>
+    </div>
+    <div class="row">
+      <label class="nm"><input type="checkbox" id="ckFrame">画 PlotRange 框</label>
+      <label class="nm"><input type="checkbox" id="ckAxes">坐标轴</label>
+    </div>
+    <p class="note">这两个都是原版没有的辅助开关，默认关，不影响复刻效果。</p>
+  </div>
+
+  <div class="card" id="cardPlay">
+    <h2>③ 动画</h2>
+    <div class="row">
+      <span class="nm" style="font-size:12px;color:var(--dim)">τ</span>
+      <input type="range" id="sTau" min="0" max="1" step="0.001" value="1" style="flex:1 1 120px">
+      <input type="number" id="vTau" min="0" max="1" step="0.001" value="1">
+    </div>
+    <p class="note" id="tauNote"></p>
+    <div class="row" style="margin-top:6px">
+      <button class="gg" id="bFrames24">24 帧</button>
+      <button class="gg" id="bFrames30">30 帧</button>
+      <button class="gg" id="bFrames40">40 帧</button>
+      <span class="sp" style="color:var(--dim);font-size:11.6px">GIF 帧数</span>
+    </div>
+  </div>
+
+  <div class="card" id="cardRead">
+    <h2>④ 读数</h2>
+    <dl class="read" id="rdBox"></dl>
+  </div>
+
+  <div class="card" id="cardTip">
+    <h2>⑤ 怎么看这张图</h2>
+    <p class="note">· <b>o=0</b> 时只有初始多边形本身（2n 边形）；<b>o=1</b> 时每一层边都往外/内照出一份完整的多边形，共 2n 份 —— 像一圈「花瓣」。<br>
+      · <b>o 越大</b>，越往外的复制品越多，密集到一定程度就出现「网格/分形」质感，这正是所谓「超美」。<br>
+      · <b>α 控制初始多边形的凹凸</b>：<code>α=1</code> 是正多边形，往外照出的是一圈规整花瓣；<code>α≠1</code> 时锯齿会让反射图出现错落的斜向条纹。<br>
+      · 想看清某一代，把「图层」里其它代关掉，或直接看左下「逐代分解」。<br>
+      · 拖到 <b>n=12、o=3</b> 是这张图最壮观的样子（14 425 条线）。</p>
+  </div>
+
+  <div class="card fold" id="cardTick">
+    <h2>⑥ 与 nb 的对照</h2>
+    <p class="note">本页逐字复刻四段定义：<code>reflectLine</code>、<code>initialSquenchednGon</code>、<code>reflectAll</code>、<code>iteratedReflectedGraphics</code>。参数范围、默认值、配色 <code>Hue[0.8(k−1)/o]</code>、线宽 <code>Thickness[(o+2−k)·0.005]</code>、<code>ImageSize</code>/<code>ImagePadding</code>/<code>PlotRange</code> 全部照抄。<br>
+      <b>新增的只有</b>：渐显动画、α 扫描动画、图层开关、GIF/PNG 导出 —— 都是原版没有的交互层，不改数学。</p>
+  </div>
+</aside>
+
+<button id="ptoggle">❯</button>
+
+<script>
+/*__APP__*/
+</script>
+</body>
+</html>

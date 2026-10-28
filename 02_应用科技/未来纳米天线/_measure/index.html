@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>measure</title>
+<style>body{margin:0;background:#111;color:#ddd;font:12px monospace}canvas{display:block}</style>
+</head><body>
+<img id="src" src="src.jpg" style="display:none">
+<pre id="out"></pre>
+<script>
+let IMG = null, W = 0, H = 0, GRAY = null, GRAD = null;
+
+function setup() {
+  const img = document.getElementById('src');
+  const c = document.createElement('canvas');
+  c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const g = c.getContext('2d');
+  g.drawImage(img, 0, 0);
+  W = c.width; H = c.height;
+  const d = g.getImageData(0, 0, W, H).data;
+  IMG = new Uint8ClampedArray(d);
+  GRAY = new Float32Array(W * H);
+  for (let i = 0, p = 0; i < W * H; i++, p += 4)
+    GRAY[i] = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+  GRAD = new Float32Array(W * H);
+  for (let y = 1; y < H - 1; y++) {
+    for (let x = 1; x < W - 1; x++) {
+      const i = y * W + x;
+      const gx = GRAY[i + 1] - GRAY[i - 1];
+      const gy = GRAY[i + W] - GRAY[i - W];
+      GRAD[i] = Math.hypot(gx, gy);
+    }
+  }
+  return { W, H };
+}
+function at(a, x, y) {
+  if (x < 0 || y < 0 || x >= W - 1 || y >= H - 1) return 0;
+  const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0;
+  const i = y0 * W + x0;
+  return a[i] * (1 - fx) * (1 - fy) + a[i + 1] * fx * (1 - fy) + a[i + W] * (1 - fx) * fy + a[i + W + 1] * fx * fy;
+}
+// 垂直镜像对称轴：使左右差异最小
+function axisX() {
+  let best = { x: 0, e: 1e18 };
+  for (let x0 = W * 0.35; x0 <= W * 0.65; x0 += 1) {
+    let s = 0, n = 0;
+    for (let y = 30; y < H - 30; y += 3)
+      for (let d = 6; d < 420; d += 3) {
+        const a = at(GRAY, x0 - d, y), b = at(GRAY, x0 + d, y);
+        if (x0 - d < 1 || x0 + d > W - 2) continue;
+        s += Math.abs(a - b); n++;
+      }
+    const e = s / n;
+    if (e < best.e) best = { x: x0, e: e };
+  }
+  return best;
+}
+function axisY(cx) {
+  let best = { y: 0, e: 1e18 };
+  for (let y0 = H * 0.35; y0 <= H * 0.65; y0 += 1) {
+    let s = 0, n = 0;
+    for (let x = cx - 300; x < cx + 300; x += 3)
+      for (let d = 6; d < 260; d += 3) {
+        if (y0 - d < 1 || y0 + d > H - 2) continue;
+        s += Math.abs(at(GRAY, x, y0 - d) - at(GRAY, x, y0 + d)); n++;
+      }
+    const e = s / n;
+    if (e < best.e) best = { y: y0, e: e };
+  }
+  return best;
+}
+// 以 (cx,cy) 为心的径向边缘能量谱
+function radial(cx, cy, r0, r1, step) {
+  const out = [];
+  for (let r = r0; r <= r1; r += step) {
+    let s = 0;
+    for (let t = 0; t < 240; t++) {
+      const a = t / 240 * Math.PI * 2;
+      s += at(GRAD, cx + r * Math.cos(a), cy + r * Math.sin(a));
+    }
+    out.push([r, +(s / 240).toFixed(1)]);
+  }
+  return out;
+}
+// 沿水平/垂直轴的亮度剖面边缘
+function edges(cx, cy, len, axis) {
+  const out = [];
+  for (let d = -len; d <= len; d += 1) {
+    const v = axis === 'x' ? at(GRAY, cx + d, cy) : at(GRAY, cx, cy + d);
+    const v2 = axis === 'x' ? at(GRAY, cx + d + 2, cy) : at(GRAY, cx, cy + d + 2);
+    out.push([d, Math.round(v), Math.round(Math.abs(v2 - v))]);
+  }
+  return out;
+}
+function peaks(arr, minGap, thr) {
+  const res = [];
+  for (let i = 2; i < arr.length - 2; i++) {
+    const [r, v] = arr[i];
+    if (v >= arr[i - 1][1] && v >= arr[i + 1][1] && v >= thr) {
+      if (res.length && r - res[res.length - 1][0] < minGap) {
+        if (v > res[res.length - 1][1]) res[res.length - 1] = [r, v];
+      } else res.push([r, v]);
+    }
+  }
+  return res.sort((a, b) => b[1] - a[1]).slice(0, 24);
+}
+function run() {
+  const s = setup();
+  const ax = axisX();
+  const ay = axisY(ax.x);
+  const cx = ax.x, cy = ay.y;
+  const rad = radial(cx, cy, 10, 560, 1);
+  return {
+    size: s, axisX: { x: +cx.toFixed(1), err: +ax.e.toFixed(2) },
+    axisY: { y: +cy.toFixed(1), err: +ay.e.toFixed(2) },
+    radialTop: peaks(rad, 6, 2.0).map(([r, v]) => r + ':' + v).join(' ')
+  };
+}
+
+// 在给定搜索框内拟合圆：返回 top 结果
+function fit(cx0, cy0, span, rMin, rMax, rStep, topN) {
+  rStep = rStep || 1; topN = topN || 5;
+  const res = [];
+  for (let cx = cx0 - span; cx <= cx0 + span; cx += 2) {
+    for (let cy = cy0 - span; cy <= cy0 + span; cy += 2) {
+      let bestR = 0, bestS = 0;
+      for (let r = rMin; r <= rMax; r += rStep) {
+        let s = 0;
+        for (let t = 0; t < 90; t++) {
+          const a = t / 90 * Math.PI * 2;
+          s += at(GRAD, cx + r * Math.cos(a), cy + r * Math.sin(a));
+        }
+        s /= 90;
+        if (s > bestS) { bestS = s; bestR = r; }
+      }
+      if (bestS > 4) res.push([cx, cy, bestR, +bestS.toFixed(1)]);
+    }
+  }
+  res.sort((a, b) => b[3] - a[3]);
+  // 去重（中心相距 > 12px 保留一个）
+  const out = [];
+  for (const r of res) {
+    if (out.every(o => Math.hypot(o[0] - r[0], o[1] - r[1]) > 14)) out.push(r);
+    if (out.length >= topN) break;
+  }
+  return out;
+}
+function run2() {
+  const s = setup();
+  const inner = fit(780, 495, 30, 55, 100, 1, 3);      // 中央小环
+  const mid = fit(780, 495, 40, 95, 140, 1, 3);        // 中央第二环
+  const big = fit(780, 495, 60, 230, 320, 2, 3);       // 大圆
+  const left = fit(430, 495, 90, 120, 210, 2, 3);      // 左簇圆
+  const right = fit(1140, 495, 90, 120, 210, 2, 3);    // 右簇圆
+  const rad = radial(inner[0][0], inner[0][1], 8, 620, 1);
+  return { size: s, inner, mid, big, left, right,
+           radial: peaks(rad, 8, 2.2).map(([r, v]) => r + ':' + v).join(' ') };
+}
+window.run2 = run2;
+
+
+// 局部迭代精修：沿圆周找梯度最大点，再最小二乘拟合圆
+function refine(x0, y0, r0, iters) {
+  let x = x0, y = y0, r = r0;
+  for (let it = 0; it < (iters || 4); it++) {
+    const pts = [];
+    for (let t = 0; t < 360; t++) {
+      const a = t / 360 * Math.PI * 2;
+      let bestD = 0, bestG = 0;
+      for (let d = -10; d <= 10; d += 0.5) {
+        const rr = r + d;
+        const g = at(GRAD, x + rr * Math.cos(a), y + rr * Math.sin(a));
+        if (g > bestG) { bestG = g; bestD = d; }
+      }
+      if (bestG > 6) pts.push([x + (r + bestD) * Math.cos(a), y + (r + bestD) * Math.sin(a), bestG]);
+    }
+    if (pts.length < 40) break;
+    // Kasa 代数圆拟合
+    let Sx = 0, Sy = 0, Sxx = 0, Syy = 0, Sxy = 0, Sxz = 0, Syz = 0, Sz = 0, W = 0;
+    for (const [px, py, w] of pts) {
+      const z = px * px + py * py;
+      Sx += w * px; Sy += w * py; Sxx += w * px * px; Syy += w * py * py;
+      Sxy += w * px * py; Sxz += w * px * z; Syz += w * py * z; Sz += w * z; W += w;
+    }
+    const m = [[Sxx, Sxy, Sx], [Sxy, Syy, Sy], [Sx, Sy, W]];
+    const b = [-Sxz, -Syz, -Sz];
+    // 高斯消元
+    for (let i = 0; i < 3; i++) {
+      let p = i;
+      for (let k = i + 1; k < 3; k++) if (Math.abs(m[k][i]) > Math.abs(m[p][i])) p = k;
+      [m[i], m[p]] = [m[p], m[i]]; [b[i], b[p]] = [b[p], b[i]];
+      if (Math.abs(m[i][i]) < 1e-9) return { x, y, r, n: pts.length };
+      for (let k = i + 1; k < 3; k++) {
+        const f = m[k][i] / m[i][i];
+        for (let j = i; j < 3; j++) m[k][j] -= f * m[i][j];
+        b[k] -= f * b[i];
+      }
+    }
+    const sol = [0, 0, 0];
+    for (let i = 2; i >= 0; i--) {
+      let v = b[i];
+      for (let j = i + 1; j < 3; j++) v -= m[i][j] * sol[j];
+      sol[i] = v / m[i][i];
+    }
+    const A = -sol[0] / 2, B = -sol[1] / 2;
+    const C = sol[2];
+    const nr = Math.sqrt(A * A + B * B - C);
+    if (!isFinite(nr) || nr > 2000) break;
+    x = A; y = B; r = nr;
+  }
+  return { x: +x.toFixed(1), y: +y.toFixed(1), r: +r.toFixed(1) };
+}
+function run3() {
+  setup();
+  const seeds = [
+    ['big',      771, 451, 257, 7],
+    ['big2',     780, 470, 290, 7],
+    ['ringOut',  790, 495, 88, 5],
+    ['ringIn',   784, 486, 62, 5],
+    ['dot',      786, 490, 26, 4],
+    ['leftLeaf', 470, 470, 175, 6],
+    ['leftLeaf2',430, 470, 150, 6],
+    ['rightLeaf',1105, 470, 175, 6],
+    ['rightLeaf2',1140, 470, 150, 6],
+    ['innerMed', 790, 495, 115, 5]
+  ];
+  const out = {};
+  for (const [k, x, y, r, it] of seeds) out[k] = refine(x, y, r, it);
+  return out;
+}
+window.run3 = run3;
+
+
+function run4() {
+  setup();
+  const seeds = [
+    ['bigCon',   788, 493, 258, 8],
+    ['mid1',     788, 493, 112, 6],
+    ['mid2',     788, 493, 140, 6],
+    ['leftOuter',471, 480, 175, 8],
+    ['leftInner',471, 480, 120, 8],
+    ['rightOuter',1105, 471, 174, 8],
+    ['rightInner',1105, 471, 120, 8],
+    ['satTL',    400, 190, 28, 5],
+    ['satTR',    1160, 190, 28, 5]
+  ];
+  const out = {};
+  for (const [k, x, y, r, it] of seeds) out[k] = refine(x, y, r, it);
+  return out;
+}
+window.run4 = run4;
+
+window.run = run;
+document.getElementById('src').onload = () => { window.ready = true; document.title = 'ready ' + setup().W + 'x' + setup().H; };
+</script></body></html>

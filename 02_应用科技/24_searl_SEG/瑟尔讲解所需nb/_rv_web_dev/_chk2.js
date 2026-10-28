@@ -1,0 +1,22 @@
+'use strict';
+const http=require('http');
+const getJSON=(u)=>new Promise((res,rej)=>{http.get(u,r=>{let d='';r.on('data',c=>d+=c);r.on('end',()=>{try{res(JSON.parse(d))}catch(e){rej(e)}})}).on('error',rej)});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{
+  const list=await getJSON('http://127.0.0.1:9372/json/list');
+  console.log('pages:',list.map(x=>x.type+' '+decodeURIComponent(x.url)).join(' | '));
+  const t=list.find(x=>x.type==='page'&&/RecursiveExercises/.test(decodeURIComponent(x.url)))||list.find(x=>x.type==='page');
+  const ws=new WebSocket(t.webSocketDebuggerUrl);
+  await new Promise(r=>ws.addEventListener('open',r));
+  let seq=0,pend=new Map();
+  ws.addEventListener('message',e=>{const o=JSON.parse(e.data);if(o.id&&pend.has(o.id)){pend.get(o.id)(o);pend.delete(o.id);}});
+  const call=(m,p)=>new Promise(res=>{const id=++seq;pend.set(id,res);ws.send(JSON.stringify({id,method:m,params:p}))});
+  const ev=async x=>{const r=await call('Runtime.evaluate',{expression:x,returnByValue:true});return r.result&&r.result.result?r.result.result.value:JSON.stringify(r).slice(0,400)};
+  await call('Runtime.enable');
+  console.log('title=',await ev('document.title'));
+  console.log('htmlLen=',await ev('document.documentElement.innerHTML.length'));
+  console.log('head=',await ev('document.documentElement.innerHTML.slice(0,220)'));
+  console.log('ids=',await ev('Array.from(document.querySelectorAll("[id]")).slice(0,12).map(e=>e.id).join(",")'));
+  console.log('scripts=',await ev('document.scripts.length'));
+  ws.close();process.exit(0);
+})().catch(e=>{console.error('✗',e.message);process.exit(1)});

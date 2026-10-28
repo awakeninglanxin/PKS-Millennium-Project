@@ -27,7 +27,7 @@
 |------|------|
 | 七级浮屠体系(宇宙分层) | [01_基础理论/18_宇宙系统七级浮屠](../01_基础理论/18_宇宙系统七级浮屠/) |
 | 宇宙统一论导读 | [宇宙统一论导读_从Koilon到人类](../01_基础理论/宇宙统一论导读_从Koilon到人类.md) |
-| 致数理物理学界公开信 | [Open_Letter_to_the_Mathematical_Physics_Community](../Open_Letter_to_the_Mathematical_Physics_Community.md) |
+| 致数理物理学界公开信 | [Open_Letter_to_the_Mathematical_Physics_Community](../98_散落文档_2026-07-19前归档/Open_Letter_to_the_Mathematical_Physics_Community.md) |
 
 ---
 
@@ -56,7 +56,7 @@
 | 🌐 **四大愿景** | 恢复中华文化 / 平衡种族利益 / 推进人类文明 / 实现世界大同 |
 | 📜 **白阳法盘** | 三期白阳法盘经偈（文化精神内核） |
 
-网页内还链接 [PKS千禧难题子页面](../pks-subpage.html) 和 [EEQT量子分形模拟器](../06_36小时制历法/eeqt_chaosgame.html)。
+网页内还链接 [PKS千禧难题子页面](../06_36小时制历法/pks-subpage.html) 和 [EEQT量子分形模拟器](../06_36小时制历法/eeqt_chaosgame.html)。
 使用说明：[06_36小时制历法/README_使用说明.md](../06_36小时制历法/README_使用说明.md)
 
 **理解要点**：前四层讲"宇宙怎么运作"（是什么），这个网页讲"人类该怎么做"（怎么办）。

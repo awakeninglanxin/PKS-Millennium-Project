@@ -166,7 +166,7 @@ Keely 的对称振动盘产生的 Chladni 图案，本质上就是**重力的干
 > **关联文件**:
 > - [04_FranDeAquino引力质量控制_理论与实验.md](./04_FranDeAquino引力质量控制_理论与实验.md)
 > - [01_Keely技术全景_SVP同情振动物理学.md](./01_Keely技术全景_SVP同情振动物理学.md)
-> - [../24_searl/瑟尔技术总结SEG-Concept-Review/03_统一数学框架_外摆线蛋形SEG磁场.md](../24_searl/瑟尔技术总结SEG-Concept-Review/03_统一数学框架_外摆线蛋形SEG磁场.md)
+> - [../24_searl_SEG/瑟尔技术总结SEG-Concept-Review/03_统一数学框架_外摆线蛋形SEG磁场.md](../24_searl_SEG/瑟尔技术总结SEG-Concept-Review/03_统一数学框架_外摆线蛋形SEG磁场.md)
 
 ---
 

@@ -1,0 +1,22 @@
+const puppeteer = require('puppeteer-core');
+(async () => {
+  const b = await puppeteer.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe', headless:'new', args:['--allow-file-access-from-files','--no-sandbox']});
+  const p = await b.newPage();
+  const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+  await p.setViewport({width:1240,height:900,deviceScaleFactor:1});
+  await p.goto('file:///'+process.argv[2].replace(/\\/g,'/'),{waitUntil:'load'});
+  await new Promise(r=>setTimeout(r,600));
+  await p.screenshot({path:'shots/doc_top.png'});
+  await p.evaluate(()=>document.getElementById('ns').scrollIntoView());
+  await new Promise(r=>setTimeout(r,300));
+  await p.screenshot({path:'shots/doc_ns.png'});
+  await p.evaluate(()=>document.getElementById('ns').scrollBy(0,760));
+  await new Promise(r=>setTimeout(r,300));
+  await p.screenshot({path:'shots/doc_ns2.png'});
+  await p.evaluate(()=>document.getElementById('model').scrollIntoView());
+  await new Promise(r=>setTimeout(r,300));
+  await p.screenshot({path:'shots/doc_model.png'});
+  const ov = await p.evaluate(()=>({sw:document.documentElement.scrollWidth,iw:window.innerWidth,h:document.body.scrollHeight}));
+  console.log(JSON.stringify(ov), 'errors', errs);
+  await b.close();
+})();

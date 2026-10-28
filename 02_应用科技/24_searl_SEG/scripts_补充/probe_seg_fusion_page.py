@@ -1,0 +1,146 @@
+# -*- coding: utf-8 -*-
+"""三档宽度真机验收 + 六个数盘默认值核对（注入式探针，不改源文件）"""
+import io, json, os, re, subprocess, sys, tempfile
+
+SRC = r"D:\AAA我的文件\PKS_千禧难题_GitHub版\02_应用科技\24_searl_SEG\AAA_SEG是聚变推进器吗_两份证据与4K冷端十道门槛.html"
+CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
+TMP = r"C:\tmp\_seg_fusion"
+os.makedirs(TMP, exist_ok=True)
+
+PROBE = r"""
+<script>
+window.__err = [];
+window.addEventListener('error', function(e){ window.__err.push(String(e.message)); });
+function g(id){ var e=document.getElementById(id); return e ? (e.textContent||'').replace(/[\s\u00a0]+/g,' ').trim() : null; }
+function igbtn(txt){
+  var b=[].slice.call(document.querySelectorAll('.ig .presets button'));
+  for(var i=0;i<b.length;i++){ if((b[i].textContent||'').indexOf(txt)>=0) return b[i]; }
+  return null;
+}
+function run(){
+  var out = {};
+  out.err = window.__err.slice();
+  out.heads = [].slice.call(document.querySelectorAll('h2')).map(function(h){ return h.textContent.trim().slice(0,28); });
+  ['hOut','eOut','mOut','rOut','fOut','oOut','kOut','pOut'].forEach(function(k){ out[k] = g(k); });
+  /* ---- 2.5 交互图：三次点击 ----
+     ⚠ 点击必须放在 load 之后（此处已是），否则监听还没绑定 */
+  out.ig0 = g('igRd');
+  out.igKids = document.getElementById('igSvg') ? document.getElementById('igSvg').children.length : -1;
+  var b300 = igbtn('室温');
+  if(b300){ b300.click(); out.ig300 = g('igRd'); }
+  var bC = document.getElementById('igCrit');
+  if(bC){ bC.click(); out.igCrit = g('igRd'); }
+  var bK = igbtn('卡诺');
+  if(bK){ bK.click(); if(bC) bC.click(); out.igK = g('igRd'); }
+  /* ---- 7.5 DPU 比能量算盘 ---- */
+  out.s75 = !!document.getElementById('s75');
+  out.nav75 = !!document.querySelector('.nav a[href="#s75"]');
+  out.h3 = document.querySelectorAll('h3').length;
+  out.txt760 = (document.body.textContent || '').indexOf('760 MJ/kg') >= 0;
+  out.dp0 = g('dpOut');
+  var eP = document.getElementById('dpP');
+  if (eP) { eP.value = '1000'; eP.dispatchEvent(new Event('input', {bubbles: true})); out.dpLow = g('dpOut'); }
+  out.bodyW = document.body.scrollWidth; out.clientW = document.documentElement.clientWidth;
+  out.over = 0; out.overList = [];
+  var vw = document.documentElement.clientWidth;
+  [].slice.call(document.querySelectorAll('body *')).forEach(function(el){
+    var r = el.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) return;
+    if (r.right > vw + 1.5 || r.left < -1.5) {
+      out.over++;
+      if (out.overList.length < 6) out.overList.push(el.tagName + '.' + (el.className||'') + ' r=' + Math.round(r.right));
+    }
+  });
+  out.links = document.querySelectorAll('a[href]').length;
+  out.tables = document.querySelectorAll('table').length;
+  out.h2 = out.heads.length;
+  var p = document.createElement('pre'); p.id = 'PROBE'; p.textContent = JSON.stringify(out);
+  document.body.appendChild(p);
+}
+if (document.readyState === 'complete') setTimeout(run, 400);
+else window.addEventListener('load', function(){ setTimeout(run, 400); });
+</script>
+"""
+
+html = io.open(SRC, encoding='utf-8').read()
+assert html.count('</body>') == 1
+probe_file = os.path.join(TMP, 'probe.html')
+io.open(probe_file, 'w', encoding='utf-8', newline='\n').write(html.replace('</body>', PROBE + '</body>'))
+
+pairs = [
+    ('hOut', ['361.8', '17.4']),
+    ('eOut', ['2.00×10^6', '17.7', '67.8']),
+    ('mOut', ['1.69×10^9', '26310', '4.81', '还弱 64']),
+    ('rOut', ['343233', '4.98', '1.97', '共振区']),
+    ('fOut', ['2.25×10^23', '50667']),
+    ('oOut', ['15.4', '1.31']),
+    ('kOut', ['99.999996%', '40000', '5.60×10^7', '0.0714']),
+    ('pOut', ['1.00×10^6', '1879', '0.999999998', '10.6']),
+]
+
+ok = fail = 0
+def t(name, cond, extra=''):
+    global ok, fail
+    if cond: ok += 1
+    else:
+        fail += 1
+        print('   FAIL  %s  %s' % (name, extra))
+
+for W in (1300, 1000, 758):
+    userdir = os.path.join(TMP, 'prof%d' % W)
+    cmd = [CHROME, '--headless=new', '--disable-gpu', '--no-first-run',
+           '--user-data-dir=' + userdir, '--virtual-time-budget=8000',
+           '--window-size=%d,2400' % W, '--dump-dom',
+           'file:///' + probe_file.replace('\\', '/')]
+    r = subprocess.run(cmd, capture_output=True, timeout=180)
+    dom = r.stdout.decode('utf-8', 'ignore')
+    m = re.search(r'<pre id="PROBE">(.*?)</pre>', dom, re.S)
+    print('\n=== 宽度 %d === mm' % W)
+    if not m:
+        print('   探针没跑出来！stderr 尾部：', r.stderr.decode('utf-8','ignore')[-400:])
+        fail += 1
+        continue
+    d = json.loads(m.group(1))
+    print('   未捕获异常 %d | 越界元素 %d | body %d / client %d | h2 %d | 表格 %d | 链接 %d'
+          % (len(d['err']), d['over'], d['bodyW'], d['clientW'], d['h2'], d['tables'], d['links']))
+    t('无未捕获异常', len(d['err']) == 0, d['err'])
+    t('无越界元素', d['over'] == 0, d['overList'])
+    t('body 不横向溢出', d['bodyW'] <= d['clientW'] + 1, '%d>%d' % (d['bodyW'], d['clientW']))
+    t('14 个 h2', d['h2'] == 14, d['h2'])
+    t('表格 ≥ 26', d['tables'] >= 26, d['tables'])
+    t('h3 ≥ 25', d.get('h3', 0) >= 25, d.get('h3'))
+    for k, needles in pairs:
+        val = d.get(k) or ''
+        for nd in needles:
+            t('%s 含 %s' % (k, nd), nd in val, val[:120])
+    # ---- 2.5 交互图 ----
+    t('SVG 有内容', d.get('igKids', 0) > 20, d.get('igKids'))
+    for nd in ('99.999996%', '净正', '5604 K', '5604'):
+        t('默认读数含 %s' % nd, nd in (d.get('ig0') or ''), (d.get('ig0') or '')[:160])
+    for nd in ('净负', '18.9 倍'):
+        t('室温读数含 %s' % nd, nd in (d.get('ig300') or ''), (d.get('ig300') or '')[:160])
+    for nd in ('恰好打平', '5604'):
+        t('临界读数含 %s' % nd, nd in (d.get('igCrit') or ''), (d.get('igCrit') or '')[:160])
+    for nd in ('恰好打平', '4×(1+74) = 300 K'):
+        t('卡诺自检含 %s' % nd, nd in (d.get('igK') or ''), (d.get('igK') or '')[:160])
+    # ---- 7.5 DPU ----
+    t('存在 #s75 锚点', d.get('s75') is True, d.get('s75'))
+    t('导航含 #s75', d.get('nav75') is True, d.get('nav75'))
+    t('正文含 760 MJ/kg', d.get('txt760') is True, d.get('txt760'))
+    for nd in ('760', '121', '17.28', '化学不可能'):
+        t('dpOut 默认含 %s' % nd, nd in (d.get('dp0') or ''), (d.get('dp0') or '')[:160])
+    t('dpOut 降到 1000 W 后转「化学可解释」',
+      '化学可解释' in (d.get('dpLow') or ''), (d.get('dpLow') or '')[:160])
+    if W == 1300:
+        print('   dp0    %s' % (d.get('dp0') or '')[:300])
+        print('   dpLow  %s' % (d.get('dpLow') or '')[:300])
+        for k, _ in pairs:
+            print('   %-5s %s' % (k, (d.get(k) or '')[:200]))
+        print('   ig0    %s' % (d.get('ig0') or '')[:300])
+        print('   ig300  %s' % (d.get('ig300') or '')[:300])
+        print('   igCrit %s' % (d.get('igCrit') or '')[:300])
+        print('   igK    %s' % (d.get('igK') or '')[:300])
+        print('   h2 列表：' + ' | '.join(d['heads']))
+
+print('\n合计：OK %d / FAIL %d' % (ok, fail))
+sys.exit(1 if fail else 0)

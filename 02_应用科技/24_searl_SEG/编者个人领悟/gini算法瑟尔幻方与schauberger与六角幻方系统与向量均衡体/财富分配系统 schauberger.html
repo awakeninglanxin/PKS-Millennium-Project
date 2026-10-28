@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>财富分配模拟器 - 两种激励系统比较</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+            display: flex;
+            min-height: 100vh;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            position: absolute;
+            width: 100%;
+            top: 0;
+            left: 0;
+            margin-top: 10px;
+        }
+        .control-panel {
+            width: 320px;
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin-right: 20px;
+            position: sticky;
+            top: 20px;
+            height: calc(100vh - 60px);
+            overflow-y: auto;
+        }
+        .chart-container {
+            flex: 1;
+            min-width: 600px;
+            position: relative;
+            padding-top: 60px;
+        }
+        .chart-wrapper {
+            width: 100%;
+            height: 400px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .chart-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .chart-col {
+            flex: 1;
+            min-width: 0;
+        }
+        .slider-container {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="range"] {
+            width: calc(100% - 70px);
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .value-display {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+        }
+        .number-input {
+            width: 60px;
+            padding: 5px;
+            margin-left: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        button:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+        .info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f4fc;
+            border-radius: 8px;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+        }
+        .error {
+            color: #e74c3c;
+            display: none;
+            padding: 10px;
+            margin-top: 10px;
+        }
+        .n-sequence {
+            margin-top: 15px;
+            padding: 10px;
+            background: #fff;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        .n-sequence h4 {
+            margin-top: 0;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+        .n-sequence pre {
+            margin: 0;
+            font-size: 12px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 150px;
+            overflow-y: auto;
+            background: #f8f8f8;
+            padding: 8px;
+            border-radius: 3px;
+        }
+        @media (max-width: 1000px) {
+            body {
+                flex-direction: column;
+            }
+            .control-panel {
+                width: auto;
+                position: static;
+                height: auto;
+                margin-right: 0;
+                margin-bottom: 20px;
+            }
+            .chart-container {
+                min-width: auto;
+                padding-top: 0;
+            }
+            .chart-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>财富分配模拟器 - 两种激励系统比较</h1>
+
+    <div class="control-panel">
+        <h2>参数设置</h2>
+
+        <div class="slider-container">
+            <label for="maleNum">男性系统人数 (B卡 - 绩效分配):</label>
+            <input type="range" id="maleNum" min="1" max="9999" value="500" step="1">
+            <input type="number" id="maleNumInput" class="number-input" min="1" max="9999" value="500">
+            <div class="value-display">
+                <span>1</span>
+                <span id="maleNumValue">500</span>
+                <span>9,999</span>
+            </div>
+        </div>
+
+        <div class="slider-container">
+            <label for="femaleNum">女性系统人数 (A卡 - 保底分配):</label>
+            <input type="range" id="femaleNum" min="1" max="9999" value="500" step="1">
+            <input type="number" id="femaleNumInput" class="number-input" min="1" max="9999" value="500">
+            <div class="value-display">
+                <span>1</span>
+                <span id="femaleNumValue">500</span>
+                <span>9,999</span>
+            </div>
+        </div>
+
+        <div class="slider-container">
+            <label for="intervalNum">区间数量 (n):</label>
+            <input type="range" id="intervalNum" min="1" max="120" value="6" step="1">
+            <input type="number" id="intervalNumInput" class="number-input" min="1" max="120" value="6">
+            <div class="value-display">
+                <span>1</span>
+                <span id="intervalNumValue">6</span>
+                <span>120</span>
+            </div>
+        </div>
+
+        <div class="slider-container">
+            <label for="totalWealth">总财富量:</label>
+            <input type="range" id="totalWealth" min="100" max="9999999" value="3396815" step="1">
+            <input type="number" id="totalWealthInput" class="number-input" min="100" max="9999999" value="3396815">
+            <div class="value-display">
+                <span>100</span>
+                <span id="totalWealthValue">3,396,815</span>
+                <span>9,999,999</span>
+            </div>
+        </div>
+
+        <button id="updateBtn">更新图表</button>
+        <div class="loading" id="loadingIndicator">计算中，请稍候...</div>
+        <div class="error" id="errorMessage"></div>
+
+        <div class="n-sequence" id="maleNSequence">
+            <h4>男性系统 (B卡):</h4>
+            <div><strong>总人数:</strong> <span id="maleTotalCount">0</span></div>
+            <pre id="maleNValues">等待计算...</pre>
+        </div>
+
+        <div class="n-sequence" id="femaleNSequence">
+            <h4>女性系统 (A卡):</h4>
+            <div><strong>总人数:</strong> <span id="femaleTotalCount">0</span></div>
+            <pre id="femaleNValues">等待计算...</pre>
+        </div>
+
+        <div class="info">
+            <h3>系统说明:</h3>
+            <p><strong>男性系统 (B卡)</strong>: 代表绩效导向分配，基尼系数会随人数增加而上升</p>
+            <p><strong>女性系统 (A卡)</strong>: 代表保底分配方式，保持稳定的基尼系数</p>
+            <p><strong>基尼系数</strong>: 衡量不平等程度(0=完全平等，1=完全不平等)</p>
+            <p><strong>提示</strong>: 人数设置较大时计算可能需要几秒钟</p>
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <div class="chart-wrapper" id="giniPlot">
+            <div class="loading" id="plotLoading">图表加载中...</div>
+        </div>
+
+        <div class="chart-row">
+            <div class="chart-col">
+                <div class="chart-wrapper" id="malePopulationPlot"></div>
+            </div>
+            <div class="chart-col">
+                <div class="chart-wrapper" id="femalePopulationPlot"></div>
+            </div>
+        </div>
+
+        <div class="chart-row">
+            <div class="chart-col">
+                <div class="chart-wrapper" id="maleWealthPlot"></div>
+            </div>
+            <div class="chart-col">
+                <div class="chart-wrapper" id="femaleWealthPlot"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 获取DOM元素
+        const maleNumSlider = document.getElementById('maleNum');
+        const femaleNumSlider = document.getElementById('femaleNum');
+        const intervalNumSlider = document.getElementById('intervalNum');
+        const totalWealthSlider = document.getElementById('totalWealth');
+        const maleNumInput = document.getElementById('maleNumInput');
+        const femaleNumInput = document.getElementById('femaleNumInput');
+        const intervalNumInput = document.getElementById('intervalNumInput');
+        const totalWealthInput = document.getElementById('totalWealthInput');
+        const maleNumValue = document.getElementById('maleNumValue');
+        const femaleNumValue = document.getElementById('femaleNumValue');
+        const intervalNumValue = document.getElementById('intervalNumValue');
+        const totalWealthValue = document.getElementById('totalWealthValue');
+        const updateBtn = document.getElementById('updateBtn');
+        const giniPlot = document.getElementById('giniPlot');
+        const malePopulationPlot = document.getElementById('malePopulationPlot');
+        const femalePopulationPlot = document.getElementById('femalePopulationPlot');
+        const maleWealthPlot = document.getElementById('maleWealthPlot');
+        const femaleWealthPlot = document.getElementById('femaleWealthPlot');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const errorMessage = document.getElementById('errorMessage');
+        const plotLoading = document.getElementById('plotLoading');
+        const maleNValues = document.getElementById('maleNValues');
+        const femaleNValues = document.getElementById('femaleNValues');
+        const maleTotalCount = document.getElementById('maleTotalCount');
+        const femaleTotalCount = document.getElementById('femaleTotalCount');
+
+        // 同步滑块和数字输入框
+        function syncInputs(slider, input, display) {
+            slider.addEventListener('input', function() {
+                input.value = this.value;
+                display.textContent = Number(this.value).toLocaleString();
+            });
+
+            input.addEventListener('change', function() {
+                const value = Math.min(Math.max(this.value, this.min), this.max);
+                this.value = value;
+                slider.value = value;
+                display.textContent = Number(value).toLocaleString();
+            });
+        }
+
+        // 初始化同步
+        syncInputs(maleNumSlider, maleNumInput, maleNumValue);
+        syncInputs(femaleNumSlider, femaleNumInput, femaleNumValue);
+        syncInputs(intervalNumSlider, intervalNumInput, intervalNumValue);
+        syncInputs(totalWealthSlider, totalWealthInput, totalWealthValue);
+
+        // 更新显示值
+        function updateDisplayValues() {
+            maleNumValue.textContent = Number(maleNumSlider.value).toLocaleString();
+            femaleNumValue.textContent = Number(femaleNumSlider.value).toLocaleString();
+            intervalNumValue.textContent = intervalNumSlider.value;
+            totalWealthValue.textContent = Number(totalWealthSlider.value).toLocaleString();
+        }
+
+        // 初始化显示值
+        updateDisplayValues();
+
+        // 优化后的区间计算函数
+        function calculateIntervals(start, end, count) {
+            const step = (end - start) / count;
+            const values = [];
+            for (let i = 0; i <= count; i++) {
+                values.push(start + i * step);
+            }
+            return values;
+        }
+
+        // 创建漏斗图
+        function createFunnelPlot(data, labels, title, containerId, color) {
+            const maxVal = Math.max(...data);
+            const baseValues = data.map(d => (maxVal - d) / 2);
+
+            const trace = {
+                x: data,
+                y: labels,
+                type: 'bar',
+                orientation: 'h',
+                marker: {
+                    color: color,
+                    line: {
+                        width: 1,
+                        color: 'rgba(0,0,0,0.5)'
+                    }
+                },
+                base: baseValues,
+                hoverinfo: 'x',
+                text: data.map(d => d.toLocaleString()),
+                textposition: 'inside'
+            };
+
+            const annotations = data.map((d, i) => ({
+                x: maxVal / 2,
+                y: labels[i],
+                text: d.toLocaleString(),
+                showarrow: false,
+                font: {
+                    color: 'black',
+                    weight: 'bold'
+                },
+                xanchor: 'center'
+            }));
+
+            const layout = {
+                title: title,
+                xaxis: {
+                    showgrid: false,
+                    zeroline: false,
+                    showticklabels: false,
+                    range: [0, maxVal * 1.1]
+                },
+                yaxis: {
+                    showgrid: false,
+                    zeroline: false
+                },
+                margin: {
+                    l: 100,
+                    r: 50,
+                    b: 50,
+                    t: 50,
+                    pad: 4
+                },
+                annotations: annotations,
+                bargap: 0.2,
+                showlegend: false
+            };
+
+            Plotly.newPlot(containerId, [trace], layout);
+        }
+
+        // 计算基尼系数和绘制图表
+        function calculateAndPlot() {
+            // 显示加载状态
+            updateBtn.disabled = true;
+            loadingIndicator.style.display = 'block';
+            errorMessage.style.display = 'none';
+            plotLoading.style.display = 'block';
+
+            // 异步计算防止界面冻结
+            setTimeout(() => {
+                try {
+                    const male_num = parseInt(maleNumSlider.value);
+                    const female_num = parseInt(femaleNumSlider.value);
+                    const total_wealth = parseInt(totalWealthSlider.value);
+                    const n = parseInt(intervalNumSlider.value);
+
+                    if (male_num <= 0 || female_num <= 0 || total_wealth <= 0 || n <= 0) {
+                        throw new Error("所有参数必须为正数");
+                    }
+
+                    // 定义计算洛伦兹曲线和基尼系数的函数
+                    function compute_lorenz_curve(num_samples, total_wealth, intervals, t_values, label) {
+                        const points_in_intervals = new Array(intervals.length - 1).fill(0);
+
+                        // 计算每个区间内的点数
+                        for (const value of t_values) {
+                            for (let i = 0; i < intervals.length - 1; i++) {
+                                if (value >= intervals[i] && value < intervals[i + 1]) {
+                                    points_in_intervals[i]++;
+                                    break;
+                                }
+                            }
+                        }
+
+                        // 计算实际使用的样本数
+                        const actual_samples = points_in_intervals.reduce((a, b) => a + b, 0);
+                        if (actual_samples === 0) {
+                            return {
+                                gini: 1,
+                                points: points_in_intervals,
+                                wealth_per_person: new Array(points_in_intervals.length).fill(0),
+                                sequence: [],
+                                cp: [0, 1],
+                                cw: [0, 1],
+                                middle_index: 0,
+                                intervals: intervals,
+                                t_values: t_values,
+                                actual_samples: 0,
+                                total_wealth_actual: 0
+                            };
+                        }
+
+                        // 计算每个区间的财富分配
+                        const wealth_per_interval = total_wealth / (intervals.length - 1);
+                        const wealth_per_person = points_in_intervals.map(count =>
+                            count > 0 ? Math.floor(wealth_per_interval / count) : 0
+                        );
+
+                        // 计算财富序列
+                        const sequence = [];
+                        for (let i = 0; i < points_in_intervals.length; i++) {
+                            const count = points_in_intervals[i];
+                            if (count > 0) {
+                                for (let j = 0; j < count; j++) {
+                                    sequence.push(wealth_per_person[i]);
+                                }
+                            }
+                        }
+
+                        // 计算基尼系数
+                        sequence.sort((a, b) => a - b);
+                        const sample_count = sequence.length;
+                        const cw = [0];
+                        let sum = 0;
+
+                        for (let i = 0; i < sample_count; i++) {
+                            sum += sequence[i];
+                            cw.push(sum);
+                        }
+
+                        const total_wealth_actual = cw[cw.length - 1] || 1;
+                        for (let i = 0; i < cw.length; i++) {
+                            cw[i] = cw[i] / total_wealth_actual;
+                        }
+
+                        const cp = [0];
+                        for (let i = 1; i <= sample_count; i++) {
+                            cp.push(i / sample_count);
+                        }
+
+                        let B = 0;
+                        for (let i = 1; i <= sample_count; i++) {
+                            B += (cw[i] + cw[i - 1]) * (cp[i] - cp[i - 1]) / 2;
+                        }
+
+                        const A = 0.5 - B;
+                        const gini_coefficient = A / (A + B);
+
+                        // 找到中间点用于标记
+                        const middle_index = Math.floor(cp.length / 2);
+
+                        return {
+                            gini: gini_coefficient,
+                            points: points_in_intervals,
+                            wealth_per_person: wealth_per_person,
+                            sequence: sequence,
+                            cp: cp,
+                            cw: cw,
+                            middle_index: middle_index,
+                            intervals: intervals,
+                            t_values: t_values,
+                            actual_samples: actual_samples,
+                            total_wealth_actual: total_wealth_actual
+                        };
+                    }
+
+                    // 男性系统计算
+                    const male_intervals = [];
+                    for (let i = 2; i < 3 + n; i++) {
+                        male_intervals.push(Math.pow(2, i) * Math.PI);
+                    }
+
+                    const male_t_values = calculateIntervals(
+                        male_intervals[0],
+                        male_intervals[male_intervals.length - 1],
+                        male_num
+                    );
+
+                    const male_result = compute_lorenz_curve(male_num, total_wealth, male_intervals, male_t_values, 'Male');
+
+                    // 女性系统计算
+                    const female_intervals = [2 * Math.PI];
+                    for (let i = 1; i <= n; i++) {
+                        female_intervals.push(female_intervals[female_intervals.length - 1] + (2 * i - 1) * 2 * Math.PI);
+                    }
+
+                    const female_t_values = calculateIntervals(
+                        2 * Math.PI,
+                        female_intervals[female_intervals.length - 1],
+                        female_num
+                    );
+
+                    const female_result = compute_lorenz_curve(female_num, total_wealth, female_intervals, female_t_values, 'Female');
+
+                    // 更新显示信息
+                    maleTotalCount.textContent = male_result.actual_samples.toLocaleString();
+                    femaleTotalCount.textContent = female_result.actual_samples.toLocaleString();
+
+                    // 更新n值数列显示
+                    maleNValues.textContent = male_intervals.slice(0, -1).map((val, i) =>
+                        `区间 ${i+1}: ${val.toFixed(2)} (人数: ${male_result.points[i]}, 每人财富: ${male_result.wealth_per_person[i].toLocaleString()})`
+                    ).join('\n');
+
+                    femaleNValues.textContent = female_intervals.slice(0, -1).map((val, i) =>
+                        `区间 ${i+1}: ${val.toFixed(2)} (人数: ${female_result.points[i]}, 每人财富: ${female_result.wealth_per_person[i].toLocaleString()})`
+                    ).join('\n');
+
+                    // 创建洛伦兹曲线图
+                    const equalityLine = {
+                        x: [0, 1],
+                        y: [0, 1],
+                        mode: 'lines',
+                        name: '平等线',
+                        line: {color: 'red'}
+                    };
+
+                    const maleLorenz = {
+                        x: male_result.cp,
+                        y: male_result.cw,
+                        mode: 'lines',
+                        name: '男性系统 (B卡) 洛伦兹曲线',
+                        line: {dash: 'dash', color: '#3498db'}
+                    };
+
+                    const maleMiddlePoint = {
+                        x: [male_result.cp[male_result.middle_index]],
+                        y: [male_result.cw[male_result.middle_index]],
+                        mode: 'markers',
+                        marker: {size: 10, color: '#3498db'},
+                        name: '男性系统中点'
+                    };
+
+                    const femaleLorenz = {
+                        x: female_result.cp,
+                        y: female_result.cw,
+                        mode: 'lines',
+                        name: '女性系统 (A卡) 洛伦兹曲线',
+                        line: {dash: 'dot', color: '#e74c3c'}
+                    };
+
+                    const femaleMiddlePoint = {
+                        x: [female_result.cp[female_result.middle_index]],
+                        y: [female_result.cw[female_result.middle_index]],
+                        mode: 'markers',
+                        marker: {size: 10, color: '#e74c3c'},
+                        name: '女性系统中点'
+                    };
+
+                    // 图表布局
+                    const lorenzLayout = {
+                        title: {
+                            text: `男性系统基尼系数: ${male_result.gini.toFixed(3)} (人数: ${male_result.actual_samples.toLocaleString()})<br>` +
+                                  `女性系统基尼系数: ${female_result.gini.toFixed(3)} (人数: ${female_result.actual_samples.toLocaleString()})`,
+                            x: 0.5,
+                            xanchor: 'center',
+                            font: {size: 14}
+                        },
+                        xaxis: {
+                            title: '人口百分比',
+                            tickformat: ',.0%',
+                            range: [0, 1]
+                        },
+                        yaxis: {
+                            title: '财富百分比',
+                            tickformat: ',.0%',
+                            range: [0, 1]
+                        },
+                        legend: {
+                            yanchor: "top",
+                            y: 0.99,
+                            xanchor: "left",
+                            x: 0.01
+                        },
+                        margin: {t: 100}
+                    };
+
+                    // 绘制洛伦兹曲线图
+                    plotLoading.style.display = 'none';
+                    Plotly.newPlot(giniPlot,
+                        [equalityLine, maleLorenz, maleMiddlePoint, femaleLorenz, femaleMiddlePoint],
+                        lorenzLayout);
+
+                    // 创建人数分布漏斗图
+                    const malePopulationLabels = male_result.points.map((_, i) => `区间 ${i+1}`);
+                    const femalePopulationLabels = female_result.points.map((_, i) => `区间 ${i+1}`);
+
+                    createFunnelPlot(
+                        male_result.points,
+                        malePopulationLabels,
+                        '男性系统人数分布 (B卡)',
+                        'malePopulationPlot',
+                        '#3498db'
+                    );
+
+                    createFunnelPlot(
+                        female_result.points,
+                        femalePopulationLabels,
+                        '女性系统人数分布 (A卡)',
+                        'femalePopulationPlot',
+                        '#e74c3c'
+                    );
+
+                    // 创建财富分布漏斗图
+                    createFunnelPlot(
+                        male_result.wealth_per_person,
+                        malePopulationLabels,
+                        '男性系统每人财富值 (B卡)',
+                        'maleWealthPlot',
+                        '#2980b9'
+                    );
+
+                    createFunnelPlot(
+                        female_result.wealth_per_person,
+                        femalePopulationLabels,
+                        '女性系统每人财富值 (A卡)',
+                        'femaleWealthPlot',
+                        '#c0392b'
+                    );
+
+                } catch (error) {
+                    errorMessage.textContent = `错误: ${error.message}`;
+                    errorMessage.style.display = 'block';
+                    console.error(error);
+                } finally {
+                    updateBtn.disabled = false;
+                    loadingIndicator.style.display = 'none';
+                }
+            }, 50);
+        }
+
+        // 初始计算和绘图
+        calculateAndPlot();
+
+        // 点击按钮更新图表
+        updateBtn.addEventListener('click', calculateAndPlot);
+
+        // 输入框回车键触发更新
+        [maleNumInput, femaleNumInput, intervalNumInput, totalWealthInput].forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    calculateAndPlot();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
