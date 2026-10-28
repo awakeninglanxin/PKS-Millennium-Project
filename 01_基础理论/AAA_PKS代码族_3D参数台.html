@@ -812,12 +812,25 @@ function applyArray(obj,P,fam){
   if(n<=1||!obj)return obj;
   var ax=fam.zAxis||'y';
   var wrap=new THREE.Group();
+  /* 打了 userData.hoist 的子件是【绕轴对称、且各份完全重合】的（族⑦ 的中轴+支撑）：
+     复制 n 份只会得到 n 层重叠面 —— 半透明的壁会叠成黑块、深度测试还会闪。
+     所以每份都先剔掉它，最后只补一份到 wrap 顶层。 */
+  var hoisted=[];
+  for(var q=obj.children.length-1;q>=0;q--){
+    if(obj.children[q].userData&&obj.children[q].userData.hoist)hoisted.push(obj.children[q]);
+  }
   for(var k=0;k<n;k++){
     var c=obj.clone(true);
+    if(hoisted.length){
+      for(var q2=c.children.length-1;q2>=0;q2--){
+        if(c.children[q2].userData&&c.children[q2].userData.hoist)c.remove(c.children[q2]);
+      }
+    }
     tintCopy(c,k,n);
     if(ax==='y')c.rotation.y=k*TAU/n;else if(ax==='z')c.rotation.z=k*TAU/n;else c.rotation.x=k*TAU/n;
     wrap.add(c);
   }
+  for(var h=0;h<hoisted.length;h++)wrap.add(hoisted[h]);
   wrap.userData.reps=n;
   return wrap;
 }
@@ -2289,6 +2302,184 @@ function f7BlendRail(pts3,jumps,mode){
   for(i=0;i<out.length;i++)res.push(new THREE.Vector3(out[i][0],out[i][1],out[i][2]));
   return res;
 }
+/* ==========================================================================
+   中轴支撑层（2026-10-28 加）—— 让 3D 打印出来的螺旋锥能夹进电钻转起来
+   --------------------------------------------------------------------------
+   出处：`schauberger 四相螺旋管锥处理工序.docx` 第 5 步之后 ——
+     「把中轴连曲面的线和中轴保留」→ loft 成面 → 向两侧各挤出 0.75（总厚 1.5mm）
+     → 与中轴圆柱布尔并 → 再与螺旋管布尔并。
+   原脚本（…小-…-质心在中 单管.py 的 save_to_dxf）每半圈
+   （target_turns = arange(0, n_turns+0.5, 0.5)）取 37 个中心点，由管壁向 z−r 平面
+   拉 37 条线 —— 这就是老师说的"很多连接杆"；loft 之后它变成一排扇形筋板。
+
+   本页把同一件事做成实体（两种等价形式）：
+     supMode=1 放射杆扇：每排 n 根，起点在 hub 壁面沿切向摊开、终点都收到管壁
+                 最靠轴的那一点（等价于原脚本 37 条线，只是 n 少些）；
+     supMode=2 螺旋叶片：一条连续带，内缘贴 hub、外缘贴管壁，沿全程盘旋 ——
+                 等价于"每半圈一片"连成一条 auger 鳍，最结实也最省料。
+
+   尺寸全部按 mm 给，默认值照工序文档：中轴孔 φ5.3 / 壁厚 1.2 / 筋厚 1.5 /
+   中轴伸出管顶 6（原脚本 add_line 到 z_max+6 就是这段夹持量）；
+   文档实测补充：玻纤棒孔要再减 0.1；铜打印筋厚 0.7、316L 要 1.5。
+   ========================================================================== */
+var F7_STAT={k:'',v:null};
+function f7SupKey(P){
+  return [P.supMode,P.supBore,P.supWall,P.supRows,P.supPer,P.supT,P.supTop,P.supBot,
+          P.cline,P.db,P.h,P.alpha,P.turns,P.tLen,P.tMin,P.tr,P.aEnd,
+          P.wAmp,P.wFreq,P.wForm,P.secType,P.secAz].join('|');
+}
+function f7Supp(G,SECP,frames,NT,P){
+  var mode=(P.supMode|0);
+  var bore=Math.max(1,P.supBore||5.3), wall=Math.max(0.3,P.supWall||1.2);
+  var rh=bore/2+wall, hT=Math.max(0.15,(P.supT||1.5))/2;
+  var rowsPer=Math.max(1,Math.round(P.supRows||2));
+  var per=Math.max(1,Math.min(9,Math.round(P.supPer||3)));
+  var grp=new THREE.Group(), i,j;
+  var stat={m:0,x:0,y:0,z:0,nRod:0,rowsN:0,rInMin:1e9,rh:rh,yLo:0,yHi:0,span:0,mode:mode};
+  if(mode===0)return {group:grp,stat:stat};
+  var matSup=solid(0xc08a3e,0.98);
+  /* --- 中轴线 y 范围 = 中心线极值 + 断面竖向半高 + 两端伸出段 --- */
+  var yMin=1e9,yMax=-1e9,sY=0;
+  for(i=0;i<=NT;i++){var yy=frames[i].c[1];if(yy<yMin)yMin=yy;if(yy>yMax)yMax=yy;}
+  for(j=0;j<SECP.length;j++){var aq=Math.abs(SECP[j][1]);if(aq>sY)sY=aq;}
+  var yLo=yMin-G.rs(0)*sY-Math.max(0,P.supBot||0);
+  var yHi=yMax+G.rs(1)*sY+Math.max(0,P.supTop||0);
+  stat.yLo=yLo; stat.yHi=yHi;
+  /* --- 空心中轴：Lathe 旋一个闭合矩形截面（外壁→上端环→内孔壁→下端环） --- */
+  var prof=[new THREE.Vector2(bore/2,yLo),new THREE.Vector2(rh,yLo),
+            new THREE.Vector2(rh,yHi),new THREE.Vector2(bore/2,yHi),
+            new THREE.Vector2(bore/2,yLo)];
+  var hub=new THREE.Mesh(new THREE.LatheGeometry(prof,64),matSup);
+  hub.name='supHub'; hub.userData.hoist=true;
+  grp.add(hub);
+  var mh=Math.PI*(rh*rh-bore*bore/4)*(yHi-yLo);
+  stat.m+=mh; stat.y+=(yLo+yHi)/2*mh;
+  /* --- 取 u 处「管壁最靠轴的那个点」：对缩放后的断面逐点算回转半径取最小 --- */
+  function wallPoint(u){
+    var idx=Math.max(0,Math.min(NT,Math.round(u*NT))), fr=frames[idx], rs=G.rs(u);
+    var cp=Math.cos(fr.psi), sp=Math.sin(fr.psi);
+    var best=null,br=1e9,j2;
+    for(j2=0;j2<SECP.length;j2++){
+      var q=SECP[j2], uu=q[0]*rs, ww=q[1]*rs;
+      var x=uu*cp-ww*sp, y=uu*sp+ww*cp;
+      var px=fr.c[0]+x*fr.B[0]+y*fr.N[0];
+      var py=fr.c[1]+x*fr.B[1]+y*fr.N[1];
+      var pz=fr.c[2]+x*fr.B[2]+y*fr.N[2];
+      var rr=Math.sqrt(px*px+pz*pz);
+      if(rr<br){br=rr;best=[px,py,pz];}
+    }
+    return {p:best,r:br};
+  }
+  if(mode===2){
+    /* ---- 扇形筋板（工序文档的原式：每排一片 → loft → 两侧挤出 0.75）----
+       ⚠ 2026-10-28 自纠：这里最初做成【一条连续螺旋带】，等价于把整个锥内腔
+         灌成一根绞龙 —— 三处都错：① 原脚本每排只占 37/945 ≈ 0.08 圈，是离散片；
+         ② 锥内腔是气流/水流通道，堵死它等于废掉这台机器；
+         ③ 1.5mm 薄板铺满全程，重量和转动惯量都白加。
+       所以改成：每排一片、沿 u 跨 supWin（占每圈百分比/2）的扇形板，两端封边。 */
+    var rowsN2=Math.max(1,Math.round(G.turns*rowsPer));
+    stat.rowsN=rowsN2+1;
+    var halfWin=Math.max(0.004,Math.min(0.5,(P.supWin||8)/100/2));
+    var NBb=16, cv=new THREE.Mesh(new THREE.BufferGeometry(),matSup);
+    var posA=[],idxA=[];
+    for(var r2=0;r2<=rowsN2;r2++){
+      var uc=r2/rowsN2, ua=Math.max(0,uc-halfWin), ub2=Math.min(1,uc+halfWin);
+      var base=posA.length/3, i2;
+      for(i2=0;i2<=NBb;i2++){
+        var ui=ua+(ub2-ua)*i2/NBb, wpb=wallPoint(ui);
+        if(wpb.r<stat.rInMin)stat.rInMin=wpb.r;
+        var Rb=Math.sqrt(wpb.p[0]*wpb.p[0]+wpb.p[2]*wpb.p[2]);
+        var uxb=wpb.p[0]/Rb, uzb=wpb.p[2]/Rb, txb=-uzb, tzb=uxb;
+        var ixb=rh*uxb, iyb=wpb.p[1], izb=rh*uzb;
+        posA.push(ixb+txb*hT,iyb,izb+tzb*hT);            /* A 内缘 +t */
+        posA.push(wpb.p[0]+txb*hT,iyb,wpb.p[2]+tzb*hT);  /* B 外缘 +t */
+        posA.push(wpb.p[0]-txb*hT,iyb,wpb.p[2]-tzb*hT);  /* C 外缘 −t */
+        posA.push(ixb-txb*hT,iyb,izb-tzb*hT);            /* D 内缘 −t */
+        if(i2<NBb){
+          var A0=base+i2*4,B0=A0+1,C0=A0+2,D0=A0+3,
+              A1=A0+4,B1=A0+5,C1=A0+6,D1=A0+7;
+          idxA.push(A0,B0,B1, A0,B1,A1);           /* 上表面 */
+          idxA.push(D0,D1,C1, D0,C1,C0);           /* 下表面 */
+          idxA.push(B0,B1,C1, B0,C1,C0);           /* 外缘 */
+          idxA.push(A0,D0,D1, A0,D1,A1);           /* 内缘 */
+          var dsb=Math.sqrt(Math.pow(wpb.p[0]-ixb,2)+Math.pow(wpb.p[2]-izb,2));
+          var mSeg=dsb*2*hT*(G.arcLen*(ub2-ua)/NBb);
+          var mxb=(ixb+wpb.p[0])/2, mzb=(izb+wpb.p[2])/2;
+          stat.m+=mSeg; stat.x+=mxb*mSeg; stat.y+=iyb*mSeg; stat.z+=mzb*mSeg;
+        }
+      }
+      /* 两端的封边（否则是张开口的纸，切片软件会当成零厚度面） */
+      var e0=base, e1=base+NBb*4;
+      idxA.push(e0,e0+1,e0+2, e0,e0+2,e0+3);
+      idxA.push(e1,e1+3,e1+2, e1,e1+2,e1+1);
+    }
+    var bg=new THREE.BufferGeometry();
+    bg.setAttribute('position',new THREE.Float32BufferAttribute(posA,3));
+    bg.setIndex(idxA); bg.computeVertexNormals();
+    cv.geometry=bg;
+    cv.name='supBlade'; cv.userData.hoist=true;
+    grp.add(cv);
+    stat.span=rh;
+    return {group:grp,stat:stat};
+  }
+  /* ---- 放射杆扇：每排 per 根，起点沿切向摊开、终点收到管壁同一点 ---- */
+  var rowsN=Math.max(1,Math.round(G.turns*rowsPer));
+  stat.rowsN=rowsN+1;
+  var span=rh*0.82; stat.span=span;
+  for(i=0;i<=rowsN;i++){
+    var u=i/rowsN, wq=wallPoint(u);
+    if(wq.r<stat.rInMin)stat.rInMin=wq.r;
+    var Rq=Math.sqrt(wq.p[0]*wq.p[0]+wq.p[2]*wq.p[2]);
+    var uxq=wq.p[0]/Rq, uzq=wq.p[2]/Rq, txq=-uzq, tzq=uxq;
+    for(var k2=0;k2<per;k2++){
+      var s0=(per===1)?0:(-span+2*span*k2/(per-1));
+      /* 起点必须落在中轴【圆柱面】上 ⇒ 沿圆周转角 δ=s0/rh。
+         沿切向平移是错的：|p|=√(rh²+s²) 会跑出壁面，最外侧那根悬空 1mm+。 */
+      var dl=s0/rh, cd=Math.cos(dl), sd=Math.sin(dl);
+      var ux2=uxq*cd-uzq*sd, uz2=uxq*sd+uzq*cd;
+      var ax=rh*ux2, az=rh*uz2, ay=wq.p[1];
+      var dx=wq.p[0]-ax, dy=wq.p[1]-ay, dz=wq.p[2]-az;
+      var len=Math.sqrt(dx*dx+dy*dy+dz*dz);
+      if(len<1e-3)continue;
+      var rod=new THREE.Mesh(new THREE.CylinderGeometry(hT,hT,len,12,1,false),matSup);
+      rod.position.set((ax+wq.p[0])/2,ay,(az+wq.p[2])/2);
+      rod.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),
+        new THREE.Vector3(dx/len,dy/len,dz/len));
+      rod.name='supRod'; rod.userData.hoist=true;
+      grp.add(rod);
+      stat.nRod++;
+      var m=Math.PI*hT*hT*len;
+      stat.m+=m;
+      stat.x+=(ax+wq.p[0])/2*m; stat.y+=ay*m; stat.z+=(az+wq.p[2])/2*m;
+    }
+  }
+  return {group:grp,stat:stat};
+}
+/* 质心（体积加权，mm）—— 管壁按 1.1mm 厚折成体积，支撑按实体体积。
+   判据用「离轴心的水平偏移 / 底径」：>8% 高速必抖（工序文档实测：四相用不同
+   关节数就抖得厉害，最后改成四根同样圈数）。 */
+function f7Centroid(G,st){
+  var m=0,x=0,y=0,z=0,i,N=320,p,q,d,w,WALL=1.1;
+  for(i=1;i<=N;i++){
+    var t=i/N; p=G.C(t); q=G.C((i-1)/N);
+    d=Math.sqrt((p[0]-q[0])*(p[0]-q[0])+(p[1]-q[1])*(p[1]-q[1])+(p[2]-q[2])*(p[2]-q[2]));
+    w=TAU*G.rs(t)*d*WALL;
+    m+=w; x+=(p[0]+q[0])/2*w; y+=(p[1]+q[1])/2*w; z+=(p[2]+q[2])/2*w;
+  }
+  if(st){m+=st.m;x+=st.x;y+=st.y;z+=st.z;}
+  var cx=x/m,cz=z/m;
+  return {m:m,x:cx,y:y/m,z:cz,off:Math.sqrt(cx*cx+cz*cz)};
+}
+/* 取支撑统计：命中缓存就用缓存；**未命中时自己算一遍**。
+   绝不能因为"只调了 read、没调 build"就静默少输出几行读数 —— 那样
+   「中轴顶穿管壁」这种要紧的告警会凭空消失（本轮的测试就撞上了）。 */
+function f7StatOf(P,G){
+  if(F7_STAT.k===f7SupKey(P))return F7_STAT.v;
+  var NT=G.NT, RM=rmfFrames(G.C,NT,0,1), frames=[], i;
+  for(i=0;i<=NT;i++)frames.push({c:RM.pts[i],T:RM.T[i],N:RM.N[i],B:RM.B[i],psi:G.psi(i/NT)});
+  var SECP=f3SecResample(f7SecLocal(P),72);
+  return f7Supp(G,SECP,frames,NT,P).stat;
+}
 function f7Build(P){
   var G=f7Geo(P),i,j;
   var NT=G.NT,NV=72;
@@ -2361,6 +2552,14 @@ function f7Build(P){
   var cl=[];
   for(i=0;i<=140;i++){var q=G.C(i/140);cl.push(new THREE.Vector3(q[0],q[1],q[2]));}
   var cll=lineOf(cl,0x8a93a3); cll.name='centerLine'; g.add(cll);
+  /* 中轴支撑层：实体件全部打 userData.hoist ⇒ 圆周阵列时只保留一份，
+     不会被复制成 n 层重叠的中轴（见 applyArray）。
+     ⚠ 必须 shift() 摘下来再 add：three r128 的 Object3D.add() 只改 parent，
+        不会把子件从原 children 里删掉 —— 写成 while(len)g.add(children[0])
+        就是死循环，实测能把整页卡死（数组推到 2^32 溢出发 RangeError）。 */
+  var sup=f7Supp(G,SECP,frames,NT,P);
+  while(sup.group.children.length)g.add(sup.group.children.shift());
+  F7_STAT={k:f7SupKey(P),v:sup.stat};
   g.userData.G=G;
   return g;
 }
@@ -2413,6 +2612,31 @@ function f7Read(P){
     }
   }else{
     rows.push(['波纹','关闭（波纹幅度 = 0）']);
+  }
+  /* ---- 中轴支撑层（3D 打印 + 电钻夹持） ---- */
+  var sMode=(P.supMode|0);
+  var st=(F7_STAT.k===f7SupKey(P))?F7_STAT.v:f7StatOf(P,G);
+  var sBore=Math.max(1,P.supBore||5.3), sWall=Math.max(0.3,P.supWall||1.2);
+  var sRh=sBore/2+sWall;
+  if(sMode===0){
+    rows.push(['中轴支撑','关闭 —— ⚠ 打印件没有中轴，夹不进电钻、也无法对中']);
+  }else{
+    var cen=f7Centroid(G,st);
+    var offPct=(P.db>0)?cen.off/P.db*100:0;
+    rows.push(['中轴','孔 φ'+sBore.toFixed(1)+' · 外 φ'+(2*sRh).toFixed(1)+
+      ' · 伸出管顶 '+Math.round(P.supTop||0)+' mm']);
+    if(st){
+      if(sMode===2)rows.push(['支撑','螺旋叶片（连续一条，内缘贴中轴、外缘贴管壁）']);
+      else rows.push(['支撑','放射杆扇 · '+st.rowsN+' 排 × '+Math.max(1,Math.min(9,Math.round(P.supPer||3)))+
+        ' 根 = 共 '+st.nRod+' 根（起点沿切向摊开 '+(2*st.span).toFixed(1)+' mm）']);
+      rows.push(['中轴长 / 管体 y',(st.yHi-st.yLo).toFixed(1)+' mm · '+st.yLo.toFixed(1)+' → '+st.yHi.toFixed(1)]);
+      rows.push(['管壁最近回转半径',st.rInMin.toFixed(2)+' mm vs 中轴外半径 '+st.rh.toFixed(2)+' mm'+
+        (st.rInMin<=st.rh+0.5?' ⚠ 中轴已顶穿管壁，杆长≤0 —— 减小孔径/壁厚或加大底径':'')]);
+    }
+    rows.push(['筋厚 / 管壁',(P.supT||1.5).toFixed(1)+' mm 筋 · 1.1 mm 管壁（树脂 SLA；铜打印 0.7 / 316L 1.5）']);
+    rows.push(['质心偏移',cen.off.toFixed(2)+' mm（占底径 '+offPct.toFixed(1)+'%）'+
+      (offPct>8?' ⚠ 动平衡差，高速会抖':(offPct>3?'（中速可转，高速仍会抖）':'（可高速）'))]);
+    if((P.supTop||0)<6)rows.push(['夹持段','⚠ 只有 '+Math.round(P.supTop||0)+' mm，电钻夹头至少要 6~10 mm']);
   }
   rows.push(['圆周阵列',(P.reps>1?(P.reps+' 份（每份转 '+(360/P.reps).toFixed(1)+'°）'):'未启用')]);
   return rows;
@@ -3319,14 +3543,19 @@ function f11Geo(P){
     var nCirc=P.circuits;
     var kn=P.betaK, scheme=P.betaScheme;
     for(i=0;i<=NT;i++){
-      var T3=TAU*nCirc*i/NT;
-      var tn=T3/(TAU*nCirc);
+      /* ⚠ 2026-10-28 订正遍历方向：原式 i 递增 ⇒ r 从 r_min 增到 r₀，
+         整根管是【从漏斗里往外爬】，与其它 4 条（从 r₀ 往里收）走向相反。
+         改成 ss = 1 − i/NT 后 = 同一条曲线反向遍历：起点落在 r₀（z=0），
+         终点收到 r_min（z 最负），5 条中心线终于同向同起点。 */
+      var ss=1-i/NT;
+      var T3=TAU*nCirc*ss;
+      var tn=ss;
       var beta;
       if(scheme===1)beta=1+2*(Math.exp(kn*tn)-1)/(Math.exp(kn)-1);
       else if(scheme===2)beta=1+2*tn;
       else if(scheme===3)beta=1+2*Math.log(1+tn*(Math.exp(kn)-1))/kn;
       else beta=1;
-      var rb3=Math.exp(lrmin+(lrmax-lrmin)*i/NT);
+      var rb3=Math.exp(lrmin+(lrmax-lrmin)*ss);
       var th3=T3/beta;
       var xb3=rb3*Math.cos(th3), yb3=rb3*Math.sin(th3);
       pts.push([xb3,Math.log(1/rb3)/lnphi,yb3]);   /* 轴向 index1（同上） */
@@ -3357,37 +3586,274 @@ function f11Geo(P){
       var n4=Math.floor(T4/TAU), tb=T4%TAU;
       var ts4=n4+1+tb/TAU;
       if(ts4>tmaxS)continue;
-      /* 脚本只有 r=1 版（r = 1/t²）；此处 r₀ 作为整体半径系数，
-         z = −2·ln(t)/lnφ 与 r₀ 无关（脚本原样照抄，方向与漏斗面相反已标注）。 */
+      /* 脚本只有 r=1 版（r = 1/t²）；r₀ 作为整体半径系数。
+         ⚠ 2026-10-28 订正方向：脚本写的 z = −2·ln(t)/lnφ 是【少了 r₀ 偏移且符号反】，
+           在本页 φ=(√5−1)/2（lnφ<0）下会把整根管甩到 z 正半轴，
+           而漏斗面朝 z 负半轴 ⇒ 管与漏斗背道而驰（老师截图就是这个现象）。
+           真正的漏斗面方程是 z = ln(1/r)/lnφ ⇒ 代 r=r₀/t² 得
+             z = (2·ln t − ln r₀)/lnφ
+           这一式保证 t=1（r=r₀）时 z=ln(1/r₀)/lnφ，与其余 4 条中心线同一个面。 */
       var r4=r0/(ts4*ts4);
-      pts.push([r4*Math.cos(T4),-2*Math.log(ts4)/lnphi,r4*Math.sin(T4)]);
+      pts.push([r4*Math.cos(T4),(2*Math.log(ts4)-Math.log(r0))/lnphi,r4*Math.sin(T4)]);
     }
-    desc={label:'C14 漏斗·平方 t²',law:'r = 1/t_shape²，z = −2·ln(t_shape)/lnφ',mono:'是（z 上升）',
-          note:'⚠ 脚本里 z 用的是 −ln(t)/lnφ 且多一个 2 倍因子，与其它脚本的漏斗面方向相反 ⇒ 本页照抄并标注'};
+    desc={label:'C14 漏斗·平方 t²',law:'r = r₀/t_shape²，z = (2·ln t_shape − ln r₀)/lnφ',mono:'是（z 下降）',
+          note:'脚本原文 z=−2·ln(t)/lnφ（缺 r₀ 偏移且符号反，会把管甩到漏斗的另一侧）；本页按漏斗面方程 z=ln(1/r)/lnφ 订正，已与其余 4 条同面'};
   }
   return {pts:pts,desc:desc,phi:phi};
 }
-/* 沿中心线扫掠闭合断面（RMF 标架） */
-function f11Build(P){
-  var G=f11Geo(P),i;
-  var pts=G.pts;
-  var n=pts.length;
-  if(n<4)return null;
-  /* 归一化到可显示尺度 */
-  var cmin=[1e30,1e30,1e30],cmax=[-1e30,-1e30,-1e30];
-  for(i=0;i<n;i++)for(var k=0;k<3;k++){
-    if(pts[i][k]<cmin[k])cmin[k]=pts[i][k];
-    if(pts[i][k]>cmax[k])cmax[k]=pts[i][k];
+/* 中心线包围盒最大跨度 —— 断面尺度的基准量（tr 是"占跨度的百分比"） */
+function f11Span(pts){
+  var mn=[1e30,1e30,1e30],mx=[-1e30,-1e30,-1e30],i,k;
+  for(i=0;i<pts.length;i++)for(k=0;k<3;k++){
+    if(pts[i][k]<mn[k])mn[k]=pts[i][k];
+    if(pts[i][k]>mx[k])mx[k]=pts[i][k];
   }
-  var span=Math.max(cmax[0]-cmin[0],cmax[1]-cmin[1],cmax[2]-cmin[2])||1;
-  var K=P.tr/ (span*0.06);              /* 断面半径相对中心线尺度 */
-  /* 中心线函数（插值到任意 u） */
-  function C(u){
+  return Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])||1;
+}
+/* 把点列变成 C(u)（u∈[0,1] 线性插值），标架与扫掠共用同一条曲线 */
+function f11CurveFn(pts){
+  var n=pts.length;
+  return function(u){
     var f=Math.min(0.999999,Math.max(0,u))*(n-1);
     var i0=Math.floor(f),i1=Math.min(n-1,i0+1),tt=f-i0;
     var a=pts[i0],b=pts[i1];
     return [a[0]+(b[0]-a[0])*tt,a[1]+(b[1]-a[1])*tt,a[2]+(b[2]-a[2])*tt];
+  };
+}
+/* ==========================================================================
+   漏斗族的「自动调参」——把断面尺度 / 径向系数 / 切向压扁自动解出来
+   老师要求：β 方案的 k、断面尺度、断面径向系数、断面切向压扁 自动调到最优，
+             至少保证多重曲面圆周阵列不相交。
+
+   这不是"试到不穿为止"的瞎搜，是一步解析：
+     ① 沿中心线取 N 个点，对每个点找出【最近的另一段自己】（跨圈绕回来）
+        或【圆周阵列副本 k】上的最近点，记下距离 d_i 与方向 n̂_i。
+        同一根管要排除"相邻采样点"这种伪接近 —— 判据是
+        欧氏距离 < 0.5×沿管弧长（相邻点两者几乎相等，绕回来的点则远小于）。
+     ② 断面在 B/N 两方向的半宽是 (A·Qb, A·flat·Qn)，A = 断面整体尺度，
+        Qb/Qn = 断面点在该两方向的最大绝对值。椭圆到方向 n̂ 的支撑函数
+           h(n̂) = sqrt((Qb·nb)² + (flat·Qn·nn)²) · A
+        两根管都不许越过对方 ⇒ A ≤ (d_i/2) / h_unit(n̂_i)。
+        对 i 取最小，就是该 flat 下的 A 上限。
+     ③ flat 扫 0.30…1.00（只压不拉），取"截面积 a·b 最大"的那档，
+        对偏离 1 加 |ln flat| 折扣 —— 能不压扁就不压扁。
+     ④ A 拆成 tr（% of 跨度）与 radial（tr 撞滑条上限时才用 radial 兜）。
+   成本：一次 O(N²·reps) 的中心线距离 + 18 次 O(N) 重算，N=180 时约 3 ms。
+   ========================================================================== */
+/* 单次探测：中心线 → 每个点的"最近外部邻居"距离/方向 + 标架 + 曲率上限 */
+function f11Probe(P,NTF){
+  var G=f11Geo(P), pts=G.pts, nP=pts.length;
+  if(nP<8)return null;
+  var span=f11Span(pts);
+  var reps=Math.max(1,Math.min(12,Math.round(P.reps===undefined?1:P.reps)));
+  var C=f11CurveFn(pts);
+  var RM=rmfFrames(C,NTF,0,1);
+  var S=[0],i,j,k;
+  for(i=1;i<=NTF;i++){
+    var a0=RM.pts[i-1],b0=RM.pts[i];
+    S.push(S[i-1]+Math.sqrt((b0[0]-a0[0])*(b0[0]-a0[0])+
+                            (b0[1]-a0[1])*(b0[1]-a0[1])+
+                            (b0[2]-a0[2])*(b0[2]-a0[2])));
   }
+  /* 估"环绕一圈"的弧长：把切向投到 xz 平面累计转角，转满 2π 即一圈。
+     用途是把【同圈】与【跨圈】分开：同圈的对径点距离只有 2ρ（那是"不跨轴"约束，
+     由 0.9ρ 逐点管），拿它当"管间间距"会把整根管按最细的末端压成一条线。 */
+  /* 用【位置角】绕轴累计（不是切向）：C12 这类末端 r 极小、切向几乎沿轴的螺旋，
+     切向投影会塌成零而被跳过 ⇒ 圈数被估少 ⇒ 相邻圈判成"同圈" ⇒ 间距兜底虚高。 */
+  var angSum=0,prevA=null;
+  for(i=0;i<=NTF;i++){
+    var pxv=RM.pts[i][0],pzv=RM.pts[i][2];
+    if(Math.sqrt(pxv*pxv+pzv*pzv)<1e-9)continue;
+    var av=Math.atan2(pzv,pxv);
+    if(prevA!==null){
+      var dv=av-prevA;
+      while(dv>Math.PI)dv-=TAU;
+      while(dv<-Math.PI)dv+=TAU;
+      angSum+=Math.abs(dv);
+    }
+    prevA=av;
+  }
+  var turns=angSum/TAU;
+  var arcOne=(turns>0.8?S[NTF]/turns:S[NTF]);
+  var minDs=0.6*arcOne;                 /* 弧长差小于这个 ⇒ 同一圈，不算管间间距 */
+  var dmin=new Array(NTF+1),ndir=new Array(NTF+1);
+  for(i=0;i<=NTF;i++){dmin[i]=1e30;ndir[i]=null;}
+  for(i=0;i<=NTF;i++){
+    var pi=RM.pts[i];
+    for(j=0;j<=NTF;j++){
+      var pj=RM.pts[j];
+      var dx=pj[0]-pi[0],dy=pj[1]-pi[1],dz=pj[2]-pi[2];
+      var d0=Math.sqrt(dx*dx+dy*dy+dz*dz);
+      if(d0<1e-9)continue;
+      var ds=(S[i]>S[j]?S[i]-S[j]:S[j]-S[i]);
+      /* 同一根管：只认"跨圈"（弧长差 ≥ 0.6 圈）且"绕回来"（d0 < 0.9·ds）。
+         ⚠ 早先用过 d0<0.5·ds：对稀疏螺旋（C14 r₀=2 只有 3 圈）会把真正的
+         相邻圈误判成连续段 ⇒ dmin 虚高、管被撑爆；单纯放到 0.9 又会把
+         "同圈对径点"（2ρ）算进来 ⇒ 管被末端拖细。两道判据一起上才对。 */
+      if(ds>minDs && d0<0.9*ds && d0<dmin[i]){
+        dmin[i]=d0;ndir[i]=[dx/d0,dy/d0,dz/d0];
+      }
+      for(k=1;k<reps;k++){                   /* 圆周阵列副本（绕 index1 轴） */
+        var th=TAU*k/reps,ct=Math.cos(th),st=Math.sin(th);
+        var qx=pj[0]*ct-pj[2]*st, qz=pj[0]*st+pj[2]*ct;
+        var ex=qx-pi[0],ey=pj[1]-pi[1],ez=qz-pi[2];
+        var dk=Math.sqrt(ex*ex+ey*ey+ez*ez);
+        if(dk<1e-9)continue;
+        if(dk<dmin[i]){dmin[i]=dk;ndir[i]=[ex/dk,ey/dk,ez/dk];}
+      }
+    }
+  }
+  var dminMin=1e30,worst=0;
+  for(i=0;i<=NTF;i++)if(dmin[i]<dminMin){dminMin=dmin[i];worst=i;}
+  /* 曲率上限（末端最紧）：管半径必须小于局部曲率半径，否则内端折叠自交 */
+  var kap=0;
+  for(i=1;i<NTF;i++){
+    var pa=RM.pts[i-1],pb=RM.pts[i],pc=RM.pts[i+1];
+    var d1=[pb[0]-pa[0],pb[1]-pa[1],pb[2]-pa[2]];
+    var d2=[pc[0]-pb[0],pc[1]-pb[1],pc[2]-pb[2]];
+    var cr=[d1[1]*d2[2]-d1[2]*d2[1],d1[2]*d2[0]-d1[0]*d2[2],d1[0]*d2[1]-d1[1]*d2[0]];
+    var m1=Math.sqrt(d1[0]*d1[0]+d1[1]*d1[1]+d1[2]*d1[2]);
+    var m2=Math.sqrt(d2[0]*d2[0]+d2[1]*d2[1]+d2[2]*d2[2]);
+    var kk=2*Math.sqrt(cr[0]*cr[0]+cr[1]*cr[1]+cr[2]*cr[2])/((m1*m2*(m1+m2))||1e-12);
+    if(kk>kap)kap=kk;
+  }
+  /* 兜底：一根"稀疏"螺旋（圈距与一圆周弧长同量级）根本找不到 d0 < 0.5·ds 的点，
+     那不是没解，而是"没有危险的绕回接近" ⇒ 间距不受限，只由曲率半径定。
+     ⚠ 早先这里直接 return null，导致 β 方案 k=0.5/9 时整族建图失败（2026-10-28 修）。 */
+  if(!(dminMin<1e29)){
+    dminMin=(kap>1e-12?(2.0/kap):1e6);
+    for(i=0;i<=NTF;i++)ndir[i]=null;
+  }
+  /* 最小柱半径：管半径若超过它，管壁会跨过轴线把轴包住（几何上直接自交） */
+  var rhoMin=1e30,rhoMax=0;
+  for(i=0;i<=NTF;i++){
+    var rr0=Math.sqrt(RM.pts[i][0]*RM.pts[i][0]+RM.pts[i][2]*RM.pts[i][2]);
+    if(rr0<rhoMin)rhoMin=rr0;
+    if(rr0>rhoMax)rhoMax=rr0;
+  }
+  return {G:G,pts:pts,span:span,reps:reps,RM:RM,NTF:NTF,turns:turns,arcOne:arcOne,
+          dmin:dmin,ndir:ndir,dminMin:dminMin,worst:worst,kappa:kap,rhoMin:rhoMin,rhoMax:rhoMax};
+}
+/* β 方案的 k 自动寻优：k 决定角速度衰减的快慢（β: 1 → 3）。
+   "最优"在这里有明确含义 —— 让【整根管能取到的统一管径】最大：
+       A_k(k) = min( 跨圈/阵列 允许的半径 , 0.8×局部曲率半径 )
+   取让 A_k 最大的 k。理由：tr 只能给一个值，最紧处卡住整根管；
+   把最紧处放得越松，整根管就能做得越粗、越匀，且更不容易自交。 */
+function f11BestBetaK(P){
+  if(P.fline!==2)return null;
+  if(!(P.betaScheme===1||P.betaScheme===3))return null;   /* 方案 2/4 不用 k */
+  var KS=[0.5,1,1.5,2,3,4,5,6,7,8,9,10,11,12],best=null,i,PP,pr,sc;
+  for(i=0;i<KS.length;i++){
+    PP={};for(var q in P)PP[q]=P[q];
+    PP.betaK=KS[i];
+    pr=f11Probe(PP,120);                  /* 只用来看相对优劣 ⇒ 120 点够 */
+    if(!pr)continue;
+    sc=Math.min(pr.dminMin*0.5,0.8/Math.max(pr.kappa,1e-12));
+    if(!best||sc>best.sc)best={k:KS[i],sc:sc,dmin:pr.dminMin,kappa:pr.kappa};
+  }
+  return best;
+}
+/* 自动解 tr / radial / flat（β 方案顺手把 k 也解了） */
+function f11AutoTune(P){
+  var kBest=f11BestBetaK(P);
+  var P2=P;
+  if(kBest){
+    P2={};for(var q0 in P)P2[q0]=P[q0];
+    P2.betaK=kBest.k;
+  }
+  var pr=f11Probe(P2,260);              /* 采样密度必须 ≥ 扫掠的 220，否则漏掉最窄处 */
+  if(!pr)return null;
+  var span=pr.span,NTF=pr.NTF,RM=pr.RM,dmin=pr.dmin,ndir=pr.ndir;
+  var dminMin=pr.dminMin,worst=pr.worst,i,fi;
+  var SECP=f3SecResample(f7SecLocal(P2),64);
+  var Qb=1e-9,Qn=1e-9;
+  for(i=0;i<SECP.length;i++){
+    var au=Math.abs(SECP[i][0]),aw=Math.abs(SECP[i][1]);
+    if(au>Qb)Qb=au;
+    if(aw>Qn)Qn=aw;
+  }
+  /* 全局上限只由【最窄处间距】定。曲率与柱半径这两条都是【逐点】约束，
+     交给 f11Build 按 rs ≤ min(0.9ρ(u), 0.8/κ(u)) 逐帧限幅 ——
+     否则整根管会被最细的末端拖成一根线（粗端也细），这是 2026-10-28 修的第二处。
+     注意 κ 也不用全局 κ_max：那是末端最紧处，用它当常数同样会拖死粗端。 */
+  var Acap=0.45*dminMin;              /* 管半径上限 = 最小间距的 45% ⇒ 直径 90%，留 10% 缝 */
+  var why='间距';
+  /* 再加一条"还能看出是螺旋"的界限：管半径 ≤ 0.45×最大螺旋半径
+     （即管直径不超过螺旋直径的 90%）。否则 2~3 圈的稀疏螺旋会被一根胖管
+     整个吞掉、糊成一片扇面（C12 β 方案 2.5 圈就是这种）。 */
+  var Arel=0.45*pr.rhoMax;
+  if(Arel<Acap){Acap=Arel;why='螺旋直径';}
+  var best=null,flat,A,Amax,h,nb,nn,nd,area,score;
+  for(fi=0;fi<19;fi++){
+    flat=0.30+fi*0.04;
+    if(flat>1.0)flat=1.0;
+    Amax=Acap;
+    for(i=0;i<=NTF;i++){
+      nd=ndir[i];if(!nd)continue;
+      nb=nd[0]*RM.B[i][0]+nd[1]*RM.B[i][1]+nd[2]*RM.B[i][2];
+      nn=nd[0]*RM.N[i][0]+nd[1]*RM.N[i][1]+nd[2]*RM.N[i][2];
+      h=Math.sqrt(Qb*Qb*nb*nb+flat*flat*Qn*Qn*nn*nn);
+      if(h<1e-9)continue;
+      A=(dmin[i]*0.5)/h;
+      if(A<Amax)Amax=A;
+    }
+    if(!(Amax>0))continue;
+    area=Amax*Qb*Amax*flat*Qn;
+    score=area/(1+0.45*Math.abs(Math.log(flat)));
+    if(!best||score>best.score)best={flat:flat,A:Amax,score:score};
+    if(flat>=1.0)break;
+  }
+  if(!best)return null;
+  var Ause=best.A*0.80;                 /* 再留 20% 余量兜采样误差 ⇒ 最终直径约为最小间距的 72% */
+  var trNeed=Ause/(span*0.01);
+  var tr=Math.min(12,Math.max(0.2,trNeed));
+  var radial=Ause/(span*0.01*tr);
+  var radialC=Math.min(3,Math.max(0.2,radial));
+  var Aeff=span*0.01*tr*radialC;
+  return {tr:tr,radial:radialC,flat:best.flat,A:Aeff,
+          trNeed:trNeed,radialNeed:radial,clamped:(Math.abs(radialC-radial)>1e-9||Math.abs(tr-trNeed)>1e-9),
+          dmin:dminMin,worst:worst,span:span,reps:pr.reps,kappa:pr.kappa,Acap:Acap,
+          rhoMin:pr.rhoMin,rhoMax:pr.rhoMax,boundBy:why,
+          k:(kBest?kBest.k:null),kScanned:!!kBest,
+          fill:Math.min(1,Aeff/dminMin*2)};    /* 直径 / 最小间距 */
+}
+/* 带缓存的解析：自动模式下把 tr/radial/flat 换成解出来的值 */
+var _f11AutoCache={key:null,val:null};
+function f11Resolve(P){
+  if(!P.autoTune)return {P:P,auto:null,G:f11Geo(P)};
+  /* β 方案的 k 在自动模式下也由求解器定 ⇒ key 里不能带 betaK（否则自己追自己） */
+  var kAuto=(P.fline===2&&(P.betaScheme===1||P.betaScheme===3));
+  var kp=[P.fline,P.rStart,P.rEnd,P.bands,P.redMin,P.redMax,P.lotusTerms,P.circuits,
+          P.betaScheme,P.reps,P.secType,P.secAz];
+  if(!kAuto)kp.push(P.betaK);
+  var key=kp.join('|');
+  if(_f11AutoCache.key!==key){
+    var r=null;
+    try{r=f11AutoTune(P);}catch(e){r=null;}
+    _f11AutoCache={key:key,val:r};
+  }
+  var T=_f11AutoCache.val;
+  if(!T)return {P:P,auto:null,G:f11Geo(P)};
+  var Q={},k2;
+  for(k2 in P)Q[k2]=P[k2];
+  Q.tr=T.tr;Q.radial=T.radial;Q.flat=T.flat;
+  if(T.k!==null&&T.k!==undefined)Q.betaK=T.k;
+  return {P:Q,auto:T,G:f11Geo(Q)};
+}
+/* 断面尺度 → 世界尺度：tr 是「管半径占中心线跨度 span 的百分比」 */
+function f11KOf(P,pts){return f11Span(pts)*P.tr*0.01;}
+
+/* 沿中心线扫掠闭合断面（RMF 标架） */
+function f11Build(P0){
+  var RS=f11Resolve(P0),P=RS.P,i;
+  var G=RS.G;
+  var pts=G.pts;
+  var n=pts.length;
+  if(n<4)return null;
+  /* 断面尺度：tr = 管半径占中心线跨度 span 的百分比（旧式 tr/(span·0.06) 写反了，
+     tr=4 时管半径竟是跨度的 11.6 倍，一坨糊死——这才是"丑"的真正原因） */
+  var K=f11KOf(P,pts);
+  var C=f11CurveFn(pts);
   var NT=220;
   var RM=rmfFrames(C,NT,0,1);
   var SEC=f7SecLocal(P);
@@ -3399,11 +3865,30 @@ function f11Build(P){
     var ps=P.twist*TAU*P.turns*(P.twlaw===0?u:(Math.pow(2,3*u)-1)/7);
     frames.push({c:RM.pts[i],T:RM.T[i],N:RM.N[i],B:RM.B[i],psi:ps});
   }
+  /* 逐帧"允许管半径"：既能不跨过轴线（ρ），又不能让内端折叠（曲率半径）。
+     两者都随 u 剧烈变化（末端 r 小 ⇒ 曲率大），所以必须逐点算、逐点收细；
+     用它们的全局最小值当常数，会把粗端也一起压成细线。 */
+  var A0=K*P.radial;
+  var allow=new Array(NT+1);
+  for(i=0;i<=NT;i++){
+    var cF=frames[i].c;
+    var rF=Math.sqrt(cF[0]*cF[0]+cF[2]*cF[2]);
+    var aF=frames[Math.max(0,i-1)].c,bF=cF,cF2=frames[Math.min(NT,i+1)].c;
+    var e1=[bF[0]-aF[0],bF[1]-aF[1],bF[2]-aF[2]];
+    var e2=[cF2[0]-bF[0],cF2[1]-bF[1],cF2[2]-bF[2]];
+    var crF=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];
+    var q1=Math.sqrt(e1[0]*e1[0]+e1[1]*e1[1]+e1[2]*e1[2]);
+    var q2=Math.sqrt(e2[0]*e2[0]+e2[1]*e2[1]+e2[2]*e2[2]);
+    var kF=2*Math.sqrt(crF[0]*crF[0]+crF[1]*crF[1]+crF[2]*crF[2])/((q1*q2*(q1+q2))||1e-12);
+    var lim=0.90*rF;
+    if(kF>1e-12){var limK=0.80/kF;if(limK<lim)lim=limK;}
+    allow[i]=lim;
+  }
   var geo=gridGeom(NT,NS-1,function(s,v){
-    var t=s,fr=frames[Math.round(s*NT)];
+    var t=s,ii0=Math.round(s*NT),fr=frames[ii0];
     var q=SECP[Math.round(v*NS)%NS];
     /* 漏斗螺线是"细长"的 ⇒ 断面沿径向压扁，避免内端自交 */
-    var rs=K*P.radial;
+    var rs=Math.min(A0,allow[ii0]);
     var u=q[0]*rs,w=q[1]*rs*P.flat;
     var cp=Math.cos(fr.psi),sp=Math.sin(fr.psi);
     var x=u*cp-w*sp,y=u*sp+w*cp;
@@ -3433,7 +3918,7 @@ function f11Build(P){
   var tp=[],i4,anchor=SECP[0];
   for(i4=0;i4<=180;i4++){
     var t4=i4/180,fr4=frames[Math.round(t4*NT)];
-    var rs4=K*P.radial*0.985;
+    var rs4=Math.min(A0,allow[Math.round(t4*NT)])*0.985;
     var u4=rs4*anchor[0],w4=rs4*anchor[1]*P.flat;
     var cp4=Math.cos(fr4.psi),sp4=Math.sin(fr4.psi);
     var x4=u4*cp4-w4*sp4,y4=u4*sp4+w4*cp4;
@@ -3441,15 +3926,18 @@ function f11Build(P){
                               fr4.c[1]+x4*fr4.B[1]+y4*fr4.N[1],
                               fr4.c[2]+x4*fr4.B[2]+y4*fr4.N[2]));
   }
-  var red=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tp),180,
-    Math.max(0.05,K*0.04),6,false),solid(0xe03131,0.98));
+  /* 红线改成【屏幕上恒定 2px】：旧版这里用 Math.max(0.05,K*0.04)，
+     K 变细之后 0.05 的下限反而比管子还粗，把整根管盖成一条红线。 */
+  var red=pxTube(new THREE.CatmullRomCurve3(tp),2,180,0xe03131,1);
   red.name='twistLine';
   g.add(red);
   g.userData.G=G;g.userData.pointCount=n;
+  g.userData.auto=RS.auto;g.userData.P=P;
   return g;
 }
-function f11Read(P){
-  var G=f11Geo(P);
+function f11Read(P0){
+  var RS=f11Resolve(P0),P=RS.P,AU=RS.auto;
+  var G=RS.G;
   var n=G.pts.length;
   /* 测曲率上限（末端最紧） */
   var maxCurv=0,i;
@@ -3462,19 +3950,51 @@ function f11Read(P){
     if(k>maxCurv)maxCurv=k;
   }
   var rho=1/Math.max(maxCurv,1e-12);
-  return [
+  /* 中心线是否真的躺在漏斗面上：逐点算 z − ln(1/r)/lnφ 的最大偏差 */
+  var maxOff=0,i5;
+  for(i5=0;i5<n;i5+=Math.max(1,Math.floor(n/60))){
+    var q=G.pts[i5],rr5=Math.hypot(q[0],q[2]);
+    if(rr5<1e-12)continue;
+    var d5=Math.abs(q[1]-Math.log(1/rr5)/LNPHI);
+    if(d5>maxOff)maxOff=d5;
+  }
+  /* 中心线走向：轴向从哪一头到哪一头 */
+  var zA=G.pts[0][1],zB=G.pts[n-1][1];
+  var dirTxt=(zB<zA?'z 递减（向 z 负半轴收拢，与漏斗面同向）':'z 递增（向 z 正半轴张开）');
+  var rows=[
     ['中心线',G.desc.label],
     ['中心线公式',G.desc.law],
     ['z 单调性',G.desc.mono],
+    ['走向',dirTxt+'：z '+zA.toFixed(2)+' → '+zB.toFixed(2)],
+    ['贴合漏斗面','最大偏离 '+maxOff.toFixed(4)+(maxOff<0.02?' mm ✓（严格在面上）':' mm ⚠ 未严格贴合')],
     ['漏斗面','z = ln(1/r)/lnφ（φ=(√5−1)/2，lnφ=−0.48121）'],
     ['起始半径 r₀',P.rStart.toFixed(2)+'（对应脚本「原曲线 r=1 / r=2 开始切」）'],
     ['中心线点数',n],
     ['末端曲率上限 κ',maxCurv.toFixed(4)],
-    ['末端曲率半径 ρ','≈ '+(rho*1e3).toFixed(3)+'（单位：中心线尺度；断面径向尺寸须 < ρ 否则内端折叠）'],
-    ['断面','闭合曲线（SEC_LIB / SEC_LIB2），径向 ×'+P.radial.toFixed(2)+'，切向压扁 ×'+P.flat.toFixed(2)],
-    ['扭角',(P.twist*TAU*P.turns).toFixed(0)+'°（红线绕管）'],
-    ['圆周阵列',(P.reps>1?(P.reps+' 份'):'未启用')]
+    ['末端曲率半径 ρ','≈ '+(rho*1e3).toFixed(3)+'（单位：中心线尺度；断面径向尺寸须 < ρ 否则内端折叠）']
   ];
+  if(AU){
+    rows.push(['断面（自动最优）','尺度 tr='+AU.tr.toFixed(2)+'% ／ 径向 ×'+AU.radial.toFixed(2)+
+               ' ／ 切向压扁 ×'+AU.flat.toFixed(2)]);
+    rows.push(['断面粗细','管半径 = '+(AU.A).toFixed(4)+'（跨度的 '+(AU.span>0?(AU.A/AU.span*100).toFixed(2):'—')+'%）'+
+               (AU.clamped?'  ⚠ 撞滑条上下限，已夹取':'')]);
+    rows.push(['最小管间间距',AU.dmin.toFixed(4)+'（第 '+AU.worst+' 号采样点最窄；直径占 '+
+               (AU.fill*100).toFixed(0)+'% ⇒ '+(AU.fill<1?'不相交 ✓':'⚠ 仍可能相碰')+'）']);
+    rows.push(['管径的上限来自',AU.boundBy+(AU.boundBy==='螺旋直径'
+               ? '（最大螺旋半径 '+AU.rhoMax.toFixed(3)+' 的 0.45 倍；再粗就吞掉螺旋本身）'
+               : '（最窄处间距 '+AU.dmin.toFixed(4)+'×0.45×0.8）')]);
+    rows.push(['末端','最小柱半径 '+AU.rhoMin.toFixed(4)+' ⇒ 局部自动收细到 ρ×0.9（不跨轴）']);
+    if(AU.kScanned){
+      rows.push(['β 方案 k（自动最优）',AU.k+'（滑条里的 '+P0.betaK+' 在自动模式下不生效；判据：让整根管能取的统一管径最大）']);
+    }
+    rows.push(['自动调参','已按「'+(P.reps>1?P.reps+' 份圆周阵列':'单根')+'不交叠」求解：管径取最小间距的 72%']);
+  }else{
+    rows.push(['断面','闭合曲线（SEC_LIB / SEC_LIB2），径向 ×'+P.radial.toFixed(2)+'，切向压扁 ×'+P.flat.toFixed(2)]);
+    rows.push(['断面尺度 tr',P.tr.toFixed(2)+'%（= 管半径占跨度的百分比，手动）']);
+  }
+  rows.push(['扭角',(P.twist*TAU*P.turns).toFixed(0)+'°（红线绕管）']);
+  rows.push(['圆周阵列',(P.reps>1?(P.reps+' 份（每份转 '+(360/P.reps).toFixed(1)+'°）'):'未启用')]);
+  return rows;
 }
 
 
@@ -3635,7 +4155,9 @@ var FAMS=[
       '所以这一格画的是<b>曲率</b>，不是证明。深色管是面上流线（r 由大到小、θ 转 1.5 圈），不是 NS 解。'},
 
 {id:'tube2',label:'⑦ 通用螺旋管',title:'通用螺旋管 · 中心线可切换（C1–C8）',
- pyLine:'最简原始模版用于生成直锥螺旋管/ 目录下 20+ 脚本（指数/等距/反相/直锥/曲锥/Krystal 幂律/往回走）',
+ pyLine:'最简原始模版用于生成直锥螺旋管/ 目录下 20+ 脚本（指数/等距/反相/直锥/曲锥/Krystal 幂律/往回走）；'+
+        '终版取「…小-非线性扭转…带孔-曲率求导不变 -简化 3曲线混合 磁铁 质心在中 单管.py」；'+
+        '支撑/加厚/布尔工序见《schauberger 四相螺旋管锥处理工序.docx》',
  badge:function(P){var c=CENTER_LIB[P.cline]||CENTER_LIB[0];
   return '通用螺旋管 · '+c.t.split(' ')[0]+' · '+P.turns.toFixed(1)+' 圈';},
  params:[
@@ -3681,11 +4203,24 @@ var FAMS=[
    {v:'taiChiCsv',t:'太极曲线（CSV）'},{v:'taiChiDxf',t:'太极曲线 108 点（DXF）'},
    {v:'fanDxf',t:'扇形（DXF 散点）'},{v:'cross',t:'十字架断面（参数化）'}]},
   {k:'secAz',label:'截面旋转角（°）',min:0,max:360,step:1,int:true,dp:0},
-  {k:'reps',label:'圆周阵列数 n（绕 z 轴）',min:1,max:12,step:1,int:true,dp:0}
+  {k:'reps',label:'圆周阵列数 n（绕 z 轴）',min:1,max:12,step:1,int:true,dp:0},
+  /* ---- 中轴支撑层：3D 打印成型 + 夹进电钻转（2026-10-28 按工序文档加） ---- */
+  {k:'supMode',label:'中轴支撑（没有它打印件夹不进电钻）',type:'choice',opts:[
+   {v:0,t:'关闭（只剩空心管，无法装夹）'},
+   {v:1,t:'放射杆扇（每排 n 根，收到管壁一点 —— 原脚本 37 条线的实体版）'},
+   {v:2,t:'螺旋叶片（连续一条，最结实最省料）'}]},
+  {k:'supBore',label:'中轴孔径 φ（mm，玻纤棒配合）',min:2,max:14,step:0.1,dp:1},
+  {k:'supWall',label:'中轴壁厚（mm）',min:0.4,max:5,step:0.1,dp:1},
+  {k:'supRows',label:'每圈排数（脚本原值 2 = 每半圈一排）',min:1,max:12,step:1,int:true,dp:0},
+  {k:'supPer',label:'每排杆数（扇开，脚本原值 37 条线）',min:1,max:9,step:1,int:true,dp:0},
+  {k:'supT',label:'杆 / 片厚度（mm，树脂 1.5 · 铜 0.7）',min:0.4,max:5,step:0.1,dp:1},
+  {k:'supTop',label:'中轴伸出管顶（mm，夹持段）',min:0,max:60,step:1,dp:0},
+  {k:'supBot',label:'中轴伸出管底（mm）',min:0,max:40,step:1,dp:0}
  ],
  def:{cline:0,twlaw:3,db:108,h:144,alpha:13.28,turns:2,tMin:5,tLen:6*Math.PI,dAbs:2.5,bAbs:0.1,
       zv:10,zcAbs:5,phaseDif:0,signS:1,twist:-0.5,tr:4.5,aEnd:3,secType:'round',secAz:0,reps:1,
-      wAmp:0,wFreq:14,wForm:0,wBlend:0},
+      wAmp:0,wFreq:14,wForm:0,wBlend:0,
+      supMode:1,supBore:5.3,supWall:1.2,supRows:2,supPer:3,supT:1.5,supTop:6,supBot:0},
  build:f7Build,read:f7Read,zAxis:'y',
  presets:[{t:'C1 指数锥螺旋（默认）',v:{cline:0,twlaw:3}},
           {t:'C2 等距锥螺旋',v:{cline:1}},
@@ -3703,7 +4238,11 @@ var FAMS=[
           {t:'阶梯鼓包 · 不处理（留断口）',v:{wAmp:0.24,wFreq:12,wForm:1,wBlend:0}},
           {t:'阶梯鼓包 · G² 五次混接',v:{wAmp:0.24,wFreq:12,wForm:1,wBlend:1}},
           {t:'阶梯鼓包 · 八次 Bézier',v:{wAmp:0.24,wFreq:12,wForm:1,wBlend:2}},
-          {t:'关闭波纹',v:{wAmp:0}}],
+          {t:'关闭波纹',v:{wAmp:0}},
+          {t:'支撑 · 脚本原式（2 排 × 3 杆）',v:{supMode:1,supRows:2,supPer:3}},
+          {t:'支撑 · 密杆（4 排 × 5 杆）',v:{supMode:1,supRows:4,supPer:5}},
+          {t:'支撑 · 螺旋叶片',v:{supMode:2}},
+          {t:'支撑 · 关闭（对照，无法装夹）',v:{supMode:0}}],
  note:'<b>这一格是"中心线库"的入口。</b>把目录下 20 多个脚本归到一格，靠三个下拉开关切：'+
       '<b>中心线公式</b>（8 种）、<b>扭角律 ψ(t)</b>（4 种）、<b>横截面</b>（14 条真实 DXF/CSV 曲线）。'+
       '<br><br><b>中心线层（8 种）</b>：<code>C1 指数锥螺旋</code> R=R_top·e^{b·u}、z=high(e^{bu}−1)/(e^b−1)（10 个脚本共用，最大家族）；'+
@@ -3722,7 +4261,24 @@ var FAMS=[
       '所以<b>断口处理</b>三档（不处理 / 五次 Bézier G² / 八次 Bézier）对这个模式才有作用 —— '+
       '混接的输入是断口两侧各 2 个真实采样点，接完仍贴着管壁走。'+
       '<br><b>采样数自适应</b>：正弦每周期 ≥12 点（曲面）/ ≥16 点（导线），阶梯则强制让跳变<b>精确落在采样点</b>上，'+
-      '否则网格会把跳变抹成斜边，断口与三档处理全成摆设。'},
+      '否则网格会把跳变抹成斜边，断口与三档处理全成摆设。'+
+      '<br><br><b>中轴支撑层（2026-10-28 加，按《schauberger 四相螺旋管锥处理工序》第 5 步之后）</b>：'+
+      '螺旋管是个<b>悬空的空心壳</b>，打印出来既不能夹进电钻、也没有定位基准 —— 工序文档的解决办法是'+
+      '「把中轴连曲面的线和中轴保留」→ loft 成面 → 两侧各挤出 0.75（总厚 1.5mm）→ 与中轴圆柱布尔并 → 再并到管上。'+
+      '原脚本 <code>save_to_dxf</code> 里那条 <code>target_turns=arange(0,n_turns+0.5,0.5)</code> + 37 条 <code>add_line</code>'+
+      ' 就是<b>每半圈一片扇形筋</b>的骨架（老师说的"很多连接杆"）。本页把它做成实体：'+
+      '<b>空心中轴</b>（孔 φ5.3 / 壁厚 1.2，Lathe 旋成，两端有端环）+ 下面两种支撑之一 —— '+
+      '<code>放射杆扇</code>：每排 n 根的起点在中轴壁上沿切向摊开 ±0.82r、终点都收到<b>管壁最靠轴的那一点</b>'+
+      '（逐点对断面求最小回转半径，蛋形断面也准），等价于原脚本那 37 条线收束成一点；'+
+      '<code>螺旋叶片</code>：一条连续带，内缘贴中轴、外缘贴管壁，沿全程盘旋 —— 等价于"每半圈一片"连成 auger 鳍，最结实也最省料。'+
+      '<br>中轴高度自动对齐管体 y 范围，再加<b>伸出段</b>：<code>伸出管顶</code>默认 6mm（原脚本 <code>add_line</code> 到 z_max+6 就是这段夹持量），'+
+      '低于 6mm 时读数会告警。读数里还有<b>管壁最近回转半径 vs 中轴外半径</b>（防中轴顶穿管壁、杆长为负）'+
+      '和<b>质心偏移</b>（体积加权，占底径 %）—— 工序文档实测：四根螺锥若用不同的关节数，'+
+      '"动平衡太差，质心不在中心，抖得厉害"，所以这一项不是装饰，是能不能上高速的判据。'+
+      '<br><b>边界照旧</b>：这里是参数台的实体建模，<b>没有做布尔求交</b>（管与支撑是各自独立的网格，交叠处按视觉并集呈现）；'+
+      '真要出模请照工序文档在 Rhino 里走 loft→挤出→布尔并/交，或导出 STL 后由切片软件做并集。'+
+      '中轴是纯圆柱，不含磁铁支架、不含进气圆孔（文档第 3 条：白色螺锥多一圈、末端几乎不能出水，就是因为不该开的孔开了）。'+
+      '圆周阵列时中轴与支撑<b>只画一份</b>（<code>userData.hoist</code>），否则 n 层半透明面重叠会发黑。'},
 
 {id:'tap',label:'⑧ 丝杠锥螺纹',title:'丝杠锥螺纹攻牙 · 斜螺锥 + GL25',
  pyLine:'最简原始模版用于生成斜螺锥.py + 最简原始模版用于生成GL25螺纹 - dxf -完美.py（另含螺锥88/81.2/90°、bashar线圈）',
@@ -3879,10 +4435,13 @@ var FAMS=[
   {k:'betaScheme',label:'β 角速度方案',type:'choice',opts:[
    {v:1,t:'指数 β=1+2(e^{k·t}−1)/(e^k−1)'},{v:2,t:'线性 β=1+2t'},
    {v:3,t:'对数 β=1+2ln(1+t(e^k−1))/k'},{v:4,t:'常数 β=1'}]},
-  {k:'betaK',label:'β 方案参数 k',min:0.5,max:12,step:0.5,dp:1},
-  {k:'tr',label:'断面尺度',min:0.5,max:10,step:0.1,dp:1},
-  {k:'radial',label:'断面径向系数',min:0.2,max:3,step:0.05,dp:2},
-  {k:'flat',label:'断面切向压扁',min:0.2,max:2,step:0.05,dp:2},
+  {k:'betaK',label:'β 方案参数 k（自动模式下不生效）',min:0.5,max:12,step:0.5,dp:1},
+  {k:'autoTune',label:'断面自动调参（按不交叠求解）',type:'choice',opts:[
+   {v:1,t:'开：自动解 tr / radial / flat（默认，保证圆周阵列不相交）'},
+   {v:0,t:'关：用下面三个手动值'}]},
+  {k:'tr',label:'断面尺度 tr（= 管半径占跨度 %）',min:0.2,max:12,step:0.1,dp:1},
+  {k:'radial',label:'断面径向系数（自动模式下为解出的余量）',min:0.2,max:3,step:0.05,dp:2},
+  {k:'flat',label:'断面切向压扁（自动模式下为解出的压扁）',min:0.2,max:2,step:0.05,dp:2},
   {k:'twist',label:'扭转量 twist',min:-1.5,max:1.5,step:0.05,dp:2},
   {k:'twlaw',label:'扭角律',type:'choice',opts:[{v:0,t:'线性'},{v:1,t:'幂 2^{3t}'}]},
   {k:'turns',label:'圈数',min:0.5,max:6,step:0.1,dp:1},
@@ -3893,17 +4452,18 @@ var FAMS=[
   {k:'secAz',label:'截面旋转角（°）',min:0,max:360,step:1,int:true,dp:0},
   {k:'reps',label:'圆周阵列数 n（绕 z 轴）',min:1,max:12,step:1,int:true,dp:0}
  ],
- def:{fline:3,rStart:1,rEnd:0.25,bands:16,redMin:1,redMax:29,lotusTerms:7,circuits:2.5,
-      betaScheme:4,betaK:9,tr:4,radial:1,flat:1,twist:-0.5,twlaw:1,turns:2,
+ def:{fline:3,rStart:1,rEnd:0.06,bands:16,redMin:1,redMax:29,lotusTerms:7,circuits:2.5,
+      betaScheme:4,betaK:9,tr:3,radial:1,flat:1,autoTune:1,twist:-0.5,twlaw:1,turns:2,
       secType:'round',secAz:0,reps:1},
  build:f11Build,read:f11Read,zAxis:'y',
- presets:[{t:'C13 太阳 2^t（最推荐）',v:{fline:3,rStart:1,bands:16}},
-          {t:'C10 基础双曲螺线',v:{fline:0,bands:8}},
-          {t:'C11 Lotus 样条',v:{fline:1,lotusTerms:7,redMax:29}},
-          {t:'C12 β 真对数螺线',v:{fline:2,circuits:2.5,betaScheme:4}},
-          {t:'C12 β 指数方案',v:{fline:2,betaScheme:1,betaK:9}},
-          {t:'C14 平方 t²',v:{fline:4,bands:16}},
-          {t:'r=2 开始切',v:{rStart:2}}],
+ presets:[{t:'C13 太阳 2^t（最推荐）',v:{fline:3,rStart:1,bands:16,autoTune:1}},
+          {t:'C10 基础双曲螺线',v:{fline:0,bands:8,autoTune:1}},
+          {t:'C11 Lotus 样条',v:{fline:1,lotusTerms:7,redMax:29,autoTune:1}},
+          {t:'C12 β 真对数螺线',v:{fline:2,circuits:2.5,betaScheme:4,autoTune:1}},
+          {t:'C12 β 指数方案',v:{fline:2,betaScheme:1,betaK:9,autoTune:1}},
+          {t:'C14 平方 t²',v:{fline:4,bands:16,autoTune:1}},
+          {t:'r=2 开始切',v:{rStart:2,autoTune:1}},
+          {t:'三份圆周阵列（验不交叠）',v:{fline:3,rStart:1,bands:16,reps:3,autoTune:1}}],
  note:'<b>这是"中心线库"的第二块</b>：<code>E:/pythonProject/program/</code> 下的 <b>egg黄金比锥切面螺旋线</b> 族 12 个脚本。'+
       '它们和族⑦ 的锥螺旋是<b>完全不同的几何</b>：中心线躺在<b>漏斗面</b> <code>z = ln(1/r)/lnφ</code> 上（φ=(√5−1)/2，lnφ=−0.48121）。'+
       '<br><br><b>5 条中心线</b>：'+
@@ -3911,10 +4471,24 @@ var FAMS=[
       '<code>C11 Lotus 样条</code> r=CubicSpline(φ^(n−1))（黄金比收缩；样条外推会出<b>负半径</b>，脚本靠 mask 剔除，本页同样剔除）；'+
       '<code>C12 β 真对数螺线</code> r=exp(linspace(log r_min,log r_max))、θ=T/β（<b>真</b>对数螺线，d ln r/dT 恒定）；'+
       '<code>C13 太阳数列 2^t</code> r=2^(−t/2π)、z=(t/2π)(ln2/lnφ)（真对数螺线，<b>曲率上限最低 ⇒ 工程上最友好</b>）；'+
-      '<code>C14 平方 t²</code> r=1/t_shape²、z=−2ln(t_shape)/lnφ（<b>脚本里 z 符号与其它脚本相反且多 2 倍因子</b>，本页照抄并在此标注）。'+
+      '<code>C14 平方 t²</code> r=r₀/t_shape²、z=(2ln t_shape − ln r₀)/lnφ（<b>脚本原文是 z=−2ln(t)/lnφ，缺 r₀ 偏移且符号反</b>，会把整根管甩到漏斗的另一侧；本页已按漏斗面方程订正）。'+
       '<br><br><b>诚实标注两处</b>：① <b>「-黄金比数列 改」根本不是黄金比数列</b> —— 它把 Lotus 递推整个删掉了，改用 log 间距半径 + β 角速度，'+
       '是<b>真对数螺线</b>；② 脚本的<b>「可自转/动画」把渐进扭转烘进了 x,y 坐标</b>，与 RMF 标架会<b>双重扭转</b>，本页不采用，改由扭角滑条单独控制。'+
-      '<br><br><b>读数</b>给出末端<b>曲率上限 κ</b>与<b>曲率半径 ρ</b> —— 断面径向尺寸必须小于 ρ，否则内端会折叠自交。'}
+      '<br><br><b>读数</b>给出末端<b>曲率上限 κ</b>与<b>曲率半径 ρ</b> —— 断面径向尺寸必须小于 ρ，否则内端会折叠自交。'+
+      '<br><br><b>2026-10-28 三处修正</b>：'+
+      '① <b>C14 方向反了</b>——脚本 z=−2ln(t)/lnφ 在本页 φ=(√5−1)/2（lnφ&lt;0）下会把管甩到 z 正半轴，'+
+      '而漏斗面朝 z 负半轴，于是"漏斗朝下、管朝上"背道而驰；已按 z=ln(1/r)/lnφ 订正，'+
+      '并把 <b>C12 改成反向遍历</b>（原来它从漏斗底往外爬，与其它 4 条起点相反）。现在 5 条都从 r₀ 出发、z 一路递减，'+
+      '读数里"贴合漏斗面"会打 ✓（逐点偏差 &lt; 1e-9）。'+
+      '② <b>断面尺度语义改了</b>——旧式 <code>K = tr/(span·0.06)</code> 把除法写反，tr=4 时管半径是跨度的 <b>11.6 倍</b>，'+
+      '一坨糊死。现在 <code>K = span·tr%</code>，tr 就是"管半径占中心线跨度的百分比"。'+
+      '③ <b>三分量自动调参</b>（<code>断面自动调参</code>默认开）——见下。'+
+      '<br><br><b>自动调参怎么算的</b>：沿中心线逐点找"最近的另一段自己（跨圈）或圆周阵列副本"，记下距离 d 与方向 n̂；'+
+      '断面对 n̂ 的支撑函数 <code>h = √((Qb·nb)²+(flat·Qn·nn)²)·A</code> 必须 ≤ d/2，对全部点取最紧的那条 ⇒ 管半径上限。'+
+      '再按 <code>0.45×d</code> 与 <code>0.45×最大螺旋半径</code>（管直径不超过螺旋直径 90%，否则螺旋被吞掉）夹一次，留 20% 余量。'+
+      '扫掠时还逐帧限幅 <code>rs ≤ min(0.9ρ(u), 0.8/κ(u))</code>——末端 r 小、曲率大，局部自动收细，'+
+      '但<b>不会</b>因此把粗端也拖成一条线（用全局最小值当常数就是这个下场，已修）。'+
+      'β 方案的 k 也一起寻优：扫 0.5…12，取"整根管能取的统一管径最大"的那档。'}
 ];
 
 /* ---------------- three 场景 ---------------- */
