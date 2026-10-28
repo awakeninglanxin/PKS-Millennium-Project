@@ -37,6 +37,14 @@ function run(){
   out.nav75 = !!document.querySelector('.nav a[href="#s75"]');
   out.h3 = document.querySelectorAll('h3').length;
   out.txt760 = (document.body.textContent || '').indexOf('760 MJ/kg') >= 0;
+  /* ---- 7.5.7-bis Searl 原页对账 ---- */
+  out.s757 = !!document.getElementById('s757bis');
+  var TXT = (document.body.textContent || '');
+  out.t4455 = TXT.indexOf('4455') >= 0;
+  out.t8th  = TXT.indexOf('the 8th time') >= 0;
+  out.t2u   = TXT.indexOf('2 units') >= 0;
+  out.tGrp   = TXT.indexOf('GROUP 1 = 奇数阶') >= 0;
+  out.tNine = TXT.indexOf('九组全表') >= 0;
   out.dp0 = g('dpOut');
   var eP = document.getElementById('dpP');
   if (eP) { eP.value = '1000'; eP.dispatchEvent(new Event('input', {bubbles: true})); out.dpLow = g('dpOut'); }
@@ -107,8 +115,8 @@ for W in (1300, 1000, 758):
     t('无越界元素', d['over'] == 0, d['overList'])
     t('body 不横向溢出', d['bodyW'] <= d['clientW'] + 1, '%d>%d' % (d['bodyW'], d['clientW']))
     t('14 个 h2', d['h2'] == 14, d['h2'])
-    t('表格 ≥ 26', d['tables'] >= 26, d['tables'])
-    t('h3 ≥ 25', d.get('h3', 0) >= 25, d.get('h3'))
+    t('表格 ≥ 28', d['tables'] >= 28, d['tables'])
+    t('h3 ≥ 26', d.get('h3', 0) >= 26, d.get('h3'))
     for k, needles in pairs:
         val = d.get(k) or ''
         for nd in needles:
@@ -129,6 +137,13 @@ for W in (1300, 1000, 758):
     t('正文含 760 MJ/kg', d.get('txt760') is True, d.get('txt760'))
     for nd in ('760', '121', '17.28', '化学不可能'):
         t('dpOut 默认含 %s' % nd, nd in (d.get('dp0') or ''), (d.get('dp0') or '')[:160])
+    # ---- 7.5.7-bis ----
+    t('存在 #s757bis 锚点', d.get('s757') is True, d.get('s757'))
+    t('正文含 4455', d.get('t4455') is True, d.get('t4455'))
+    t('正文含 the 8th time（原文语）', d.get('t8th') is True, d.get('t8th'))
+    t('正文含 2 units（2205/2835 同组）', d.get('t2u') is True, d.get('t2u'))
+    t('正文含「九组全表」', d.get('tNine') is True, d.get('tNine'))
+    t('正文含 GROUP 1 = 奇数阶', d.get('tGrp') is True, d.get('tGrp'))
     t('dpOut 降到 1000 W 后转「化学可解释」',
       '化学可解释' in (d.get('dpLow') or ''), (d.get('dpLow') or '')[:160])
     if W == 1300:
