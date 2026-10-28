@@ -45,6 +45,11 @@ function run(){
   out.t2u   = TXT.indexOf('2 units') >= 0;
   out.tGrp   = TXT.indexOf('GROUP 1 = 奇数阶') >= 0;
   out.tNine = TXT.indexOf('九组全表') >= 0;
+  /* ---- 7.5.7-ter 差值规律落到充磁 ---- */
+  out.s757ter = !!document.getElementById('s757ter');
+  out.tBias = TXT.indexOf('永磁底场') >= 0;
+  out.tFour = TXT.indexOf('只能取 {0, 2, 4}') >= 0;
+  out.tTri  = TXT.indexOf('(4, 10, 25)') >= 0;
   out.dp0 = g('dpOut');
   var eP = document.getElementById('dpP');
   if (eP) { eP.value = '1000'; eP.dispatchEvent(new Event('input', {bubbles: true})); out.dpLow = g('dpOut'); }
@@ -115,8 +120,8 @@ for W in (1300, 1000, 758):
     t('无越界元素', d['over'] == 0, d['overList'])
     t('body 不横向溢出', d['bodyW'] <= d['clientW'] + 1, '%d>%d' % (d['bodyW'], d['clientW']))
     t('14 个 h2', d['h2'] == 14, d['h2'])
-    t('表格 ≥ 28', d['tables'] >= 28, d['tables'])
-    t('h3 ≥ 26', d.get('h3', 0) >= 26, d.get('h3'))
+    t('表格 ≥ 34', d['tables'] >= 34, d['tables'])
+    t('h3 ≥ 27', d.get('h3', 0) >= 27, d.get('h3'))
     for k, needles in pairs:
         val = d.get(k) or ''
         for nd in needles:
@@ -144,6 +149,11 @@ for W in (1300, 1000, 758):
     t('正文含 2 units（2205/2835 同组）', d.get('t2u') is True, d.get('t2u'))
     t('正文含「九组全表」', d.get('tNine') is True, d.get('tNine'))
     t('正文含 GROUP 1 = 奇数阶', d.get('tGrp') is True, d.get('tGrp'))
+    # ---- 7.5.7-ter ----
+    t('存在 #s757ter 锚点', d.get('s757ter') is True, d.get('s757ter'))
+    t('正文含「永磁底场」', d.get('tBias') is True, d.get('tBias'))
+    t('正文含「只能取 {0, 2, 4}」', d.get('tFour') is True, d.get('tFour'))
+    t('正文含 (4, 10, 25)', d.get('tTri') is True, d.get('tTri'))
     t('dpOut 降到 1000 W 后转「化学可解释」',
       '化学可解释' in (d.get('dpLow') or ''), (d.get('dpLow') or '')[:160])
     if W == 1300:
