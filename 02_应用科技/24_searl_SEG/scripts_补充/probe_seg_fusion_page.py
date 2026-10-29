@@ -119,6 +119,24 @@ function run(){
                 'Schauberger', 'Nottingham', 'Ranque', '2 715 atm', '1.91 µs',
                 '1.47 毫开', '882 m²/kg', '2.66 µs']
                 .map(function(x){ return TXT.indexOf(x) >= 0 ? 1 : 0; });
+  /* ---- 7.5.13 等离子化 + Papp ---- */
+  out.plsH = !!document.getElementById('s7513');
+  out.plsTab = 0;
+  (function(){
+    var h = document.getElementById('s7513');
+    if (!h) return;
+    var e = h.nextElementSibling;
+    while (e && e.tagName !== 'H2' && e.tagName !== 'H3') {
+      if (e.tagName === 'TABLE') out.plsTab++;
+      e = e.nextElementSibling;
+    }
+  })();
+  out.plsTok = ['31.1 kJ', '0.72 g', '0.417 秒', '5264 atm', '1.57×10⁶ K',
+                '202.9 eV', '584 kW', '5.84×10⁻⁷', '28.7 nm', '16.1 kg/s',
+                '300 kg/s', '477 atm', '565 W', '138 天', '14.85 eV',
+                '5657 J/mol', '3.6×10⁻²', 'equalizes the total charge',
+                'US3,670,494', 'Po-210']
+                .map(function(x){ return TXT.indexOf(x) >= 0 ? 1 : 0; });
   out.bodyW = document.body.scrollWidth; out.clientW = document.documentElement.clientWidth;
   out.over = 0; out.overList = [];
   var vw = document.documentElement.clientWidth;
@@ -229,6 +247,18 @@ for W in (1300, 1000, 758):
     for k, nd in enumerate(ptoks):
         t('7.5.12 含 %s' % nd, k < len(pflags) and pflags[k] == 1,
           pflags[k] if k < len(pflags) else None)
+    # ---- 7.5.13 等离子化 + Papp ----
+    t('7.5.13 小节存在', d.get('plsH') is True)
+    t('7.5.13 内 11 张表', d.get('plsTab', 0) == 11, d.get('plsTab'))
+    ltoks = ('31.1 kJ', '0.72 g', '0.417 秒', '5264 atm', '1.57×10⁶ K',
+             '202.9 eV', '584 kW', '5.84×10⁻⁷', '28.7 nm', '16.1 kg/s',
+             '300 kg/s', '477 atm', '565 W', '138 天', '14.85 eV',
+             '5657 J/mol', '3.6×10⁻²', 'equalizes the total charge',
+             'US3,670,494', 'Po-210')
+    lflags = d.get('plsTok') or []
+    for k, nd in enumerate(ltoks):
+        t('7.5.13 含 %s' % nd, k < len(lflags) and lflags[k] == 1,
+          lflags[k] if k < len(lflags) else None)
     # ---- 2.5 交互图 ----
     t('SVG 有内容', d.get('igKids', 0) > 20, d.get('igKids'))
     for nd in ('99.999996%', '净正', '5604 K', '5604'):
