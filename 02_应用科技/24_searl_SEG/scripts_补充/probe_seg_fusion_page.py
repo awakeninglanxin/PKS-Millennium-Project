@@ -103,6 +103,22 @@ function run(){
                 '2.22×10³³', '4.495×10⁻²²', '1.9×10¹⁴', '6.0×10⁻⁶',
                 '292 K', '−2.32 V', 'US9871431B2', '3.76×10⁻²', '9.4×10⁶']
                 .map(function(x){ return TXT.indexOf(x) >= 0 ? 1 : 0; });
+  /* ---- 7.5.12 钕粉/向心降温/专利归属 ---- */
+  out.powH = !!document.getElementById('s7512');
+  out.powTab = 0;
+  (function(){
+    var h = document.getElementById('s7512');
+    if (!h) return;
+    var e = h.nextElementSibling;
+    while (e && e.tagName !== 'H2' && e.tagName !== 'H3') {
+      if (e.tagName === 'TABLE') out.powTab++;
+      e = e.nextElementSibling;
+    }
+  })();
+  out.powTok = ['Kirk Miller', 'never completed', 'electron reservoir', 'pyrophoric',
+                'Schauberger', 'Nottingham', 'Ranque', '2 715 atm', '1.91 µs',
+                '1.47 毫开', '882 m²/kg', '2.66 µs']
+                .map(function(x){ return TXT.indexOf(x) >= 0 ? 1 : 0; });
   out.bodyW = document.body.scrollWidth; out.clientW = document.documentElement.clientWidth;
   out.over = 0; out.overList = [];
   var vw = document.documentElement.clientWidth;
@@ -203,6 +219,16 @@ for W in (1300, 1000, 758):
     for k, nd in enumerate(ctoks):
         t('7.5.10 含 %s' % nd, k < len(cflags) and cflags[k] == 1,
           cflags[k] if k < len(cflags) else None)
+    # ---- 7.5.12 钕粉/向心降温/专利归属 ----
+    t('7.5.12 小节存在', d.get('powH') is True)
+    t('7.5.12 内 9 张表', d.get('powTab', 0) == 9, d.get('powTab'))
+    ptoks = ('Kirk Miller', 'never completed', 'electron reservoir', 'pyrophoric',
+             'Schauberger', 'Nottingham', 'Ranque', '2 715 atm', '1.91 µs',
+             '1.47 毫开', '882 m²/kg', '2.66 µs')
+    pflags = d.get('powTok') or []
+    for k, nd in enumerate(ptoks):
+        t('7.5.12 含 %s' % nd, k < len(pflags) and pflags[k] == 1,
+          pflags[k] if k < len(pflags) else None)
     # ---- 2.5 交互图 ----
     t('SVG 有内容', d.get('igKids', 0) > 20, d.get('igKids'))
     for nd in ('99.999996%', '净正', '5604 K', '5604'):
