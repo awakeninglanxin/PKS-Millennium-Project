@@ -79,13 +79,29 @@ function run(){
     var h = document.getElementById('s759');
     if (!h) return;
     var e = h.nextElementSibling;
-    while (e && e.tagName !== 'H2') {
+    while (e && e.tagName !== 'H2' && e.tagName !== 'H3') {
       if (e.tagName === 'TABLE') out.airTab++;
       e = e.nextElementSibling;
     }
   })();
   out.airTok = ['180.5 kJ/mol', '10⁻³⁹⁴', '3.44×10²³', '4.4×10⁸',
                 '8.47×10¹³', '11.8 g/s', '39.4 MeV', '12.20 MeV', '1.02 吨']
+                .map(function(x){ return TXT.indexOf(x) >= 0 ? 1 : 0; });
+  /* ---- 7.5.10 库珀对 + 钕集电层 ---- */
+  out.colH = !!document.getElementById('s7510');
+  out.colTab = 0;
+  (function(){
+    var h = document.getElementById('s7510');
+    if (!h) return;
+    var e = h.nextElementSibling;
+    while (e && e.tagName !== 'H2' && e.tagName !== 'H3') {
+      if (e.tagName === 'TABLE') out.colTab++;
+      e = e.nextElementSibling;
+    }
+  })();
+  out.colTok = ['643', '38.3×', '3.00×10⁸', '5.61×10⁷', '4 053 kg/s',
+                '2.22×10³³', '4.495×10⁻²²', '1.9×10¹⁴', '6.0×10⁻⁶',
+                '292 K', '−2.32 V', 'US9871431B2', '3.76×10⁻²', '9.4×10⁶']
                 .map(function(x){ return TXT.indexOf(x) >= 0 ? 1 : 0; });
   out.bodyW = document.body.scrollWidth; out.clientW = document.documentElement.clientWidth;
   out.over = 0; out.overList = [];
@@ -177,6 +193,16 @@ for W in (1300, 1000, 758):
     flags = d.get('airTok') or []
     for k, nd in enumerate(toks):
         t('7.5.9 含 %s' % nd, k < len(flags) and flags[k] == 1, flags[k] if k < len(flags) else None)
+    # ---- 7.5.10 库珀对 + 钕集电层 ----
+    t('7.5.10 小节存在', d.get('colH') is True)
+    t('7.5.10 内 9 张表', d.get('colTab', 0) == 9, d.get('colTab'))
+    ctoks = ('643', '38.3×', '3.00×10⁸', '5.61×10⁷', '4 053 kg/s',
+             '2.22×10³³', '4.495×10⁻²²', '1.9×10¹⁴', '6.0×10⁻⁶',
+             '292 K', '−2.32 V', 'US9871431B2', '3.76×10⁻²', '9.4×10⁶')
+    cflags = d.get('colTok') or []
+    for k, nd in enumerate(ctoks):
+        t('7.5.10 含 %s' % nd, k < len(cflags) and cflags[k] == 1,
+          cflags[k] if k < len(cflags) else None)
     # ---- 2.5 交互图 ----
     t('SVG 有内容', d.get('igKids', 0) > 20, d.get('igKids'))
     for nd in ('99.999996%', '净正', '5604 K', '5604'):
