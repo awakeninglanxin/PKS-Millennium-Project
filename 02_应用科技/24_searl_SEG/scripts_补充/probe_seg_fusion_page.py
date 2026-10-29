@@ -50,6 +50,16 @@ function run(){
   out.tBias = TXT.indexOf('永磁底场') >= 0;
   out.tFour = TXT.indexOf('只能取 {0, 2, 4}') >= 0;
   out.tTri  = TXT.indexOf('(4, 10, 25)') >= 0;
+  /* ---- 7.5.6-bis 铜 vs 铝 ---- */
+  out.s756bis = !!document.getElementById('s756bis');
+  out.tPat  = TXT.indexOf('Alleged electric or magnetic perpetua mobilia') >= 0;
+  out.tAlPw = TXT.indexOf('aluminum powder') >= 0;
+  out.tOx   = TXT.indexOf('10\u00b9\u2074') >= 0;
+  out.cu0 = g('cuOut');
+  var eCT = document.getElementById('cuT');
+  if (eCT) { eCT.value = '2'; eCT.dispatchEvent(new Event('input', {bubbles: true})); out.cu2 = g('cuOut'); }
+  var eCP = document.getElementById('cuP');
+  if (eCP) { eCP.value = '0.05'; eCP.dispatchEvent(new Event('input', {bubbles: true})); out.cuLow = g('cuOut'); }
   out.dp0 = g('dpOut');
   var eP = document.getElementById('dpP');
   if (eP) { eP.value = '1000'; eP.dispatchEvent(new Event('input', {bubbles: true})); out.dpLow = g('dpOut'); }
@@ -120,8 +130,8 @@ for W in (1300, 1000, 758):
     t('无越界元素', d['over'] == 0, d['overList'])
     t('body 不横向溢出', d['bodyW'] <= d['clientW'] + 1, '%d>%d' % (d['bodyW'], d['clientW']))
     t('14 个 h2', d['h2'] == 14, d['h2'])
-    t('表格 ≥ 34', d['tables'] >= 34, d['tables'])
-    t('h3 ≥ 27', d.get('h3', 0) >= 27, d.get('h3'))
+    t('表格 ≥ 41', d['tables'] >= 41, d['tables'])
+    t('h3 ≥ 28', d.get('h3', 0) >= 28, d.get('h3'))
     for k, needles in pairs:
         val = d.get(k) or ''
         for nd in needles:
@@ -154,6 +164,16 @@ for W in (1300, 1000, 758):
     t('正文含「永磁底场」', d.get('tBias') is True, d.get('tBias'))
     t('正文含「只能取 {0, 2, 4}」', d.get('tFour') is True, d.get('tFour'))
     t('正文含 (4, 10, 25)', d.get('tTri') is True, d.get('tTri'))
+    # ---- 7.5.6-bis ----
+    t('存在 #s756bis 锚点', d.get('s756bis') is True, d.get('s756bis'))
+    t('正文含 CPC 类名 perpetua mobilia', d.get('tPat') is True, d.get('tPat'))
+    t('正文含 aluminum powder（权 36）', d.get('tAlPw') is True, d.get('tAlPw'))
+    t('正文含 Al2O3 的 10^14 Ω·cm', d.get('tOx') is True, d.get('tOx'))
+    for nd in ('13.2', '51%', '1.7 mm', '2.06'):
+        t('cuOut 默认含 %s' % nd, nd in (d.get('cu0') or ''), (d.get('cu0') or '')[:200])
+    t('铜厚改 2 mm ⟹ 铝要 3.4 mm', '3.4' in (d.get('cu2') or ''), (d.get('cu2') or '')[:200])
+    t('功率降到 0.05 MW ⟹ 转「已进预算」',
+      '已进预算' in (d.get('cuLow') or ''), (d.get('cuLow') or '')[:200])
     t('dpOut 降到 1000 W 后转「化学可解释」',
       '化学可解释' in (d.get('dpLow') or ''), (d.get('dpLow') or '')[:160])
     if W == 1300:
