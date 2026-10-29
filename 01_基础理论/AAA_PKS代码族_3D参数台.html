@@ -42,6 +42,11 @@ tbody tr:nth-child(even){background:#fafbfd}
 .note{color:#6b7683;font-size:12.8px}
 .foot{margin-top:50px;padding-top:14px;border-top:1px solid #e5e8ee;color:#7b8595;font-size:12.6px}
 .hit{color:#b3261e;font-weight:600}
+/* 一 · 扫描表里的 md 链接：颜色跟着 .hit 走，虚下划线提示可点 */
+a.mdlink{color:inherit;text-decoration:none;border-bottom:1px dashed currentColor}
+a.mdlink:hover{border-bottom-style:solid}
+/* note 段里没有 .hit 包裹，单独给蓝，免得与正文灰混在一起看不出是链接 */
+.note a.mdlink{color:#1a6ee0;border-bottom-color:rgba(26,110,224,.45)}
 
 /* ⑪ 族的花形 MD 笔记（只在"花形曲面"这一格出现；其余族 display:none） */
 .fldoc{display:none;margin:18px 0 8px;background:#fbfcfe;border:1px solid #dfe6f1;
@@ -601,25 +606,29 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
 </div>
 
 <h2>一 · 先扫一遍：六族 × 最后一代 × 有没有 md</h2>
-<p>扫描范围：根目录下 7 个 <code>代码_*</code> 目录（<code>代码_DXF生成工具</code> 是空的），共 <b>36 个 py</b>。
+<p>扫描范围：根目录下 7 个 <code>代码_*</code> 目录（<code>代码_DXF生成工具</code> 是空的），共 <b>35 个 py</b>（波纹盘 13 · 螺旋锥管 9 · 蛋形曲线 4 · 外摆线均轮 4 · 双曲锥 3 · 水轮 2）。
 判别"最后一代"的依据是文件编号（<code>22_</code>、<code>30_</code> 这类）与目录内 md 的演化谱系表，不是按修改时间。</p>
 <div class="tw"><table>
 <thead><tr><th style="width:15%">代码目录</th><th style="width:30%">最后一代 py（本页复刻的对象）</th><th style="width:12%">配套 md</th><th>这一族在讲什么</th></tr></thead>
 <tbody>
 <tr><td><b>代码_波纹盘</b></td><td><code>22_双波纹盘最佳截面曲线.py</code><br>+ <code>27_双曲线比切四象限.py</code>（衰减内化）<br>+ <code>30_4种波纹最佳截面曲线.py</code>（四方案对比）</td>
-<td class="hit">有</td><td><b>蛋形方程的两个分量各自变成一条截面曲线</b>，上下面各一条 → 绕轴转出"双面波纹盘"。<b>波纹沿半径方向，不是沿圆周方向。</b></td></tr>
-<tr><td><b>代码_蛋形曲线</b></td><td><code>舒伯格蛋Die Ei-Kurve -蛋螺旋 缩放sqrt(n).py</code></td><td>无</td>
+<td class="hit"><a class="mdlink" href="../代码_波纹盘/波纹盘代码演化_思维谱系.md" title="波纹盘代码演化_思维谱系.md">有</a></td><td><b>蛋形方程的两个分量各自变成一条截面曲线</b>，上下面各一条 → 绕轴转出"双面波纹盘"。<b>波纹沿半径方向，不是沿圆周方向。</b></td></tr>
+<tr><td><b>代码_蛋形曲线</b></td><td><code>舒伯格蛋Die Ei-Kurve -蛋螺旋 缩放sqrt(n).py</code></td><td class="hit"><a class="mdlink" href="../代码_蛋形曲线/蛋形曲线族_隐式方程与交线螺旋.md" title="蛋形曲线族_隐式方程与交线螺旋.md（2026-10-29 补）">有</a></td>
 <td>用斐波那契比值喂蛋参数 <code>(k,b)</code>，振幅取 <code>√n</code>，把 72 个蛋逐层转 2520° 叠成螺旋。</td></tr>
-<tr><td><b>代码_螺旋锥与螺旋管</b></td><td><code>最简原始模版…锥角参数可调 管波动纹 黄金比schauberger.py</code></td><td>无</td>
+<tr><td><b>代码_螺旋锥与螺旋管</b></td><td><code>最简原始模版…锥角参数可调 管波动纹 黄金比schauberger.py</code></td><td class="hit"><a class="mdlink" href="../代码_螺旋锥与螺旋管/螺旋锥与螺旋管代码族_九个脚本的谱系.md" title="螺旋锥与螺旋管代码族_九个脚本的谱系.md（2026-10-29 补）">有</a></td>
 <td>指数螺旋锥 + 非线性扭转 + 断面从"咬一口的蛋"渐变 + 沿管的锯齿波纹（47 带，频率按 φ 增）。</td></tr>
-<tr><td><b>代码_外摆线均轮</b></td><td><code>egg_epicycle_interactive.py</code></td><td class="hit">有</td>
+<tr><td><b>代码_外摆线均轮</b></td><td><code>egg_epicycle_interactive.py</code></td><td class="hit"><a class="mdlink" href="../代码_外摆线均轮/为什么蛋形均轮不是真蛋形.md" title="为什么蛋形均轮不是真蛋形.md">有</a></td>
 <td>托勒密偏心均轮 <code>M=C+均轮+本轮</code>。<b>md 自己承认：它是外旋轮线，看着像蛋，数学上不是蛋。</b></td></tr>
-<tr><td><b>代码_水轮发电</b></td><td><code>钟形水轮顶逆时针进水锥逆时针转 最终.py</code></td><td class="hit">有</td>
+<tr><td><b>代码_水轮发电</b></td><td><code>钟形水轮顶逆时针进水锥逆时针转 最终.py</code></td><td class="hit"><a class="mdlink" href="../代码_水轮发电/README_钟形水轮_数学原理.md" title="README_钟形水轮_数学原理.md">有</a></td>
 <td>蛋半径当母线、<code>sin/cos(3ft)</code> 当相位 → 钟形螺旋；叶片沿 Frenet 标架扫掠成叶轮。</td></tr>
-<tr><td><b>代码_PKS双曲锥与阻尼NS</b></td><td><code>task3_conical_ns.py</code></td><td class="hit">有</td>
+<tr><td><b>代码_PKS双曲锥与阻尼NS</b></td><td><code>task3_conical_ns.py</code></td><td class="hit"><a class="mdlink" href="../代码_PKS双曲锥与阻尼NS/PKS千禧蛋_项目总览.md" title="该目录共 7 份 md，主入口：PKS千禧蛋_项目总览.md">有</a></td>
 <td>锥面 <code>z=C₁−C₂ln r</code> 的度量与曲率 <code>κ(r)</code>；"几何阻尼"是启发式提法，脚本自己声明未解 NS。</td></tr>
 </tbody></table></div>
-<p class="note">md 有 4 族、缺 2 族（蛋形曲线、螺旋锥管）。缺的两族，方程只能从 py 里直接读——这一页末尾把读出来的式子都写了一遍，算是给它们补的说明。</p>
+<p class="note"><b>2026-10-29 补齐：6 族的配套 md 现在全部齐了（表里的"有"都可点）。</b>
+蛋形曲线、螺旋锥管这两族原先没有 md，是这次新写的：
+<a class="mdlink" href="../代码_蛋形曲线/蛋形曲线族_隐式方程与交线螺旋.md">蛋形曲线族_隐式方程与交线螺旋.md</a>（4 个 py 的隐式/极坐标/显式三种写法等价性证明、<code>5/3</code> 与 <code>2/3</code> 来自斐波那契第 2 项、实测长宽比 2.003）；
+<a class="mdlink" href="../代码_螺旋锥与螺旋管/螺旋锥与螺旋管代码族_九个脚本的谱系.md">螺旋锥与螺旋管代码族_九个脚本的谱系.md</a>（9 个 py 分 3 组、47 带反解 k=0.7796、以及「断面 a 在抵消锥度」这条反直觉结论）。
+两族仍是"方程从 py 里读出来的"，但读的过程、每个数字怎么算、哪几处注释与代码不符，都写进那两份 md 了。</p>
 
 <h2>二 · 参数台</h2>
 <div class="tabs" id="tabs"></div>
