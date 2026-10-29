@@ -3966,6 +3966,28 @@ var CENTER_LIB=[
    —— 把"同一条扫掠框架、不同中心线/扭角律/断面"的脚本族整合到一格，
       用三个下拉开关切换，而不是每个脚本开一页。
    ========================================================================== */
+/* 高度律 z(u)：把参数 u 映射成高度坐标（0..h）。
+   ----------------------------------------------------------------
+   参数台原来的 8 条中心线一律写死 y = h·u（参数均匀 = 高度均匀）。
+   但 E://pythonProject//program 下 kudo horn（漏斗/螺锥两版）与
+   螺锥dxf双轨扫掠 目录里 40+ 个「阴阳-t平方」脚本，全都用
+
+       z = z_v·(t² − t_min²)          ← 二次律，不是线性
+
+   这才是「羚羊角底部密、端部疏」的几何来源：t 均匀取点，z 走 t²，
+   于是参数步长相同、高度步长越到端部越大。
+
+   把原式归一（u=0 在 t_min、u=1 在 t_max）：令 α = Δt/(t_max+t_min)
+       u_z = [ 2·t_min·u + Δt·u² ] / (t_max+t_min) = (1−α)·u + α·u²
+   ⇒ 二次律只需要一个系数 α。原脚本默认 t_min=2π、t_max=7π 时
+       α = 5π/(9π) = 5/9 = 0.5556
+   α=0 就是参数台原来的线性律，所以默认 0，不改变任何现有图形。 */
+function f7H(P,u){
+  var a=(P.zPow===undefined)?0:P.zPow;
+  if(!(a>0))return P.h*u;
+  if(u<0)u=0; else if(u>1)u=1;
+  return P.h*((1-a)*u+a*u*u);
+}
 /* 中心线几何：返回 C(u)（u∈[0,1]）、psi(u)、scale(u) 及描述信息 */
 function f7Geo(P){
   var Rbot=Math.max(1,P.db)/2, al=P.alpha*Math.PI/180;
@@ -3995,13 +4017,13 @@ function f7Geo(P){
     desc={label:'C1 指数锥螺旋',zlaw:'z = high·(e^{b·u}−1)/(e^b−1)',mono:'是'};
   }else if(cl===1){                             /* C2 等距锥螺旋 */
     C=function(u){var R=Rtop+(Rbot-Rtop)*u,th=TAU*turns*u;
-      return [R*Math.cos(th),P.h*u,R*Math.sin(th)];};
+      return [R*Math.cos(th),f7H(P,u),R*Math.sin(th)];};
     desc={label:'C2 等距锥螺旋',zlaw:'z = u·high（半径线性收缩）',mono:'是'};
   }else if(cl===2){                             /* C3 反相指数 z */
     /* phase_dif：脚本用弧度（[0, π, π/2, −π/2]），本页参数以【度】为单位，
        内部转弧度；读数直接显示度。 */
     C=function(u){var R=Rtop*Math.exp(bb*u),th=TAU*turns*u+P.phaseDif*Math.PI/180;
-      var z=(Math.abs(bb)>1e-6)?P.h*(1-Math.exp(-bb*u))/(1-Math.exp(-bb)):P.h*u;
+      var z=(Math.abs(bb)>1e-6)?P.h*(1-Math.exp(-bb*u))/(1-Math.exp(-bb)):f7H(P,u);
       return [R*Math.cos(th),z,R*Math.sin(th)];};
     desc={label:'C3 反相指数 z',zlaw:'z = high·(1−e^{−b·u})/(1−e^{−b})（与 R 互逆）',mono:'是'};
   }else if(cl===14){                             /* ===== C15 钟形螺旋（原族⑤，2026-10-29 并入）=====
@@ -4044,7 +4066,7 @@ function f7Geo(P){
     var phB=3*gF;                              /* 相位 = 3f·t */
     C=function(u){var t=tEndB*u,r=bellR(t); if(r===null)r=0;
       var R=P.db/2*(r/rMaxB), ph=phB*t;
-      return [R*Math.sin(ph),P.h*u,R*Math.cos(ph)];};
+      return [R*Math.sin(ph),f7H(P,u),R*Math.cos(ph)];};
     turns=Math.max(0.05,phB*tEndB/TAU);        /* 实际圈数（ψ 与圈距判据用） */
     Rbot=P.db/2; Rtop=P.db/2*((bellR(0)||0)/rMaxB);
     desc={label:'C15 钟形螺旋',zlaw:'y = h·u（t 线性）· r = √[1/(b−t sinα)²−(t cosα)²]',
@@ -4061,7 +4083,7 @@ function f7Geo(P){
        做成面板参数 logK，默认 3.2 与旧页逐字一致。 */
     var gK=Math.max(0.2,(P.logK===undefined?3.2:P.logK));
     C=function(u){var R=Rbot*Math.exp(-gK*u),th=TAU*turns*u;
-      return [R*Math.cos(th),P.h*u,R*Math.sin(th)];};
+      return [R*Math.cos(th),f7H(P,u),R*Math.sin(th)];};
     Rtop=Rbot*Math.exp(-gK);
     desc={label:'C16 等角螺旋',zlaw:'y = h·u · r = R·e^{−'+gK.toFixed(2)+'u}',mono:'是',logK:gK};
   }else if(cl===16){                           /* ===== C17 sin/t 螺旋 =====
@@ -4079,7 +4101,7 @@ function f7Geo(P){
     var sRmax=1/sT0;
     C=function(u){var t=sT0+(sT1-sT0)*u;
       var X=Rbot*(Math.sin(t)/t)/sRmax, Z=Rbot*(-Math.cos(t)/t)/sRmax;
-      return [X,P.h*u,Z];};
+      return [X,f7H(P,u),Z];};
     Rtop=Rbot*(Math.sin(sT1)/sT1)/sRmax;
     desc={label:'C17 sin/t 螺旋',zlaw:'x=sin t/t · z=−cos t/t · y = h·u（t: '+
           sT0.toFixed(2)+'→'+sT1.toFixed(1)+'）',mono:'是',sT0:sT0,sT1:sT1};
@@ -4092,7 +4114,7 @@ function f7Geo(P){
        这个指数同样是形状语义，做成参数 oryxExp，默认 0.7 与旧页一致。 */
     var gOx=Math.max(0.2,(P.oryxExp===undefined?0.7:P.oryxExp));
     C=function(u){var R=Rbot*Math.pow(Math.max(0,Math.sin(Math.PI*u)),gOx),th=TAU*turns*u;
-      return [R*Math.cos(th),P.h*u,R*Math.sin(th)];};
+      return [R*Math.cos(th),f7H(P,u),R*Math.sin(th)];};
     Rtop=1e-6;
     desc={label:'C18 羚羊角（先扩后收）',zlaw:'y = h·u · r = R·sin(πu)^'+gOx.toFixed(2),
           mono:'是',oryxExp:gOx};
@@ -4150,7 +4172,7 @@ function f7Geo(P){
     }
     if(!(rhoM2>1e-9))rhoM2=1e-9;
     C=function(u){var z=zLo2+(zHi2-zLo2)*u,R=Rbot*(eggRho2(z)/rhoM2),th=TAU*turns*u;
-      return [R*Math.cos(th),P.h*u,R*Math.sin(th)];};
+      return [R*Math.cos(th),f7H(P,u),R*Math.sin(th)];};
     Rtop=1e-6;
     desc={label:'C19 蛋面螺旋',zlaw:'y = h·u · ρ = √[1/(b−z·sinα)²−(z·cosα)²]',
           mono:'是',eggB:eB2,eggAlDeg:(P.bellAlpha===undefined?33.7:P.bellAlpha),
@@ -4182,7 +4204,7 @@ function f7Geo(P){
     var vK=Rbot/envMax;
     C=function(u){var t=tM*u,g=Math.pow(2,t/Math.PI);
       return [-(Math.cos(t)+Math.cos(7*t)/3)*g*vK*signS,
-               P.h*u,
+               f7H(P,u),
                (Math.sin(t)+Math.sin(7*t)/3)*g*vK];};
     turns=Math.max(0.05,tM/TAU);
     var endP=C(1); Rtop=Math.hypot(endP[0],endP[2]);
@@ -6176,6 +6198,12 @@ function f7Read(P){
   var rows=[
     ['中心线',G.desc.label],
     ['中心线 z 律',G.desc.zlaw],
+    ['高度律', (P.cline>=3&&P.cline<=7)
+      ? '不适用（C4–C8 用自己的 z 表达式按 [min z, max z] 归一）'
+      : (((P.zPow===undefined?0:P.zPow)>0)
+          ? ('u_z = '+(1-P.zPow).toFixed(2)+'u + '+P.zPow.toFixed(2)+'u²　'
+             +'（α='+P.zPow.toFixed(2)+(Math.abs(P.zPow-5/9)<0.006?' = 5/9，即原脚本 z∝t² 的精确值':'')+'）')
+          : 'u_z = u（线性 · 参数均匀 = 高度均匀）')],
     ['z 是否单调',G.desc.mono],
     ['扭角律',twTxt[P.twlaw]||'—']
   ];
@@ -10590,6 +10618,9 @@ var FAMS=[
    {v:0,t:'线性'},{v:1,t:'指数 e^t−1'},{v:2,t:'指数 e^{2t}−1'},{v:3,t:'幂 2^{3t}'}]},
   {k:'db',label:'底部直径',min:40,max:200,step:1,dp:0},
   {k:'h',label:'高度 h',min:30,max:250,step:1,dp:0},
+  {k:'zPow',label:'高度律 α（0 = 线性 h·u；0.556 = 原脚本 z∝t² 的精确值）',
+   min:0,max:0.9,step:0.005,dp:3,
+   when:function(P){return P.cline===0||P.cline===1||P.cline>=14;}},
   {k:'alpha',label:'侧面夹角 α（°）',min:4,max:30,step:0.1,dp:2},
   {k:'turns',label:'圈数',min:0.5,max:6,step:0.1,dp:1},
   {k:'tMin',label:'绝对角起点 t_min（相位，rad）',min:0,max:20,step:0.1,dp:1,
@@ -10715,7 +10746,7 @@ var FAMS=[
   {k:'supTop',label:'中轴上端留余（mm · 0 = 齐平最高那根支撑杆；夹电钻给 6~10）',min:0,max:100,step:1,dp:0},
   {k:'supBot',label:'中轴下端留余（mm · 0 = 齐平最低那根支撑杆）',min:0,max:100,step:1,dp:0}
  ],
- def:{cline:0,twlaw:3,db:108,h:144,alpha:13.28,turns:2,tMin:0,tLen:0,dAbs:2.5,bAbs:0.1,
+ def:{cline:0,twlaw:3,db:108,h:144,zPow:0,alpha:13.28,turns:2,tMin:0,tLen:0,dAbs:2.5,bAbs:0.1,
       zv:10,zcAbs:3.5,phaseDif:0,signS:1,twist:-0.5,tr:4.5,wallT:1,aEnd:3,secType:'schauberger',secAz:0,reps:1,
       bellB:1.618,bellAlpha:33.7,bellF:3,bellFrac:1,starts:1,mirX:1,mirY:1,
       logK:3.2,oryxExp:0.7,tipRail:0,ribEvery:0,cmpMode:0,vanSpan:0.333,secOpen:0,
@@ -10729,6 +10760,17 @@ var FAMS=[
  build:f7Build,read:f7Read,zAxis:'y',
  presets:[{t:'C1 指数锥螺旋（默认）',v:{cline:0,twlaw:3}},
           {t:'C2 等距锥螺旋',v:{cline:1}},
+          /* 2026-10-29 新增：kudo horn（漏斗/螺锥两版）与「阴阳-t平方」族共 40+ 脚本的骨架 ——
+             对数螺旋中心线 + z∝t² 高度律 + 蛋尖 36 点断面 + 第二轨（蛋尖轨迹）+ 断面肋。
+             α=5/9 是 t_min=2π、t_max=7π 时 t² 归一后的精确值；logK=ln4 ⇒ 半径涨 4 倍。 */
+          {t:'★ kudo horn 羚羊角（z∝t² · 半径 ×4 · 蛋尖断面 + 第二轨）',
+           v:{cline:15,logK:1.386,zPow:5/9,db:80,h:180,turns:2.5,tr:4,aEnd:2.5,alpha:6,
+              secType:'eggTip36',tipRail:1,ribEvery:7,secAz:0,
+              /* 原脚本 psi = linspace(0, 0, num_t) —— 逐字注释就是「管不扭转」，
+                 所以这里必须把 twist 钉成 0 并选线性扭角律，否则断面会转半圈
+                 （面板默认 twist=-0.5 是别的族的档，不能带进来）。 */
+              twist:0,twlaw:0,
+              starts:1,mirX:1,mirY:1,reps:1,wAmp:0,cmpMode:0}},
           {t:'C3 反相 z + 相位差 45°',v:{cline:2,phaseDif:45}},
           {t:'C4 直锥·绝对角',v:{cline:3}},
           /* 绝对角系四族的「能看、能打印」定版：turns 与脚本一致
