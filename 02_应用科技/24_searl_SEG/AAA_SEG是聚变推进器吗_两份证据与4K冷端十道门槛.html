@@ -94,6 +94,10 @@
     overflow-x:auto}
   .ig .read .ok{color:var(--grn);font-weight:700}
   .ig .read .ng{color:var(--red);font-weight:700}
+  /* ---- 7.5.7-bis 幻方差值插图 ---- */
+  .fig{margin:18px auto 16px;max-width:760px}
+  .fig svg{width:100%;height:auto;display:block;overflow:visible}
+  .figcap{font-size:12.5px;color:var(--dim);line-height:1.7;margin:6px auto 0;max-width:760px}
 </style>
 </head>
 <body>
@@ -1513,49 +1517,143 @@ That space frame value = <b>4410</b>.」<br>
 <p>这一条<b>只算半解</b>，我不把它写成全解。下面分三步：先证「他画的差值 = 我们算的那两个量」，
 再证「能定下来的常数是 2 与 2n」，最后说明「4」为什么定不下来。</p>
 
-<p><b>第一步：证明 Searl 画的「差值」就是横合差 H 与竖和差 V。</b>
-取 Exercise 1 两张图上真实印着的 2×2 块，按
-<code>H = (a+b) − (c+d)</code>、<code>V = (a+c) − (b+d)</code>、<code>D = (a+d) − (b+c)</code> 现算，
-与图上标注的数逐一比对：</p>
+<p><b>第一步：先在一张能亲手验算的幻方上把 H / V / D 走一遍，再回头对 Searl 的图。</b>
+三个差只用到 2×2 块的四个格子——左上记 <code>a</code>、右上记 <code>b</code>、左下记 <code>c</code>、右下记 <code>d</code>：</p>
 
-<table>
-<thead><tr><th style="width:40%">图上那块（Exercise 1）</th><th class="num">H 现算</th>
-<th class="num">V 现算</th><th class="num">图上标注</th><th>对角差 D</th></tr></thead>
-<tbody>
-<tr><td>[[0, 7], [−7, 0]]（标签 3, 4）</td><td class="num">14</td><td class="num">−14</td>
-  <td class="num">14 ／ −14</td><td class="num">0</td></tr>
-<tr><td>[[7, 16], [0, 9]]（标签 4, 5）</td><td class="num">14</td><td class="num">−18</td>
-  <td class="num">14 ／ −18</td><td class="num">0</td></tr>
-<tr><td>[[16, 27], [9, 20]]（标签 5, 6）</td><td class="num">14</td><td class="num">−22</td>
-  <td class="num">14 ／ −22</td><td class="num">0</td></tr>
-<tr><td>[[27, 40], [20, 33]]（标签 6, 7）</td><td class="num">14</td><td class="num">−26</td>
-  <td class="num">14 ／ −26</td><td class="num">0</td></tr>
-<tr><td>[[40, 55], [33, 48]]（标签 7, 8）</td><td class="num">14</td><td class="num">−30</td>
-  <td class="num">14 ／ −30</td><td class="num">0</td></tr>
-</tbody>
-</table>
-<p><b>5 块 × 2 个数 = 10 个数字全部命中，五块对角差全为 0。</b>
-所以图上那个「差」既不是随手写的，也不是别的东西——<b>它就是横合差与竖和差</b>。
-这一条是本节的硬底：<b>先能对上，才有资格谈它的常数。</b></p>
+<div class="eqline">H = (a + b) − (c + d)　　←　两行之和相减（横）</div>
+<div class="eqline">V = (a + c) − (b + d)　　←　两列之和相减（竖）</div>
+<div class="eqline">D = (a + d) − (b + c)　　←　两条对角线之和相减</div>
+
+<p>样本用 <b>4 阶丢勒方</b>：1514 年丢勒刻在铜版画《忧郁 I》右上角的那张，行、列、两条对角线都是 <b>34</b>——
+被验了五百年，拿它算不会有人怀疑格子填错。下图就是它：<b>蓝框</b>是要算的中心 2×2，
+<b>黄虚线框</b>是留作对照的左上角；右边把中心块抽出来放大，四个角的 a / b / c / d 与两组箭头就是三个差的取法。</p>
+
+<figure class="fig">
+<svg viewBox="0 0 700 444" role="img" aria-label="4 阶丢勒幻方及其中心 2×2 块的横差 H、竖差 V、对角差 D">
+<rect x="18" y="34" width="200" height="200" fill="#fff" stroke="#b9bec6" stroke-width="1"/>
+<rect x="68" y="84" width="100" height="100" fill="#eef4fc" stroke="none" stroke-width="0"/>
+<rect x="18" y="34" width="100" height="100" fill="#fffaf0" stroke="none" stroke-width="0"/>
+<line x1="68" y1="34" x2="68" y2="234" stroke="#e3e6ea"/>
+<line x1="18" y1="84" x2="218" y2="84" stroke="#e3e6ea"/>
+<line x1="118" y1="34" x2="118" y2="234" stroke="#e3e6ea"/>
+<line x1="18" y1="134" x2="218" y2="134" stroke="#e3e6ea"/>
+<line x1="168" y1="34" x2="168" y2="234" stroke="#e3e6ea"/>
+<line x1="18" y1="184" x2="218" y2="184" stroke="#e3e6ea"/>
+<rect x="68" y="84" width="100" height="100" fill="none" stroke="#12305e" stroke-width="2.5"/>
+<rect x="18" y="34" width="100" height="100" fill="none" stroke="#8a5a00" stroke-width="1.4" stroke-dasharray="5 3"/>
+<text x="43" y="65" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="16" fill="#1a1a1a" text-anchor="middle" font-weight="400">16</text>
+<text x="93" y="65" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="16" fill="#1a1a1a" text-anchor="middle" font-weight="400">3</text>
+<text x="143" y="65" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="16" fill="#1a1a1a" text-anchor="middle" font-weight="400">2</text>
+<text x="193" y="65" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="16" fill="#1a1a1a" text-anchor="middle" font-weight="400">13</text>
+<text x="43" y="115" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="16" fill="#1a1a1a" text-anchor="middle" font-weight="400">5</text>
+<text x="93" y="115" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="16" fill="#1a1a1a" text-anchor="middle" font-weight="400">10</text>
+<text x="143" y="115" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="16" fill="#1a1a1a" text-anchor="middle" font-weight="400">11</text>
+<text x="193" y="115" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="16" fill="#1a1a1a" text-anchor="middle" font-weight="400">8</text>
+<text x="43" y="165" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="16" fill="#1a1a1a" text-anchor="middle" font-weight="400">9</text>
+<text x="93" y="165" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="16" fill="#1a1a1a" text-anchor="middle" font-weight="400">6</text>
+<text x="143" y="165" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="16" fill="#1a1a1a" text-anchor="middle" font-weight="400">7</text>
+<text x="193" y="165" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="16" fill="#1a1a1a" text-anchor="middle" font-weight="400">12</text>
+<text x="43" y="215" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="16" fill="#1a1a1a" text-anchor="middle" font-weight="400">4</text>
+<text x="93" y="215" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="16" fill="#1a1a1a" text-anchor="middle" font-weight="400">15</text>
+<text x="143" y="215" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="16" fill="#1a1a1a" text-anchor="middle" font-weight="400">14</text>
+<text x="193" y="215" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="16" fill="#1a1a1a" text-anchor="middle" font-weight="400">1</text>
+<text x="18" y="22" font-family="'Microsoft YaHei','Segoe UI',sans-serif" font-size="12.5" fill="#1a1a1a" text-anchor="start" font-weight="600">4 阶 · 丢勒方（1514）</text>
+<text x="227" y="22" font-family="'Microsoft YaHei','Segoe UI',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="400">行和</text>
+<text x="230" y="64" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="12" fill="#8a8f98" text-anchor="start" font-weight="400">34</text>
+<text x="230" y="114" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="12" fill="#8a8f98" text-anchor="start" font-weight="400">34</text>
+<text x="230" y="164" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="12" fill="#8a8f98" text-anchor="start" font-weight="400">34</text>
+<text x="230" y="214" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="12" fill="#8a8f98" text-anchor="start" font-weight="400">34</text>
+<text x="43" y="258" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="12" fill="#8a8f98" text-anchor="middle" font-weight="400">34</text>
+<text x="93" y="258" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="12" fill="#8a8f98" text-anchor="middle" font-weight="400">34</text>
+<text x="143" y="258" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="12" fill="#8a8f98" text-anchor="middle" font-weight="400">34</text>
+<text x="193" y="258" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="12" fill="#8a8f98" text-anchor="middle" font-weight="400">34</text>
+<text x="227" y="258" font-family="'Microsoft YaHei','Segoe UI',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="400">列和</text>
+<text x="310" y="44" font-family="'Microsoft YaHei','Segoe UI',sans-serif" font-size="12.5" fill="#12305e" text-anchor="start" font-weight="600">把蓝框那四格抽出来</text>
+<rect x="310" y="62" width="128" height="128" fill="#eef4fc" stroke="#12305e" stroke-width="2.2"/>
+<line x1="374" y1="62" x2="374" y2="190" stroke="#12305e" stroke-width="1.2"/>
+<line x1="310" y1="126" x2="438" y2="126" stroke="#12305e" stroke-width="1.2"/>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#12305e"/></marker><marker id="av" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0f7b46"/></marker></defs>
+<text x="317" y="79" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="11" fill="#6b7280" text-anchor="start" font-weight="400">a</text>
+<text x="342" y="102" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="22" fill="#1a1a1a" text-anchor="middle" font-weight="600">10</text>
+<text x="381" y="79" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="11" fill="#6b7280" text-anchor="start" font-weight="400">b</text>
+<text x="406" y="102" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="22" fill="#1a1a1a" text-anchor="middle" font-weight="600">11</text>
+<text x="317" y="143" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="11" fill="#6b7280" text-anchor="start" font-weight="400">c</text>
+<text x="342" y="166" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="22" fill="#1a1a1a" text-anchor="middle" font-weight="600">6</text>
+<text x="381" y="143" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="11" fill="#6b7280" text-anchor="start" font-weight="400">d</text>
+<text x="406" y="166" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="22" fill="#1a1a1a" text-anchor="middle" font-weight="600">7</text>
+<line x1="446" y1="94" x2="472" y2="94" stroke="#12305e" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="480" y="98" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="12.5" fill="#12305e" text-anchor="start" font-weight="600">21</text>
+<line x1="446" y1="158" x2="472" y2="158" stroke="#12305e" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="480" y="162" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="12.5" fill="#12305e" text-anchor="start" font-weight="600">13</text>
+<line x1="342" y1="198" x2="342" y2="216" stroke="#0f7b46" stroke-width="1.6" marker-end="url(#av)"/>
+<text x="342" y="234" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="12.5" fill="#0f7b46" text-anchor="middle" font-weight="600">16</text>
+<line x1="406" y1="198" x2="406" y2="216" stroke="#0f7b46" stroke-width="1.6" marker-end="url(#av)"/>
+<text x="406" y="234" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="12.5" fill="#0f7b46" text-anchor="middle" font-weight="600">18</text>
+<text x="310" y="306" font-family="'Microsoft YaHei','Segoe UI',sans-serif" font-size="12.5" fill="#12305e" text-anchor="start" font-weight="400">H（蓝）＝ 上行和 − 下行和 ＝ 21 − 13</text>
+<text x="310" y="336" font-family="'Microsoft YaHei','Segoe UI',sans-serif" font-size="12.5" fill="#0f7b46" text-anchor="start" font-weight="400">V（绿）＝ 左列和 − 右列和 ＝ 16 − 18</text>
+<text x="310" y="366" font-family="'Microsoft YaHei','Segoe UI',sans-serif" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="400">D（灰）＝ 两条对角和相减 ＝ 17 − 17</text>
+<text x="18" y="306" font-family="'Microsoft YaHei','Segoe UI',sans-serif" font-size="12" fill="#8a5a00" text-anchor="start" font-weight="600">左上角那块（黄虚线）</text>
+<text x="18" y="330" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="12" fill="#8a5a00" text-anchor="start" font-weight="400">H = 19 − 15 = +4</text>
+<text x="18" y="350" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="12" fill="#8a5a00" text-anchor="start" font-weight="400">V = 21 − 13 = +8</text>
+<text x="18" y="370" font-family="ui-monospace,Consolas,'Courier New',monospace" font-size="12" fill="#8a5a00" text-anchor="start" font-weight="400">D = 26 − 8 = +18</text>
+<text x="18" y="402" font-family="'Microsoft YaHei','Segoe UI',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="400">同一张方、同样大小的一格，</text>
+<text x="18" y="420" font-family="'Microsoft YaHei','Segoe UI',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="400">就不是 {2, 2n}</text>
+</svg>
+</figure>
+
+<p>对着图一步一步算，每个数都能自己加一遍：</p>
+<div class="eqline">H = (10 + 11) − (6 + 7) = 21 − 13 = <b>+8</b>　　（而 2n = 2×4 = 8）</div>
+<div class="eqline">V = (10 + 6) − (11 + 7) = 16 − 18 = <b>−2</b></div>
+<div class="eqline">D = (10 + 7) − (11 + 6) = 17 − 17 = <b>0</b></div>
+
+<p>n = 4 这一档，「2 与 2n」长成「2 和 8」，<b>单看这一张根本看不出跟「4」有什么关系</b>。
+要把它换成 8 阶、12 阶、20 阶，才看得出那个大数是<b>跟着阶数走</b>的（第二步的表就是干这个的）。</p>
+
+<p><b>关键限定：同一张方，换个 2×2 位置就不是这一对。</b>看左上角那块（16, 3 / 5, 10）——
+<code>H = (16+3) − (5+10) = +4</code>、<code>V = (16+5) − (3+10) = +8</code>、<code>D = (16+10) − (3+5) = +18</code>。
+所以 <code>{2, 2n}</code> <b>不是「幻方里随便一个 2×2 都成立」的普适等式</b>，
+它是<b>「保住中心块、按 n 列自然序」这种构型的指纹</b>。这句话决定了第二步能证到哪一步。</p>
 
 <p><b>第二步：能证下来的常数是「2 与 2n」成对，不是「2 与 4」成对。</b>
-取 n 阶 Level 1（0 起填）的「自然序」中心块，中心四数必为
-<code>{a, a+1, a+n, a+n+1}</code>（<code>a = n(n−1)/2</code>），两种排法都算：</p>
+中心四数只要形如 <code>{a, a+1, a+n, a+n+1}</code>（连续整数按 n 列排布的自然结果，<code>a = n(n−1)/2</code>），
+两种摆法代进去都是死结果，与 n 无关：</p>
+
+<div class="eqline">排 A　[[a, a+1], [a+n, a+n+1]]　⟹　H = −2n，V = −2，D = 0</div>
+<div class="eqline">排 B　[[a, a+n], [a+1, a+n+1]]　⟹　H = −2，V = −2n，D = 0</div>
+
+<p>（整块上下或左右翻一下，两个符号一起反。所以下面一律只报 <code>|H|</code>、<code>|V|</code>，
+免得把「哪根轴拿 2」误当成通则——<b>那只是构造法的指纹</b>。）</p>
+
+<p>公式是死的，真问题是<b>哪些阶真排得出这种中心块</b>。我用对角互补法把 <code>n ≡ 0 (mod 4)</code> 的真幻方一个个建出来
+（脚本逐格验过「每行 / 每列 / 两条对角线同值」与「1…n² 各出现一次」才认），再读它的中心 2×2：</p>
 
 <table>
-<thead><tr><th class="num">n</th><th>排 A <code>[[a,a+1],[a+n,a+n+1]]</code></th>
-<th>排 B <code>[[a,a+n],[a+1,a+n+1]]</code></th><th class="num">2n</th></tr></thead>
+<thead><tr><th class="num" style="width:7%">n</th><th style="width:34%">真幻方中心 2×2（行优先）</th><th class="num" style="width:13%">|H|</th><th class="num" style="width:13%">|V|</th><th class="num" style="width:10%">D</th><th class="num" style="width:23%">2n</th></tr></thead>
 <tbody>
-<tr><td class="num">4</td><td>H = −8，V = <b>−2</b>，D = 0</td><td>H = <b>−2</b>，V = −8，D = 0</td><td class="num">8</td></tr>
-<tr><td class="num">10</td><td>H = −20，V = <b>−2</b>，D = 0</td><td>H = <b>−2</b>，V = −20，D = 0</td><td class="num">20</td></tr>
-<tr><td class="num">20</td><td>H = −40，V = <b>−2</b>，D = 0</td><td>H = <b>−2</b>，V = −40，D = 0</td><td class="num">40</td></tr>
-<tr><td class="num">40</td><td>H = −80，V = <b>−2</b>，D = 0</td><td>H = <b>−2</b>，V = −80，D = 0</td><td class="num">80</td></tr>
+<tr><td class="num">4</td><td><code>[[10,11],[6,7]]</code></td><td class="num">8</td><td class="num">2</td><td class="num">0</td><td class="num">8</td></tr>
+<tr><td class="num">8</td><td><code>[[37,36],[29,28]]</code></td><td class="num">16</td><td class="num">2</td><td class="num">0</td><td class="num">16</td></tr>
+<tr><td class="num">12</td><td><code>[[79,78],[67,66]]</code></td><td class="num">24</td><td class="num">2</td><td class="num">0</td><td class="num">24</td></tr>
+<tr><td class="num">16</td><td><code>[[137,136],[121,120]]</code></td><td class="num">32</td><td class="num">2</td><td class="num">0</td><td class="num">32</td></tr>
+<tr><td class="num">20</td><td><code>[[211,210],[191,190]]</code></td><td class="num">40</td><td class="num">2</td><td class="num">0</td><td class="num">40</td></tr>
+<tr><td class="num">24</td><td><code>[[301,300],[277,276]]</code></td><td class="num">48</td><td class="num">2</td><td class="num">0</td><td class="num">48</td></tr>
+<tr><td class="num">28</td><td><code>[[407,406],[379,378]]</code></td><td class="num">56</td><td class="num">2</td><td class="num">0</td><td class="num">56</td></tr>
+<tr><td class="num">32</td><td><code>[[529,528],[497,496]]</code></td><td class="num">64</td><td class="num">2</td><td class="num">0</td><td class="num">64</td></tr>
+<tr><td class="num">36</td><td><code>[[667,666],[631,630]]</code></td><td class="num">72</td><td class="num">2</td><td class="num">0</td><td class="num">72</td></tr>
+<tr><td class="num">40</td><td><code>[[821,820],[781,780]]</code></td><td class="num">80</td><td class="num">2</td><td class="num">0</td><td class="num">80</td></tr>
 </tbody>
 </table>
-<p><b>n = 4…40 共 19 个偶数阶全部满足 <code>{|H|, |V|} = {2, 2n}</code>、对角差恒 0。</b>
-这里有个容易被误读的点：「2」<b>不是某个固定轴上的常数</b>——排 A 是<b>竖</b> 2、横 2n，
-排 B 是<b>横</b> 2、竖 2n。<b>真正不变的是「这一对数就是 2 与 2n」</b>，
-哪个轴拿 2 是构造法的指纹，不是通则。</p>
+
+<p><b>10 个双偶阶，10 个命中，例外为零。</b>注意 <code>|H|</code> 那一列是 8、16、24…80，
+它<b>就是 2n 本身</b>；<code>|V|</code> 那一列从头到尾不动，永远是 2。「2 与 2n」这个名字是这么来的。</p>
+
+<p>而 <code>n ≡ 2 (mod 4)</code> 这一支<b>从骨架上就排不出来</b>：单偶阶走 Strachey / LUX，
+规矩是「每个 2×2 格装 4 个连号」，而<b>整方的中心恰好就是整整一格</b>——中心两行是
+<code>n/2−1</code> 与 <code>n/2</code>，即 <code>2k</code> 与 <code>2k+1</code>，同属一格。于是中心块只可能是 4 个连号；
+4 个连号摆进 2×2，24 种摆法穷举下来 <code>{|H|,|V|}</code> <b>只落在 {0, 2, 4}</b>，而 <code>2n ≥ 12</code>，<b>毫无交集</b>。
+（同一件事在 §7.5.7-ter 的「不能用」第一条里会再出现一次。）</p>
+
+<p>两支合起来，1/n 律的适用域就清楚了：<b>双偶族的「保中心块」构型</b>。奇阶（十字归零）与单偶阶（4 连号）
+都不在这一支——<b>它不是「幻方通性」，是某一族构造的指纹</b>。这也是本节只能给「半解」的第一层原因。</p>
 
 <p><b>第三步：「4」的三种读法，一种都站不住。</b></p>
 <ol>
@@ -1570,8 +1668,28 @@ That space frame value = <b>4410</b>.」<br>
 <b>两个都带 (2x)</b>，字面意思是「2 的 1 倍与 2 的 2 倍」，<b>不是一个 2 和一个 4</b>。
 三种读法与这句措辞互相冲突，<b>不唯一就等于没定</b>。</p>
 
+<p><b>最后一步：拿这套算法去对 Searl 的图。</b>Exercise 1 的图是<b>成对</b>印的：一张幻方本体，一张它的
+「差值图」（文件名带 <code>d2F</code>，图注写的是 <code>Up Verticals' Values' Difference</code>）。
+下面五组取自 <code>Squares42-d2F</code> / <code>Squares43-d2F</code> 上前后相邻的格子（所以里面有负数），
+按同一组 H / V 现算，与图上标注的数码逐一比对：</p>
+
+<table>
+<thead><tr><th class="num" style="width:8%">组</th><th style="width:30%">差值图上的 2×2（行优先）</th><th style="width:14%">原图位置</th><th class="num">H 现算</th><th class="num">V 现算</th><th class="num">图上标注</th><th class="num">D</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td><code>[[0,7],[−7,0]]</code></td><td>标签 3, 4</td><td class="num">14</td><td class="num">−14</td><td class="num">14 ／ −14</td><td class="num">0</td></tr>
+<tr><td class="num">2</td><td><code>[[7,16],[0,9]]</code></td><td>标签 4, 5</td><td class="num">14</td><td class="num">−18</td><td class="num">14 ／ −18</td><td class="num">0</td></tr>
+<tr><td class="num">3</td><td><code>[[16,27],[9,20]]</code></td><td>标签 5, 6</td><td class="num">14</td><td class="num">−22</td><td class="num">14 ／ −22</td><td class="num">0</td></tr>
+<tr><td class="num">4</td><td><code>[[27,40],[20,33]]</code></td><td>标签 6, 7</td><td class="num">14</td><td class="num">−26</td><td class="num">14 ／ −26</td><td class="num">0</td></tr>
+<tr><td class="num">5</td><td><code>[[40,55],[33,48]]</code></td><td>标签 7, 8</td><td class="num">14</td><td class="num">−30</td><td class="num">14 ／ −30</td><td class="num">0</td></tr>
+</tbody>
+</table>
+
+<p><b>5 组 × 2 个数 = 10 个数字全部命中，五块对角差全为 0。</b>
+所以图上那个「差」既不是随手写的，也不是别的东西——<b>它就是横合差与竖和差</b>。
+这一条是本节真正的硬底：<b>先能对上，才有资格谈它的常数。</b></p>
+
 <div class="box amb"><b>判定：半解。</b>常数与方向确证（四力的横/竖/对角三差，图上 10/10 命中，
-<code>{|H|,|V|}={2,2n}</code> 全阶成立），但 <code>+4</code> 究竟怎么从格子里取出来，
+<code>{|H|,|V|}={2,2n}</code> 在双偶族真幻方上逐个实测通过），但 <code>+4</code> 究竟怎么从格子里取出来，
 原文只给方向与符号、<b>没给算式</b>。所以这一条停在「能对上、能证一半」，
 <b>不往「四力因此可得」上再推一步</b>——那一步现在没有依据。</div>
 

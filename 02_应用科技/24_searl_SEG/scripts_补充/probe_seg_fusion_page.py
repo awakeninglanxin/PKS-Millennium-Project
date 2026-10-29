@@ -63,6 +63,15 @@ function run(){
   out.dp0 = g('dpOut');
   var eP = document.getElementById('dpP');
   if (eP) { eP.value = '1000'; eP.dispatchEvent(new Event('input', {bubbles: true})); out.dpLow = g('dpOut'); }
+  /* ---- 7.5.7-bis 差值插图与真幻方实测表 ---- */
+  out.figN   = document.querySelectorAll('figure.fig svg').length;
+  out.figTxt = (document.querySelector('figure.fig svg')
+                ? document.querySelector('figure.fig svg').textContent : '');
+  out.figNum = (out.figTxt.match(/\d+/g) || []).length;
+  out.tDurer = TXT.indexOf('丢勒方') >= 0;
+  out.tTen   = TXT.indexOf('10 个双偶阶') >= 0;
+  out.tKin   = TXT.indexOf('整整一格') >= 0;
+  out.tD2F   = TXT.indexOf('Squares42-d2F') >= 0;
   out.bodyW = document.body.scrollWidth; out.clientW = document.documentElement.clientWidth;
   out.over = 0; out.overList = [];
   var vw = document.documentElement.clientWidth;
@@ -136,6 +145,15 @@ for W in (1300, 1000, 758):
         val = d.get(k) or ''
         for nd in needles:
             t('%s 含 %s' % (k, nd), nd in val, val[:120])
+    # ---- 7.5.7-bis 插图 ----
+    t('差值插图只 1 张', d.get('figN', 0) == 1, d.get('figN'))
+    t('插图内有 16 格数字', d.get('figNum', 0) >= 30, d.get('figNum'))
+    for nd in ('把蓝框那四格抽出来', '21', '13', '16', '18', '左上角那块'):
+        t('插图含 %s' % nd, nd in (d.get('figTxt') or ''), '')
+    t('正文提丢勒方', d.get('tDurer') is True)
+    t('正文提 10 个双偶阶', d.get('tTen') is True)
+    t('正文提「整整一格」', d.get('tKin') is True)
+    t('正文提 d2F 出处', d.get('tD2F') is True)
     # ---- 2.5 交互图 ----
     t('SVG 有内容', d.get('igKids', 0) > 20, d.get('igKids'))
     for nd in ('99.999996%', '净正', '5604 K', '5604'):
