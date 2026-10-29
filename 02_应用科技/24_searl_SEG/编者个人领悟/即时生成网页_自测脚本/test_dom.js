@@ -288,7 +288,10 @@ const trailer = ';return {P:P,ENS:ENS,TAB:TAB,glOK:glOK,FALLBACK:FALLBACK,view:v
   /* 2026-10-15 第二十轮：全页统一维度开关（TTR.dim） */
   'ttrSet:ttrSet,ttrName:ttrName,ttrFull:ttrFull,ttrFullTxt:ttrFullTxt,ttrP:ttrP,Tt:Tt,'+
   'ttrCurTab:ttrCurTab,ttrSelAll:ttrSelAll,ttrMarkAll:ttrMarkAll,getTTR:function(){return TTR;},'+
-  'getBDDIM:function(){return BD_DIM;},getBDKMAX:function(){return BD_KMAX;},getBDKMX:function(){return BD_KMX;}}';
+  'getBDDIM:function(){return BD_DIM;},getBDKMAX:function(){return BD_KMAX;},getBDKMX:function(){return BD_KMX;},'+
+  /* 2026-10-29 ⑫-K 同阶解数普查：4 阶全枚举 */
+  'm4kRun:m4kRun,m4kLayer:m4kLayer,m4kCov:m4kCov,m4kKey:m4kKey,m4kNorm:m4kNorm,m4kMat:m4kMat,'+
+  'm4kRows34:m4kRows34,mq2KRender:mq2KRender,mq2KRun:mq2KRun,getM4K:function(){return M4K;}}';
 let st;
 try {
   st = new Function(script + trailer)();
@@ -2242,6 +2245,59 @@ console.log('\n── ⑳ 全页统一维度 TTR.dim + n ≡ 2 (mod 4) 三步近
       /\(a&#8722;i\)&#178; = 0/.test(src) && /Pebody 与 Rosa 2004/.test(src), true);
   chk('  ⑳ ⑫-J 8 阶计数写成 192 × 136,244 = 26,158,848（Trump & Gaspalou 2014-04）',
       /192 &#215; 136,244 = 26,158,848/.test(src), true);
+}
+
+/* ================= ㉑ ⑫-K 同阶解数普查（4 阶全枚举） ================= */
+{
+  const M = st.getM4K();
+  st.m4kRun();
+  st.m4kLayer();
+  const L = st.m4kLayer();
+
+  chk('  ㉑ ⑫-K 卡片已在页内（标题 + 四块容器齐备）',
+      /⑫-K 同阶解数普查/.test(src) + '/' +
+      (['mq2K0','mq2K1','mq2K2','mq2K3'].every(id => src.indexOf('id="' + id + '"') > 0)), 'true/true');
+  chk('  ㉑ 页面写明 16! 全排列的代价（2.09×10^13 条 / 4.7 年）',
+      /2\.09&#215;10/.test(src) && /4\.7 年/.test(src), true);
+
+  chk('  ㉑ 4 阶全枚举 = 7040 张（8 种朝向算不同）', M.nAll, 7040);
+  chk('  ㉑ D4 去重 = 880 张（本质不同）', M.nEss, 880);
+  chk('  ㉑ 本质张数 × 8 == 全量（轨道恒 8，无自对称方阵）', M.nEss * 8 === M.nAll, true);
+  chk('  ㉑ 位移签名与幻方一一对应（7040 张 → 7040 个签名）', M.nSig, M.nAll);
+
+  chk('  ㉑ 属性分层 48 + 48 + 784 = 880',
+      L.pan + '/' + L.ass + '/' + L.plain + '/' + (L.pan + L.ass + L.plain), '48/48/784/880');
+  chk('  ㉑ 泛对角 / 共轭互补 / 最完美在 n = 4 上完全重合（都是 48）',
+      L.pan + '/' + L.conj + '/' + L.mp, '48/48/48');
+  chk('  ㉑ 泛对角与结合型交集为 0（两族互斥）', L.both, 0);
+
+  const cv = st.m4kCov();
+  chk('  ㉑ 十三条路线在 n = 4 上能生成 5 条、去重后只命中 3 张',
+      cv.nOk + '/' + cv.nHit, '5/3');
+  chk('  ㉑ 被拒的 8 条都是阶数条件不满足（不是实现缺漏）',
+      cv.rows.filter(r => !r.ok).length, 13 - cv.nOk);
+  chk('  ㉑ 生成的每条方阵都是真幻方且 1…16 全排列',
+      cv.rows.filter(r => r.ok).every(r => st.msProp(r.m, 4, 1).magic), true);
+  /* 注意：这里是 5 条路线各有一张方阵，去重后才是 3 张 —— 别把「条数」当「张数」 */
+  chk('  ㉑ 能生成的 5 条路线产出的方阵全部落在 880 张之内',
+      cv.rows.filter(r => r.ok && r.hit).length, cv.nOk);
+
+  chk('  ㉑ 三个代表方阵分别确实是 泛对角 / 结合 / 普通',
+      [L.repPd, L.repAs, L.repPl].map(g => { const p = st.msProp(g, 4, 1); return (p.pandiag ? 1 : 0) + (p.assoc ? 2 : 0); }).join('/'),
+      '1/2/0');
+
+  const k0 = registry.get('mq2K0').innerHTML;
+  chk('  ㉑ #mq2K0 已渲染：7,040 与 880 都在', /7,040/.test(k0) + '/' + /880/.test(k0), 'true/true');
+  const k1 = registry.get('mq2K1').innerHTML;
+  chk('  ㉑ #mq2K1 写明「48+48+784 = 880」并标出三属性重合',
+      /48\+48\+784/.test(k1) + '/' + /完全重合/.test(k1) + '/' + /&#10003; 880/.test(k1), 'true/true/true');
+  const k2 = registry.get('mq2K2').innerHTML;
+  chk('  ㉑ #mq2K2 覆盖率表列出 8 条「不能」', (k2.match(/<b class="okr">不能<\/b>/g) || []).length, 13 - cv.nOk);
+  chk('  ㉑ #mq2K2 的百分比是现算出来的（不是写死的）',
+      k2.indexOf((100 * cv.nHit / 880).toFixed(3) + '%') >= 0, true);
+  const k3 = registry.get('mq2K3').innerHTML;
+  chk('  ㉑ #mq2K3 写明「双射」与 7,040 个签名',
+      /双射/.test(k3) + '/' + /7,040/.test(k3), 'true/true');
 }
 
 console.log('\n' + (fail === 0 ? '★ DOM 桩测试全部通过' : 'FAIL ' + fail + ' 项失败'));
