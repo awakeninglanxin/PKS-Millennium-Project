@@ -10041,6 +10041,9 @@ function f15Read(P){
 }
 
 function f15Prof(ctx,W,H,P){
+  /* 与其他族一致：自己先清屏刷白底（drawProf 已兜底清一次，这里是双保险）。
+     首版漏了这一行，从别的族切过来时会把上一族的曲线留在底下叠着画。 */
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
   var core;
   try{core=f15Core(P);}catch(e){return;}
   if(!core||!core.C)return;
@@ -12775,6 +12778,15 @@ function drawProf(f){
   }
   var g=pc.getContext('2d');
   if(g.setTransform)g.setTransform(dpr,0,0,dpr,0,0);   /* 仍按 CSS px 下笔 */
+  /* 统一兜底清屏。
+     清屏这活儿本来是分散在各族自己的 prof 里的（f1/f2/f4/f10 都在第一行 clearRect），
+     只要漏一家就出「多族叠画」：2026-10-29 实测从 ① 切到 ⑬，① 的 A(t)/B(t) 两条曲线
+     还留在画布上，f15Prof 直接叠着画，2D 图变成两个族的合成图（绿蓝曲线 + 「外径 r=1」
+     压在万花尺的橙轨迹上）。canvas 只在 width/height 被重设时才自动清空，而尺寸不变时
+     它什么都不做 —— 所以「切族」这条路本来就不会自动清。
+     这里清一次，各族自己的 clearRect 保留（重复清无害）；以后新加族忘了写也不会再串。 */
+  g.clearRect(0,0,w,h);
+  g.fillStyle='#fff';g.fillRect(0,0,w,h);
   f.prof(g,w,h,P);
 }
 function drawSecPreview(){
