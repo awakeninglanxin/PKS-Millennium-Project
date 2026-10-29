@@ -72,6 +72,21 @@ function run(){
   out.tTen   = TXT.indexOf('10 个双偶阶') >= 0;
   out.tKin   = TXT.indexOf('整整一格') >= 0;
   out.tD2F   = TXT.indexOf('Squares42-d2F') >= 0;
+  /* ---- 7.5.9 空气 / 玻色子对 ---- */
+  out.airH = !!document.getElementById('s759');
+  out.airTab = 0;
+  (function(){
+    var h = document.getElementById('s759');
+    if (!h) return;
+    var e = h.nextElementSibling;
+    while (e && e.tagName !== 'H2') {
+      if (e.tagName === 'TABLE') out.airTab++;
+      e = e.nextElementSibling;
+    }
+  })();
+  out.airTok = ['180.5 kJ/mol', '10⁻³⁹⁴', '3.44×10²³', '4.4×10⁸',
+                '8.47×10¹³', '11.8 g/s', '39.4 MeV', '12.20 MeV', '1.02 吨']
+                .map(function(x){ return TXT.indexOf(x) >= 0 ? 1 : 0; });
   out.bodyW = document.body.scrollWidth; out.clientW = document.documentElement.clientWidth;
   out.over = 0; out.overList = [];
   var vw = document.documentElement.clientWidth;
@@ -154,6 +169,14 @@ for W in (1300, 1000, 758):
     t('正文提 10 个双偶阶', d.get('tTen') is True)
     t('正文提「整整一格」', d.get('tKin') is True)
     t('正文提 d2F 出处', d.get('tD2F') is True)
+    # ---- 7.5.9 空气 / 玻色子对 ----
+    t('7.5.9 小节存在', d.get('airH') is True)
+    t('7.5.9 内 6 张表', d.get('airTab', 0) == 6, d.get('airTab'))
+    toks = ('180.5 kJ/mol', '10⁻³⁹⁴', '3.44×10²³', '4.4×10⁸',
+            '8.47×10¹³', '11.8 g/s', '39.4 MeV', '12.20 MeV', '1.02 吨')
+    flags = d.get('airTok') or []
+    for k, nd in enumerate(toks):
+        t('7.5.9 含 %s' % nd, k < len(flags) and flags[k] == 1, flags[k] if k < len(flags) else None)
     # ---- 2.5 交互图 ----
     t('SVG 有内容', d.get('igKids', 0) > 20, d.get('igKids'))
     for nd in ('99.999996%', '净正', '5604 K', '5604'):
