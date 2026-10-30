@@ -80,6 +80,8 @@ function run(){
   out.v12len = document.getElementById('v12') ? (document.getElementById('v12').textContent||'').length : -1;
   out.tab12 = document.querySelectorAll('#v12 table').length;
   out.ctl = document.querySelectorAll('#v12 .fml').length;
+  /* 结构性盲区检查：卡片若被误插在 section 之外，仍会渲染、且 #v12 内的统计看不见它 */
+  out.mainCards = document.querySelectorAll('main > .card, main > div.card').length;
 
   out.bodyW = document.body.scrollWidth; out.clientW = document.documentElement.clientWidth;
   out.over = 0; out.overList = [];
@@ -172,6 +174,7 @@ for W in (1300, 1000, 758):
         t('正文含 %s' % nm, i < len(toks) and toks[i] == 1, toks[i] if i < len(toks) else None)
     t('Ⅺ 未受影响', (d.get('v11') or 0) > 8000, d.get('v11'))
     t('Ⅻ 正文够长', (d.get('v12len') or 0) > 9000, d.get('v12len'))
-    t('Ⅻ 有 10 张表', d['tab12'] >= 10, d['tab12'])
+    t('Ⅻ 有 14 张表', d['tab12'] == 14, d['tab12'])
+    t('无卡片漏在 section 外', d.get('mainCards') == 0, d.get('mainCards'))
 
 print('\n==== %d OK / %d FAIL ====' % (ok, fail))
