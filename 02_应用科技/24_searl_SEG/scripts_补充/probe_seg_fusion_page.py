@@ -136,6 +136,24 @@ function run(){
                 '0.577 g', '+15.5%', '倾角交替 ±45°', '2.23 TPa', '412.9 GJ',
                 'US2912244A', 'Naing', 'Paul Hill']
                 .map(function(x){ return TXT.indexOf(x) >= 0 ? 1 : 0; });
+  /* ---- 7.5.14 第九节：外部对照 ---- */
+  out.extH = !!document.getElementById('s7514-ext');
+  out.extTok = ['Project Vimana', 'Twelve controls in a circle', '2026-10-30',
+                '361K', '84K', '53K', 'Vaimānika Śāstra', 'poor concoctions',
+                'IISc', 'the switching and control system',
+                'dT/dp = 1.454', '每 atm 只降 1.47 毫开',
+                'Fz、Mx、My', '不能平移，不能偏航', '保不住动量']
+                .map(function(x){ return TXT.indexOf(x) >= 0 ? 1 : 0; });
+  /* 九节表格：第 1 列（集）与第 3 列（播放·上线）逐行串起来，锁住「三集、三个量级」 */
+  out.extCol = [].slice.call(document.querySelectorAll('table'))
+      .filter(function(tb){ return (tb.textContent || '').indexOf('Twelve controls in a circle') >= 0; })
+      .map(function(tb){
+        var rows = [].slice.call(tb.querySelectorAll('tr')).slice(1);
+        return rows.map(function(tr){ return ((tr.children[0] || {}).textContent || '').trim(); }).join(',')
+          + ' | ' +
+          rows.map(function(tr){ return ((tr.children[2] || {}).textContent || '').trim(); }).join(',');
+      }).join('|');
+
   /* 倾角表第 3 列（rank）逐行串起来 —— 用来验「倾斜只换捆法、不换个数」 */
   out.ctlRank = [].slice.call(document.querySelectorAll('table'))
       .filter(function(tb){ return (tb.textContent || '').indexOf('单环倾角 β') >= 0; })
@@ -287,7 +305,7 @@ for W in (1300, 1000, 758):
           lflags[k] if k < len(lflags) else None)
     # ---- 7.5.14 控制权限 ----
     t('7.5.14 小节存在', d.get('ctlH') is True)
-    t('7.5.14 内 6 张表', d.get('ctlTab', 0) == 6, d.get('ctlTab'))
+    t('7.5.14 内 7 张表（含第九节外部对照表）', d.get('ctlTab', 0) == 7, d.get('ctlTab'))
     ctoks = ('κ = R cot β', '25.602', '11.882', '7 192 倍', '1.23×10⁷ g',
              '98.7 吨 TNT', '2458 倍', '212.4 W', '1400 var', '6.4 天',
              '0.577 g', '+15.5%', '倾角交替 ±45°', '2.23 TPa', '412.9 GJ',
@@ -298,6 +316,20 @@ for W in (1300, 1000, 758):
           cflags[k] if k < len(cflags) else None)
     t('7.5.14 倾角表 rank 列为 3,3,3,3,3,3,2',
       (d.get('ctlRank') or '').strip() == '3,3,3,3,3,3,2', d.get('ctlRank'))
+    # ---- 7.5.14 第九节：外部对照 ----
+    t('7.5.14 有第九节（s7514-ext）', d.get('extH') is True)
+    etoks = ('Project Vimana', 'Twelve controls in a circle', '2026-10-30',
+             '361K', '84K', '53K', 'Vaimānika Śāstra', 'poor concoctions',
+             'IISc', 'the switching and control system',
+             'dT/dp = 1.454', '每 atm 只降 1.47 毫开',
+             'Fz、Mx、My', '不能平移，不能偏航', '保不住动量')
+    eflags = d.get('extTok') or []
+    for k, nd in enumerate(etoks):
+        t('7.5.14-九 含 %s' % nd, k < len(eflags) and eflags[k] == 1,
+          eflags[k] if k < len(eflags) else None)
+    t('7.5.14-九 三集 × 播放量锁死',
+      (d.get('extCol') or '').strip() == 'Ep 1,Ep 2,插播 | 84K · 2 周前,361K · 12 天前,53K · 2 天前',
+      d.get('extCol'))
 
     # ---- 2.5 交互图 ----
     t('SVG 有内容', d.get('igKids', 0) > 20, d.get('igKids'))
