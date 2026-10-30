@@ -119,6 +119,32 @@ function run(){
                 'Schauberger', 'Nottingham', 'Ranque', '2 715 atm', '1.91 µs',
                 '1.47 毫开', '882 m²/kg', '2.66 µs']
                 .map(function(x){ return TXT.indexOf(x) >= 0 ? 1 : 0; });
+  /* ---- 7.5.14 控制权限 ---- */
+  out.ctlH = !!document.getElementById('s7514');
+  out.ctlTab = 0;
+  (function(){
+    var h = document.getElementById('s7514');
+    if (!h) return;
+    var e = h.nextElementSibling;
+    while (e && e.tagName !== 'H2' && e.tagName !== 'H3') {
+      if (e.tagName === 'TABLE') out.ctlTab++;
+      e = e.nextElementSibling;
+    }
+  })();
+  out.ctlTok = ['κ = R cot β', '25.602', '11.882', '7 192 倍', '1.23×10⁷ g',
+                '98.7 吨 TNT', '2458 倍', '212.4 W', '1400 var', '6.4 天',
+                '0.577 g', '+15.5%', '倾角交替 ±45°', '2.23 TPa', '412.9 GJ',
+                'US2912244A', 'Naing', 'Paul Hill']
+                .map(function(x){ return TXT.indexOf(x) >= 0 ? 1 : 0; });
+  /* 倾角表第 3 列（rank）逐行串起来 —— 用来验「倾斜只换捆法、不换个数」 */
+  out.ctlRank = [].slice.call(document.querySelectorAll('table'))
+      .filter(function(tb){ return (tb.textContent || '').indexOf('单环倾角 β') >= 0; })
+      .map(function(tb){
+        return [].slice.call(tb.querySelectorAll('tr')).slice(1)
+          .map(function(tr){ return ((tr.children[2] || {}).textContent || '').trim(); })
+          .join(',');
+      }).join('|');
+
   /* ---- 7.5.13 等离子化 + Papp ---- */
   out.plsH = !!document.getElementById('s7513');
   out.plsTab = 0;
@@ -259,6 +285,20 @@ for W in (1300, 1000, 758):
     for k, nd in enumerate(ltoks):
         t('7.5.13 含 %s' % nd, k < len(lflags) and lflags[k] == 1,
           lflags[k] if k < len(lflags) else None)
+    # ---- 7.5.14 控制权限 ----
+    t('7.5.14 小节存在', d.get('ctlH') is True)
+    t('7.5.14 内 6 张表', d.get('ctlTab', 0) == 6, d.get('ctlTab'))
+    ctoks = ('κ = R cot β', '25.602', '11.882', '7 192 倍', '1.23×10⁷ g',
+             '98.7 吨 TNT', '2458 倍', '212.4 W', '1400 var', '6.4 天',
+             '0.577 g', '+15.5%', '倾角交替 ±45°', '2.23 TPa', '412.9 GJ',
+             'US2912244A', 'Naing', 'Paul Hill')
+    cflags = d.get('ctlTok') or []
+    for k, nd in enumerate(ctoks):
+        t('7.5.14 含 %s' % nd, k < len(cflags) and cflags[k] == 1,
+          cflags[k] if k < len(cflags) else None)
+    t('7.5.14 倾角表 rank 列为 3,3,3,3,3,3,2',
+      (d.get('ctlRank') or '').strip() == '3,3,3,3,3,3,2', d.get('ctlRank'))
+
     # ---- 2.5 交互图 ----
     t('SVG 有内容', d.get('igKids', 0) > 20, d.get('igKids'))
     for nd in ('99.999996%', '净正', '5604 K', '5604'):

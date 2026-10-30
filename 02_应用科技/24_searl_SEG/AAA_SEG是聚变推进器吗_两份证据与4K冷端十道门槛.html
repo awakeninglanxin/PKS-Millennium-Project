@@ -2930,6 +2930,206 @@ rexresearch 转载）；Feynman 记录：<i>LASER</i>（南加州怀疑论者会
 另见 David Ansley《The Dream Machine》<i>San Jose Mercury News</i> 1989-08-27；
 核素数据：NUBASE2020 / NNDC（Th-232 T½ = 1.405×10¹⁰ 年、Ra-226 = 1600 年、Po-210 = 138.376 天）。</p></div>
 
+<h3 id="s7514">7.5.14 控制权限：这台机能不能转向，算一下就知道</h3>
+
+<p>上一节把「能量从哪来」逼到了死角。这一节换一个方向问一个更便宜的问题：
+<b>就算能量真有，这台机能不能拐弯？</b>这个问题不需要任何新物理，只需要几何与线性代数，
+所以它是本页少数能给出<b>确定答案</b>的地方。</p>
+
+<p>起因是 Carr 那份 1958 年图纸（<code>US2912244A</code>「Amusement Device」）里对操纵的描述原话是：
+「with the flick of a switch … alter our course in any desired direction by
+<b>interposing artificial variable resistances</b> among the natural forces of pressure in
+<b>differential relationships</b>」——翻成工程语言就是「12 块周缘电磁铁，靠差分调阻分配功率来转向」。
+这是 OTC-X1 与 SEG 共用的控制思路，也是这一段里唯一能被数学检验的部分。</p>
+
+<div class="box amb"><p><b>先把两边的量级摆在一起，后面都用得着：</b>
+Carr 声称 700 hp（522.0 kW）、1000 吨推力。而 Dr. Kyaw Min Naing（Project Vimana）按原图做了五年、
+五个原型，实测是 <b>4 kHz 开关、236 V × 6 A × 功率因数 0.15 ≈ 212.4 W</b> 实功率（视在 1416 VA、
+无功 1400 var），升力、推力、重量变化<b>一律为零</b>。<br>
+212.4 W 对 522 kW 差 <b>2458 倍</b>。这个倍数决定了下面所有讨论的性质：
+它不是「还差一点」，而是「根本不在同一个量级上」。但控制权限这件事<b>与功率无关</b>，先算它。</p></div>
+
+<h4>一、把「差分调阻转向」写成一个矩阵</h4>
+
+<p>每一个执行器（一块电磁铁）在位置 <code>r</code>、沿单位方向 <code>u</code> 出力，它对整机贡献一个
+六维 wrench：<code>[ u ; r × u ]</code>。N 个执行器拼起来就是一个 6×N 的<b>控制分配矩阵</b> A。
+那么：</p>
+
+<div class="eqline">A · s = w　　s 为 N 维各块出力系数，w = [ Fx Fy Fz Mx My Mz ]<sup>T</sup>　⟹　<b>rank(A) = 可达自由度上限</b></div>
+
+<p><b>这个秩只由几何（位置 + 方向）决定，与电压、磁铁强度、功率全部无关。</b>
+所以「功率不够」不能解释「转向不了」，反过来「转向不了」也不能靠加功率解决。
+这两个失败模式是独立的 —— 这一点本身就值得记下来。</p>
+
+<h4>二、单环的上限是 3：三条线性约束，与块数无关</h4>
+
+<p>把一圈共面磁铁代入 <code>r = (R cos φ, R sin φ, 0)</code>、<code>u = (sin β cos φ, sin β sin φ, cos β)</code>
+（β = 相对轴向的倾角），可以直接把叉积展开，得到三条约束：</p>
+
+<div class="eqline">Mx = κ · Fy　　My = −κ · Fx　　Mz = 0　　（κ = R cot β）</div>
+
+<p>三条约束彼此独立 ⟹ 维数上限 <b>6 − 3 = 3</b>。这条结论<b>与管理几块铁、怎么绕线完全无关</b>。
+实算（12 块，R = 6.86 m，即 45 ft 整机）：</p>
+
+<table>
+<tr><th>单环倾角 β</th><th class="num">κ = R cot β</th><th class="num">rank</th><th>被约束掉的是什么</th></tr>
+<tr><td>0°（纯轴向）</td><td class="num">→∞</td><td class="num"><b class="no">3</b></td><td>Fx、Fy、Mz 全为 0，只剩 Fz、Mx、My</td></tr>
+<tr><td>15°</td><td class="num">25.602</td><td class="num"><b class="no">3</b></td><td rowspan="5">Mx、My 被锁在 Fx、Fy 上（比例固定），Mz 恒 0</td></tr>
+<tr><td>30°</td><td class="num">11.882</td><td class="num"><b class="no">3</b></td></tr>
+<tr><td>45°</td><td class="num">6.860</td><td class="num"><b class="no">3</b></td></tr>
+<tr><td>60°</td><td class="num">3.961</td><td class="num"><b class="no">3</b></td></tr>
+<tr><td>75°</td><td class="num">1.838</td><td class="num"><b class="no">3</b></td></tr>
+<tr><td>90°（纯径向）</td><td class="num">0</td><td class="num"><b class="no">2</b></td><td>Fz、Mx、My 全为 0，连升力都没有</td></tr>
+</table>
+
+<p>注意这张表最重要的一点：<b>倾斜不是解药，它只是换一种捆法。</b>
+β 从 15° 调到 75°，约束从「几乎不许转动」变成「几乎不许平动」，但<b>自由度个数一直是 3</b>。
+把 12 块加到 36 块（三环）、把铁加厚、把功率拉满 —— 秩一点不动。</p>
+
+<h4>三、要让秩上去，只能让 κ 随执行器变化</h4>
+
+<p><code>κ = R cot β</code> 里有两个可变量：半径 R 和倾角 β。只要让不同执行器的 κ 不再相等，
+<code>Mx = κFy</code> 与 <code>My = −κFx</code> 这两条约束就<b>同时对不上</b>，只剩 <code>Mz = 0</code> 一条
+⟹ 秩从 3 抬到 <b>5</b>。再加切向分量（γ ≠ 0）破除 <code>Mz = 0</code> ⟹ 秩到 <b>6</b>。实算：</p>
+
+<table>
+<tr><th>几何</th><th class="num">执行器</th><th class="num">rank</th><th>说明</th></tr>
+<tr><td>单环 12 块，倾角<b>交替 ±45°</b></td><td class="num">12</td><td class="num"><b class="yes">5</b></td><td>κ 取 +6.86 / −6.86 两个值</td></tr>
+<tr><td>三环同心共面，纯轴向</td><td class="num">36</td><td class="num"><b class="no">3</b></td><td>κ 全是 ∞ ⟹ 与单环同</td></tr>
+<tr><td>三环同心共面，倾 45°</td><td class="num">36</td><td class="num"><b class="yes">5</b></td><td>κ = 2.00 / 4.40 / 6.86 三个值</td></tr>
+<tr><td>三环同心，倾 45° + 切向 30°</td><td class="num">36</td><td class="num"><b class="yes">6</b></td><td>六自由度全开</td></tr>
+<tr><td>两环异径（3.0 / 6.86），倾 45° + 切向 45°</td><td class="num">24</td><td class="num"><b class="yes">6</b></td><td>两环就够</td></tr>
+<tr><td>两层<b>同径</b>（z = ±0.4 m），倾 45° + 切向 45°</td><td class="num">24</td><td class="num"><b class="no">5</b></td><td>只分层、不加半径差 ⟹ κ 仍单一</td></tr>
+<tr><td>两层同径，倾 45°（无切向）</td><td class="num">24</td><td class="num"><b class="yes">5</b></td><td>同上，且 Mz 仍为 0</td></tr>
+</table>
+
+<div class="box"><p><b>这张表里有一条对三环叙事不客气的结果：</b>
+<b>三环在控制权限上不是必需的。</b>「单环 12 块、倾角交替 ±45°」——只要相邻磁铁一个正倾一个反倾 ——
+就已经是 rank 5，和倾 45° 的三环（36 块）打平，而执行器数量是三分之一。<br>
+所以如果三环真有存在的理由，那理由应该在别处（环带律 8tμ、磁路闭合、力矩配平），
+<b>而不是「三环才能转向」</b>。这一条我在 7.5.7 与本节的算法下都验过，可以独立成立。</p></div>
+
+<h4>四、rank 4 到底存不存在</h4>
+
+<p>按上面三条规则，秩似乎只能是 {2, 3, 5, 6}，跳过 4。但那个推演有一个隐藏前提：
+破除 <code>Mx = κFy</code> 要求该 κ 组能<b>独立</b>给出 Fy，破除 <code>My = −κFx</code> 要求它独立给出 Fx。
+如果某一组只由<b>单块</b>构成，它沿一个方向出力（Fx 与 Fy 被同一个系数绑死，不独立），
+就只能破除一条约束。实测验证这个边界：</p>
+
+<table>
+<tr><th>配置</th><th class="num">执行器</th><th class="num">rank</th></tr>
+<tr><td>单环 12 块，<b>只有 1 块</b>反倾</td><td class="num">12</td><td class="num"><b class="no">4</b></td></tr>
+<tr><td>单环 12 块，1 块纯轴向、其余倾 45°</td><td class="num">12</td><td class="num"><b class="no">4</b></td></tr>
+<tr><td>单环 12 块，4 块反倾（对称）</td><td class="num">12</td><td class="num"><b class="yes">5</b></td></tr>
+<tr><td>单环 12 块，倾角交替，<b>仅 1 块</b>带切向</td><td class="num">12</td><td class="num"><b class="yes">6</b></td></tr>
+<tr><td>三环倾 45°，切向<b>只加在最外环</b></td><td class="num">36</td><td class="num"><b class="yes">6</b></td></tr>
+</table>
+
+<p>结论比原来那句「4 拿不到」要精确，也更要紧：<b>rank 4 存在，但只在「单块异类」时出现，
+而那种几何左右完全不对称，配平上不可用。</b>所以对<b>对称配置</b>（工程上唯一能用的那一类），
+秩谱确实是 {2, 3, 5, 6}。而这个跳档有实际含义：<b>「先做 3，以后补一点点升到 4」这条路不存在，
+补出来的第一档直接是 5。</b></p>
+
+<h4>五、共面几何里，平移只能靠整机倾转</h4>
+
+<p>rank 3 的几何留下的是 <code>Fz</code>、<code>Mx</code>、<code>My</code>（纯轴向）——
+也就是说整机只能沿自身轴推、只能绕两条横轴转，<b>没有任何净横向力</b>。
+要横向移动，唯一的路是先把机体倾转，让 Fz 在世界系里投影出水平分量。
+此时竖直分量必须等于 mg ⟹ 推力要乘 1/cos θ，横向加速度就是 g·tan θ：</p>
+
+<table>
+<tr><th class="num">倾角 θ</th><th class="num">横向加速度</th><th class="num">推力代价</th><th>参照</th></tr>
+<tr><td class="num">5°</td><td class="num">0.087 g</td><td class="num">+0.4%</td><td>悬停微调</td></tr>
+<tr><td class="num">10°</td><td class="num">0.176 g</td><td class="num">+1.5%</td><td>缓速平移</td></tr>
+<tr><td class="num">15°</td><td class="num">0.268 g</td><td class="num">+3.5%</td><td>—</td></tr>
+<tr><td class="num">20°</td><td class="num">0.364 g</td><td class="num">+6.4%</td><td>—</td></tr>
+<tr><td class="num"><b>30°</b></td><td class="num"><b>0.577 g</b></td><td class="num"><b>+15.5%</b></td><td><b>Paul Hill 给的实操值（0.58 g / 多 15%）</b></td></tr>
+<tr><td class="num">45°</td><td class="num">1.000 g</td><td class="num">+41.4%</td><td>—</td></tr>
+<tr><td class="num">60°</td><td class="num">1.732 g</td><td class="num">+100%</td><td>推力翻倍</td></tr>
+<tr><td class="num">75°</td><td class="num">3.732 g</td><td class="num">+286%</td><td>接近纯平飞</td></tr>
+</table>
+
+<p>30° 这一行与 Paul Hill《Unconventional Flying Objects》里独立写下的「约 0.58 g、多 15% 推力」
+对得上：<b>横向加速度 0.577 g 对 0.58 g（两位小数一致）</b>，推力代价 15.5% 对 15%（差半个百分点）。
+两条完全独立的来路 —— 他看的是目击报告，我算的是控制分配 —— 落到同一格，
+<b>这一格可以当判据用</b>。</p>
+
+<h4>六、偏航被「反向旋转」结构性消掉</h4>
+
+<p>这里有个容易被忽略的对称性。两个转子<b>刚性</b>装在机体上、反向旋转时，
+总角动量 <code>L = I₁ω₁ − I₂ω₂</code> 是一个只由转速决定的量，内力矩（定子与滚子之间的磁耦合）
+<b>只能改 ω，改不动 L</b>。所以：</p>
+
+<div class="box red"><p><b>「反向旋转让整机不自转」这句话是对的，但它的背面是「它也没有偏航权限」。</b><br>
+两转子互相抵消掉的那部分角动量，同时也抵消掉了绕竖轴的控制力矩。
+在共面几何里 <code>Mz = 0</code> 这条约束（见第二节）是同一个事实的另一种写法 ——
+一条从动力学说，一条从几何说，结论一致。</p></div>
+
+<p>要拿回 Mz 只有三条路：<b>① 切向分力</b>（工程上就是定子与滚子的<b>环向相位差</b> ——
+把换向时刻错开一个角，这最像 Searl 自己的做法，也正好对应第三节里「γ ≠ 0 ⟹ rank 6」那一行）；
+<b>② 外部场反作用</b>（要真与地磁场耦合，量级得另算）；<b>③ 第三个反作用轮</b>（最笨但最确定）。</p>
+
+<h4>七、陀螺刚度：转速越高效应越强，机动性越差</h4>
+
+<p>这一条我认为是三环叙事里从来没被写出来的代价。机体要转向，得靠外力矩；
+而一个高速转子对横向力矩的响应是 <code>Ω = τ / H</code>，<code>H = Iω</code> 就是陀螺角动量。
+转速越高，H 越大，同样的力矩转得越慢：</p>
+
+<table>
+<tr><th>转子</th><th class="num">H (kg·m²/s)</th><th class="num">Ω @ 100 N·m</th><th class="num">转 90° 要</th></tr>
+<tr><td>50 kg / r 3.0 m / 3 000 rpm</td><td class="num">7.07×10⁴</td><td class="num">1.42×10⁻³ rad/s</td><td class="num">18.5 分钟</td></tr>
+<tr><td>200 kg / r 5.0 m / 6 000 rpm</td><td class="num">1.57×10⁶</td><td class="num">6.37×10⁻⁵ rad/s</td><td class="num"><b>6.9 小时</b></td></tr>
+<tr><td>800 kg / r 6.5 m / 20 000 rpm</td><td class="num">3.54×10⁷</td><td class="num">2.83×10⁻⁶ rad/s</td><td class="num"><b>6.4 天</b></td></tr>
+</table>
+
+<p>这张表把两个要求直接顶在一起：<b>「转速越高效应越强」和「要能机动」是同一个参数上的反向要求，
+中间不存在免费解。</b>一台 800 kg、20 000 rpm 的整机想转 90°，100 N·m 下要 6.4 天。
+现实中只能靠<b>差动转速</b>（改 ω 而不改 L）来做姿态，但那又受第六节限制 ——
+内力矩改不动 L，能改的只有两转子的相对相位，力矩上限受磁耦合强度约束。
+这是「三环 SEG 为什么没有可信的机动记录」的一条结构性解释，与能量问题无关。</p>
+
+<h4>八、Carr 自己的数字，先过材料这一关</h4>
+
+<p>Carr 声称整机 40 000 rpm。这句话不需要讨论电磁，先算环向应力 <code>σ = ρv²</code>（铝，ρ = 2 700 kg/m³，
+屈服约 310 MPa）：</p>
+
+<table>
+<tr><th>工况</th><th class="num">边缘线速度</th><th class="num">环向应力</th><th class="num">× 屈服强度</th></tr>
+<tr><td>45 ft 整机（R = 6.86 m）@ 40 000 rpm</td><td class="num">28 735 m/s</td><td class="num"><b class="no">2.23 TPa</b></td><td class="num"><b class="no">7 192 倍</b></td></tr>
+<tr><td>30 cm 缩比（R = 0.15 m）@ 40 000 rpm</td><td class="num">628.3 m/s</td><td class="num">1.07 GPa</td><td class="num"><b class="no">3.4 倍</b></td></tr>
+<tr><td>30 cm 缩比 @ 68 000 rpm（Ralph Ring 复述的「相对转速」）</td><td class="num">1 068 m/s</td><td class="num">3.08 GPa</td><td class="num"><b class="no">9.9 倍</b></td></tr>
+</table>
+
+<p>45 ft 整机在 40 000 rpm 下的向心加速度是 <b>1.20×10⁸ m/s² = 1.23×10⁷ g</b>。
+也就是说这套数字<b>在材料上先死，与电磁有没有效应完全无关</b>。
+而即便真的转起来，能量也不小：2 吨盘在 40 000 rpm 下储能 <b>412.9 GJ = 98.7 吨 TNT</b>；
+5 吨盘是 <b>1 032 GJ = 246.7 吨 TNT</b>。<b>「转起来」本身就是一个炸弹级事件。</b></p>
+
+<div class="box grn"><p><b>本节结论（五句话）：</b><br>
+① <b>控制权限与功率无关，只与几何有关</b>：它是 6×N 矩阵的秩，算得出来，也躲不掉。<br>
+② <b>单环（含三环共面纯轴向）的天花板是 3</b>，三条约束 <span style="white-space:nowrap">Mx = κFy</span>、
+<span style="white-space:nowrap">My = −κFx</span>、<span style="white-space:nowrap">Mz = 0</span>，
+加铁、加功率都不动它；倾角只换捆法，不换个数。<br>
+③ <b>要抬秩只能让 κ = R cot β 变</b>：κ 一变就跳到 5，再加切向分量到 6。而
+<b>「单环 12 块、倾角交替 ±45°」就已经是 5</b> —— <b>三环在控制权限上不是必需的</b>。<br>
+④ <b>共面几何里没有净横向力</b>，平移只能整机倾转，横向加速度 = g·tan θ；30° 对应 0.577 g / 多 15.5%，
+与 Paul Hill 独立给出的 0.58 g / 多 15% 吻合。<b>偏航被反向旋转结构性消掉</b>（内力矩改不动总角动量），
+要 Mz 得靠环向相位差。<br>
+⑤ <b>而陀螺刚度把「转速越高越好」直接顶回「转不动」</b>：800 kg / 20 000 rpm 的整机转 90° 要 6.4 天。
+三环 SEG 缺少可信机动记录，这一条是结构性原因，不需要动用新物理。</p></div>
+
+<div class="box"><p>脚本：<code>scripts_补充/seg_control_authority_audit.py</code>
+（A 控制分配矩阵与单环三条解析约束、B 单环七种倾角的秩、C 多环 / 分层 / 切向的秩、
+D 倾转表、E 陀螺刚度、F Carr 的转速与储能、G rank 4 的存在性边界）。纯 Python 实现
+（两遍修正 Gram-Schmidt 求秩，无 numpy 依赖），任何解释器都能复算。<br>
+左侧几何：Carr 1958 原图 <code>US2912244A</code>（Google Patents 全文）；
+「差分调阻转向」原句见 Walter Nowosad 整理版 <code>clandestinedisclosure.com/Docs/OTC-X1 plansCOMPLETE.pdf</code>；
+1958 图纸副本另见 <code>casa.co.nz/MOTORS/OTC-X1-plans.pdf</code>。<br>
+实测数据：Dr. Kyaw Min Naing（Project Vimana）公开的建造与测试记录（4 kHz / 236 V / 6 A / PF 0.15 / 零升力）。
+<b>本项目（Project Vimana）承诺的「documented replication package」截至目前尚未发布</b>，
+GitHub 上检索 <code>OTC-X1</code> 亦无相关仓库 —— 本节只用其<b>已公开的实测值</b>，不引用任何未发布数据。<br>
+倾转对照：Paul Hill, <i>Unconventional Flying Objects</i>（1995），约 0.58 g / 多 15% 推力。</p></div>
+
 <!-- ============================================ 8 -->
 <h2 id="s8"><span class="n">8</span>速算器：把参数改成你自己想试的</h2>
 <p>下面八个小算盘就是本页所有结论的算法本身。源码有两份：
@@ -3435,7 +3635,7 @@ T = (Q/εσA)<sup>1/4</sup>、B = √(2μ₀nkT)。
 <footer>
   <b>SEG 是核聚变推进器吗 · 两份证据、一个 4 K 冷端、十道门槛</b><br>
   单文件 · 零外链 · 无追踪 · 数字全部可复算
-  （<code>scripts_补充/seg_fusion_judgement_calc.py</code> + <code>scripts_补充/seg_searl_power_audit.py</code> + <code>scripts_补充/seg_brown1986_audit.py</code> + <code>scripts_补充/seg_air_boson_audit.py</code> + <code>scripts_补充/seg_cooper_pair_audit.py</code> + <code>scripts_补充/seg_nd_collector_audit.py</code>）<br>
+  （<code>scripts_补充/seg_fusion_judgement_calc.py</code> + <code>scripts_补充/seg_searl_power_audit.py</code> + <code>scripts_补充/seg_brown1986_audit.py</code> + <code>scripts_补充/seg_air_boson_audit.py</code> + <code>scripts_补充/seg_cooper_pair_audit.py</code> + <code>scripts_补充/seg_nd_collector_audit.py</code> + <code>scripts_补充/seg_control_authority_audit.py</code>）<br>
   A 级数据：Roschin &amp; Godin, <i>Experimental Research of the Magnetic-Gravity Effects</i>（9 页，仿制品）；
   AAWSAP DIRD 28/30（DIA-08-1011-003/004，PURSUE Release 06 公开版）<br>
   B 级主张：真三环 SEG 的 10¹²–10¹⁴ W 与 4 K 冷端自述（无第三方测量）<br>
