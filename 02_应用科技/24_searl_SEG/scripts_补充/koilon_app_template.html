@@ -79,6 +79,19 @@
   .ok{color:var(--teal)} .bad{color:var(--red)} .warnc{color:var(--gold)}
   .tag{display:inline-block;font-size:11px;font-family:var(--mono);border-radius:4px;padding:0 5px;
     background:var(--accent-l);color:var(--accent);border:1px solid #c9dcf0}
+  /* 四档来源强度：对译 / 同构 / 比附 / 争议 —— 颜色必须与语义一致，不许混用 */
+  .tag.t2{background:var(--teal-l);color:var(--teal);border-color:#b6e0d6}
+  .tag.t3{background:var(--gold-l);color:var(--gold);border-color:#ecd7a6}
+  .tag.t4{background:#eef1f5;color:var(--dim);border-color:#d5dde7}
+
+  /* 宽表：横向滚动容器。判据是 body 不溢出（越界元素 0），表在自己盒子里滑 */
+  .tw{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+    margin:10px 0;padding-bottom:2px;border-radius:8px}
+  .tw table.spec{margin:0;min-width:940px}
+  .tw table.spec th,.tw table.spec td{white-space:normal}
+  .tw table.spec td.num{white-space:nowrap}   /* 位阶列：'0 · 未分' 不许拆两行 */
+  .twhint{margin:2px 0 12px;font-size:11.6px;color:var(--dim2);font-family:var(--mono)}
+  @media (min-width:1360px){ .twhint{display:none} }
 
   /* 原理链 */
   .chain{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
@@ -198,7 +211,9 @@
     :root{--dock-w:min(86vw,320px)}
     body.dock-collapsed{--dock-w:0px}
     body.dock-collapsed #dock{box-shadow:none;border-left:none}
-    body.dock-collapsed main{padding-right:16px}
+    /* 🔴 收起后竖排标签条仍占 44px：只留 16px 的话长行会钻到它底下。
+       探针的越界判据是 right > vw，永远抓不到「被盖住」，只能靠这条写死。 */
+    body.dock-collapsed main{padding-right:56px}
     main{padding-right:16px;padding-bottom:calc(100vh - 120px)}
     #dock{z-index:90}
     #dock .dfoot{position:sticky}
@@ -219,9 +234,9 @@
       <h1>koilon 磁帆 × SEG 飞行原理 · 集成仿真台
         <small id="verTag">v1.1</small></h1>
       <p class="hsub">
-        七个仿真模块合并为一个应用：2D 磁漏斗 · 双环 3D · 鳟鱼磁漏斗载具 · 涡环潜艇 · 粒子内部结构 · SEG 点火时序 · 双层框架；
-        后接<b>三个本体页</b>：蛋外鞘（太极式再循环）· Anu 正反旋镜像（d=5）· Anu 单丝七级螺旋（1680 匝）。
-        <b>右侧面板</b>随当前视图自动换成该模块的参数，可收起。
+        七个仿真模块合并为一个应用：2D 磁帆 · 双环 3D · 鳟鱼磁漏斗载具 · 涡环潜艇 · 粒子内部结构 · SEG 点火时序 · 双层框架；
+        后接三个本体页：蛋外鞘（太极式再循环）、Anu 正反旋镜像（d = 5）、Anu 单丝七级螺旋（1680 匝 = 外程 + 内程）；
+        末页是<b>东西方名相映射</b>。右侧面板随当前视图换成该模块的参数，可收起 —— 本体页与名相页没有面板，会自动收起。
       </p>
     </div>
     <div class="hact">
@@ -279,7 +294,8 @@ var VIEWS = [
   {id:'v8', roman:'Ⅷ', name:'双层框架',  sub:'物理层 / 诠释层'},
   {id:'v9', roman:'Ⅸ', name:'本体·蛋外鞘', sub:'太极式再循环 · 闭合与不对称'},
   {id:'v10', roman:'Ⅹ', name:'本体·Anu 正反旋', sub:'镜像对 ⟷ d = 5'},
-  {id:'v11', roman:'Ⅺ', name:'本体·七级螺旋', sub:'1680 匝 = 外程 + 内程'}
+  {id:'v11', roman:'Ⅺ', name:'本体·七级螺旋', sub:'1680 匝 = 外程 + 内程'},
+  {id:'v12', roman:'Ⅻ', name:'东西方名相', sub:'同一件事 · 十二种叫法'}
 ];
 
 /* 三个「本体页」是独立整页，用 iframe 保全它们自己的面板与交互；
@@ -308,9 +324,12 @@ function loadFrame(v){
 var $ = function(id){ return document.getElementById(id); };
 
 /* ---------- 视图切换 ---------- */
-var autoCollapsed = false;      /* 是「因为进了本体页」才收起的，离开时要还原 */
+var autoCollapsed = false;      /* 是「因为进了这一页」才收起的，离开时要还原 */
+/* 没有参数面板的页：本体页（参数在 iframe 自己身上）+ Ⅻ 名相页（纯静态表格）。
+   Ⅻ 收起面板还有一层好处：8 列矩阵在 1300 宽下需要 940px，展开面板时只剩 821px 会被切掉。 */
+var NOPARAM = {v12: 1};
 function autoDock(v){
-  if(FRAMES[v]){
+  if(FRAMES[v] || NOPARAM[v]){
     if(!document.body.classList.contains('dock-collapsed')){
       document.body.classList.add('dock-collapsed');
       autoCollapsed = true;

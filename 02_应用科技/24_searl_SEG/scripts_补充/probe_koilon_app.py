@@ -104,7 +104,7 @@ function boot(){
 
   /* ① v1 ～ v8：逐页切换，等 rAF（或推一下滑杆）后再量 */
   ['v1','v2','v3','v4','v5','v6','v7','v8'].forEach(function(v){
-    step(LIGHT ? 700 : 1800, function(){
+    step(LIGHT ? 700 : 1900, function(){
       var has = tab(v);
       (function poll(n){
         setTimeout(function(){
@@ -113,9 +113,12 @@ function boot(){
           var cv = sr && sr.querySelector('canvas');
           var p = cv ? px(cv) : -1;
           if(p <= 3000 && n > 1 && !LIGHT){
-            if(n === 5){          /* 坑④：逼模块同步重画一次 */
+            /* 坑④：无头 + 虚拟时间下模块首帧可能永不执行 ⟹ 隔一轮推一次滑杆逼它同步重画。
+               原来只在 n===5 推一次，CPU 吃紧时（边构建边跑）照样会读到 0；改成多轮都推。 */
+            if(n % 3 === 0){
               var r = sr && sr.querySelector('.panel input[type=range]');
               if(r){ r.dispatchEvent(new Event('input', {bubbles: true})); }
+              window.dispatchEvent(new Event('resize'));
             }
             poll(n - 1);
             return;
@@ -128,8 +131,8 @@ function boot(){
             btns: document.querySelectorAll('#dockBody .dbtns button').length,
             reads: document.querySelectorAll('#dockBody .dread .c').length
           };
-        }, LIGHT ? 120 : 250);
-      })(LIGHT ? 1 : 6);
+        }, LIGHT ? 110 : 180);
+      })(LIGHT ? 1 : 9);
     });
   });
 
@@ -183,8 +186,70 @@ function boot(){
               '按阶着色', '7 级'].map(function(k){ return vtext('v11').indexOf(k) >= 0 ? 1 : 0; })
       };
       OUT.flen = {v9: vtext('v9').length, v10: vtext('v10').length, v11: vtext('v11').length};
+      OUT.tok.v12 = ['无极', 'Ain Soph', '八柱神', 'śūnya', 'Chaos', 'aether',
+                     '同数 ≠ 同构', 'dθ/dt ≡ d', '7!/3', '先学会不信']
+                    .map(function(k){ return vtext('v12').indexOf(k) >= 0 ? 1 : 0; });
+      OUT.flen.v12 = vtext('v12').length;
     });
   }
+
+  /* ③-bis v12 宽表：必须单独量。
+     🔴 finish() 只在「最后一个停留的视图」上量越界，别的 section 是 display:none、
+     尺寸全 0，被 r.width===0 那一句直接跳过 —— 于是新加的 8 列矩阵从来没被量过。
+     这正是「自测绿 ≠ 页面对」的老坑：断言范围比改动小。切过去、等布局、再量一遍。 */
+  /* 🔴 全量档必须等 v11 的 3200ms 记录跑完再切 —— 否则切页会把 v11 的 act/帧高/面板
+     全读成 v12 的（上一版就栽在这：4 个 FAIL 全是 v11）。light 档不跑 v9–v11，无冲突。 */
+  step(LIGHT ? 600 : 3500, function(){
+    tab('v12');
+    setTimeout(function(){
+      var vw = document.documentElement.clientWidth;
+      function inScroller(el){
+        var a = el.parentElement;
+        while(a && a !== document.body){
+          var ox = getComputedStyle(a).overflowX;
+          if(ox === 'auto' || ox === 'scroll') return true;
+          a = a.parentElement;
+        }
+        return false;
+      }
+      var o = {
+        act: (document.querySelector('section.view.active') || {}).id || null,
+        rows: document.querySelectorAll('#dockBody .drow').length,
+        btns: document.querySelectorAll('#dockBody .dbtns button').length,
+        bodyW: document.body.scrollWidth, clientW: vw, over: 0, list: [],
+        auto: document.body.classList.contains('dock-collapsed') ? 1 : 0
+      };
+      [].slice.call(document.querySelectorAll('#v12 *')).forEach(function(el){
+        var r = el.getBoundingClientRect();
+        if(r.width === 0 && r.height === 0) return;
+        if(r.right > vw + 1.5 || r.left < -1.5){
+          if(inScroller(el)) return;               /* 宽表在自己盒子里滑，不算越界 */
+          o.over++;
+          if(o.list.length < 6) o.list.push(el.tagName + '.' + el.className);
+        }
+      });
+      var tw  = document.querySelector('#v12 .tw');
+      var tb  = tw ? tw.querySelector('table') : null;
+      o.twW   = tw ? Math.round(tw.clientWidth)  : -1;
+      o.twSW  = tw ? Math.round(tw.scrollWidth)  : -1;
+      o.tblW  = tb ? Math.round(tb.getBoundingClientRect().width) : -1;
+      o.tbls  = document.querySelectorAll('#v12 table.spec').length;
+      o.twHint = getComputedStyle(document.querySelector('#v12 .twhint')).display;
+      /* 🔴 越界判据（right > vw）抓不到「被面板/竖条盖住」这一类 —— 元素右边缘还在视口内，
+         但实际压在 fixed 的 dock 底下。这里单量一条：正文最右边缘 vs dock 左边缘。 */
+      var rail = document.getElementById('dock');
+      o.railL = Math.round(rail.getBoundingClientRect().left);
+      var mr = 0;
+      [].slice.call(document.querySelectorAll('main *')).forEach(function(el){
+        var r = el.getBoundingClientRect();
+        if(r.width === 0 && r.height === 0) return;
+        if(inScroller(el)) return;
+        if(r.right > mr) mr = r.right;
+      });
+      o.mainR = Math.round(mr);
+      OUT.n12 = o;
+    }, LIGHT ? 260 : 420);
+  });
 
   /* ④ 折叠面板：先回 v1（本体页会自动收起，普通页要能自动还原），再手动折叠 / 展开 */
   step(LIGHT ? 1500 : 3600, function(){
@@ -211,7 +276,7 @@ else window.addEventListener('load', function(){ setTimeout(boot, 800); });
 </script>
 """
 
-TAB_ORDER = ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11']
+TAB_ORDER = ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11', 'v12']
 TOK = {
     'v9': ['太极式再循环', '闭合残差', '越界 = 0', '尖/钝比', '黄金比',
            '只给稳定，不给推力', '周行不殆', '阴极阳生'],
@@ -219,6 +284,8 @@ TOK = {
             'negative 磁荷'],
     'v11': ['1680', '外程 + 内程', '拼接伪迹', '只挂上一阶最后一匝', '47,819', '49 颗',
             '按阶着色', '7 级'],
+    'v12': ['无极', 'Ain Soph', '八柱神', 'śūnya', 'Chaos', 'aether',
+            '同数 ≠ 同构', 'dθ/dt ≡ d', '7!/3', '先学会不信'],
 }
 
 
@@ -281,6 +348,10 @@ def main():
                   % (len(d['err']), d['over'], d['bodyW'], d['clientW'],
                      d['nav'], d['views'], d['frameHost']))
             print('   模块挂载 %s' % (d['st2']['mounted'],))
+            n12p = d.get('n12') or {}
+            print('   v12 表=%s tabW=%s 容器=%s 滚动宽=%s 提示=%s'
+                  % (n12p.get('tbls'), n12p.get('tblW'), n12p.get('twW'),
+                     n12p.get('twSW'), n12p.get('twHint')))
             if not light:
                 print('   像素 %s' % (d['px'],))
                 for v in ('v9', 'v10', 'v11'):
@@ -294,8 +365,8 @@ def main():
             t('无越界元素', d['over'] == 0, d['overList'])
             t('body 不横向溢出', d['bodyW'] <= d['clientW'] + 1,
               '%d>%d' % (d['bodyW'], d['clientW']))
-            t('导航 11 个', d['nav'] == 11, d['nav'])
-            t('视图 11 个', d['views'] == 11, d['views'])
+            t('导航 12 个', d['nav'] == 12, d['nav'])
+            t('视图 12 个', d['views'] == 12, d['views'])
             t('3 个本体容器', d['frameHost'] == 3, d['frameHost'])
             t('7 个模块全部挂载', len(d['st2']['mounted']) == 7, d['st2']['mounted'])
             t('折叠后 dock 44px', d['dockW2'] == 44, d['dockW2'])
@@ -303,6 +374,28 @@ def main():
             t('快捷键 \\ 能再展开', d['afterKey'] is False, d['afterKey'])
             t('回普通页自动还原面板', d.get('restored') == 1, d.get('restored'))
             t('展开后 dock ≥ 300px', (d.get('dockW1') or 0) >= 300, d.get('dockW1'))
+
+            n12 = d.get('n12') or {}
+            t('v12 切过去了', n12.get('act') == 'v12', n12.get('act'))
+            t('v12 无越界元素（宽表已排除）', (n12.get('over') or 0) == 0, n12.get('list'))
+            t('v12 body 不横向溢出',
+              (n12.get('bodyW') or 0) <= (n12.get('clientW') or 0) + 1,
+              '%s>%s' % (n12.get('bodyW'), n12.get('clientW')))
+            t('v12 四张表都在', (n12.get('tbls') or 0) == 4, n12.get('tbls'))
+            t('v12 宽表有滚动容器', (n12.get('twW') or -1) > 0, n12.get('twW'))
+            t('v12 宽表内容未被压扁（表宽 ≥ 940 或未溢出）',
+              (n12.get('tblW') or 0) >= min(940, (n12.get('twW') or 0)) - 1,
+              'tbl=%s tw=%s' % (n12.get('tblW'), n12.get('twW')))
+            t('v12 滚动容器覆盖整张表（表没被压扁）',
+              (n12.get('twSW') or 0) >= (n12.get('tblW') or 10 ** 9) - 1,
+              'sw=%s tbl=%s' % (n12.get('twSW'), n12.get('tblW')))
+            if W <= 1000:
+                t('v12 窄屏显示滑动提示', n12.get('twHint') != 'none', n12.get('twHint'))
+            t('v12 无参数面板（静态说明页）', (n12.get('rows') or 0) == 0, n12.get('rows'))
+            t('v12 自动收起右侧面板（空面板不占宽度）', n12.get('auto') == 1, n12.get('auto'))
+            t('正文未被竖排标签条盖住',
+              (n12.get('mainR') or 0) <= (n12.get('railL') or 0) + 1,
+              'mainR=%s railL=%s' % (n12.get('mainR'), n12.get('railL')))
 
             bad = [(v, d['tabs'].get(v)) for v in TAB_ORDER
                    if v in d['tabs'] and (d['tabs'][v] or {}).get('act') != v]

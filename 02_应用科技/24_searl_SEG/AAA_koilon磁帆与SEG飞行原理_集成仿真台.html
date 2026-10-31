@@ -79,6 +79,19 @@
   .ok{color:var(--teal)} .bad{color:var(--red)} .warnc{color:var(--gold)}
   .tag{display:inline-block;font-size:11px;font-family:var(--mono);border-radius:4px;padding:0 5px;
     background:var(--accent-l);color:var(--accent);border:1px solid #c9dcf0}
+  /* 四档来源强度：对译 / 同构 / 比附 / 争议 —— 颜色必须与语义一致，不许混用 */
+  .tag.t2{background:var(--teal-l);color:var(--teal);border-color:#b6e0d6}
+  .tag.t3{background:var(--gold-l);color:var(--gold);border-color:#ecd7a6}
+  .tag.t4{background:#eef1f5;color:var(--dim);border-color:#d5dde7}
+
+  /* 宽表：横向滚动容器。判据是 body 不溢出（越界元素 0），表在自己盒子里滑 */
+  .tw{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+    margin:10px 0;padding-bottom:2px;border-radius:8px}
+  .tw table.spec{margin:0;min-width:940px}
+  .tw table.spec th,.tw table.spec td{white-space:normal}
+  .tw table.spec td.num{white-space:nowrap}   /* 位阶列：'0 · 未分' 不许拆两行 */
+  .twhint{margin:2px 0 12px;font-size:11.6px;color:var(--dim2);font-family:var(--mono)}
+  @media (min-width:1360px){ .twhint{display:none} }
 
   /* 原理链 */
   .chain{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
@@ -198,7 +211,9 @@
     :root{--dock-w:min(86vw,320px)}
     body.dock-collapsed{--dock-w:0px}
     body.dock-collapsed #dock{box-shadow:none;border-left:none}
-    body.dock-collapsed main{padding-right:16px}
+    /* 🔴 收起后竖排标签条仍占 44px：只留 16px 的话长行会钻到它底下。
+       探针的越界判据是 right > vw，永远抓不到「被盖住」，只能靠这条写死。 */
+    body.dock-collapsed main{padding-right:56px}
     main{padding-right:16px;padding-bottom:calc(100vh - 120px)}
     #dock{z-index:90}
     #dock .dfoot{position:sticky}
@@ -219,9 +234,9 @@
       <h1>koilon 磁帆 × SEG 飞行原理 · 集成仿真台
         <small id="verTag">v1.1</small></h1>
       <p class="hsub">
-        七个仿真模块合并为一个应用：2D 磁漏斗 · 双环 3D · 鳟鱼磁漏斗载具 · 涡环潜艇 · 粒子内部结构 · SEG 点火时序 · 双层框架；
-        后接<b>三个本体页</b>：蛋外鞘（太极式再循环）· Anu 正反旋镜像（d=5）· Anu 单丝七级螺旋（1680 匝）。
-        <b>右侧面板</b>随当前视图自动换成该模块的参数，可收起。
+        七个仿真模块合并为一个应用：2D 磁帆 · 双环 3D · 鳟鱼磁漏斗载具 · 涡环潜艇 · 粒子内部结构 · SEG 点火时序 · 双层框架；
+        后接三个本体页：蛋外鞘（太极式再循环）、Anu 正反旋镜像（d = 5）、Anu 单丝七级螺旋（1680 匝 = 外程 + 内程）；
+        末页是<b>东西方名相映射</b>。右侧面板随当前视图换成该模块的参数，可收起 —— 本体页与名相页没有面板，会自动收起。
       </p>
     </div>
     <div class="hact">
@@ -242,7 +257,8 @@
   <button data-v="v8"><span class="rn">Ⅷ</span>双层框架</button>
   <button data-v="v9"><span class="rn">Ⅸ</span>本体·蛋外鞘</button>
   <button data-v="v10"><span class="rn">Ⅹ</span>本体·Anu 正反旋</button>
-  <button data-v="v11"><span class="rn">Ⅺ</span>本体·七级螺旋</button></div></nav>
+  <button data-v="v11"><span class="rn">Ⅺ</span>本体·七级螺旋</button>
+  <button data-v="v12"><span class="rn">Ⅻ</span>东西方名相</button></div></nav>
 
 <main id="main">  <section class="view" id="v1">
 
@@ -719,6 +735,274 @@
 7 阶末梢 = 7 匝 × 7 颗 = 49 颗 koilon 珍珠 / 丝
 10 丝 = 3 粗（贴外壁）+ 7 细（贴内壁，对应光谱七色），粗的对面恒为细</div>
     </div>
+  </section>
+  <section class="view" id="v12">
+
+  <div class="card">
+    <h2 class="vtitle"><span class="rn">Ⅻ</span>东西方名相 · 同一件事的十二种叫法</h2>
+    <p class="vsub">
+      这一页不是"文化玄谈"，而是一张<b>可核对的对照表</b>：同一条从"未分"到"八分"的阶梯，
+      在道家、吠檀多、新柏拉图、卡巴拉、埃及神庙里各有一个名字。把它排在一起，能看清两件事 ——
+      <b>哪些是真的同一个东西换了名字，哪些只是名字长得像</b>。
+      前十一页造的东西（磁帆、涡环、anu、蛋外鞘）都不需要这张表才成立；
+      这张表管的是<b>怎么说话不被人骗，也不自己骗自己</b>。
+    </p>
+
+    <div class="note">
+      <b>四档来源强度 —— 每一格都必须带标记，不许混读：</b><br>
+      <span class="tag">对译</span> 历史上有公认的翻译承继：有译本、有注疏、有连续引用链，能指到具体译本与年代。<br>
+      <span class="tag t2">同构</span> 结构同形，但<b>无传播证据</b>，两边独立长出来的；能写出两侧各自的生成规则。<br>
+      <span class="tag t3">比附</span> 后人配上去的，缺文本依据，只能给出"感觉像"，给不出生成规则。<br>
+      <span class="tag t4">争议</span> 学界两说并存，本页不裁；能各举一派。
+    </div>
+
+    <h3 class="sec">一、一条流溢阶梯上的跨传统名相</h3>
+    <p class="twhint">← 表格可左右滑动 →</p>
+    <div class="tw">
+    <table class="spec">
+      <thead><tr>
+        <th>位阶</th><th>中国 · 道家 / 易</th><th>印度</th><th>希腊 · 新柏拉图</th>
+        <th>希伯来 · 卡巴拉</th><th>埃及 / 两河</th><th>现代物理侧（慎用）</th><th>强度</th>
+      </tr></thead>
+      <tbody>
+        <tr><td class="num">0 · 未分</td>
+          <td>无极（《太极图说》"无极而太极"）</td>
+          <td>无属性梵 Nirguṇa Brahman；佛教"空"śūnya</td>
+          <td>无定 ἄπειρον；χάος（原义是<b>裂隙</b>）</td>
+          <td>无 Ain ▸ 无限 Ain Soph ▸ 无限光</td>
+          <td>原初之水 Nun</td>
+          <td>量子真空（<b>只能当类比</b>）</td>
+          <td><span class="tag t3">比附</span><br><span class="tag t4">争议</span></td></tr>
+        <tr><td class="num">1 · 一</td>
+          <td>太极；元气；"道生一"</td>
+          <td>唵 Oṃ；明点 Bindu；金胎</td>
+          <td>太一 ἕν；逻各斯 λόγος</td>
+          <td>王冠 Keter</td>
+          <td>Atum 自 Nun 中升起</td>
+          <td>普朗克尺度；anu（神智学）</td>
+          <td><span class="tag t2">同构</span></td></tr>
+        <tr><td class="num">2 · 二</td>
+          <td>两仪：阴 / 阳；乾坤</td>
+          <td>神我–自性；Śiva–Śakti；左脉–右脉</td>
+          <td>有限–无限 πέρας–ἄπειρον</td>
+          <td>智慧–理解（右柱 / 左柱）</td>
+          <td>舒–泰芙努特（第一对）</td>
+          <td>旋向 Φ 顺 / Ν 逆；自旋 ±</td>
+          <td><span class="tag t2">同构</span><br>（最硬一格）</td></tr>
+        <tr><td class="num">3 · 四</td>
+          <td>四象；四时；四方</td>
+          <td>四大 地·水·火·风（+空为五大）</td>
+          <td>四根；四因；四元组 Tetraktys</td>
+          <td>四世界：流出·创造·形成·制作</td>
+          <td>荷鲁斯四子</td>
+          <td>磁荷四值 +2 / +1 / −1 / −2</td>
+          <td><span class="tag t4">争议</span><br>（四大↔四根）</td></tr>
+        <tr><td class="num">4 · 五</td>
+          <td>五行：木火土金水（<b>相位，非物质</b>）</td>
+          <td>五大（含空 ākāśa）</td>
+          <td>五元素（四根 + 以太）</td>
+          <td>—</td><td>—</td>
+          <td>五种相态：<b>不成立</b></td>
+          <td><span class="tag">对译</span><br>（仅"五"）</td></tr>
+        <tr><td class="num">5 · 八</td>
+          <td>八卦（乾兑离震巽坎艮坤）；八风；八节</td>
+          <td>八方守护神 aṣṭa-dikpāla</td>
+          <td>八风塔（雅典，八角，八风神）</td>
+          <td>—（Sefirot 是 10，不是 8）</td>
+          <td>八柱神 Ḫmnw（<b>四对</b>）</td>
+          <td>2³ 三轴张成的 8 格；8 类物质外形</td>
+          <td><span class="tag t2">同构</span></td></tr>
+        <tr><td class="num">6 · 十</td>
+          <td>十天干</td><td>十方；十波罗蜜</td>
+          <td>十对对立（菲洛劳斯）</td>
+          <td>十源质 Sefirot</td><td>—</td><td>—</td>
+          <td><span class="tag t2">同构</span></td></tr>
+        <tr><td class="num">7 · 十二</td>
+          <td>十二地支；十二律吕；十二时辰</td>
+          <td>十二因缘；十二宫（受巴比伦）</td>
+          <td>奥林匹斯十二主神</td>
+          <td>十二支派</td>
+          <td>黄道十二宫（<b>巴比伦原创</b>）</td>
+          <td>SEG 转子 12 段</td>
+          <td><span class="tag t2">同构</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="note warn">
+      <b>读表三条纪律</b><br>
+      <b>① 位阶越"负"，对应越虚。</b>位阶 0 那一行几乎全是比附 —— 因为"未分"只能被<b>否定地</b>描述
+      （无极 / Ain / ἄπειρον / śūnya 全是否定式命名）。否定式命名彼此必然长得像，这是<b>语法造成的相似</b>，不是内容相同。<br>
+      <b>② 位阶 2 是最硬的一格。</b>阴阳 ↔ 正反旋站得住，不是因为"都是两个"，而是两侧能给出同一个生成规则（见第四节那条定理）。<br>
+      <b>③ 位阶 5 的"八"要分两类。</b>八卦是 <b>3 条独立二值轴</b>（2³，穷尽等权）；
+      埃及八柱神是 <b>4 个属性 × 固定性别对</b>（4×2）。数一样，生成式不一样 ⟹ 只能叫同构，不能叫"同一个东西"。
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="sec">二、核心术语十二组：谁在说同一件事</h3>
+    <p class="vsub">每一组都写两行：<b>能对到哪里</b>，以及<b>对不上在哪里</b>。只写前一行的是宣传，不是考据。</p>
+    <table class="spec">
+      <thead><tr><th style="width:22%">组</th><th style="width:39%">能对到哪里</th><th>对不上在哪里</th></tr></thead>
+      <tbody>
+        <tr><td><b>气</b> / prāṇa / pneuma / spiritus / ruaḥ / aether / koilon</td>
+          <td>气 ↔ πνεῦμα ↔ spiritus ↔ ruaḥ：四者词根都是<b>风 / 呼吸</b>，希腊化时期经阿拉伯—拉丁转译，是真实链条</td>
+          <td><b>气 ↔ aether 是历史上最贵的误配</b>：aether 是 19 世纪<b>力学介质</b>（有弹性模量，可被迈克耳孙–莫雷实验否掉）；
+              气是<b>过程性</b>概念，从没有"以太风"这种可测对象。气 ↔ prāṇa 功能像，但 prāṇa 属数论五种风、绑三德，解剖学不兼容</td></tr>
+        <tr><td><b>道</b> / Logos / Dharma / Ṛta / Ma'at</td>
+          <td>四者都指<b>使万物各安其位的那个秩序</b>，且都有实践面：顺之则吉、逆之则凶</td>
+          <td>约翰福音的 Logos 会"<b>成了肉身</b>"（1:14），是<b>位格</b>；道"生而不有，为而不恃"，<b>非位格</b>。
+              这条差异比所有相似点都重要，不许抹平</td></tr>
+        <tr><td><b>太极</b> / 太一 / Bindu / Keter</td>
+          <td>都是"从无到有的第一点"</td>
+          <td>太极<b>内含二重性</b>（"动而生阳，静而生阴"，一动就已经是两个了）；普罗提诺的太一<b>严格无差别</b>；
+              Keter 之上还有 Ain Soph 三级否定 ⟹「这一点里有没有二」三家答案不同</td></tr>
+        <tr><td><b>阴阳</b> / Puruṣa–Prakṛti / Śiva–Śakti / 有限–无限</td>
+          <td>都是"一对互补原理撑起世界"</td>
+          <td>只有阴阳强调<b>互含</b>（阴中有阳、阳中有阴）；数论是<b>两种实体</b>不互转；Śiva–Śakti 是位格与能力；
+              有限–无限是形式与质料。互含这一条是阴阳独有的，别送人</td></tr>
+        <tr><td><b>五行</b> / 五大 / 五元素</td>
+          <td>只有"<b>五</b>"这个数被对上了</td>
+          <td>五行是<b>相位 / 过程</b>（Needham 主张译 five phases，反对 five elements）；印度第五是<b>空 ākāśa</b>；
+              希腊第五是<b>以太</b>。第五个成员三家全不同 ⟹ 数同物不同的教科书案例</td></tr>
+        <tr><td><b>八卦</b> / 八柱神 / 八风</td>
+          <td>都是"八元组"</td>
+          <td>八卦 = 3 条独立二值轴（2³）；八柱神 = 4 组男女对（Nun/Naunet 水、Heh/Hehuet 无限、Kek/Keket 黑暗、Amun/Amaunet 隐匿）。
+              三个"八"里<b>只有八卦能写出穷尽等权的生成式</b></td></tr>
+        <tr><td><b>无为</b> / ataraxia / niṣkāma</td>
+          <td>都是"不强行"的实践姿态</td>
+          <td>无为是<b>不妄为</b>（顺自然之势而为），不是不行动；ataraxia 是<b>心理状态</b>（免于扰动）；
+              niṣkāma 是<b>不执果</b>。一个是宇宙论姿态，一个是心理状态，一个是伦理技术</td></tr>
+        <tr><td><b>玄</b> / Ain Soph / Mysterium</td>
+          <td>都是"深不可测者"</td>
+          <td>玄是<b>形容词性</b>（"玄之又玄"）；Ain Soph 是<b>层级</b>（上有 Ain、下有 Aur）；Mysterium 是教义 / 礼仪对象。
+              三者语法位置不同</td></tr>
+        <tr><td><b>天</b> / Dyaus / Anu / Caelum</td>
+          <td>都是"上面那个"</td>
+          <td>苏美尔 <b>Anu</b>（𒀭，天空之神）与梵语 <b>aṇu</b>（极微 / 原子）<b>毫无词源关系</b>。
+              神智学的 anu 取自后者 ⟹ 本项目天天写 anu，必须分清（见第三节第一行）</td></tr>
+        <tr><td><b>太极图</b> / 衔尾蛇 Ouroboros</td>
+          <td>都是闭合环</td>
+          <td>太极图核心是<b>两条鱼互含对方之眼</b>（互根）；衔尾蛇核心是<b>自吞</b>（自足、永恒回归）。<b>形状像，语义反</b></td></tr>
+        <tr><td><b>七曜</b> / 七脉轮 / 七重天</td>
+          <td>都是"七"</td>
+          <td>三者的"七"来自三个不同机制：<b>观测计数</b>（肉眼游星五 + 日月）/ <b>修行内景</b> / <b>教义分层</b>。
+              七曜的七是数出来的，不是选出来的</td></tr>
+        <tr><td><b>十二</b> / 六十 / 三百六十</td>
+          <td>都靠<b>可除性</b>驱动：360 可被 12、60 整除，60 有 12 个约数</td>
+          <td>巴比伦取 <b>360°</b>（可除性）；中国取"<b>周天 365¼ 度</b>"（回归年实测）。同样是"分一圈"，动机完全不同。
+              ⟹ SEG 转子 12 段是<b>磁齿轮传动比</b>的设计选择，不是"因为十二地支"</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3 class="sec">三、同名不同物：先查词源，再配概念</h3>
+    <p class="vsub">这一节是防身用的。以下每一组都是"中文里撞了名，于是被当成一门学问"的实例。</p>
+    <table class="spec">
+      <thead><tr><th style="width:13%">撞名</th><th style="width:30%">甲</th><th style="width:30%">乙</th><th>差别在哪</th></tr></thead>
+      <tbody>
+        <tr><td><b>anu</b></td>
+          <td>苏美尔 <b>Anu</b>：天空之神，神符 𒀭（dingir）</td>
+          <td>梵语 <b>aṇu</b>：极微、原子（胜论派 paramāṇu）</td>
+          <td><b>无词源关系</b>。神智学的 anu 取自梵语这一支。本项目所有 anu 都指后者</td></tr>
+        <tr><td><b>Chaos</b></td>
+          <td>赫西俄德 χάος：<b>空隙、裂隙</b>（χάσκω，"张口"）</td>
+          <td>现代汉语"混乱"</td>
+          <td>希腊原义是"张开的空间"，不是无序。译错导致整段《神谱》被误读</td></tr>
+        <tr><td><b>五行</b></td>
+          <td>木火土金水：<b>相位 / 过程</b></td>
+          <td>five elements：五种基本材料</td>
+          <td>混译会把"生克乘侮"读成"材料混合"</td></tr>
+        <tr><td><b>空</b></td>
+          <td>佛教 śūnya：<b>无自性</b>（缘起故空）</td>
+          <td>量子真空：场的最低能态，有零点能</td>
+          <td>一个讲"没有独立自性"，一个讲"能量最低"。<b>混为一谈是最常见的伪对应</b></td></tr>
+        <tr><td><b>四大</b></td>
+          <td>佛教四大：地水火风，<b>色法之性</b></td>
+          <td>希腊四根：不可再分的<b>实体</b></td>
+          <td>且"佛教四大是否源自希腊"至今<span class="tag t4">争议</span>，两百年没定论</td></tr>
+        <tr><td><b>阴阳</b></td>
+          <td>二气之<b>消长互根</b></td>
+          <td>善恶 / 男女 / 物质–精神 的二元论</td>
+          <td>阴阳既不是价值判断，也不是性别本体论</td></tr>
+        <tr><td><b>太极</b></td>
+          <td>含内在二重性（动而生阳）</td>
+          <td>Plotinus 的 ἕν：严格无差别</td>
+          <td>见第二节第三组</td></tr>
+        <tr><td><b>太极图</b></td>
+          <td>互含（鱼眼）</td>
+          <td>Ouroboros：自吞</td>
+          <td>形状像，语义反</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3 class="sec">四、三条判断规则（用这张表而不被骗）</h3>
+    <div class="chain">
+      <div class="step"><span class="n">1</span><b>同数 ≠ 同构</b>
+        <p>"8"在三处出现：八卦、八柱神、八风塔。<b>只有八卦能给出 2³ 的穷尽等权生成式</b>，另外两个是"恰好有八个"。
+           判据就一句：<b>写不写得出生成式</b>。写不出，只是计数巧合。</p></div>
+      <div class="step"><span class="n">2</span><b>同形 ≠ 同源</b>
+        <p>形状相似只有两条出路：要么给出<b>传播证据</b>（有译本、有商路、有中间文本），要么老实标"同构"。
+           <b>默认不许假定传播</b>。佛教四大 vs 希腊四根就是典型：形态极像，传播链查了两百年没定论。</p></div>
+      <div class="step"><span class="n">3</span><b>同名 ≠ 同指</b>
+        <p>先查词源，再配概念。Chaos、anu、aether、五行 四个反例全部栽在这一步 —— 前面三个都是中文译名撞车，
+           最后一个是被英文译名撞车。</p></div>
+      <div class="step"><span class="n">4</span><b>可验性分级</b>
+        <p>凡能落到<b>一个数或一个不等式</b>上的对应，强度高于只有修辞的对应。
+           「阴阳 ↔ 正反旋」能落到 dθ/dt 的符号；「无极 ↔ koilon」落不到任何数 —— 因为无极是纯否定名。</p></div>
+    </div>
+
+    <h3 class="sec">那条"一行可验算"的定理</h3>
+    <p class="vsub">为什么"阴阳 ↔ 正反旋"这一格能标"同构"而不是"比附"？因为它有生成式，不是比喻：</p>
+    <div class="fmlx">du/dt = [(z − b) + i·d]·u &nbsp;⟹&nbsp; dθ/dt ≡ d</div>
+    <p class="vsub" style="margin-top:8px">
+      极角速度<b>恒等于常数 d，与 x, y, z 全都无关</b>。所以：<b>d = +1 与 d = −1 给出两支严格互为镜像的解</b>；
+      36° 均分、180° 对望这些"看起来像摆拍"的对称，是定理的推论，不是画图时的安排。
+      这就是"两种极性"在可测层面的确切含义 —— <b>旋向，不是电荷符号</b>。<br>
+      对照：阴阳<b>没有任何一个可测的量</b>能写成这样的式子。所以 —— 结构同构 ✓，机制同一 ✗。
+    </p>
+  </div>
+
+  <div class="card">
+    <h3 class="sec">五、回指本项目：四条对应，各自能站多稳</h3>
+    <table class="spec">
+      <thead><tr><th style="width:22%">对应</th><th style="width:12%">强度</th><th style="width:40%">理由</th><th>怎么用</th></tr></thead>
+      <tbody>
+        <tr><td>无极 ⟷ koilon</td><td><span class="tag t3">比附</span></td>
+          <td>无极是纯否定名（"无"）；koilon 在原典里是"物质的缺失"，有可算的密度 / 弹性。两者只在"先于分化"这一点同形</td>
+          <td>可作<b>引入语</b>，不可作论证</td></tr>
+        <tr><td>阴阳 ⟷ Φ / Ν 正反旋</td><td><span class="tag t2">同构</span></td>
+          <td>两侧都有"一个量的两种符号"，且旋向可测（dθ/dt ≡ d）</td>
+          <td>可作<b>结构论证</b></td></tr>
+        <tr><td>八卦 ⟷ 8 类物质</td><td><span class="tag t2">同构对接</span></td>
+          <td>左 2³ 穷尽等权；右 1+7 <b>不等权</b>（氢族 4 个、尖刺 11 个、哑铃 10 个）。排序是按先天序与章序机械对齐</td>
+          <td>只能叫"同构"，不能叫"推演"</td></tr>
+        <tr><td>1680 ⟷ 文化常数</td><td><span class="tag t3">不是对应</span></td>
+          <td><code>1680 = 7!/3 = 2·lcm(1..8) = C(8,4)·4!</code> 三条等式都成立，
+              但<b>都是算术恒等式</b>，任取一个数都能凑出几条</td>
+          <td>当趣味，<b>不许</b>当密码</td></tr>
+      </tbody>
+    </table>
+    <div class="note warn">
+      <b>关于 1680 那句提醒：</b>凡是"某个数 = 某组文化数字的组合"这类说法，先问一句
+      <b>"换成 1681 能不能也凑出来"</b>。能凑出来，就不是发现。
+    </div>
+
+    <h3 class="sec">完整文档</h3>
+    <p class="vsub">
+      这一页是摘要。全本（含四档标注的判据、术语词源、出处清单、推荐阅读顺序）在
+      <a href="koilon_东西方名相映射_从无极到八卦.md" target="_blank" rel="noopener"><code>koilon_东西方名相映射_从无极到八卦.md</code></a>。
+      原料是 IMA 对话《从无极到八卦：一条 anu 层的映射链》——
+      它给的是 <b>anu 层</b>（位阶 1–4）的细账，本页把它扩到<b>跨传统</b>的横轴。
+    </p>
+    <div class="note ok">
+      <b>读法建议：</b>先读第一节的"读表三纪律"，再读第三节"同名不同物"，最后才回来看主表。
+      <b>先学会不信，再学会信。</b>
+    </div>
+  </div>
   </section>
 </main>
 
@@ -4890,7 +5174,8 @@ var VIEWS = [
   {id:'v8', roman:'Ⅷ', name:'双层框架',  sub:'物理层 / 诠释层'},
   {id:'v9', roman:'Ⅸ', name:'本体·蛋外鞘', sub:'太极式再循环 · 闭合与不对称'},
   {id:'v10', roman:'Ⅹ', name:'本体·Anu 正反旋', sub:'镜像对 ⟷ d = 5'},
-  {id:'v11', roman:'Ⅺ', name:'本体·七级螺旋', sub:'1680 匝 = 外程 + 内程'}
+  {id:'v11', roman:'Ⅺ', name:'本体·七级螺旋', sub:'1680 匝 = 外程 + 内程'},
+  {id:'v12', roman:'Ⅻ', name:'东西方名相', sub:'同一件事 · 十二种叫法'}
 ];
 
 /* 三个「本体页」是独立整页，用 iframe 保全它们自己的面板与交互；
@@ -4919,9 +5204,12 @@ function loadFrame(v){
 var $ = function(id){ return document.getElementById(id); };
 
 /* ---------- 视图切换 ---------- */
-var autoCollapsed = false;      /* 是「因为进了本体页」才收起的，离开时要还原 */
+var autoCollapsed = false;      /* 是「因为进了这一页」才收起的，离开时要还原 */
+/* 没有参数面板的页：本体页（参数在 iframe 自己身上）+ Ⅻ 名相页（纯静态表格）。
+   Ⅻ 收起面板还有一层好处：8 列矩阵在 1300 宽下需要 940px，展开面板时只剩 821px 会被切掉。 */
+var NOPARAM = {v12: 1};
 function autoDock(v){
-  if(FRAMES[v]){
+  if(FRAMES[v] || NOPARAM[v]){
     if(!document.body.classList.contains('dock-collapsed')){
       document.body.classList.add('dock-collapsed');
       autoCollapsed = true;
