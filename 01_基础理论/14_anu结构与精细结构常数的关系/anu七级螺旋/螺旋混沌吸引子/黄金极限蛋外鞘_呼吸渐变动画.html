@@ -543,17 +543,44 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
     </div>
     <!-- 📚 关联站点：本页此前零外链 = 孤岛。老师 2026-10-15：「时空弯曲、曲率引擎的
          报告怎么没了」—— 报告没丢，在 aizawa.html（曲速引擎演算）与 PKS 时空弯曲
-         目录，只是这里没有门。镜像走硬链接（_关联站点/，同盘 0 字节），因为预览面板
-         把页面所在目录当服务根，`..` 越根一律 403（html-cross-dir-link 技能）。 -->
+         目录，只是这里没有门。
+         ⚠️ 双轨制（2026-10-31 改）：本文件有 9 处硬链接，落在两种不同目录结构里 ——
+           ① 本地（D:/AAA我的文件/螺旋混沌吸引子/ 等）：同目录下有 _关联站点/ 硬链接镜像，
+              但预览面板把页面所在目录当服务根，`..` 越根一律 403（html-cross-dir-link 技能）
+              ⇒ 必须走 _关联站点/...，故 href 默认值保持镜像路径不变。
+           ② GitHub 仓库（…/anu七级螺旋/螺旋混沌吸引子/）：仓库里没有 _关联站点/，
+              但三个目标页就在上一层的 anu七级螺旋/ 里 ⇒ 必须走 ../。
+         两者靠下面那段脚本按 hostname 切换：本地一律不动，只在 github.com /
+         github.io / htmlpreview 上换成 data-gh。无 JS 时回落到镜像路径（本地照常可用）。 -->
     <div id="nav">
       <div id="navH">📚 关联站点 <span class="std">（同源工程）</span><span class="tg" id="navTg">▾</span></div>
       <div id="navB">
-        <a class="nl" href="_关联站点/Anu七级螺旋/aizawa.html">🌀 aizawa · 曲速引擎演算</a>
-        <a class="nl" href="_关联站点/Anu七级螺旋/AAA_Anu七级螺旋主界面.html">✨ Anu 七级螺旋主界面</a>
-        <a class="nl" href="_关联站点/时空弯曲/index.html">🌌 PKS 时空弯曲 8 页</a>
-        <a class="nl" href="_关联站点/Anu七级螺旋/AAA_Milnor28主界面.html">🧭 Milnor 2⁸ 流形</a>
+        <a class="nl" href="_关联站点/Anu七级螺旋/aizawa.html" data-gh="../aizawa.html">🌀 aizawa · 曲速引擎演算</a>
+        <a class="nl" href="_关联站点/Anu七级螺旋/AAA_Anu七级螺旋主界面.html" data-gh="../AAA_Anu七级螺旋主界面.html">✨ Anu 七级螺旋主界面</a>
+        <a class="nl" href="_关联站点/时空弯曲/index.html" data-gh="../../../../02_应用科技/时空弯曲不同模型表达/index.html">🌌 PKS 时空弯曲 8 页</a>
+        <a class="nl" href="_关联站点/Anu七级螺旋/AAA_Milnor28主界面.html" data-gh="../AAA_Milnor28主界面.html">🧭 Milnor 2⁸ 流形</a>
       </div>
     </div>
+    <script>
+      /* 关联站点双轨换向：仅在 GitHub 域生效；本地 file:// 与 127.0.0.1 预览面板一律不碰 href。
+         htmlpreview 里再包一层渲染地址，避免点开看到 raw 源码。 */
+      (function () {
+        var h = location.hostname || '';
+        if (!/(^|\.)(github\.com|github\.io)$/.test(h)) return;
+        var q = (location.search || '').replace(/^\?/, '').split('&')[0];
+        var isPreview = /^htmlpreview\.github\.io$/i.test(h);
+        var links = document.querySelectorAll('a.nl[data-gh]');
+        for (var i = 0; i < links.length; i++) {
+          var a = links[i], rel = a.getAttribute('data-gh'), abs = rel;
+          if (isPreview && /^https?:\/\//.test(q)) {
+            try { abs = new URL(rel, q.replace(/[^/]*$/, '')).href; } catch (e) { abs = rel; }
+            a.setAttribute('href', 'https://htmlpreview.github.io/?' + abs);
+          } else {
+            a.setAttribute('href', rel);
+          }
+        }
+      })();
+    </script>
     <!-- 时空弯曲 · 曲速引擎「实时结果」浮窗：参数留在右侧参数卡，算出来的结果搬到左侧。
          可收起（点标题栏）、可拖动（按住标题栏）。 -->
     <div id="wres">
