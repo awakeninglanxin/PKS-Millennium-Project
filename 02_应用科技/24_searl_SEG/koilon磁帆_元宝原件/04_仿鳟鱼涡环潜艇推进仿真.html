@@ -451,15 +451,69 @@ function draw(){
     ctx.restore();
   }
 
-  /* 艏部喇叭进水口（口部） */
+  /* 艏部进水口：大喇叭 → 喉部（剖面；与图 22 一致：口最大、往里收窄） */
   ctx.save();
   const h0=halfAt(0);
-  ctx.strokeStyle='rgba(255,205,120,.92)'; ctx.lineWidth=2.4;
-  ctx.shadowColor='rgba(255,195,95,.8)'; ctx.shadowBlur=12;
+  const THX=NOSE+62, THR=h0*0.34;                 /* 喉部位置 / 半径 */
+  const kCon=h0/THR, kVel=kCon*kCon;              /* 面积比 → 连续方程增速 */
+  /* 内壁暗腔 */
   ctx.beginPath();
-  ctx.moveTo(bx(0)-22, CY-h0*1.34); ctx.lineTo(bx(0.045), CY-halfAt(0.045));
-  ctx.moveTo(bx(0)-22, CY+h0*1.34); ctx.lineTo(bx(0.045), CY+halfAt(0.045));
-  ctx.stroke(); ctx.shadowBlur=0;
+  ctx.moveTo(NOSE, CY-h0);
+  ctx.bezierCurveTo(NOSE+22, CY-h0*0.94, NOSE+46, CY-h0*0.60, THX, CY-THR);
+  ctx.lineTo(THX, CY+THR);
+  ctx.bezierCurveTo(NOSE+46, CY+h0*0.60, NOSE+22, CY+h0*0.94, NOSE, CY+h0);
+  ctx.closePath();
+  const cav=ctx.createLinearGradient(NOSE,0,THX,0);
+  cav.addColorStop(0,'rgba(2,5,10,.97)');
+  cav.addColorStop(1,'rgba(5,12,22,.99)');
+  ctx.fillStyle=cav; ctx.fill();
+  /* 环肋（越往里越小、越暗） */
+  for(let k=1;k<=4;k++){
+    const u=k/5, x=NOSE+u*u*62, rr=h0*(1-0.66*u);
+    ctx.beginPath(); ctx.ellipse(x,CY,3.2+2.6*(1-u),rr,0,0,Math.PI*2);
+    ctx.strokeStyle='rgba(255,205,130,'+(0.78-0.12*k).toFixed(2)+')';
+    ctx.lineWidth=2.0-0.24*k; ctx.stroke();
+  }
+  /* 外唇 */
+  ctx.beginPath(); ctx.ellipse(NOSE,CY,8.5,h0,0,0,Math.PI*2);
+  ctx.strokeStyle='rgba(255,216,145,.95)'; ctx.lineWidth=2.6;
+  ctx.shadowColor='rgba(255,190,90,.75)'; ctx.shadowBlur=12; ctx.stroke(); ctx.shadowBlur=0;
+  /* 喉部圆孔 */
+  const hg=ctx.createRadialGradient(THX,CY,0,THX,CY,THR*1.6);
+  hg.addColorStop(0,'rgba(150,240,255,.85)');
+  hg.addColorStop(1,'rgba(120,220,255,0)');
+  ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(THX,CY,THR*1.6,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='rgba(190,245,255,.9)'; ctx.lineWidth=1.4;
+  ctx.beginPath(); ctx.ellipse(THX,CY,4.5,THR,0,0,Math.PI*2); ctx.stroke();
+  ctx.restore();
+
+  /* 来流汇聚（越靠口越密、越快） */
+  ctx.save();
+  ctx.lineCap='round';
+  for(let k=0;k<5;k++){
+    const yy=CY+(k-2)*h0*0.44;
+    const x1=16+Math.abs(k-2)*7, x2=NOSE-10-Math.abs(k-2)*3;
+    const y2=yy+(CY-yy)*0.22;
+    const cg2=ctx.createLinearGradient(x1,0,x2,0);
+    cg2.addColorStop(0,'rgba(120,200,255,.08)');
+    cg2.addColorStop(1,'rgba(175,238,255,.85)');
+    ctx.strokeStyle=cg2; ctx.lineWidth=1.8;
+    ctx.beginPath(); ctx.moveTo(x1,yy); ctx.lineTo(x2,y2); ctx.stroke();
+    ctx.fillStyle='rgba(175,238,255,.85)';
+    ctx.beginPath();
+    ctx.moveTo(x2+1,y2); ctx.lineTo(x2-6,y2-3.4); ctx.lineTo(x2-6,y2+3.4);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+
+  /* 收缩比标注：A₁V₁ = A₂V₂ */
+  ctx.save();
+  ctx.font='600 10.5px -apple-system,sans-serif'; ctx.textAlign='left';
+  ctx.fillStyle='rgba(255,214,140,.95)';
+  ctx.fillText('水从这里进 · 通道越往里越窄', THX+4, CY+h0+30);
+  ctx.fillStyle='rgba(150,215,255,.85)'; ctx.font='10.5px -apple-system,sans-serif';
+  ctx.fillText('A₁ / A₂ = '+kVel.toFixed(2)+'×　⟹　喉部流速 '+kVel.toFixed(1)+'× V₁',
+               THX+4, CY+h0+48);
   ctx.restore();
 
   /* 鳃部环形喷口：一组鳃裂，紧邻进水口之后 */

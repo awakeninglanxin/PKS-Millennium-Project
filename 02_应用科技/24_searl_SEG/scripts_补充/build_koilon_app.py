@@ -14,13 +14,72 @@ build_koilon_app.py
   python scripts_补充/build_koilon_app.py            # 生成
   python scripts_补充/build_koilon_app.py --dry      # 只报体积
 """
-import io, os, re, sys, hashlib
+import base64, io, os, re, sys, hashlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SRC_DIR = os.path.join(ROOT, 'koilon磁帆_元宝原件')
 TPL = os.path.join(HERE, 'koilon_app_template.html')
 OUT = os.path.join(ROOT, 'AAA_koilon磁帆与SEG飞行原理_集成仿真台.html')
+
+
+# ── 图 22 原图（Schauberger 生物技术潜艇）：内嵌 base64 ⟹ 单文件、预览面板/上传都不会丢图 ──
+FIG22_PATH = os.path.join(ROOT, 'koilon_参考图', 'Fig22_生物技术潜艇.jpg')
+_FIG_CACHE = []
+
+
+def fig_data_uri():
+    if not _FIG_CACHE:
+        b = io.open(FIG22_PATH, 'rb').read()
+        _FIG_CACHE.append('data:image/jpeg;base64,' + base64.b64encode(b).decode('ascii'))
+    return _FIG_CACHE[0]
+
+
+FIG22_CARD = r"""
+    <div class="card">
+      <h3 class="sec">参照图 · 图 22「生物技术潜艇」（原图，未改一笔）</h3>
+      <p class="vsub">
+        这张图是<b>底本</b>，不是插图：左边三张是后人做的 3D 复原，右上是最早那页原理草图，
+        右下是侧视结构说明。Ⅲ 的艇体、Ⅳ 的进水口、Ⅴ 的涡环都照它改过 ——
+        尤其<b>「口最大、喉最窄」</b>与<b>「涡环向艉环面体积扩张」</b>这两条，
+        之前两页恰好画反了 / 画成了单根线。
+      </p>
+      <figure class="figref">
+        <img src="__IMG__" alt="Schauberger 生物技术潜艇：左为 3D 复原（喇叭进气口、蛋形网笼、尾部小桨），右上为最早原理草图，右下为侧视结构图">
+        <figcaption>
+          <b>左</b>：艏部大喇叭进气口（正对看是一圈同心环 + 中心一个圆孔）、蛋形网笼、尾部小桨。<br>
+          <b>右</b>：从上到下 —— 双重「吸入 + 压出」总成；最早的原理草图（涡旋绕艇体贴着走、向艉扩张）；
+          侧视结构（water suction intake → engine room → passenger accommodation → 尾部湍流）。
+        </figcaption>
+      </figure>
+      <table class="spec">
+        <thead><tr><th style="width:210px">图 22 里的东西</th><th style="width:150px">对应本台哪一页</th>
+          <th>取什么、不取什么</th></tr></thead>
+        <tbody>
+          <tr><td>艏部大喇叭口（左上 / 左下）</td><td>Ⅳ 鳟鱼载具 · 进水口</td>
+            <td>取<b>口径最大 → 喉部最窄</b>（连续方程 A₁V₁ = A₂V₂，收缩比越大喉部越快）；
+                不取"真空吸水"这套说法 —— 低压是水流加速自己带来的，不额外给推力</td></tr>
+          <tr><td>正视：同心环 + 中心圆孔</td><td>Ⅳ 剖面 / Ⅲ 艏部</td>
+            <td>取"中心是一个<b>圆孔</b>"；Ⅲ 页把同心环沿轴逐个后退来画，才不是一张平面靶心</td></tr>
+          <tr><td>蛋形网笼外壳</td><td>Ⅲ 艇体骨架线</td>
+            <td>只是整流罩/结构件。Ⅲ 页外面那层半透明玻璃壳才是<b>磁层顶</b>，两者别混为一谈</td></tr>
+          <tr><td>右中：涡旋绕艇体卷成环、向艉扩张</td><td>Ⅲ 涡环 / Ⅴ 涡环潜艇</td>
+            <td>取<b>环有厚度、两个涡核反向、环半径向艉膨胀</b>；不取"涡环就是一条线"</td></tr>
+          <tr><td>右下：rear turbulence … presses against rear hull surfaces
+                and impels submarine forwards</td><td>Ⅴ ① 动量守恒</td>
+            <td><b class="bad">不取</b>：尾流撞壳不产生净推力。推力来自射流带走的<b>向后动量</b>，
+                壳上的压力回升只是把它记回账上，重复计一次就违反动量守恒</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        一句话：<b>这张图给的是"几何与流动的样子"，不是"能量从哪来"。</b>
+        箭头画得再漂亮，账仍然是"往里灌水、往后甩水"的动量账 ——
+        想通这一点，Ⅴ 页那组"涡环增推 1.25–1.6 倍"才有意义（增的是同一份动量的<b>效率</b>，不是总量）。
+        另见 <a href="#v4" data-goto="v4">Ⅳ 鳟鱼载具</a>、<a href="#v5" data-goto="v5">Ⅴ 涡环潜艇</a>。
+      </div>
+    </div>
+"""
+
 
 MODULES = [
     dict(key='m1', view='v2', roman='Ⅱ', file='01_koilon磁帆推进仿真.html',
@@ -36,7 +95,8 @@ MODULES = [
              '磁层顶由合成场解出来 —— 这是把瑟尔机"同心多环"的几何直接接到磁帆物理上。',
          tips=['拖拽画布可转视角，滚轮缩放，双击复位。',
                '先看 <b>临界场强 B₀,min</b>：低于它，R_mp 会缩进内环里，介质直接打到电缆上，公式失效。',
-               '把 <b>氢原子数密度 n</b> 拉到 10³–10⁴（分子云量级）是推力甜区；更高就塌缩。']),
+               '把 <b>氢原子数密度 n</b> 拉到 10³–10⁴（分子云量级）是推力甜区；更高就塌缩。'],
+         after=FIG22_CARD),
     dict(key='m3', view='v4', roman='Ⅳ', file='03_koilon鳟鱼磁漏斗载具仿真.html',
          name='鳟鱼磁漏斗载具 · 全链推进', short='鳟鱼载具',
          sub='把"磁帆"装进一个鳟鱼形壳体：艏部张口、鳃部环形线圈建磁层、尾迹卷成涡环脱离。'
@@ -386,7 +446,8 @@ BODY_1680 = r"""
       <tbody>
         <tr><td>A · 耦合强度</td><td>α 是电磁相互作用的无量纲强度</td>
           <td>成立，但它<b>不解释</b> 137.036 从哪来</td></tr>
-        <tr><td>B · anu 内部几何比</td><td>α = 同一个 anu 的"芯 / 整团"或"管径 / 环径"</td>
+        <tr class="hot"><td>B · anu 内部几何比 <span class="hot-tag">★ 方向对</span></td>
+          <td>α = 同一个 anu 的"芯 / 整团"或"管径 / 环径"</td>
           <td>可检验，但缺输入：anu 尺寸从未测定；0.73% 的差在 OC 线描图上要<b>粗 137 倍</b>才看得见</td></tr>
         <tr><td>C · 一原子 = 137³ 个 anu</td><td>纯计数</td>
           <td><b>不成立</b>：137³ = 2.57×10⁶，而铀按 OC 自己的 number weight 只有 4284 个 ⇒ 差 601 倍</td></tr>
@@ -927,6 +988,8 @@ def build_views():
         out.append('    </div>\n')
         out.append('    <div class="modhost" data-modhost="%s" data-mod="%s"></div>\n'
                    % (m['view'], m['key']))
+        if m.get('after'):
+            out.append(m['after'].replace('__IMG__', fig_data_uri()))
         out.append('  </section>\n')
     out.append(build_bodies())
     out.append(VIEW_HEAD.format(vid='v12'))
