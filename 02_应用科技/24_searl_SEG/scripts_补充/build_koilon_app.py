@@ -52,14 +52,9 @@ MODULES = [
                '指导加工尺寸的硬结论（Gharib 1998 实测）。',
                '开 <b>涡环</b> 看两涡核反向旋转、把中心介质往艉向送；关掉只剩流线。',
                '<b>空化数 σ</b> 只影响阻力与气泡，不产生推力 —— 别把超空泡当增推。']),
-    dict(key='m5', view='v6', roman='Ⅵ', file='05_koilon粒子内部结构3D仿真.html',
-         name='粒子内部 3D · Hill 涡再循环吸引子', short='粒子 3D',
-         sub='把 Hill 球形涡当作"粒子为什么是稳定离散单元"的解析实例：球面上 v_r ≡ 0，'
-             '流线天生跑不出壳，于是它自然是一个闭合的再循环吸引子。',
-         tips=['拖 <b>混合比 w</b>：0 是单胞（纯 Hill），1 是吸积-喷流（赤道进、两极出）。',
-               '把 <b>蛋形不对称度 e</b> 拉到 0.3 以上：北极钝、南极尖，两极喷流的动量就不再抵消 —— 净推力出现。',
-               '这条正好是"I 原理链"第 ④ 环的微观版本：<b>循环给稳定，不对称才给推进</b>。']),
-    dict(key='m6', view='v7', roman='Ⅶ', file='06_SEG点火时序仿真.html',
+    # 🔴 m5「粒子内部结构 3D」已按用户要求删除：它的 Hill 涡蛋形场示意与 Ⅷ 蛋外鞘本体页重复，
+    #    且示意本身不对（用户指出）。原件仍留在 koilon磁帆_元宝原件/05_… 里，只是不再挂页签。
+    dict(key='m6', view='v7', roman='Ⅵ', file='06_SEG点火时序仿真.html',
          name='SEG 点火时序 · 负阻与负载分叉', short='SEG 点火',
          sub='启动剧烈发光 → 通道建立 → 低耗散自持。负微分电阻能解释"发光减弱"，'
              '但<b>解释不了"自加速 + 变冷"</b> —— 这一页把三种结局分开画出来。',
@@ -67,7 +62,7 @@ MODULES = [
                '判别格里显示的结论不同，这就是那个"异常点"。',
                '拖 <b>负阻维持比 r</b>：击穿后维持电压越低，发光掉得越快，但转速不受影响。',
                '拖 <b>负载 κ_L</b> 找共振峰：如果峰值真的存在且对应 κ_L 稳定，那 ω_k 就是一个可测的常数。']),
-    dict(key='m7', view='v8', roman='Ⅷ', file='07_Koilon双层框架说明.html',
+    dict(key='m7', view='v8', roman='Ⅶ', file='07_Koilon双层框架说明.html',
          name='双层框架 · 物理层 / 诠释层', short='双层框架',
          sub='把"可测、可错"的部分与"不可证、但可保留"的部分分开写。两层各自站得住，不互相拖累。',
          tips=[]),
@@ -75,7 +70,7 @@ MODULES = [
 
 BODY_EGG = r"""
     <div class="card">
-      <h2 class="vtitle"><span class="rn">Ⅸ</span>本体 · 黄金极限蛋外鞘（太极式再循环）</h2>
+      <h2 class="vtitle"><span class="rn">Ⅷ</span>本体 · 黄金极限蛋外鞘（太极式再循环）</h2>
       <p class="vsub">
         这一页是「koilon 内部致密能量再循环」的<b>几何本体</b>：
         <b>一条闭合的流线在外鞘内绕行，走完一整圈回到自己的起点。</b>
@@ -137,13 +132,13 @@ BODY_EGG = r"""
       <p>
         蛋外鞘本身<b>只给稳定，不给推力</b>：闭合环在外鞘内上下对称地绕，两极动量抵消，净推力严格为 0。
         要它推进，必须把「尖/钝比」从 1 推开 —— 尖端收、钝端张，两极喷流的动量不再抵消。
-        <b>这就是 Ⅰ 页 ε 的几何版本，也是 Ⅵ 页「蛋形不对称度 e」的同一条判据。</b>
+        <b>这就是 Ⅰ 页 ε 的几何版本 —— Ⅵ 页（原粒子 3D，已撤）里那条「蛋形不对称度 e」说的也是它，现在由本页的尖 / 钝比直接量。</b>
         三张图说的是同一件事，只是用了三种画法：唯象的 ε、流体的 e、几何的尖/钝比。
       </p>
       <p class="note warn">
         ⚠️ <b>别读成「太极生推力」。</b> 这张图能给的是：
         <b>几何上，一个「闭合 + 不对称」的再循环结构必然带净动量输出</b>。
-        它不能给的是<b>输出比投入多</b>。后者要能量账闭合 —— 见 Ⅶ（点火时序）与
+        它不能给的是<b>输出比投入多</b>。后者要能量账闭合 —— 见 Ⅵ（点火时序）与
         <a href="AAA_SEG是聚变推进器吗_两份证据与4K冷端十道门槛.html">《SEG 是聚变推进器吗》</a>。
         这两件事混谈，是本项目踩过最大的叙述级错误。
       </p>
@@ -152,7 +147,7 @@ BODY_EGG = r"""
 
 BODY_AZ = r"""
     <div class="card">
-      <h2 class="vtitle"><span class="rn">Ⅹ</span>本体 · Anu 正旋 / 反旋镜像对（d = 5）</h2>
+      <h2 class="vtitle"><span class="rn">Ⅸ</span>本体 · Anu 正旋 / 反旋镜像对（d = 5）</h2>
       <p class="vsub">
         这一页走的是<b>动力学路线</b>：不求形状，直接积分 Aizawa 方程，
         看轨道会不会自己长出「十根丝 36° 均分 · 3 粗 7 细 · 粗的对面恰好是细」这个结构。
@@ -185,7 +180,7 @@ BODY_AZ = r"""
           <th>该看什么</th></tr></thead>
         <tbody>
           <tr><td><b>5（默认）</b></td><td>整数</td>
-            <td><b>与 Ⅺ 页对得上的一档</b>：2.5 圈下行 + 2.5 圈上行 = 5 圈一个循环。
+            <td><b>与 Ⅹ 页对得上的一档</b>：2.5 圈下行 + 2.5 圈上行 = 5 圈一个循环。
                 文献形态路线与动力学路线在这里独立给出同一个结构。</td></tr>
           <tr><td>4.618</td><td>黄金角</td><td>最不易锁相的一档</td></tr>
           <tr><td>6</td><td>最闭合 ★</td><td>闭合性最好</td></tr>
@@ -222,7 +217,7 @@ BODY_AZ = r"""
 
 BODY_ANU = r"""
     <div class="card">
-      <h2 class="vtitle"><span class="rn">Ⅺ</span>本体 · Anu 单丝的七级螺旋（1680 匝 = 外程 + 内程）</h2>
+      <h2 class="vtitle"><span class="rn">Ⅹ</span>本体 · Anu 单丝的七级螺旋（1680 匝 = 外程 + 内程）</h2>
       <p class="vsub">
         这一页走<b>文献形态路线</b>：照 Besant &amp; Leadbeater《Occult Chemistry》原文造形，不积分方程。
         原文骨架四条：① 一根丝展开是<b>一个完整闭合的圆</b>；② 这根丝自身是一根弹簧，
@@ -234,14 +229,14 @@ BODY_ANU = r"""
       <h3 class="sec">一、1680 是「外程 + 内程合起来」数出来的</h3>
       <p>
         这是本页最容易被误读的一处。<b>1680 不是「去程 1680」，而是外程 + 内程一共 1680。</b>
-        与 Ⅹ 页对照着看最清楚：aizawa 的 d = 5 是 <b>2.5 圈下行 + 2.5 圈上行 = 5 圈</b>构成一个循环；
+        与 Ⅸ 页对照着看最清楚：aizawa 的 d = 5 是 <b>2.5 圈下行 + 2.5 圈上行 = 5 圈</b>构成一个循环；
         本页把这两段串成<b>同一根丝</b> —— 所以外程与内程不是两根丝，是一根丝的两半。
       </p>
       <p class="note warn">
         ⚠️ <b>拼接处看着不光滑，是拼接伪迹，不是物理。</b>
         本页为了「看得清七级」，把外程（下行 2.5 圈）与内程（上行 2.5 圈）各按自己的参数分别生成，
         再首尾接起来 —— 两段在接点上<b>切向不连续</b>，放大就看见一个折角。
-        <b>真实单丝是连续的一条，运行是丝滑的</b>，它的形态与 Ⅹ 页 aizawa 默认 d = 5 那张图一致
+        <b>真实单丝是连续的一条，运行是丝滑的</b>，它的形态与 Ⅸ 页 aizawa 默认 d = 5 那张图一致
         （那张是积分出来的真轨道，天生连续）。
         <b>判据</b>：看接点处曲率是否跳变 —— 跳变 ⟹ 拼接；不跳变 ⟹ 真连续。
       </p>
@@ -279,7 +274,7 @@ BODY_ANU = r"""
         <b>④</b> 想数珍珠就勾 <code>koilon 气泡点阵</code>，把 <code>珍珠</code> 保持 7 颗/匝。
       </p>
       <p class="note ok">
-        ✅ <b>两条路线的一个可对数（值得记一笔）</b>：Ⅹ 页「粗丝外膨 3.8% / 细丝内收 3.8%」得
+        ✅ <b>两条路线的一个可对数（值得记一笔）</b>：Ⅸ 页「粗丝外膨 3.8% / 细丝内收 3.8%」得
         k₁/k₂ = 1.039 / 0.962 = <b>1.0790</b>；本页「贴外壁 0.9857 / 贴内壁 0.9137」= <b>1.0788</b>，
         差 0.02%。两个独立实现（一个由 ODE 渲染层给、一个由文献形态给）撞到同一个比值。
       </p>
@@ -295,19 +290,149 @@ BODY_ANU = r"""
     </div>
 """
 
+BODY_1680 = r"""
+    <div class="card">
+      <h2 class="vtitle"><span class="rn">Ⅺ</span>1680 的三重身份 · 用尺寸反查做一次裁决</h2>
+      <p class="vsub">
+        同一个数在三处出现：<b>Anu 一根 whorl 绕 1680 匝</b>；<b>φ(1680) 介子的质量是 1680 MeV</b>；
+        把后者按 <code>E = hν</code> 换成频率是 <b>4.06×10²³ Hz</b>。三个 1680 摆在一起，
+        特别容易被讲成"同一个数的三重印证"。这一页只做一件事：<b>拿尺寸去反查，看它们能不能装进同一句话</b>。
+      </p>
+      <div class="note warn">
+        <b>先说结论，免得只看图：</b>作为"证据"<b>不算</b>；作为"几何预言"<b>只剩一条可检验项（P1）</b>，
+        而且这一条与"1680 匝装得进那个介子"直接冲突；作为"频率换算"<b>成立，但与 1680 无关</b>——
+        任何 1680 MeV 的态都成立。本页最终把这条对应降级为 <b>D 级待验证假设</b>。
+      </div>
+      <p>
+        这一页之所以放进集成台，不是因为它"又对上了一次"，恰恰相反：<b>它是全项目里少数几个把 1680 往下压的页面</b>。
+        Ⅹ 页回答"1680 匝怎么渲染、怎么逐级 ×7"；这一页回答另一个问题 —— <b>这个匝数跟一个介子的质量数字撞上了，算不算证据</b>。
+        两页的结论可以同时成立，前提是别把它们合成一句"所以 Anu 理论对了"。
+      </p>
+      <h3 class="sec">一、三个「1680」分别是什么</h3>
+    <table class="spec">
+      <thead><tr><th style="width:120px">身份</th><th style="width:250px">它是什么</th>
+        <th style="width:150px">量纲</th><th>它真的指向谁</th></tr></thead>
+      <tbody>
+        <tr><td><b>匝数</b></td>
+          <td>Anu 一根 whorl 的 1 阶 spirilla 匝数（主界面里的 <code>T₁</code>）</td>
+          <td class="num">无量纲计数</td>
+          <td>几何参数。可调、可渲染、能撑起七级细分 —— 这是它最有据可依的一重身份</td></tr>
+        <tr><td><b>1680 MeV</b></td>
+          <td>φ(1680) 介子的质量</td>
+          <td class="num">能量（MeV）</td>
+          <td>粒子物理的命名约定；1650–1700 这一带本来就挤着 ω(1650)、π₂(1670)、ρ₃(1690)、ρ(1700)</td></tr>
+        <tr><td><b>4.06×10²³ Hz</b></td>
+          <td>把上面那个质量按 <code>ν = E/h</code> 换算出来的频率</td>
+          <td class="num">1/s</td>
+          <td><b>不是独立证据</b>，只是同一个数换了单位</td></tr>
+      </tbody>
+    </table>
+    <p>
+      第三行这一栏最要紧：很多"三重印证"其实就是<b>两重 + 一次单位换算</b>。
+      一旦点破，1680 匝与 1680 MeV 之间就只剩"两个数字长得一样"这一条联系了。
+    </p>
+
+      <h3 class="sec">二、撞车有多容易：1680 是个高合成数</h3>
+    <div class="fmlx">1680 = 2⁴ · 3 · 5 · 7 = 7! / 3 = 168 × 10      （共 40 个因数）
+1680 × 7⁶ ≈ 2 × 10⁸ 匝   ← 真要逐级渲染到最低阶，就是这个量级，实际只能逐级示意</div>
+    <p>
+      1680 同时被 7 和 10 整除，在"七进制 + 十进制"的语境里本来就频繁出现。
+      所以它撞上某个粒子质量，<b>先天的撞车概率就不低</b>；再加上 1650–1700 一段里有好几个候选质量，
+      "取到 1680"更像是选中而不是撞中。
+    </p>
+    <div class="note">
+      <b>反证的做法很简单：</b>把目标换成 1681 再凑一次。若同样的路数也能凑出一个"三重身份"，
+      那这套对应就没有筛选力 —— 判据不在"能不能凑出来"，在"凑不出来的时候你会不会放弃"。
+    </div>
+
+      <h3 class="sec">三、尺寸反查：三层裁决</h3>
+    <table class="spec">
+      <thead><tr><th style="width:150px">在哪个层面用它</th><th>主张</th><th style="width:330px">本页裁决</th></tr></thead>
+      <tbody>
+        <tr><td>作为<b>证据</b></td>
+          <td>三个 1680 互相印证，说明它们是同一件事</td>
+          <td><b>不算。</b>第三个是同一次单位换算，等于只有两重；而两重之间没有物理通道</td></tr>
+        <tr><td>作为<b>几何预言</b></td>
+          <td>若两者同一，则 Anu 的回路周长 = 1680 × 0.738 fm</td>
+          <td><b>可以留一条（P1）</b>，但它与"1680 匝装得进那个介子"直接冲突 —— 见下</td></tr>
+        <tr><td>作为<b>频率换算</b></td>
+          <td><code>ν = E/h</code> 说明"能量就是相位转速"</td>
+          <td><b>成立，但与 1680 无关。</b>换成任何一个 1680 MeV 的态都成立</td></tr>
+      </tbody>
+    </table>
+    <div class="fmlx">P1（本页唯一愿意写下的可检验项）：
+    1680 匝 × 0.738 fm = 1.240 pm      ⇒ 直径 ≈ 0.395 pm</div>
+    <p>
+      这条 P1 目前<b>既未被证实也未被否证</b> —— 因为从来没有人测过 Anu 的尺寸。但它有个麻烦：
+      0.395 pm 比质子（≈1.7 fm）大 <b>235 倍</b>、比 φ(1680) 介子（⌀≈2 fm）大 <b>197 倍</b>。
+      换句话说，<b>1680 匝根本装不进那个介子里</b>，与 Phillips "UPA 是亚夸克"的定位也直接打架。
+      一个既能被检验、又立刻和自己打架的预言，只能先放着。
+    </p>
+
+      <h3 class="sec">四、α 那条：R₀ : R_c = 1 : 137.036 是定义式的另一种写法</h3>
+    <p>
+      这一节跟 1680 无关，但它是同一类"数字撞上了"的算例，放在一起看最省事。
+      两把尺：<code>R_c = ħ/(m_e c)</code> 是约化康普顿波长（这个质量能造出多长的波，量子尺度的定义量，<b>不是任何物体的半径</b>）；
+      <code>R₀ = e²/(4πε₀ m_e c²)</code> 是经典电子半径（把电子当球、令静电自能 = <code>m_e c²</code> 时的半径，<b>一个记账半径，从未被测到</b>）。
+    </p>
+    <div class="fmlx">R₀ / R_c = [e²/(4πε₀ m_e c²)] ÷ [ħ/(m_e c)] = e²/(4πε₀ ħ c) ≡ α</div>
+    <p>
+      同一个 <code>e²</code>、同一个 <code>m_e</code>，比值必然把它们约掉，只剩 <code>α</code>。
+      所以<b>"破解这个比值的意义"与"破解 α 为什么等于 1/137.036"是同一个问题</b>，
+      前者不可能比后者多出任何信息 —— 这不是发现，是恒等式的换写法。
+    </p>
+    <table class="spec">
+      <thead><tr><th style="width:150px">读法</th><th>它主张什么</th><th style="width:300px">裁决</th></tr></thead>
+      <tbody>
+        <tr><td>A · 耦合强度</td><td>α 是电磁相互作用的无量纲强度</td>
+          <td>成立，但它<b>不解释</b> 137.036 从哪来</td></tr>
+        <tr><td>B · anu 内部几何比</td><td>α = 同一个 anu 的"芯 / 整团"或"管径 / 环径"</td>
+          <td>可检验，但缺输入：anu 尺寸从未测定；0.73% 的差在 OC 线描图上要<b>粗 137 倍</b>才看得见</td></tr>
+        <tr><td>C · 一原子 = 137³ 个 anu</td><td>纯计数</td>
+          <td><b>不成立</b>：137³ = 2.57×10⁶，而铀按 OC 自己的 number weight 只有 4284 个 ⇒ 差 601 倍</td></tr>
+        <tr><td>D · 从结构里"数"出 137</td><td>在生命之树 / 七级结构里数点、线、三角形</td>
+          <td>只能给<b>整数</b>，原理上到不了 .036</td></tr>
+      </tbody>
+    </table>
+
+      <h3 class="sec">五、这一页与 Ⅹ 页并置之后，1680 还剩什么</h3>
+    <table class="spec">
+      <thead><tr><th style="width:120px">层面</th><th>还剩什么</th></tr></thead>
+      <tbody>
+        <tr><td><b>结构上</b></td>
+          <td>1680 是一个可调、可渲染、能撑起七级细分的匝数 —— 这一层不受本页影响，Ⅹ 页照旧成立</td></tr>
+        <tr><td><b>数值上</b></td>
+          <td>它恰好等于一个介子质量的数字部分，但这个相等<b>没有被任何机制支撑</b>；
+              中间缺一个把"匝数"和"能量"相乘的常数，而那个常数（1 MeV/匝）恰好是循环定义出来的</td></tr>
+        <tr><td><b>证据等级</b></td>
+          <td><b>D 级待验证假设</b>。可检验的只有 P1 一条，等将来有 Anu 尺寸的独立来源再回来判</td></tr>
+      </tbody>
+    </table>
+    <div class="note ok">
+      <b>两层结论可以同时成立：</b>"1680 是好用的几何参数"与"1680 = 1680 MeV 目前没有物理通道"并不矛盾。
+      把它们合成一句"所以 Anu 理论被粒子物理印证了"，才是本页唯一要否掉的说法。
+    </div>
+    </div>
+"""
+
 BODIES = [
-    dict(view='v9', roman='Ⅸ', short='本体·蛋外鞘', html=BODY_EGG,
+    dict(view='v9', roman='Ⅷ', short='本体·蛋外鞘', html=BODY_EGG,
          bar='黄金极限蛋外鞘 · 呼吸渐变动画',
          file='koilon本体_蛋外鞘与anu/黄金极限蛋外鞘_呼吸渐变动画.html',
          title='黄金极限蛋外鞘 · 呼吸渐变动画'),
-    dict(view='v10', roman='Ⅹ', short='本体·Anu 正反旋', html=BODY_AZ,
+    dict(view='v10', roman='Ⅸ', short='本体·Anu 正反旋', html=BODY_AZ,
          bar='Aizawa 十丝 · 正旋 / 反旋镜像（d = 5 默认）',
          file='koilon本体_蛋外鞘与anu/aizawa.html',
          title='Aizawa 十丝 · 正旋 / 反旋镜像'),
-    dict(view='v11', roman='Ⅺ', short='本体·七级螺旋', html=BODY_ANU,
+    dict(view='v11', roman='Ⅹ', short='本体·七级螺旋', html=BODY_ANU,
          bar='Anu 七级螺旋主界面 · 1680 匝 = 外程 + 内程',
          file='koilon本体_蛋外鞘与anu/AAA_Anu七级螺旋主界面.html',
          title='Anu 七级螺旋主界面'),
+    # 用户要求嵌入：它自身引用 AAA_Leadbeater证据链.html，依赖一并搬进同目录才点得动
+    dict(view='v13', roman='Ⅺ', short='1680 三重身份', html=BODY_1680,
+         bar='1680 的三重身份 · 匝数 / MeV / Hz 的尺寸自洽检验',
+         file='koilon本体_蛋外鞘与anu/AAA_1680_匝数相位频率_三重身份与尺寸自洽检验.html',
+         title='1680 的三重身份 · 尺寸自洽检验'),
 ]
 
 OVERVIEW = r"""
@@ -423,20 +548,20 @@ OVERVIEW = r"""
           <td><a href="AAA_SEG是聚变推进器吗_两份证据与4K冷端十道门槛.html">《SEG 是聚变推进器吗》</a>：
               两份证据、4K 冷端十道门槛、§7.5.14 控制权限</td></tr>
         <tr><td>"越舍越有"是不是原理</td>
-          <td><a href="#v8">Ⅷ 双层框架</a>：匹配型曲线的峰在哪，什么时候这句话会变成借口</td></tr>
+          <td><a href="#v7">Ⅶ 双层框架</a>：匹配型曲线的峰在哪，什么时候这句话会变成借口</td></tr>
         <tr><td>再循环的几何本体</td>
-          <td><a href="#v9">Ⅸ 本体 · 蛋外鞘</a>：闭合残差 / 越界 / 尖钝比三个自检闸门；
+          <td><a href="#v8">Ⅷ 本体 · 蛋外鞘</a>：闭合残差 / 越界 / 尖钝比三个自检闸门；
               太极的「闭合 + 不对称」= 第 ③④ 环的几何版</td></tr>
         <tr><td>正反旋的手性对</td>
-          <td><a href="#v10">Ⅹ 本体 · Anu 正反旋</a>：Aizawa 方程 dθ/dt ≡ d 的定理、
+          <td><a href="#v9">Ⅸ 本体 · Anu 正反旋</a>：Aizawa 方程 dθ/dt ≡ d 的定理、
               36° 均分与 180° 对望、镜像按钮的真实代价</td></tr>
         <tr><td>1680 匝与七级嵌套</td>
-          <td><a href="#v11">Ⅺ 本体 · 七级螺旋</a>：1680 = 外程 + 内程、逐级 ×7、
+          <td><a href="#v10">Ⅹ 本体 · 七级螺旋</a>：1680 = 外程 + 内程、逐级 ×7、
               「只挂上一阶最后一匝」这条硬约束</td></tr>
         <tr><td>1680 的其它两重身份</td>
-          <td>同目录另有 <code>AAA_1680_匝数相位频率_三重身份与尺寸自洽检验.html</code>（在
-              <code>01_基础理论/…/anu七级螺旋/</code>）：
-              同一个 1680 在匝数 / 相位 / 频率三处出现，附尺寸自洽检验</td></tr>
+          <td><a href="#v13">Ⅺ 1680 三重身份</a>：匝数 / 1680 MeV / 4×10²³ Hz 用尺寸反查做一次裁决 ——
+              结论是<b>作为证据不算</b>，只剩一条可检验项 P1（1680 × 0.738 fm = 1.240 pm），
+              而且它与"1680 匝装得进那个介子"直接冲突</td></tr>
       </tbody>
     </table>
   </div>
@@ -714,6 +839,32 @@ NAMES = r"""
 VIEW_HEAD = '  <section class="view" id="{vid}">\n'
 
 
+# 🔴 集成台曾经出现「模块里的字灰白一片、几乎看不清」——根因不是配色，是**选择器失效**：
+#    七个原件的样式全都写成 `html,body{background:#05070f;color:#dfe8f5}`，
+#    而集成台把模块塞进 Shadow DOM，影子树里根本没有 html/body，于是这条规则一条都匹配不上
+#    ⟹ 深色底丢了、浅色字留下了，`td{color:#b8c6da}` 之流直接落在白底上。
+#    解法：把选择器里的 html / body 改成 :host —— :host 在影子树内指的就是宿主元素，
+#    语义与原件里的 body 对齐（背景、字体、默认字色都在那一条里）。
+_SEL_ROOT = re.compile(r'(?m)(^|\})\s*(html\s*,\s*body|html|body)(\s*\{)')
+
+
+def rescope(css):
+    out = _SEL_ROOT.sub(lambda m: m.group(1) + ':host' + m.group(3), css)
+    return out
+
+
+# Ⅶ（原 07 双层框架）底部四个按钮：原件里是 `./xxx.html` / `./shots/xxx.png`，
+# 集成台里这些兄弟文件不存在 ⟹ 点了没反应（用户实测）。
+# 改成站内页签跳转，由外壳的 composedPath 监听接管（影子树里的 click 冒泡会被重定向，
+# 从 document 上看 e.target 只有宿主，必须走 composedPath）。
+M7_ANCHOR = """<div class="anchor">
+  <a href="#v3" data-goto="v3">◈ 双环磁帆 3D 仿真</a>
+  <a href="#v7" data-goto="v7">◈ SEG 点火时序</a>
+  <a href="#v9" data-goto="v9">◈ 蛋外鞘 · 再循环本体</a>
+  <a href="#v4" data-goto="v4">◈ 舍-得曲线（κ_L）</a>
+</div>"""
+
+
 def extract(path):
     s = io.open(path, encoding='utf-8').read()
     css = '\n'.join(re.findall(r'<style[^>]*>(.*?)</style>', s, re.S))
@@ -772,7 +923,7 @@ def build_views():
         out.append('      <p class="vsub">%s</p>\n' % m['sub'])
         out.append(tips)
         out.append('      <p class="mh" style="margin:0;font:11.4px/1.5 Consolas,monospace;'
-                   'color:#8a99ad">原件：koilon磁帆_元宝原件/%s</p>\n' % m['file'])
+                   'color:#5b6e86">原件：koilon磁帆_元宝原件/%s</p>\n' % m['file'])
         out.append('    </div>\n')
         out.append('    <div class="modhost" data-modhost="%s" data-mod="%s"></div>\n'
                    % (m['view'], m['key']))
@@ -799,6 +950,12 @@ def build_sources():
     out = []
     for m in MODULES:
         css, body, js = extract(os.path.join(SRC_DIR, m['file']))
+        css = rescope(css)
+        assert 'html,body' not in css.replace(' ', ''), '%s 里还有没改写掉的 html,body' % m['file']
+        if m['key'] == 'm7':
+            body, hit = re.subn(r'<div class="anchor">.*?</div>', M7_ANCHOR, body,
+                                count=1, flags=re.S)
+            assert hit == 1, 'm7 底部的 anchor 块没找到，锚点变了'
         out.append('\n<!-- ══ %s · %s ══ -->\n' % (m['key'], m['file']))
         out.append('<script type="text/plain" id="src-%s-css">%s</script>\n' % (m['key'], css))
         out.append('<script type="text/plain" id="src-%s-html">%s</script>\n' % (m['key'], body))

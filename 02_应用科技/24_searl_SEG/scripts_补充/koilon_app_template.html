@@ -6,7 +6,10 @@
 <title>koilon 磁帆 × SEG 飞行原理 · 集成仿真台</title>
 <style>
   :root{
-    --bg:#f4f7fb; --card:#ffffff; --ink:#16202c; --dim:#5b6b80; --dim2:#8a99ad;
+    /* 灰阶两级 --dim / --dim2：原来的 #5b6b80 / #8a99ad 在白底上对比度只有 5.0 / 2.8，
+       后者远低于 4.5 的可读线（用户反馈「字太浅、看太费力」）。收到 #3f5168 / #5b6e86，
+       对比度 8.4 / 5.7 —— 仍是灰阶，但站得住。 */
+    --bg:#f4f7fb; --card:#ffffff; --ink:#16202c; --dim:#3f5168; --dim2:#5b6e86;
     --line:#d9e3ef; --accent:#00568f; --accent-l:#e6f0f9; --teal:#0a7f6b; --teal-l:#e2f4ef;
     --gold:#875f00; --gold-l:#fbf1da; --red:#a3300c; --red-l:#fbe9e3;
     --mono:"Consolas","SF Mono","Cascadia Mono",monospace;
@@ -58,7 +61,7 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-bottom:16px}
   .vtitle{margin:0 0 4px;font-size:19px;font-weight:700;letter-spacing:.2px}
   .vtitle .rn{font-family:var(--mono);color:var(--accent);margin-right:8px}
-  .vsub{margin:0 0 16px;color:var(--dim);font-size:12.8px;line-height:1.65}
+  .vsub{margin:0 0 16px;color:var(--dim);font-size:13.2px;line-height:1.68}
   h3.sec{font-size:13.6px;color:var(--accent);margin:22px 0 9px;padding-left:9px;border-left:3px solid var(--accent)}
   h3.sec:first-child{margin-top:2px}
   p{margin:9px 0}
@@ -101,16 +104,23 @@
   .chain .step b{display:block;font-size:13px;margin-bottom:4px}
   .chain .step .n{position:absolute;right:11px;top:9px;font-family:var(--mono);font-size:22px;
     font-weight:700;color:#dce7f3}
-  .chain .step p{margin:4px 0 0;font-size:12.3px;color:#43566e;line-height:1.6}
+  .chain .step p{margin:4px 0 0;font-size:12.4px;color:#33455c;line-height:1.62}
   .chain .step .fml{display:block;margin-top:7px;font-family:var(--mono);font-size:11.8px;
     color:var(--accent);background:#eef5fc;border-radius:5px;padding:4px 7px}
 
   canvas.ov{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:#fbfdff}
 
-  /* 模块宿主 */
-  .modhost{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px 18px;
-    margin-bottom:16px}
-  .modhost:empty::after{content:"（正在加载模块…）";color:var(--dim2);font-size:12.5px}
+  /* 模块宿主 ——
+     七个元宝原件的样式头都是 html,body{background:#05070f;color:#dfe8f5}，是深色页。
+     集成台把它们塞进 Shadow DOM，影子树里没有 html/body，那条规则原本一条都匹配不上，
+     于是深色底丢了、浅色字留下，td{color:#b8c6da} 落在白底上 = 一片灰白看不清。
+     构建器已把 html/body 改写为 :host（见 build_koilon_app.py 的 rescope）；
+     这里把宿主本身也钉成同一个深色，免得 :host 与宿主规则打架时闪白。 */
+  .modhost{background:#05070f;border:1px solid #1b2740;border-radius:12px;padding:16px 18px 18px;
+    margin-bottom:16px;color:#dfe8f5}
+  /* 🔴 不要写 .modhost:empty::after 当"加载中"占位：模块内容挂在 **影子根** 上，
+     宿主元素的 light DOM 永远没有子节点 ⟹ :empty 恒为真，那段占位文字会一直印在
+     深色面板底部（原来白底时看不出来，改深色就露出来了）。挂载是同步的，本就不需要占位。 */
   .modbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px;
     padding-bottom:10px;border-bottom:1px dashed var(--line)}
   .modbar .mt{font-size:13px;font-weight:600;color:#2c3e55}
@@ -208,13 +218,17 @@
     .card{padding:16px 15px}
   }
   @media (max-width:760px){
-    :root{--dock-w:min(86vw,320px)}
+    :root{--dock-w:min(78vw,300px)}
     body.dock-collapsed{--dock-w:0px}
     body.dock-collapsed #dock{box-shadow:none;border-left:none}
-    /* 🔴 收起后竖排标签条仍占 44px：只留 16px 的话长行会钻到它底下。
-       探针的越界判据是 right > vw，永远抓不到「被盖住」，只能靠这条写死。 */
+    /* 🔴 收起后竖排标签条仍占 44px：只留 16px 的话长行会钻到它底下。 */
     body.dock-collapsed main{padding-right:56px}
-    main{padding-right:16px;padding-bottom:calc(100vh - 120px)}
+    /* 🔴 展开时**必须**给悬浮面板让位：原来这里写死 padding-right:16px，
+       而 #dock 是 position:fixed（宽 320px），于是正文有 300px 被压在面板底下、
+       既看不见也切不动。判据不能靠 right > vw —— 那只看视口，
+       看不到「被 fixed 元素盖住」这一类（实测 innerWidth 736 / 面板 left=401 / 正文右缘 705）。 */
+    body:not(.dock-collapsed) main{padding-right:calc(var(--dock-w) + 12px)}
+    main{padding-bottom:60px}
     #dock{z-index:90}
     #dock .dfoot{position:sticky}
   }
@@ -234,9 +248,10 @@
       <h1>koilon 磁帆 × SEG 飞行原理 · 集成仿真台
         <small id="verTag">v1.1</small></h1>
       <p class="hsub">
-        七个仿真模块合并为一个应用：2D 磁帆 · 双环 3D · 鳟鱼磁漏斗载具 · 涡环潜艇 · 粒子内部结构 · SEG 点火时序 · 双层框架；
-        后接三个本体页：蛋外鞘（太极式再循环）、Anu 正反旋镜像（d = 5）、Anu 单丝七级螺旋（1680 匝 = 外程 + 内程）；
-        末页是<b>东西方名相映射</b>。右侧面板随当前视图换成该模块的参数，可收起 —— 本体页与名相页没有面板，会自动收起。
+        六个仿真模块合并为一个应用：2D 磁帆 · 双环 3D · 鳟鱼磁漏斗载具 · 涡环潜艇 · SEG 点火时序 · 双层框架；
+        后接<b>四个整页本体</b>：蛋外鞘（太极式再循环）、Anu 正反旋镜像（d = 5）、Anu 单丝七级螺旋（1680 匝 = 外程 + 内程）、
+        1680 的三重身份（尺寸反查）；末页是<b>东西方名相映射</b>。右侧面板随当前视图换成该模块的参数，可收起 ——
+        整页本体与名相页没有面板，会自动收起。
       </p>
     </div>
     <div class="hact">
@@ -253,7 +268,9 @@
 
 <footer class="ft">
   数据与公式来源：元宝对话《koilon 磁帆 / SEG 飞行原理》生成的 7 个独立仿真页（原件已归档于
-  <code>koilon磁帆_元宝原件/</code>），本页只做集成与统一外壳，物理计算保持各原件原样。<br>
+  <code>koilon磁帆_元宝原件/</code>，其中「粒子内部结构 3D」已按需求撤下页签）；
+  四个整页本体在 <code>koilon本体_蛋外鞘与anu/</code>，<b>原样嵌入、未改一行计算</b>。
+  本页只做集成与统一外壳。<br>
   本页为<b>几何与量级示意</b>，不是工程图纸，也不是对 SEG 或 koilon 的实验验证。
 </footer>
 
@@ -289,26 +306,31 @@ var VIEWS = [
   {id:'v3', roman:'Ⅲ', name:'双环磁帆 3D', sub:'IGV 式同心双环'},
   {id:'v4', roman:'Ⅳ', name:'鳟鱼磁漏斗', sub:'载具 · 涡环 · 速度扫描'},
   {id:'v5', roman:'Ⅴ', name:'涡环潜艇',  sub:'Schauberger 鳃部射流'},
-  {id:'v6', roman:'Ⅵ', name:'粒子内部 3D', sub:'Hill 涡再循环吸引子'},
-  {id:'v7', roman:'Ⅶ', name:'SEG 点火时序', sub:'负阻 · 负载分叉'},
-  {id:'v8', roman:'Ⅷ', name:'双层框架',  sub:'物理层 / 诠释层'},
-  {id:'v9', roman:'Ⅸ', name:'本体·蛋外鞘', sub:'太极式再循环 · 闭合与不对称'},
-  {id:'v10', roman:'Ⅹ', name:'本体·Anu 正反旋', sub:'镜像对 ⟷ d = 5'},
-  {id:'v11', roman:'Ⅺ', name:'本体·七级螺旋', sub:'1680 匝 = 外程 + 内程'},
+  /* v6「粒子内部 3D」已删除：蛋形场示意与 Ⅷ 蛋外鞘重复，且那张图本身不对。
+     id 不回收、后面也不改名 —— 用户手里的 #v8 / #v12 这类深链必须继续可用。 */
+  {id:'v7', roman:'Ⅵ', name:'SEG 点火时序', sub:'负阻 · 负载分叉'},
+  {id:'v8', roman:'Ⅶ', name:'双层框架',  sub:'物理层 / 诠释层'},
+  {id:'v9', roman:'Ⅷ', name:'本体·蛋外鞘', sub:'太极式再循环 · 闭合与不对称'},
+  {id:'v10', roman:'Ⅸ', name:'本体·Anu 正反旋', sub:'镜像对 ⟷ d = 5'},
+  {id:'v11', roman:'Ⅹ', name:'本体·七级螺旋', sub:'1680 匝 = 外程 + 内程'},
+  {id:'v13', roman:'Ⅺ', name:'1680 三重身份', sub:'匝数 / MeV / Hz · 尺寸反查'},
   {id:'v12', roman:'Ⅻ', name:'东西方名相', sub:'同一件事 · 十二种叫法'}
 ];
 
-/* 三个「本体页」是独立整页，用 iframe 保全它们自己的面板与交互；
+/* 四个「整页本体」用 iframe 保全它们自己的面板与交互；
    src 延迟到第一次切到该页时才给，避免首屏就起三个 WebGL/Canvas 循环。 */
 var FRAMES = {
   v9:  'koilon本体_蛋外鞘与anu/黄金极限蛋外鞘_呼吸渐变动画.html',
   v10: 'koilon本体_蛋外鞘与anu/aizawa.html',
-  v11: 'koilon本体_蛋外鞘与anu/AAA_Anu七级螺旋主界面.html'
+  v11: 'koilon本体_蛋外鞘与anu/AAA_Anu七级螺旋主界面.html',
+  v13: 'koilon本体_蛋外鞘与anu/AAA_1680_匝数相位频率_三重身份与尺寸自洽检验.html'
 };
 var FRAME_NOTE = {
   v9: '参数在页内左侧面板；HUD 那几行（越界 / 闭合残差 / 尖钝比）是它自己算的校验位。',
   v10:'参数在页内：点右上角「参数 ▾」展开。镜像按钮 🪞 就在顶部工具条上。',
-  v11:'参数在页内右上角「▸ 参数」。先看「阶数 D = 7」「主弹簧匝数 T₁ = 1680」两个滑杆。'
+  v11:'参数在页内右上角「▸ 参数」。先看「阶数 D = 7」「主弹簧匝数 T₁ = 1680」两个滑杆。',
+  v13:'这一页是**读的**不是拖的：先看 ③ 尺寸反查那张表，再看 ⑤「这个 1680 到底还剩什么」。'
+      + '<br>它反过来把 1680 往<b>下</b>压 —— 与 Ⅹ 页并不矛盾，两页结论可以同时成立。'
 };
 var FRAME_TIP = '这一页的右侧面板<b>已自动收起</b>，把宽度让给仿真 —— '
   + '它在窄屏下会把左右两条竖排栏挤成一条横条。想对照就按 <code>\\</code> 或右上角按钮展开。';
@@ -361,6 +383,23 @@ function show(v){
   setTimeout(function(){ window.scrollTo(0, 0); }, 0);
 }
 
+/* ---------- 模块内部的站内跳转 ----------
+   原件里那些 <a href="./xxx.html"> 在集成台里指向不存在的兄弟文件（点了没反应）。
+   构建器已把它们改写成 data-goto="vN"，这里统一接管。
+   🔴 必须用 composedPath()：模块在 Shadow DOM 里，click 虽 composed，但事件穿出影子边界后
+      e.target 会被重定向成宿主元素 —— 从 document 上看永远拿不到那个 <a>。 */
+document.addEventListener('click', function(e){
+  var path = (e.composedPath && e.composedPath()) || [e.target];
+  for(var i = 0; i < path.length; i++){
+    var el = path[i];
+    if(el && el.dataset && el.dataset.goto){
+      e.preventDefault();
+      show(el.dataset.goto);
+      return;
+    }
+  }
+}, false);
+
 /* ---------- 模块懒挂载 ---------- */
 function mount(v){
   if(mounted[v]) return mounted[v];
@@ -379,9 +418,14 @@ function mount(v){
     + 'h1,.sub{display:none!important}'
     + '.panel{display:none!important}'
     + '.wrap{max-width:none!important;padding:0!important;margin:0!important}'
-    + 'body{background:transparent!important;color:#16202c!important}'
+    /* 🔴 这里原来写的是 body{background:transparent!important;color:#16202c!important}
+       —— 影子树里没有 body，那条规则从来没生效过，只是让人误以为模块被强制成浅色。
+       现在原件自己的 html,body 已被构建器改写成 :host（深色），这里只补宿主的行为。 */
+    + ':host{display:block}'
     + '.stage{margin:0!important}'
-    + 'canvas{max-width:900px;margin:0 auto}'
+    /* canvas 要能跟着宿主缩：原件按固定像素定尺，窄屏下会横向溢出、被 :host 的
+       overflow-x:hidden 切掉且滚不动。max-width:100% + height:auto 按位图固有比例缩。 */
+    + 'canvas{max-width:100%!important;height:auto;margin:0 auto}'
     + '.fx{margin-top:16px!important}';
 
   shadow.innerHTML = '<style>' + css + '\n' + scopeCSS + '</style>' + html;
@@ -538,9 +582,11 @@ function buildFrameDock(box, v){
   var sec2 = document.createElement('div'); sec2.className = 'dsec';
   sec2.innerHTML = '<div class="t">其它本体页</div><div class="dbtns"></div>';
   var arg = sec2.querySelector('.dbtns');
-  ['v9', 'v10', 'v11'].forEach(function(k){
+  /* 从 FRAMES 派生，别再手写清单 —— 加一个整页本体就自动出现在这里 */
+  Object.keys(FRAMES).forEach(function(k){
     if(k === v) return;
     var meta = VIEWS.filter(function(x){ return x.id === k; })[0];
+    if(!meta) return;
     var b = document.createElement('button');
     b.textContent = meta.roman + ' ' + meta.name.replace('本体·', '');
     b.addEventListener('click', function(){ show(k); });

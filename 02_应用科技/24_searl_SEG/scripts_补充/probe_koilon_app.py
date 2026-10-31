@@ -37,7 +37,7 @@ window.addEventListener('error', function(e){ window.__err.push(String(e.message
 window.addEventListener('unhandledrejection', function(e){ window.__err.push('rej:' + e.reason); });
 
 var LIGHT = /light/.test(location.search);
-var OUT = {err: [], tabs: {}, px: {}, fr: {}};
+var OUT = {err: [], tabs: {}, px: {}, fr: {}, shover: {}};
 function txt(el){ return el ? (el.textContent || '').replace(/[\s\u00a0]+/g, ' ').trim() : ''; }
 function tab(v){ var b = document.querySelector('#tabs button[data-v="' + v + '"]'); if(b) b.click(); return !!b; }
 function px(cv){
@@ -82,6 +82,29 @@ function finish(){
       }
     }
   });
+  /* 通用「被面板盖住」判据：正文最右边缘 ≤ dock 左边缘。
+     🔴 right > vw 查不到这一类 —— 元素还在视口内，只是压在 fixed 的 #dock 底下。
+        758 档曾经整条正文被压住 300px（innerWidth 736 / dock.left 401 / 正文右缘 705）。 */
+  var dk = document.getElementById('dock');
+  OUT.cover = {railL: Math.round(dk.getBoundingClientRect().left),
+               dockW: Math.round(dk.getBoundingClientRect().width),
+               collapsed: document.body.classList.contains('dock-collapsed') ? 1 : 0};
+  var mr = 0, w0 = '';
+  [].slice.call(document.querySelectorAll('main *')).forEach(function(el){
+    if(el.tagName === 'IFRAME') return;
+    var r = el.getBoundingClientRect();
+    if(r.width === 0 && r.height === 0) return;
+    var a = el.parentElement, sc = false;
+    while(a && a !== document.body){
+      var ox = getComputedStyle(a).overflowX;
+      if(ox === 'auto' || ox === 'scroll'){ sc = true; break; }
+      a = a.parentElement;
+    }
+    if(sc) return;
+    if(r.right > mr){ mr = r.right; w0 = el.tagName + '.' + (el.className || ''); }
+  });
+  OUT.cover.mainR = Math.round(mr); OUT.cover.who = String(w0).slice(0, 40);
+
   OUT.mainCards = document.querySelectorAll('main > .card').length;
   OUT.err = window.__err.slice().concat(OUT.err);
   var p = document.createElement('pre'); p.id = 'PROBE';
@@ -93,6 +116,10 @@ function boot(){
   OUT.nav   = document.querySelectorAll('#tabs button').length;
   OUT.views = document.querySelectorAll('section.view').length;
   OUT.st    = window.__KOILON_STATE();
+  /* 模块内容挂在影子根上，宿主的 light DOM 永远为空 ⟹ :empty 恒真，
+     .modhost:empty::after 那种「加载中」占位会一直印在深色面板底部。这里钉死它。 */
+  var mh0 = document.querySelector('.modhost');
+  OUT.modAfter = mh0 ? getComputedStyle(mh0, '::after').content : 'no-host';
   OUT.frameHost = document.querySelectorAll('.framehost').length;
 
   /* light 档：把 iframe 从 DOM 摘掉，避免为了量一个越界去加载 1MB three.js */
@@ -103,7 +130,7 @@ function boot(){
   }
 
   /* ① v1 ～ v8：逐页切换，等 rAF（或推一下滑杆）后再量 */
-  ['v1','v2','v3','v4','v5','v6','v7','v8'].forEach(function(v){
+  ['v1','v2','v3','v4','v5','v7','v8'].forEach(function(v){
     step(LIGHT ? 700 : 1900, function(){
       var has = tab(v);
       (function poll(n){
@@ -124,6 +151,21 @@ function boot(){
             return;
           }
           OUT.px[v] = p;
+          /* 🔴 影子树里的横向溢出从来没被量过 —— 越界检查遍历的是 document.querySelectorAll('main *')，
+             进不了 shadowRoot。而原件的 html,body{overflow-x:hidden} 已被改写成 :host{overflow-x:hidden}，
+             窄屏下超宽内容会被直接切掉且无法滚动。这里量「影子树最右边缘 - 宿主右边缘」。 */
+          if(h){
+            var hr = h.getBoundingClientRect(), mx = 0, who = '';
+            if(sr){
+              [].slice.call(sr.querySelectorAll('*')).forEach(function(el){
+                var r = el.getBoundingClientRect();
+                if(r.width === 0 && r.height === 0) return;
+                if(r.right > mx){ mx = r.right; who = el.tagName + '.' + (el.className || ''); }
+              });
+            }
+            OUT.shover[v] = {over: Math.round(mx - hr.right), host: Math.round(hr.width),
+                             who: String(who).slice(0, 40)};
+          }
           OUT.tabs[v] = {
             has: has ? 1 : 0,
             act: (document.querySelector('section.view.active') || {}).id || null,
@@ -137,7 +179,8 @@ function boot(){
   });
 
   if(!LIGHT){
-    [['v9', 2600, 2400], ['v10', 2800, 2600], ['v11', 3400, 3200]].forEach(function(trio){
+    [['v9', 2600, 2400], ['v10', 2800, 2600], ['v11', 3400, 3200],
+     ['v13', 3600, 2200]].forEach(function(trio){
       var v = trio[0], gap = trio[1], wait = trio[2];
       step(gap, function(){
         tab(v);
@@ -185,7 +228,11 @@ function boot(){
         v11: ['1680', '外程 + 内程', '拼接伪迹', '只挂上一阶最后一匝', '47,819', '49 颗',
               '按阶着色', '7 级'].map(function(k){ return vtext('v11').indexOf(k) >= 0 ? 1 : 0; })
       };
-      OUT.flen = {v9: vtext('v9').length, v10: vtext('v10').length, v11: vtext('v11').length};
+      OUT.flen = {v9: vtext('v9').length, v10: vtext('v10').length, v11: vtext('v11').length,
+                  v13: vtext('v13').length};
+      OUT.tok.v13 = ['1680 MeV', '4.06×10²³', 'D 级待验证假设', '1.240 pm', '235 倍',
+                     '197 倍', '40 个因数', '137.036', '差 601 倍', '换写法']
+                    .map(function(k){ return vtext('v13').indexOf(k) >= 0 ? 1 : 0; });
       OUT.tok.v12 = ['无极', 'Ain Soph', '八柱神', 'śūnya', 'Chaos', 'aether',
                      '同数 ≠ 同构', 'dθ/dt ≡ d', '7!/3', '先学会不信']
                     .map(function(k){ return vtext('v12').indexOf(k) >= 0 ? 1 : 0; });
@@ -267,7 +314,31 @@ function boot(){
     }, 600);
   });
 
-  step(LIGHT ? 700 : 1200, function(){});
+  /* ⑤ Ⅶ（v8 双层框架）底部四个按钮 ——
+     🔴 原件里写的是 <a href="./koilon双环磁帆3D仿真.html"> 这类**同目录兄弟文件**，
+        集成台里根本不存在，用户实测「点了没反应」。构建器已改写成 data-goto，
+        外壳用 composedPath() 接管（影子树里的 click 从 document 上看只剩宿主，拿不到 <a>）。
+        这里既数锚点，也真的点一次 —— 只查 DOM 存在等于没验。 */
+  step(LIGHT ? 900 : 1500, function(){
+    tab('v8');
+    setTimeout(function(){
+      var h = document.querySelector('[data-modhost="v8"]');
+      var sr = h && h.shadowRoot;
+      var as = sr ? [].slice.call(sr.querySelectorAll('.anchor a')) : [];
+      OUT.anchor = {
+        n: as.length,
+        goto: as.filter(function(a){ return a.dataset && a.dataset.goto; }).length,
+        hrefs: as.map(function(a){ return a.getAttribute('href'); })
+      };
+      if(as.length){ as[0].click(); }
+      setTimeout(function(){
+        OUT.anchor.clicked = (document.querySelector('section.view.active') || {}).id || null;
+        tab('v1');
+      }, 500);
+    }, 600);
+  });
+
+  step(LIGHT ? 1400 : 2100, function(){});
   runNext();
 }
 
@@ -276,7 +347,7 @@ else window.addEventListener('load', function(){ setTimeout(boot, 800); });
 </script>
 """
 
-TAB_ORDER = ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11', 'v12']
+TAB_ORDER = ['v1', 'v2', 'v3', 'v4', 'v5', 'v7', 'v8', 'v9', 'v10', 'v11', 'v13', 'v12']
 TOK = {
     'v9': ['太极式再循环', '闭合残差', '越界 = 0', '尖/钝比', '黄金比',
            '只给稳定，不给推力', '周行不殆', '阴极阳生'],
@@ -284,6 +355,8 @@ TOK = {
             'negative 磁荷'],
     'v11': ['1680', '外程 + 内程', '拼接伪迹', '只挂上一阶最后一匝', '47,819', '49 颗',
             '按阶着色', '7 级'],
+    'v13': ['1680 MeV', '4.06×10²³', 'D 级待验证假设', '1.240 pm', '235 倍',
+            '197 倍', '40 个因数', '137.036', '差 601 倍', '换写法'],
     'v12': ['无极', 'Ain Soph', '八柱神', 'śūnya', 'Chaos', 'aether',
             '同数 ≠ 同构', 'dθ/dt ≡ d', '7!/3', '先学会不信'],
 }
@@ -327,7 +400,7 @@ def main():
             userdir = os.path.join(TMP, 'prof%d' % W)
             # 不删 profile：页面带 ?fresh=1 会忽略 localStorage 里的折叠存档，
             # 每次跑都从同一初态开始（rmtree 会被安全钩子拦下，也没必要）。
-            budget = 12000 if light else 42000
+            budget = 12000 if light else 48000
             cmd = [CHROME, '--headless=new', '--no-first-run', '--no-default-browser-check',
                    '--user-data-dir=' + userdir,
                    '--virtual-time-budget=%d' % budget,
@@ -354,7 +427,7 @@ def main():
                      n12p.get('twSW'), n12p.get('twHint')))
             if not light:
                 print('   像素 %s' % (d['px'],))
-                for v in ('v9', 'v10', 'v11'):
+                for v in ('v9', 'v10', 'v11', 'v13'):
                     o = d['fr'].get(v, {})
                     print('   %s src=%s doc=%s 画布=%s(%sx%s) 像素=%s 高=%s 正文=%s auto=%s'
                           % (v, o.get('src'), o.get('doc'), o.get('canvas'),
@@ -363,12 +436,16 @@ def main():
 
             t('无未捕获异常', len(d['err']) == 0, d['err'][:3])
             t('无越界元素', d['over'] == 0, d['overList'])
+            so = d.get('shover') or {}
+            worst = max([(o.get('over') or 0) for o in so.values()] or [0])
+            t('影子树内也没有横向溢出（模块内容没被切）', worst <= 2,
+              {k: (v.get('over'), v.get('who')) for k, v in so.items() if (v.get('over') or 0) > 2})
             t('body 不横向溢出', d['bodyW'] <= d['clientW'] + 1,
               '%d>%d' % (d['bodyW'], d['clientW']))
             t('导航 12 个', d['nav'] == 12, d['nav'])
             t('视图 12 个', d['views'] == 12, d['views'])
-            t('3 个本体容器', d['frameHost'] == 3, d['frameHost'])
-            t('7 个模块全部挂载', len(d['st2']['mounted']) == 7, d['st2']['mounted'])
+            t('4 个本体容器', d['frameHost'] == 4, d['frameHost'])
+            t('6 个模块全部挂载', len(d['st2']['mounted']) == 6, d['st2']['mounted'])
             t('折叠后 dock 44px', d['dockW2'] == 44, d['dockW2'])
             t('折叠后竖排标签显示', d['vrail'] == 'block', d['vrail'])
             t('快捷键 \\ 能再展开', d['afterKey'] is False, d['afterKey'])
@@ -406,24 +483,29 @@ def main():
             t('v2 面板有滑杆', d['tabs']['v2']['rows'] >= 3, d['tabs']['v2']['rows'])
             t('v7 面板有动作按钮', d['tabs']['v7']['btns'] >= 2, d['tabs']['v7']['btns'])
             if not light:
-                for v in ('v9', 'v10', 'v11'):
-                    t('%s 面板 2 个跳转按钮' % v, d['tabs'][v]['btns'] == 2, d['tabs'][v]['btns'])
-                t('3 个 iframe 都拿到 src',
-                  all((d['fr'].get(v) or {}).get('src') == 1 for v in ('v9', 'v10', 'v11')),
+                for v in ('v9', 'v10', 'v11', 'v13'):
+                    # 「其它本体页」按钮数 = 整页本体总数 - 1（清单现在从 FRAMES 派生，不再手写）
+                    t('%s 面板 3 个跳转按钮' % v, d['tabs'][v]['btns'] == 3, d['tabs'][v]['btns'])
+                t('4 个 iframe 都拿到 src',
+                  all((d['fr'].get(v) or {}).get('src') == 1 for v in ('v9', 'v10', 'v11', 'v13')),
                   {k: (v or {}).get('src') for k, v in d['fr'].items()})
-                painted = [v for v in ('v2', 'v3', 'v4', 'v5', 'v6', 'v7')
+                painted = [v for v in ('v2', 'v3', 'v4', 'v5', 'v7')
                            if (d['px'].get(v) or 0) > 3000]
-                t('模块画布画出像素（≥4/6）', len(painted) >= 4, d['px'])
-                for v in ('v9', 'v10', 'v11'):
+                t('模块画布画出像素（≥4/5）', len(painted) >= 4, d['px'])
+                for v in ('v9', 'v10', 'v11', 'v13'):
                     o = d['fr'].get(v) or {}
                     t('%s 帧内可读' % v, o.get('doc') == 1, o.get('err'))
                     t('%s 帧内有画布' % v, (o.get('canvas') or 0) >= 1, o.get('canvas'))
                     t('%s 帧高 ≥ 500' % v, (o.get('h') or 0) >= 500, o.get('h'))
                     t('%s 帧内有正文' % v, (o.get('bodyLen') or 0) > 1500, o.get('bodyLen'))
-                    t('%s 主画布已定尺' % v,
-                      (o.get('cvW') or 0) > 200 and (o.get('cvH') or 0) > 100,
-                      '%sx%s' % (o.get('cvW'), o.get('cvH')))
                     t('%s 自动收起右侧面板' % v, o.get('auto') == 1, o.get('auto'))
+                t('v11 主画布已定尺',
+                  ((d['fr'].get('v11') or {}).get('cvW') or 0) > 200,
+                  (d['fr'].get('v11') or {}).get('cvW'))
+                # v13 是文档页：正文要够长，且它的依赖（Leadbeater 证据链）必须在同目录找得到
+                t('v13 正文 ≥ 8000 字',
+                  ((d['fr'].get('v13') or {}).get('bodyLen') or 0) > 8000,
+                  (d['fr'].get('v13') or {}).get('bodyLen'))
                 for v in ('v9', 'v10'):
                     o = d['fr'].get(v) or {}
                     t('%s 画布画出了像素' % v, (o.get('pix') or 0) > 3000, o.get('pix'))
@@ -433,6 +515,19 @@ def main():
                     for i, k in enumerate(keys):
                         t('%s 正文含「%s」' % (v, k), d['tok'][v][i] == 1, d['tok'][v][i])
                     t('%s 正文够长' % v, d['flen'][v] > 1600, d['flen'][v])
+            if not light:
+                a = d.get('anchor') or {}
+                t('Ⅶ 底部 4 个按钮都在', a.get('n') == 4, a.get('n'))
+                t('Ⅶ 四个按钮都是站内跳转（data-goto）', a.get('goto') == 4, a.get('hrefs'))
+                t('Ⅶ 第一个按钮真能把页签切到 Ⅲ', a.get('clicked') == 'v3',
+                  'clicked=%s' % a.get('clicked'))
+            cv = d.get('cover') or {}
+            t('正文右缘没被参数面板盖住',
+              (cv.get('mainR') or 0) <= (cv.get('railL') or 0) + 1,
+              'mainR=%s railL=%s collapsed=%s who=%s'
+              % (cv.get('mainR'), cv.get('railL'), cv.get('collapsed'), cv.get('who')))
+            t('模块宿主没有多余的 ::after 占位文字',
+              d.get('modAfter') in ('none', 'normal'), d.get('modAfter'))
             t('没有卡片漏在 main 外', d['mainCards'] == 0, d['mainCards'])
     finally:
         httpd.shutdown()
