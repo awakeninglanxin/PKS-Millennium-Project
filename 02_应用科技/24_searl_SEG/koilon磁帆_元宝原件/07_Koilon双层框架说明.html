@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Koilon 双层框架说明 · 物理层 / 诠释层</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#05070f;color:#dfe8f5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.wrap{max-width:840px;margin:0 auto;padding:16px 14px 48px}
+h1{font-size:20px;font-weight:700;letter-spacing:.6px;text-align:center;margin:8px 0 4px;
+   background:linear-gradient(90deg,#5ad2ff,#b38cff,#ffc86a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;font-size:11.5px;color:#7d8aa3;line-height:1.7;margin-bottom:16px}
+.lead{background:#0a1020;border:1px solid #1b2740;border-radius:12px;padding:13px 15px;margin-bottom:16px;
+  font-size:12.5px;color:#c3d2e6;line-height:1.85}
+.lead b{color:#9fd0ff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+@media(max-width:660px){.two{grid-template-columns:1fr}}
+.col{border-radius:12px;padding:13px 14px;border:1px solid}
+.col.phys{background:linear-gradient(160deg,#0a1524,#0b1020);border-color:#1e4a63}
+.col.intr{background:linear-gradient(160deg,#1a1428,#0b1020);border-color:#4a3a6b}
+.col h2{font-size:13.5px;font-weight:700;margin-bottom:4px;letter-spacing:.3px}
+.col.phys h2{color:#6ee7ff}
+.col.intr h2{color:#c9a9ff}
+.col .rule{font-size:10.5px;margin-bottom:10px;line-height:1.6}
+.col.phys .rule{color:#5f9bbb}
+.col.intr .rule{color:#9184bb}
+.sec{margin-bottom:11px}
+.sec .t{font-size:11px;font-weight:700;color:#a9b8ce;margin-bottom:5px;
+  padding-bottom:3px;border-bottom:1px solid #1c2a44}
+.item{font-size:11.5px;color:#b8c6da;line-height:1.75;margin-bottom:6px;padding-left:12px;position:relative}
+.item:before{content:'·';position:absolute;left:2px;color:#5f6d85}
+.item b{color:#dfe8f5}
+.eq{text-align:center;font-size:13px;color:#cfe6ff;padding:7px 4px;background:#0d1526;
+  border:1px solid #1c2a44;border-radius:8px;margin:7px 0;font-family:"Cambria Math",Georgia,serif;
+  font-variant-numeric:tabular-nums}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px}
+.frac .num{border-bottom:1px solid #7f93b3;padding:0 5px 1px}
+.frac .den{padding:1px 5px 0}
+.warn{background:#121a2c;border-left:3px solid #ffb454;border-radius:0 9px 9px 0;
+  padding:11px 13px;font-size:11.5px;color:#c3b48f;line-height:1.85;margin-bottom:14px}
+.warn b{color:#ffc86a}
+.good{background:#121a2c;border-left:3px solid #5ce8a8;border-radius:0 9px 9px 0;
+  padding:11px 13px;font-size:11.5px;color:#a3b2c8;line-height:1.85;margin-bottom:14px}
+.good b{color:#7cf0c0}
+table{width:100%;border-collapse:collapse;font-size:11.5px;margin:8px 0}
+th,td{padding:8px 9px;text-align:left;border-bottom:1px solid #1c2a44}
+th{color:#7b8aa4;font-weight:600;font-size:10.5px;background:#0d1526}
+td{color:#b8c6da}
+td b{color:#dfe8f5}
+.num{font-variant-numeric:tabular-nums;color:#7fe0ff}
+.foot{background:#0a1020;border:1px solid #1b2740;border-radius:12px;padding:13px 15px;
+  font-size:11.5px;color:#a3b2c8;line-height:1.85}
+.foot b{color:#9fd0ff}
+.foot .quote{color:#c9a9ff;font-style:italic;font-size:12px;text-align:center;
+  padding:9px 0;margin:8px 0;border-top:1px solid #1c2a44;border-bottom:1px solid #1c2a44}
+.cap{font-size:10px;color:#5f6d85;text-align:center;margin-top:16px;line-height:1.7}
+.anchor{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;justify-content:center}
+.anchor a{flex:1;min-width:150px;text-align:center;background:#132038;border:1px solid #24385a;
+  color:#a8c6e6;border-radius:9px;padding:9px 6px;font-size:11.5px;text-decoration:none;transition:.15s}
+.anchor a:hover{background:#1a2c4c;border-color:#3f7fd0;color:#9fe6ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Koilon 双层框架</h1>
+  <div class="sub">物理层可测、可错 · 诠释层不可证、但可保留<br>两层各自站得住，不互相拖累</div>
+
+  <div class="lead">
+    本说明把 koilon 相关命题分成<b>两层</b>：<b>物理层</b>处理"它作为介质如何行为"，服从方程、可被测量、也可以被推翻；<b>诠释层</b>处理"它在本体论上是什么"，属于信念选择，科学既不能证实也不能证伪。<br>
+    关键是：<b>物理层的结论不依赖诠释层；诠释层也不用来解释物理层的失败。</b>这样前者能推进，后者能保留。
+  </div>
+
+  <div class="two">
+    <!-- 物理层 -->
+    <div class="col phys">
+      <h2>◈ 物理层</h2>
+      <div class="rule">判据：可测、可算、可错<br>失败时 → 修正模型或放弃</div>
+
+      <div class="sec">
+        <div class="t">核心假设</div>
+        <div class="item">koilon 是<b>充满空间、有背景流动的介质</b></div>
+        <div class="item">流动且<b>非平衡</b>——这是取能的前提</div>
+        <div class="item">只做<b>场式耦合</b>（偏转），不做碰撞式（收集）</div>
+      </div>
+
+      <div class="sec">
+        <div class="t">支配方程（全部标准物理）</div>
+        <div class="eq">F = qv×B ⟹ F·v ≡ 0</div>
+        <div class="item" style="padding-left:0;text-align:center;color:#7f93b3;font-size:10.5px">
+          洛伦兹力不做功 —— 动量留下，能量归还
+        </div>
+        <div class="eq">V<sub>rel</sub> = V<sub>w</sub> − V</div>
+        <div class="eq">T = 2ρA<sub>eff</sub>V<sub>rel</sub>|V<sub>rel</sub>|γ²</div>
+        <div class="eq">P<sub>avail</sub> = ½ρA<sub>eff</sub>|V<sub>rel</sub>|³</div>
+        <div class="eq"><span class="frac"><span class="num">T</span><span class="den">D</span></span> =
+          <span class="frac"><span class="num">u</span><span class="den">V</span></span>（与 ρ 无关）</div>
+      </div>
+
+      <div class="sec">
+        <div class="t">已知失效边界（硬约束）</div>
+        <div class="item"><b>静止介质</b> → V<sub>rel</sub>=0 → 推力恒为零</div>
+        <div class="item"><b>热平衡介质</b> → 费曼棘轮：净功恒为零</div>
+        <div class="item"><b>密度调高 N 倍</b> → 推力阻力同涨，净收益不变</div>
+        <div class="item"><b>收集式（ramscoop）</b> → 拖曳 &gt; 推力</div>
+      </div>
+
+      <div class="sec">
+        <div class="t">结构模型</div>
+        <div class="item">内部：<b>Hill 球形涡</b>（a/R=1，实心饱和态）</div>
+        <div class="item">球面 v<sub>r</sub> ≡ 0 → 流线永不逸出 → 天然稳定</div>
+        <div class="item">喷流（轴）→ 晕（壳）→ 盘（赤道）→ 回核心</div>
+      </div>
+    </div>
+
+    <!-- 诠释层 -->
+    <div class="col intr">
+      <h2>◈ 诠释层</h2>
+      <div class="rule">判据：个人信念，不可证<br>科学既不能证实，也不能证伪</div>
+
+      <div class="sec">
+        <div class="t">命题</div>
+        <div class="item">koilon 就是<b>意识心本身</b></div>
+        <div class="item">古人谓"<b>心包太虚</b>"即此意</div>
+        <div class="item">介质不是死的物质，而是活的觉知</div>
+      </div>
+
+      <div class="sec">
+        <div class="t">传统源流（真实、且非边缘）</div>
+        <div class="item">《楞严经》：虚空生于汝心内，犹如片云点于太清</div>
+        <div class="item">佛教唯识、道家"心外无物"</div>
+        <div class="item">这些传统中该直觉<b>属主流，非异端</b></div>
+      </div>
+
+      <div class="sec">
+        <div class="t">科学界的触碰点</div>
+        <div class="item">薛定谔：梵我不二（"Atman = Brahman"）</div>
+        <div class="item">玻尔：太极图刻入家族纹章</div>
+        <div class="item"><b>意识的困难问题（Chalmers）</b>至今完全开放</div>
+      </div>
+
+      <div class="sec">
+        <div class="t">科学现状（如实）</div>
+        <div class="item">主流：<b>退相干</b>，不需要意识参与</div>
+        <div class="item">冯·诺依曼-维格纳：意识致坍缩 → <b>少数派，已基本放弃</b></div>
+        <div class="item">彭罗斯-哈梅罗夫 Orch-OR → <b>无支持证据</b></div>
+        <div class="item">IIT 整合信息论 → <b>争议大，未确立</b></div>
+      </div>
+
+      <div class="sec">
+        <div class="t">边界（必须守住）</div>
+        <div class="item">"是心"<b>不能推出</b>"所以测不到也成立"</div>
+        <div class="item">"测到了"<b>不能推出</b>"所以是心"</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="warn">
+    <b>⚠ 唯一需要警惕的一条：可证伪性。</b><br>
+    一旦把 koilon 定义为意识心，"测不到"就多了一条退路：<b>"不是理论错了，是心不相应"</b>。而一个<b>无法被推翻的理论，也就无法被确立</b>——它会永远停在"说得通"，进不到"站得住"。<br>
+    所以物理层必须保留自己的判据，且这些判据<b>必须可能给出否定的答案</b>。
+  </div>
+
+  <div class="good">
+    <b>✓ 好消息：物理层完全不受影响。</b><br>
+    只要 koilon 具备"流动且非平衡"这个性质，前面所有方程<b>照旧成立</b>——洛伦兹力不做功、P<sub>avail</sub> = ½ρA|V<sub>rel</sub>|³、推阻比 T/D = u/V 与 ρ 无关。给这个介质标注"是意识心"，<b>不改动任何一项计算</b>。<br>
+    因为它是<b>诠释层</b>的命题，不是物理层的命题。两者可以并存。
+  </div>
+
+  <h1 style="font-size:16px;margin:20px 0 10px">匹配原理：越舍越有，越有越无</h1>
+  <div class="sub" style="margin-bottom:12px">最大功率传输定理 —— 功率有峰，效率单调，两者不能同时最大化</div>
+
+  <div class="good" style="margin-bottom:10px">
+    <b>修正：抓取与放流不是二选一，而是同一循环的两半。</b><br>
+    koilon 内部的再循环本身就同时具备两者——<b>赤道径向 v<sub>r</sub> &lt; 0（向内抓取）</b>，<b>两极 v<sub>r</sub> &gt; 0（向外射出）</b>，同步发生、构成闭合回路。所以真正的问题不是"选哪种"，而是：<br>
+    <b>① 两半是否闭合（质量守恒）</b> —— 已验证 ∫v<sub>r</sub>sinθ dθ = 0，成立。<br>
+    <b>② 两半是否动量对称</b> —— 若完全对称，净推力为 <b>零</b>；闭合循环给的是<b>结构稳定性</b>（为何 koilon 是离散稳定单元），<b>不是推进力</b>。
+  </div>
+
+  <table style="margin-bottom:12px">
+    <tr><th style="width:18%">形态</th><th style="width:32%">做法</th><th style="width:24%">动量账</th><th>结果</th></tr>
+    <tr><td><b>冲压收集</b></td><td>舀进来、加速、喷出（ramscoop）</td><td>拖曳 &gt; 推力</td><td>净亏；且 T/D = u/V <b>与密度无关</b>，调密度救不回来</td></tr>
+    <tr><td><b>磁帆偏转</b></td><td>不收集，只挡住让它自己弹开</td><td>动量镜反射 2mV</td><td>拿到动量，<b>能量零花费</b>；静止介质中恒为零</td></tr>
+    <tr><td><b>内部循环</b></td><td>赤道抓取 + 两极放流同时发生</td><td><b>净值为零</b></td><td>给结构稳定性，<b>不产生推进</b>；需打破对称才有推力</td></tr>
+  </table>
+
+  <div class="good">
+    <b>三条合起来才是完整的图：</b>循环负责"有"（稳定的存在），不对称负责"得"（净的推进）。<br>
+    <b>越想抓住越被拖住</b>（抓取端失配）；<b>放手让它流过，反而拿到全部</b>（放流端零能耗）。但要拿到净推进，两半必须<b>不相消</b>——射出侧的动量要大于吸入侧。Zubrin 正是从冲压收集的失败里反向想出磁帆的。
+  </div>
+
+  <div class="f" style="margin-bottom:10px"><div class="n">最大功率传输定理 —— 输出功率存在峰值，效率单调递增</div><div class="e">
+    P<sub>L</sub> = <span class="frac"><span class="num">V²R<sub>L</sub></span><span class="den">(R<sub>s</sub>+R<sub>L</sub>)²</span></span>
+    &nbsp;,&nbsp; η = <span class="frac"><span class="num">R<sub>L</sub></span><span class="den">R<sub>s</sub>+R<sub>L</sub></span></span>
+    &nbsp;⟹ P 在 R<sub>L</sub>=R<sub>s</sub> 处取峰，此时 η = 50%
+  </div></div>
+
+  <table style="margin-bottom:12px">
+    <tr><th style="width:20%">R<sub>L</sub>/R<sub>s</sub></th><th style="width:26%">输出功率 P/P<sub>max</sub></th><th style="width:24%">效率 η</th><th>含义</th></tr>
+    <tr><td><span class="num">0.1</span></td><td><span class="num">0.331</span></td><td><span class="num">0.091</span></td><td>负载太轻：取不到，也留不住</td></tr>
+    <tr><td><span class="num">0.5</span></td><td><span class="num">0.889</span></td><td><span class="num">0.333</span></td><td><b>越舍越有</b>（峰前）</td></tr>
+    <tr><td><span class="num">1.0</span></td><td><b><span class="num">1.000</span></b></td><td><span class="num">0.500</span></td><td><b>匹配点：功率最大，效率仅一半</b></td></tr>
+    <tr><td><span class="num">3.0</span></td><td><span class="num">0.750</span></td><td><span class="num">0.750</span></td><td>功率 = 效率（两线交叉）</td></tr>
+    <tr><td><span class="num">10</span></td><td><span class="num">0.331</span></td><td><span class="num">0.909</span></td><td><b>越有越无</b>：效率趋 1，功率趋 0</td></tr>
+  </table>
+
+  <div class="warn">
+    <b>这条同构不是证明，也不提供证实。</b>匹配型曲线说明的是"这个行为模式在已知物理里存在、不荒谬、甚至有先例"——它提供的是<b>启发</b>。而共振耦合的峰与此处阻抗匹配的峰是<b>同一个数学结构</b>，因此负载扫频若测出峰位，即可同时反推阻抗与频率两类参数。<br>
+    反向风险需警惕：一旦把"越舍越有"当原理，容易把"测不到输出"解释成"舍得还不够"——这又回到可证伪性的坑。
+  </div>
+
+  <h1 style="font-size:16px;margin:20px 0 10px">三个仍可判定的测量</h1>
+  <div class="sub" style="margin-bottom:12px">都不触及"是不是心"，但都能推进物理层</div>
+
+  <table>
+    <tr>
+      <th style="width:22%">测量</th>
+      <th style="width:30%">方法</th>
+      <th style="width:24%">若成立</th>
+      <th>说明</th>
+    </tr>
+    <tr>
+      <td><b>光谱</b></td>
+      <td>光栅光谱仪抓发光峰值时刻</td>
+      <td>出现 <span class="num">391.4 / 427.8 nm</span> 峰</td>
+      <td>N₂⁺ 第一负带，空气放电的标志。可反推电子温度与密度 → 卡住"能量从哪来"</td>
+    </tr>
+    <tr>
+      <td><b>负载扫频</b></td>
+      <td>扫 κ<sub>L</sub>，记录稳态转速</td>
+      <td>曲线<b>有峰</b>（非单调）</td>
+      <td>有峰 → 支持共振耦合，峰位反推 ω<sub>k</sub>；<b>无峰 → 排除共振这一整类解释</b></td>
+    </tr>
+    <tr>
+      <td><b>电位差</b></td>
+      <td>高压探头 / 靠近氖泡</td>
+      <td>&gt; <span class="num">327 V</span></td>
+      <td>越过帕邢最小值 → 放电说得通，是已知物理；若仅几十伏而发光仍存在 → <b>这才是真正的异常点</b></td>
+    </tr>
+  </table>
+
+  <div class="warn">
+    <b>共振耦合的额外价值：</b>如果真测出了峰，那个 κ<sub>L</sub>(peak) 会给出 koilon 的本征频率 ω<sub>k</sub>。若 ω<sub>k</sub> 在不同转速、不同温度、不同地点下<b>保持稳定</b>，那它是一个真实的物理常数，值得记下来；若<b>峰位到处漂移</b>，那多半是装置的机械谐振，不是 koilon。
+  </div>
+
+  <div class="foot">
+    <b>使用建议：</b>把这份说明发给别人时，<b>物理部分和信念部分各自站得住</b>。物理层可以接受检验、可以被同行质疑、也可以被推翻——这是它的价值所在。诠释层属于你，不需要向任何人证明，也不必借物理层的成功来背书。<br><br>
+    <b>反过来：</b>如果把两层焊死——用"是心"去论证"测不到也成立"，或用"测到了"去论证"所以是心"——那两边会<b>同时失效</b>：物理层失去可证伪性，诠释层失去独立性。
+
+    <div class="quote">
+      虚空生于汝心内，犹如片云点于太清。
+    </div>
+
+    这个直觉有分量，值得认真对待。但让它保持为直觉，而不是过早地变成论证——它是活的，而论证一旦焊死就僵了。
+  </div>
+
+  <div class="anchor">
+    <a href="./koilon双环磁帆3D仿真.html">◈ 双环磁帆 3D 仿真</a>
+    <a href="./koilon粒子内部结构3D仿真.html">◈ 粒子内部结构 3D</a>
+    <a href="./SEG点火时序仿真.html">◈ SEG 点火时序</a>
+    <a href="./shots/舍得曲线_朋友圈竖版.png">◈ 舍-得曲线图</a>
+  </div>
+
+  <div class="cap">
+    Koilon 双层框架 · 物理层方程与边界为标准物理 · 诠释层内容为信念陈述，非科学主张<br>
+    三个测量方案为可执行建议，成本均在数百元量级
+  </div>
+</div>
+</body>
+</html>

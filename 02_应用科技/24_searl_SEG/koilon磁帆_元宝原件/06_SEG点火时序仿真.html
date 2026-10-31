@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SEG 点火时序仿真 · 负微分电阻与负载分叉</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#05070f;color:#dfe8f5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:hidden}
+.wrap{max-width:840px;margin:0 auto;padding:14px 12px 40px}
+h1{font-size:19px;font-weight:700;letter-spacing:.5px;text-align:center;margin:6px 0 2px;
+   background:linear-gradient(90deg,#b38cff,#6ca8ff,#5ce8a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;font-size:11.5px;color:#7d8aa3;line-height:1.65;margin-bottom:12px}
+.stage{position:relative;width:100%;border-radius:14px;overflow:hidden;
+  box-shadow:0 0 0 1px #1b2740,0 8px 30px rgba(0,0,0,.6);background:#04060d}
+canvas{display:block;width:100%;height:auto}
+.panel{margin-top:14px;background:#0a1020;border:1px solid #1b2740;border-radius:14px;padding:14px}
+.ptitle{font-size:12.5px;font-weight:700;color:#9fd0ff;margin-bottom:11px;letter-spacing:.3px}
+.sub2{font-size:10.5px;color:#6b7c96;margin:10px 0 7px;letter-spacing:.4px;border-top:1px solid #16203a;padding-top:9px}
+.row{margin-bottom:11px}
+.lab{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;margin-bottom:5px}
+.lab span:first-child{color:#a9b8ce}
+.lab span:last-child{color:#6ee7ff;font-variant-numeric:tabular-nums;font-weight:600}
+input[type=range]{width:100%;-webkit-appearance:none;height:22px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:#1e2c46;border-radius:3px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;
+  background:linear-gradient(145deg,#b38cff,#5ce8a8);margin-top:-6.5px;box-shadow:0 0 8px rgba(150,200,255,.5);cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.cell{background:#0d1526;border:1px solid #1c2a44;border-radius:9px;padding:8px 9px}
+.cell .k{font-size:10px;color:#7b8aa4;margin-bottom:3px}
+.cell .v{font-size:14px;font-weight:700;color:#7fe0ff;font-variant-numeric:tabular-nums}
+.cell .u{font-size:9.5px;color:#5f6d85;font-weight:400;margin-left:2px}
+.cell.best{border-color:#2e7d5b;box-shadow:0 0 0 1px rgba(60,200,150,.25) inset}
+.cell.best .v{color:#5ce8a8}
+.cell.bad{border-color:#5a2438;box-shadow:0 0 0 1px rgba(255,110,110,.25) inset}
+.cell.bad .v{color:#ff9a9a}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+button{flex:1;min-width:82px;background:#132038;border:1px solid #24385a;color:#a8c6e6;
+  border-radius:9px;padding:8px 6px;font-size:11.5px;cursor:pointer;transition:.15s;font-family:inherit}
+button.on{background:linear-gradient(145deg,#12496b,#1d3a6e);border-color:#3f7fd0;color:#9fe6ff}
+.phase{display:flex;gap:6px;margin-top:10px}
+.ph{flex:1;text-align:center;font-size:10px;padding:7px 4px;border-radius:8px;
+  background:#0d1526;border:1px solid #1c2a44;color:#5f6d85;transition:.2s}
+.ph.act{background:linear-gradient(145deg,#3a2a6b,#1d3a6e);border-color:#7f6cd0;color:#dfe8f5;font-weight:700}
+.fx{margin-top:14px;background:#0a1020;border:1px solid #1b2740;border-radius:14px;padding:14px}
+.f{background:#0d1526;border:1px solid #1c2a44;border-radius:10px;padding:11px 12px;margin-bottom:9px}
+.f .n{font-size:10px;color:#6b7c96;margin-bottom:6px;letter-spacing:.4px}
+.f .e{font-size:13.5px;color:#cfe6ff;text-align:center;line-height:2.05;
+  font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-variant-numeric:tabular-nums}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px}
+.frac .num{border-bottom:1px solid #7f93b3;padding:0 5px 1px}
+.frac .den{padding:1px 5px 0}
+.note{background:#121a2c;border-left:3px solid #b38cff;border-radius:0 9px 9px 0;padding:10px 12px;
+  font-size:11px;color:#a3b2c8;line-height:1.85;margin-top:4px}
+.note b{color:#c9a9ff}
+.note.g{border-left-color:#5ce8a8}.note.g b{color:#7cf0c0}
+.note.r{border-left-color:#ff7a7a}.note.r b{color:#ff9a9a}
+.spec{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sp{font-size:9.5px;padding:5px 8px;border-radius:6px;background:#0d1526;border:1px solid #1c2a44;color:#8fb4d8}
+.sp b{color:#c9a9ff}
+.cap{font-size:10px;color:#5f6d85;text-align:center;margin-top:14px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>SEG 点火时序仿真</h1>
+  <div class="sub">启动阶段剧烈发光 → 通道建立 → 低耗散自持<br>
+  负微分电阻能解释"发光减弱"，但解释不了"自加速 + 变冷"</div>
+
+  <div class="stage"><canvas id="cv" width="800" height="420"></canvas></div>
+
+  <div class="phase">
+    <div class="ph" id="ph0">① 升速蓄电</div>
+    <div class="ph" id="ph1">② 击穿点火</div>
+    <div class="ph" id="ph2">③ 负阻过渡</div>
+    <div class="ph" id="ph3">④ 自持取能</div>
+  </div>
+
+  <div class="panel">
+    <div class="ptitle">参数控制</div>
+
+    <div class="sub2">机械与起电</div>
+    <div class="row"><div class="lab"><span>目标转速</span><span id="vRpm"></span></div>
+      <input type="range" id="sRpm" min="0" max="1000" value="300"></div>
+    <div class="row"><div class="lab"><span>摩擦起电系数 k<sub>t</sub></span><span id="vKt"></span></div>
+      <input type="range" id="sKt" min="0" max="1000" value="400"></div>
+    <div class="row"><div class="lab"><span>击穿电压 V<sub>bd</sub></span><span id="vVbd"></span></div>
+      <input type="range" id="sVbd" min="0" max="1000" value="450"></div>
+
+    <div class="sub2">放电与负阻</div>
+    <div class="row"><div class="lab"><span>负阻维持比 r = V<sub>sus</sub>/V<sub>bd</sub></span><span id="vR"></span></div>
+      <input type="range" id="sR" min="0" max="1000" value="250"></div>
+    <div class="row"><div class="lab"><span>电离功率 P<sub>ion</sub></span><span id="vPi"></span></div>
+      <input type="range" id="sPi" min="0" max="1000" value="500"></div>
+    <div class="row"><div class="lab"><span>自持取能 P<sub>ext</sub></span><span id="vPe"></span></div>
+      <input type="range" id="sPe" min="0" max="1000" value="620"></div>
+
+    <div class="sub2">负载与热</div>
+    <div class="row"><div class="lab"><span>负载 κ<sub>L</sub></span><span id="vKL"></span></div>
+      <input type="range" id="sKL" min="0" max="1000" value="333"></div>
+    <div class="row"><div class="lab"><span>环境温度 T<sub>env</sub></span><span id="vTe"></span></div>
+      <input type="range" id="sTe" min="0" max="1000" value="567"></div>
+    <div class="sub2">行为模式（负载分叉）</div>
+    <div class="btns" style="margin-top:2px">
+      <button id="bNorm" class="on">正常机器：加载减速</button>
+      <button id="bSeg">SEG 描述：加载增速</button>
+    </div>
+
+    <div class="grid">
+      <div class="cell"><div class="k">摩擦电压 V<sub>tri</sub></div><div class="v" id="cVt">—</div></div>
+      <div class="cell"><div class="k">维持电压 V<sub>sus</sub></div><div class="v" id="cVs">—</div></div>
+      <div class="cell"><div class="k">发光强度</div><div class="v" id="cGl">—</div></div>
+      <div class="cell"><div class="k">转速 ω</div><div class="v" id="cW">—</div></div>
+      <div class="cell" id="cellT"><div class="k">机身温度 T<sub>b</sub></div><div class="v" id="cT">—</div></div>
+      <div class="cell" id="cellP"><div class="k">净功率 P<sub>net</sub></div><div class="v" id="cPn">—</div></div>
+      <div class="cell"><div class="k">转动动能 E<sub>k</sub></div><div class="v" id="cEk">—</div></div>
+      <div class="cell" id="cellD"><div class="k">负载响应判别</div><div class="v" id="cD">—</div></div>
+    </div>
+
+    <div class="btns">
+      <button id="bRun" class="on">⏸ 暂停</button>
+      <button id="bReset">重置时间轴</button>
+    </div>
+  </div>
+
+  <div class="fx">
+    <div class="ptitle">支配方程与谱线归属</div>
+
+    <div class="f"><div class="n">① 帕邢定律 —— 击穿电压存在最小值</div><div class="e">
+      V<sub>bd</sub> = <span class="frac"><span class="num">B·pd</span><span class="den">ln[A·pd / ln(1+1/γ)]</span></span>
+      &nbsp;,&nbsp; V<sub>min</sub> ≈ 327 V（空气，pd ≈ 0.57 Torr·cm）
+    </div></div>
+
+    <div class="f"><div class="n">② 常压宏观击穿场强</div><div class="e">
+      E<sub>bd</sub> ≈ 3×10⁶ V/m &nbsp;·&nbsp;
+      动生电场 E = vB 在 v=157 m/s、B=1 T 下仅 157 V/m（差 4.3 个数量级）
+    </div></div>
+
+    <div class="f"><div class="n">③ 负微分电阻 —— 击穿后维持电压骤降</div><div class="e">
+      V<sub>sus</sub> = r · V<sub>bd</sub> &nbsp;,&nbsp; r ≈ 0.05 – 0.5
+      &nbsp;⟹ 发光在击穿瞬间最强，进入自持后减弱
+    </div></div>
+
+    <div class="f"><div class="n">④ 空气放电发射谱线（肉眼可见性）</div><div class="e">
+      N₂⁺ 第一负带 <b>391.4 nm（紫）</b>、<b>427.8 nm（蓝）</b> —— 肉眼可见<br>
+      N₂ 第二正带 337 / 357 nm —— 紫外，肉眼基本不可见
+    </div></div>
+
+    <div class="f"><div class="n">⑤ 能量账 —— 点火耗能，自持取能</div><div class="e">
+      SEG：P<sub>net</sub> = P<sub>ext</sub>(1+βκ<sub>L</sub>) − P<sub>ion</sub>·r·(1+0.35κ<sub>L</sub>)<br>
+      正常：P<sub>net</sub> = P<sub>ext</sub> − P<sub>ion</sub>·r·(1+κ<sub>L</sub>) − P<sub>load</sub> ,
+      &nbsp; P<sub>load</sub> = 2.5·P<sub>ext</sub>·<span class="frac"><span class="num">κ<sub>L</sub></span><span class="den">1+κ<sub>L</sub></span></span>
+      &nbsp;,&nbsp; <span class="frac"><span class="num">dE<sub>k</sub></span><span class="den">dt</span></span> = P<sub>net</sub>
+    </div></div>
+
+    <div class="f"><div class="n">⑥ 负载分叉 —— 两种互斥的响应</div><div class="e">
+      正常： κ<sub>L</sub>↑ ⇒ 耗散↑ ⇒ ω↓ , T<sub>b</sub>↑<br>
+      SEG： κ<sub>L</sub>↑ ⇒ 耦合↑ ⇒ P<sub>ext</sub>↑ ⇒ ω↑ , T<sub>b</sub>↓
+    </div></div>
+
+    <div class="note g">
+      <b>负阻能解释的部分：</b>气体放电具有负微分电阻——击穿需要高电压（汤森击穿、明亮流光），通道建立后维持电压显著下降，发光随之减弱。所以"启动阶段剧烈发光、进入状态后减弱"<b>不是异常，是典型的放电起振行为</b>，类似火花塞只在点火瞬间耗能。
+    </div>
+
+    <div class="note r">
+      <b>负阻解释不了的部分：</b>负阻只能说明"维持电压下降、发光减弱"，<b>不能推出"加负载反而加速"和"机身变冷"</b>。普通放电加负载 → 电流增大、电源侧电压被拉低 → 转速下降。因此若自加速与变冷属实，需要负阻之外的独立机制。这两条才是真正待解释的核心。
+    </div>
+
+    <div class="note">
+      <b>最有判别力的测量：</b>同步记录三条曲线（发光强度 / 转速 / 温度），重点看<b>加负载那一瞬间的发光是否回升</b>。若回升 → 负载把系统推回需要更强电离的状态；若不回升而转速仍升 → 那就是真正的异常点。
+    </div>
+
+    <div class="cap">定性时序模型 · 曲线为唯象构造 · 谱线波长与帕邢参数为实测标准值</div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const W=cv.width, H=cv.height;
+
+/* ---------- 常量 ---------- */
+const MROT=10.0, RROT=0.15, IROT=0.5*MROT*RROT*RROT;   // 0.1125 kg·m²
+const DTIGN=8.0;      // 点火温升 K
+const DTSS=24.0;      // 自持最大降温 K
+const BETA=1.0, LOADF=2.5;
+
+/* ---------- 状态 ---------- */
+const S={rpm:3000, kt:10.0, Vbd:3000, r:0.20, Pion:10.0,
+         Pext:40.0, kL:1.0, Tenv:270, seg:false, run:true};
+const RNG={rpm:[500,15000], kt:[0.5,60], Vbd:[300,30000],
+           r:[0.05,0.8], Pion:[0.1,200], Pext:[0,150], kL:[0,3]};
+const lg=(a,b,t)=>a*Math.pow(b/a,t);
+const rd=id=>+document.getElementById(id).value/1000;
+function readUI(){
+  S.rpm=lg(RNG.rpm[0],RNG.rpm[1],rd('sRpm'));
+  S.kt =lg(RNG.kt[0], RNG.kt[1], rd('sKt'));
+  S.Vbd=lg(RNG.Vbd[0],RNG.Vbd[1],rd('sVbd'));
+  S.r  =RNG.r[0]+(RNG.r[1]-RNG.r[0])*rd('sR');
+  S.Pion=lg(RNG.Pion[0],RNG.Pion[1],rd('sPi'));
+  S.Pext=RNG.Pext[0]+(RNG.Pext[1]-RNG.Pext[0])*rd('sPe');
+  S.kL =RNG.kL[0]+(RNG.kL[1]-RNG.kL[0])*rd('sKL');
+  S.Tenv=100+300*rd('sTe');
+}
+
+/* ---------- 时序状态机 ---------- */
+let sim={t:0, w:0, glow:0, Tb:270, phase:0, Vtri:0, Vsus:0,
+         Pnet:0, hist:[], ignited:false, loaded:false, dGlow:0, dW:0, dT:0};
+function reset(){
+  sim={t:0, w:0, glow:0, Tb:S.Tenv, phase:0, Vtri:0, Vsus:0,
+       Pnet:0, hist:[], ignited:false, loaded:false, dGlow:0, dW:0, dT:0};
+}
+const TMAX=26;    // 时间轴长度（仿真秒）
+const DTS=0.045;  // 每帧仿真步长
+
+function step(){
+  const wT=S.rpm*2*Math.PI/60;
+  sim.t+=DTS;
+  if(sim.phase===0){
+    /* 升速蓄电 */
+    sim.w += (wT-sim.w)*0.030;
+    sim.Vtri = S.kt*sim.w;
+    sim.Tb += (S.Tenv-sim.Tb)*0.10;
+    sim.glow = 0;
+    if(sim.Vtri>=S.Vbd){ sim.phase=1; sim.ignited=true; sim.tIgn=sim.t; }
+  }
+  else if(sim.phase===1){
+    /* 击穿点火：发光飙升，从转动动能取能，温升 */
+    sim.glow += (1.0-sim.glow)*0.22;
+    sim.Vsus = S.r*S.Vbd;
+    const Pd=S.Pion;
+    sim.Pnet = -Pd;
+    const w2=sim.w*sim.w - 2*Pd*DTS/IROT;
+    sim.w = w2>0?Math.sqrt(w2):0;
+    sim.Tb += ((S.Tenv+DTIGN)-sim.Tb)*0.10;
+    sim.Vtri = S.kt*sim.w;
+    if(sim.t-(sim.tIgn||0) > 3.0) sim.phase=2;
+  }
+  else if(sim.phase===2){
+    /* 负阻过渡：电压跌到 Vsus，发光衰减，取能开始爬升 */
+    const u=Math.min(1,(sim.t-((sim.tIgn||0)+3.0))/5.0);
+    sim.Vtri += (sim.Vsus-sim.Vtri)*0.10;
+    sim.glow += (0.16-sim.glow)*0.055;
+    const Pd=S.Pion*(S.r+(1-S.r)*(1-u));
+    const Pe=S.Pext*u;
+    sim.Pnet = Pe-Pd;
+    const w2=sim.w*sim.w + 2*sim.Pnet*DTS/IROT;
+    sim.w = w2>0?Math.sqrt(w2):0;
+    sim.Tb += ((S.Tenv+DTIGN*(1-u)-DTSS*u*0.3)-sim.Tb)*0.08;
+    if(u>=1) sim.phase=3;
+  }
+  else {
+    /* 自持：负载分叉 */
+    sim.Vtri += (sim.Vsus-sim.Vtri)*0.10;
+    sim.glow += (0.16-sim.glow)*0.05;
+    let Pd, Pe, Pload;
+    if(S.seg){
+      /* 负载增强耦合 → 取能上升，耗散仅轻微增加 */
+      Pe = S.Pext*(1+BETA*S.kL);
+      Pd = S.Pion*S.r*(1+0.35*S.kL);
+      Pload = 0;
+    } else {
+      /* 负载是纯外部功率抽取：从转动动能里扣 */
+      Pe = S.Pext;
+      Pd = S.Pion*S.r*(1+S.kL);
+      Pload = LOADF*S.Pext*(S.kL/(1+S.kL));
+    }
+    sim.Pnet = Pe-Pd-Pload;
+    const w2=sim.w*sim.w + 2*sim.Pnet*DTS/IROT;
+    sim.w = w2>0?Math.sqrt(w2):0;
+    const TbTarget = S.seg
+      ? S.Tenv - DTSS*(S.kL/(1+S.kL))
+      : S.Tenv + DTIGN*0.4*(S.kL/(1+S.kL));
+    sim.Tb += (TbTarget-sim.Tb)*0.045;
+  }
+  /* 记录历史 */
+  sim.hist.push({t:sim.t, glow:sim.glow, w:sim.w, T:sim.Tb, ph:sim.phase,
+                 V:sim.Vtri, P:sim.Pnet});
+  if(sim.hist.length>2400) sim.hist.shift();
+  if(sim.t>TMAX) sim.t=TMAX;
+}
+
+/* ---------- 绘制 ---------- */
+function draw(){
+  ctx.fillStyle='#04060d'; ctx.fillRect(0,0,W,H);
+  const pad={l:44,r:96,t:22,b:30};
+  const gw=W-pad.l-pad.r, gh=H-pad.t-pad.b;
+  const X=t=>pad.l+gw*Math.min(1,t/TMAX);
+  const Yg=e=>pad.t+gh*(1-e);
+  const rpmMax=Math.max(S.rpm*1.35, 1000);
+  const Yw=w=>pad.t+gh*(1-Math.min(1,w/(rpmMax*2*Math.PI/60)));
+  const Tlo=S.Tenv-40, Thi=S.Tenv+20;
+  const YT=T=>pad.t+gh*(1-Math.max(0,Math.min(1,(T-Tlo)/(Thi-Tlo))));
+
+  /* 阶段底色：②–③ 负阻可解释；④ 不可解释 */
+  if(sim.tIgn!==undefined){
+    const x0=X(sim.tIgn||0);
+    ctx.fillStyle='rgba(120,90,200,.13)';
+    ctx.fillRect(x0,pad.t,Math.max(2,X((sim.tIgn||0)+8)-x0),gh);
+    ctx.fillStyle='rgba(200,90,90,.10)';
+    ctx.fillRect(X((sim.tIgn||0)+8),pad.t,Math.max(2,X(TMAX)-X((sim.tIgn||0)+8)),gh);
+  }
+  /* 网格 */
+  ctx.strokeStyle='#16203a'; ctx.lineWidth=1;
+  ctx.font='9px -apple-system,sans-serif'; ctx.fillStyle='#5f6d85';
+  for(let i=0;i<=4;i++){
+    const y=pad.t+gh*i/4;
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(W-pad.r,y); ctx.stroke();
+  }
+  ctx.textAlign='center';
+  for(let t=0;t<=TMAX;t+=5){
+    const x=X(t);
+    ctx.strokeStyle='#16203a';
+    ctx.beginPath(); ctx.moveTo(x,pad.t); ctx.lineTo(x,pad.t+gh); ctx.stroke();
+    ctx.fillStyle='#5f6d85'; ctx.fillText(t+'s',x,H-12);
+  }
+  /* 环境温度参考线 */
+  const yT0=YT(S.Tenv);
+  ctx.strokeStyle='rgba(255,255,255,.28)'; ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(pad.l,yT0); ctx.lineTo(W-pad.r,yT0); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.textAlign='left'; ctx.fillStyle='rgba(255,255,255,.5)';
+  ctx.fillText('T_env',W-pad.r+4,yT0+3);
+
+  /* 曲线 */
+  const h=sim.hist;
+  if(h.length>1){
+    /* 发光（紫蓝） */
+    ctx.strokeStyle='#8a6cff'; ctx.lineWidth=2.4; ctx.beginPath();
+    for(let i=0;i<h.length;i++){const x=X(h[i].t),y=Yg(h[i].glow); i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+    ctx.stroke();
+    ctx.strokeStyle='rgba(138,108,255,.28)'; ctx.lineWidth=6; ctx.stroke();
+    /* 转速（橙） */
+    ctx.strokeStyle='#ffa64a'; ctx.lineWidth=2; ctx.beginPath();
+    for(let i=0;i<h.length;i++){const x=X(h[i].t),y=Yw(h[i].w); i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+    ctx.stroke();
+    /* 温度（青绿） */
+    ctx.strokeStyle='#5ce8a8'; ctx.lineWidth=2; ctx.beginPath();
+    for(let i=0;i<h.length;i++){const x=X(h[i].t),y=YT(h[i].T); i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+    ctx.stroke();
+  }
+  /* 图例 */
+  ctx.font='10.5px -apple-system,sans-serif'; ctx.textAlign='left';
+  const lg2=[['发光强度','#8a6cff'],['转速 ω','#ffa64a'],['机身温度','#5ce8a8']];
+  lg2.forEach((p,i)=>{
+    ctx.fillStyle=p[1]; ctx.fillRect(W-pad.r+4,pad.t+6+i*17,12,3.5);
+    ctx.fillStyle='#8fb4d8'; ctx.fillText(p[0],W-pad.r+20,pad.t+11+i*17);
+  });
+  /* 标注 */
+  ctx.fillStyle='#7f93b3'; ctx.font='10px -apple-system,sans-serif'; ctx.textAlign='left';
+  ctx.fillText('← 负阻可解释：发光衰减',pad.l+6,pad.t+13);
+  ctx.textAlign='right';
+  ctx.fillStyle='#c98a8a';
+  ctx.fillText('负阻解释不了：加速+变冷 →',W-pad.r-6,pad.t+13);
+  /* 阶段标记竖线 */
+  if(sim.tIgn!==undefined){
+    ctx.strokeStyle='rgba(190,150,255,.8)'; ctx.lineWidth=1.4; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(X(sim.tIgn),pad.t); ctx.lineTo(X(sim.tIgn),pad.t+gh); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#c9a9ff'; ctx.textAlign='left';
+    ctx.fillText('击穿',X(sim.tIgn)+4,pad.t+gh-6);
+  }
+}
+
+/* ---------- 读数 ---------- */
+function fmt(x,u,d){
+  d=d===undefined?2:d;
+  if(!isFinite(x))return '—';
+  const ax=Math.abs(x); let s;
+  if(ax===0)s='0';
+  else if(ax<1e-3||ax>=1e6){const e=Math.floor(Math.log10(ax)); s=(ax/Math.pow(10,e)).toFixed(d)+'e'+e;}
+  else s=ax.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+  return s+(u?' <span class="u">'+u+'</span>':'');
+}
+function readout(){
+  const rpm=sim.w*60/(2*Math.PI);
+  document.getElementById('cVt').innerHTML=fmt(sim.Vtri,'V',0);
+  document.getElementById('cVs').innerHTML=fmt(sim.Vsus,'V',0);
+  document.getElementById('cGl').innerHTML=fmt(sim.glow,'',2);
+  document.getElementById('cW').innerHTML=fmt(rpm,'rpm',0);
+  document.getElementById('cT').innerHTML=fmt(sim.Tb,'K',1);
+  document.getElementById('cPn').innerHTML=fmt(sim.Pnet,'W',1);
+  document.getElementById('cEk').innerHTML=fmt(0.5*IROT*sim.w*sim.w,'J',0);
+  document.getElementById('cellT').className='cell '+(sim.Tb<S.Tenv-0.5?'best':(sim.Tb>S.Tenv+0.5?'bad':''));
+  document.getElementById('cellP').className='cell '+(sim.Pnet>0?'best':'bad');
+  /* 判别：仅在自持阶段有意义 */
+  let disc='—', cls='cell';
+  if(sim.phase===3){
+    const up=sim.Pnet>0, cool=sim.Tb<S.Tenv-0.5;
+    disc=(up?'ω↑':'ω↓')+' '+(cool?'T↓':'T↑');
+    if(up&&cool){ disc+='（异常）'; cls='cell best'; }
+    else if(!up&&!cool){ disc+='（正常）'; cls='cell'; }
+    else { disc+='（混合）'; cls='cell bad'; }
+  }
+  document.getElementById('cD').innerHTML=disc;
+  document.getElementById('cellD').className=cls;
+
+  document.getElementById('vRpm').textContent=fmt(S.rpm,'rpm',0);
+  document.getElementById('vKt').textContent=fmt(S.kt,'V/(rad/s)',2);
+  document.getElementById('vVbd').textContent=fmt(S.Vbd,'V',0);
+  document.getElementById('vR').textContent=S.r.toFixed(3);
+  document.getElementById('vPi').textContent=fmt(S.Pion,'W',2);
+  document.getElementById('vPe').textContent=fmt(S.Pext,'W',1);
+  document.getElementById('vKL').textContent=S.kL.toFixed(2);
+  document.getElementById('vTe').textContent=S.Tenv.toFixed(0)+' K';
+
+  for(let i=0;i<4;i++){
+    const el=document.getElementById('ph'+i);
+    el.className='ph'+(sim.phase===i?' act':'');
+  }
+}
+
+/* ---------- 交互 ---------- */
+['sRpm','sKt','sVbd','sR','sPi','sPe','sKL','sTe'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',()=>{readUI();readout();});
+});
+document.getElementById('bNorm').onclick=()=>{S.seg=false;
+  document.getElementById('bNorm').classList.add('on');
+  document.getElementById('bSeg').classList.remove('on'); readout();};
+document.getElementById('bSeg').onclick=()=>{S.seg=true;
+  document.getElementById('bSeg').classList.add('on');
+  document.getElementById('bNorm').classList.remove('on'); readout();};
+document.getElementById('bRun').onclick=()=>{S.run=!S.run;
+  const b=document.getElementById('bRun'); b.classList.toggle('on',S.run);
+  b.textContent=S.run?'⏸ 暂停':'▶ 继续';};
+document.getElementById('bReset').onclick=()=>{reset();readout();};
+
+let last=performance.now();
+function loop(t){
+  const dt=Math.min(3,(t-last)/16.67); last=t;
+  if(S.run){ for(let i=0;i<Math.round(dt);i++) step(); }
+  draw(); readout();
+  requestAnimationFrame(loop);
+}
+readUI(); reset(); readout(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Koilon 鳟鱼磁漏斗载具 · 推进仿真</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#05070f;color:#dfe8f5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:hidden}
+.wrap{max-width:820px;margin:0 auto;padding:14px 12px 40px}
+h1{font-size:19px;font-weight:700;letter-spacing:.5px;text-align:center;margin:6px 0 2px;
+   background:linear-gradient(90deg,#b38cff,#5ad2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;font-size:11.5px;color:#7d8aa3;line-height:1.65;margin-bottom:12px}
+.stage{position:relative;width:100%;border-radius:14px;overflow:hidden;
+  box-shadow:0 0 0 1px #1b2740,0 8px 30px rgba(0,0,0,.6);background:#04060d}
+canvas{display:block;width:100%;height:auto}
+.hud{position:absolute;left:10px;top:10px;font-size:10.5px;line-height:1.75;color:#8fb4d8;
+  background:rgba(6,12,24,.66);border:1px solid #1c2c47;border-radius:8px;padding:7px 9px;
+  backdrop-filter:blur(4px);pointer-events:none;font-variant-numeric:tabular-nums;transition:padding .18s}
+.hud.min{padding:4px 46px 4px 8px;min-height:24px;line-height:1}
+.hud.min #hudbody{display:none}
+.hud b{color:#7fe0ff;font-weight:600}
+.hud .ok{color:#5ce8a8}.hud .warn{color:#ffb454}.hud .bad{color:#ff7a7a}
+.hudx{position:absolute;right:5px;top:5px;pointer-events:auto;cursor:pointer;
+  background:rgba(18,32,56,.92);border:1px solid #2a456e;color:#9fc4e8;border-radius:6px;
+  font-size:9.5px;padding:2px 7px;font-family:inherit;line-height:1.4}
+.panel{margin-top:14px;background:#0a1020;border:1px solid #1b2740;border-radius:14px;padding:14px}
+.ptitle{font-size:12.5px;font-weight:700;color:#9fd0ff;margin-bottom:11px;letter-spacing:.3px}
+.row{margin-bottom:12px}
+.lab{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;margin-bottom:5px}
+.lab span:first-child{color:#a9b8ce}
+.lab span:last-child{color:#6ee7ff;font-variant-numeric:tabular-nums;font-weight:600}
+input[type=range]{width:100%;-webkit-appearance:none;height:22px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:#1e2c46;border-radius:3px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;
+  background:linear-gradient(145deg,#b38cff,#5ad2ff);margin-top:-6.5px;box-shadow:0 0 8px rgba(150,140,255,.55);cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.ct2{font-size:9.5px;color:#5f6d85;text-align:center;margin:6px 0 2px;line-height:1.5}
+.chartbox{margin-top:10px;background:#0b1222;border:1px solid #1c2a44;border-radius:9px;padding:9px 8px 4px}
+.chartbox .ct{font-size:10px;color:#7b8aa4;margin-bottom:5px;letter-spacing:.3px}
+.chartbox canvas{width:100%;height:auto;display:block}
+.cell{background:#0d1526;border:1px solid #1c2a44;border-radius:9px;padding:8px 9px}
+.cell .k{font-size:10px;color:#7b8aa4;margin-bottom:3px}
+.cell .v{font-size:14px;font-weight:700;color:#7fe0ff;font-variant-numeric:tabular-nums}
+.cell .u{font-size:9.5px;color:#5f6d85;font-weight:400;margin-left:2px}
+.cell.best{border-color:#2e7d5b;box-shadow:0 0 0 1px rgba(60,200,150,.25) inset}
+.cell.best .v{color:#5ce8a8}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{flex:1;min-width:84px;background:#132038;border:1px solid #24385a;color:#a8c6e6;
+  border-radius:9px;padding:8px 6px;font-size:11.5px;cursor:pointer;transition:.15s;font-family:inherit}
+button.on{background:linear-gradient(145deg,#12496b,#1d3a6e);border-color:#3f7fd0;color:#9fe6ff}
+.fx{margin-top:14px;background:#0a1020;border:1px solid #1b2740;border-radius:14px;padding:14px}
+.f{background:#0d1526;border:1px solid #1c2a44;border-radius:10px;padding:11px 12px;margin-bottom:9px}
+.f .n{font-size:10px;color:#6b7c96;margin-bottom:6px;letter-spacing:.4px}
+.f .e{font-size:13.5px;color:#cfe6ff;text-align:center;line-height:2.05;
+  font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-variant-numeric:tabular-nums}
+.f .e sub{font-size:9.5px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px}
+.frac .num{border-bottom:1px solid #7f93b3;padding:0 5px 1px}
+.frac .den{padding:1px 5px 0}
+.note{background:#121a2c;border-left:3px solid #b38cff;border-radius:0 9px 9px 0;padding:10px 12px;
+  font-size:11px;color:#a3b2c8;line-height:1.85;margin-top:4px}
+.note b{color:#c9a9ff}
+.note.g{border-left-color:#5ce8a8}.note.g b{color:#7cf0c0}
+.cap{font-size:10px;color:#5f6d85;text-align:center;margin-top:14px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Koilon 鳟鱼磁漏斗载具</h1>
+  <div class="sub">鳟鱼形壳体在 koilon 介质中航行 · 艏部漏斗张口吸入介质<br>
+  鳃部超导环形线圈建立磁层 → 介质绕流偏转 → 尾迹卷成涡环向艉向脱离 → 反作用推载具向艏向</div>
+
+  <div class="stage">
+    <canvas id="cv" width="800" height="600"></canvas>
+    <div class="hud" id="hud">
+      <button class="hudx" id="hudx">收起</button>
+      <div id="hudbody"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ptitle">参数控制</div>
+    <div class="row"><div class="lab"><span>koilon 密度 ρ</span><span id="vrho"></span></div>
+      <input type="range" id="srho" min="0" max="1000" value="400"></div>
+    <div class="row"><div class="lab"><span>巡航速度 V</span><span id="vV"></span></div>
+      <input type="range" id="sV" min="0" max="1000" value="496"></div>
+    <div class="row"><div class="lab"><span>巡航加速度 α（固有加速度）</span><span id="vA"></span></div>
+      <input type="range" id="sA" min="0" max="1000" value="598"></div>
+    <div class="btns" style="margin-top:2px">
+      <button id="bacc">▶ 持续加速</button>
+      <button id="bv0">速度归零</button>
+    </div>
+    <div class="ct2">时间倍率 1 秒 ≈ 1 年（α=1g 持续 1 年 → β≈0.77）</div>
+    <div class="row"><div class="lab"><span>鳃部线圈场强 B₀</span><span id="vB"></span></div>
+      <input type="range" id="sB" min="0" max="1000" value="500"></div>
+    <div class="row"><div class="lab"><span>线圈半径 R</span><span id="vR"></span></div>
+      <input type="range" id="sR" min="0" max="1000" value="300"></div>
+    <div class="row"><div class="lab"><span>载具质量 m</span><span id="vM"></span></div>
+      <input type="range" id="sM" min="0" max="1000" value="300"></div>
+    <div class="row"><div class="lab"><span>涡环卷吸系数 C<sub>e</sub></span><span id="vC"></span></div>
+      <input type="range" id="sC" min="0" max="1000" value="500"></div>
+    <div class="row"><div class="lab"><span>冲程比 L/D（涡环饱和）</span><span id="vLD"></span></div>
+      <input type="range" id="sLD" min="0" max="1000" value="380"></div>
+    <div class="row"><div class="lab"><span>形成数 F（依赖驱动方式）</span><span id="vF"></span></div>
+      <input type="range" id="sFN" min="0" max="1000" value="400"></div>
+    <div class="btns" style="margin-top:2px">
+      <button id="p1">匀速 4.16</button>
+      <button id="p2">线性加速 4.2</button>
+      <button id="p3">匹配加速 8.2</button>
+      <button id="p4">理想上限</button>
+    </div>
+    <div class="chartbox">
+      <div class="ct">形成效率 η<sub>form</sub> = min(L/D, F)/(L/D) —— 拐点即 F</div>
+      <canvas id="fcv" width="740" height="150"></canvas>
+    </div>
+
+    <div class="grid">
+      <div class="cell"><div class="k">动压 q</div><div class="v" id="cQ">—</div></div>
+      <div class="cell"><div class="k">驻点场强 B<sub>s</sub></div><div class="v" id="cBs">—</div></div>
+      <div class="cell"><div class="k">磁层顶 R<sub>mp</sub></div><div class="v" id="cRm">—</div></div>
+      <div class="cell"><div class="k">有效截面 A<sub>eff</sub></div><div class="v" id="cAe">—</div></div>
+      <div class="cell"><div class="k">推力 T</div><div class="v" id="cT">—</div></div>
+      <div class="cell"><div class="k">加速度 a</div><div class="v" id="cAc">—</div></div>
+      <div class="cell"><div class="k">超导环质量 M<sub>sc</sub></div><div class="v" id="cMs">—</div></div>
+      <div class="cell"><div class="k">推重比</div><div class="v" id="cTW">—</div></div>
+      <div class="cell" id="cellFM"><div class="k">形成效率 L<sub>eff</sub>/L</div><div class="v" id="cFM">—</div></div>
+      <div class="cell" id="cellG"><div class="k">洛伦兹因子 γ</div><div class="v" id="cGam">—</div></div>
+      <div class="cell"><div class="k">已历时（坐标/固有）</div><div class="v" id="cTm">—</div></div>
+      <div class="cell"><div class="k">涡环自诱导 U</div><div class="v" id="cU">—</div></div>
+    </div>
+
+    <div class="btns">
+      <button id="bring" class="on">涡环卷吸螺旋</button>
+      <button id="bmag" class="on">磁层包络</button>
+      <button id="bfl" class="on">磁力线</button>
+      <button id="bspi" class="on">螺旋导流</button>
+      <button id="bvor" class="on">涡环卷入</button>
+      <button id="bstr" class="on">流线残影</button>
+      <button id="bpause">暂停</button>
+      <button id="breset">重置</button>
+    </div>
+  </div>
+
+  <div class="fx">
+    <div class="ptitle">支配方程</div>
+
+    <div class="f"><div class="n">① 磁层顶驻点平衡（磁压 = koilon 动压）</div><div class="e">
+      <span class="frac"><span class="num">B²</span><span class="den">2μ₀</span></span> = ρV²
+      &nbsp;⟹&nbsp; R<sub>mp</sub> = R·<sup>3</sup>√<span class="frac"><span class="num">B₀</span><span class="den">√(2μ₀ρV²)</span></span>
+    </div></div>
+
+    <div class="f"><div class="n">② 有效截面 —— 涡环卷吸把更多介质拉进动量交换</div><div class="e">
+      A<sub>eff</sub> = πR<sub>mp</sub>² · (1 + C<sub>e</sub>) &nbsp;,&nbsp; η<sub>form</sub> = min(L,4D)/L
+    </div></div>
+
+    <div class="f"><div class="n">③ 推力（偏转 180° 镜反射；近光速加 γ² 修正）</div><div class="e">
+      T = ρ · A<sub>eff</sub> · V² · 2 &nbsp;·&nbsp; η<sub>form</sub> &nbsp;·&nbsp; γ²
+      &nbsp;,&nbsp; γ = (1−β²)<sup>−1/2</sup>
+    </div></div>
+
+    <div class="f"><div class="n">③b 恒固有加速度积分（快度）—— V 渐近趋 c，永不越界</div><div class="e">
+      V = c·tanh φ &nbsp;,&nbsp; φ = atanh β &nbsp;,&nbsp;
+      <span class="frac"><span class="num">dφ</span><span class="den">dτ</span></span> =
+      <span class="frac"><span class="num">α</span><span class="den">c</span></span>
+    </div></div>
+
+    <div class="f"><div class="n">④ 超导环质量（NIAC 磁帆标度律）</div><div class="e">
+      M<sub>sc</sub> = <span class="frac"><span class="num">4π · B<sub>m</sub> · R²</span><span class="den">μ₀ · (j/ρ<sub>w</sub>)</span></span>
+      &nbsp;,&nbsp; j/ρ<sub>w</sub> ≈ 2×10⁶ A·m/kg
+    </div></div>
+
+    <div class="f"><div class="n">⑤ Kelvin 涡环自诱导速度（尾迹涡环脱离速度）</div><div class="e">
+      U = <span class="frac"><span class="num">Γ</span><span class="den">4πR<sub>r</sub></span></span>
+      ⎡ ln <span class="frac"><span class="num">8R<sub>r</sub></span><span class="den">a</span></span> −
+      <span class="frac"><span class="num">1</span><span class="den">4</span></span> ⎤
+      &nbsp;,&nbsp; Γ ≈ ½ V·L<sub>eff</sub>
+    </div></div>
+
+    <div class="f"><div class="n">⑥ 形成数 F —— 不是普适常数，依赖驱动方式</div><div class="e">
+      η<sub>form</sub> = <span class="frac"><span class="num">min(L/D, F)</span><span class="den">L/D</span></span>
+      &nbsp;,&nbsp; L<sub>eff</sub> = min(L, F·D)
+    </div></div>
+
+    <div class="f"><div class="n">⑥b F 的实测取值（Kelvin–Benjamin 变分：上限 = a/R→1 的 Hill 球形涡）</div><div class="e">
+      匀速活塞 4.16 &nbsp;·&nbsp; 线性加速 4.2 &nbsp;·&nbsp; <b>匹配环加速 8.2</b> &nbsp;·&nbsp; 抛物剖面 0.9
+    </div></div>
+
+    <div class="f"><div class="n">⑦ 收集式（ramscoop）失效判据 —— 本方案绕开</div><div class="e">
+      <span class="frac"><span class="num">T</span><span class="den">D</span></span> =
+      <span class="frac"><span class="num">ρAVu</span><span class="den">ρAV²</span></span> =
+      <span class="frac"><span class="num">u</span><span class="den">V</span></span>
+      &nbsp;⟹ 与 ρ 无关，"把介质调密"救不了
+    </div></div>
+
+    <div class="f"><div class="n">⑧ 洛伦兹不变性约束（koilon 不得成为以太）</div><div class="e">
+      <span class="frac"><span class="num">Δν</span><span class="den">ν</span></span> &lt; 9.2×10⁻¹⁹（光子）
+      &nbsp;·&nbsp; &lt; 1×10⁻¹⁸（电子）
+    </div></div>
+
+    <div class="f"><div class="n">⑨ 涡环旋向 —— 侧视两截面涡量必然反向</div><div class="e">
+      ω(θ=0) = +ẑ &nbsp;,&nbsp; ω(θ=π) = −ẑ
+      &nbsp;⟹ 上截面逆时针 / 下截面顺时针，二者在轴线上均诱导 +x
+    </div></div>
+
+    <div class="note g">
+      <b>本模型的核心耦合：</b>把"涡环卷吸"接到磁帆上——涡环把周围 koilon 卷进尾迹，等效于把动量交换截面从 πR<sub>mp</sub>² 放大 (1+C<sub>e</sub>) 倍。涡环实测卷吸占自身体积 30–40%，故 C<sub>e</sub> ≈ 0.3–1.5 最接近实验。
+    </div>
+
+    <div class="note">
+      <b>两条推力路径在本模型里同时存在：</b>主推力走<b>偏转式</b>（③，磁压边界弹开介质，不消耗工质）；涡环只提供<b>截面增益</b>（②），不再是独立推力源。这与"收集再喷出"的 ramscoop 是两回事——后者被判据 ⑦ 挡死。
+    </div>
+
+    <div class="cap">定性耦合模型 · 非 CFD · 粒子轨迹为可视化；读数按上列方程实时计算</div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const c=2.99792458e8, mu0=4*Math.PI*1e-7;
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const W=cv.width, H=cv.height;
+
+const S={rho:1.67e-21, Vc:3e-3, B0:1e-5, R:1e4, M:1000, Ce:1.0, LD:4.0, F:4.16,
+         acc:9.8, accel:false, tYr:0, tauYr:0};
+const RNG={rho:[1e-23,1e-14], Vc:[1e-5,0.999999999999], B0:[1e-8,1e-2], R:[1e3,3e5], M:[200,2e5],
+           Ce:[0,2.5], LD:[0.5,120], F:[0.5,100], acc:[0.01,1000]};
+const TC=3.156e7;              // 时间压缩：1 实际秒 ≈ 1 年
+const YEAR=3.156e7;
+const lg=(a,b,t)=>a*Math.pow(b/a,t);
+const rd=id=>+document.getElementById(id).value/1000;
+function readUI(){
+  S.rho=lg(RNG.rho[0],RNG.rho[1],rd('srho'));
+  S.Vc =lg(RNG.Vc[0], RNG.Vc[1], rd('sV'));
+  S.B0 =lg(RNG.B0[0], RNG.B0[1], rd('sB'));
+  S.R  =lg(RNG.R[0],  RNG.R[1],  rd('sR'));
+  S.M  =lg(RNG.M[0],  RNG.M[1],  rd('sM'));
+  S.Ce =lg(RNG.Ce[0], RNG.Ce[1], rd('sC'));
+  S.LD =lg(RNG.LD[0], RNG.LD[1], rd('sLD'));
+  S.F  =lg(RNG.F[0],  RNG.F[1],  rd('sFN'));
+  S.acc=lg(RNG.acc[0], RNG.acc[1], rd('sA'));
+}
+const opt={mag:true, fl:true, spi:true, vor:true, ring:true, str:true, paused:false};
+
+function derive(){
+  const V=S.Vc*c;
+  const q=S.rho*V*V;
+  const Bs=Math.sqrt(2*mu0*q);
+  const Rmp=S.R*Math.pow(S.B0/Bs, 1/3);
+  const form=S.LD>0?Math.min(S.LD,S.F)/S.LD:1;
+  const Aeff=Math.PI*Rmp*Rmp*(1+S.Ce)*form;
+  const gam=1/Math.sqrt(Math.max(1e-24,1-S.Vc*S.Vc));      // 洛伦兹因子
+  const T=S.rho*Aeff*V*V*2*gam*gam;                        // 实验室系密度γρ、动量γmV → γ²
+  const a=S.M>0?T/S.M:0;
+  const Msc=4*Math.PI*S.R*S.R*S.B0/(mu0*2e6);
+  /* 尾迹涡环：以 Rmp 为环半径尺度，冲程 L = (L/D)·D，D ≈ 2 Rmp */
+  const D=2*Rmp, Leff=Math.min(S.LD,S.F)*D;
+  const G=0.5*V*Leff;
+  const Rr=Rmp, ar=0.15*Rr;
+  const U=G/(4*Math.PI*Rr)*(Math.log(8*Rr/ar)-0.25);
+  return {V,q,Bs,Rmp,Aeff,T,a,Msc,form,G,U,Rr,gam};
+}
+
+function fmt(x,u,d){
+  d=d===undefined?2:d;
+  if(!isFinite(x))return '—';
+  const ax=Math.abs(x); let s;
+  if(ax===0)s='0';
+  else if(ax<1e-3||ax>=1e6){const e=Math.floor(Math.log10(ax)); s=(ax/Math.pow(10,e)).toFixed(d)+'e'+e;}
+  else s=ax.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+  return s+(u?' <span class="u">'+u+'</span>':'');
+}
+
+/* ---------- 艇体几何 ---------- */
+const NOSE=104, TAIL=692, CY=300, MAXH=60;
+const PROF=[[0,.38],[.08,.62],[.20,.86],[.35,1.0],[.55,.94],[.75,.70],[.90,.36],[1.0,.06]];
+function halfAt(t){
+  t=Math.max(0,Math.min(1,t));
+  for(let i=0;i<PROF.length-1;i++){
+    if(t>=PROF[i][0]&&t<=PROF[i+1][0]){
+      const u=(t-PROF[i][0])/(PROF[i+1][0]-PROF[i][0]);
+      return MAXH*(PROF[i][1]+(PROF[i+1][1]-PROF[i][1])*u);
+    }
+  }
+  return MAXH*PROF[PROF.length-1][1];
+}
+const bx=t=>NOSE+t*(TAIL-NOSE);
+const EXIT_T=0.155;
+const EXIT_X=bx(EXIT_T);
+const bodyPath=()=>{
+  ctx.beginPath();
+  for(let i=0;i<=120;i++){const t=i/120; ctx.lineTo(bx(t), CY-halfAt(t));}
+  for(let i=120;i>=0;i--){const t=i/120; ctx.lineTo(bx(t), CY+halfAt(t));}
+  ctx.closePath();
+};
+
+/* ---------- 磁漏斗几何（钝头朝左=上游，尖端朝右=下游尾） ---------- */
+const EGG_K=0.46;
+function funnelGeo(){
+  const d=derive();
+  const ratio=d.Rmp/S.R;
+  const f=Math.max(0,Math.min(1,(Math.log10(ratio)+1.9)/4.9));
+  const aL=90+110*f;              // 上游（左）驻点距离 px
+  const aR=aL*2.30;               // 下游尾迹拉长
+  const bw=aL*1.15;               // 横向半宽
+  const cxM=EXIT_X+30;            // 漏斗中心（鳃部线圈稍后）
+  const sc=aL/d.Rmp;              // px per metre
+  return {d:d, cxM:cxM, cyM:CY, aL:aL, aR:aR, bw:bw, sc:sc,
+          lut:funnelLUT(aL,aR,bw,EGG_K), ratio:ratio, inside:ratio<1};
+}
+const LUTN=256;
+function funnelLUT(aL,aR,bw,k){
+  const lut=new Float64Array(LUTN), M=1024;
+  for(let i=0;i<M;i++){
+    const t=2*Math.PI*i/M;
+    const ct=Math.cos(t);
+    const x=-ct*(ct>0?aL:aR);
+    const w=1-k*(1-ct)/2;
+    const y=bw*Math.sin(t)*w;
+    let th=Math.atan2(y,x); if(th<0)th+=2*Math.PI;
+    let bi=(th/(2*Math.PI)*LUTN)|0; if(bi>=LUTN)bi=LUTN-1;
+    const r=Math.hypot(x,y);
+    if(r>lut[bi])lut[bi]=r;
+  }
+  let prev=0, start=-1;
+  for(let i=0;i<LUTN;i++) if(lut[i]>0){prev=lut[i]; if(start<0)start=i;}
+  let p=lut[start<0?0:start];
+  for(let i=0;i<LUTN;i++){
+    if(lut[i]>0) p=lut[i];
+    else{
+      let nx=0;
+      for(let j=1;j<LUTN;j++){const v=lut[(i+j)%LUTN]; if(v>0){nx=v;break;}}
+      lut[i]=(p+(nx||p))/2;
+    }
+  }
+  return lut;
+}
+function funnelPath(cx,cy,aL,aR,bw,k){
+  const N=180;
+  ctx.beginPath();
+  for(let i=0;i<=N;i++){
+    const t=2*Math.PI*i/N, ct=Math.cos(t);
+    const x=cx-ct*(ct>0?aL:aR);
+    const y=cy+bw*Math.sin(t)*(1-k*(1-ct)/2);
+    if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.closePath();
+}
+
+/* ---------- 粒子 ---------- */
+const NA=780, ND=120;
+let A=[], Dp=[], RINGS=[];
+function newK(init){const X=init?Math.random()*W:-10-Math.random()*220, Y=Math.random()*H;
+  return{x:X, y:Y, px:X, py:Y,
+  vx:0, vy:0, sp:.55+Math.random()*.75, ent:0, ang:0, rad:0, tx:0, ty:0, rc:0, ej:0, sgn:1, px:0, py:0};}
+function reset(){
+  A=[]; for(let i=0;i<NA;i++)A.push(newK(true));
+  Dp=[]; for(let i=0;i<ND;i++)Dp.push({t:Math.random(), ph:Math.random()*6.283, sp:.8+Math.random()*.6});
+  RINGS=[];
+}
+reset();
+
+function step(dt){
+  /* 恒固有加速度：快度 φ=atanh(β) 线性增长，V=c·tanh(φ) 恒 < c */
+  if(S.accel){
+    const dtSec=dt/60;                     // dt 以 1/60 s 为单位
+    const dphi=(S.acc/c)*dtSec*TC;
+    const phi=Math.atanh(Math.min(S.Vc,0.999999999999))+dphi;
+    S.Vc=Math.max(1e-5,Math.tanh(phi));
+    const gam=1/Math.sqrt(Math.max(1e-24,1-S.Vc*S.Vc));
+    S.tYr  += dtSec*TC/YEAR;
+    S.tauYr+= dtSec*TC/(YEAR*gam);
+    const t=Math.log(S.Vc/RNG.Vc[0])/Math.log(RNG.Vc[1]/RNG.Vc[0]);
+    document.getElementById('sV').value=Math.round(1000*Math.max(0,Math.min(1,t)));
+  }
+  const g=funnelGeo(), d=g.d;
+  const Vpx=Math.min(8.5, 0.9+S.Vc*240);
+  const UpxR=Math.max(0.5,Math.min(8.5, 0.6+d.U*0.02));   // 涡环平流速度（卷入粒子共享）
+
+  for(const p of A){
+    p.px=p.x; p.py=p.y;
+    if(p.ent>0){
+      /* 卷吸螺旋：Rankine 涡核 + 对数螺旋内收 + 到核后轴向甩出
+         核内 ω 恒定(刚体)，核外 ω∝1/r → 内快外慢，自然卷出螺旋臂 */
+      p.ent-=dt;
+      const ac=Math.max(6, p.rc*0.26);                 // 涡核半径 a
+      /* 旋向：同轴涡环被侧视平面切出的两个截面，涡量必然反向
+         → 屏幕上方涡核 逆时针(a递减)，下方涡核 顺时针(a递增)
+         这样两核在轴线侧都诱导 +x 速度，与涡环艉向(+x)运动一致 */
+      const w = 0.185*p.sp*(ac/Math.max(p.rad,ac))*(p.sgn||1);
+      p.ang += w;
+      if(p.ej>0){
+        /* 已到核：沿轴向滞后(相对环向后甩) + 半径缓慢外扩 */
+        p.tx += UpxR*0.55;
+        p.rad += 0.55*dt;
+        p.ej -= dt;
+      } else {
+        p.rad += (ac*0.55 - p.rad)*0.0080*dt;           // 对数螺旋内收(放慢->多圈)
+        p.tx += UpxR;                                   // 随涡环整体平流
+        if(p.rad < ac*0.80) p.ej = 90+Math.random()*180; // 到核 → 转入甩出相
+      }
+      const tx=p.tx+Math.cos(p.ang)*p.rad, ty=p.ty+Math.sin(p.ang)*p.rad;
+      p.x+=(tx-p.x)*0.17; p.y+=(ty-p.y)*0.17;
+      if(p.ent<=0){ p.vx=Vpx; p.vy=0; p.ej=0; }
+      continue;
+    }
+    p.vx+=(Vpx*p.sp-p.vx)*0.08;
+
+    /* 磁层顶排斥：沿漏斗边界外法向 */
+    const dx0=p.x-g.cxM, dy0=p.y-g.cyM;
+    const rr0=Math.hypot(dx0,dy0)+1e-9;
+    let th=Math.atan2(dy0,dx0); if(th<0)th+=2*Math.PI;
+    let bi=(th/(2*Math.PI)*LUTN)|0; if(bi>=LUTN)bi=LUTN-1;
+    const re=g.lut[bi]||1;
+    const dd=rr0/re;
+    if(dd<1.24){
+      const push=(1.24-dd), f2=push*push*3.6;
+      const ux=dx0/rr0, uy=dy0/rr0;
+      p.vx+=ux*f2; p.vy+=uy*f2;
+      const sgn=(dy0<0)?-1:1;
+      p.vx+=(-uy)*sgn*push*1.20; p.vy+=(ux)*sgn*push*1.20;
+    }
+    p.x+=p.vx; p.y+=p.vy;
+
+    /* 尾迹涡环卷吸 */
+    if(opt.vor){
+      for(const r of RINGS){
+        const ddx=p.x-r.x, ddy=p.y-CY, rr=Math.hypot(ddx,ddy);
+        if(rr<r.R*1.70 && Math.random()<0.070){
+          const rc=r.R*0.55;                              // 涡核尺度
+          p.ent=400+Math.random()*460;
+          p.tx=r.x; p.ty=CY+(ddy>0?rc:-rc);
+          p.rad=rc*(0.60+Math.random()*1.10);             // 不同初始半径→螺旋臂
+          p.ang=Math.atan2(p.y-p.ty, p.x-p.tx);
+          p.sgn=(ddy>0?1:-1);                             // 上核逆、下核顺
+          p.rc=rc; p.ej=0; break;
+        }
+      }
+    }
+    if(p.x>W+60||p.y<-90||p.y>H+90) Object.assign(p,newK(false));
+  }
+
+  for(const q of Dp){
+    q.t+=0.011*q.sp*(0.6+S.Vc*40);
+    if(q.t>EXIT_T) q.t=Math.random()*0.04;
+  }
+
+  /* 生成尾迹涡环 */
+  const fSt=Math.max(0.010, Math.min(0.10, 0.010*d.U/(2*d.Rr)));   // 涡环脱落频率
+  if(Math.random() < fSt*dt){
+    /* 从鳃部贴壁喷出：初始半径 = 艇体该处半高的一小份（贴着壁面） */
+    const R0=Math.max(10, halfAt(EXIT_T)*0.30);
+    const Rmax=Math.max(R0*2, Math.min(168, g.bw*0.60));
+    RINGS.push({x:EXIT_X+16, R:R0, R0:R0, Rmax:Rmax, x0:EXIT_X+16, age:0, G:d.G});
+  }
+  const Upx=UpxR;
+  /* 涡环沿壁面向后滑：半径按 logistic 随行程增长，到 Rmax 饱和
+     R(s) = Rmax / [1 + (Rmax/R0 − 1)·exp(−s/Lsat)]  → 贴壁小、越后越大、终饱和 */
+  const LSAT=105;
+  for(const r of RINGS){
+    r.age+=dt; r.x+=Upx;
+    const s=r.x-r.x0;
+    r.R=r.Rmax/(1+(r.Rmax/r.R0-1)*Math.exp(-s/LSAT));
+  }
+  RINGS=RINGS.filter(r=>r.x<W+240 && r.age<1400);
+}
+
+/* ---------- 绘制 ---------- */
+function draw(){
+  const g=funnelGeo(), d=g.d;
+
+  ctx.fillStyle=opt.str?'rgba(4,6,13,0.20)':'#04060d';
+  ctx.fillRect(0,0,W,H);
+
+  /* 深空 + koilon 介质微光 */
+  ctx.save(); ctx.globalAlpha=.42;
+  for(let i=0;i<46;i++){
+    ctx.fillStyle = i%5? '#1a2440':'#2b3d63';
+    ctx.fillRect((i*211.7)%W,(i*97.3)%H,1.3,1.3);
+  } ctx.restore();
+
+  /* 磁层包络（漏斗） */
+  if(opt.mag){
+    ctx.save();
+    funnelPath(g.cxM,g.cyM,g.aL,g.aR,g.bw,EGG_K);
+    const fg=ctx.createLinearGradient(g.cxM-g.aL,0,g.cxM+g.aR,0);
+    fg.addColorStop(0,'rgba(140,220,255,.15)');
+    fg.addColorStop(.45,'rgba(160,140,255,.10)');
+    fg.addColorStop(1,'rgba(255,150,95,.05)');
+    ctx.fillStyle=fg; ctx.fill();
+    ctx.lineWidth=2.4; ctx.lineJoin='round'; ctx.lineCap='round';
+    const sg=ctx.createLinearGradient(g.cxM-g.aL,0,g.cxM+g.aR,0);
+    sg.addColorStop(0,'rgba(160,240,255,.95)');
+    sg.addColorStop(.5,'rgba(165,145,255,.78)');
+    sg.addColorStop(1,'rgba(255,155,100,.58)');
+    ctx.strokeStyle=sg; ctx.shadowColor='rgba(120,200,255,.8)'; ctx.shadowBlur=17;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* 磁力线（漏斗等值面） */
+  if(opt.fl){
+    ctx.save(); ctx.strokeStyle='rgba(130,175,255,.24)'; ctx.lineWidth=1;
+    for(let k=1;k<=4;k++){
+      const s=0.30+0.16*k;
+      funnelPath(g.cxM,g.cyM,g.aL*s,g.aR*s,g.bw*s,EGG_K);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* 尾迹涡环 —— 主体由粒子涌现；几何轮廓默认关闭（可开"涡环轮廓"对照） */
+  for(const r of RINGS){
+    const al=Math.max(0,Math.min(1,1-r.age/1000));
+    ctx.save(); ctx.globalAlpha=al;
+    const ry=r.R;
+    /* 涡核柔光：只作粒子聚集区的亮度补强，不画硬边 */
+    for(const s of [-1,1]){
+      const cy2=CY+s*ry*0.55;
+      const cg=ctx.createRadialGradient(r.x,cy2,0,r.x,cy2,ry*0.46);
+      cg.addColorStop(0,'rgba(165,130,255,.16)');
+      cg.addColorStop(1,'rgba(165,130,255,0)');
+      ctx.fillStyle=cg;
+      ctx.beginPath(); ctx.arc(r.x,cy2,ry*0.46,0,Math.PI*2); ctx.fill();
+    }
+    if(opt.ring){
+      /* 向内翻卷的对数螺旋：外缘 → 涡核，绕数圈；相位随 age 旋转
+         = 卷吸流线的迹线，直观显示"周围介质被卷进去" */
+      const rOut=ry*0.55, rIn=ry*0.035, turns=3.4;
+      const ph=r.age*0.030;
+      ctx.globalAlpha=al*0.55;
+      ctx.lineWidth=1.5; ctx.lineCap='round';
+      for(const s of [-1,1]){
+        const cy2=CY+s*ry*0.62;
+        for(let arm=0;arm<2;arm++){
+          const a0=ph*s + arm*Math.PI;
+          ctx.beginPath();
+          const N=90;
+          for(let i=0;i<=N;i++){
+            const u=i/N;
+            const rr2=rOut*Math.pow(rIn/rOut,u);       // 指数收缩 = 对数螺旋
+            const aa=a0 + u*turns*2*Math.PI*s;
+            const xx=r.x+Math.cos(aa)*rr2*0.62;
+            const yy=cy2+Math.sin(aa)*rr2;
+            if(i===0)ctx.moveTo(xx,yy); else ctx.lineTo(xx,yy);
+          }
+          const gr=ctx.createRadialGradient(r.x,cy2,rIn,r.x,cy2,rOut);
+          gr.addColorStop(0,'rgba(215,190,255,.95)');
+          gr.addColorStop(1,'rgba(150,180,255,.15)');
+          ctx.strokeStyle=gr;
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  /* koilon 粒子 —— 拖尾按真实帧位移，卷入粒子也能拖出弧线 */
+  ctx.save(); ctx.lineCap='round';
+  for(const p of A){
+    const mx=p.x-p.px, my=p.y-p.py;
+    const sp=Math.hypot(mx,my)||0.001;
+    const hot=Math.min(1, sp/5.5);
+    const rr=Math.hypot(p.x-g.cxM,p.y-g.cyM);
+    const near=Math.max(0,1-rr/(g.aL*1.6));
+    if(p.ent>0){
+      /* 被卷入：紫调，近核（转得快）更亮 */
+      ctx.strokeStyle='rgba('+(170+80*hot|0)+','+(115+75*hot|0)+',255,'+(0.34+0.52*hot)+')';
+      ctx.lineWidth=1.3+0.9*hot;
+    } else {
+      ctx.strokeStyle='rgba('+(70+150*hot+40*near|0)+','+(170+70*hot|0)+',255,'+(0.20+0.58*hot)+')';
+      ctx.lineWidth=1.2;
+    }
+    ctx.beginPath(); ctx.moveTo(p.x,p.y);
+    ctx.lineTo(p.x-mx*3.2, p.y-my*3.2); ctx.stroke();
+  }
+  ctx.restore();
+
+  /* 艇体 */
+  ctx.save();
+  bodyPath();
+  const bg=ctx.createLinearGradient(0,CY-MAXH,0,CY+MAXH);
+  bg.addColorStop(0,'rgba(40,52,84,.90)');
+  bg.addColorStop(.5,'rgba(24,32,54,.94)');
+  bg.addColorStop(1,'rgba(32,42,68,.90)');
+  ctx.fillStyle=bg; ctx.fill();
+  ctx.strokeStyle='rgba(160,200,245,.55)'; ctx.lineWidth=1.6; ctx.stroke();
+  ctx.restore();
+
+  /* 舱室 */
+  ctx.save();
+  ctx.font='9.5px -apple-system,sans-serif'; ctx.fillStyle='rgba(170,205,245,.72)';
+  ctx.strokeStyle='rgba(120,170,215,.30)'; ctx.lineWidth=1;
+  const rooms=[[.015,.05,'介质入口'],[.055,.135,'导流舱'],[.215,.46,'动力舱'],[.50,.84,'载员舱']];
+  for(const [a2,b2,nm] of rooms){
+    const xa=bx(a2), xbb=bx(b2);
+    ctx.beginPath(); ctx.moveTo(xa,CY-halfAt(a2)); ctx.lineTo(xa,CY+halfAt(a2)); ctx.stroke();
+    ctx.textAlign='center'; ctx.fillText(nm,(xa+xbb)/2,CY-4);
+  }
+  ctx.restore();
+
+  /* 螺旋导流（入口→鳃部） */
+  if(opt.spi){
+    ctx.save(); ctx.lineWidth=1.5;
+    for(const q of Dp){
+      const x=bx(q.t), hh=halfAt(q.t)*0.68;
+      const y=CY+Math.sin(q.ph+q.t*78)*hh;
+      const t2=Math.min(EXIT_T,q.t+0.008);
+      const x2=bx(t2), hh2=halfAt(t2)*0.68;
+      const y2=CY+Math.sin(q.ph+t2*78)*hh2;
+      const cq=ctx.createLinearGradient(x,0,x2,0);
+      cq.addColorStop(0,'rgba(150,140,255,.18)');
+      cq.addColorStop(1,'rgba(130,235,255,.92)');
+      ctx.strokeStyle=cq;
+      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x2,y2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* 艏部漏斗张口 */
+  ctx.save();
+  const h0=halfAt(0);
+  ctx.strokeStyle='rgba(255,205,120,.92)'; ctx.lineWidth=2.4;
+  ctx.shadowColor='rgba(255,195,95,.8)'; ctx.shadowBlur=12;
+  ctx.beginPath();
+  ctx.moveTo(bx(0)-24, CY-h0*1.38); ctx.lineTo(bx(0.045), CY-halfAt(0.045));
+  ctx.moveTo(bx(0)-24, CY+h0*1.38); ctx.lineTo(bx(0.045), CY+halfAt(0.045));
+  ctx.stroke(); ctx.shadowBlur=0;
+  ctx.restore();
+
+  /* 鳃部超导环形线圈 */
+  ctx.save();
+  const gx0=EXIT_T-0.055;
+  ctx.lineCap='round';
+  for(let k=0;k<3;k++){
+    const ta=gx0+k*0.026, tb=ta+0.024;
+    const al=1-0.20*k;
+    ctx.strokeStyle='rgba(255,'+(150+18*k)+',70,'+(0.95*al)+')';
+    ctx.lineWidth=3.2-0.5*k;
+    ctx.shadowColor='rgba(255,150,50,.85)'; ctx.shadowBlur=k===0?13:7;
+    for(const s of [-1,1]){
+      ctx.beginPath();
+      for(let i=0;i<=10;i++){
+        const t=ta+(tb-ta)*i/10;
+        const x=bx(t), y=CY+s*halfAt(t)*(1.015+k*0.028);
+        if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+    }
+  }
+  ctx.shadowBlur=0;
+  ctx.fillStyle='rgba(255,190,110,.92)'; ctx.font='10px -apple-system,sans-serif'; ctx.textAlign='left';
+  ctx.fillText('鳃部超导线圈', EXIT_X+22, CY-halfAt(EXIT_T)-18);
+  ctx.restore();
+
+  /* 艉鳍与舵 */
+  ctx.save();
+  ctx.strokeStyle='rgba(165,205,245,.7)'; ctx.fillStyle='rgba(72,108,158,.55)'; ctx.lineWidth=1.6;
+  for(const s of [-1,1]){
+    ctx.beginPath();
+    ctx.moveTo(bx(0.86), CY+s*halfAt(0.86));
+    ctx.lineTo(bx(0.99), CY+s*halfAt(0.86)*1.9);
+    ctx.lineTo(bx(0.93), CY+s*halfAt(0.86)*1.1);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
+
+  /* 推力箭头（反作用 → 向艏/左） */
+  const l10=Math.log10(Math.max(d.T,1e-12));
+  const al=Math.max(0,Math.min(1,(l10+8)/13));
+  if(al>0.02){
+    const L=26+196*al, x0=352, y0=CY+118;
+    ctx.save();
+    ctx.strokeStyle='rgba(255,170,70,.95)'; ctx.fillStyle='rgba(255,170,70,.95)';
+    ctx.lineWidth=3.4; ctx.shadowColor='rgba(255,150,50,.85)'; ctx.shadowBlur=13;
+    ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x0-L,y0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x0-L-12,y0); ctx.lineTo(x0-L+2,y0-7.5); ctx.lineTo(x0-L+2,y0+7.5); ctx.closePath(); ctx.fill();
+    ctx.shadowBlur=0; ctx.font='600 12.5px -apple-system,sans-serif'; ctx.textAlign='left';
+    ctx.fillStyle='rgba(255,205,130,.95)';
+    ctx.fillText('反作用推力 T（向艏）', x0+10, y0+4);
+    ctx.restore();
+  }
+
+  /* 标注 */
+  ctx.save();
+  ctx.font='11px -apple-system,sans-serif'; ctx.fillStyle='rgba(150,200,245,.8)';
+  ctx.textAlign='left'; ctx.fillText('koilon 来流 →（载具向艏/左航行）', 12, 17);
+  ctx.textAlign='right'; ctx.fillText('尾迹涡环 → 艉向脱离', W-12, 17);
+  ctx.restore();
+}
+
+/* ---------- 读数 ---------- */
+function readout(){
+  const d=derive();
+  document.getElementById('cQ').innerHTML=fmt(d.q,'Pa');
+  document.getElementById('cBs').innerHTML=fmt(d.Bs,'T');
+  document.getElementById('cRm').innerHTML=fmt(d.Rmp/1e3,'km',1);
+  document.getElementById('cAe').innerHTML=fmt(d.Aeff,'m²',1);
+  document.getElementById('cT').innerHTML=fmt(d.T,'N',1);
+  document.getElementById('cAc').innerHTML=fmt(d.a,'m/s²',3);
+  document.getElementById('cMs').innerHTML=fmt(d.Msc,'kg',1);
+  document.getElementById('cTW').innerHTML=fmt(d.T/(S.M*9.80665),'g',3);
+  document.getElementById('cFM').innerHTML=fmt(d.form,'',2);
+  document.getElementById('cU').innerHTML=fmt(d.U,'m/s',1);
+  document.getElementById('cellFM').classList.toggle('best', d.form>0.98);
+
+  document.getElementById('vrho').textContent=fmt(S.rho,'kg/m³');
+  document.getElementById('vV').textContent=S.Vc.toFixed(4)+' c';
+  document.getElementById('vB').textContent=fmt(S.B0,'T');
+  document.getElementById('vR').textContent=fmt(S.R/1e3,'km',1);
+  document.getElementById('vM').textContent=fmt(S.M,'kg',0);
+  document.getElementById('vC').textContent=S.Ce.toFixed(2);
+  document.getElementById('vLD').textContent=S.LD.toFixed(2);
+  document.getElementById('vF').textContent=S.F.toFixed(2);
+  document.getElementById('vA').textContent=fmt(S.acc,'m/s²',2)+' ('+(S.acc/9.80665).toFixed(2)+'g)';
+  document.getElementById('vV').textContent=S.Vc.toFixed(6)+' c';
+  document.getElementById('cGam').innerHTML=fmt(d.gam,'',2);
+  document.getElementById('cTm').innerHTML=fmt(S.tYr,'年',2)+' / '+fmt(S.tauYr,'年',2);
+  const cg=document.getElementById('cellG');
+  cg.classList.toggle('best', d.gam>1.5);
+}
+
+function hud(){
+  const d=derive(), g=funnelGeo();
+  document.getElementById('hudbody').innerHTML=
+    '动压 q = <b>'+fmt(d.q,'Pa')+'</b><br>'+
+    '驻点场强 B<sub>s</sub> = <b>'+fmt(d.Bs,'T')+'</b><br>'+
+    '磁层顶 R<sub>mp</sub> = <b>'+fmt(d.Rmp/1e3,'km')+'</b><br>'+
+    'R<sub>mp</sub>/R = <b>'+fmt(g.ratio,'',2)+'</b>'+
+    (g.inside?' <span class="bad">场强不足</span>':'')+'<br>'+
+    'A<sub>eff</sub> = <b>'+fmt(d.Aeff,'m²')+'</b><br>'+
+    '推力 T = <b>'+fmt(d.T,'N')+'</b><br>'+
+    '加速度 = <b>'+fmt(d.a,'m/s²',3)+'</b><br>'+
+    'β = <b>'+S.Vc.toFixed(6)+'</b> &nbsp; γ = <b>'+fmt(d.gam,'',2)+'</b><br>'+
+    '涡环 U = <b>'+fmt(d.U,'m/s')+'</b><br>'+
+    '形成效率 = <b>'+fmt(d.form,'',2)+'</b> '+
+    (d.form>0.98?'<span class="ok">✓</span>':'<span class="warn">尾随射流</span>');
+}
+
+let last=performance.now();
+function loop(t){
+  const dt=Math.min(3,(t-last)/16.67); last=t;
+  if(!opt.paused) step(dt);
+  draw(); hud();
+  requestAnimationFrame(loop);
+}
+
+['srho','sV','sB','sR','sM','sC','sLD','sFN'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',()=>{readUI();readout();drawChart();});
+});
+
+/* ---------- 形成效率曲线 ---------- */
+const fcv=document.getElementById('fcv'), fctx=fcv.getContext('2d');
+const FW=fcv.width, FH=fcv.height;
+function drawChart(){
+  const LDmin=RNG.LD[0], LDmax=Math.max(RNG.LD[1], S.F*1.15);
+  const pad={l:36,r:12,t:10,b:20};
+  const gw=FW-pad.l-pad.r, gh=FH-pad.t-pad.b;
+  const useLog = S.F>20 || LDmax>40;
+  const X=v=> useLog
+    ? pad.l + gw*(Math.log10(v/LDmin)/Math.log10(LDmax/LDmin))
+    : pad.l + gw*(v-LDmin)/(LDmax-LDmin);
+  const Y=e=> pad.t + gh*(1-Math.max(0,Math.min(1,e)));
+
+  fctx.clearRect(0,0,FW,FH);
+  fctx.fillStyle='#0b1222'; fctx.fillRect(0,0,FW,FH);
+
+  /* 网格 */
+  fctx.strokeStyle='#16203a'; fctx.lineWidth=1;
+  fctx.font='9px -apple-system,sans-serif'; fctx.fillStyle='#5f6d85';
+  for(let e=0;e<=1.001;e+=0.25){
+    const y=Y(e);
+    fctx.beginPath(); fctx.moveTo(pad.l,y); fctx.lineTo(FW-pad.r,y); fctx.stroke();
+    fctx.textAlign='right'; fctx.fillText(e.toFixed(2), pad.l-4, y+3);
+  }
+  fctx.textAlign='center';
+  const ticks = useLog ? [0.5,1,2,5,10,20,50,100].filter(v=>v>=LDmin&&v<=LDmax)
+                       : [0,10,20,30,40,50,60,70,80,90,100,110,120].filter(v=>v>=LDmin&&v<=LDmax);
+  for(const v of ticks){
+    const x=X(v);
+    fctx.strokeStyle='#16203a';
+    fctx.beginPath(); fctx.moveTo(x,pad.t); fctx.lineTo(x,pad.t+gh); fctx.stroke();
+    fctx.fillStyle='#5f6d85'; fctx.fillText(String(v), x, FH-6);
+  }
+
+  /* 曲线 η = min(LD,F)/LD */
+  fctx.strokeStyle='#5ce8a8'; fctx.lineWidth=2; fctx.beginPath();
+  const N=300;
+  for(let i=0;i<=N;i++){
+    const v=LDmin*Math.pow(LDmax/LDmin, i/N);
+    const e=Math.min(v,S.F)/v;
+    const x=X(v), y=Y(e);
+    if(i===0)fctx.moveTo(x,y); else fctx.lineTo(x,y);
+  }
+  fctx.stroke();
+
+  /* F 处竖线（拐点） */
+  if(S.F>=LDmin && S.F<=LDmax){
+    const xf=X(S.F);
+    fctx.strokeStyle='rgba(179,140,255,.75)'; fctx.lineWidth=1.4; fctx.setLineDash([4,4]);
+    fctx.beginPath(); fctx.moveTo(xf,pad.t); fctx.lineTo(xf,pad.t+gh); fctx.stroke();
+    fctx.setLineDash([]);
+    fctx.fillStyle='#c9a9ff'; fctx.font='9.5px -apple-system,sans-serif'; fctx.textAlign='left';
+    fctx.fillText('F='+S.F.toFixed(2), Math.min(xf+4,FW-58), pad.t+11);
+  }
+
+  /* 当前工作点 */
+  const cx0=X(Math.max(LDmin,Math.min(LDmax,S.LD))), cy0=Y(Math.min(S.LD,S.F)/S.LD);
+  fctx.fillStyle='#ffb454';
+  fctx.beginPath(); fctx.arc(cx0,cy0,4.5,0,Math.PI*2); fctx.fill();
+  fctx.strokeStyle='rgba(255,255,255,.6)'; fctx.lineWidth=1; fctx.stroke();
+  fctx.fillStyle='#ffd08a'; fctx.font='9.5px -apple-system,sans-serif';
+  fctx.textAlign = cx0>FW*0.6 ? 'right':'left';
+  fctx.fillText('当前 L/D='+S.LD.toFixed(2), cx0 + (cx0>FW*0.6?-8:8), cy0-7);
+
+  fctx.fillStyle='#4a5a75'; fctx.font='9px -apple-system,sans-serif'; fctx.textAlign='right';
+  fctx.fillText('L/D'+(useLog?' (log)':''), FW-pad.r, FH-6);
+}
+
+/* 驱动方式预设：实测形成数 */
+const PRESETS={p1:4.16, p2:4.2, p3:8.2, p4:100};
+Object.keys(PRESETS).forEach(k=>{
+  document.getElementById(k).onclick=()=>{
+    S.F=PRESETS[k];
+    document.getElementById('sFN').value=Math.round(
+      1000*Math.log(S.F/RNG.F[0])/Math.log(RNG.F[1]/RNG.F[0]));
+    Object.keys(PRESETS).forEach(j=>document.getElementById(j).classList.toggle('on', j===k));
+    readout(); drawChart();
+  };
+});
+const tog=(id,k)=>{const b=document.getElementById(id);b.classList.toggle('on');opt[k]=b.classList.contains('on');};
+document.getElementById('bring').onclick=()=>tog('bring','ring');
+document.getElementById('bmag').onclick=()=>tog('bmag','mag');
+document.getElementById('bfl').onclick =()=>tog('bfl','fl');
+document.getElementById('bspi').onclick=()=>tog('bspi','spi');
+document.getElementById('bvor').onclick=()=>{tog('bvor','vor'); if(!opt.vor)A.forEach(p=>p.ent=0);};
+document.getElementById('bstr').onclick=()=>tog('bstr','str');
+document.getElementById('bpause').onclick=()=>{opt.paused=!opt.paused;
+  const b=document.getElementById('bpause'); b.classList.toggle('on',opt.paused); b.textContent=opt.paused?'继续':'暂停';};
+document.getElementById('breset').onclick=()=>{reset();};
+document.getElementById('bacc').onclick=()=>{
+  S.accel=!S.accel;
+  const b=document.getElementById('bacc');
+  b.classList.toggle('on',S.accel);
+  b.textContent=S.accel?'⏸ 停止加速':'▶ 持续加速';
+};
+document.getElementById('bv0').onclick=()=>{
+  S.Vc=RNG.Vc[0]; S.tYr=0; S.tauYr=0; S.accel=false;
+  const b=document.getElementById('bacc'); b.classList.remove('on'); b.textContent='▶ 持续加速';
+  document.getElementById('sV').value=0;
+  readout(); drawChart();
+};
+const hE=document.getElementById('hud'), hB=document.getElementById('hudx');
+hB.onclick=()=>{const m=hE.classList.toggle('min'); hB.textContent=m?'数据':'收起';};
+
+readUI(); readout(); drawChart(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

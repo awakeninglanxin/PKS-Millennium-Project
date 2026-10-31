@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>koilon 磁帆 × SEG 飞行原理 · 集成仿真台</title>
+<style>
+  :root{
+    --bg:#f4f7fb; --card:#ffffff; --ink:#16202c; --dim:#5b6b80; --dim2:#8a99ad;
+    --line:#d9e3ef; --accent:#00568f; --accent-l:#e6f0f9; --teal:#0a7f6b; --teal-l:#e2f4ef;
+    --gold:#875f00; --gold-l:#fbf1da; --red:#a3300c; --red-l:#fbe9e3;
+    --mono:"Consolas","SF Mono","Cascadia Mono",monospace;
+    --dock-w:334px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);
+    font:14px/1.72 -apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    -webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none;border-bottom:1px dashed rgba(0,86,143,.45)}
+  a:hover{border-bottom-style:solid}
+
+  /* ── 顶栏 ──
+     🔴 顶栏不能也写 position:sticky;top:0：一旦页面滚动或带 #v9 这类锚点打开，
+        两条 sticky 会同时钉在 0 处，页签栏被顶栏整个盖住（探针点得动、人却看不见）。 */
+  header{background:rgba(255,255,255,.94);
+    backdrop-filter:saturate(180%) blur(8px);border-bottom:1px solid var(--line)}
+  .hwrap{max-width:1400px;margin:0 auto;padding:13px 22px 11px;display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap;
+    padding-right:calc(var(--dock-w) + 26px)}
+  h1{margin:0;font-size:19px;letter-spacing:.2px;font-weight:700}
+  h1 small{font-weight:400;font-size:12.5px;color:var(--dim);margin-left:9px;font-family:var(--mono)}
+  .hsub{margin:3px 0 0;font-size:12.3px;color:var(--dim);line-height:1.55}
+  .hact{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;
+    padding:6px 12px;font-size:12.4px;cursor:pointer;font-family:inherit;transition:.15s}
+  .btn:hover{border-color:#b9cde3;background:#f7fafd}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:#004a7c}
+
+  /* ── 标签导航 ── */
+  nav.tabs{position:sticky;top:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--line);
+    padding:9px 22px 9px}
+  .tabs-in{max-width:1400px;margin:0 auto;display:flex;gap:7px;flex-wrap:wrap;
+    padding-right:calc(var(--dock-w) + 26px)}
+  body.dock-collapsed .hwrap,body.dock-collapsed .tabs-in{padding-right:70px}
+  nav.tabs button{border:1px solid var(--line);background:#fff;color:var(--dim);border-radius:999px;
+    padding:6px 14px;font-size:12.7px;cursor:pointer;font-family:inherit;white-space:nowrap}
+  nav.tabs button:hover{border-color:#b9cde3;color:var(--ink)}
+  nav.tabs button.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  nav.tabs button .rn{font-family:var(--mono);font-size:11.5px;opacity:.85;margin-right:5px}
+
+  /* ── 主体 ── */
+  main{max-width:1400px;margin:0 auto;padding:18px 22px 90px;padding-right:calc(var(--dock-w) + 40px)}
+  body.dock-collapsed main{padding-right:82px}
+  section.view{display:none}
+  section.view.active{display:block}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-bottom:16px}
+  .vtitle{margin:0 0 4px;font-size:19px;font-weight:700;letter-spacing:.2px}
+  .vtitle .rn{font-family:var(--mono);color:var(--accent);margin-right:8px}
+  .vsub{margin:0 0 16px;color:var(--dim);font-size:12.8px;line-height:1.65}
+  h3.sec{font-size:13.6px;color:var(--accent);margin:22px 0 9px;padding-left:9px;border-left:3px solid var(--accent)}
+  h3.sec:first-child{margin-top:2px}
+  p{margin:9px 0}
+  .note{background:#f7fafd;border:1px solid var(--line);border-left:3px solid var(--accent);
+    border-radius:0 8px 8px 0;padding:10px 14px;font-size:12.8px;color:#31435a;margin:12px 0}
+  .note.warn{background:var(--red-l);border-left-color:var(--red)}
+  .note.ok{background:var(--teal-l);border-left-color:var(--teal)}
+  code{font-family:var(--mono);background:#eef3f9;border-radius:4px;padding:1px 5px;font-size:12.3px}
+  .fmlx{font-family:var(--mono);font-size:12.6px;color:var(--accent);background:#eef5fc;
+    border:1px solid #cfe2f4;border-radius:7px;padding:9px 12px;margin:10px 0;
+    overflow-x:auto;white-space:pre-wrap;line-height:1.6}
+
+  table.spec{width:100%;border-collapse:collapse;font-size:12.6px;margin:10px 0}
+  table.spec th,table.spec td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  table.spec th{background:#f2f6fb;font-weight:600;color:#2c3e55;white-space:nowrap}
+  table.spec td.num{font-family:var(--mono);white-space:nowrap}
+  table.spec tr:nth-child(even) td{background:#fbfdff}
+  .ok{color:var(--teal)} .bad{color:var(--red)} .warnc{color:var(--gold)}
+  .tag{display:inline-block;font-size:11px;font-family:var(--mono);border-radius:4px;padding:0 5px;
+    background:var(--accent-l);color:var(--accent);border:1px solid #c9dcf0}
+
+  /* 原理链 */
+  .chain{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+  @media (max-width:760px){ .chain{grid-template-columns:1fr} }
+  .chain .step{background:linear-gradient(180deg,#fbfdff,#f4f8fd);border:1px solid var(--line);
+    border-radius:10px;padding:13px 15px;position:relative}
+  .chain .step b{display:block;font-size:13px;margin-bottom:4px}
+  .chain .step .n{position:absolute;right:11px;top:9px;font-family:var(--mono);font-size:22px;
+    font-weight:700;color:#dce7f3}
+  .chain .step p{margin:4px 0 0;font-size:12.3px;color:#43566e;line-height:1.6}
+  .chain .step .fml{display:block;margin-top:7px;font-family:var(--mono);font-size:11.8px;
+    color:var(--accent);background:#eef5fc;border-radius:5px;padding:4px 7px}
+
+  canvas.ov{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:#fbfdff}
+
+  /* 模块宿主 */
+  .modhost{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px 18px;
+    margin-bottom:16px}
+  .modhost:empty::after{content:"（正在加载模块…）";color:var(--dim2);font-size:12.5px}
+  .modbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px;
+    padding-bottom:10px;border-bottom:1px dashed var(--line)}
+  .modbar .mt{font-size:13px;font-weight:600;color:#2c3e55}
+  .modbar .mh{font-size:11.6px;color:var(--dim2);font-family:var(--mono)}
+  .modbar .sp{margin-left:auto;display:flex;gap:6px}
+  .modbar .btn{padding:4px 10px;font-size:12px}
+
+  /* ── 本体页容器（整页 iframe，保留原件全部交互） ── */
+  .framehost{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    overflow:hidden;margin-bottom:16px}
+  .framebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 14px;
+    border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fbfdff,#f5f9fd)}
+  .framebar .mt{font-size:13px;font-weight:600;color:#2c3e55}
+  .framebar .mh{font-size:11.4px;color:var(--dim2);font-family:var(--mono);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46%}
+  .framebar .sp{margin-left:auto;display:flex;gap:6px;flex:none}
+  .framebar .btn{padding:4px 10px;font-size:12px}
+  .framehost iframe{display:block;width:100%;border:0;background:#0d1117;
+    height:clamp(560px,78vh,940px)}
+  .framehost iframe[data-frame]:not([src]){background:#fbfdff}
+  .framehost .ph{display:grid;place-items:center;color:var(--dim2);font-size:12.5px}
+  @media (max-width:900px){ .framebar .mh{display:none} }
+  @media (max-width:760px){ .framehost iframe{height:clamp(460px,72vh,860px)} }
+
+  /* ── 右侧悬浮参数面板 ── */
+  #dock{position:fixed;top:0;right:0;height:100vh;width:var(--dock-w);background:#fff;
+    border-left:1px solid var(--line);box-shadow:-8px 0 28px rgba(18,38,66,.07);
+    display:flex;flex-direction:column;z-index:70}
+  #dock .dh{display:flex;align-items:center;gap:9px;padding:12px 13px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#fbfdff,#f5f9fd)}
+  #dock .dh .dt{font-size:13px;font-weight:700;color:#243447;flex:1;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis}
+  #dock .dh .dt em{font-style:normal;font-weight:400;font-size:11.5px;color:var(--dim2);
+    font-family:var(--mono);display:block;margin-top:1px}
+  #dockToggle{border:1px solid var(--line);background:#fff;border-radius:6px;width:26px;height:26px;
+    cursor:pointer;font-size:13px;color:var(--dim);line-height:1;display:grid;place-items:center;flex:none}
+  #dockToggle:hover{background:var(--accent-l);color:var(--accent);border-color:#bcd3ea}
+  #dock .db{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px 13px 96px;
+    scrollbar-width:thin;scrollbar-color:#c6d5e6 transparent}
+  #dock .db::-webkit-scrollbar{width:8px}
+  #dock .db::-webkit-scrollbar-thumb{background:#c6d5e6;border-radius:4px}
+  #dock .dsec{margin:0 -3px 15px}
+  #dock .dsec>.t{font-size:11.3px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim2);
+    font-weight:700;margin:0 0 8px;display:flex;align-items:center;gap:6px}
+  #dock .dsec>.t::after{content:"";flex:1;height:1px;background:var(--line)}
+  #dock .drow{display:block;margin:0 0 11px}
+  #dock .drow .lab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+    font-size:12.2px;color:#3a4d64;margin-bottom:3px}
+  #dock .drow .lab>span:first-child{flex:1 1 auto;min-width:0;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap}
+  #dock .drow .lab .v{flex:0 1 auto;max-width:58%;overflow:hidden;text-overflow:ellipsis;
+    text-align:right;font-family:var(--mono);font-size:11.8px;color:var(--accent);white-space:nowrap}
+  #dock input[type=range]{width:100%;accent-color:var(--accent);height:18px;cursor:pointer;margin:0}
+  #dock .dbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #dock .dbtns button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 4px;
+    font-size:11.9px;cursor:pointer;color:var(--dim);font-family:inherit;transition:.14s;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #dock .dbtns button:hover{border-color:#b9cde3;color:var(--ink)}
+  #dock .dbtns button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  #dock .dread{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  #dock .dread .c{border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:#fbfdff;min-width:0}
+  #dock .dread .c .k{font-size:10.8px;color:var(--dim2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #dock .dread .c .v{font-family:var(--mono);font-size:12.4px;color:#123;font-weight:600;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #dock .dfoot{position:absolute;left:0;right:0;bottom:0;padding:10px 13px;border-top:1px solid var(--line);
+    background:rgba(255,255,255,.96);display:flex;gap:7px}
+  #dock .dfoot .btn{flex:1;padding:6px 8px;font-size:12px}
+  #dock .empty{color:var(--dim2);font-size:12.3px;line-height:1.7;padding:4px 0}
+  body.dock-collapsed{--dock-w:44px}
+  body.dock-collapsed #dock{width:44px}
+  body.dock-collapsed #dock .dh{padding:12px 9px;justify-content:center}
+  body.dock-collapsed #dock .dh .dt,
+  body.dock-collapsed #dock .db,
+  body.dock-collapsed #dock .dfoot{display:none}
+  body.dock-collapsed #dockToggle{transform:rotate(180deg)}
+
+  /* 折叠面板竖排标签（收起态提示） */
+  .vrail{position:absolute;top:56px;left:0;right:0;text-align:center;
+    writing-mode:vertical-rl;letter-spacing:4px;font-size:11.5px;color:var(--dim2);
+    margin-top:10px;user-select:none;pointer-events:none;display:none}
+  body.dock-collapsed #dock .vrail{display:block}
+
+  footer.ft{max-width:1400px;margin:0 auto;padding:0 22px 40px;color:var(--dim2);font-size:11.8px;
+    padding-right:calc(var(--dock-w) + 40px)}
+  body.dock-collapsed footer.ft{padding-right:82px}
+
+  @media (max-width:1180px){
+    :root{--dock-w:310px}
+    main{padding-right:calc(var(--dock-w) + 28px)}
+  }
+  @media (max-width:900px){
+    header .hwrap{padding:11px 14px 9px}
+    nav.tabs{padding:8px 14px}
+    main{padding:14px 14px 70px;padding-right:calc(var(--dock-w) + 22px)}
+    .card{padding:16px 15px}
+  }
+  @media (max-width:760px){
+    :root{--dock-w:min(86vw,320px)}
+    body.dock-collapsed{--dock-w:0px}
+    body.dock-collapsed #dock{box-shadow:none;border-left:none}
+    body.dock-collapsed main{padding-right:16px}
+    main{padding-right:16px;padding-bottom:calc(100vh - 120px)}
+    #dock{z-index:90}
+    #dock .dfoot{position:sticky}
+  }
+  @media print{
+    header,nav.tabs,#dock,.modbar .sp{display:none!important}
+    main,footer.ft{padding-right:0}
+    section.view{display:block!important;page-break-after:always}
+    .card,.modhost{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hwrap">
+    <div>
+      <h1>koilon 磁帆 × SEG 飞行原理 · 集成仿真台
+        <small id="verTag">v1.1</small></h1>
+      <p class="hsub">
+        七个仿真模块合并为一个应用：2D 磁漏斗 · 双环 3D · 鳟鱼磁漏斗载具 · 涡环潜艇 · 粒子内部结构 · SEG 点火时序 · 双层框架；
+        后接<b>三个本体页</b>：蛋外鞘（太极式再循环）· Anu 正反旋镜像（d=5）· Anu 单丝七级螺旋（1680 匝）。
+        <b>右侧面板</b>随当前视图自动换成该模块的参数，可收起。
+      </p>
+    </div>
+    <div class="hact">
+      <button class="btn" id="bDock">参数面板</button>
+      <button class="btn" id="bPrint">打印</button>
+      <button class="btn primary" id="bExport">导出当前参数</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs"><div class="tabs-in" id="tabs"><!--__NAV__--></div></nav>
+
+<main id="main"><!--__VIEWS__--></main>
+
+<footer class="ft">
+  数据与公式来源：元宝对话《koilon 磁帆 / SEG 飞行原理》生成的 7 个独立仿真页（原件已归档于
+  <code>koilon磁帆_元宝原件/</code>），本页只做集成与统一外壳，物理计算保持各原件原样。<br>
+  本页为<b>几何与量级示意</b>，不是工程图纸，也不是对 SEG 或 koilon 的实验验证。
+</footer>
+
+<aside id="dock">
+  <div class="dh">
+    <div class="dt" id="dockTitle">参数面板<em id="dockSub">—</em></div>
+    <button id="dockToggle" title="收起 / 展开（快捷键 \）">▸</button>
+  </div>
+  <div class="db" id="dockBody"></div>
+  <div class="dfoot">
+    <button class="btn" id="dockReset">重置本页</button>
+    <button class="btn" id="dockExport">导出 JSON</button>
+  </div>
+  <div class="vrail">参 数 面 板</div>
+</aside>
+
+<!--__MODSRC__-->
+
+<script>
+(function(){
+"use strict";
+
+/* ══════════════════════════════════════════════════════════
+   外壳：视图切换 / 模块懒挂载（Shadow DOM 隔离）/ 右侧面板镜像
+   ══════════════════════════════════════════════════════════ */
+var ACTIVE = 'v1';
+window.__KOILON_ACTIVE = ACTIVE;
+var mounted = {};
+
+var VIEWS = [
+  {id:'v1', roman:'Ⅰ', name:'原理总览',  sub:'飞行链条与四条判据'},
+  {id:'v2', roman:'Ⅱ', name:'磁帆 2D',  sub:'磁层顶 · 动量镜'},
+  {id:'v3', roman:'Ⅲ', name:'双环磁帆 3D', sub:'IGV 式同心双环'},
+  {id:'v4', roman:'Ⅳ', name:'鳟鱼磁漏斗', sub:'载具 · 涡环 · 速度扫描'},
+  {id:'v5', roman:'Ⅴ', name:'涡环潜艇',  sub:'Schauberger 鳃部射流'},
+  {id:'v6', roman:'Ⅵ', name:'粒子内部 3D', sub:'Hill 涡再循环吸引子'},
+  {id:'v7', roman:'Ⅶ', name:'SEG 点火时序', sub:'负阻 · 负载分叉'},
+  {id:'v8', roman:'Ⅷ', name:'双层框架',  sub:'物理层 / 诠释层'},
+  {id:'v9', roman:'Ⅸ', name:'本体·蛋外鞘', sub:'太极式再循环 · 闭合与不对称'},
+  {id:'v10', roman:'Ⅹ', name:'本体·Anu 正反旋', sub:'镜像对 ⟷ d = 5'},
+  {id:'v11', roman:'Ⅺ', name:'本体·七级螺旋', sub:'1680 匝 = 外程 + 内程'}
+];
+
+/* 三个「本体页」是独立整页，用 iframe 保全它们自己的面板与交互；
+   src 延迟到第一次切到该页时才给，避免首屏就起三个 WebGL/Canvas 循环。 */
+var FRAMES = {
+  v9:  'koilon本体_蛋外鞘与anu/黄金极限蛋外鞘_呼吸渐变动画.html',
+  v10: 'koilon本体_蛋外鞘与anu/aizawa.html',
+  v11: 'koilon本体_蛋外鞘与anu/AAA_Anu七级螺旋主界面.html'
+};
+var FRAME_NOTE = {
+  v9: '参数在页内左侧面板；HUD 那几行（越界 / 闭合残差 / 尖钝比）是它自己算的校验位。',
+  v10:'参数在页内：点右上角「参数 ▾」展开。镜像按钮 🪞 就在顶部工具条上。',
+  v11:'参数在页内右上角「▸ 参数」。先看「阶数 D = 7」「主弹簧匝数 T₁ = 1680」两个滑杆。'
+};
+var FRAME_TIP = '这一页的右侧面板<b>已自动收起</b>，把宽度让给仿真 —— '
+  + '它在窄屏下会把左右两条竖排栏挤成一条横条。想对照就按 <code>\\</code> 或右上角按钮展开。';
+
+function loadFrame(v){
+  var ifr = document.querySelector('iframe[data-frame="' + v + '"]');
+  if(ifr && !ifr.getAttribute('src')){
+    ifr.setAttribute('src', encodeURI(ifr.getAttribute('data-src')));
+  }
+}
+
+
+var $ = function(id){ return document.getElementById(id); };
+
+/* ---------- 视图切换 ---------- */
+var autoCollapsed = false;      /* 是「因为进了本体页」才收起的，离开时要还原 */
+function autoDock(v){
+  if(FRAMES[v]){
+    if(!document.body.classList.contains('dock-collapsed')){
+      document.body.classList.add('dock-collapsed');
+      autoCollapsed = true;
+    }
+  }else if(autoCollapsed){
+    document.body.classList.remove('dock-collapsed');
+    autoCollapsed = false;
+  }
+}
+function show(v){
+  ACTIVE = v; window.__KOILON_ACTIVE = v;
+  document.querySelectorAll('section.view').forEach(function(s){
+    s.classList.toggle('active', s.id === v);
+  });
+  document.querySelectorAll('#tabs button').forEach(function(b){
+    b.classList.toggle('active', b.dataset.v === v);
+  });
+  var meta = VIEWS.filter(function(x){ return x.id === v; })[0] || {};
+  $('dockTitle').firstChild.nodeValue = (meta.name || '参数面板');
+  $('dockSub').textContent = (meta.roman || '') + ' · ' + (meta.sub || '');
+  autoDock(v);
+  buildDock(v);
+  loadFrame(v);
+  if(history.replaceState) history.replaceState(null, '', '#' + v);
+  window.scrollTo(0, 0);
+  /* 🔴 只调一次 scrollTo(0,0) 不够：写完 hash 之后浏览器在 load / 片段导航里还会
+     「滚到 #v1 那个 section」——实测落点 scrollY = 253，正好是第一个 card 的顶边，
+     于是 Ⅰ 页的标题被顶出视口。再补一次，等片段滚动做完再压回去。 */
+  setTimeout(function(){ window.scrollTo(0, 0); }, 0);
+}
+
+/* ---------- 模块懒挂载 ---------- */
+function mount(v){
+  if(mounted[v]) return mounted[v];
+  var host = document.querySelector('[data-modhost="' + v + '"]');
+  if(!host) return null;
+  var key = host.dataset.mod;
+  var css  = $('src-' + key + '-css').textContent;
+  var html = $('src-' + key + '-html').textContent;
+  var js   = $('src-' + key + '-js').textContent;
+
+  var shadow;
+  try{ shadow = host.attachShadow({mode:'open'}); }
+  catch(e){ shadow = host.shadowRoot; }
+
+  var scopeCSS = ''
+    + 'h1,.sub{display:none!important}'
+    + '.panel{display:none!important}'
+    + '.wrap{max-width:none!important;padding:0!important;margin:0!important}'
+    + 'body{background:transparent!important;color:#16202c!important}'
+    + '.stage{margin:0!important}'
+    + 'canvas{max-width:900px;margin:0 auto}'
+    + '.fx{margin-top:16px!important}';
+
+  shadow.innerHTML = '<style>' + css + '\n' + scopeCSS + '</style>' + html;
+
+  var body = document.createElement('script');
+  var gate = 'var __ACT=function(){return window.__KOILON_ACTIVE==="' + v + '";};'
+    + 'var __RAF=function(cb){ return __ACT() ? window.requestAnimationFrame(cb)'
+    + ' : window.setTimeout(function(){ cb(window.performance.now()); }, 260); };'
+    + 'var __DOC=new Proxy(window.document,{get:function(t,k){'
+    + ' if(k==="getElementById") return function(id){ return __R__.getElementById(id); };'
+    + ' if(k==="querySelector") return function(s){ return __R__.querySelector(s); };'
+    + ' if(k==="querySelectorAll") return function(s){ return __R__.querySelectorAll(s); };'
+    + ' var val=t[k]; return (typeof val==="function")? val.bind(t) : val; }});'
+    + 'var document=__DOC;';
+  var wrapped = '(function(){ "use strict";'
+    + ' var __R__=window.__KOILON_ROOT;'
+    + gate
+    + js.replace(/requestAnimationFrame\s*\(/g, '__RAF(')
+    + '\n})();';
+
+  window.__KOILON_ROOT = shadow;
+  body.textContent = wrapped;
+  try{ shadow.appendChild(body); }
+  catch(e){ console.error('模块加载失败：' + v, e); }
+
+  mounted[v] = {host:host, shadow:shadow, key:key};
+  return mounted[v];
+}
+
+/* ---------- 右侧面板：镜像模块自身控件 ---------- */
+var observers = [];
+function clearObservers(){
+  observers.forEach(function(o){ try{ o.disconnect(); }catch(e){} });
+  observers = [];
+}
+function watch(node, fn){
+  if(!node) return;
+  var mo = new MutationObserver(fn);
+  mo.observe(node, {childList:true, characterData:true, subtree:true, attributes:true,
+                    attributeFilter:['class']});
+  observers.push(mo);
+}
+function txt(node){
+  if(!node) return '';
+  // 原件里有把 <span class="u">单位</span> 直接塞进 textContent 的写法 ⟹ 这里统一剥标签
+  return (node.textContent || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+}
+
+function buildDock(v){
+  clearObservers();
+  var box = $('dockBody');
+  box.innerHTML = '';
+  if(v === 'v1'){ buildOverviewDock(box); return; }
+  if(FRAMES[v]){ buildFrameDock(box, v); return; }
+  var m = mounted[v] || mount(v);
+  if(!m){ box.innerHTML = '<div class="empty">该视图没有可调参数。</div>'; return; }
+  var sh = m.shadow;
+  var panel = sh.querySelector('.panel');
+
+  if(!panel){
+    box.innerHTML = '<div class="empty">这是一个静态说明页，没有参数控件。<br>'
+      + '可直接在正文中阅读；需要导出时用右上角「导出当前参数」。</div>';
+    return;
+  }
+
+  /* ① 滑杆 */
+  var rows = panel.querySelectorAll('.row');
+  if(rows.length){
+    var sec1 = document.createElement('div'); sec1.className = 'dsec';
+    sec1.innerHTML = '<div class="t">参数</div>';
+    Array.prototype.forEach.call(rows, function(row){
+      var inp = row.querySelector('input[type=range]');
+      if(!inp) return;
+      var spans = row.querySelectorAll('.lab span');
+      var name = txt(spans[0]) || inp.id;
+      var valSpan = spans[1] || null;
+
+      var d = document.createElement('label');
+      d.className = 'drow';
+      var lab = document.createElement('div'); lab.className = 'lab';
+      var k = document.createElement('span'); k.textContent = name;
+      var vv = document.createElement('span'); vv.className = 'v'; vv.textContent = txt(valSpan);
+      lab.appendChild(k); lab.appendChild(vv);
+      var r = document.createElement('input');
+      r.type = 'range'; r.min = inp.min; r.max = inp.max; r.step = inp.step; r.value = inp.value;
+      r.dataset.mid = inp.id;
+      r.addEventListener('input', function(){
+        inp.value = r.value;
+        inp.dispatchEvent(new Event('input', {bubbles:true}));
+        vv.textContent = txt(valSpan);
+      });
+      if(valSpan){
+        watch(valSpan, function(){ vv.textContent = txt(valSpan); });
+      }
+      d.appendChild(lab); d.appendChild(r);
+      sec1.appendChild(d);
+    });
+    box.appendChild(sec1);
+  }
+
+  /* ② 读数 */
+  var cells = panel.querySelectorAll('.grid .cell');
+  if(cells.length){
+    var sec2 = document.createElement('div'); sec2.className = 'dsec';
+    sec2.innerHTML = '<div class="t">读数</div><div class="dread"></div>';
+    var grid = sec2.querySelector('.dread');
+    Array.prototype.forEach.call(cells, function(cell){
+      var k = cell.querySelector('.k'), vspan = cell.querySelector('.v');
+      var c = document.createElement('div'); c.className = 'c';
+      var kk = document.createElement('div'); kk.className = 'k'; kk.textContent = txt(k);
+      var vv = document.createElement('div'); vv.className = 'v'; vv.textContent = txt(vspan);
+      c.appendChild(kk); c.appendChild(vv);
+      grid.appendChild(c);
+      if(vspan) watch(vspan, function(){ vv.textContent = txt(vspan); });
+    });
+    box.appendChild(sec2);
+  }
+
+  /* ③ 按钮 */
+  var btns = panel.querySelectorAll('.btns button');
+  if(btns.length){
+    var sec3 = document.createElement('div'); sec3.className = 'dsec';
+    sec3.innerHTML = '<div class="t">动作</div><div class="dbtns"></div>';
+    var barg = sec3.querySelector('.dbtns');
+    Array.prototype.forEach.call(btns, function(b){
+      var nb = document.createElement('button');
+      nb.textContent = txt(b);
+      nb.className = b.classList.contains('on') ? 'on' : '';
+      nb.addEventListener('click', function(){ b.click(); });
+      watch(b, function(){
+        nb.className = b.classList.contains('on') ? 'on' : '';
+        var t = txt(b);
+        if(t && nb.textContent !== t){ nb.textContent = t; nb.title = t; }
+      });
+      barg.appendChild(nb);
+    });
+    box.appendChild(sec3);
+  }
+
+  var hint = document.createElement('div');
+  hint.className = 'dsec';
+  hint.innerHTML = '<div class="t">提示</div><div class="empty">'
+    + '本面板直接驱动画布模块内部的同一组控件，两边永远同步。'
+    + '按 <code>\\</code> 或右上角按钮可收起。</div>';
+  box.appendChild(hint);
+}
+
+/* ---------- 本体页（整页 iframe）的右侧面板 ---------- */
+function buildFrameDock(box, v){
+  var sec = document.createElement('div'); sec.className = 'dsec';
+  sec.innerHTML = '<div class="t">这一页怎么用</div><div class="empty">' + FRAME_NOTE[v] + '</div>';
+  box.appendChild(sec);
+
+  var sec2 = document.createElement('div'); sec2.className = 'dsec';
+  sec2.innerHTML = '<div class="t">其它本体页</div><div class="dbtns"></div>';
+  var arg = sec2.querySelector('.dbtns');
+  ['v9', 'v10', 'v11'].forEach(function(k){
+    if(k === v) return;
+    var meta = VIEWS.filter(function(x){ return x.id === k; })[0];
+    var b = document.createElement('button');
+    b.textContent = meta.roman + ' ' + meta.name.replace('本体·', '');
+    b.addEventListener('click', function(){ show(k); });
+    arg.appendChild(b);
+  });
+  box.appendChild(sec2);
+
+  var sec3 = document.createElement('div'); sec3.className = 'dsec';
+  sec3.innerHTML = '<div class="t">提示</div><div class="empty">'
+    + FRAME_TIP
+    + '本页是<b>独立整页</b>，参数就在页面内部，不镜像到这个面板 —— '
+    + '因为它的控件是浮窗与分级页签，硬搬过来会丢一半状态。</div>';
+  box.appendChild(sec3);
+}
+
+/* ---------- 总览页自己的两条参数 ---------- */
+var ovState = {eps:0, V:400, showVortex:true};
+function buildOverviewDock(box){
+  var sec = document.createElement('div'); sec.className = 'dsec';
+  sec.innerHTML = '<div class="t">场非对称度</div>';
+  var d1 = document.createElement('label'); d1.className = 'drow';
+  d1.innerHTML = '<div class="lab"><span>上下场强差 ε</span><span class="v" id="ovEpsV">0.00</span></div>';
+  var r1 = document.createElement('input');
+  r1.type = 'range'; r1.min = 0; r1.max = 100; r1.step = 1; r1.value = 0;
+  r1.addEventListener('input', function(){
+    ovState.eps = +r1.value / 100;
+    $('ovEpsV').textContent = ovState.eps.toFixed(2);
+    ovRedraw();
+  });
+  d1.appendChild(r1); sec.appendChild(d1);
+
+  var t2 = document.createElement('div'); t2.className = 't'; t2.textContent = '来流';
+  var d2 = document.createElement('label'); d2.className = 'drow';
+  d2.innerHTML = '<div class="lab"><span>介质速度 V</span><span class="v" id="ovVV">400 km/s</span></div>';
+  var r2 = document.createElement('input');
+  r2.type = 'range'; r2.min = 50; r2.max = 800; r2.step = 10; r2.value = 400;
+  r2.addEventListener('input', function(){
+    ovState.V = +r2.value;
+    $('ovVV').textContent = ovState.V + ' km/s';
+    ovRedraw();
+  });
+  d2.appendChild(r2);
+  sec.appendChild(t2); sec.appendChild(d2);
+  box.appendChild(sec);
+
+  var sec3 = document.createElement('div'); sec3.className = 'dsec';
+  sec3.innerHTML = '<div class="t">读数</div><div class="dread">'
+    + '<div class="c"><div class="k">净推力方向</div><div class="v" id="ovDir">—</div></div>'
+    + '<div class="c"><div class="k">对称性</div><div class="v" id="ovSym">—</div></div>'
+    + '<div class="c"><div class="k">R_mp / R</div><div class="v" id="ovRmp">—</div></div>'
+    + '<div class="c"><div class="k">判据 T/D</div><div class="v" id="ovTD">—</div></div>'
+    + '</div>';
+  box.appendChild(sec3);
+
+  var sec4 = document.createElement('div'); sec4.className = 'dsec';
+  sec4.innerHTML = '<div class="t">提示</div><div class="empty">'
+    + '把 ε 从 0 拖到 0.6：上下绕流不再对称，横向出现净力分量 —— 这正是'
+    + '「姿态控制靠打格」的唯象版本。ε=0 时净横向力恒为 0。</div>';
+  box.appendChild(sec4);
+  ovRedraw();
+}
+
+/* ---------- 总览示意图 ---------- */
+var ovCv, ovCtx, ovT = 0, ovRaf = null;
+function ovInit(){
+  ovCv = $('cvOv');
+  if(!ovCv) return;
+  ovCtx = ovCv.getContext('2d');
+  if(!ovRaf) ovLoop();
+}
+function ovLoop(){
+  ovRaf = requestAnimationFrame(ovLoop);
+  if(typeof ACTIVE !== 'undefined' && ACTIVE !== 'v1') return;
+  ovT += 1;
+  ovRedraw();
+}
+function ovRedraw(){
+  if(!ovCtx) return;
+  var W = ovCv.width, H = ovCv.height, g = ovCtx;
+  var eps = ovState.eps, V = ovState.V;
+
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = '#fbfdff'; g.fillRect(0, 0, W, H);
+
+  var cx = W * 0.58, cy = H * 0.50;
+  var R = 52;                                  // 超导环像素半径（示意）
+  var Rmp = R * (1.35 + 1.6 * Math.sqrt(400 / V));   // 示意：V 越小磁层顶越大
+
+  // 磁层顶（蛋形 / 钝头朝上游）
+  var top = Rmp * (1 - 0.55 * eps), bot = Rmp * (1 + 0.30 * eps);
+  g.beginPath();
+  g.moveTo(cx + Rmp * 1.9, cy);                                  // 尾尖
+  g.bezierCurveTo(cx + Rmp * 0.9, cy - top * 1.02, cx - Rmp * 0.65, cy - top, cx - Rmp * 1.0, cy);
+  g.bezierCurveTo(cx - Rmp * 0.65, cy + bot, cx + Rmp * 0.9, cy + bot * 1.02, cx + Rmp * 1.9, cy);
+  g.closePath();
+
+  // 来流流线：绕磁层顶偏折；虚线相位随时间推进 ⟹ 看得出"流"
+  var dyAt = function(x, y0){
+    var dxr = x - cx;
+    var env = Math.exp(-Math.pow((dxr - Rmp * 0.10) / (Rmp * 0.95), 2));
+    var sgn = (y0 < cy) ? -1 : 1;
+    var half = (y0 < cy) ? top : bot;
+    var prox = Math.max(0, 1 - Math.abs(y0 - cy) / (Rmp * 1.30));
+    var asym = (y0 < cy ? -1 : 1) * eps * Rmp * 0.55;
+    return sgn * env * prox * half * 0.62 + asym * env * prox;
+  };
+  g.save();
+  g.lineWidth = 1.15;
+  g.setLineDash([15, 11]);
+  g.lineDashOffset = -((ovT * (V / 95)) % 26);
+  for(var li = 0; li <= 15; li++){
+    var y0 = 30 + li * (H - 72) / 15;
+    g.beginPath();
+    for(var x = -10; x <= W + 10; x += 7){
+      var yy = y0 + dyAt(x, y0);
+      if(x < 0){ g.moveTo(x, yy); } else { g.lineTo(x, yy); }
+    }
+    g.strokeStyle = (li % 2 === 0) ? 'rgba(96,128,168,.45)' : 'rgba(120,150,190,.30)';
+    g.stroke();
+  }
+  g.restore();
+
+  // 磁层顶填充（画在流线之上 ⟹ 壳内没有流线，"介质被挡在外面"才看得出来）
+  g.beginPath();
+  g.moveTo(cx + Rmp * 1.9, cy);
+  g.bezierCurveTo(cx + Rmp * 0.9, cy - top * 1.02, cx - Rmp * 0.65, cy - top, cx - Rmp * 1.0, cy);
+  g.bezierCurveTo(cx - Rmp * 0.65, cy + bot, cx + Rmp * 0.9, cy + bot * 1.02, cx + Rmp * 1.9, cy);
+  g.closePath();
+  g.fillStyle = 'rgba(246,250,254,0.94)'; g.fill();
+  g.fillStyle = 'rgba(0,86,143,0.045)'; g.fill();
+  g.strokeStyle = 'rgba(0,86,143,0.55)'; g.lineWidth = 1.7; g.stroke();
+
+  // 超导环（画在填充之上，才不会被壳挡住）
+  g.save(); g.translate(cx, cy); g.scale(0.30, 1.0);
+  g.beginPath(); g.arc(0, 0, R, 0, Math.PI * 2);
+  g.strokeStyle = '#875f00'; g.lineWidth = 7; g.stroke();
+  g.restore();
+
+  // 尾迹涡环
+  if(ovState.showVortex){
+    for(var k = 0; k < 4; k++){
+      var xr = cx + Rmp * (1.75 + k * 0.42) + ((ovT * 0.9) % (Rmp * 0.42));
+      var rr = Rmp * (0.30 - k * 0.045);
+      g.beginPath(); g.ellipse(xr, cy, rr * 0.52, rr, 0, 0, Math.PI * 2);
+      g.strokeStyle = 'rgba(90,60,150,' + (0.42 - k * 0.08) + ')'; g.lineWidth = 1.5; g.stroke();
+    }
+  }
+
+  // 推力箭头（净力）
+  var Tnet = 0.42 * (1 + eps * 2.1) * (V / 400);        // 唯象示意
+  var ax = cx + Rmp * 0.15;
+  g.beginPath(); g.moveTo(ax, cy + H * 0.30); g.lineTo(ax, cy + H * 0.30 - 9 - Tnet * 54);
+  g.strokeStyle = '#0a7f6b'; g.lineWidth = 3; g.stroke();
+  g.beginPath();
+  var ty = cy + H * 0.30 - 9 - Tnet * 54;
+  g.moveTo(ax, ty - 8); g.lineTo(ax - 5, ty + 2); g.lineTo(ax + 5, ty + 2); g.closePath();
+  g.fillStyle = '#0a7f6b'; g.fill();
+  g.fillStyle = '#0a7f6b'; g.font = 'bold 12px Consolas,monospace'; g.textAlign = 'left';
+  g.fillText('T ≈ ' + (Tnet).toFixed(2) + ' 单位', ax + 9, ty + 4);
+
+  // 横向力（ε>0）
+  if(eps > 0.02){
+    var fy = (cy - top) * 0.30 - 8;
+    g.beginPath(); g.moveTo(cx - Rmp * 0.55, cy - 6); g.lineTo(cx - Rmp * 0.55 - 0, cy - 6 - (10 + eps * 62));
+    g.strokeStyle = '#a3300c'; g.lineWidth = 2.6; g.stroke();
+    g.fillStyle = '#a3300c'; g.font = 'bold 11.5px Consolas,monospace';
+    g.fillText('横向 F⊥ ∝ ε', cx - Rmp * 0.55 - 4, cy - 14 - eps * 62);
+  }
+
+  // 标尺与文字
+  g.setLineDash([5, 5]); g.strokeStyle = 'rgba(120,140,170,.55)'; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(cx - Rmp, cy); g.lineTo(cx + Rmp, cy); g.stroke();
+  g.setLineDash([]);
+  g.strokeStyle = 'rgba(200,120,20,.8)';
+  g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Rmp, cy - 12); g.stroke();
+  g.fillStyle = '#875f00'; g.font = '11.5px Consolas,monospace'; g.textAlign = 'center';
+  g.fillText('R_mp', cx + Rmp * 0.62, cy - 20);
+
+  g.textAlign = 'left'; g.font = '12px Consolas,monospace'; g.fillStyle = '#5b6b80';
+  g.fillText('来流：ρ, V（介质）', 14, 24);
+  g.fillText('超导环：B₀, R', 14, 44);
+  g.fillStyle = '#0a7f6b'; g.fillText('▲ 净推力', 14, 66);
+  g.fillStyle = '#00568f'; g.textAlign = 'center';
+  g.fillText('磁层顶 = 磁压与动压的平衡面（介质被挡在外面，不进入）', W / 2, H - 18);
+
+  // 读数
+  var dirEl = $('ovDir'), symEl = $('ovSym'), rmpEl = $('ovRmp'), tdEl = $('ovTD');
+  if(dirEl){
+    dirEl.textContent = eps < 0.02 ? '纯轴向 −x' : '轴向 + 偏 ' + (eps * 32).toFixed(0) + '°';
+    symEl.textContent = eps < 0.02 ? '对称' : '上下差 ' + (eps * 100).toFixed(0) + '%';
+    rmpEl.textContent = (Rmp / R).toFixed(2) + ' ×';
+    tdEl.textContent = '0.72';
+  }
+}
+
+/* ---------- 快捷键 / 顶栏 ---------- */
+function toggleDock(){
+  document.body.classList.toggle('dock-collapsed');
+  autoCollapsed = false;                 /* 用户手动接管，离开本体页不再自动还原 */
+  var c = document.body.classList.contains('dock-collapsed');
+  try{ localStorage.setItem('koilon.dock', c ? '0' : '1'); }catch(e){}
+}
+$('dockToggle').addEventListener('click', toggleDock);
+$('bDock').addEventListener('click', toggleDock);
+$('bPrint').addEventListener('click', function(){ window.print(); });
+
+function collect(){
+  var out = {view: ACTIVE, time: new Date().toISOString(), params:{}, readouts:{}};
+  var box = $('dockBody');
+  box.querySelectorAll('.drow').forEach(function(d){
+    var k = txt(d.querySelector('.lab span'));
+    var v = txt(d.querySelector('.lab .v'));
+    out.params[k] = v;
+  });
+  box.querySelectorAll('.dread .c').forEach(function(c){
+    out.readouts[txt(c.querySelector('.k'))] = txt(c.querySelector('.v'));
+  });
+  return out;
+}
+function exportJSON(){
+  var data = collect();
+  var blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'koilon_' + ACTIVE + '_' + Date.now() + '.json';
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500);
+}
+$('bExport').addEventListener('click', exportJSON);
+$('dockExport').addEventListener('click', exportJSON);
+
+$('dockReset').addEventListener('click', function(){
+  var m = mounted[ACTIVE];
+  if(m){
+    var rb = m.shadow.getElementById('breset');
+    if(rb){ rb.click(); }
+    else{
+      var host = m.host; host.innerHTML = '';
+      // 重建 shadow（删除原 shadow 无法撤销，改为重新挂载到新的宿主节点）
+      var fresh = document.createElement('div');
+      fresh.className = 'modhost'; fresh.setAttribute('data-modhost', ACTIVE);
+      fresh.dataset.mod = m.key;
+      host.parentNode.replaceChild(fresh, host);
+      delete mounted[ACTIVE];
+      buildDock(ACTIVE);
+    }
+    buildDock(ACTIVE);
+  } else if(ACTIVE === 'v1'){
+    ovState.eps = 0; ovState.V = 400; buildDock('v1');
+  } else if(FRAMES[ACTIVE]){
+    /* 本体页的「重置本页」= 重新加载那一帧（它自己的重置在页内） */
+    var ifr = document.querySelector('iframe[data-frame="' + ACTIVE + '"]');
+    if(ifr){ ifr.removeAttribute('src'); loadFrame(ACTIVE); }
+  }
+});
+
+/* 「新窗口打开」：本体页在 iframe 里被限高，想放大就开独立窗口 */
+document.addEventListener('click', function(e){
+  var t = e.target;
+  while(t && t !== document.body && !(t.getAttribute && t.getAttribute('data-open'))){
+    t = t.parentNode;
+  }
+  if(t && t.getAttribute && t.getAttribute('data-open')){
+    window.open(encodeURI(t.getAttribute('data-open')), '_blank');
+  }
+});
+
+document.addEventListener('keydown', function(e){
+  if(e.key === '\\' && !/input|textarea/i.test(e.target.tagName)) toggleDock();
+});
+
+/* ---------- 启动 ---------- */
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.addEventListener('click', function(){ show(b.dataset.v); });
+});
+/* 记住面板折叠状态；?fresh=1 时忽略存档（验收探针用，保证每次从同一初态跑） */
+try{
+  var __dockPref = /[?&]fresh=1/.test(location.search) ? null
+                 : localStorage.getItem('koilon.dock');
+  if(__dockPref === '0') document.body.classList.add('dock-collapsed');
+}catch(e){}
+
+var hash = (location.hash || '').replace('#','');
+var startV = VIEWS.some(function(x){ return x.id === hash; }) ? hash : 'v1';
+ovInit();
+show(startV);
+
+/* 带 #v9 这类锚点打开时，浏览器会在 load 之后再做一次「滚到锚点」，
+   把首屏顶到 section 顶部、标题被切掉。这里补一次归零。 */
+window.addEventListener('load', function(){
+  window.scrollTo(0, 0);
+  setTimeout(function(){ window.scrollTo(0, 0); }, 0);   /* 同上：片段滚动在 load 之后才发生 */
+});
+
+window.addEventListener('hashchange', function(){
+  var h = (location.hash || '').replace('#','');
+  if(VIEWS.some(function(x){ return x.id === h; }) && h !== ACTIVE) show(h);
+});
+
+/* 让外部探针能读状态 */
+window.__KOILON_STATE = function(){
+  var fr = {};
+  Object.keys(FRAMES).forEach(function(k){
+    var f = document.querySelector('iframe[data-frame="' + k + '"]');
+    fr[k] = f ? (f.getAttribute('src') ? 1 : 0) : -1;   /* -1 = 没这个 iframe，1 = 已挂 src */
+  });
+  return {active: ACTIVE, mounted: Object.keys(mounted),
+          dockRows: document.querySelectorAll('#dockBody .drow').length,
+          dockBtns: document.querySelectorAll('#dockBody .dbtns button').length,
+          dockCollapsed: document.body.classList.contains('dock-collapsed'),
+          frames: fr, views: VIEWS.length,
+          tabs: document.querySelectorAll('#tabs button').length,
+          viewsInDom: document.querySelectorAll('section.view').length};
+};
+})();
+</script>
+</body>
+</html>

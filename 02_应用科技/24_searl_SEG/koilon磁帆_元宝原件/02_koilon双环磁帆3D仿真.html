@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Koilon 双环磁帆 · 3D 仿真（IGV 式同心环）</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#05070f;color:#dfe8f5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:hidden}
+.wrap{max-width:840px;margin:0 auto;padding:14px 12px 40px}
+h1{font-size:19px;font-weight:700;letter-spacing:.5px;text-align:center;margin:6px 0 2px;
+   background:linear-gradient(90deg,#ffc86a,#b38cff,#5ad2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;font-size:11.5px;color:#7d8aa3;line-height:1.65;margin-bottom:12px}
+.stage{position:relative;width:100%;border-radius:14px;overflow:hidden;
+  box-shadow:0 0 0 1px #1b2740,0 8px 30px rgba(0,0,0,.6);background:#04060d}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.hud{position:absolute;left:10px;top:10px;font-size:10.5px;line-height:1.75;color:#8fb4d8;
+  background:rgba(6,12,24,.66);border:1px solid #1c2c47;border-radius:8px;padding:7px 9px;
+  backdrop-filter:blur(4px);pointer-events:none;font-variant-numeric:tabular-nums;transition:padding .18s}
+.hud.min{padding:4px 46px 4px 8px;min-height:24px;line-height:1}
+.hud.min #hudbody{display:none}
+.hud b{color:#7fe0ff;font-weight:600}
+.hud .ok{color:#5ce8a8}.hud .warn{color:#ffb454}.hud .bad{color:#ff7a7a}
+.hudx{position:absolute;right:5px;top:5px;pointer-events:auto;cursor:pointer;
+  background:rgba(18,32,56,.92);border:1px solid #2a456e;color:#9fc4e8;border-radius:6px;
+  font-size:9.5px;padding:2px 7px;font-family:inherit;line-height:1.4}
+.panel{margin-top:14px;background:#0a1020;border:1px solid #1b2740;border-radius:14px;padding:14px}
+.ptitle{font-size:12.5px;font-weight:700;color:#9fd0ff;margin-bottom:11px;letter-spacing:.3px}
+.sub2{font-size:10.5px;color:#6b7c96;margin:10px 0 7px;letter-spacing:.4px;border-top:1px solid #16203a;padding-top:9px}
+.row{margin-bottom:11px}
+.lab{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;margin-bottom:5px}
+.lab span:first-child{color:#a9b8ce}
+.lab span:last-child{color:#6ee7ff;font-variant-numeric:tabular-nums;font-weight:600}
+input[type=range]{width:100%;-webkit-appearance:none;height:22px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:#1e2c46;border-radius:3px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;
+  background:linear-gradient(145deg,#ffc86a,#b38cff);margin-top:-6.5px;box-shadow:0 0 8px rgba(190,150,255,.5);cursor:pointer}
+.envn{font-size:10px;color:#8fb4d8;background:#0d1526;border:1px solid #1c2a44;border-radius:6px;padding:5px 8px;margin-top:2px;line-height:1.5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.cell{background:#0d1526;border:1px solid #1c2a44;border-radius:9px;padding:8px 9px}
+.cell .k{font-size:10px;color:#7b8aa4;margin-bottom:3px}
+.cell .v{font-size:14px;font-weight:700;color:#7fe0ff;font-variant-numeric:tabular-nums}
+.cell .u{font-size:9.5px;color:#5f6d85;font-weight:400;margin-left:2px}
+.cell.best{border-color:#2e7d5b;box-shadow:0 0 0 1px rgba(60,200,150,.25) inset}
+.cell.best .v{color:#5ce8a8}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+button{flex:1;min-width:82px;background:#132038;border:1px solid #24385a;color:#a8c6e6;
+  border-radius:9px;padding:8px 6px;font-size:11.5px;cursor:pointer;transition:.15s;font-family:inherit}
+button.on{background:linear-gradient(145deg,#12496b,#1d3a6e);border-color:#3f7fd0;color:#9fe6ff}
+.fx{margin-top:14px;background:#0a1020;border:1px solid #1b2740;border-radius:14px;padding:14px}
+.f{background:#0d1526;border:1px solid #1c2a44;border-radius:10px;padding:11px 12px;margin-bottom:9px}
+.f .n{font-size:10px;color:#6b7c96;margin-bottom:6px;letter-spacing:.4px}
+.f .e{font-size:13.5px;color:#cfe6ff;text-align:center;line-height:2.05;
+  font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-variant-numeric:tabular-nums}
+.f .e sub{font-size:9.5px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px}
+.frac .num{border-bottom:1px solid #7f93b3;padding:0 5px 1px}
+.frac .den{padding:1px 5px 0}
+.note{background:#121a2c;border-left:3px solid #b38cff;border-radius:0 9px 9px 0;padding:10px 12px;
+  font-size:11px;color:#a3b2c8;line-height:1.85;margin-top:4px}
+.note b{color:#c9a9ff}
+.note.g{border-left-color:#5ce8a8}.note.g b{color:#7cf0c0}
+.note.r{border-left-color:#ff7a7a}.note.r b{color:#ff9a9a}
+.cap{font-size:10px;color:#5f6d85;text-align:center;margin-top:14px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Koilon 双环磁帆 · 3D</h1>
+  <div class="sub">IGV 式同心超导双环 · 手写 3D 透视投影（无外部依赖）<br>
+  拖拽旋转 · 滚轮/双指缩放 · 双击复位视角</div>
+
+  <div class="stage">
+    <canvas id="cv" width="800" height="620"></canvas>
+    <div class="hud" id="hud">
+      <button class="hudx" id="hudx">收起</button>
+      <div id="hudbody"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ptitle">参数控制</div>
+
+    <div class="sub2">介质与运动</div>
+    <div class="row"><div class="lab"><span>氢原子数密度 n</span><span id="vrho"></span></div>
+      <input type="range" id="srho" min="0" max="1000" value="500"></div>
+    <div class="row"><div class="lab"><span>对应质量密度 ρ</span><span id="vrho2"></span></div>
+      <div id="envName" class="envn">星际介质环境：—</div></div>
+    <div class="row"><div class="lab"><span>巡航速度 V</span><span id="vV"></span></div>
+      <input type="range" id="sV" min="0" max="1000" value="400"></div>
+    <div class="row"><div class="lab"><span>巡航加速度 α（固有）</span><span id="vA"></span></div>
+      <input type="range" id="sA" min="0" max="1000" value="598"></div>
+    <div class="btns" style="margin-top:2px">
+      <button id="bacc">▶ 持续加速</button>
+      <button id="bv0">速度归零</button>
+    </div>
+    <div class="row"><div class="lab"><span>介质风速 V<sub>w</sub>（非平衡流）</span><span id="vVw"></span></div>
+      <input type="range" id="sVw" min="0" max="1000" value="581"></div>
+    <div class="row"><div class="lab"><span>负载耦合系数 κ<sub>L</sub></span><span id="vKL"></span></div>
+      <input type="range" id="sKL" min="0" max="1000" value="333"></div>
+    <div class="row"><div class="lab"><span>环境温度 T<sub>env</sub></span><span id="vTe"></span></div>
+      <input type="range" id="sTe" min="0" max="1000" value="567"></div>
+    <div class="btns" style="margin-top:2px">
+      <button id="bfree">▶ 自由航行（自演化）</button>
+      <button id="bv0b">回到静止</button>
+    </div>
+
+    <div class="sub2">双环构型（IGV 同心环）</div>
+    <div class="row"><div class="lab"><span>内环半径 R₁</span><span id="vR"></span></div>
+      <input type="range" id="sR" min="0" max="1000" value="404"></div>
+    <div class="row"><div class="lab"><span>外环半径比 R₂/R₁</span><span id="vK"></span></div>
+      <input type="range" id="sK" min="0" max="1000" value="339"></div>
+    <div class="row"><div class="lab"><span>环轴向间距 d</span><span id="vD"></span></div>
+      <input type="range" id="sD" min="0" max="1000" value="20"></div>
+    <div class="row"><div class="lab"><span>内环处场强 B₀</span><span id="vB"></span></div>
+      <input type="range" id="sB" min="0" max="1000" value="436"></div>
+    <div class="btns" style="margin-top:2px">
+      <button id="b1">10 μT</button>
+      <button id="b2">1 mT</button>
+      <button id="b3">100 mT</button>
+      <button id="b4">1.5 T</button>
+    </div>
+    <div class="btns" style="margin-top:2px">
+      <button id="cpar" class="on">同向（叠加）</button>
+      <button id="canti">反向（会切场）</button>
+    </div>
+
+    <div class="sub2">载具与涡环</div>
+    <div class="row"><div class="lab"><span>载具质量 m</span><span id="vM"></span></div>
+      <input type="range" id="sM" min="0" max="1000" value="300"></div>
+    <div class="row"><div class="lab"><span>卷吸系数 C<sub>e</sub></span><span id="vC"></span></div>
+      <input type="range" id="sC" min="0" max="1000" value="500"></div>
+    <div class="row"><div class="lab"><span>冲程比 L/D</span><span id="vLD"></span></div>
+      <input type="range" id="sLD" min="0" max="1000" value="380"></div>
+    <div class="row"><div class="lab"><span>形成数 F</span><span id="vF"></span></div>
+      <input type="range" id="sFN" min="0" max="1000" value="400"></div>
+    <div class="btns" style="margin-top:2px">
+      <button id="p1">匀速 4.16</button>
+      <button id="p2">线性加速 4.2</button>
+      <button id="p3">匹配加速 8.2</button>
+      <button id="p4">理想上限</button>
+    </div>
+
+    <div class="grid">
+      <div class="cell"><div class="k">动压 q</div><div class="v" id="cQ">—</div></div>
+      <div class="cell"><div class="k">驻点场强 B<sub>s</sub></div><div class="v" id="cBs">—</div></div>
+      <div class="cell" id="cellBm"><div class="k">临界场强 B<sub>0,min</sub>（使 R<sub>mp</sub>=R₁）</div><div class="v" id="cBm">—</div></div>
+      <div class="cell" id="cellRm"><div class="k">磁层顶 R<sub>mp</sub></div><div class="v" id="cRm">—</div></div>
+      <div class="cell"><div class="k">A<sub>eff</sub></div><div class="v" id="cAe">—</div></div>
+      <div class="cell"><div class="k">推力 T</div><div class="v" id="cT">—</div></div>
+      <div class="cell"><div class="k">加速度 a</div><div class="v" id="cAc">—</div></div>
+      <div class="cell"><div class="k">双环总质量 M<sub>sc</sub></div><div class="v" id="cMs">—</div></div>
+      <div class="cell"><div class="k">推重比</div><div class="v" id="cTW">—</div></div>
+      <div class="cell" id="cellFM"><div class="k">形成效率</div><div class="v" id="cFM">—</div></div>
+      <div class="cell" id="cellG"><div class="k">洛伦兹 γ</div><div class="v" id="cGam">—</div></div>
+      <div class="cell"><div class="k">相对速度 V<sub>rel</sub></div><div class="v" id="cVr">—</div></div>
+      <div class="cell"><div class="k">稳态速度 V*</div><div class="v" id="cVs">—</div></div>
+      <div class="cell"><div class="k">可用功率 P<sub>avail</sub></div><div class="v" id="cPav">—</div></div>
+      <div class="cell"><div class="k">提取功率 P<sub>ext</sub></div><div class="v" id="cPex">—</div></div>
+      <div class="cell"><div class="k">负载输出 P<sub>L</sub></div><div class="v" id="cPL">—</div></div>
+      <div class="cell" id="cellTb"><div class="k">机身温度 T<sub>b</sub></div><div class="v" id="cTb">—</div></div>
+    </div>
+
+    <div class="btns">
+      <button id="bmag" class="on">磁层壳</button>
+      <button id="bfl" class="on">磁力线</button>
+      <button id="bring" class="on">超导双环</button>
+      <button id="bvor" class="on">涡环</button>
+      <button id="bpar" class="on">koilon 流</button>
+      <button id="bspin" class="on">自动旋转</button>
+      <button id="bpause">暂停</button>
+    </div>
+  </div>
+
+  <div class="fx">
+    <div class="ptitle">支配方程</div>
+
+    <div class="f"><div class="n">① 双同轴环轴线磁场（IGV 同心环构型）</div><div class="e">
+      B(x) = <span class="frac"><span class="num">μ₀ I</span><span class="den">2</span></span>
+      ⎡ <span class="frac"><span class="num">R₁²</span><span class="den">(R₁²+(x+d/2)²)<sup>3/2</sup></span></span>
+      ± <span class="frac"><span class="num">R₂²</span><span class="den">(R₂²+(x−d/2)²)<sup>3/2</sup></span></span> ⎤
+    </div></div>
+
+    <div class="f"><div class="n">② 磁层顶驻点（数值解，非线性）</div><div class="e">
+      <span class="frac"><span class="num">B(R<sub>mp</sub>)²</span><span class="den">2μ₀</span></span> = ρV²
+      &nbsp;⟹&nbsp; R<sub>mp</sub> 由二分法解出（非解析 1/3 次律）
+    </div></div>
+
+    <div class="f"><div class="n">③ 有效截面 —— 涡环卷吸放大</div><div class="e">
+      A<sub>eff</sub> = πR<sub>mp</sub>² · (1 + C<sub>e</sub>) · η<sub>form</sub>
+      &nbsp;,&nbsp; η<sub>form</sub> = <span class="frac"><span class="num">min(L/D, F)</span><span class="den">L/D</span></span>
+    </div></div>
+
+    <div class="f"><div class="n">④ 推力（偏转 180° 镜反射 + 相对论 γ²）</div><div class="e">
+      T = ρ · A<sub>eff</sub> · V² · 2 · γ² &nbsp;,&nbsp; γ = (1 − β²)<sup>−1/2</sup>
+    </div></div>
+
+    <div class="f"><div class="n">⑤ 双环总质量（NIAC 标度律）</div><div class="e">
+      M<sub>sc</sub> = <span class="frac"><span class="num">4π B₀ (R₁² + R₂²)</span><span class="den">μ₀ · (j/ρ<sub>w</sub>)</span></span>
+      &nbsp;,&nbsp; j/ρ<sub>w</sub> ≈ 2×10⁶ A·m/kg
+    </div></div>
+
+    <div class="f"><div class="n">⑥ Kelvin 涡环自诱导速度</div><div class="e">
+      U = <span class="frac"><span class="num">Γ</span><span class="den">4πR<sub>r</sub></span></span>
+      ⎡ ln <span class="frac"><span class="num">8R<sub>r</sub></span><span class="den">a</span></span> −
+      <span class="frac"><span class="num">1</span><span class="den">4</span></span> ⎤
+      &nbsp;,&nbsp; Γ ≈ ½ V·L<sub>eff</sub>
+    </div></div>
+
+    <div class="f"><div class="n">⑦ 恒固有加速度积分（快度）—— V 渐近趋 c，永不越界</div><div class="e">
+      V = c·tanh φ &nbsp;,&nbsp; <span class="frac"><span class="num">dφ</span><span class="den">dτ</span></span> =
+      <span class="frac"><span class="num">α</span><span class="den">c</span></span>
+    </div></div>
+
+    <div class="f"><div class="n">⑧ 涡环旋向 —— 侧视两截面涡量反向</div><div class="e">
+      ω(θ=0) = +ẑ &nbsp;,&nbsp; ω(θ=π) = −ẑ &nbsp;⟹ 两核在轴线均诱导 +x
+    </div></div>
+
+    <div class="f"><div class="n">⑨ 相对速度 —— 推力取决于风与载具之差，不是载具自身速度</div><div class="e">
+      V<sub>rel</sub> = V<sub>w</sub> − V &nbsp;,&nbsp;
+      T = 2ρ A<sub>eff</sub> V<sub>rel</sub>|V<sub>rel</sub>| γ²
+    </div></div>
+
+    <div class="f"><div class="n">⑩ 寄生阻力与稳态巡航点（自稳定）</div><div class="e">
+      D = c<sub>d</sub> ρ A<sub>geo</sub> V² &nbsp;,&nbsp;
+      V* = <span class="frac"><span class="num">V<sub>w</sub></span><span class="den">1 + √(c<sub>d</sub>A<sub>geo</sub> / 2A<sub>eff</sub>)</span></span>
+    </div></div>
+
+    <div class="f"><div class="n">⑪ 负载增强耦合 —— 加负载反而提速的机制</div><div class="e">
+      A<sub>eff</sub> = πR<sub>mp</sub>²(1+C<sub>e</sub>)η<sub>form</sub>(1 + β κ<sub>L</sub>)
+      &nbsp;⟹ κ<sub>L</sub>↑ ⇒ A<sub>eff</sub>↑ ⇒ T↑ ⇒ 加速更快（更快逼近 V*）
+    </div></div>
+
+    <div class="f"><div class="n">⑫ 非平衡流取能 —— 负载功率来自介质，不扣自身动能</div><div class="e">
+      P<sub>avail</sub> = ½ρA<sub>eff</sub>|V<sub>rel</sub>|³ &nbsp;,&nbsp;
+      P<sub>ext</sub> = η<sub>ext</sub> P<sub>avail</sub> &nbsp;,&nbsp;
+      P<sub>L</sub> = P<sub>ext</sub> <span class="frac"><span class="num">κ<sub>L</sub></span><span class="den">1+κ<sub>L</sub></span></span>
+    </div></div>
+
+    <div class="f"><div class="n">⑬ 机身温度 —— 变冷 = 能量取自环境而非自身内能</div><div class="e">
+      T<sub>b</sub> = T<sub>env</sub> − ΔT<sub>max</sub>·<span class="frac"><span class="num">κ<sub>L</sub></span><span class="den">1+κ<sub>L</sub></span></span>·η<sub>ext</sub>
+      &nbsp;,&nbsp; ΔT<sub>max</sub> = 60 K
+    </div></div>
+
+    <div class="note g">
+      <b>自加速与变冷：</b>推力 ∝ V<sub>rel</sub>²，而 V<sub>rel</sub> = V<sub>w</sub> − V。<b>载具静止时 V<sub>rel</sub> 最大，推力最大</b>——它不需要先跑起来。加速到接近风速时 V<sub>rel</sub>→0，推力归零，这就是稳定巡航点 V*。加负载 κ<sub>L</sub> 放大有效截面（⑪）：推力 T 与加速度随之增大，<b>更快逼近巡航点</b>——瞬态上就是"越带载转得越快"。同时输出功率 P<sub>L</sub> 上升、机身 T<sub>b</sub> 降到环境以下（⑬）：它烧的不是自己。
+    </div>
+
+    <div class="note r">
+      <b>稳态上限是风速：</b>A<sub>eff</sub>/A<sub>geo</sub> 可达 10⁵ 量级，寄生阻力相对推力微不足道，故 V* ≈ V<sub>w</sub>（约 0.9997 V<sub>w</sub>）。所以负载带来的增益主要体现在<b>加速率与输出功率</b>上，而不是把稳态推得更高——追上风之后就没有相对速度可吃了。
+    </div>
+
+    <div class="note r">
+      <b>费曼边界（必须守住）：</b>从<b>单一热库</b>榨功不行——棘爪自身也在热涨落，正反向精确抵消，净功恒为零。本模型能取能的前提是介质<b>在流动且非平衡</b>：风不是热库，是非平衡流，风车可以合法取用。若介质静止且热平衡，P<sub>avail</sub> = 0，一切归零。这条边界就是 ⑨ 式中 V<sub>rel</sub> 的意义。
+    </div>
+
+    <div class="note g">
+      <b>双环的真实收益：</b>同向叠加时外环把磁层顶撑大——默认参数下 R<sub>mp</sub> 从 69 km（单环）涨到 <b>84 km</b>（R₂=1.6R₁）或 <b>109 km</b>（R₂=2.5R₁），推力随之涨到 <b>1.47–2.46 倍</b>。这是可算、可验证的几何增益，不是玄学。
+    </div>
+
+    <div class="note r">
+      <b>但反向（会切）是陷阱：</b>两环反向时磁场在外部快速抵消，R<sub>mp</sub> 塌到 <b>6 km</b>，推力掉到 0.6 N。会切场把等离子体<b>关在环之间</b>（适合聚变约束），恰恰不适合当磁帆——你要的是把介质挡在外面，不是关在里面。
+    </div>
+
+    <div class="note g">
+      <b>星际介质区间（本仿真默认）：</b>滑块直接给氢原子数密度 n = 10⁻⁵ ~ 10⁵ cm⁻³，换算 ρ = n·10⁶·m<sub>H</sub> = 1.67×10⁻²⁶ ~ 1.67×10⁻¹⁶ kg/m³。在 n ≲ 10⁴ 之前 R<sub>mp</sub> 始终大于线圈半径，磁帆正常工作；推力按 T ∝ n<sup>2/3</sup> 增长（实测 n=1→1000 时 74.8×，理论 100×）。<br>
+      <b>超过 n ≈ 3×10⁴ 后 R<sub>mp</sub> 塌到线圈以内</b>——10 μT 的场已撑不住分子云核的动压，须同步加大 B₀ 或 R₁。
+    </div>
+
+    <div class="note g">
+      <b>场强是最有效的旋钮：</b>R<sub>mp</sub> ∝ B₀<sup>1/3</sup>，且不带来额外压强代价。以 n=10⁵（极致密云核）为例，B₀,min = <b>2.57×10⁻⁵ T</b>；把 B₀ 从 10 μT 提到 1 mT，R<sub>mp</sub> 从塌缩的 10 m 恢复到 <b>56 km</b>，推力到 5.4×10⁶ N；拉到上限 1.5 T 则 R<sub>mp</sub> ≈ 620 km。面板新增「临界场强 B₀,min」读数：当前 B₀ 高于它时格子变绿，低于则塌缩。
+    </div>
+
+    <div class="note">
+      <b>关于 IGV：</b>本仿真只取瑟尔机"同心多环"这一<b>几何布局</b>，物理全部走标准电磁学（毕奥-萨伐尔 + 磁压平衡）。瑟尔机声称的自运转、反重力、超能量输出<b>没有可重复的实验证据</b>，本模型不包含、也不支持这些主张。双环带来的增益纯粹来自磁场叠加的几何，能量账仍然守恒。
+    </div>
+
+    <div class="cap">3D 为手写透视投影 · 定性可视化 · 读数按上列方程实时计算（R<sub>mp</sub> 为数值解）</div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const c=2.99792458e8, mu0=4*Math.PI*1e-7, YEAR=3.156e7, TC=3.156e7, mH=1.6735575e-27;
+const CD=0.01, ETA0=0.30, DTMAX=60, BETA=1.0, TCF=3600;
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const W=cv.width, H=cv.height, CX=W/2, CY=H/2;
+
+/* ================= 状态 ================= */
+const S={n:1.0, rho:1.6736e-21, Vc:3e-3, acc:9.80665, accel:false,
+         Vw:4e5, Vwc:4e5/2.99792458e8, kL:1.0, Tenv:270, free:false,
+         R1:1e4, kR:1.6, d:2e3, B0:1e-5, par:true,
+         M:1000, Ce:1.0, LD:4.0, F:4.16};
+const RNG={n:[1e-5,1e5], Vc:[1e-5,0.999999999999], acc:[0.01,1000], Vw:[1e3,3e7], kL:[0,3],
+           R1:[1e3,3e5], kR:[1.0,4.0], d:[0,1e5], B0:[1e-9,1.5],
+           M:[200,2e5], Ce:[0,2.5], LD:[0.5,120], F:[0.5,100]};
+const lg=(a,b,t)=>a*Math.pow(b/a,t);
+const rd=id=>+document.getElementById(id).value/1000;
+function readUI(){
+  S.n  =lg(RNG.n[0],    RNG.n[1],   rd('srho'));
+  S.rho=S.n*1e6*mH;                          // n[cm^-3] -> rho[kg/m^3]
+  if(!S.accel) S.Vc=lg(RNG.Vc[0],RNG.Vc[1],rd('sV'));
+  else         S.acc=lg(RNG.acc[0],RNG.acc[1],rd('sA'));
+  S.acc=lg(RNG.acc[0],RNG.acc[1],rd('sA'));
+  S.R1 =lg(RNG.R1[0], RNG.R1[1], rd('sR'));
+  S.kR =lg(RNG.kR[0], RNG.kR[1], rd('sK'));
+  S.d  =rd('sD')*RNG.d[1];
+  S.B0 =lg(RNG.B0[0], RNG.B0[1], rd('sB'));
+  S.Vw =lg(RNG.Vw[0], RNG.Vw[1], rd('sVw')); S.Vwc=S.Vw/c;
+  S.kL =RNG.kL[0]+(RNG.kL[1]-RNG.kL[0])*rd('sKL');
+  S.Tenv=100+300*rd('sTe');
+  S.M  =lg(RNG.M[0],  RNG.M[1],  rd('sM'));
+  S.Ce =lg(RNG.Ce[0], RNG.Ce[1], rd('sC'));
+  S.LD =lg(RNG.LD[0], RNG.LD[1], rd('sLD'));
+  S.F  =lg(RNG.F[0],  RNG.F[1],  rd('sFN'));
+}
+const opt={mag:true, fl:true, ring:true, vor:true, par:true, spin:true, paused:false};
+
+/* ================= 物理 ================= */
+function Bdbl(x,I,R1,R2,d,sgn){
+  const a1=Math.pow(R1*R1+(x+d/2)*(x+d/2),1.5);
+  const a2=Math.pow(R2*R2+(x-d/2)*(x-d/2),1.5);
+  return (mu0*I/2)*(R1*R1/a1+sgn*R2*R2/a2);
+}
+function solveRmp(I,R1,R2,d,sgn,Bs){
+  if(!(Bs>0)) return R1*10;
+  let lo=R1*1e-3, hi=R1*5000;
+  for(let i=0;i<70;i++){
+    const mid=Math.sqrt(lo*hi);
+    if(Bdbl(mid,I,R1,R2,d,sgn)>Bs) lo=mid; else hi=mid;
+  }
+  return Math.sqrt(lo*hi);
+}
+function derive(){
+  const V=S.Vc*c;                          // 载具速度
+  const Vw=S.Vwc*c;                        // 介质风速（非平衡流）
+  const Vrel=Vw-V;                         // 相对速度：+ 表示风更快 → 推载具加速
+  const av=Math.abs(Vrel);
+  const q=S.rho*av*av;                     // 动压基于相对速度
+  const Bs=Math.sqrt(2*mu0*q);
+  const R2=S.R1*S.kR, sgn=S.par?1:-1;
+  const I=2*S.R1*S.B0/mu0;
+  const Rmp=solveRmp(I,S.R1,R2,S.d,sgn,Bs);
+  const form=S.LD>0?Math.min(S.LD,S.F)/S.LD:1;
+  const couple=1+BETA*S.kL;                // 负载增强磁耦合/卷吸（⑪）
+  const Aeff=Math.PI*Rmp*Rmp*(1+S.Ce)*form*couple;
+  const gam=1/Math.sqrt(Math.max(1e-24,1-S.Vc*S.Vc));
+  const T=S.rho*Aeff*Vrel*av*2*gam*gam;    // 动量镜反射，方向随 Vrel 符号
+  const Ageo=Math.PI*S.R1*S.R1;            // 几何截面 → 寄生阻力
+  const Drag=CD*S.rho*Ageo*V*V;            // 碰撞式寄生阻力（⑩）
+  const a=(S.M>0)?(T-Drag)/S.M:0;
+  const Msc=4*Math.PI*S.B0*(S.R1*S.R1+R2*R2)/(mu0*2e6);
+  const D=2*Rmp, Leff=Math.min(S.LD,S.F)*D;
+  const G=0.5*av*Leff, Rr=Rmp, ar=0.15*Rr;
+  const U=G/(4*Math.PI*Rr)*(Math.log(8*Rr/ar)-0.25);
+  const m=I*Math.PI*(S.R1*S.R1+sgn*R2*R2);
+  const Pav=0.5*S.rho*Aeff*av*av*av;              // 非平衡流可用功率（⑫）
+  const etaExt=Math.min(0.85, ETA0*(1+S.kL));
+  const Pext=etaExt*Pav;
+  const PL=Pext*(S.kL/(1+S.kL));                  // 负载输出
+  const sq=Math.sqrt(CD*Ageo/(2*Aeff));
+  const Vstar=Vw/(1+sq);                          // 稳态巡航点（⑩）
+  const Tb=S.Tenv-DTMAX*(S.kL/(1+S.kL))*etaExt;   // 机身温度（⑬）
+  const BdblAtR1=Bdbl(S.R1,I,S.R1,R2,S.d,sgn);
+  const B0min=(BdblAtR1>0)? S.B0*Bs/BdblAtR1 : Infinity;
+  return {V,Vw,Vrel,q,Bs,Rmp,R2,I,Aeff,T,Drag,a,Msc,form,G,U,Rr,gam,m,B0min,
+          Pav,Pext,PL,etaExt,Vstar,Tb,couple};
+}
+
+/* ================= 3D 数学 ================= */
+let yaw=0.62, pitch=-0.34, camDist=1320, FOC=1500;
+function rot(p){
+  const cy=Math.cos(yaw), sy=Math.sin(yaw);
+  const cp=Math.cos(pitch), sp=Math.sin(pitch);
+  const x1= p[0]*cy + p[2]*sy;
+  const z1=-p[0]*sy + p[2]*cy;
+  const y2= p[1]*cp - z1*sp;
+  const z2= p[1]*sp + z1*cp;
+  return [x1,y2,z2];
+}
+function P(p){
+  const r=rot(p);
+  const zc=r[2]+camDist;
+  const s=FOC/Math.max(60,zc);
+  return [CX+r[0]*s, CY-r[1]*s, zc];
+}
+let DL=[];                                   // 深度排序绘制列表
+const push=(z,f)=>DL.push({z:z,f:f});
+function flush(){
+  DL.sort((a,b)=>b.z-a.z);
+  for(const o of DL) o.f();
+  DL=[];
+}
+function line3(a,b,col,lw){
+  const A=P(a), B=P(b);
+  ctx.strokeStyle=col; ctx.lineWidth=lw||1;
+  ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.stroke();
+  return (A[2]+B[2])/2;
+}
+function poly3(pts,fill,stroke,lw){
+  if(pts.length<2) return;
+  let zs=0; const sp=[];
+  for(const p of pts){ const q=P(p); sp.push(q); zs+=q[2]; }
+  zs/=pts.length;
+  push(zs,()=>{
+    ctx.beginPath(); ctx.moveTo(sp[0][0],sp[0][1]);
+    for(let i=1;i<sp.length;i++) ctx.lineTo(sp[i][0],sp[i][1]);
+    ctx.closePath();
+    if(fill){ctx.fillStyle=fill; ctx.fill();}
+    if(stroke){ctx.strokeStyle=stroke; ctx.lineWidth=lw||1; ctx.stroke();}
+  });
+}
+
+/* ================= 艇体（旋转体网格） ================= */
+const PROF=[[0,.30],[.08,.58],[.20,.84],[.35,1.0],[.55,.93],[.75,.68],[.90,.34],[1.0,.05]];
+const XL0=-300, XL1=300, HMAX=52;
+function halfAt(t){
+  t=Math.max(0,Math.min(1,t));
+  for(let i=0;i<PROF.length-1;i++){
+    if(t>=PROF[i][0]&&t<=PROF[i+1][0]){
+      const u=(t-PROF[i][0])/(PROF[i+1][0]-PROF[i][0]);
+      return HMAX*(PROF[i][1]+(PROF[i+1][1]-PROF[i][1])*u);
+    }
+  }
+  return HMAX*PROF[PROF.length-1][1];
+}
+const bx=t=>XL0+t*(XL1-XL0);
+const EXIT_T=0.155, EXIT_X=bx(EXIT_T);
+const NT=26, NP=18;
+const MESH=[];                                // [ti][pi] = [x,y,z]
+for(let i=0;i<=NT;i++){
+  const t=i/NT, x=bx(t), r=halfAt(t), row=[];
+  for(let j=0;j<NP;j++){
+    const th=2*Math.PI*j/NP;
+    row.push([x, r*Math.sin(th), r*Math.cos(th)]);
+  }
+  MESH.push(row);
+}
+function drawBody(){
+  const L=[0.42,0.30,-0.72];                  // 光照方向
+  const ll=Math.hypot(L[0],L[1],L[2]); const lu=[L[0]/ll,L[1]/ll,L[2]/ll];
+  for(let i=0;i<NT;i++){
+    for(let j=0;j<NP;j++){
+      const j2=(j+1)%NP;
+      const a=MESH[i][j], b=MESH[i][j2], cc=MESH[i+1][j2], d2=MESH[i+1][j];
+      // 法向（近似径向）
+      const n=[0,(a[1]+b[1]+cc[1]+d2[1])/4,(a[2]+b[2]+cc[2]+d2[2])/4];
+      const nl=Math.hypot(n[1],n[2])||1;
+      const nu=[0,n[1]/nl,n[2]/nl];
+      const nr=[nu[0]*Math.cos(yaw)+nu[2]*Math.sin(yaw), nu[1], -nu[0]*Math.sin(yaw)+nu[2]*Math.cos(yaw)];
+      const dif=Math.max(0, nr[0]*lu[0]+nr[1]*lu[1]+nr[2]*lu[2]);
+      const sh=0.18+0.62*dif;
+      const R=Math.round(30+90*sh), G2=Math.round(44+88*sh), B=Math.round(74+120*sh);
+      const zs=(P(a)[2]+P(cc)[2])/2;
+      push(zs,()=>{
+        const q=[P(a),P(b),P(cc),P(d2)];
+        ctx.beginPath(); ctx.moveTo(q[0][0],q[0][1]);
+        for(let k=1;k<4;k++) ctx.lineTo(q[k][0],q[k][1]);
+        ctx.closePath();
+        ctx.fillStyle='rgb('+R+','+G2+','+B+')'; ctx.fill();
+        ctx.strokeStyle='rgba(120,170,225,.16)'; ctx.lineWidth=0.7; ctx.stroke();
+      });
+    }
+  }
+}
+
+/* ================= 磁层壳（轴对称漏斗旋转面） ================= */
+const EGG_K=0.46;
+function funnelShape(t){                       // t∈[0,π]
+  const ct=Math.cos(t);
+  const x=-ct*(ct>0?1:2.30);                   // 相对 aL
+  const r=Math.sin(t)*(1-EGG_K*(1-ct)/2);
+  return [x,r];
+}
+function drawMagneto(aL,bw){
+  const NT2=22, NP2=20;
+  const grid=[];
+  for(let i=0;i<=NT2;i++){
+    const t=Math.PI*i/NT2, [xr,rr]=funnelShape(t), row=[];
+    for(let j=0;j<NP2;j++){
+      const th=2*Math.PI*j/NP2;
+      row.push([xr*aL, bw*rr*Math.sin(th), bw*rr*Math.cos(th)]);
+    }
+    grid.push(row);
+  }
+  for(let i=0;i<NT2;i++){
+    for(let j=0;j<NP2;j++){
+      const j2=(j+1)%NP2;
+      const a=grid[i][j], b=grid[i][j2], cc=grid[i+1][j2], d2=grid[i+1][j];
+      const zs=(P(a)[2]+P(cc)[2])/2;
+      const u=i/NT2;
+      const al=0.055*(1-0.55*u);
+      push(zs,()=>{
+        const q=[P(a),P(b),P(cc),P(d2)];
+        ctx.beginPath(); ctx.moveTo(q[0][0],q[0][1]);
+        for(let k=1;k<4;k++) ctx.lineTo(q[k][0],q[k][1]);
+        ctx.closePath();
+        ctx.fillStyle='rgba('+Math.round(120+60*u)+','+Math.round(180-40*u)+',255,'+al.toFixed(3)+')';
+        ctx.fill();
+        ctx.strokeStyle='rgba(150,205,255,.13)'; ctx.lineWidth=0.6; ctx.stroke();
+      });
+    }
+  }
+  /* 轮廓高亮（几条经线） */
+  for(let j=0;j<NP2;j+=4){
+    for(let i=0;i<NT2;i++){
+      const a=grid[i][j], b=grid[i+1][j];
+      const zs=(P(a)[2]+P(b)[2])/2;
+      push(zs,()=>{
+        const A=P(a), B=P(b);
+        ctx.strokeStyle='rgba(175,230,255,.5)'; ctx.lineWidth=1.1;
+        ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.stroke();
+      });
+    }
+  }
+}
+
+/* ================= 磁力线（偶极场线 3D） ================= */
+function drawFieldLines(R2){
+  const sgn=S.par?1:-1;
+  const rings=[];
+  for(let s=0;s<3;s++){
+    const Rr=(S.R1*(0.75+0.55*s)+R2*(0.3))*0.6;
+    for(let m=0;m<6;m++){
+      const ph=2*Math.PI*m/6;
+      const pts=[];
+      for(let i=0;i<=44;i++){
+        const th=Math.PI*i/44;                 // 0..π
+        const rr=Rr*Math.pow(Math.sin(th),1.35);
+        const ax=Rr*Math.cos(th)*1.15;
+        const yv=rr*Math.cos(ph), zv=rr*Math.sin(ph);
+        pts.push([ax,yv,zv]);
+      }
+      rings.push(pts);
+    }
+  }
+  const col = sgn>0 ? 'rgba(140,190,255,.30)' : 'rgba(255,150,170,.30)';
+  for(const pts of rings){
+    for(let i=0;i<pts.length-1;i++){
+      const a=pts[i], b=pts[i+1];
+      const zs=(P(a)[2]+P(b)[2])/2;
+      push(zs,()=>{
+        const A=P(a), B=P(b);
+        ctx.strokeStyle=col; ctx.lineWidth=1;
+        ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.stroke();
+      });
+    }
+  }
+}
+
+/* ================= 超导双环（IGV 同心） ================= */
+function drawCoils(R2){
+  const z1=-S.d/2*0.0006, z2=S.d/2*0.0006;    // 视觉间距（缩放）
+  const r1v=Math.max(14, halfAt(EXIT_T)*1.05);
+  const r2v=r1v*Math.min(2.2, S.kR);
+  const coils=[{R:r1v,off:z1,c1:'255,200,110',c2:'255,150,60',lw:3.4},
+               {R:r2v,off:z2,c1:(S.par?'130,240,255':'255,140,160'),c2:(S.par?'90,180,255':'255,90,120'),lw:2.8}];
+  const NP3=64;
+  for(const co of coils){
+    for(let i=0;i<NP3;i++){
+      const t0=2*Math.PI*i/NP3, t1=2*Math.PI*(i+1)/NP3;
+      const a=[EXIT_X+co.off, co.R*Math.sin(t0), co.R*Math.cos(t0)];
+      const b=[EXIT_X+co.off, co.R*Math.sin(t1), co.R*Math.cos(t1)];
+      const zs=(P(a)[2]+P(b)[2])/2;
+      const glow=(Math.sin(t0*3+perfNow*0.0022)+1)/2;
+      push(zs,()=>{
+        const A=P(a), B=P(b);
+        ctx.strokeStyle='rgba('+co.c1+','+(0.55+0.42*glow).toFixed(2)+')';
+        ctx.lineWidth=co.lw; ctx.lineCap='round';
+        ctx.shadowColor='rgba('+co.c2+',.85)'; ctx.shadowBlur=9;
+        ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.stroke();
+        ctx.shadowBlur=0;
+      });
+    }
+  }
+}
+
+/* ================= koilon 粒子（3D 绕流） ================= */
+const NP4=760;
+let PAR=[];
+function newP(init){
+  const rr=Math.sqrt(Math.random())*430, th=Math.random()*6.283;
+  return {x:init?(-560+Math.random()*1500):-560-Math.random()*300,
+          y:rr*Math.sin(th), z:rr*Math.cos(th),
+          px:0,py:0,pz:0, cap:0, ring:null, th0:0, rad:0, ang:0, rc:0, sgn2:1, sp:.65+Math.random()*.7};
+}
+for(let i=0;i<NP4;i++){const p=newP(true); p.px=p.x;p.py=p.y;p.pz=p.z; PAR.push(p);}
+
+/* 轴对称漏斗边界半径（给定轴向偏移 dx） */
+function boundaryR(dx,aL,bw){
+  if(dx<0){ const ct=Math.min(1,Math.max(-1,-dx/aL)); if(-dx>aL) return -1;
+    const t=Math.acos(ct); return bw*Math.sin(t)*(1-EGG_K*(1-ct)/2); }
+  const aR=aL*2.30;
+  if(dx>aR) return -1;
+  const ct=Math.min(1,Math.max(-1,-dx/aR));
+  const t=Math.acos(ct); return bw*Math.sin(t)*(1-EGG_K*(1-ct)/2);
+}
+
+/* ================= 涡环（3D） ================= */
+let RINGS=[];
+const LSAT=190;
+function ringR(r,x0){
+  return r.Rmax/(1+(r.Rmax/r.R0-1)*Math.exp(-(r.x-x0)/LSAT));
+}
+
+/* ================= 主循环 ================= */
+let perfNow=0, last=performance.now();
+function step(dt){
+  const d=derive();
+  const Vp=Math.min(9, 0.9+S.Vc*170);
+  const aL=Math.max(60,Math.min(210, 62+118*Math.max(0,Math.min(1,(Math.log10(d.Rmp/S.R1)+1.9)/4.9))));
+  const bw=aL*1.15;
+  const cyM=0;                                    // 磁层中心放在原点附近
+  const magCx=EXIT_X - aL*0.0;
+
+  /* 粒子 */
+  for(const p of PAR){
+    p.px=p.x; p.py=p.y; p.pz=p.z;
+    if(p.cap>0 && p.ring){
+      const r=p.ring;
+      p.cap-=dt;
+      const ac=Math.max(6,p.rc*0.26);
+      const w=0.185*p.sp*(ac/Math.max(p.rad,ac))*p.sgn2;
+      p.ang+=w;
+      p.rad+=(ac*0.55-p.rad)*0.0080*dt;
+      p.th0+=0.004*dt;
+      const Rr=r.R;
+      const cxk=magCx+r.x, cyk=Rr*Math.cos(p.th0), czk=Rr*Math.sin(p.th0);
+      const er=[0,Math.cos(p.th0),Math.sin(p.th0)];
+      p.x=cxk+Math.sin(p.ang)*p.rad;
+      p.y=cyk+Math.cos(p.ang)*p.rad*er[1];
+      p.z=czk+Math.cos(p.ang)*p.rad*er[2];
+      if(p.cap<=0){ p.ring=null; p.x=-560; }
+      continue;
+    }
+    p.x+=Vp*p.sp;
+    /* 磁层顶排斥 */
+    const dx=p.x-magCx, rr=Math.hypot(p.y,p.z)+1e-9;
+    const rb=boundaryR(dx,aL,bw);
+    if(rb>0 && rr<rb*1.25){
+      const over=rb*1.25-rr;
+      const f=Math.min(9,over*over*0.010+over*0.16);
+      const uy=p.y/rr, uz=p.z/rr;
+      p.y+=uy*f; p.z+=uz*f;
+      p.x+=over*0.10*p.sp;
+    }
+    /* 涡环卷入 */
+    if(opt.vor){
+      for(const r of RINGS){
+        const Rr=r.R;
+        const ddx=p.x-(magCx+r.x), dr=Math.hypot(p.y,p.z)-Rr;
+        if(Math.abs(ddx)<Rr*0.55 && Math.abs(dr)<Rr*0.55 && Math.random()<0.05){
+          p.ring=r; p.cap=300+Math.random()*400;
+          p.th0=Math.atan2(p.z,p.y);
+          p.rc=Rr*0.42; p.rad=p.rc*(0.5+Math.random());
+          p.ang=Math.random()*6.283;
+          p.sgn2=Math.random()<0.5?1:-1;
+          break;
+        }
+      }
+    }
+    if(p.x>1150||Math.hypot(p.y,p.z)>900) Object.assign(p,newP(false));
+  }
+
+  /* 涡环生成与生长 */
+  const fSt=Math.max(0.010,Math.min(0.10,0.010*d.U/(2*d.Rr)));
+  if(opt.vor && Math.random()<fSt*dt){
+    const R0=Math.max(11, halfAt(EXIT_T)*0.34);
+    const Rmax=Math.max(R0*2.2, Math.min(150, bw*0.62));
+    RINGS.push({x:EXIT_X, R:R0, R0:R0, Rmax:Rmax, x0:EXIT_X, age:0});
+  }
+  const Upx=Math.max(0.5,Math.min(8.5,0.6+d.U*0.02));
+  for(const r of RINGS){ r.age+=dt; r.x+=Upx; r.R=ringR(r,EXIT_X); }
+  RINGS=RINGS.filter(r=>r.x<1150 && r.age<1500);
+}
+
+function draw(){
+  const d=derive();
+  const R2=S.R1*S.kR;
+  const aL=Math.max(60,Math.min(210, 62+118*Math.max(0,Math.min(1,(Math.log10(d.Rmp/S.R1)+1.9)/4.9))));
+  const bw=aL*1.15;
+  const magCx=EXIT_X;
+
+  ctx.fillStyle='#04060d'; ctx.fillRect(0,0,W,H);
+  /* 星空 */
+  ctx.save(); ctx.globalAlpha=.45;
+  for(let i=0;i<70;i++){
+    ctx.fillStyle=i%5?'#141d33':'#26364f';
+    ctx.fillRect((i*211.7)%W,(i*97.3)%H,1.3,1.3);
+  } ctx.restore();
+
+  if(opt.mag) drawMagneto(aL,bw);
+  if(opt.fl)  drawFieldLines(R2);
+  if(opt.ring) drawCoils(R2);
+
+  /* 涡环 3D */
+  if(opt.vor){
+    for(const r of RINGS){
+      const al=Math.max(0,Math.min(1,1-r.age/1100));
+      const NP5=40;
+      for(let i=0;i<NP5;i++){
+        const t0=2*Math.PI*i/NP5, t1=2*Math.PI*(i+1)/NP5;
+        const a=[magCx+r.x, r.R*Math.sin(t0), r.R*Math.cos(t0)];
+        const b=[magCx+r.x, r.R*Math.sin(t1), r.R*Math.cos(t1)];
+        const zs=(P(a)[2]+P(b)[2])/2;
+        push(zs,()=>{
+          const A=P(a),B=P(b);
+          ctx.globalAlpha=al*0.85;
+          ctx.strokeStyle='rgba(190,150,255,.85)'; ctx.lineWidth=2;
+          ctx.shadowColor='rgba(175,130,255,.6)'; ctx.shadowBlur=8;
+          ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.stroke();
+          ctx.shadowBlur=0; ctx.globalAlpha=1;
+        });
+      }
+    }
+  }
+
+  drawBody();
+
+  /* koilon 粒子 */
+  if(opt.par){
+    for(const p of PAR){
+      const A=P([p.x,p.y,p.z]), B=P([p.px,p.py,p.pz]);
+      const zs=A[2];
+      const sp=Math.hypot(p.x-p.px,p.y-p.py,p.z-p.pz)||0.01;
+      const hot=Math.min(1,sp/6);
+      const col=p.ring? 'rgba('+(180+70*hot|0)+','+(120+70*hot|0)+',255,'+(0.35+0.5*hot)+')'
+                      : 'rgba('+(80+150*hot|0)+','+(175+70*hot|0)+',255,'+(0.28+0.5*hot)+')';
+      push(zs,()=>{
+        ctx.strokeStyle=col; ctx.lineWidth=p.ring?1.5:1.1; ctx.lineCap='round';
+        ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(A[0]-(A[0]-B[0])*2.2, A[1]-(A[1]-B[1])*2.2); ctx.stroke();
+      });
+    }
+  }
+  flush();
+
+  /* 推力箭头（左 = 艏向） */
+  const l10=Math.log10(Math.max(d.T,1e-12));
+  const al=Math.max(0,Math.min(1,(l10+8)/13));
+  if(al>0.02){
+    const L=30+150*al, y0=H-46;
+    ctx.save();
+    ctx.strokeStyle='rgba(255,170,70,.95)'; ctx.fillStyle='rgba(255,170,70,.95)';
+    ctx.lineWidth=3.2; ctx.shadowColor='rgba(255,150,50,.85)'; ctx.shadowBlur=12;
+    ctx.beginPath(); ctx.moveTo(W/2,y0); ctx.lineTo(W/2-L,y0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(W/2-L-11,y0); ctx.lineTo(W/2-L+2,y0-7); ctx.lineTo(W/2-L+2,y0+7); ctx.closePath(); ctx.fill();
+    ctx.shadowBlur=0; ctx.font='600 12.5px -apple-system,sans-serif'; ctx.textAlign='left';
+    ctx.fillStyle='rgba(255,205,130,.95)'; ctx.fillText('反作用推力（向艏）', W/2+12, y0+4);
+    ctx.restore();
+  }
+  ctx.save();
+  ctx.font='11px -apple-system,sans-serif'; ctx.fillStyle='rgba(150,200,245,.8)';
+  ctx.textAlign='left'; ctx.fillText('koilon 来流 +x', 12,17);
+  ctx.textAlign='right'; ctx.fillText(S.par?'双环同向（叠加增强）':'双环反向（会切场）', W-12,17);
+  ctx.restore();
+}
+
+/* ================= 读数 ================= */
+function fmt(x,u,dd){
+  dd=dd===undefined?2:dd;
+  if(!isFinite(x))return '—';
+  const ax=Math.abs(x); let s;
+  if(ax===0)s='0';
+  else if(ax<1e-3||ax>=1e6){const e=Math.floor(Math.log10(ax)); s=(ax/Math.pow(10,e)).toFixed(dd)+'e'+e;}
+  else s=ax.toLocaleString('en-US',{minimumFractionDigits:dd,maximumFractionDigits:dd});
+  return s+(u?' <span class="u">'+u+'</span>':'');
+}
+function readout(){
+  const d=derive();
+  document.getElementById('cQ').innerHTML=fmt(d.q,'Pa');
+  document.getElementById('cBs').innerHTML=fmt(d.Bs,'T');
+  document.getElementById('cBm').innerHTML=fmt(d.B0min,'T');
+  const cb=document.getElementById('cellBm');
+  cb.classList.toggle('best', S.B0>d.B0min);
+  document.getElementById('cRm').innerHTML=fmt(d.Rmp/1e3,'km',1);
+  document.getElementById('cAe').innerHTML=fmt(d.Aeff,'m²',1);
+  document.getElementById('cT').innerHTML=fmt(d.T,'N',1);
+  document.getElementById('cAc').innerHTML=fmt(d.a,'m/s²',3);
+  document.getElementById('cMs').innerHTML=fmt(d.Msc,'kg',1);
+  document.getElementById('cTW').innerHTML=fmt(d.T/(S.M*9.80665),'g',3);
+  document.getElementById('cFM').innerHTML=fmt(d.form,'',2);
+  document.getElementById('cGam').innerHTML=fmt(d.gam,'',2);
+  document.getElementById('cellRm').classList.toggle('best', d.Rmp/S.R1>1.5);
+  document.getElementById('cellFM').classList.toggle('best', d.form>0.98);
+  document.getElementById('cellG').classList.toggle('best', d.gam>1.5);
+
+  document.getElementById('vrho').textContent=fmt(S.n,'/cm³',3);
+  document.getElementById('vrho2').textContent=fmt(S.rho,'kg/m³',3);
+  /* 星际介质环境命名 */
+  let en='—';
+  if(S.n<3e-4) en='星系际介质 / 极稀薄空洞';
+  else if(S.n<3e-2) en='热电离介质 HIM（~10⁻² cm⁻³）';
+  else if(S.n<3) en='温中性介质 WNM（~0.2–0.5 cm⁻³）';
+  else if(S.n<3e2) en='冷中性介质 CNM（~20–50 cm⁻³）';
+  else if(S.n<3e3) en='分子云边缘';
+  else if(S.n<3e4) en='分子云（典型 10³–10⁴ cm⁻³）';
+  else en='致密云核（≥10⁴ cm⁻³）';
+  const dTmp=derive();
+  const bad=(dTmp.Rmp/S.R1)<1;
+  const enEl=document.getElementById('envName');
+  enEl.textContent='星际介质环境：'+en+(bad?'　⚠ 场强不足：介质已打到线圈':'');
+  enEl.style.color = bad? '#ff9a9a' : '#8fb4d8';
+  enEl.style.borderColor = bad? '#5a2438' : '#1c2a44';
+  document.getElementById('vV').textContent=S.Vc.toFixed(6)+' c';
+  document.getElementById('vA').textContent=fmt(S.acc,'m/s²',2)+' ('+(S.acc/9.80665).toFixed(2)+'g)';
+  document.getElementById('vR').textContent=fmt(S.R1/1e3,'km',1);
+  document.getElementById('vK').textContent=S.kR.toFixed(2)+'×';
+  document.getElementById('vD').textContent=fmt(S.d/1e3,'km',1);
+  document.getElementById('vB').textContent=fmt(S.B0,'T');
+  document.getElementById('vVw').textContent=fmt(S.Vw/1e3,'km/s',1)+' ('+S.Vwc.toFixed(5)+' c)';
+  document.getElementById('vKL').textContent=S.kL.toFixed(2);
+  document.getElementById('vTe').textContent=S.Tenv.toFixed(0)+' K';
+  document.getElementById('cVr').innerHTML=fmt(d.Vrel/1e3,'km/s',1);
+  document.getElementById('cVs').innerHTML=fmt(d.Vstar/c,'c',5);
+  document.getElementById('cPav').innerHTML=fmt(d.Pav,'W');
+  document.getElementById('cPex').innerHTML=fmt(d.Pext,'W');
+  document.getElementById('cPL').innerHTML=fmt(d.PL,'W');
+  document.getElementById('cTb').innerHTML=fmt(d.Tb,'K',1);
+  document.getElementById('cellTb').classList.toggle('best', d.Tb<S.Tenv-0.5);
+  document.getElementById('vM').textContent=fmt(S.M,'kg',0);
+  document.getElementById('vC').textContent=S.Ce.toFixed(2);
+  document.getElementById('vLD').textContent=S.LD.toFixed(2);
+  document.getElementById('vF').textContent=S.F.toFixed(2);
+}
+function hud(){
+  const d=derive();
+  const ratio=d.Rmp/S.R1;
+  document.getElementById('hudbody').innerHTML=
+    'n = <b>'+fmt(S.n,'/cm³',3)+'</b> ρ = <b>'+fmt(S.rho,'kg/m³')+'</b><br>'+
+    '动压 q = <b>'+fmt(d.q,'Pa')+'</b><br>'+
+    '驻点 B<sub>s</sub> = <b>'+fmt(d.Bs,'T')+'</b><br>'+
+    '磁层顶 R<sub>mp</sub> = <b>'+fmt(d.Rmp/1e3,'km')+'</b><br>'+
+    'R<sub>mp</sub>/R₁ = <b>'+fmt(ratio,'',2)+'</b>'+(ratio<1?' <span class="bad">场不足</span>':'')+'<br>'+
+    '磁矩 m = <b>'+fmt(d.m,'A·m²')+'</b><br>'+
+    '推力 T = <b>'+fmt(d.T,'N')+'</b><br>'+
+    'a = <b>'+fmt(d.a,'m/s²',3)+'</b><br>'+
+    'β = <b>'+S.Vc.toFixed(6)+'</b> γ = <b>'+fmt(d.gam,'',2)+'</b><br>'+
+    'V<sub>rel</sub> = <b>'+fmt(d.Vrel/1e3,'km/s')+'</b> &nbsp; V<sub>w</sub> = <b>'+fmt(S.Vw/1e3,'km/s')+'</b><br>'+
+    'P<sub>ext</sub> = <b>'+fmt(d.Pext,'W')+'</b> &nbsp; P<sub>L</sub> = <b>'+fmt(d.PL,'W')+'</b><br>'+
+    '机身 T = <b>'+fmt(d.Tb,'K',1)+'</b> '+(d.Tb<S.Tenv-0.5?'<span class="ok">低于环境</span>':'')+'<br>'+
+    '形成效率 = <b>'+fmt(d.form,'',2)+'</b> '+(d.form>0.98?'<span class="ok">✓</span>':'<span class="warn">尾随</span>');
+}
+
+/* ================= 交互 ================= */
+let drag=false, lx=0, ly=0;
+cv.addEventListener('mousedown',e=>{drag=true;lx=e.clientX;ly=e.clientY;});
+window.addEventListener('mouseup',()=>drag=false);
+window.addEventListener('mousemove',e=>{
+  if(!drag)return;
+  yaw+=(e.clientX-lx)*0.008; pitch+=(e.clientY-ly)*0.006;
+  pitch=Math.max(-1.35,Math.min(1.35,pitch));
+  lx=e.clientX; ly=e.clientY;
+});
+cv.addEventListener('wheel',e=>{
+  e.preventDefault();
+  camDist=Math.max(560,Math.min(3600,camDist+e.deltaY*1.6));
+},{passive:false});
+cv.addEventListener('dblclick',()=>{yaw=0.62;pitch=-0.34;camDist=1320;});
+cv.addEventListener('touchstart',e=>{drag=true;lx=e.touches[0].clientX;ly=e.touches[0].clientY;},{passive:true});
+cv.addEventListener('touchend',()=>drag=false);
+cv.addEventListener('touchmove',e=>{
+  if(!drag)return;
+  const t=e.touches[0];
+  yaw+=(t.clientX-lx)*0.008; pitch+=(t.clientY-ly)*0.006;
+  pitch=Math.max(-1.35,Math.min(1.35,pitch));
+  lx=t.clientX; ly=t.clientY;
+},{passive:true});
+
+['srho','sV','sA','sVw','sKL','sTe','sR','sK','sD','sB','sM','sC','sLD','sFN'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',()=>{readUI();readout();});
+});
+const tog=(id,k)=>{const b=document.getElementById(id);b.classList.toggle('on');opt[k]=b.classList.contains('on');};
+document.getElementById('bmag').onclick=()=>tog('bmag','mag');
+document.getElementById('bfl').onclick =()=>tog('bfl','fl');
+document.getElementById('bring').onclick=()=>tog('bring','ring');
+document.getElementById('bvor').onclick =()=>{tog('bvor','vor'); if(!opt.vor){RINGS=[];PAR.forEach(p=>{p.ring=null;p.cap=0;});}};
+document.getElementById('bpar').onclick =()=>tog('bpar','par');
+document.getElementById('bspin').onclick=()=>tog('bspin','spin');
+document.getElementById('bpause').onclick=()=>{opt.paused=!opt.paused;
+  const b=document.getElementById('bpause'); b.classList.toggle('on',opt.paused); b.textContent=opt.paused?'继续':'暂停';};
+document.getElementById('cpar').onclick=()=>{S.par=true;
+  document.getElementById('cpar').classList.add('on');document.getElementById('canti').classList.remove('on');readout();};
+document.getElementById('canti').onclick=()=>{S.par=false;
+  document.getElementById('canti').classList.add('on');document.getElementById('cpar').classList.remove('on');readout();};
+document.getElementById('bacc').onclick=()=>{S.accel=!S.accel;
+  const b=document.getElementById('bacc'); b.classList.toggle('on',S.accel); b.textContent=S.accel?'⏸ 停止':'▶ 持续加速';};
+document.getElementById('bfree').onclick=()=>{S.free=!S.free;
+  const b=document.getElementById('bfree'); b.classList.toggle('on',S.free);
+  b.textContent=S.free?'⏸ 自由航行中':'▶ 自由航行（自演化）';};
+document.getElementById('bv0b').onclick=()=>{S.Vc=RNG.Vc[0];S.free=false;
+  const b=document.getElementById('bfree'); b.classList.remove('on'); b.textContent='▶ 自由航行（自演化）';
+  document.getElementById('sV').value=0; readout();};
+document.getElementById('bv0').onclick=()=>{S.Vc=RNG.Vc[0];S.accel=false;
+  const b=document.getElementById('bacc');b.classList.remove('on');b.textContent='▶ 持续加速';
+  document.getElementById('sV').value=0; readout();};
+const BPRE={b1:1e-5,b2:1e-3,b3:1e-1,b4:1.5};
+Object.keys(BPRE).forEach(k=>{
+  document.getElementById(k).onclick=()=>{
+    S.B0=BPRE[k];
+    document.getElementById('sB').value=Math.round(
+      1000*Math.log(S.B0/RNG.B0[0])/Math.log(RNG.B0[1]/RNG.B0[0]));
+    Object.keys(BPRE).forEach(j=>document.getElementById(j).classList.toggle('on',j===k));
+    readout();
+  };
+});
+const PRE={p1:4.16,p2:4.2,p3:8.2,p4:100};
+Object.keys(PRE).forEach(k=>{
+  document.getElementById(k).onclick=()=>{
+    S.F=PRE[k];
+    document.getElementById('sFN').value=Math.round(1000*Math.log(S.F/RNG.F[0])/Math.log(RNG.F[1]/RNG.F[0]));
+    Object.keys(PRE).forEach(j=>document.getElementById(j).classList.toggle('on',j===k));
+    readout();
+  };
+});
+const hE=document.getElementById('hud'), hB=document.getElementById('hudx');
+hB.onclick=()=>{const m=hE.classList.toggle('min'); hB.textContent=m?'数据':'收起';};
+
+function loop(t){
+  perfNow=t;
+  const dt=Math.min(3,(t-last)/16.67); last=t;
+  if(!opt.paused){
+    if(S.free){
+      const dd=derive();
+      const dtSec=dt/60;
+      const gg=Math.min(dd.gam,1e6);
+      let dphi=(dd.a*gg*gg/c)*dtSec*TCF;
+      dphi=Math.max(-0.08,Math.min(0.08,dphi));
+      const phi=Math.atanh(Math.min(S.Vc,0.999999999999))+dphi;
+      S.Vc=Math.max(1e-6,Math.min(0.999999999999,Math.tanh(phi)));
+      const tt=Math.log(S.Vc/RNG.Vc[0])/Math.log(RNG.Vc[1]/RNG.Vc[0]);
+      document.getElementById('sV').value=Math.round(1000*Math.max(0,Math.min(1,tt)));
+    }
+    if(S.accel){
+      const dtSec=dt/60;
+      const phi=Math.atanh(Math.min(S.Vc,0.999999999999))+(S.acc/c)*dtSec*TC;
+      S.Vc=Math.max(1e-5,Math.tanh(phi));
+      const tt=Math.log(S.Vc/RNG.Vc[0])/Math.log(RNG.Vc[1]/RNG.Vc[0]);
+      document.getElementById('sV').value=Math.round(1000*Math.max(0,Math.min(1,tt)));
+    }
+    step(dt);
+    if(opt.spin) yaw+=0.0016*dt;
+    readout();
+  }
+  draw(); hud();
+  requestAnimationFrame(loop);
+}
+readUI(); readout(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

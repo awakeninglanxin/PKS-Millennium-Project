@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>仿鳟鱼涡环潜艇 · Schauberger 式推进仿真</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#05070f;color:#dfe8f5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:hidden}
+.wrap{max-width:820px;margin:0 auto;padding:14px 12px 40px}
+h1{font-size:19px;font-weight:700;letter-spacing:.5px;text-align:center;margin:6px 0 2px;
+   background:linear-gradient(90deg,#4fd8c0,#5ad2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;font-size:11.5px;color:#7d8aa3;line-height:1.65;margin-bottom:12px}
+.stage{position:relative;width:100%;border-radius:14px;overflow:hidden;
+  box-shadow:0 0 0 1px #1b2740,0 8px 30px rgba(0,0,0,.6);background:#04060d}
+canvas{display:block;width:100%;height:auto}
+.hud{position:absolute;left:10px;top:10px;font-size:10.5px;line-height:1.75;color:#8fb4d8;
+  background:rgba(6,12,24,.62);border:1px solid #1c2c47;border-radius:8px;padding:7px 9px;
+  backdrop-filter:blur(4px);pointer-events:none;font-variant-numeric:tabular-nums;transition:padding .18s}
+.hud.min{padding:4px 46px 4px 8px;min-height:24px;line-height:1}
+.hud.min #hudbody{display:none}
+.hud b{color:#7fe0ff;font-weight:600}
+.hud .ok{color:#5ce8a8}.hud .warn{color:#ffb454}.hud .bad{color:#ff7a7a}
+.hudx{position:absolute;right:5px;top:5px;pointer-events:auto;cursor:pointer;
+  background:rgba(18,32,56,.92);border:1px solid #2a456e;color:#9fc4e8;border-radius:6px;
+  font-size:9.5px;padding:2px 7px;font-family:inherit;line-height:1.4}
+.panel{margin-top:14px;background:#0a1020;border:1px solid #1b2740;border-radius:14px;padding:14px}
+.ptitle{font-size:12.5px;font-weight:700;color:#9fd0ff;margin-bottom:11px;letter-spacing:.3px}
+.row{margin-bottom:12px}
+.lab{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;margin-bottom:5px}
+.lab span:first-child{color:#a9b8ce}
+.lab span:last-child{color:#6ee7ff;font-variant-numeric:tabular-nums;font-weight:600}
+input[type=range]{width:100%;-webkit-appearance:none;height:22px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:#1e2c46;border-radius:3px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;
+  background:linear-gradient(145deg,#4fd8c0,#4a9fff);margin-top:-6.5px;box-shadow:0 0 8px rgba(80,220,200,.5);cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.cell{background:#0d1526;border:1px solid #1c2a44;border-radius:9px;padding:8px 9px}
+.cell .k{font-size:10px;color:#7b8aa4;margin-bottom:3px}
+.cell .v{font-size:14px;font-weight:700;color:#7fe0ff;font-variant-numeric:tabular-nums}
+.cell .u{font-size:9.5px;color:#5f6d85;font-weight:400;margin-left:2px}
+.cell.best{border-color:#2e7d5b;box-shadow:0 0 0 1px rgba(60,200,150,.25) inset}
+.cell.best .v{color:#5ce8a8}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{flex:1;min-width:86px;background:#132038;border:1px solid #24385a;color:#a8c6e6;
+  border-radius:9px;padding:8px 6px;font-size:11.5px;cursor:pointer;transition:.15s;font-family:inherit}
+button.on{background:linear-gradient(145deg,#12496b,#1d3a6e);border-color:#3f7fd0;color:#9fe6ff}
+.fx{margin-top:14px;background:#0a1020;border:1px solid #1b2740;border-radius:14px;padding:14px}
+.f{background:#0d1526;border:1px solid #1c2a44;border-radius:10px;padding:11px 12px;margin-bottom:9px}
+.f .n{font-size:10px;color:#6b7c96;margin-bottom:6px;letter-spacing:.4px}
+.f .e{font-size:13.5px;color:#cfe6ff;text-align:center;line-height:2.05;
+  font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-variant-numeric:tabular-nums}
+.f .e sub{font-size:9.5px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px}
+.frac .num{border-bottom:1px solid #7f93b3;padding:0 5px 1px}
+.frac .den{padding:1px 5px 0}
+.note{background:#121a2c;border-left:3px solid #ffb454;border-radius:0 9px 9px 0;padding:10px 12px;
+  font-size:11px;color:#a3b2c8;line-height:1.85;margin-top:4px}
+.note b{color:#ffc978}
+.note.g{border-left-color:#5ce8a8}.note.g b{color:#7cf0c0}
+.cap{font-size:10px;color:#5f6d85;text-align:center;margin-top:14px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>仿鳟鱼涡环潜艇 · 推进仿真</h1>
+  <div class="sub">艏部进水 → 离心/特斯拉涡轮螺旋加速 → 鳃部（近口）环形喷口射出 → 卷成涡环向右（艉向）脱离<br>
+  水被加速向右 ⇒ 反作用把艇推向左（艏向）—— 动量守恒，方向自洽</div>
+
+  <div class="stage">
+    <canvas id="cv" width="800" height="600"></canvas>
+    <div class="hud" id="hud">
+      <button class="hudx" id="hudx">收起</button>
+      <div id="hudbody"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ptitle">参数控制</div>
+    <div class="row"><div class="lab"><span>航速 V</span><span id="vV"></span></div>
+      <input type="range" id="sV" min="0" max="1000" value="200"></div>
+    <div class="row"><div class="lab"><span>喷口直径 D</span><span id="vD"></span></div>
+      <input type="range" id="sD" min="0" max="1000" value="400"></div>
+    <div class="row"><div class="lab"><span>冲程比 L/D（形成数）</span><span id="vLD"></span></div>
+      <input type="range" id="sLD" min="0" max="1000" value="380"></div>
+    <div class="row"><div class="lab"><span>射流速度 u<sub>e</sub></span><span id="vU"></span></div>
+      <input type="range" id="sU" min="0" max="1000" value="330"></div>
+    <div class="row"><div class="lab"><span>脉动频率 f</span><span id="vF"></span></div>
+      <input type="range" id="sF" min="0" max="1000" value="300"></div>
+    <div class="row"><div class="lab"><span>卷吸/附加质量系数 C<sub>e</sub></span><span id="vC"></span></div>
+      <input type="range" id="sC" min="0" max="1000" value="640"></div>
+    <div class="row"><div class="lab"><span>下潜深度 h</span><span id="vH"></span></div>
+      <input type="range" id="sH" min="0" max="1000" value="250"></div>
+
+    <div class="grid">
+      <div class="cell"><div class="k">环量 Γ</div><div class="v" id="cG">—</div></div>
+      <div class="cell"><div class="k">涡环冲量 I</div><div class="v" id="cI">—</div></div>
+      <div class="cell" id="cellLD"><div class="k">形成数判据</div><div class="v" id="cFL">—</div></div>
+      <div class="cell" id="cellFM"><div class="k">形成效率 L<sub>eff</sub>/L</div><div class="v" id="cFM">—</div></div>
+      <div class="cell"><div class="k">平均推力 T̄</div><div class="v" id="cT">—</div></div>
+      <div class="cell"><div class="k">环增益 ½(1+C<sub>e</sub>)</div><div class="v" id="cAU">—</div></div>
+      <div class="cell"><div class="k">弗劳德效率 η<sub>F</sub></div><div class="v" id="cEF">—</div></div>
+      <div class="cell"><div class="k">空化数 σ</div><div class="v" id="cCV">—</div></div>
+      <div class="cell"><div class="k">涡环自诱导速度 U</div><div class="v" id="cUR">—</div></div>
+      <div class="cell"><div class="k">质量流 ṁ</div><div class="v" id="cMD">—</div></div>
+    </div>
+
+    <div class="btns">
+      <button id="bspi" class="on">螺旋流线</button>
+      <button id="bvor" class="on">涡环卷吸</button>
+      <button id="bcav" class="on">空化泡</button>
+      <button id="bsup">超空泡罩</button>
+      <button id="bstr" class="on">流线残影</button>
+      <button id="bpause">暂停</button>
+      <button id="breset">重置</button>
+    </div>
+  </div>
+
+  <div class="fx">
+    <div class="ptitle">支配方程</div>
+
+    <div class="f"><div class="n">① 动量守恒 —— 为什么涡环把艇推向左</div><div class="e">
+      T = ṁ (u<sub>e</sub> − V) &nbsp;,&nbsp; 水向右加速 ⇒ 艇受反作用向左
+    </div></div>
+
+    <div class="f"><div class="n">② 涡环环量（slug 模型）</div><div class="e">
+      Γ ≈ <span class="frac"><span class="num">1</span><span class="den">2</span></span> u<sub>e</sub> L
+      &nbsp;,&nbsp; L = (L/D)·D &nbsp;,&nbsp; R ≈ <span class="frac"><span class="num">D</span><span class="den">2</span></span>
+    </div></div>
+
+    <div class="f"><div class="n">③ 环量饱和 —— 冲程超过形成数后不再进环</div><div class="e">
+      L<sub>eff</sub> = min(L, 4D) &nbsp;,&nbsp; 形成效率 = L<sub>eff</sub>/L &nbsp;,&nbsp; 超出部分 → 尾随射流
+    </div></div>
+
+    <div class="f"><div class="n">④ 每次脉动总冲量（环 + 卷吸增益 + 尾随射流）</div><div class="e">
+      I<sub>ring</sub> = ρ Γ π R² &nbsp;,&nbsp; I = I<sub>ring</sub>(1 + C<sub>e</sub>) + ρA(L − L<sub>eff</sub>)u<sub>e</sub> &nbsp;,&nbsp; T̄ = f · I
+    </div></div>
+
+    <div class="f"><div class="n">④b 环增益 —— 投入环的流体换回多少倍冲量</div><div class="e">
+      <span class="frac"><span class="num">I<sub>ring</sub>(1+C<sub>e</sub>)</span><span class="den">ρA L<sub>eff</sub> u<sub>e</sub></span></span>
+      = <span class="frac"><span class="num">1+C<sub>e</sub></span><span class="den">2</span></span>
+      &nbsp;⟹ C<sub>e</sub> ≈ 1.5–2.2 对应 Weihs 实测 1.25–1.6
+    </div></div>
+
+    <div class="f"><div class="n">⑤ 形成数（Gharib, Rambod & Shariff 1998，实验值）</div><div class="e">
+      <span class="frac"><span class="num">L</span><span class="den">D</span></span> ≈ 3.6 – 4.5
+      &nbsp;⟹ 环量达上限，推力最大；超出则拖出尾随射流
+    </div></div>
+
+    <div class="f"><div class="n">⑥ Kelvin 涡环自诱导速度</div><div class="e">
+      U = <span class="frac"><span class="num">Γ</span><span class="den">4πR</span></span>
+      ⎡ ln <span class="frac"><span class="num">8R</span><span class="den">a</span></span> −
+      <span class="frac"><span class="num">1</span><span class="den">4</span></span> ⎤
+      &nbsp;(a/R = 0.15)
+    </div></div>
+
+    <div class="f"><div class="n">⑦ 弗劳德推进效率 —— 卷吸为何省能</div><div class="e">
+      η<sub>F</sub> = <span class="frac"><span class="num">2V</span><span class="den">V + u<sub>e</sub></span></span>
+      &nbsp;,&nbsp; 卷吸更多质量 ⇒ u<sub>e</sub> 更低 ⇒ η 更高
+    </div></div>
+
+    <div class="f"><div class="n">⑧ 空化数（涡核低压 → 空泡）</div><div class="e">
+      σ = <span class="frac"><span class="num">p<sub>atm</sub> + ρgh − p<sub>v</sub></span><span class="den">½ρV²</span></span>
+      &nbsp;,&nbsp; σ ≲ 0.1 ⟹ 超空泡
+    </div></div>
+
+    <div class="note g">
+      <b>站得住的部分：</b>动量守恒方向自洽；脉冲射流增推有实验支撑——Weihs(1977) 理论给出脉冲/定常推力比 <b>1.25–1.6</b>，Krueger &amp; Gharib(2003) 实测证实平均推力在 <b>L/D ≈ 形成数</b> 处最大。机理是卷吸：涡环卷入周围水体 30–40% 体积（Dabiri 实测），更多质量以更低速度被加速，在 η<sub>F</sub> = 2V/(V+u<sub>e</sub>) 下更省能。
+    </div>
+
+    <div class="note">
+      <b>必须说清的部分：</b>涡核低压产生空泡是<b>真实</b>的（vortex cavitation，Arndt 2002），但<b>空泡溃灭（内爆）不产生净能量</b>——它是耗散过程，不是能源。"真空泡提供额外推力"没有能量来源支撑。<br>
+      <b>超空泡的作用是减阻，不是增推：</b>Shkval 鱼雷靠气罩把摩阻大幅降低（某 CFD 对比：阻力 942 kN → 12.4 kN），但推力仍须由火箭发动机提供。两者功能不同，不能混为一谈。
+    </div>
+
+    <div class="cap">定性示意 · 非 CFD · 粒子轨迹为可视化；右侧读数按上列方程实时计算</div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const RHO=1025, PAT=101325, PV=2340, g0=9.80665;
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const W=cv.width, H=cv.height;
+
+const S={V:20, D:0.40, LD:4.0, ue:40, f:2.0, Ce:1.6, h:20};
+const RNG={V:[1,100], D:[0.05,1.6], LD:[0.5,10], ue:[5,140], f:[0.2,12], Ce:[0,2.5], h:[1,300]};
+const lg=(a,b,t)=>a*Math.pow(b/a,t);
+const rd=id=>+document.getElementById(id).value/1000;
+function readUI(){
+  S.V =lg(RNG.V[0],RNG.V[1],rd('sV'));
+  S.D =lg(RNG.D[0],RNG.D[1],rd('sD'));
+  S.LD=lg(RNG.LD[0],RNG.LD[1],rd('sLD'));
+  S.ue=lg(RNG.ue[0],RNG.ue[1],rd('sU'));
+  S.f =lg(RNG.f[0],RNG.f[1],rd('sF'));
+  S.Ce=lg(RNG.Ce[0],RNG.Ce[1],rd('sC'));
+  S.h =lg(RNG.h[0],RNG.h[1],rd('sH'));
+}
+const opt={spi:true, vor:true, cav:true, sup:false, str:true, paused:false};
+
+const FNUM=4.0;                            // 形成数（Gharib 1998 中值）
+function derive(){
+  const A=Math.PI*S.D*S.D/4;
+  const L=S.LD*S.D;                        // 总冲程
+  const Lr=Math.min(L, FNUM*S.D);          // 环能吸收的冲程（形成数处饱和）
+  const R=S.D/2, a=0.15*R;
+  const G=0.5*S.ue*Lr;                     // 环量（饱和）
+  const Iring=RHO*G*Math.PI*R*R;           // 薄环冲量
+  const Ijet=RHO*A*(L-Lr)*S.ue;            // 超出部分→尾随射流（无卷吸增益）
+  const I=Iring*(1+S.Ce)+Ijet;             // 每次脉动总冲量
+  const Tbar=S.f*I;
+  const U=G/(4*Math.PI*R)*(Math.log(8*R/a)-0.25);
+  const mdot=S.f*RHO*A*L;
+  const Tst=mdot*S.ue;                     // 同等质量流的定常射流
+  const aug=0.5*(1+S.Ce);                  // 环增益：投入环的流体换回的冲量倍数
+  const form=L>0?Lr/L:1;                   // 形成效率
+  const etaF=2*S.V/(S.V+S.ue);
+  const sig=(PAT+RHO*g0*S.h-PV)/(0.5*RHO*S.V*S.V);
+  const inForm=S.LD>=3.6&&S.LD<=4.5;
+  return {A,L,Lr,R,a,G,Iring,Ijet,I,Tbar,U,mdot,Tst,aug,form,etaF,sig,inForm};
+}
+
+function fmt(x,u,d){
+  d=d===undefined?2:d;
+  if(!isFinite(x))return '—';
+  const ax=Math.abs(x); let s;
+  if(ax===0)s='0';
+  else if(ax<1e-3||ax>=1e6){const e=Math.floor(Math.log10(ax)); s=(ax/Math.pow(10,e)).toFixed(d)+'e'+e;}
+  else s=ax.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+  return s+(u?' <span class="u">'+u+'</span>':'');
+}
+
+/* ---------- 艇体几何 ---------- */
+const NOSE=104, TAIL=692, CY=300, MAXH=60;
+const PROF=[[0,.38],[.08,.62],[.20,.86],[.35,1.0],[.55,.94],[.75,.70],[.90,.36],[1.0,.06]];
+function halfAt(t){
+  t=Math.max(0,Math.min(1,t));
+  for(let i=0;i<PROF.length-1;i++){
+    if(t>=PROF[i][0]&&t<=PROF[i+1][0]){
+      const u=(t-PROF[i][0])/(PROF[i+1][0]-PROF[i][0]);
+      return MAXH*(PROF[i][1]+(PROF[i+1][1]-PROF[i][1])*u);
+    }
+  }
+  return MAXH*PROF[PROF.length-1][1];
+}
+const bx=t=>NOSE+t*(TAIL-NOSE);
+const EXIT_T=0.155;                // 鳃部（鱼鳃）/ 环形喷口位置——紧邻艏部进水口
+const EXIT_X=bx(EXIT_T);
+const EXIT_R=Math.max(28, Math.min(150, halfAt(EXIT_T)*1.05));
+const bodyPath=()=>{
+  ctx.beginPath();
+  for(let i=0;i<=120;i++){const t=i/120; ctx.lineTo(bx(t), CY-halfAt(t));}
+  for(let i=120;i>=0;i--){const t=i/120; ctx.lineTo(bx(t), CY+halfAt(t));}
+  ctx.closePath();
+};
+
+/* ---------- 粒子 ---------- */
+const NA=430, ND=130;
+let A=[], Dp=[], RINGS=[], BUB=[];
+function newAmb(init){return{x:init?Math.random()*W:-10-Math.random()*160, y:Math.random()*H,
+  vx:0, vy:0, sp:.6+Math.random()*.7, ent:0, ang:0, rad:0};}
+function reset(){
+  A=[]; for(let i=0;i<NA;i++)A.push(newAmb(true));
+  Dp=[]; for(let i=0;i<ND;i++)Dp.push({t:Math.random(), ph:Math.random()*6.283, sp:.8+Math.random()*.6, on:true});
+  RINGS=[]; BUB=[];
+}
+reset();
+
+let ringClock=0;
+function step(dt){
+  const d=derive();
+  /* 环境流（艇静止参考系：水相对向右） */
+  const Vpx=Math.min(7, 0.5+S.V*0.13);
+  for(const p of A){
+    if(p.ent>0){
+      p.ent-=dt;
+      p.ang+=0.10*p.sp;
+      const tx=p.tx+Math.cos(p.ang)*p.rad, ty=p.ty+Math.sin(p.ang)*p.rad;
+      p.x+=(tx-p.x)*0.10; p.y+=(ty-p.y)*0.10;
+      if(p.ent<=0){p.vx=Vpx;p.vy=0;}
+    } else {
+      p.vx+=(Vpx*p.sp-p.vx)*0.08; p.x+=p.vx;
+    }
+    /* 被涡环卷吸 */
+    if(opt.vor){
+      for(const r of RINGS){
+        const dx=p.x-r.x, dy=p.y-CY, rr=Math.hypot(dx,dy);
+        if(rr<r.R*1.35 && p.ent<=0 && Math.random()<0.030){
+          p.ent=60+Math.random()*140; p.tx=r.x; p.ty=CY+(dy>0?r.R:-r.R);
+          p.rad=r.R*0.34; break;
+        }
+      }
+    }
+    if(p.x>W+60||p.y<-80||p.y>H+80) Object.assign(p,newAmb(false));
+  }
+
+  /* 管道内螺旋流 */
+  for(const q of Dp){
+    q.t += 0.010*q.sp*(0.5+S.ue/60);
+    if(q.t>EXIT_T){ q.t=Math.random()*0.05; }
+  }
+
+  /* 生成涡环 */
+  ringClock += dt*S.f*0.016;
+  if(ringClock>=1){
+    ringClock=0;
+    const Rpx=EXIT_R;
+    RINGS.push({x:EXIT_X+16, R:Rpx, age:0, G:d.G});
+    if(opt.cav){
+      for(let i=0;i<8;i++) BUB.push({x:EXIT_X+16, y:CY+(i%2?1:-1)*Rpx*(0.85+Math.random()*0.3),
+        r:1.5+Math.random()*3, life:1, vx:0, vy:0});
+    }
+  }
+  /* 涡环对流 + 卷吸长大 */
+  const Upx=Math.max(0.6, Math.min(9, 0.7+d.U*0.045));
+  for(const r of RINGS){ r.age+=dt; r.x+=Upx; r.R += 0.10*dt*(1-r.R/170); }
+  RINGS=RINGS.filter(r=>r.x<W+220 && r.age<1200);
+
+  /* 空泡随环漂移、溃灭 */
+  for(const b of BUB){
+    b.x+=Upx*0.95; b.r*=0.996; b.life-=0.006*dt;
+  }
+  BUB=BUB.filter(b=>b.life>0 && b.x<W+60);
+}
+
+/* ---------- 绘制 ---------- */
+function draw(){
+  const d=derive();
+  ctx.fillStyle=opt.str?'rgba(4,8,16,0.19)':'#04080f';
+  ctx.fillRect(0,0,W,H);
+
+  /* 水体微光 */
+  ctx.save(); ctx.globalAlpha=.35;
+  for(let i=0;i<34;i++){
+    ctx.fillStyle=i%4?'#0e1a2c':'#16283f';
+    ctx.fillRect((i*211.7)%W,(i*97.3)%H,1.4,1.4);
+  } ctx.restore();
+
+  /* 超空泡罩 */
+  if(opt.sup){
+    ctx.save();
+    ctx.beginPath();
+    for(let i=0;i<=100;i++){
+      const t=i/100, hh=halfAt(t)*2.15+16;
+      const x=bx(t);
+      if(i===0)ctx.moveTo(x,CY-hh); else ctx.lineTo(x,CY-hh);
+    }
+    for(let i=100;i>=0;i--){
+      const t=i/100, hh=halfAt(t)*2.15+16;
+      ctx.lineTo(bx(t),CY+hh);
+    }
+    ctx.closePath();
+    const sg=ctx.createLinearGradient(NOSE,0,TAIL+180,0);
+    sg.addColorStop(0,'rgba(150,225,255,.13)');
+    sg.addColorStop(1,'rgba(150,225,255,.03)');
+    ctx.fillStyle=sg; ctx.fill();
+    ctx.strokeStyle='rgba(170,235,255,.45)'; ctx.lineWidth=1.4; ctx.setLineDash([5,5]);
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  /* 涡环 */
+  for(const r of RINGS){
+    const al=Math.max(0, Math.min(1, 1-r.age/900));
+    ctx.save();
+    ctx.globalAlpha=al;
+    const rx=Math.max(9, r.R*0.34), ry=r.R;
+    ctx.strokeStyle='rgba(90,220,255,.72)'; ctx.lineWidth=2;
+    ctx.shadowColor='rgba(90,220,255,.55)'; ctx.shadowBlur=12;
+    ctx.beginPath(); ctx.ellipse(r.x, CY, rx, ry, 0, 0, Math.PI*2); ctx.stroke();
+    ctx.shadowBlur=0;
+    /* 双涡核（侧视） */
+    for(const s of [-1,1]){
+      const cg=ctx.createRadialGradient(r.x, CY+s*ry, 0, r.x, CY+s*ry, ry*0.34);
+      cg.addColorStop(0,'rgba(120,235,255,.42)');
+      cg.addColorStop(1,'rgba(120,235,255,0)');
+      ctx.fillStyle=cg;
+      ctx.beginPath(); ctx.arc(r.x, CY+s*ry, ry*0.34, 0, Math.PI*2); ctx.fill();
+      /* 旋转箭头 */
+      ctx.strokeStyle='rgba(160,245,255,.85)'; ctx.lineWidth=1.6;
+      const A0=Math.sin(r.age*0.045)*(s>0?1:-1);
+      ctx.beginPath();
+      ctx.arc(r.x, CY+s*ry, ry*0.30, A0, A0+Math.PI*1.15);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* 空化泡 */
+  if(opt.cav){
+    ctx.save();
+    for(const b of BUB){
+      ctx.globalAlpha=Math.max(0,b.life)*0.85;
+      ctx.fillStyle='rgba(215,245,255,.55)';
+      ctx.strokeStyle='rgba(235,252,255,.85)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* 环境粒子 */
+  ctx.save(); ctx.lineCap='round';
+  for(const p of A){
+    const sp=Math.hypot(p.vx,p.vy)||1;
+    const hot=Math.min(1, sp/6);
+    ctx.strokeStyle='rgba('+(60+130*hot|0)+','+(150+90*hot|0)+',255,'+(0.18+0.5*hot)+')';
+    ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x-p.vx*2.0, p.y-p.vy*2.0); ctx.stroke();
+  }
+  ctx.restore();
+
+  /* 艇体 */
+  ctx.save();
+  bodyPath();
+  const bg=ctx.createLinearGradient(0,CY-MAXH,0,CY+MAXH);
+  bg.addColorStop(0,'rgba(38,58,88,.92)');
+  bg.addColorStop(.5,'rgba(22,36,58,.95)');
+  bg.addColorStop(1,'rgba(30,48,74,.92)');
+  ctx.fillStyle=bg; ctx.fill();
+  ctx.strokeStyle='rgba(150,200,240,.55)'; ctx.lineWidth=1.6; ctx.stroke();
+  ctx.restore();
+
+  /* 舱室分隔与标注 */
+  ctx.save();
+  ctx.font='9.5px -apple-system,sans-serif'; ctx.fillStyle='rgba(165,205,240,.75)';
+  ctx.strokeStyle='rgba(120,170,215,.32)'; ctx.lineWidth=1;
+  const rooms=[[.015,.05,'进水口'],[.055,.135,'涡轮舱'],[.215,.46,'动力舱'],[.50,.84,'载员舱']];
+  for(const [a,b,nm] of rooms){
+    const xa=bx(a), xb=bx(b);
+    ctx.beginPath(); ctx.moveTo(xa,CY-halfAt(a)); ctx.lineTo(xa,CY+halfAt(a)); ctx.stroke();
+    ctx.textAlign='center'; ctx.fillText(nm,(xa+xb)/2, CY-4);
+  }
+  ctx.restore();
+
+  /* 螺旋流线（管道内） */
+  if(opt.spi){
+    ctx.save(); ctx.lineWidth=1.5;
+    for(const q of Dp){
+      const x=bx(q.t), hh=halfAt(q.t)*0.68;
+      const y=CY+Math.sin(q.ph+q.t*78)*hh;                       // 短程内多圈螺旋
+      const t2=Math.min(EXIT_T,q.t+0.008);
+      const x2=bx(t2), hh2=halfAt(t2)*0.68;
+      const y2=CY+Math.sin(q.ph+t2*78)*hh2;
+      const c=ctx.createLinearGradient(x,0,x2,0);
+      c.addColorStop(0,'rgba(90,240,215,.15)');
+      c.addColorStop(1,'rgba(120,240,255,.92)');
+      ctx.strokeStyle=c;
+      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x2,y2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* 艏部喇叭进水口（口部） */
+  ctx.save();
+  const h0=halfAt(0);
+  ctx.strokeStyle='rgba(255,205,120,.92)'; ctx.lineWidth=2.4;
+  ctx.shadowColor='rgba(255,195,95,.8)'; ctx.shadowBlur=12;
+  ctx.beginPath();
+  ctx.moveTo(bx(0)-22, CY-h0*1.34); ctx.lineTo(bx(0.045), CY-halfAt(0.045));
+  ctx.moveTo(bx(0)-22, CY+h0*1.34); ctx.lineTo(bx(0.045), CY+halfAt(0.045));
+  ctx.stroke(); ctx.shadowBlur=0;
+  ctx.restore();
+
+  /* 鳃部环形喷口：一组鳃裂，紧邻进水口之后 */
+  ctx.save();
+  const gx0=EXIT_T-0.055, gx1=EXIT_T+0.045;
+  ctx.lineCap='round';
+  for(let k=0;k<3;k++){
+    const ta=gx0+k*0.026, tb=ta+0.024;
+    const al=1-0.22*k;
+    ctx.strokeStyle='rgba(255,'+(150+18*k)+',70,'+(0.95*al)+')';
+    ctx.lineWidth=3.2-0.5*k;
+    ctx.shadowColor='rgba(255,150,50,.85)'; ctx.shadowBlur=k===0?13:7;
+    for(const s of [-1,1]){
+      ctx.beginPath();
+      const N=10;
+      for(let i=0;i<=N;i++){
+        const t=ta+(tb-ta)*i/N;
+        const x=bx(t), y=CY+s*halfAt(t)*(1.015+k*0.028);
+        if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+    }
+  }
+  ctx.shadowBlur=0;
+  /* 喷口向外的短射流引出线 */
+  ctx.strokeStyle='rgba(255,190,110,.75)'; ctx.lineWidth=2;
+  for(const s of [-1,1]){
+    ctx.beginPath();
+    ctx.moveTo(EXIT_X, CY+s*halfAt(EXIT_T)*1.05);
+    ctx.lineTo(EXIT_X+18, CY+s*(halfAt(EXIT_T)*1.05+10));
+    ctx.stroke();
+  }
+  ctx.fillStyle='rgba(255,190,110,.92)'; ctx.font='10px -apple-system,sans-serif'; ctx.textAlign='left';
+  ctx.fillText('鳃部环形喷口', EXIT_X+22, CY-halfAt(EXIT_T)-16);
+  ctx.restore();
+
+  /* 艉鳍与舵 */
+  ctx.save();
+  ctx.strokeStyle='rgba(160,205,240,.7)'; ctx.fillStyle='rgba(70,110,155,.55)'; ctx.lineWidth=1.6;
+  for(const s of [-1,1]){
+    ctx.beginPath();
+    ctx.moveTo(bx(0.86), CY+s*halfAt(0.86));
+    ctx.lineTo(bx(0.99), CY+s*halfAt(0.86)*1.9);
+    ctx.lineTo(bx(0.93), CY+s*halfAt(0.86)*1.1);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
+
+  /* 推力箭头（反作用 → 向左） */
+  const l10=Math.log10(Math.max(d.Tbar,1e-9));
+  const al=Math.max(0,Math.min(1,(l10+2)/8));
+  if(al>0.02){
+    const L=26+196*al, x0=352, y0=CY+118;
+    ctx.save();
+    ctx.strokeStyle='rgba(255,170,70,.95)'; ctx.fillStyle='rgba(255,170,70,.95)';
+    ctx.lineWidth=3.4; ctx.shadowColor='rgba(255,150,50,.85)'; ctx.shadowBlur=13;
+    ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x0-L,y0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x0-L-12,y0); ctx.lineTo(x0-L+2,y0-7.5); ctx.lineTo(x0-L+2,y0+7.5); ctx.closePath(); ctx.fill();
+    ctx.shadowBlur=0; ctx.font='600 12.5px -apple-system,sans-serif'; ctx.textAlign='left';
+    ctx.fillStyle='rgba(255,205,130,.95)';
+    ctx.fillText('反作用推力 T̄（向左）', x0+10, y0+4);
+    ctx.restore();
+  }
+
+  /* 来流标注 */
+  ctx.save();
+  ctx.font='11px -apple-system,sans-serif'; ctx.fillStyle='rgba(130,200,240,.8)';
+  ctx.textAlign='left'; ctx.fillText('相对来流 →（艇向左航行）', 12, 17);
+  ctx.textAlign='right'; ctx.fillText('涡环 → 艉向脱离', W-12, 17);
+  ctx.restore();
+}
+
+/* ---------- 读数 ---------- */
+function readout(){
+  const d=derive();
+  document.getElementById('cG').innerHTML=fmt(d.G,'m²/s',1);
+  document.getElementById('cI').innerHTML=fmt(d.I,'N·s',1);
+  document.getElementById('cT').innerHTML=fmt(d.Tbar,'N',1);
+  document.getElementById('cAU').innerHTML=fmt(d.aug,'×',2);
+  document.getElementById('cFM').innerHTML=fmt(d.form,'',2);
+  document.getElementById('cMD').innerHTML=fmt(d.mdot,'kg/s',1);
+  const fm=document.getElementById('cellFM');
+  fm.classList.toggle('best', d.form>0.98);
+  document.getElementById('cEF').innerHTML=fmt(d.etaF,'',3);
+  document.getElementById('cCV').innerHTML=fmt(d.sig,'',3);
+  document.getElementById('cUR').innerHTML=fmt(d.U,'m/s',1);
+  const fl=document.getElementById('cFL'), cl=document.getElementById('cellLD');
+  if(d.inForm){ fl.innerHTML='<span style="color:#5ce8a8">最优区</span>'; cl.classList.add('best'); }
+  else if(S.LD<3.6){ fl.innerHTML='<span style="color:#ffb454">偏小·环弱</span>'; cl.classList.remove('best'); }
+  else { fl.innerHTML='<span style="color:#ff7a7a">偏大·尾随射流</span>'; cl.classList.remove('best'); }
+
+  document.getElementById('vV').textContent=S.V.toFixed(1)+' m/s';
+  document.getElementById('vD').textContent=S.D.toFixed(2)+' m';
+  document.getElementById('vLD').textContent=S.LD.toFixed(2);
+  document.getElementById('vU').textContent=S.ue.toFixed(1)+' m/s';
+  document.getElementById('vF').textContent=S.f.toFixed(2)+' Hz';
+  document.getElementById('vC').textContent=S.Ce.toFixed(2);
+  document.getElementById('vH').textContent=S.h.toFixed(0)+' m';
+}
+
+function hud(){
+  const d=derive();
+  document.getElementById('hudbody').innerHTML=
+    '环量 Γ = <b>'+fmt(d.G,'m²/s',1)+'</b><br>'+
+    '涡环半径 R = <b>'+fmt(d.R,'m',2)+'</b><br>'+
+    '自诱导 U = <b>'+fmt(d.U,'m/s',1)+'</b><br>'+
+    '冲量 I = <b>'+fmt(d.I,'N·s',1)+'</b><br>'+
+    '推力 T̄ = <b>'+fmt(d.Tbar,'N',1)+'</b><br>'+
+    'η<sub>F</sub> = <b>'+fmt(d.etaF,'',3)+'</b><br>'+
+    'σ = <b>'+fmt(d.sig,'',3)+'</b> '+
+    (d.sig<0.1?'<span class="ok">超空泡</span>':(d.sig<1?'<span class="warn">初生空化</span>':'<span class="ok">无空化</span>'))+'<br>'+
+    '形成效率 = <b>'+d.form.toFixed(2)+'</b><br>'+
+    'L/D = <b>'+S.LD.toFixed(2)+'</b> '+
+    (d.inForm?'<span class="ok">✓ 形成数区</span>':'<span class="warn">✗ 偏离</span>');
+}
+
+let last=performance.now();
+function loop(t){
+  const dt=Math.min(3,(t-last)/16.67); last=t;
+  if(!opt.paused) step(dt);
+  draw(); hud();
+  requestAnimationFrame(loop);
+}
+
+['sV','sD','sLD','sU','sF','sC','sH'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',()=>{readUI();readout();});
+});
+const tog=(id,k)=>{const b=document.getElementById(id);b.classList.toggle('on');opt[k]=b.classList.contains('on');};
+document.getElementById('bspi').onclick=()=>tog('bspi','spi');
+document.getElementById('bvor').onclick=()=>tog('bvor','vor');
+document.getElementById('bcav').onclick=()=>tog('bcav','cav');
+document.getElementById('bsup').onclick=()=>tog('bsup','sup');
+document.getElementById('bstr').onclick=()=>tog('bstr','str');
+document.getElementById('bpause').onclick=()=>{opt.paused=!opt.paused;
+  const b=document.getElementById('bpause'); b.classList.toggle('on',opt.paused); b.textContent=opt.paused?'继续':'暂停';};
+document.getElementById('breset').onclick=()=>reset();
+const hE=document.getElementById('hud'), hB=document.getElementById('hudx');
+hB.onclick=()=>{const m=hE.classList.toggle('min'); hB.textContent=m?'数据':'收起';};
+
+readUI(); readout(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
