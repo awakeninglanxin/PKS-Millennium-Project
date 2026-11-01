@@ -69,6 +69,17 @@ INJECT = r"""
       t('六-5 Bashar 段存在', body.indexOf('Bashar') >= 0);
       t('含 Wheeler 单电子宇宙', body.indexOf('单电子宇宙') >= 0);
       t('含宇宙常数观测值 5.7e-10', body.indexOf('5.7×10⁻¹⁰') >= 0);
+      /* ── v2.7 新增六-6 / 六-7 / 六-8 ── */
+      t('六-6 无限频率段存在', body.indexOf('振动频率是无限的') >= 0);
+      t('含三种落法互斥穷尽', body.indexOf('互斥且穷尽') >= 0);
+      t('含固定能量下 v_max 不变（数值逐位）', body.indexOf('1.414213562373') >= 0);
+      t('含零点能 Casimir 1.3007 mPa', body.indexOf('1.3007 mPa') >= 0);
+      t('六-7 同频同模式段存在', body.indexOf('同频同模式') >= 0);
+      t('含 Kapitza 摆实测', body.indexOf('Kapitza') >= 0);
+      t('含有效势上限 1/2', body.indexOf('0.500000') >= 0);
+      t('六-8 三句名言段存在', body.indexOf('现象在于运动') >= 0);
+      t('含「源泉是库不是源」', body.indexOf('能量库') >= 0);
+      t('含裁决「规范冗余」', body.indexOf('规范冗余') >= 0);
       t('无 __ROWS__ 残留', body.indexOf('__ROWS__') < 0);
       t('无 __LINE__ 残留', body.indexOf('__LINE__') < 0);
 
