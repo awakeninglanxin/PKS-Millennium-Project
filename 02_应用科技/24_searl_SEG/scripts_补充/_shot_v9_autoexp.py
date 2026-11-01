@@ -123,6 +123,17 @@ def main():
             time.sleep(wait)
             print('%-14s %r' % (name, s.ev(INFO)))
             s.shot(name)
+        # 面板打开、滚到「线宽/亮度」那一组，拍一张给老师看控件
+        s.ev("document.getElementById('tog').click();true")
+        s.ev('window.__egg.setAuto(true)')
+        time.sleep(1.0)
+        s.ev(SET + '(%r)' % dict(np=168, span=20, R=4))
+        time.sleep(10.0)
+        s.ev("(function(){var e=document.getElementById('sLW');"
+             "if(e)e.scrollIntoView({block:'center'});return true;})()")
+        time.sleep(0.8)
+        print('panel        %r' % s.ev(INFO))
+        s.shot('panel_auto')
         print('输出目录:', OUT)
 
 

@@ -537,6 +537,7 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
       <div><span class="k">越界</span> <b id="hOver">0.00e+0</b> <span class="k">·</span> <b id="hP">0</b> <span class="k">点</span> <span class="k">·</span> <b id="hMn">0</b> <span class="k">刷新/帧 ·</span> <b id="hF">0</b> <span class="k">fps</span></div>
       <div><span class="k">CFL＝max|v|dt/R</span> <b id="hCfl">0.0148</b> <span class="k">余量</span> <b id="hCflM" class="eq">1.4×</b> <span class="k">·</span> <span class="k">闭合残差</span> <b id="hOrb">—</b></div>
       <div><span class="k">配色</span> <b id="hCmap">极光青金</b> <span class="k">·</span> <span class="k">绕轴圈数 k</span> <b id="hRing">—</b> <span class="k">·</span> <span class="k">单环 Ω₀*</span> <b id="hOML">4.800</b> <span class="k">·</span> <span class="k">Ω₀</span> <b id="hOM">9.600</b></div>
+      <div><span class="k">m=1 偶极</span> <b id="hM1">关</b> <span class="k">· 分段偏心 r/R</span> <b id="hM1R">—</b> <span class="k">方位</span> <b id="hM1P">—</b> <span class="k">· 相位 θ₁ 应转 −17.19°/s</span> <b id="hM1T">—</b></div>
       <div><span class="k">方位</span> <b id="hAZ">0°</b> <span class="k">· 轴比 x:y:z</span> <b id="hAx">—</b> <span class="k">· 平移</span> <b id="hPan">0,0</b> <span class="k">px · 视角</span> <b id="hZoom">1.00×</b> <span class="k">（Shift+拖动＝平移）</span></div>
     </div>
     <div id="badge">GOLDEN EGG SHELL</div>
@@ -697,6 +698,36 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
         <div class="lab"><span>ε · 编织扰动强度</span><span class="v" id="vEP">0.055</span></div>
         <input type="range" id="sEP" min="0" max="0.3" step="0.001" value="0.055">
         <div class="hint">唯一显含 t 的项；ε→0 退化为规整嵌套流线，ε≳0.2 散成湍状奇怪吸引子</div>
+      </div>
+      <div class="row">
+        <div class="lab"><span>m=1 偶极偏心 M₁</span><span class="v" id="vM1">0.000</span></div>
+        <input type="range" id="sM1" min="0" max="8" step="0.005" value="0">
+        <div class="hint"><b>默认 0 = 关闭</b>（代码整块跳过，与加这一项之前逐位相同）。
+          加的是 <code>vr += M₁·ρ·sin(φ + ω₁t)</code>：把 ρ–φ 平面里的一阶谐波打开，
+          三瓣图案就被它拖着一个<b>偏心量</b>绕轴转。<br>
+          🔴 <b>ω₁ = 0.3 rad/s 不是随手取的</b>：现有 m=3 用 0.9t、m=2 用 0.6t，<b>ω/m 恒为 0.3</b>，
+          即同一个行波相速度 ⟹ 这样才是「3 : 2 : 1 同族对照」，否则只是三个无关正弦。<br>
+          <b>解析预言（HUD 可直接核对）</b>：力矢量对 φ 平均后是 ½M₁ρ·(sinθ, cosθ)，
+          所以偏心方位 = <b>90° − 0.3t</b>，随 t 以 <b>−17.19°/s</b> 转。
+          <br>⚠️ 一条丝内 θ 走 0.3·τ ≈ 6 rad ≈ 一整圈 ⟹ <b>全丝质心会自相抵消（恒≈0）</b>，
+          偏心必须<b>分段</b>看（HUD 显示的是按 τ/4 分段的局部偏心，不是总和）。</div>
+      </div>
+      <div class="row">
+        <div class="lab"><span>m=1 相位速率 ω₁</span><span class="v" id="vM1W">0.30</span></div>
+        <input type="range" id="sM1W" min="0" max="0.9" step="0.01" value="0.3">
+        <div class="hint">0.3 = 同族行波（默认）；<b>拖到 0 = 静态偶极</b>，偏心方向固定不转，
+          此时整体质心才不为零（想看"稳稳偏在一边"就用这一档）；0.9 则会与 m=3 相位锁相。</div>
+      </div>
+      <div class="row">
+        <div class="lab"><span>m=1 相位 θ₀</span><span class="v" id="vM1P">0°</span></div>
+        <input type="range" id="sM1P" min="0" max="360" step="1" value="0">
+        <div class="hint"><b>这一档是做实验用的</b>：偏心方位 = <b>90° − (ω₁t + θ₀)</b>。
+          世界平面里 θ₀ 每 +90°，偏心方向就 <b>−90°</b>；
+          投到屏幕上（等轴测 X、Y 轴夹角 120°，被压成椭圆）实测每步约 <b>−120°</b>，
+          累计一圈 360°。这就是"被 m=1 拖着绕轴转"的定格。<br>
+          比两次的差还能把<b>图案自身的不对称基线自动抵消</b> —— 这是唯一干净的口径。
+          <br>🔴 实测提醒：<b>M₁=0.3 时偏心只有 0.007 R，肉眼几乎看不出</b>（解析 δ≈M₁ρ/K_R≈0.006 R）；
+          想看见请拖到 <b>M₁ ≳ 2</b>（≈0.05 R）甚至 8。</div>
       </div>
       <div class="row">
         <div class="lab"><span>r<sub>c</sub> · 公转正则</span><span class="v" id="vRC">0.220</span></div>
@@ -1128,7 +1159,12 @@ var P={R:4,J:19.8,OM0:9.6,RC:0.22,RJ:0.17,EPS:0.055,
        /* 自由内落档（可选）：LMOD=1 ⇒ 环向改用「角动量守恒」w = L₀/(ρ²+RHOS²)；
           LMOD=0（默认）⇒ 逐位退回上面那个场角速度，旧行为一字不变。
           RHOS 默认 0 = 纯 1/ρ²（老师 2026-11-01 指定）；数值上 ρ→0 由 WMAX 截断。 */
-       LMOD:0,RHOS:0};
+       LMOD:0,RHOS:0,
+       /* m=1 偶极偏心（可选，默认 M1=0 ⟹ 热路径整块跳过，逐位不变）。
+          项：vr += M1·ρ·sin(φ + M1WR·t) = M1·(sin(M1WR·t)·x + cos(M1WR·t)·y)
+          M1WR=0.3 与 m=3(0.9)、m=2(0.6) 同相速度（ω/m≡0.3）⟹ 同一族行波。
+          量纲：与 EPS 同构（∝ρ），无量纲，不随 R 缩放。 */
+       M1:0,M1WR:0.3,M1PH:0};
 function fieldAt(g,Pp,x,y,z,t,out){
   var ea2=Pp.EPSA*Pp.EPSA;
   var rho2=x*x+y*y+ea2, rho=Math.sqrt(rho2), ir2=1/rho2;
@@ -1139,6 +1175,9 @@ function fieldAt(g,Pp,x,y,z,t,out){
   var t3=g.ZBOT-z;            t3=0.5*(t3+Math.sqrt(t3*t3+sig2));
   var vr=-rho*(1-rho2*invF+z*rho2*Fp*invF2);
   vr+=Pp.EPS*((Math.cos(0.9*t)*(3*x*x*y-y*y*y)+Math.sin(0.9*t)*(x*x*x-3*x*y*y))*ir2)-Pp.KR*t1;
+  /* m=1 偶极：加零是精确的 ⟹ M1=0 时本行对结果无影响，旧行为逐位不变。
+     用 if(Pp.M1) 而不是 if(Pp.M1!==0)：万一为 undefined 也不会算出 NaN。 */
+  if(Pp.M1){var ph1=Pp.M1WR*t+Pp.M1PH;vr+=Pp.M1*(Math.sin(ph1)*x+Math.cos(ph1)*y);}
   var r2=x*x+y*y+z*z, dt2=Pp.DTANH*Pp.DTANH;
   var vz=2*z*(1-2*rho2*invF);
   vz+=Pp.J*Math.exp(-r2/(Pp.RJ*Pp.RJ))*(z/Math.sqrt(z*z+dt2));
@@ -1223,7 +1262,7 @@ function seedStates(N,g0,seed){
 var STALL_N=4000;                     /* 连续多少步凑不满 2% 阈值 ⇒ 判「已落入不动点」提前收工 */
 function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,S2=g.S2,b=g.b,s=g.s,c2=g.c2;
   var D2=g.DELTA2,EV=g.EPSV,ZTOP=g.ZTOP,ZBOT=g.ZBOT;
-  var R=Pp.R,J=Pp.J,OM0=Pp.OM0,RC=Pp.RC,EPS=Pp.EPS;
+  var R=Pp.R,J=Pp.J,OM0=Pp.OM0,RC=Pp.RC,EPS=Pp.EPS,M1=Pp.M1,MWR=Pp.M1WR,MPH=Pp.M1PH;
   var invRJ2=1/(Pp.RJ*Pp.RJ),sig2=Pp.SIG*Pp.SIG;
   var KR=Pp.KR,KZ=Pp.KZ,ea2=Pp.EPSA*Pp.EPSA,dt2=Pp.DTANH*Pp.DTANH,RMv=0.005*R;
   var KD=Pp.KDD,KRR2=Pp.KRR,WRG=Pp.WR,MIR=(Pp.MIRROR||1);   /* 注意：本函数内 R 是局部标量，不能读全局 R.mirror */
@@ -1246,8 +1285,13 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
     var c09a=Math.cos(0.9*t),s09a=Math.sin(0.9*t),c06a=Math.cos(0.6*t),s06a=Math.sin(0.6*t);
     var c09b=Math.cos(0.9*t2),s09b=Math.sin(0.9*t2),c06b=Math.cos(0.6*t2),s06b=Math.sin(0.6*t2);
     var c09c=Math.cos(0.9*t3),s09c=Math.sin(0.9*t3),c06c=Math.cos(0.6*t3),s06c=Math.sin(0.6*t3);
+    /* m=1 相位：M1=0 时一颗 cos/sin 都不算（默认档零开销、逐位不变）。
+       t2=t+h/2、t3=t+h ⟹ 相位偏移分别是 0.3·h/2 与 0.3·h（不是 0.15/0.3 这种写死的）。 */
+    var c1a=0,s1a=0,c1b=0,s1b=0,c1c=0,s1c=0;
+    if(M1){var p1=MWR*t+MPH,pb=p1+MWR*h2,pc=p1+MWR*h;
+      c1a=Math.cos(p1);s1a=Math.sin(p1);c1b=Math.cos(pb);s1b=Math.sin(pb);c1c=Math.cos(pc);s1c=Math.sin(pc);}
     var k1x,k1y,k1z,k2x,k2y,k2z,k3x,k3y,k3z,k4x,k4y,k4z;
-    { var X=x,Y=y,Z=z,c09=c09a,s09=s09a,c06=c06a,s06=s06a;
+    { var X=x,Y=y,Z=z,c09=c09a,s09=s09a,c06=c06a,s06=s06a,c1=c1a,s1=s1a;
       var rho2=X*X+Y*Y+ea2,rho=Math.sqrt(rho2),ir2=1/rho2;
       var uu=Z*invS,q=b-uu*s,q2=q*q,q3=q2*q;
       var v=S2*(1/q2-uu*uu*c2),rr=Math.sqrt(v*v+EV*EV);
@@ -1258,13 +1302,14 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
       var a3=ZBOT-Z;a3=0.5*(a3+Math.sqrt(a3*a3+sig2));
       var vr=-rho*(1-rho2*invF+Z*rho2*Fp*invF2);
       vr+=EPS*((c09*(3*X*X*Y-Y*Y*Y)+s09*(X*X*X-3*X*Y*Y))*ir2)-KR*a1;
+      if(M1)vr+=M1*(s1*X+c1*Y);   /* m=1 偶极：M1·ρ·sin(φ+θ) 的笛卡尔展开 */
       var r2=X*X+Y*Y+Z*Z;
       var vz=2*Z*(1-2*rho2*invF)+J*Math.exp(-r2*invRJ2)*(Z/Math.sqrt(Z*Z+dt2));
       vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2)-KZ*a2+KZ*a3;
       var rq=rho+RC,irr=1/rho,
           w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);w*=MIR;
       k1x=vr*X*irr-w*Y;k1y=vr*Y*irr+w*X;k1z=vz; }
-    { var X=x+h2*k1x,Y=y+h2*k1y,Z=z+h2*k1z,c09=c09b,s09=s09b,c06=c06b,s06=s06b;
+    { var X=x+h2*k1x,Y=y+h2*k1y,Z=z+h2*k1z,c09=c09b,s09=s09b,c06=c06b,s06=s06b,c1=c1b,s1=s1b;
       var rho2=X*X+Y*Y+ea2,rho=Math.sqrt(rho2),ir2=1/rho2;
       var uu=Z*invS,q=b-uu*s,q2=q*q,q3=q2*q;
       var v=S2*(1/q2-uu*uu*c2),rr=Math.sqrt(v*v+EV*EV);
@@ -1275,13 +1320,14 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
       var a3=ZBOT-Z;a3=0.5*(a3+Math.sqrt(a3*a3+sig2));
       var vr=-rho*(1-rho2*invF+Z*rho2*Fp*invF2);
       vr+=EPS*((c09*(3*X*X*Y-Y*Y*Y)+s09*(X*X*X-3*X*Y*Y))*ir2)-KR*a1;
+      if(M1)vr+=M1*(s1*X+c1*Y);   /* m=1 偶极：M1·ρ·sin(φ+θ) 的笛卡尔展开 */
       var r2=X*X+Y*Y+Z*Z;
       var vz=2*Z*(1-2*rho2*invF)+J*Math.exp(-r2*invRJ2)*(Z/Math.sqrt(Z*Z+dt2));
       vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2)-KZ*a2+KZ*a3;
       var rq=rho+RC,irr=1/rho,
           w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);w*=MIR;
       k2x=vr*X*irr-w*Y;k2y=vr*Y*irr+w*X;k2z=vz; }
-    { var X=x+h2*k2x,Y=y+h2*k2y,Z=z+h2*k2z,c09=c09b,s09=s09b,c06=c06b,s06=s06b;
+    { var X=x+h2*k2x,Y=y+h2*k2y,Z=z+h2*k2z,c09=c09b,s09=s09b,c06=c06b,s06=s06b,c1=c1b,s1=s1b;
       var rho2=X*X+Y*Y+ea2,rho=Math.sqrt(rho2),ir2=1/rho2;
       var uu=Z*invS,q=b-uu*s,q2=q*q,q3=q2*q;
       var v=S2*(1/q2-uu*uu*c2),rr=Math.sqrt(v*v+EV*EV);
@@ -1292,13 +1338,14 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
       var a3=ZBOT-Z;a3=0.5*(a3+Math.sqrt(a3*a3+sig2));
       var vr=-rho*(1-rho2*invF+Z*rho2*Fp*invF2);
       vr+=EPS*((c09*(3*X*X*Y-Y*Y*Y)+s09*(X*X*X-3*X*Y*Y))*ir2)-KR*a1;
+      if(M1)vr+=M1*(s1*X+c1*Y);   /* m=1 偶极：M1·ρ·sin(φ+θ) 的笛卡尔展开 */
       var r2=X*X+Y*Y+Z*Z;
       var vz=2*Z*(1-2*rho2*invF)+J*Math.exp(-r2*invRJ2)*(Z/Math.sqrt(Z*Z+dt2));
       vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2)-KZ*a2+KZ*a3;
       var rq=rho+RC,irr=1/rho,
           w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);w*=MIR;
       k3x=vr*X*irr-w*Y;k3y=vr*Y*irr+w*X;k3z=vz; }
-    { var X=x+h*k3x,Y=y+h*k3y,Z=z+h*k3z,c09=c09c,s09=s09c,c06=c06c,s06=s06c;
+    { var X=x+h*k3x,Y=y+h*k3y,Z=z+h*k3z,c09=c09c,s09=s09c,c06=c06c,s06=s06c,c1=c1c,s1=s1c;
       var rho2=X*X+Y*Y+ea2,rho=Math.sqrt(rho2),ir2=1/rho2;
       var uu=Z*invS,q=b-uu*s,q2=q*q,q3=q2*q;
       var v=S2*(1/q2-uu*uu*c2),rr=Math.sqrt(v*v+EV*EV);
@@ -1309,6 +1356,7 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
       var a3=ZBOT-Z;a3=0.5*(a3+Math.sqrt(a3*a3+sig2));
       var vr=-rho*(1-rho2*invF+Z*rho2*Fp*invF2);
       vr+=EPS*((c09*(3*X*X*Y-Y*Y*Y)+s09*(X*X*X-3*X*Y*Y))*ir2)-KR*a1;
+      if(M1)vr+=M1*(s1*X+c1*Y);   /* m=1 偶极：M1·ρ·sin(φ+θ) 的笛卡尔展开 */
       var r2=X*X+Y*Y+Z*Z;
       var vz=2*Z*(1-2*rho2*invF)+J*Math.exp(-r2*invRJ2)*(Z/Math.sqrt(Z*Z+dt2));
       vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2)-KZ*a2+KZ*a3;
@@ -1364,6 +1412,8 @@ var R={R:4,lmMax:1,tb:5,manualLam:0,manual:false,
        simLock:true,
        /* 相似律基准值（R=RREF 时的值；实际生效值 = 基准值 × 缩放因子，见 applySim） */
        J:19.8,OM0:9.6,RC:0.22,RJ:0.17,EPS:0.055,
+       /* m=1 偶极偏心：M1=幅度（默认 0=关）、M1WR=相位速率 rad/s（0.3 = 与 m=3/m=2 同相速度） */
+       M1:0,M1WR:0.3,M1PH:0,
        /* sampPx/arcSample：§3b 的「按弧长（屏幕像素）等距」采样旋钮 */
        sampPx:1.6,arcSample:true,
        showProf:true,showShell:false,showGlow:true,showAxes:false,
@@ -2472,6 +2522,61 @@ function updHUD(){
   document.getElementById('hP').textContent=totalPts();
   document.getElementById('hMn').textContent=nRefresh;
   document.getElementById('hF').textContent=fps;
+  /* m=1 偏心读数：节流 300 ms（要遍历全部存点，N=420 时 ~10 万次加法）
+     ⚠️ 这里显示的是**实测量**：段间 Δφ 与解析应值 −ω₁·(τ/k) 并排放，一眼可核对。 */
+  var hm = document.getElementById('hM1');
+  if(hm){
+    var now = performance.now();
+    if(P.M1 && now - _eccT > 300){ _eccT = now; _ecc = eccenSeg(4); }
+    hm.textContent = P.M1 ? ('M₁=' + P.M1.toFixed(3)) : '关';
+    hm.className = P.M1 ? 'bad' : 'eq';
+    var e1 = document.getElementById('hM1R'), e2 = document.getElementById('hM1P'), e3 = document.getElementById('hM1T');
+    if(e1) e1.textContent = P.M1 ? (_ecc.rMax.toFixed(4) + ' R（平均 ' + _ecc.rAll.toFixed(4) + '）') : '—';
+    if(e2) e2.textContent = P.M1 ? (_ecc.phMax.toFixed(1) + '°') : '—';
+    if(e3) e3.textContent = P.M1
+      ? ('实测 ' + _ecc.d01.toFixed(1) + '° / 应 ' + (P.M1WR ? (-P.M1WR * R.span / 4 * 180 / Math.PI).toFixed(1) + '°' : '0°（静态偶极）')
+         + '（含图案自身不对称基线）')
+      : '—';
+  }
+}
+
+/* ------------------------------------------------------------------
+ * 9c. m=1 偏心的**分段**量测（v9.4）
+ *
+ * 为什么不能取全丝质心：integrateP 里 t 从 0 起，一条丝内 θ=ω₁t 会走
+ *   0.3 × τ（默认 τ=20 ⟹ 6 rad ≈ 一整圈），偏移矢量平均后自己抵消掉，
+ *   整体质心恒 ≈ 0 —— 既看不见也测不出（这是个真陷阱，探针也据此分段断言）。
+ * 所以按「粒子内点序号 / k」切段：采样是**按弧长等距**的，序号 ∝ 局部时间，
+ * 段号 s 的平均 t ≈ (s+0.5)/k · τ ⟹ 各段方位应差 Δφ = −0.3·τ/k（弧度）。
+ * ------------------------------------------------------------------ */
+var _eccT = 0, _ecc = {segs:[], rMax:0, phMax:0, rAll:0, d01:0};
+function eccenSeg(k){
+  k = k || 4;
+  var n = CX.length, out = [], Rr = (GEO ? GEO.R : 4);
+  for (var s = 0; s < k; s++){
+    var sx = 0, sy = 0, cnt = 0;
+    for (var i = 0; i < n; i++){
+      var m = CN[i] | 0; if (m < k) continue;
+      var p0 = Math.floor(m * s / k), p1 = Math.floor(m * (s + 1) / k);
+      var ax = CX[i], ay = CY[i];
+      for (var p = p0; p < p1; p++){ sx += ax[p]; sy += ay[p]; cnt++; }
+    }
+    if (cnt > 0){ sx /= cnt; sy /= cnt; }
+    out.push({ r: cnt ? Math.sqrt(sx * sx + sy * sy) / Rr : 0,
+               ph: (Math.atan2(sy, sx) * 180 / Math.PI + 360) % 360,
+               cx: cnt ? sx / Rr : 0, cy: cnt ? sy / Rr : 0,   /* 单位 R 的质心，供差分 */
+               c: cnt });
+  }
+  /* rMax / phMax = 偏心最大那一段（一眼看"偏了多少、朝哪偏"）；
+     rAll = 各段平均（这条在 ω₁τ≈2π 时会自己塌到 ~0，正是"整体质心抵消"的证据）；
+     d01 = 段 0 → 段 1 的方位差（wrap 到 (−180,180]）—— 解析应值 = −ω₁·(τ/k)。 */
+  var mx = out[0], all = 0;
+  for (var j = 1; j < k; j++) if (out[j].r > mx.r) mx = out[j];
+  for (var j2 = 0; j2 < k; j2++) all += out[j2].r;
+  var d01 = out[1] ? out[1].ph - out[0].ph : 0;
+  while (d01 > 180) d01 -= 360;
+  while (d01 <= -180) d01 += 360;
+  return { segs: out, rMax: mx.r, phMax: mx.ph, rAll: all / k, d01: d01 };
 }
 
 /* ==================================================================
@@ -3358,6 +3463,12 @@ function applySim(){
   P.RC  = R.RC  * s;
   P.RJ  = R.RJ  * s;
   P.EPS = R.EPS;
+  /* m=1 项 ∝ρ 与 EPS 同构 ⟹ 无量纲，不随 R 缩放（与 EPS/KR/KZ 同列） */
+  P.M1 = R.M1; P.M1WR = R.M1WR;
+  /* ⚠️ 单位：面板/R 存的是**度**（人读的），场里要**弧度**（sin 的相位）。
+     第一版忘了这一步 ⟹ θ₀=90° 变成 90 rad（14 圈），θ₀=270° 折回 −0.18 rad，
+     与 θ₀=0 只差 −10°，两档图形几乎重合（探针实测方位 185.1° vs 185.5° 才发现）。 */
+  P.M1PH = R.M1PH * Math.PI / 180;
   P.SIG  = 2e-3  * s;
   P.DTANH=0.04  * s;
   P.EPSA = 1e-6 * s * s;
@@ -3456,6 +3567,9 @@ bind('sR','vR','R',f2,function(){P.R=R.R;applySim();fillGeoTable();
 bind('sJ','vJ','J',f2,function(){applySim();markDirty();});
 bind('sOM','vOM','OM0',f2,function(){applySim();markDirty();});
 bind('sEP','vEP','EPS',f3,function(){applySim();markDirty();});
+bind('sM1','vM1','M1',f3,function(){applySim();markDirty();});
+bind('sM1W','vM1W','M1WR',f2,function(){applySim();markDirty();});
+bind('sM1P','vM1P','M1PH',function(x){return x.toFixed(0)+'°'},function(){applySim();markDirty();});
 bind('sRC','vRC','RC',f3,function(){applySim();markDirty();});
 bind('sRJ','vRJ','RJ',f3,function(){applySim();markDirty();});
 bind('sNP','vNP','np',function(x){return String(x|0)},function(){
@@ -4594,6 +4708,16 @@ function boot(){
   warpUpd();                       /* 曲速面板：预热结束后按当前 (λ,R) 出数 */
   window.__egg={
     R:R,P:P,mkGeo:mkGeo,Fpack:Fpack,rhoeAt:rhoeAt,rk4:rk4,fieldAt:fieldAt,
+    /* v9.4：m=1 偶极偏心（探针用）。走 setSlider ⟹ 与拖滑杆/手输完全同一条路
+       （受滑杆 min/max 夹取、触发 input、由 bind 的 after 去 applySim+markDirty） */
+    eccenSeg:eccenSeg,
+    setM1:function(v,w,ph){
+      if(v!==undefined)setSlider('sM1',v);
+      if(w!==undefined)setSlider('sM1W',w);
+      if(ph!==undefined)setSlider('sM1P',ph);
+      return {M1:P.M1,M1WR:P.M1WR,M1PH:P.M1PH};
+    },
+    m1:function(){return {M1:P.M1,w:P.M1WR,ph:P.M1PH};},
     integrateP:integrateP,PHI:PHI,KG:KG,KE:KE,
     searchClosure:searchClosure,crossMapJS:crossMapJS,newtonJS:newtonJS,
     crossMapAzJS:crossMapAzJS,mapTurnsJS:mapTurnsJS,crossMapNJ:crossMapNJ,
