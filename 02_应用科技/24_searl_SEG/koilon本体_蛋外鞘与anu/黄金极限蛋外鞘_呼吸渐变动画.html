@@ -834,6 +834,20 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
         <button class="gh" id="btnRigid">刚体旋转档 关</button>
         <span class="std" id="rigInfo"></span>
       </div>
+      <div class="row">
+        <button class="gh" id="btnAngM">自由内落档（L 守恒） 关</button>
+        <span class="std" id="angmInfo"></span>
+      </div>
+      <div class="row" id="rowRhoS" style="display:none">
+        <div class="lab"><span>软芯半径 ρ<sub>s</sub></span><span class="v" id="vRhoS">0.060</span></div>
+        <input type="range" id="sRhoS" min="0" max="0.30" step="0.005" value="0.06">
+      </div>
+      <div class="hint" id="angmNote"></div>
+      <div class="row">
+        <button class="gh" id="btnSeedOrb">轨迹种子：普通流线 关</button>
+        <span class="std" id="seedInfo"></span>
+      </div>
+      <div class="hint" id="seedNote"></div>
       <div class="hint" id="lkNote"></div>
     </div>
 
@@ -1067,7 +1081,10 @@ var P={R:4,J:19.8,OM0:9.6,RC:0.22,RJ:0.17,EPS:0.055,
           w = KDD·Ω₀/(ρ+r_c)^1.5 + KRR·W_R
           差动档 KDD=1,KRR=0,W_R=0 ⇒ w = 1·X + 0·0 ≡ X（有限数加零精确，逐位不变）
           刚体档 KDD=0,KRR=1,W_R=ω ⇒ w ≡ ω（与 ρ 无关） */
-       KDD:1,KRR:0,WR:0};
+       KDD:1,KRR:0,WR:0,
+       /* 自由内落档（可选）：LMOD=1 ⇒ 环向改用「角动量守恒」w = L₀/(ρ²+RHOS²)；
+          LMOD=0（默认）⇒ 逐位退回上面那个场角速度，旧行为一字不变。 */
+       LMOD:0,RHOS:0.06};
 function fieldAt(g,Pp,x,y,z,t,out){
   var ea2=Pp.EPSA*Pp.EPSA;
   var rho2=x*x+y*y+ea2, rho=Math.sqrt(rho2), ir2=1/rho2;
@@ -1155,6 +1172,17 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
   var invRJ2=1/(Pp.RJ*Pp.RJ),sig2=Pp.SIG*Pp.SIG;
   var KR=Pp.KR,KZ=Pp.KZ,ea2=Pp.EPSA*Pp.EPSA,dt2=Pp.DTANH*Pp.DTANH,RMv=0.005*R;
   var KD=Pp.KDD,KRR2=Pp.KRR,WRG=Pp.WR;
+  /* 自由内落档（LMOD=1）：L₀ 由「本粒子起点处的原场角速度」定
+       ω_场(ρ₀) = KD·Ω₀/(ρ₀+ρ_c)^1.5 + KRR2·W_R,   L₀ = (ρ₀²+ρ_s²)·ω_场(ρ₀)
+     ⇒ 起点处两档角速度**逐位相同**（切档不跳），之后 L 守恒：
+       ω(ρ) = L₀/(ρ²+ρ_s²)   —— ρ≫ρ_s 就是纯 1/ρ²（老师要的「平方」那段）
+     WMAX 是**数值保护**（一阶 RK 每步转角 ≤0.30 rad 才可信），不是物理：
+     真 1/ρ² 在 ρ→0 时无界，物理上要靠辐射/碰撞截断，本页用 WMAX 截。 */
+  var RS2=Pp.RHOS*Pp.RHOS, LM=Pp.LMOD, LP0=0, WMAX=0.30/dt;
+  if(LM===1){
+    var rho0=Math.sqrt(st[0]*st[0]+st[1]*st[1]+ea2), rq0=rho0+RC;
+    LP0=(rho0*rho0+RS2)*(KD*(OM0/(rq0*Math.sqrt(rq0)))+KRR2*WRG);
+  }
   var x=st[0],y=st[1],z=st[2],t=0,np=0,h=dt,h2=dt*0.5,h6=dt/6;
   var ox=CX[i],oy=CY[i],oz=CZ[i];
   var useArc=(sTarget>0&&sTarget===sTarget), sTar=useArc?sTarget:0, sAcc=sTar, stall=0, vmax=0, arcTot=0;
@@ -1178,7 +1206,8 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
       var r2=X*X+Y*Y+Z*Z;
       var vz=2*Z*(1-2*rho2*invF)+J*Math.exp(-r2*invRJ2)*(Z/Math.sqrt(Z*Z+dt2));
       vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2)-KZ*a2+KZ*a3;
-      var rq=rho+RC,w=KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG,irr=1/rho;
+      var rq=rho+RC,irr=1/rho,
+          w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);
       k1x=vr*X*irr-w*Y;k1y=vr*Y*irr+w*X;k1z=vz; }
     { var X=x+h2*k1x,Y=y+h2*k1y,Z=z+h2*k1z,c09=c09b,s09=s09b,c06=c06b,s06=s06b;
       var rho2=X*X+Y*Y+ea2,rho=Math.sqrt(rho2),ir2=1/rho2;
@@ -1194,7 +1223,8 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
       var r2=X*X+Y*Y+Z*Z;
       var vz=2*Z*(1-2*rho2*invF)+J*Math.exp(-r2*invRJ2)*(Z/Math.sqrt(Z*Z+dt2));
       vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2)-KZ*a2+KZ*a3;
-      var rq=rho+RC,w=KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG,irr=1/rho;
+      var rq=rho+RC,irr=1/rho,
+          w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);
       k2x=vr*X*irr-w*Y;k2y=vr*Y*irr+w*X;k2z=vz; }
     { var X=x+h2*k2x,Y=y+h2*k2y,Z=z+h2*k2z,c09=c09b,s09=s09b,c06=c06b,s06=s06b;
       var rho2=X*X+Y*Y+ea2,rho=Math.sqrt(rho2),ir2=1/rho2;
@@ -1210,7 +1240,8 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
       var r2=X*X+Y*Y+Z*Z;
       var vz=2*Z*(1-2*rho2*invF)+J*Math.exp(-r2*invRJ2)*(Z/Math.sqrt(Z*Z+dt2));
       vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2)-KZ*a2+KZ*a3;
-      var rq=rho+RC,w=KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG,irr=1/rho;
+      var rq=rho+RC,irr=1/rho,
+          w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);
       k3x=vr*X*irr-w*Y;k3y=vr*Y*irr+w*X;k3z=vz; }
     { var X=x+h*k3x,Y=y+h*k3y,Z=z+h*k3z,c09=c09c,s09=s09c,c06=c06c,s06=s06c;
       var rho2=X*X+Y*Y+ea2,rho=Math.sqrt(rho2),ir2=1/rho2;
@@ -1226,7 +1257,8 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
       var r2=X*X+Y*Y+Z*Z;
       var vz=2*Z*(1-2*rho2*invF)+J*Math.exp(-r2*invRJ2)*(Z/Math.sqrt(Z*Z+dt2));
       vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2)-KZ*a2+KZ*a3;
-      var rq=rho+RC,w=KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG,irr=1/rho;
+      var rq=rho+RC,irr=1/rho,
+          w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);
       k4x=vr*X*irr-w*Y;k4y=vr*Y*irr+w*X;k4z=vz; }
     var dvx=h6*(k1x+2*k2x+2*k3x+k4x),
         dvy=h6*(k1y+2*k2y+2*k3y+k4y),
@@ -1281,7 +1313,14 @@ var R={lmMax:1,tb:5,manualLam:0,manual:false,
        breathing:true,playing:true,
        /* 视角/位置：panX/panY = 平移像素（Shift+拖动改这两个），zoom = 缩放倍率 */
        /* orbFollow：闭合环是否随呼吸把不动点延拓到新 λ（旧行为是只淡出、曲线不动） */
-       panX:0,panY:0,zoom:1,cmap:'aurora',rigid:false,autoRot:true,orbFollow:true,
+       panX:0,panY:0,zoom:1,cmap:'aurora',rigid:false,
+       /* angmom：自由内落档（可选，默认关）。开 ⇒ 环向角速度由角动量守恒给出
+          ω = L₀/(ρ²+ρ_s²)，L₀ 由「该粒子起点处的原场角速度」定 ⇒ 切档瞬间速度连续。
+          rhoS：软芯半径 ρ_s（只在 angmom 档生效），ρ_s→0 即纯 1/ρ²。 */
+       angmom:false,rhoS:0.06,
+       /* seedOrb：粒子起点用「已解出的闭合曲线」还是「固定种子表」。
+          关=普通流线（一般不闭合，默认，旧行为）；开=沿闭合曲线取点（首尾相接）。 */
+       seedOrb:false,autoRot:true,orbFollow:true,
        /* 红青立体（Anaglyph 3D）：ana=开关；anaIpd=视差强度（瞳距倍率 0~3）；
           anaSwap=左右对调（红片戴右眼时用）。几何/颜色见 §6a。 */
        ana:false,anaIpd:1.0,anaSwap:false};
@@ -1348,6 +1387,17 @@ var ZSEC=XL;
    圈数与 Ω₀ 严格成正比：Ω₀*=4.80003→1.0000002 圈、9.60006→2.0000001、14.40009→3.0000003。 */
 var OML=4.80003;
 var ORB=null,orbShow=true,orbList=[],orbN=0;  /* 闭合轨道 {pts,lam,T,res,rho,N} —— 上半 z>0 */
+/* 粒子起点（可选档 R.seedOrb）：
+     关 ⇒ 固定种子表 CIX/CIY/CIZ（普通流线，积分一段后**一般回不到起点** ⇒ 不闭合）；
+     开 ⇒ 沿已解出的闭合曲线 ORB.pts 均匀取 np 个点（轨迹首尾相接 ⇒ 闭合）。
+   注意：闭合解是在**某个固定 λ** 下求的，呼吸会改 λ ⇒ 开这一档自动锁 λ（见 setSeedOrb）。 */
+function seedOf(i){
+  if(R.seedOrb && ORB && ORB.pts && ORB.pts.length>=9){
+    var n=(ORB.pts.length/3)|0, k=(Math.floor(i*n/Math.max(1,R.np)))%n;
+    return [ORB.pts[3*k],ORB.pts[3*k+1],ORB.pts[3*k+2]];
+  }
+  return [CIX[i],CIY[i],CIZ[i]];
+}
 var ORB_DN=null,orbListDn=[];                  /* 同上的**下半** z<0 那条（z=0 不变平面 ⇒ 必须单独解） */
 var cflNow=0.0148;                   /* CFL = max|v|·dt/R（帧内抽样估计） */
 
@@ -1819,7 +1869,7 @@ function frame(now){
   var t0=performance.now();nRefresh=0;
   for(var q=0;q<dirty.length&&q<kmax;q++){
     var id=dirty[q][0];
-    var st=[CIX[id],CIY[id],CIZ[id]];
+    var st=seedOf(id);
     var ovP=integrateP(GEO,P,id,st,nsteps,R.dt,strideEff,sTar);
     nRefresh++;
     if(ovP){ /* 越界抽样（对已存点逐点算 ρ−ρe(z)） */
@@ -2591,8 +2641,19 @@ function fillLock() {
     + (ORB_DN.turnErr < 1e-5 ? ' <b class="eq">✓ 整数圈</b>' : ' <b class="bad">✗ 非整数</b>')
     + '　Ω₀*(下) = <b>' + ORB_DN.omSingle.toFixed(6) + '</b><br>';
   var cur = halves || '<span class="k">点「搜索闭合轨道」后此处显示实测圈数</span>';
-  var mode = R.rigid ? '<b>刚体档</b>（ω 与 ρ 无关，全族方位角同步到机器精度）' : '差动档（ω=Ω₀/(ρ+r_c)^1.5，内圈快外圈慢）';
-  el.innerHTML = rows + '模式：' + mode + '<br>' + cur;
+  var mode = R.rigid ? '<b>刚体档</b>（ω 与 ρ 无关，全族方位角同步到机器精度）'
+           : R.angmom ? '自由内落档（ω=L<sub>0</sub>/(ρ²+ρ<sub>s</sub>²)，ρ≫ρ<sub>s</sub> 时为<b>平方律</b>；ρ<sub>s</sub>='+R.rhoS.toFixed(3)+'）'
+           : '差动档（ω=Ω₀/(ρ+r_c)^1.5，内圈快外圈慢；线速度 v=ωρ 在 ρ=2r_c 处有峰）';
+  /* 轨迹闭合度（实测）：平均「首尾距 / 轨迹弧长」。普通种子一般 ≫0，闭合种子应 ≈0。 */
+  var cSum=0,cN=0,q;
+  for(q=0;q<R.np;q++){ var nq=CN[q]; if(nq<2) continue;
+    var dxq=CX[q][nq-1]-CX[q][0], dyq=CY[q][nq-1]-CY[q][0], dzq=CZ[q][nq-1]-CZ[q][0];
+    var dq=Math.sqrt(dxq*dxq+dyq*dyq+dzq*dzq), Lq=CLA[q]>0?CLA[q]:1e-9;
+    cSum+=dq/Lq; cN++; }
+  var closTxt = cN ? ((cSum/cN)*100).toFixed(3)+'%' : '—';
+  el.innerHTML = rows + '模式：' + mode + '<br>'
+    + '轨迹闭合度（首尾距/弧长，平均）：<b>' + closTxt + '</b>'
+    + (R.seedOrb?'（闭合种子档）':'（普通种子档）') + '<br>' + cur;
 }
 function showOrbBox() {
   var nUp=orbList.length,nDn=orbListDn.length;
@@ -2788,6 +2849,9 @@ function applySim(){
   P.DTANH=0.04  * s;
   P.EPSA = 1e-6 * s * s;
   P.KR=200;P.KZ=200;
+  /* 旋转档：自由内落是「环向律」而非相似律量，但必须随 R 一起重新同步
+     （否则改了 R、切了档，P.LMOD/RHOS 会停在旧值）。 */
+  P.LMOD=R.angmom?1:0; P.RHOS=R.rhoS;
 }
 /* ==================================================================
  * 11d. 双击数值 ⇒ 就地手输（所有带滑条的参数统一支持）
@@ -3010,19 +3074,103 @@ document.getElementById('btnRotP').onclick=function(){
 };
 /* 配色：下拉 + 快捷按钮（buildCmapUI 里挂的 onclick） */
 document.getElementById('selCmap').addEventListener('change',function(){setCmap(this.value);});
-/* 刚体旋转档（可选）：ω 由「随 ρ 变」改为「与 ρ 无关」，全族方位角因此同步 */
-function setRigid(on){
-  R.rigid=!!on;
-  if(R.rigid){P.KDD=0;P.KRR=1;P.WR=P.OM0/Math.pow(0.5*P.R+P.RC,1.5);}
-  else{P.KDD=1;P.KRR=0;P.WR=0;}
-  var b=document.getElementById('btnRigid');
-  b.className='gh'+(R.rigid?' on':'');b.textContent='刚体旋转档 '+(R.rigid?'开':'关');
-  document.getElementById('rigInfo').innerHTML=R.rigid
+/* 旋转档三选一（互斥）：差动（默认） / 刚体 / 自由内落（角动量守恒）。
+   ── 差动：ω = Ω₀/(ρ+ρ_c)^1.5（场给定，3/2 次幂）
+   ── 刚体：ω ≡ W_R（与 ρ 无关）
+   ── 自由内落：ω = L₀/(ρ²+ρ_s²)，L₀ 由粒子起点处的场角速度定 ⇒ 切档不跳
+   三者共用同一套按钮外观刷新（syncRotUI），避免互相调用绕成环。 */
+function syncRotUI(){
+  var b1=document.getElementById('btnRigid');
+  if(b1){b1.className='gh'+(R.rigid?' on':'');b1.textContent='刚体旋转档 '+(R.rigid?'开':'关');}
+  var i1=document.getElementById('rigInfo');
+  if(i1)i1.innerHTML=R.rigid
     ?'ω ≡ <b>'+P.WR.toFixed(4)+'</b>（与 ρ 无关）'
     :'ω = Ω₀/(ρ+r<sub>c</sub>)<sup>1.5</sup>';
+  var b2=document.getElementById('btnAngM');
+  if(b2){b2.className='gh'+(R.angmom?' on':'');b2.textContent='自由内落档（L 守恒） '+(R.angmom?'开':'关');}
+  var i2=document.getElementById('angmInfo');
+  if(i2)i2.innerHTML=R.angmom?'ω = L<sub>0</sub>/(ρ²+ρ<sub>s</sub>²)':'（关：沿用差动场）';
+  var rr=document.getElementById('rowRhoS');
+  if(rr)rr.style.display=R.angmom?'':'none';
+}
+function setRigid(on){
+  R.rigid=!!on;
+  if(R.rigid){R.angmom=false;P.LMOD=0;P.KDD=0;P.KRR=1;P.WR=P.OM0/Math.pow(0.5*P.R+P.RC,1.5);}
+  else{P.KDD=1;P.KRR=0;P.WR=0;}
+  syncRotUI();fillAngmNote();
   markDirty();fillLock();
 }
 document.getElementById('btnRigid').onclick=function(){setRigid(!R.rigid);};
+/* 自由内落档：只换「环向」，经向/轴向仍走原流场。详见 fillAngmNote() 的四条边界说明。 */
+function setAngM(on){
+  R.angmom=!!on;
+  P.LMOD=R.angmom?1:0;P.RHOS=R.rhoS;
+  if(R.angmom){R.rigid=false;P.KDD=1;P.KRR=0;P.WR=0;}
+  syncRotUI();fillAngmNote();
+  markDirty();fillLock();
+}
+document.getElementById('btnAngM').onclick=function(){setAngM(!R.angmom);};
+/* 轨迹种子档（可选）：闭合 / 不闭合。
+   闭合解 ORB 是在**某个固定 λ** 下求的，呼吸一改 λ 就失效 ⟹ 开这一档自动锁 λ（关呼吸）。 */
+function syncSeedUI(){
+  var b=document.getElementById('btnSeedOrb');
+  if(b){b.className='gh'+(R.seedOrb?' on':'');
+        b.textContent='轨迹种子：'+(R.seedOrb?'闭合轨道':'普通流线')+(R.seedOrb?' 开':' 关');}
+  var i=document.getElementById('seedInfo');
+  if(i)i.innerHTML=R.seedOrb
+    ?('λ='+(ORB&&ORB.lam!==undefined?ORB.lam.toFixed(4):'?')+' 的闭合解')
+    :'CIX/CIY/CIZ 种子表';
+  var n=document.getElementById('seedNote');
+  if(n)n.innerHTML=R.seedOrb
+    ?'粒子起点沿<b>闭合曲线</b>均匀取点（实测起点偏离曲线 &lt;1e-9）⇒ 轨迹<b>首尾相接</b>。'
+     +'<br>★ 但这条闭合解<b>数值上弱不稳定</b>：从不动点出发跑一个周期只漂 ~2%，'
+     +'从曲线尖段出发会漂到 ~4（实测 0.02 ~ 4.6）。<b>这是解的稳定性，不是绘图/积分的实现问题。</b>'
+     +'（闭合解锁定在固定 λ，故本档会<b>关掉呼吸</b>。）'
+    :'粒子从固定种子表出发 —— 这是<b>普通流线</b>，20 个时间单位后一般<b>回不到起点</b>（不闭合）。'
+     +'想看闭合：先点「🔍 搜索闭合轨道」，再开这一档。';
+}
+function setSeedOrb(on){
+  var want=!!on;
+  if(want && !(ORB&&ORB.pts&&ORB.pts.length>=9)){
+    var e=document.getElementById('seedNote');
+    if(e)e.innerHTML='<b>还没有闭合解</b> —— 先点「🔍 搜索闭合轨道」，解出一条再来开这一档。';
+    return;
+  }
+  R.seedOrb=want;
+  if(want){
+    R.breathing=false;R.manual=true;R.manualLam=lamNow;
+    try{ if(btnB)btnB.className=''; }catch(e0){}
+  }
+  syncSeedUI();markDirty();fillLock();
+}
+document.getElementById('btnSeedOrb').onclick=function(){setSeedOrb(!R.seedOrb);};
+
+(function(){
+  var s=document.getElementById('sRhoS');if(!s)return;
+  s.addEventListener('input',function(){
+    R.rhoS=Math.max(0,Math.min(0.30,parseFloat(s.value)||0));
+    P.RHOS=R.rhoS;
+    var v=document.getElementById('vRhoS');if(v)v.textContent=R.rhoS.toFixed(3);
+    fillAngmNote();markDirty();
+  });
+})();
+function fillAngmNote(){
+  var el=document.getElementById('angmNote');if(!el)return;
+  if(!R.angmom){
+    el.innerHTML='关闭时环向由<b>场</b>给定：ω = Ω₀/(ρ+r<sub>c</sub>)<sup>1.5</sup>'
+      +'（外慢内快，但只按 3/2 次幂；线速度 v=ωρ 在 ρ≈2r<sub>c</sub> 处有<b>峰</b>）。';
+    return;
+  }
+  el.innerHTML='<b>自由内落档（无扭矩 ⇒ 角动量守恒）</b>：每颗粒子带着自己的 '
+    +'L<sub>0</sub>=(ρ<sub>0</sub>²+ρ<sub>s</sub>²)·ω<sub>场</sub>(ρ<sub>0</sub>) 走，'
+    +'之后 ω=L<sub>0</sub>/(ρ²+ρ<sub>s</sub>²) —— ρ≫ρ<sub>s</sub> 时是<b>平方律 1/ρ²</b>。'
+    +'<br>① 切档瞬间两档速度<b>逐位相同</b>（L<sub>0</sub> 就按起点处的场角速度定），差异只往里才显现。'
+    +'<br>② 只换了<b>环向</b>：v<sub>ρ</sub>、v<sub>z</sub> 仍走原流场 ⟹ 这不是完整自由飞行'
+    +'（完整版要连径向一起由能量守恒定，本场没有势函数，做不出来）。'
+    +'<br>③ <b>闭合环层仍按差动场解出</b> ⟹ 本档粒子丝一般<b>不再闭合</b>，会与高亮的闭合环分道。'
+    +'<br>④ ρ<sub>s</sub>=0 即纯 1/ρ²，此时 ρ→0 会触到数值上限（每步转角 0.30 rad 截断，是保护不是物理）。';
+}
+syncRotUI();fillAngmNote();
 /* 锁相档：Ω₀ = Ω₀*·k ⇒ 恰好 k 圈（离线实测 4.8/9.6/14.4 → 1/2/3 圈，残差 1e-13） */
 /* 锁相档：Ω₀ = Ω₀*·k ⇒ 恰好 k 圈。
    k 现为**可调**（滑块 1~8，步 0.02）。Ω₀* = OML 是实测值（来自最近一次解出的上半轨道）。
@@ -3789,7 +3937,7 @@ function boot(){
   var strideEff=Math.max(R.stride,Math.ceil(nsteps/MAXP));
   var sTar0=sampTarget();
   for(var i=0;i<R.np;i++){
-    var st=[CIX[i],CIY[i],CIZ[i]];
+    var st=seedOf(i);
     integrateP(GEO,P,i,st,nsteps,R.dt,strideEff,sTar0);
     if(i%4===0)wi.style.width=Math.round((i+1)/R.np*100)+'%';
   }
@@ -3809,6 +3957,16 @@ function boot(){
     XL:XL,PER_TAU:PER_TAU,cfl:function(){return cflNow;},
     /* 新增：配色 / 视角平移 / 锁相档 / 刚体档 */
     CMAPS:CMAPS,setCmap:setCmap,orbitStats:orbitStats,setRigid:setRigid,
+    /* 自由内落档（外部控制 + 探针）：开关状态 / 缓冲快照 / 粒子种子 */
+    setAngM:setAngM,angmOn:function(){return R.angmom;},
+    setSeedOrb:setSeedOrb,seedOrbOn:function(){return R.seedOrb;},
+    orbReady:function(){return !!(ORB&&ORB.pts&&ORB.pts.length>=9);},
+    orbLam:function(){return ORB&&ORB.lam!==undefined?ORB.lam:null;},
+    buf:function(i){var n=CN[i]|0;
+      return {n:n,x:Array.prototype.slice.call(CX[i],0,n),
+               y:Array.prototype.slice.call(CY[i],0,n),
+               z:Array.prototype.slice.call(CZ[i],0,n)};},
+    seed:function(i){return seedOf(i);},seedRaw:function(i){return [CIX[i],CIY[i],CIZ[i]];},
     lockToRing:lockToRing,resetView:resetView,syncPan:syncPan,
     OML:function(){return OML;},rigidW:function(){return P.WR;},
     /* 参数浮窗（探针用）：开关 / 位置 / 复位 */
@@ -3904,6 +4062,7 @@ function boot(){
         cfl:cflNow,orbRes:ORB?ORB.res:null,orbN:ORB?ORB.N:null,orbShow:orbShow,orbCount:orbList.length,
         /* 视角/配色/锁相（探针用） */
         panX:R.panX,panY:R.panY,zoom:R.zoom,cmap:R.cmap,rigid:R.rigid,rigidW:P.WR,
+        angmom:R.angmom,rhoS:R.rhoS,
         autoRot:R.autoRot,palLen:PAL.length,pal0:PAL[0],palN:PAL[PAL.length-1],
         omNow:P.OM0,OML:OML,
         orbTurns:ORB&&ORB.turns!==undefined?ORB.turns:null,
@@ -3970,7 +4129,7 @@ function boot(){
       var se=Math.max(R.stride,Math.ceil(ns/MAXP));
       GEO=g2;                                 /* projK() 要用当前几何，先切过去 */
       var sT=sampTarget();
-      for(var k2=0;k2<R.np;k2++){var s2=[CIX[k2],CIY[k2],CIZ[k2]];
+      for(var k2=0;k2<R.np;k2++){var s2=seedOf(k2);
         integrateP(g2,P,k2,s2,ns,R.dt,se,sT);}
       /* 全部粒子刚重算过 ⇒ 弧长总和是**精确值**，直接写进去，别让 EMA 拖后腿
          （否则 Δs=Σ弧长/预算 会按旧值算，实测会多存 28% 的点） */
