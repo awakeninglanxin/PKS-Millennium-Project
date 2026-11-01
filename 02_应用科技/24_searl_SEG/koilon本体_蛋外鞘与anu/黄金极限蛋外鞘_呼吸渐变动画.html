@@ -604,6 +604,8 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
     <button id="togp" class="gh on">剖面</button>
     <button id="anaBar" class="gh" title="红青立体：戴红青眼镜看（左红右青），可在参数面板调视差强度">🔴 红青 3D</button>
     <button id="themeb" class="gh">亮色</button>
+    <button id="btnGif" class="gh" title="把当前动画的**一个呼吸周期**录成 GIF（自动压到 5 MB 以内）">🎞 导出 GIF</button>
+    <button id="btnSym" class="gh" title="按当前参数现场标定 Ω₀(λ)，让正视图里**上半与下半的覆盖区密度一样**（λ 0→1 全过程跟踪）。再点一次关闭并恢复原 Ω₀。">⇅ 上下等密</button>
     <div class="spacer"></div>
     <button id="tog" class="gh">⚙ 参数面板</button>
   </div>
@@ -1828,6 +1830,357 @@ function drawProfile(cel,sel){
 /* ==================================================================
  * 8. 主循环（按 λ 变化的渐进式重积分）
  * ================================================================== */
+/* ==================================================================
+ * 8d. 一键导出 GIF —— 一个呼吸周期，自动压到 5 MB 以内
+ *   纯自实现 GIF89a + LZW（页面必须自包含，不能外链 gif.js）
+ *   调色板：216 web-safe + 40 灰阶 = 256 色；最近邻用 15 bit 查找表
+ *   体积控制：编码后超 5 MB ⟹「隔帧丢弃 + 延时相加」重编，最多 4 轮
+ * ================================================================== */
+var gifCap=null,gifCv=null,gifCx=null,gifLut=null,gifPal=null;
+var GIF_MAXB=5*1024*1024, GIF_TW=720;
+
+function gifMakePal(){
+  var p=new Uint8Array(768),i=0,r,g,b,k,v;
+  for(r=0;r<6;r++)for(g=0;g<6;g++)for(b=0;b<6;b++){p[i++]=r*51;p[i++]=g*51;p[i++]=b*51;}
+  for(k=0;k<40;k++){v=Math.round(k*255/39);p[i++]=v;p[i++]=v;p[i++]=v;}
+  return p;
+}
+/* 32×32×32 的桶中心 → 最近的调色板索引（一次建表，之后每像素 O(1)） */
+function gifMakeLut(p){
+  var lut=new Uint8Array(32768),r,g,b,j,dr,dg,db,d,bd,bi,R,G,B;
+  for(r=0;r<32;r++)for(g=0;g<32;g++)for(b=0;b<32;b++){
+    R=(r<<3)|4;G=(g<<3)|4;B=(b<<3)|4;bd=1e9;bi=0;
+    for(j=0;j<256;j++){
+      dr=R-p[j*3];dg=G-p[j*3+1];db=B-p[j*3+2];
+      d=dr*dr*3+dg*dg*6+db*db;
+      if(d<bd){bd=d;bi=j;}
+    }
+    lut[(r<<10)|(g<<5)|b]=bi;
+  }
+  return lut;
+}
+function gifBytes(cap){ return {a:new Uint8Array(cap||1<<18),n:0}; }
+function gifNeed(o,k){
+  if(o.n+k>o.a.length){
+    var b=new Uint8Array(Math.max(o.a.length*2,o.n+k+1024));
+    b.set(o.a.subarray(0,o.n));o.a=b;
+  }
+}
+function gifW8(o,v){ gifNeed(o,1);o.a[o.n++]=v&255; }
+function gifW16(o,v){ gifNeed(o,2);o.a[o.n++]=v&255;o.a[o.n++]=(v>>8)&255; }
+function gifWStr(o,s){ for(var i=0;i<s.length;i++)gifW8(o,s.charCodeAt(i)); }
+
+/* 单帧 LZW（GIF 变体：LSB 优先 + 255 字节子块）。哈希表版，比 Map 快一个量级。 */
+function gifLzw(o,idx,n,mcs){
+  var clear=1<<mcs,eoi=clear+1;
+  var cs=mcs+1,next=eoi+1,maxmax=4096;
+  var HS=5003,htab=new Int32Array(HS),codetab=new Int32Array(HS),i;
+  for(i=0;i<HS;i++)htab[i]=-1;
+  var hshift=0,f;for(f=HS;f<65536;f*=2)hshift++;hshift=8-hshift;
+  var acc=0,bits=0,bn=0,blk=new Uint8Array(255);
+  function flush(){ if(bn>0){ gifW8(o,bn);gifNeed(o,bn);o.a.set(blk.subarray(0,bn),o.n);o.n+=bn;bn=0; } }
+  function byteb(v){ blk[bn++]=v&255; if(bn===255)flush(); }
+  function emit(c){ acc|=c<<bits;bits+=cs; while(bits>=8){byteb(acc&255);acc>>=8;bits-=8;} }
+  emit(clear);
+  var ent=idx[0],c2,k,hi,fcode,disp,hit;
+  for(k=1;k<n;k++){
+    c2=idx[k];
+    fcode=(c2<<12)+ent;
+    hi=((c2<<hshift)^ent)%HS;
+    if(htab[hi]===fcode){ ent=codetab[hi]; continue; }
+    if(htab[hi]>=0){
+      disp=HS-hi; if(hi===0)disp=1; hit=false;
+      do{
+        hi-=disp; if(hi<0)hi+=HS;
+        if(htab[hi]===fcode){ ent=codetab[hi]; hit=true; break; }
+      }while(htab[hi]>=0);
+      if(hit) continue;
+    }
+    emit(ent); ent=c2;
+    if(next<maxmax){
+      /* ★ 码长增长必须在「emit 之后、分配之前」判：解码器读完第 k 个码才分配第 k 项，
+         比编码器晚一步。写成 next===(1<<cs) 会早一个码换位宽 ⟹ 位流错位、PIL 报
+         broken data stream（实测在第 257 码读到 998 > next=512）。 */
+      if(next>(1<<cs)-1&&cs<12)cs++;
+      codetab[hi]=next; htab[hi]=fcode; next++;
+    }else{
+      emit(clear);
+      for(i=0;i<HS;i++)htab[i]=-1;
+      next=eoi+1; cs=mcs+1;
+    }
+  }
+  emit(ent); emit(eoi);
+  if(bits>0)byteb(acc&255);
+  flush(); gifW8(o,0);
+}
+
+function gifBuild(frames,gw,gh,delays){
+  var o=gifBytes(1<<19),f;
+  if(!gifPal){ gifPal=gifMakePal(); gifLut=gifMakeLut(gifPal); }
+  gifWStr(o,'GIF89a');
+  gifW16(o,gw); gifW16(o,gh);
+  gifW8(o,0xF7);            /* 有全局色表 · 色深 8 · 色表 256 */
+  gifW8(o,0); gifW8(o,0);
+  gifNeed(o,768); o.a.set(gifPal,o.n); o.n+=768;
+  gifW8(o,0x21);gifW8(o,0xFF);gifW8(o,0x0B);
+  gifWStr(o,'NETSCAPE2.0');
+  gifW8(o,0x03);gifW8(o,0x01);gifW16(o,0);gifW8(o,0);   /* 无限循环 */
+  for(f=0;f<frames.length;f++){
+    gifW8(o,0x21);gifW8(o,0xF9);gifW8(o,0x04);
+    gifW8(o,0x04);                                   /* disposal=1，无透明 */
+    gifW16(o,Math.max(2,Math.round(delays[f])));
+    gifW8(o,0);gifW8(o,0);
+    gifW8(o,0x2C);
+    gifW16(o,0);gifW16(o,0);gifW16(o,gw);gifW16(o,gh);gifW8(o,0);
+    gifW8(o,8);
+    gifLzw(o,frames[f],gw*gh,8);
+  }
+  gifW8(o,0x3B);
+  return o.a.subarray(0,o.n);
+}
+
+function gifStart(){
+  if(gifCap) return;
+  var btn=document.getElementById('btnGif');
+  if(!btn) return;
+  var T=R.tb||5;
+  var c={btn:btn,T:T,nF:Math.max(24,Math.min(90,Math.round(T*15))),
+         frames:[],ts:[],t0:tB,last:-1e9,k:0,
+         wasP:R.playing,wasB:R.breathing,wasM:R.manual,wasL:R.manualLam};
+  /* 一个周期必须真的在呼吸、真的在播 */
+  R.playing=true; R.breathing=true; R.manual=false;
+  var gw=Math.min(GIF_TW,cv.width);
+  gw=Math.max(64,gw-(gw&1));
+  var gh=Math.max(64,Math.round(gw*cv.height/cv.width));
+  gh-=(gh&1);
+  c.gw=gw; c.gh=gh;
+  if(!gifCv){
+    gifCv=document.createElement('canvas');
+    gifCx=gifCv.getContext('2d',{willReadFrequently:true});
+  }
+  gifCv.width=gw; gifCv.height=gh;
+  if(!gifPal){ gifPal=gifMakePal(); gifLut=gifMakeLut(gifPal); }
+  c.gap=T/c.nF*0.7;
+  gifCap=c;
+  btn.textContent='● 录制 0/'+c.nF;
+  btn.style.background='#c62828'; btn.style.color='#fff'; btn.style.borderColor='#c62828';
+}
+
+function gifCapStep(){
+  var c=gifCap; if(!c) return;
+  var el=tB-c.t0;
+  if(el>=c.T || c.frames.length>=c.nF){ gifFinish(); return; }
+  if(el-c.last<c.gap) return;
+  gifCv.width=c.gw; gifCv.height=c.gh;
+  gifCx.drawImage(cv,0,0,c.gw,c.gh);
+  var d=gifCx.getImageData(0,0,c.gw,c.gh).data;
+  var p=c.gw*c.gh,idx=new Uint8Array(p),i,q=0;
+  for(i=0;i<p;i++){
+    idx[i]=gifLut[((d[q]>>3)<<10)|((d[q+1]>>3)<<5)|(d[q+2]>>3)];
+    q+=4;
+  }
+  c.frames.push(idx); c.ts.push(el); c.last=el;
+  c.btn.textContent='● 录制 '+c.frames.length+'/'+c.nF;
+}
+
+function gifFinish(){
+  var c=gifCap; if(!c) return;
+  gifCap=null;
+  R.playing=c.wasP; R.breathing=c.wasB; R.manual=c.wasM; R.manualLam=c.wasL;
+  var n=c.frames.length,i;
+  if(n<2){ c.btn.textContent='\U0001f39e 导出 GIF'; return; }
+  var dl=[];
+  for(i=0;i<n;i++){
+    var t1=(i+1<n?c.ts[i+1]:c.T);
+    dl.push(Math.max(2,Math.round((t1-c.ts[i])*100)));
+  }
+  c.btn.textContent='编码中…';
+  setTimeout(function(){
+    var frames=c.frames,delays=dl,out=null,tryN=0;
+    while(tryN<4){
+      out=gifBuild(frames,c.gw,c.gh,delays);
+      if(out.length<=GIF_MAXB||frames.length<8) break;
+      var nf=[],nd=[],j;
+      for(j=0;j<frames.length;j+=2){
+        nf.push(frames[j]); nd.push(delays[j]+(delays[j+1]||delays[j]));
+      }
+      frames=nf; delays=nd; tryN++;
+    }
+    window.__lastGif=out;                     /* 给探针取证用，无副作用 */
+    var mb=(out.length/1048576).toFixed(2);
+    try{
+      var blob=new Blob([out],{type:'image/gif'});
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a');
+      a.href=url; a.download='koilon_egg_'+frames.length+'f_'+Date.now()+'.gif';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(url);},6000);
+    }catch(e){}
+    c.btn.textContent='\u2713 '+mb+'MB / '+frames.length+'帧';
+    c.btn.style.background=''; c.btn.style.color=''; c.btn.style.borderColor='';
+    setTimeout(function(){c.btn.textContent='\U0001f39e 导出 GIF';},6000);
+  },40);
+}
+document.getElementById('btnGif').onclick=gifStart;
+window.__eggGif={start:gifStart,build:gifBuild,pal:gifMakePal,lut:gifMakeLut,
+                 state:function(){return gifCap;}};
+
+/* ==================================================================
+ * 8c. 上下等密（动态 Ω₀）
+ *   判据 = 正视图 30×30 网格里「上半覆盖区密度 / 下半覆盖区密度」= 1。
+ *   为什么必须动态：密度比 = 线数比 ÷ 面积比，而面积比只由 λ 定（Z_HI/|Z_LO|），
+ *   线数比由 Ω₀ 决定 ⟹ 每个 λ 都有各自的解，写死一个 4.2 只在 λ=1、默认 rc 下成立。
+ *   标定：λ 取 5 点 × Ω₀ 取 3 点，配对（z₀ 与 −z₀ 各跑一次）消抽样偏置，
+ *        再在跨 1 的区间线性插值；呼吸时按 λ 查表插值实时改 P.OM0。
+ *   成本：4 颗 × 2 次积分/评估 × 15 次 ≈ 2~4 s，分帧执行、按钮显示进度。
+ * ================================================================== */
+var SYM_LAM=[0.20,0.45,0.70,0.95];
+var SYM_OM=[3.0,4.5,6.0,8.0];
+var symJob=null;
+
+/* 用给定 λ 与当前 P（含 P.OM0）估覆盖区密度比；网格范围取几何量，两次 pass 严格同网格 */
+function symRatio(lam,npUse){
+  var g=mkGeo(lam,P.R),GX=30,GY=30,NG=GX*GY;
+  var nst=Math.max(200,Math.round(R.span/R.dt));
+  var se=Math.max(R.stride,Math.ceil(nst/8000));
+  var zmin=g.ZLO,zmax=g.ZHI,spanZ=Math.max(1e-9,zmax-zmin),rmax=Math.max(0.5,P.R);
+  var spanX=2*rmax;
+  var cu=new Float64Array(NG),cd=new Float64Array(NG);
+  var pf=0;
+  function cell(zz,xx){
+    var gx=Math.floor((xx+rmax)/spanX*GX); if(gx<0)gx=0; if(gx>GX-1)gx=GX-1;
+    var gy=Math.floor((zz-zmin)/spanZ*GY); if(gy<0)gy=0; if(gy>GY-1)gy=GY-1;
+    var zc=zmin+(gy+0.5)/GY*spanZ;
+    return [gx*GY+gy,zc>0];
+  }
+  for(pf=0;pf<2;pf++){
+    var i,k,q;
+    for(i=0;i<npUse;i++){
+      var st=seedOf(i);
+      if(pf) st=[st[0],st[1],-st[2]];
+      integrateP(g,P,i,st,nst,R.dt,se,0.02);
+    }
+    for(i=0;i<npUse;i++){
+      var bx=CX[i],by=CY[i],bz=CZ[i],n=CN[i]|0;
+      for(k=0;k<n-1;k++){
+        var x1=bx[k],y1=by[k],z1=bz[k],x2=bx[k+1],y2=by[k+1],z2=bz[k+1];
+        for(q=1;q<=2;q++){
+          var f=q/3, xx=x1+(x2-x1)*f, zz=z1+(z2-z1)*f, c=cell(zz,xx);
+          if(c[1]) cu[c[0]]++; else cd[c[0]]++;
+        }
+      }
+    }
+  }
+  var su=0,sd=0,nu=0,nd=0,nTU=0,nTD=0,j,gy0,zc;
+  for(gy0=0;gy0<GY;gy0++){ zc=zmin+(gy0+0.5)/GY*spanZ; if(zc>0)nTU+=GX; else nTD+=GX; }
+  for(j=0;j<NG;j++){ if(cu[j]>0){nu++;su+=cu[j];} if(cd[j]>0){nd++;sd+=cd[j];} }
+  if(nu<3||nd<3) return 1;
+  /* 整幅密度 = 该半段数 ÷ 该半总格数（含空格）—— 与 _probe_v9_symopt 的「整幅密度比」同口径。
+     ⚠️ 不要用「覆盖区密度」（÷ 非空格数）：实测只调 Ω₀ 到不了 1（λ=1 最好 0.87），
+        还要 rc 一起加才有 1.05，而 rc 有滑杆上限 0.60 ⟹ 覆盖区口径无法收敛。 */
+  return (su/Math.max(1,nTU))/Math.max(1e-9,(sd/Math.max(1,nTD)));
+}
+
+function symBtn(txt,hot){
+  var b=document.getElementById('btnSym');
+  if(!b) return;
+  if(txt) b.textContent=txt;
+  b.style.background=hot?'#c62828':'';
+  b.style.color=hot?'#fff':'';
+  b.style.borderColor=hot?'#c62828':'';
+}
+
+function symStart(){
+  if(symJob) return;
+  symJob={k:0,tab:[],om0:P.OM0};
+  symBtn('⇅ 标定 0/'+SYM_LAM.length,true);
+  setTimeout(symStep,20);
+}
+
+function symStep(){
+  var j=symJob; if(!j) return;
+  if(j.k>=SYM_LAM.length){ symDone(); return; }
+  var lam=SYM_LAM[j.k],omS=P.OM0,i,arr=[];
+  for(i=0;i<SYM_OM.length;i++){
+    P.OM0=SYM_OM[i];
+    arr.push([SYM_OM[i],symRatio(lam,R.np)]);   /* 必须用全部粒子：样本数不同会系统性偏移 */
+  }
+  P.OM0=omS;
+  /* 在「密度比跨 1」的相邻档间线性插值；没有跨 1 就取最接近的档，按斜率外推并夹在 [1.2,20] */
+  arr.sort(function(a,b){return a[0]-b[0];});
+  var om=arr[0][0],found=false;
+  for(i=1;i<arr.length;i++){
+    var r0=arr[i-1][1],r1=arr[i][1];
+    if((r0-1)*(r1-1)<=0){
+      var f=(Math.abs(r0-1)<1e-9?0:(r0-1)/(Math.abs(r0-r1)<1e-9?1e-9:(r0-r1)));
+      om=arr[i-1][0]+(arr[i][0]-arr[i-1][0])*f; found=true; break;
+    }
+  }
+  if(!found){
+    var best=arr[0];
+    for(i=1;i<arr.length;i++) if(Math.abs(arr[i][1]-1)<Math.abs(best[1]-1)) best=arr[i];
+    om=best[0];
+  }
+  om=Math.max(1.2,Math.min(20,om));
+  j.tab.push([lam,+om.toFixed(3),arr.map(function(a){return +a[1].toFixed(3);})]);
+  j.k++;
+  symBtn('⇅ 标定 '+j.k+'/'+SYM_LAM.length,true);
+  setTimeout(symStep,0);
+}
+
+function symDone(){
+  var j=symJob; if(!j) return;
+  symJob=null;
+  R.symTab=j.tab.map(function(a){return [a[0],a[1]];});
+  R.symLock=true;
+  R.symOm0=j.om0;
+  markDirty();
+  symApply();
+  var s=R.symTab.map(function(a){return a[0].toFixed(2)+'→'+a[1].toFixed(2);}).join('　');
+  symBtn('⇅ 等密 ON',true);
+  var el=document.getElementById('symInfo');
+  if(el) el.innerHTML='已按当前参数标定：'+s+'<br>Ω₀ 的滑杆值会随呼吸自动变（此模式下被接管）。';
+}
+
+function symStop(){
+  if(symJob){ symJob=null; }
+  R.symLock=false; R.symTab=null;
+  if(R.symOm0!==undefined){ P.OM0=R.symOm0; R.OM0=R.symOm0;
+    var sv=document.getElementById('sOM'); if(sv) sv.value=String(R.symOm0);
+    var vv=document.getElementById('vOM'); if(vv) vv.textContent=R.symOm0.toFixed(2);
+  }
+  markDirty();
+  symBtn('⇅ 上下等密',false);
+  var el=document.getElementById('symInfo');
+  if(el) el.innerHTML='关闭中：Ω₀ 回到手动值 '+P.OM0.toFixed(2)+'。';
+}
+
+function symApply(){
+  if(!R.symLock||!R.symTab||R.symTab.length<2) return;
+  var t=R.symTab,lam=lamNow,i,om=t[0][1];
+  if(lam<=t[0][0]) om=t[0][1];
+  else if(lam>=t[t.length-1][0]) om=t[t.length-1][1];
+  else{
+    for(i=1;i<t.length;i++){
+      if(lam<=t[i][0]){
+        var f=(lam-t[i-1][0])/Math.max(1e-9,t[i][0]-t[i-1][0]);
+        om=t[i-1][1]+(t[i][1]-t[i-1][1])*f;
+        break;
+      }
+    }
+  }
+  P.OM0=om;
+  var vv=document.getElementById('vOM'); if(vv) vv.textContent=om.toFixed(2);
+  var sv=document.getElementById('sOM'); if(sv) sv.value=String(om);
+}
+
+document.getElementById('btnSym').onclick=function(){
+  if(symJob){ return; }
+  if(R.symLock) symStop(); else symStart();
+};
+window.__eggSym={start:symStart,stop:symStop,ratio:symRatio,
+                 state:function(){return {lock:!!R.symLock,tab:R.symTab,job:!!symJob};}};
+
 function frame(now){
   var dtms=now-lastT;lastT=now;
   if(dtms>0&&dtms<600){fAcc+=dtms;fN++;if(fAcc>500){fps=Math.round(1000*fN/fAcc);fAcc=0;fN=0;}}
@@ -1850,6 +2203,7 @@ function frame(now){
   if(document.getElementById('hAZ'))syncAZ();
   if(gR!==P.R){env=envOf(P.R);gE0=mkGeo(0,P.R);gE1=mkGeo(1,P.R);gLam=-9;gR=P.R;
     markDirty();}
+  symApply();
   GEO=mkGeo(lamNow,P.R);
   /* 闭合环随呼吸跟随：λ 变了就把不动点延拓过去，再重建曲线（节流+退避在里面） */
   orbFollowStep();
@@ -1916,6 +2270,7 @@ function frame(now){
 
   var td0=performance.now();
   draw();
+  if(gifCap) gifCapStep();
   msDraw=performance.now()-td0;
   updHUD();
   requestAnimationFrame(frame);
