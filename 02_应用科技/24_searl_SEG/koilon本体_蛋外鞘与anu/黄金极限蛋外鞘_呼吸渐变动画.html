@@ -154,6 +154,9 @@ body.light #panel{box-shadow:0 14px 44px rgba(60,80,120,.24)}
   display:flex;align-items:center;gap:7px}
 .gt::after{content:"";flex:1;height:1px;background:var(--line)}
 .gt .std{letter-spacing:0;color:var(--ink5)}
+/* 标题行右侧的小按钮（如「相似律锁定」）：.gt 是 flex，::after 是 flex:1 的横线，
+   给按钮 order:2 ⟹ 排序变成 文字 → 横线 → 按钮，按钮自然落在最右端。 */
+.gt>button{flex:none;order:2;letter-spacing:0;font-size:10.5px;padding:2px 8px;margin-left:2px}
 /* 默认折叠的分组（用原生 details，不依赖脚本） */
 details.grp>summary{list-style:none;cursor:pointer;user-select:none}
 details.grp>summary::-webkit-details-marker{display:none}
@@ -669,7 +672,7 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
     </div>
 
     <div class="grp">
-      <div class="gt">外鞘尺度（把最大半径钉到 R）</div>
+      <div class="gt">外鞘尺度（把最大半径钉到 R）<button id="btnSimLock" class="gh" title="相似律锁定：开 ⇒ 改 R 只改画面大小（J×s、Ω₀×s^1.5、RC/RJ/SIG/Δtanh×s、EPSA×s²，s=R/4），形态自相似；关 ⇒ 绝对物理语义（涡旋芯 RJ/RC 不跟着变，容器 R 独立放大，R 大时会塌轴）。R=4 时两者等价（s=1），要改 R 才看得出差别。">相似律锁定 · 开</button></div>
       <div class="row">
         <div class="lab"><span>外鞘半径 R</span><span class="v" id="vR">4.00</span></div>
         <input type="range" id="sR" min="0.05" max="8" step="0.01" value="4">
@@ -2649,16 +2652,27 @@ function fillGeoTable(){
   var sc=simS();
   var hs=document.getElementById('hSim');
   if(hs){
-    var t='缩放因子 <b>s = R/'+RREF+' = '+sc.toFixed(4)+'</b>　⇒　实际生效：'+
-      'J = '+P.J.toFixed(2)+'（基准 '+R.J.toFixed(2)+'）　Ω₀ = '+P.OM0.toFixed(3)+
+    /* 🔴 关掉时不能印「s = R/4 = 1.0000」—— R=8 时那是 8/4=1，自相矛盾。
+       数字没算错（s 被强制成 1），错的是算式写法。 */
+    var t=(R.simLock
+        ? '缩放因子 <b>s = R/'+RREF+' = '+sc.toFixed(4)+'</b>　⇒　实际生效：'
+        : '<b>相似律已关</b>：不缩放（s ≡ 1，与 R 无关）　⇒　实际生效：')
+      +'J = '+P.J.toFixed(2)+'（基准 '+R.J.toFixed(2)+'）　Ω₀ = '+P.OM0.toFixed(3)+
       '（基准 '+R.OM0.toFixed(2)+'）　r<sub>J</sub> = '+P.RJ.toFixed(4)+'　r<sub>c</sub> = '+P.RC.toFixed(4)+
       '<br>无量纲组：σ<sub>J</sub>=J/R = '+(P.J/P.R).toFixed(4)+
       '　σ<sub>Ω</sub>=Ω₀/R<sup>3/2</sup> = '+(P.OM0/Math.pow(P.R,1.5)).toFixed(5)+
       '　κ=r<sub>c</sub>/R = '+(P.RC/P.R).toFixed(5)+
       '　ρ<sub>J</sub>=r<sub>J</sub>/R = '+(P.RJ/P.R).toFixed(5)+
       '<br>断面 z = ±'+(XL*sc).toFixed(4)+'（基准 ±'+XL.toFixed(2)+'）　种子半径表 ×'+sc.toFixed(3)+
-      (sc===1?'　<b class="eq">（= 基准档，行为与旧版逐位一致）</b>'
-             :'　<b class="eq">✓ 形态应与 R='+RREF+' 相同</b>');
+      /* 🔴 s=1 有两种含义，不能混说：相似律**开着**且 R=4 ⇒ 真等于基准档；
+         相似律**关着** ⇒ 只是「没缩放」，R≠4 时形态其实随 R 变（绝对物理语义）。 */
+      (!R.simLock
+        ? (Math.abs(P.R-RREF)<1e-9
+           ? '　<b class="eq">（= 基准档，行为与旧版逐位一致）</b>'
+           : '　<b style="color:#e08a00">⚠ 绝对物理语义：J/Ω₀/RC/RJ 用基准绝对值、不随 R 缩放'
+             + ' ⇒ 形态随 R 变（涡旋芯不变而容器放大，R≫4 会塌轴）</b>')
+        : (sc===1?'　<b class="eq">（= 基准档，行为与旧版逐位一致）</b>'
+                 :'　<b class="eq">✓ 形态应与 R='+RREF+' 相同</b>'));
     if(t!==_lastSimTxt){hs.innerHTML=t;_lastSimTxt=t;}
   }
   document.getElementById('hRhoTip').innerHTML=
@@ -3605,15 +3619,33 @@ bind('sST','vST','sampPx',function(x){return x.toFixed(1)+' px'},function(){fill
     document.getElementById('hST').innerHTML='';   /* 逼 fillSamp 立刻重写 */
     fillSamp();markDirty();});})();
 /* 相似律锁定：R → s·R 时把 J/Ω₀/RC/RJ/SIG/DTANH/EPSA 与断面、种子表一起按万能公式缩放。
-   关掉 = 保持「绝对物理」语义（RJ/RC 是真涡旋芯，容器 R 独立变大）⇒ R≫4 会物理上塌轴。 */
-(function(){var ck=document.getElementById('ckSim');if(!ck)return;
-  ck.checked=R.simLock;
-  ck.addEventListener('change',function(){
-    R.simLock=!!this.checked;
-    applySim();
-    /* 断面与种子表都跟着 s 变 ⇒ 已解的闭合环全部作废，必须重搜重撒 */
-    var g=mkGeo(lamNow,P.R);seedStates(R.np,g,seed);overEMA=-0.02;
-    fillGeoTable();markDirty();});})();
+   关掉 = 保持「绝对物理」语义（RJ/RC 是真涡旋芯，容器 R 独立变大）⇒ R≫4 会物理上塌轴。
+   🔴 三条入口共用下面这一个函数：面板标题右侧按钮 #btnSimLock、数值组里的勾选框 #ckSim、
+      探针 API __egg.setSimLock。以前按钮不存在、API 又自己写了一份（少了重解几何那步），
+      同一个开关两套行为 —— 这次合并掉。 */
+function setSimLock(on){
+  on=!!on;
+  var changed=(R.simLock!==on);
+  R.simLock=on;
+  var ck=document.getElementById('ckSim'); if(ck) ck.checked=on;
+  var b=document.getElementById('btnSimLock');
+  if(b){
+    b.textContent='相似律锁定 · '+(on?'开':'关');
+    if(on) b.classList.add('on'); else b.classList.remove('on');
+  }
+  if(!changed) return;            /* 初始化调用只同步外观，不做无谓的重解重撒 */
+  applySim();
+  /* 断面与种子表都跟着 s 变 ⇒ 已解的闭合环全部作废，必须重搜重撒 */
+  var g=mkGeo(lamNow,P.R);seedStates(R.np,g,seed);overEMA=-0.02;
+  fillGeoTable();markDirty();
+}
+(function(){
+  setSimLock(R.simLock);          /* 先把按钮外观与 R.simLock 对齐（含预设里已关的情形） */
+  var ck=document.getElementById('ckSim');
+  if(ck) ck.addEventListener('change',function(){setSimLock(this.checked);});
+  var b=document.getElementById('btnSimLock');
+  if(b) b.onclick=function(){setSimLock(!R.simLock);};
+})();
 var _lastSimTxt='';
 /* 运行时的采样读数（**量出来的**）：k、Δs、实测最大屏幕步长、每粒子平均点数、理论下限。
    全部现算现填，不许写死 —— 旋钮一动、缩放一动，这几个数就跟着变。 */
@@ -4881,9 +4913,7 @@ function boot(){
       fillSamp();markDirty(); },
     /* §0b 相似律（万能公式）：探针用来切开关、读缩放因子与实际生效值 */
     RREF:RREF,simS:simS,applySim:applySim,secUp:secUp,rsS:rsS,
-    setSimLock:function(on){R.simLock=!!on;var c=document.getElementById('ckSim');
-      if(c)c.checked=R.simLock;applySim();
-      var g=mkGeo(lamNow,P.R);seedStates(R.np,g,seed);overEMA=-0.02;fillGeoTable();markDirty();},
+    setSimLock:setSimLock,   /* 与面板按钮、勾选框共用同一入口（行为不可能再分叉） */
     /* 红青立体（Anaglyph 3D）：开关 / 瞳距 / 对调 / 每侧最大位移（探针用） */
     ana:function(){return {on:R.ana,ipd:R.anaIpd,swap:R.anaSwap,sep:ANAC.sep,red:ANAC.red,cyan:ANAC.cyan,
       shPx:R.anaIpd*ANAC.sep*projK(GEO)*GEO.R};},
