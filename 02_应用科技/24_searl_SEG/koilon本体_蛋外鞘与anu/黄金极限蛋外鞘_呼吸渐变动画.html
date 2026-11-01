@@ -2332,14 +2332,11 @@ function symDone(){
   R.symOm0=j.om0;
   markDirty();
   symApply();
-  var s=R.symTab.map(function(a){return a[0].toFixed(2)+'→'+a[1].toFixed(2);}).join('　');
   symBtn('⇅ 等密 ON',true);
+  /* 标定说明文字不再显示（按老师要求）。#symInfo 留空后由 CSS 的 #symInfo:empty{display:none}
+     整块收起，不留空档；标定表本身仍在 R.symTab 里，console 可查。 */
   var el=document.getElementById('symInfo');
-  if(el) el.innerHTML='已按当前参数标定：'+s
-    +'<br>Ω₀ 的滑杆值会随呼吸自动变（此模式下被接管）。'
-    +'<br>改了 rc / J / EPS（或粒子数）之后请再点一次按钮重标定（这张表是按标定那一刻的参数算的）。'
-    +'<br>改 <b>R</b> 不用重标定：表存的是参考尺度（R=4）的 Ω₀，会按 s<sup>1.5</sup> 自动跟着缩放。'
-    +(R.np>128?'<br>N='+R.np+'：标定只抽<b>前 128 颗</b>（全量太慢），画面用全部 '+R.np+' 颗。':'');
+  if(el) el.innerHTML='';
 }
 
 function symStop(){
