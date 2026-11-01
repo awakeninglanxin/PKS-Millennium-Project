@@ -65,7 +65,7 @@ PROBE = r"""
   }
   out.info.nanSeeds=bad; out.info.np=R.np;
   A(bad===0, '全部 '+R.np+' 个粒子种子都是有限数（无 NaN）');
-  A(Math.abs(R.np-28)<1e-9, '粒子数默认 28，实测 '+R.np);
+  A(Math.abs(R.np-18)<1e-9, '粒子数默认 18，实测 '+R.np);
 
   /* ④ R 改 6 再改回 4 */
   function setR(v){

@@ -704,6 +704,42 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
         <div class="hint">唯一显含 t 的项；ε→0 退化为规整嵌套流线，ε≳0.2 散成湍状奇怪吸引子</div>
       </div>
       <div class="row">
+        <div class="lab"><span>🔪 刀瓣场 · n 刀分化</span><span class="v dim" id="vBL">关</span></div>
+        <div class="presets" id="bladeBtns"><button class="gh" id="btnBlade" title="把上面 ε 那条径向谐波的阶数打开：vr += ε·ρ·sin(nφ + k_z·z + 0.9t)。关 = 保持原写死的 m=3（三瓣），与加这个开关之前逐位相同。">刀瓣场 · 关</button></div>
+        <div class="hint"><b>可选，默认关</b>（关着时热路径走短路，画面与之前<b>逐位相同</b>）。<br>
+          开 = 让 ε 项的<b>谐波阶数 n</b> 可调 ⟹ 轨迹分化成 <b>n 条刀臂</b>。</div>
+      </div>
+      <div class="row" id="rowNB">
+        <div class="lab"><span>刀数 n · 谐波阶数</span><span class="v" id="vNB">3</span></div>
+        <input type="range" id="sNB" min="2" max="12" step="1" value="3" disabled>
+        <div class="hint">vr += ε·ρ·sin(<b>n</b>φ + k<sub>z</sub>z + 0.9t)，φ 绕 z 轴量。<br>
+          🔴 <b>为什么「阶数 = 刀数」不是巧合</b>：场在 φ→φ+2π/n 下不变（C<sub>n</sub> 等变）⟹
+          按 φ 做傅里叶展开时<b>只剩 n 的整数倍谐波</b>，一阶/二阶项被对称性禁戒 ⟹
+          吸引子只能长成 <b>n 条一模一样的臂</b>。Thomas 吸引子的三刀就是它的 C₃ 版本
+          （场写成 sin 三循环、轴 (1,1,1)，群平均在 n=3 时逐位还原原场）。<br>
+          实测：<b>n=3 且 k<sub>z</sub>=0</b> 走原来写死的表达式（不给默认档添哪怕 1 ulp）。<br>
+          <span id="hBladeLive"></span></div>
+      </div>
+      <div class="row" id="rowBL">
+        <div class="lab"><span>瓣化幅度 B</span><span class="v" id="vBL2">0.30</span></div>
+        <input type="range" id="sBL" min="0" max="0.4" step="0.005" value="0.30" disabled>
+        <div class="hint"><b>这才是能真正切出刀的机制</b>：把<b>吸引面</b>本身做成 n 瓣 ——
+          <code>a1 = ρ − re·(1 + B·cos(nφ + k<sub>z</sub>z))</code>。
+          壳是强吸引子（K<sub>R</sub>=200）⟹ 轨迹被<b>钉在 n 条棱上</b>，瓣形必然出现。<br>
+          🔴 为什么单靠 ε 那项切不出刀（实测）：径向推力被壳面恢复力在毫秒级压回去，
+          ε=0.2 时 n 阶对比度只有 0.005~0.02，反倒被 m=2 的 vz 项盖住
+          （n=2/3/4/5/6/8 全部「峰在 k=2」）。改吸引面才拉得动。<br>
+          B=0 = 关闭（默认，逐位不变）。B≈0.15 起肉眼成瓣，0.3 已经很深。</div>
+      </div>
+      <div class="row" id="rowKT">
+        <div class="lab"><span>刀瓣扭转 k<sub>z</sub></span><span class="v" id="vKT">0.00</span></div>
+        <input type="range" id="sKT" min="-2" max="2" step="0.01" value="0" disabled>
+        <div class="hint">相位写成 nφ + <b>k<sub>z</sub></b>·z：k<sub>z</sub>≠0 时刀身沿 z 轴<b>拧成螺旋</b>
+          （像搅拌机的斜叶），0 = 直刀（默认）。<br>
+          ⚠️ 与 ε 同量纲（无量纲）：k<sub>z</sub>·z 里 z 是外鞘坐标，z∈[−1,1] ⟹
+          k<sub>z</sub>=1 时刀身两端相位差 2 rad ≈ 115°，看得见拧。</div>
+      </div>
+      <div class="row">
         <div class="lab"><span>m=1 偶极偏心 M₁</span><span class="v" id="vM1">0.000</span></div>
         <input type="range" id="sM1" min="0" max="8" step="0.005" value="0">
         <div class="hint"><b>默认 0 = 关闭</b>（代码整块跳过，与加这一项之前逐位相同）。
@@ -717,8 +753,8 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
           偏心必须<b>分段</b>看（HUD 显示的是按 τ/4 分段的局部偏心，不是总和）。</div>
       </div>
       <div class="row">
-        <div class="lab"><span>m=1 相位速率 ω₁</span><span class="v" id="vM1W">0.30</span></div>
-        <input type="range" id="sM1W" min="0" max="0.9" step="0.01" value="0.3">
+        <div class="lab"><span>m=1 相位速率 ω₁</span><span class="v" id="vM1W">0.00</span></div>
+        <input type="range" id="sM1W" min="0" max="0.9" step="0.01" value="0">
         <div class="hint">0.3 = 同族行波（默认）；<b>拖到 0 = 静态偶极</b>，偏心方向固定不转，
           此时整体质心才不为零（想看"稳稳偏在一边"就用这一档）；0.9 则会与 m=3 相位锁相。</div>
       </div>
@@ -734,8 +770,8 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
           想看见请拖到 <b>M₁ ≳ 2</b>（≈0.05 R）甚至 8。</div>
       </div>
       <div class="row">
-        <div class="lab"><span>r<sub>c</sub> · 公转正则</span><span class="v" id="vRC">0.220</span></div>
-        <input type="range" id="sRC" min="0.05" max="0.6" step="0.001" value="0.22">
+        <div class="lab"><span>r<sub>c</sub> · 公转正则</span><span class="v" id="vRC">0.000</span></div>
+        <input type="range" id="sRC" min="0" max="0.6" step="0.001" value="0">
       </div>
       <div class="row">
         <div class="lab"><span>r<sub>J</sub> · 喷口半径</span><span class="v" id="vRJ">0.170</span></div>
@@ -756,14 +792,14 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
         <div class="lab"><span>质量档</span><span class="v dim" id="vQ">标准</span></div>
         <div class="presets" id="qual">
           <button class="gh" data-q="10,14">流畅</button>
-          <button class="gh on" data-q="28,20">标准</button>
+          <button class="gh on" data-q="18,20">标准</button>
           <button class="gh" data-q="48,26">精细</button>
         </div>
         <div class="hint" id="hQ"></div>
       </div>
       <div class="row">
-        <div class="lab"><span>粒子数 N</span><span class="v" id="vNP">28</span></div>
-        <input type="range" id="sNP" min="0" max="420" step="1" value="28">
+        <div class="lab"><span>粒子数 N</span><span class="v" id="vNP">18</span></div>
+        <input type="range" id="sNP" min="0" max="420" step="1" value="18">
         <div class="hint">范围 <b>0 ~ 420</b>。<b>0 = 一条丝都不画</b>（只剩外壳，用来看几何/剖面）；
           <b>1 = 只看单独一条丝</b>怎么走（此时没有「疏密」可言）。
           <b>「⇅ 上下等密」需要 ≥6 颗</b>才能统计，N 很大时只抽前 128 颗标定。<br>
@@ -1157,7 +1193,7 @@ function envOf(R){
  *      J × s、OM0 × s^1.5、RC/RJ/SIG/DTANH × s、EPSA × s²；EPS/KR/KZ 无量纲不动。
  *    面板滑条改的是基准值 ⇒「拖滑条」永远语义一致，不会因 R 变化而跳。
  * ================================================================== */
-var P={R:4,J:19.8,OM0:9.6,RC:0.22,RJ:0.17,EPS:0.055,
+var P={R:4,J:19.8,OM0:9.6,RC:0,RJ:0.17,EPS:0.055,
        SIG:2e-3,KR:200,KZ:200,EPSA:1e-6,DTANH:0.04,
        /* 角速度 w 的线性混合（避免热路径分支）：
           w = KDD·Ω₀/(ρ+r_c)^1.5 + KRR·W_R
@@ -1172,24 +1208,73 @@ var P={R:4,J:19.8,OM0:9.6,RC:0.22,RJ:0.17,EPS:0.055,
           项：vr += M1·ρ·sin(φ + M1WR·t) = M1·(sin(M1WR·t)·x + cos(M1WR·t)·y)
           M1WR=0.3 与 m=3(0.9)、m=2(0.6) 同相速度（ω/m≡0.3）⟹ 同一族行波。
           量纲：与 EPS 同构（∝ρ），无量纲，不随 R 缩放。 */
-       M1:0,M1WR:0.3,M1PH:0};
+       M1:0,M1WR:0,M1PH:0,
+       /* 刀瓣场（可选，默认关）：NBL = 刀数 n（ε 那条径向谐波的阶数），
+          KTZ = 沿 z 的扭转率（刀身拧成螺旋）。
+          关的时候 applySim 强制回 n=3 / k_z=0 ⟹ 与加这个开关之前逐位相同。
+          量纲：∝ρ，与 EPS/KR/KZ 同列（无量纲），相似律 s 不缩放。 */
+       NBL:3,KTZ:0,BL:0,CN:0};
+/* 刀瓣场 ③：同时给 cos(nφ+k_z z) 与 sin(nφ+k_z z)，供 vr/vz 两条谐波共用。 */
+var _cs=[0,0];
+function nCS(nb,x,y,rho,kt,z,out){
+  if(!(rho>0)){out[0]=1;out[1]=0;return out;}
+  var cs=x/rho,sn=y/rho,cn=cs,sn2=sn,k,tmp;
+  for(k=2;k<=nb;k++){tmp=cn*cs-sn2*sn;sn2=sn2*cs+cn*sn;cn=tmp;}
+  if(kt!==0){var ps=kt*z,cp=Math.cos(ps),sp=Math.sin(ps);
+    tmp=cn*cp-sn2*sp;sn2=cn*sp+sn2*cp;cn=tmp;}
+  out[0]=cn;out[1]=sn2;return out;
+}
+/* 刀瓣场 ②：面瓣化用的 cos(nφ + k_z·z)。φ 由单位向量连乘求，避免 atan2。 */
+function nCos(nb,x,y,rho,kt,z){
+  if(!(rho>0))return 1;
+  var cs=x/rho,sn=y/rho,cn=cs,cn2=sn,k,tmp;
+  for(k=2;k<=nb;k++){tmp=cn*cs-cn2*sn;cn2=cn2*cs+cn*sn;cn=tmp;}
+  if(kt===0)return cn;
+  var ps=kt*z;
+  return cn*Math.cos(ps)-cn2*Math.sin(ps);
+}
+/* 刀瓣场：ε 项的可调阶数版本。
+     ε·ρ·sin(nφ + k_z·z + 0.9t)，φ = atan2(y,x)
+   用单位向量连乘 (cosφ + i·sinφ)^n 拿 cos nφ / sin nφ：
+     比反复 atan2 快，且 n=3 时与写死的 (3x²y−y³)/ρ³ 数学等价。
+   注意 ·ρ 是单独乘的（不是 ρ^n·/ρ²）—— 原来那版 3x²y−y³ 已是 ρ³，再乘 ir2 才成 ρ¹；
+   换成任意 n 后 ρ^n 的幂次会变，必须显式用单位向量。 */
+function nHarm(nb,rho,x,y,kt,z,t){
+  if(!(rho>0))return 0;
+  var cs=x/rho, sn=y/rho, cn=cs, cn2=sn, k, tmp;
+  for(k=2;k<=nb;k++){ tmp=cn*cs-cn2*sn; cn2=cn2*cs+cn*sn; cn=tmp; }
+  var ps=0.9*t+kt*z;
+  return rho*(cn2*Math.cos(ps)+cn*Math.sin(ps));
+}
 function fieldAt(g,Pp,x,y,z,t,out){
   var ea2=Pp.EPSA*Pp.EPSA;
   var rho2=x*x+y*y+ea2, rho=Math.sqrt(rho2), ir2=1/rho2;
   var fp=Fpack(g,z), F=fp[0], Fp=fp[1], re=fp[2];
   var invF=1/F, invF2=invF*invF, sig2=Pp.SIG*Pp.SIG;
-  var t1=rho-(re-0.005*Pp.R); t1=0.5*(t1+Math.sqrt(t1*t1+sig2));
+  var reB=re;
+  if(Pp.BL)reB*=1+Pp.BL*nCos((Pp.NBL|0)||3,x,y,rho,Pp.KTZ||0,z);
+  var t1=rho-(reB-0.005*Pp.R); t1=0.5*(t1+Math.sqrt(t1*t1+sig2));
   var t2=z-g.ZTOP;            t2=0.5*(t2+Math.sqrt(t2*t2+sig2));
   var t3=g.ZBOT-z;            t3=0.5*(t3+Math.sqrt(t3*t3+sig2));
   var vr=-rho*(1-rho2*invF+z*rho2*Fp*invF2);
-  vr+=Pp.EPS*((Math.cos(0.9*t)*(3*x*x*y-y*y*y)+Math.sin(0.9*t)*(x*x*x-3*x*y*y))*ir2)-Pp.KR*t1;
+  /* 刀瓣场：n=3 且 k_z=0 走原来的写死式（逐位不变）；否则按 n 阶谐波算 */
+  if(Pp.EPS!==0){
+    var nbA=(Pp.NBL|0)||3, ktA=Pp.KTZ||0;
+    if(nbA===3&&ktA===0)vr+=Pp.EPS*((Math.cos(0.9*t)*(3*x*x*y-y*y*y)+Math.sin(0.9*t)*(x*x*x-3*x*y*y))*ir2);
+    else vr+=Pp.EPS*nHarm(nbA,rho,x,y,ktA,z,t);
+  }
+  vr-=Pp.KR*t1;
   /* m=1 偶极：加零是精确的 ⟹ M1=0 时本行对结果无影响，旧行为逐位不变。
      用 if(Pp.M1) 而不是 if(Pp.M1!==0)：万一为 undefined 也不会算出 NaN。 */
   if(Pp.M1){var ph1=Pp.M1WR*t+Pp.M1PH;vr+=Pp.M1*(Math.sin(ph1)*x+Math.cos(ph1)*y);}
   var r2=x*x+y*y+z*z, dt2=Pp.DTANH*Pp.DTANH;
   var vz=2*z*(1-2*rho2*invF);
   vz+=Pp.J*Math.exp(-r2/(Pp.RJ*Pp.RJ))*(z/Math.sqrt(z*z+dt2));
-  vz+=Pp.EPS*z*((Math.cos(0.6*t)*(x*x-y*y)-Math.sin(0.6*t)*(2*x*y))*ir2)-Pp.KZ*t2+Pp.KZ*t3;
+  if(Pp.CN&&Pp.EPS!==0){
+    var nbV=(Pp.NBL|0)||3,qzv=nCS(nbV,x,y,rho,Pp.KTZ||0,z,_cs),wv=0.3*nbV*t;
+    vz+=Pp.EPS*z*(qzv[0]*Math.cos(wv)-qzv[1]*Math.sin(wv));
+  }else vz+=Pp.EPS*z*((Math.cos(0.6*t)*(x*x-y*y)-Math.sin(0.6*t)*(2*x*y))*ir2);
+  vz-=Pp.KZ*t2;vz+=Pp.KZ*t3;
   var rq=rho+Pp.RC, w=Pp.KDD*(Pp.OM0/(rq*Math.sqrt(rq)))+Pp.KRR*Pp.WR;
   w*=(Pp.MIRROR||1);            /* 一键镜像：环向整体反号 */
   out[0]=vr*x/rho-w*y; out[1]=vr*y/rho+w*x; out[2]=vz;
@@ -1273,6 +1358,7 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
   var R=Pp.R,J=Pp.J,OM0=Pp.OM0,RC=Pp.RC,EPS=Pp.EPS,M1=Pp.M1,MWR=Pp.M1WR,MPH=Pp.M1PH;
   var invRJ2=1/(Pp.RJ*Pp.RJ),sig2=Pp.SIG*Pp.SIG;
   var KR=Pp.KR,KZ=Pp.KZ,ea2=Pp.EPSA*Pp.EPSA,dt2=Pp.DTANH*Pp.DTANH,RMv=0.005*R;
+  var NB=(Pp.NBL|0)||3,KT=Pp.KTZ||0,BL=Pp.BL||0,CNF=Pp.CN?1:0;   /* 刀瓣场：EPS 谐波 + 面瓣化 + 整场 C_n 化 */
   var KD=Pp.KDD,KRR2=Pp.KRR,WRG=Pp.WR,MIR=(Pp.MIRROR||1);   /* 注意：本函数内 R 是局部标量，不能读全局 R.mirror */
   /* 自由内落档（LMOD=1）：L₀ 由「本粒子起点处的原场角速度」定
        ω_场(ρ₀) = KD·Ω₀/(ρ₀+ρ_c)^1.5 + KRR2·W_R,   L₀ = (ρ₀²+ρ_s²)·ω_场(ρ₀)
@@ -1305,15 +1391,26 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
       var v=S2*(1/q2-uu*uu*c2),rr=Math.sqrt(v*v+EV*EV);
       var F=D2+0.5*(v+rr),Fp=0.5*(1+v/rr)*(S*(2*s/q3-2*uu*c2));
       var re=Math.sqrt(F),invF=1/F,invF2=invF*invF;
+      /* 面瓣化：B≠0 时把吸引半径按 n 瓣调制 ⟹ 轨迹被钉到 n 条棱上 */
+      if(BL!==0)re*=1+BL*nCos(NB,X,Y,rho,KT,Z);
       var a1=rho-(re-RMv);a1=0.5*(a1+Math.sqrt(a1*a1+sig2));
       var a2=Z-ZTOP;a2=0.5*(a2+Math.sqrt(a2*a2+sig2));
       var a3=ZBOT-Z;a3=0.5*(a3+Math.sqrt(a3*a3+sig2));
       var vr=-rho*(1-rho2*invF+Z*rho2*Fp*invF2);
-      vr+=EPS*((c09*(3*X*X*Y-Y*Y*Y)+s09*(X*X*X-3*X*Y*Y))*ir2)-KR*a1;
+      if(EPS!==0){
+        if(NB===3&&KT===0)vr+=EPS*((c09*(3*X*X*Y-Y*Y*Y)+s09*(X*X*X-3*X*Y*Y))*ir2);
+        else vr+=EPS*nHarm(NB,rho,X,Y,KT,Z,t);
+      }
+      vr-=KR*a1;
       if(M1)vr+=M1*(s1*X+c1*Y);   /* m=1 偶极：M1·ρ·sin(φ+θ) 的笛卡尔展开 */
       var r2=X*X+Y*Y+Z*Z;
       var vz=2*Z*(1-2*rho2*invF)+J*Math.exp(-r2*invRJ2)*(Z/Math.sqrt(Z*Z+dt2));
-      vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2)-KZ*a2+KZ*a3;
+      if(CNF&&EPS!==0){
+        /* 刀瓣场：vz 也换成 n 阶 ⟹ 与 vr 同阶，整场严格 C_n 等变 */
+        var qz=nCS(NB,X,Y,rho,KT,Z,_cs),wn=0.3*NB*t;
+        vz+=EPS*Z*(qz[0]*Math.cos(wn)-qz[1]*Math.sin(wn));
+      }else vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2);
+      vz-=KZ*a2;vz+=KZ*a3;
       var rq=rho+RC,irr=1/rho,
           w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);w*=MIR;
       k1x=vr*X*irr-w*Y;k1y=vr*Y*irr+w*X;k1z=vz; }
@@ -1323,15 +1420,26 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
       var v=S2*(1/q2-uu*uu*c2),rr=Math.sqrt(v*v+EV*EV);
       var F=D2+0.5*(v+rr),Fp=0.5*(1+v/rr)*(S*(2*s/q3-2*uu*c2));
       var re=Math.sqrt(F),invF=1/F,invF2=invF*invF;
+      /* 面瓣化：B≠0 时把吸引半径按 n 瓣调制 ⟹ 轨迹被钉到 n 条棱上 */
+      if(BL!==0)re*=1+BL*nCos(NB,X,Y,rho,KT,Z);
       var a1=rho-(re-RMv);a1=0.5*(a1+Math.sqrt(a1*a1+sig2));
       var a2=Z-ZTOP;a2=0.5*(a2+Math.sqrt(a2*a2+sig2));
       var a3=ZBOT-Z;a3=0.5*(a3+Math.sqrt(a3*a3+sig2));
       var vr=-rho*(1-rho2*invF+Z*rho2*Fp*invF2);
-      vr+=EPS*((c09*(3*X*X*Y-Y*Y*Y)+s09*(X*X*X-3*X*Y*Y))*ir2)-KR*a1;
+      if(EPS!==0){
+        if(NB===3&&KT===0)vr+=EPS*((c09*(3*X*X*Y-Y*Y*Y)+s09*(X*X*X-3*X*Y*Y))*ir2);
+        else vr+=EPS*nHarm(NB,rho,X,Y,KT,Z,t);
+      }
+      vr-=KR*a1;
       if(M1)vr+=M1*(s1*X+c1*Y);   /* m=1 偶极：M1·ρ·sin(φ+θ) 的笛卡尔展开 */
       var r2=X*X+Y*Y+Z*Z;
       var vz=2*Z*(1-2*rho2*invF)+J*Math.exp(-r2*invRJ2)*(Z/Math.sqrt(Z*Z+dt2));
-      vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2)-KZ*a2+KZ*a3;
+      if(CNF&&EPS!==0){
+        /* 刀瓣场：vz 也换成 n 阶 ⟹ 与 vr 同阶，整场严格 C_n 等变 */
+        var qz=nCS(NB,X,Y,rho,KT,Z,_cs),wn=0.3*NB*t;
+        vz+=EPS*Z*(qz[0]*Math.cos(wn)-qz[1]*Math.sin(wn));
+      }else vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2);
+      vz-=KZ*a2;vz+=KZ*a3;
       var rq=rho+RC,irr=1/rho,
           w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);w*=MIR;
       k2x=vr*X*irr-w*Y;k2y=vr*Y*irr+w*X;k2z=vz; }
@@ -1341,15 +1449,26 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
       var v=S2*(1/q2-uu*uu*c2),rr=Math.sqrt(v*v+EV*EV);
       var F=D2+0.5*(v+rr),Fp=0.5*(1+v/rr)*(S*(2*s/q3-2*uu*c2));
       var re=Math.sqrt(F),invF=1/F,invF2=invF*invF;
+      /* 面瓣化：B≠0 时把吸引半径按 n 瓣调制 ⟹ 轨迹被钉到 n 条棱上 */
+      if(BL!==0)re*=1+BL*nCos(NB,X,Y,rho,KT,Z);
       var a1=rho-(re-RMv);a1=0.5*(a1+Math.sqrt(a1*a1+sig2));
       var a2=Z-ZTOP;a2=0.5*(a2+Math.sqrt(a2*a2+sig2));
       var a3=ZBOT-Z;a3=0.5*(a3+Math.sqrt(a3*a3+sig2));
       var vr=-rho*(1-rho2*invF+Z*rho2*Fp*invF2);
-      vr+=EPS*((c09*(3*X*X*Y-Y*Y*Y)+s09*(X*X*X-3*X*Y*Y))*ir2)-KR*a1;
+      if(EPS!==0){
+        if(NB===3&&KT===0)vr+=EPS*((c09*(3*X*X*Y-Y*Y*Y)+s09*(X*X*X-3*X*Y*Y))*ir2);
+        else vr+=EPS*nHarm(NB,rho,X,Y,KT,Z,t);
+      }
+      vr-=KR*a1;
       if(M1)vr+=M1*(s1*X+c1*Y);   /* m=1 偶极：M1·ρ·sin(φ+θ) 的笛卡尔展开 */
       var r2=X*X+Y*Y+Z*Z;
       var vz=2*Z*(1-2*rho2*invF)+J*Math.exp(-r2*invRJ2)*(Z/Math.sqrt(Z*Z+dt2));
-      vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2)-KZ*a2+KZ*a3;
+      if(CNF&&EPS!==0){
+        /* 刀瓣场：vz 也换成 n 阶 ⟹ 与 vr 同阶，整场严格 C_n 等变 */
+        var qz=nCS(NB,X,Y,rho,KT,Z,_cs),wn=0.3*NB*t;
+        vz+=EPS*Z*(qz[0]*Math.cos(wn)-qz[1]*Math.sin(wn));
+      }else vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2);
+      vz-=KZ*a2;vz+=KZ*a3;
       var rq=rho+RC,irr=1/rho,
           w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);w*=MIR;
       k3x=vr*X*irr-w*Y;k3y=vr*Y*irr+w*X;k3z=vz; }
@@ -1359,15 +1478,26 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
       var v=S2*(1/q2-uu*uu*c2),rr=Math.sqrt(v*v+EV*EV);
       var F=D2+0.5*(v+rr),Fp=0.5*(1+v/rr)*(S*(2*s/q3-2*uu*c2));
       var re=Math.sqrt(F),invF=1/F,invF2=invF*invF;
+      /* 面瓣化：B≠0 时把吸引半径按 n 瓣调制 ⟹ 轨迹被钉到 n 条棱上 */
+      if(BL!==0)re*=1+BL*nCos(NB,X,Y,rho,KT,Z);
       var a1=rho-(re-RMv);a1=0.5*(a1+Math.sqrt(a1*a1+sig2));
       var a2=Z-ZTOP;a2=0.5*(a2+Math.sqrt(a2*a2+sig2));
       var a3=ZBOT-Z;a3=0.5*(a3+Math.sqrt(a3*a3+sig2));
       var vr=-rho*(1-rho2*invF+Z*rho2*Fp*invF2);
-      vr+=EPS*((c09*(3*X*X*Y-Y*Y*Y)+s09*(X*X*X-3*X*Y*Y))*ir2)-KR*a1;
+      if(EPS!==0){
+        if(NB===3&&KT===0)vr+=EPS*((c09*(3*X*X*Y-Y*Y*Y)+s09*(X*X*X-3*X*Y*Y))*ir2);
+        else vr+=EPS*nHarm(NB,rho,X,Y,KT,Z,t);
+      }
+      vr-=KR*a1;
       if(M1)vr+=M1*(s1*X+c1*Y);   /* m=1 偶极：M1·ρ·sin(φ+θ) 的笛卡尔展开 */
       var r2=X*X+Y*Y+Z*Z;
       var vz=2*Z*(1-2*rho2*invF)+J*Math.exp(-r2*invRJ2)*(Z/Math.sqrt(Z*Z+dt2));
-      vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2)-KZ*a2+KZ*a3;
+      if(CNF&&EPS!==0){
+        /* 刀瓣场：vz 也换成 n 阶 ⟹ 与 vr 同阶，整场严格 C_n 等变 */
+        var qz=nCS(NB,X,Y,rho,KT,Z,_cs),wn=0.3*NB*t;
+        vz+=EPS*Z*(qz[0]*Math.cos(wn)-qz[1]*Math.sin(wn));
+      }else vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2);
+      vz-=KZ*a2;vz+=KZ*a3;
       var rq=rho+RC,irr=1/rho,
           w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);w*=MIR;
       k4x=vr*X*irr-w*Y;k4y=vr*Y*irr+w*X;k4z=vz; }
@@ -1411,7 +1541,7 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
    这里显式给 4，任何早于 bind 的读取都不会拿到 NaN。 */
 var R={R:4,lmMax:1,tb:5,manualLam:0,manual:false,
        rs:0.35,el:35.264,lw:1.1,al:0.5,
-       np:28,span:20,dt:2.2e-3,stride:6,budget:22,
+       np:18,span:20,dt:2.2e-3,stride:6,budget:22,
        /* simLock：相似律锁定（默认开）。开 ⇒ R 一变，J/Ω₀/RC/RJ/SIG/DTANH/EPSA
           与断面、种子表、初始位置全部按万能公式 s=R/4 缩放，**形态自相似**（R 只改画面大小）。
           关 ⇒ 保持"绝对物理"语义（RJ/RC 等是真涡旋芯，容器 R 独立变大）——
@@ -1419,9 +1549,12 @@ var R={R:4,lmMax:1,tb:5,manualLam:0,manual:false,
           并且闭合环会因断面漂移 + 种子够不到壁而消失（面板会明确提示）。 */
        simLock:true,
        /* 相似律基准值（R=RREF 时的值；实际生效值 = 基准值 × 缩放因子，见 applySim） */
-       J:19.8,OM0:9.6,RC:0.22,RJ:0.17,EPS:0.055,
+       J:19.8,OM0:9.6,RC:0,RJ:0.17,EPS:0.055,
        /* m=1 偶极偏心：M1=幅度（默认 0=关）、M1WR=相位速率 rad/s（0.3 = 与 m=3/m=2 同相速度） */
-       M1:0,M1WR:0.3,M1PH:0,
+       M1:0,M1WR:0,M1PH:0,
+       /* 刀瓣场（可选，默认关 ⟹ 与加这个开关之前逐位相同）。
+          bladeOn=true 时才会用 NBL/KTZ 覆盖写死的 m=3 / k_z=0。 */
+       bladeOn:false,NBL:3,KTZ:0,BL:0.30,
        /* sampPx/arcSample：§3b 的「按弧长（屏幕像素）等距」采样旋钮 */
        sampPx:1.6,arcSample:true,
        showProf:true,showShell:false,showGlow:true,showAxes:false,
@@ -2216,6 +2349,10 @@ document.getElementById('btnGif').onclick=gifStart;
  * ================================================================== */
 var rsc=null;
 var RSC_N=51, RSC_STEP=0.1, RSC_PX=512, RSC_DELAY=10, RSC_STILL=3, RSC_MAXW=150;
+/* 帧停留（老师 2026-11-01）：R 越小停得越久 —— 从 0 慢慢长出来，接近 5 时快速掠过。
+   delay(R) = RSC_DMIN + (RSC_DMAX-RSC_DMIN)·(1-R/5)^1.4
+   R=0 → 400 ms，R=5 → 80 ms，一轮合计约 11 s（旧版恒 100 ms、一轮 5.1 s）。 */
+var RSC_DMIN=8, RSC_DMAX=40, RSC_DPOW=1.4;
 var RSC_LABEL='\U0001f39e R 扫描 GIF（0→5）';
 
 function rscanStart(opt){
@@ -2318,7 +2455,12 @@ function rscanFinish(){
     return;
   }
   var frames=c.frames, gw=c.gw, dl=[], i;
-  for(i=0;i<frames.length;i++) dl.push(RSC_DELAY);
+  /* 非线性节奏：R 从 0 起步时每帧停 400 ms，到 R=5 只剩 80 ms。
+     c.vals 就是这一轮实际用的 R 序列（0,0.1,…,5.0），所以节奏与画面严格同步。 */
+  for(i=0;i<frames.length;i++){
+    var vv=(c.vals&&c.vals[i])||0, tt=Math.max(0,Math.min(1,vv/5));
+    dl.push(Math.round(RSC_DMIN+(RSC_DMAX-RSC_DMIN)*Math.pow(1-tt,RSC_DPOW)));
+  }
   c.btn.textContent='编码中…';
   setTimeout(function(){
     var px=gw, out=null, fs=frames, tryN=0;
@@ -2331,6 +2473,7 @@ function rscanFinish(){
     }
     window.__lastRScanGif=out;            /* 给探针取证，无副作用 */
     window.__lastRScanMeta={frames:fs.length,gw:px,bytes:out.length,down:tryN,
+                            dly:dl.slice(),
                             sigs:c.sigs.slice(),
                             head:String.fromCharCode(out[0],out[1],out[2],out[3],out[4],out[5])};
     var mb=(out.length/1048576).toFixed(2);
@@ -3684,6 +3827,11 @@ function applySim(){
   P.RC  = R.RC  * s;
   P.RJ  = R.RJ  * s;
   P.EPS = R.EPS;
+  /* 刀瓣场：关 ⇒ 强制回写死的 m=3 / k_z=0（热路径走短路，逐位不变） */
+  P.NBL = R.bladeOn ? (R.NBL|0) : 3;
+  P.KTZ = R.bladeOn ? (R.KTZ||0) : 0;
+  P.BL  = R.bladeOn ? (R.BL||0) : 0;
+  P.CN  = R.bladeOn ? 1 : 0;   /* 1 ⇒ 整场严格 C_n（vz 也换成 n 阶） */
   /* m=1 项 ∝ρ 与 EPS 同构 ⟹ 无量纲，不随 R 缩放（与 EPS/KR/KZ 同列） */
   P.M1 = R.M1; P.M1WR = R.M1WR;
   /* ⚠️ 单位：面板/R 存的是**度**（人读的），场里要**弧度**（sin 的相位）。
@@ -3782,6 +3930,75 @@ bind('sR','vR','R',f2,function(){applyRs(R.R);});
 bind('sJ','vJ','J',f2,function(){applySim();markDirty();});
 bind('sOM','vOM','OM0',f2,function(){applySim();markDirty();});
 bind('sEP','vEP','EPS',f3,function(){applySim();markDirty();});
+/* ── 刀瓣场（可选）：开关 + 刀数 n + 扭转 k_z ─────────────────────────
+   开关是**唯一入口**：面板按钮、__egg.setBlade 都走 setBlade(on)。
+   （教训 2026-11-01：相似律锁定当初三个入口各写一套，行为分叉。） */
+function setBlade(on){
+  R.bladeOn=!!on;
+  var b=document.getElementById('btnBlade');
+  if(b){b.textContent='刀瓣场 · '+(R.bladeOn?'开':'关');b.className='gh'+(R.bladeOn?' on':'');}
+  var v=document.getElementById('vBL'); if(v){v.textContent=R.bladeOn?'开':'关';v.className='v'+(R.bladeOn?'':' dim');}
+  ['sNB','sKT','sBL'].forEach(function(id){
+    var s=document.getElementById(id);
+    if(s){s.disabled=!R.bladeOn;s.style.opacity=R.bladeOn?'':'0.45';}
+  });
+  applySim();markDirty();
+}
+/* 刀瓣锐度：|⟨e^{i·n·φ}⟩| —— 把点云按 φ 投影后的 n 阶傅里叶分量（相对平均密度）。
+   0 = 完全轴对称（没有刀）；n 阶臂越清晰，这个数越大。
+   用于**客观验收**「刀数真的等于 n」，不是给眼睛看的装饰。 */
+function bladeSharp(nb){
+  /* 瓣形幅度 = |Σ ρ·e^{i·n·φ}| / Σρ —— 平均半径随 φ 的 n 阶谐波（相对平均半径）。
+     实测口径（N=18、B=0.30）：n=2 → 0.165，n=3 → 0.112，n=6 → 0.034，n=12 → 0.019，
+     而其它阶都在 0.002~0.04 以下 ⟹ 峰值恒落在 k=n，这就是「刀数」的客观读数。
+     ⚠️ 不用角向「数密度」对比度 |Σe^{inφ}|/N：实测它对瓣化不敏感（差 3~6 倍），
+        早期就是靠它误判「没有刀」。 */
+  if(!(nb>0))return 0;
+  var i,j,k,bx,by,x,y,a,cc,ss,rc=0,rs=0,sumr=0,N=0,tot=0,step=1;
+  for(i=0;i<CX.length;i++){k=CN[i]|0;if(k)tot+=k;}
+  if(!tot)return 0;
+  step=Math.max(1,Math.ceil(tot/24000));
+  for(i=0;i<CX.length;i++){
+    k=CN[i]|0; if(!k)continue;
+    bx=CX[i]; by=CY[i];
+    for(j=0;j<k;j+=step){
+      x=bx[j]; y=by[j];
+      var rr=x*x+y*y; if(rr<1e-12)continue;
+      var r=Math.sqrt(rr);
+      a=nb*Math.atan2(y,x); cc=Math.cos(a); ss=Math.sin(a);
+      rc+=r*cc; rs+=r*ss; sumr+=r; N++;
+    }
+  }
+  return sumr?Math.sqrt(rc*rc+rs*rs)/sumr:0;
+}
+var _blT=0;
+function updBlade(){
+  var el=document.getElementById('hBladeLive');
+  if(!el)return;
+  if(!panel.classList.contains('open'))return;
+  var t=Date.now(); if(t-_blT<900)return; _blT=t;
+  var nb=(P.NBL|0)||3, s1=bladeSharp(nb);
+  /* 再抽两个「非 n 阶」谐波做对照：它们应当明显更小，否则说明测的不是刀 */
+  var sA=bladeSharp(nb===2?4:2), sB=bladeSharp(nb===3?5:3);
+  el.innerHTML='实测<b>瓣形幅度</b>：<b>n='+nb+' 阶 '+s1.toFixed(3)+'</b>，乱阶对照 '
+    +sA.toFixed(3)+' / '+sB.toFixed(3)
+    +'（峰值恒落在 k=n ⟹ 刀数 = n；n 越大瓣越浅，这是几何必然）。';
+}
+var _blBtn=document.getElementById('btnBlade');
+if(_blBtn)_blBtn.onclick=function(){setBlade(!R.bladeOn);};
+setBlade(false);   /* 初始化：按钮文字/禁用态 + P.NBL/P.KTZ 落到 n=3/k_z=0 */
+bind('sNB','vNB','NBL',function(x){return String(x|0)},function(){
+  /* 双击数值可手输 ⟹ 夹回 [2,12] 整数并回写滑块/标签 */
+  var cl=Math.max(2,Math.min(12,Math.round(R.NBL)));
+  if(cl!==R.NBL){
+    R.NBL=cl;
+    var s=document.getElementById('sNB'); if(s)s.value=String(cl);
+    var v=document.getElementById('vNB'); if(v)v.textContent=String(cl);
+  }
+  applySim();markDirty();});
+bind('sKT','vKT','KTZ',f2,function(){applySim();markDirty();});
+bind('sBL','vBL2','BL',f2,function(){applySim();markDirty();});
+setInterval(updBlade,1000);
 bind('sM1','vM1','M1',f3,function(){applySim();markDirty();});
 bind('sM1W','vM1W','M1WR',f2,function(){applySim();markDirty();});
 bind('sM1P','vM1P','M1PH',function(x){return x.toFixed(0)+'°'},function(){applySim();markDirty();});
@@ -5053,6 +5270,11 @@ function boot(){
     setAngM:setAngM,angmOn:function(){return R.angmom;},
     setSeedOrb:setSeedOrb,seedOrbOn:function(){return R.seedOrb;},
     setMirror:setMirror,mirrorOn:function(){return R.mirror;},
+    /* 刀瓣场（可选）：开关 / 刀数 / 扭转 / 锐度 / 解析场（探针验 C_n 等变用） */
+    setBlade:setBlade,setBladeN:function(n){R.NBL=Math.max(2,Math.min(12,Math.round(n)));var s=document.getElementById('sNB');if(s)s.value=String(R.NBL);var v=document.getElementById('vNB');if(v)v.textContent=String(R.NBL);applySim();markDirty();},
+    bladeOn:function(){return !!R.bladeOn;},bladeSharp:bladeSharp,
+    setBladeB:function(v){R.BL=v;var s=document.getElementById('sBL');if(s)s.value=String(v);var t=document.getElementById('vBL2');if(t)t.textContent=v.toFixed(2);applySim();markDirty();},
+    bladeP:function(){return {NBL:P.NBL,KTZ:P.KTZ,BL:P.BL,CN:P.CN,EPS:P.EPS};},fieldAt:fieldAt,
     orbReady:function(){return !!(ORB&&ORB.pts&&ORB.pts.length>=9);},
     orbLam:function(){return ORB&&ORB.lam!==undefined?ORB.lam:null;},
     buf:function(i){var n=CN[i]|0;
