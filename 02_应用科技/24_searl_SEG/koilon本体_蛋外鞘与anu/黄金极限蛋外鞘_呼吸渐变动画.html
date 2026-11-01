@@ -839,8 +839,8 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
         <span class="std" id="angmInfo"></span>
       </div>
       <div class="row" id="rowRhoS" style="display:none">
-        <div class="lab"><span>软芯半径 ρ<sub>s</sub></span><span class="v" id="vRhoS">0.060</span></div>
-        <input type="range" id="sRhoS" min="0" max="0.30" step="0.005" value="0.06">
+        <div class="lab"><span>软芯半径 ρ<sub>s</sub></span><span class="v" id="vRhoS">0.000</span></div>
+        <input type="range" id="sRhoS" min="0" max="0.30" step="0.005" value="0">
       </div>
       <div class="hint" id="angmNote"></div>
       <div class="row">
@@ -1088,8 +1088,9 @@ var P={R:4,J:19.8,OM0:9.6,RC:0.22,RJ:0.17,EPS:0.055,
           刚体档 KDD=0,KRR=1,W_R=ω ⇒ w ≡ ω（与 ρ 无关） */
        KDD:1,KRR:0,WR:0,
        /* 自由内落档（可选）：LMOD=1 ⇒ 环向改用「角动量守恒」w = L₀/(ρ²+RHOS²)；
-          LMOD=0（默认）⇒ 逐位退回上面那个场角速度，旧行为一字不变。 */
-       LMOD:0,RHOS:0.06};
+          LMOD=0（默认）⇒ 逐位退回上面那个场角速度，旧行为一字不变。
+          RHOS 默认 0 = 纯 1/ρ²（老师 2026-11-01 指定）；数值上 ρ→0 由 WMAX 截断。 */
+       LMOD:0,RHOS:0};
 function fieldAt(g,Pp,x,y,z,t,out){
   var ea2=Pp.EPSA*Pp.EPSA;
   var rho2=x*x+y*y+ea2, rho=Math.sqrt(rho2), ir2=1/rho2;
@@ -1324,8 +1325,9 @@ var R={R:4,lmMax:1,tb:5,manualLam:0,manual:false,
        panX:0,panY:0,zoom:1,cmap:'aurora',rigid:false,
        /* angmom：自由内落档（可选，默认关）。开 ⇒ 环向角速度由角动量守恒给出
           ω = L₀/(ρ²+ρ_s²)，L₀ 由「该粒子起点处的原场角速度」定 ⇒ 切档瞬间速度连续。
-          rhoS：软芯半径 ρ_s（只在 angmom 档生效），ρ_s→0 即纯 1/ρ²。 */
-       angmom:false,rhoS:0.06,
+          rhoS：软芯半径 ρ_s（只在 angmom 档生效）。**默认 0 = 纯 1/ρ²**；
+          ρ_s>0 只是在近心处把 ω 压平（防止 ρ→0 时无界），代价是不再是严格平方律。 */
+       angmom:false,rhoS:0,
        /* mirror：一键镜像。true 时环向角速度整体反号（φ→−φ），轨迹变镜像。 */
        mirror:false,
        /* seedOrb：粒子起点用「已解出的闭合曲线」还是「固定种子表」。
@@ -3203,7 +3205,9 @@ function fillAngmNote(){
     +'<br>② 只换了<b>环向</b>：v<sub>ρ</sub>、v<sub>z</sub> 仍走原流场 ⟹ 这不是完整自由飞行'
     +'（完整版要连径向一起由能量守恒定，本场没有势函数，做不出来）。'
     +'<br>③ <b>闭合环层仍按差动场解出</b> ⟹ 本档粒子丝一般<b>不再闭合</b>，会与高亮的闭合环分道。'
-    +'<br>④ ρ<sub>s</sub>=0 即纯 1/ρ²，此时 ρ→0 会触到数值上限（每步转角 0.30 rad 截断，是保护不是物理）。';
+    +'<br>④ ρ<sub>s</sub> 现默认 <b>0</b>（= 纯 1/ρ²）；ρ→0 时每步转角由 0.30 rad 截断，那是数值保护、不是物理。'
+    +'<br>⑤ ρ<sub>s</sub> 只动<b>环向</b>（φ̇），v<sub>ρ</sub>、v<sub>z</sub> 一项都不含 ω '
+    +'⟹ 它<b>不改变</b>上下两半的疏密与高矮，只改变「绕了几圈 / 丝在画面上叠几层」。';
 }
 syncRotUI();fillAngmNote();
 /* 锁相档：Ω₀ = Ω₀*·k ⇒ 恰好 k 圈（离线实测 4.8/9.6/14.4 → 1/2/3 圈，残差 1e-13） */
