@@ -43,6 +43,13 @@ const PAGE_EXPR = '(' + function () {
     xn: xxt ? xxt.tBodies[0].rows.length : -1,
     xfirst: xxt ? xxt.tBodies[0].rows[0].cells[0].textContent + '/' + xxt.tBodies[0].rows[0].cells[4].textContent : '',
     h2: h2,
+    /* 目录里写的节号序列，必须和正文 h2 的节号序列逐项相同 —— 目录手写，最容易烂掉 */
+    tocNums: (function () {
+      const t = document.querySelector('.toc');
+      return t ? (t.textContent.match(/§\d+/g) || []) : [];
+    })(),
+    h2Nums: h2.map(function (x) { const m = x.match(/§\d+/); return m ? m[0] : '?'; }),
+    tocText: (function () { const t = document.querySelector('.toc'); return t ? t.textContent.replace(/\s+/g, '') : ''; })(),
     vcards: vcards.length,
     vpts: vcards.reduce((a, v) => a + v.querySelectorAll('.vpts li').length, 0),
     sph: sph.length,
@@ -133,6 +140,12 @@ const BOX = (re, extra) => '(' + function (reStr, extraH) {
   ck(r.h2.length === 12 && /§7/.test(r.h2[7]) && /§8/.test(r.h2[8]) && /§9/.test(r.h2[9]) && /§11/.test(r.h2[11]),
     'h2 共 12 个，§7/§8/§9 连着，末节是 §11 附录', r.h2.length + ' | ' + r.h2[11].slice(0, 10));
   ck(r.h2.join('|').indexOf('§7') < r.h2.join('|').indexOf('§8'), '§7 排在 §8 之前');
+  ck(r.tocNums.join(',') === r.h2Nums.join(','),
+    '目录里的节号序列与正文 h2 的节号序列逐项相同（目录是手写的，最容易烂）',
+    r.tocNums.join('') + ' vs ' + r.h2Nums.join(''));
+  const cn = ['零','一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四'];
+  ck(r.tocText.indexOf('本页' + (cn[r.h2.length] || r.h2.length) + '节') === 0,
+    '目录自称的节数 = 实际 h2 个数（' + r.h2.length + '）', r.tocText.slice(0, 12));
   ck(r.vcards === 6, '六张视频卡', r.vcards);
   ck(r.vpts >= 46, '六张卡里的要点合计 ≥ 46 条（实测逐卡计数）', r.vpts);
   ck(r.vlink === 6, '六条 yb.woa.com 短链全部渲染', r.vlink);
