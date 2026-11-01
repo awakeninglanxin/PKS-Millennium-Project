@@ -27,7 +27,8 @@ import time
 import urllib.request
 
 ROOT = r"D:/AAA我的文件/PKS_千禧难题_GitHub版/02_应用科技/24_searl_SEG/koilon本体_蛋外鞘与anu"
-PAGE = "黄金极限蛋外鞘_呼吸渐变动画.html"
+# 默认「上下等密」是开的；探针要拿未被接管的 Ω₀，必须显式关掉（页面读 ?symlock=0）
+PAGE = "黄金极限蛋外鞘_呼吸渐变动画.html?symlock=0"
 CHROME = r"C:/Program Files/Google/Chrome/Application/chrome.exe"
 
 REJECT = r"""

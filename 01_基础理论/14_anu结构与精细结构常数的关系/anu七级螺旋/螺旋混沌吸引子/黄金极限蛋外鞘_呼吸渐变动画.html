@@ -124,6 +124,11 @@ button.on{background:linear-gradient(135deg,#1e6fff,#00c2ff);border-color:#00c2f
 button.gh{background:transparent;border-color:var(--line2);color:var(--ink3);font-size:11.5px;padding:5px 9px}
 button.gh.on{background:var(--acc2);border-color:var(--acc2);color:#fff;box-shadow:none}
 .spacer{flex:1}
+/* 「⇅ 上下等密」的状态行：有内容才显示（:empty 隐藏），不占高度 */
+#symInfo{padding:7px 12px 9px;background:var(--bg3);border-top:1px dashed var(--line);
+  font-size:12px;line-height:1.65;color:var(--ink3);letter-spacing:.2px}
+#symInfo:empty{display:none}
+#symInfo b{color:var(--warm);font-weight:600}
 /* 参数浮窗：原为底部抽屉（max-height 张合、占 #stage 高度），改为右侧 fixed 浮窗，
    不参与 #app 的 flex 流 ⇒ 画布始终满高，浮窗只是叠在上面。
    拖动把手 = #panelHead（pointerdown 起拖，首次拖动把 right 锚点换算成 left）。 */
@@ -529,7 +534,7 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
       <div><span class="k">越界</span> <b id="hOver">0.00e+0</b> <span class="k">·</span> <b id="hP">0</b> <span class="k">点</span> <span class="k">·</span> <b id="hMn">0</b> <span class="k">刷新/帧 ·</span> <b id="hF">0</b> <span class="k">fps</span></div>
       <div><span class="k">CFL＝max|v|dt/R</span> <b id="hCfl">0.0148</b> <span class="k">余量</span> <b id="hCflM" class="eq">1.4×</b> <span class="k">·</span> <span class="k">闭合残差</span> <b id="hOrb">—</b></div>
       <div><span class="k">配色</span> <b id="hCmap">极光青金</b> <span class="k">·</span> <span class="k">绕轴圈数 k</span> <b id="hRing">—</b> <span class="k">·</span> <span class="k">单环 Ω₀*</span> <b id="hOML">4.800</b> <span class="k">·</span> <span class="k">Ω₀</span> <b id="hOM">9.600</b></div>
-      <div><span class="k">方位</span> <b id="hAZ">0°</b> <span class="k">· 平移</span> <b id="hPan">0,0</b> <span class="k">px · 视角</span> <b id="hZoom">1.00×</b> <span class="k">（Shift+拖动＝平移）</span></div>
+      <div><span class="k">方位</span> <b id="hAZ">0°</b> <span class="k">· 轴比 x:y:z</span> <b id="hAx">—</b> <span class="k">· 平移</span> <b id="hPan">0,0</b> <span class="k">px · 视角</span> <b id="hZoom">1.00×</b> <span class="k">（Shift+拖动＝平移）</span></div>
     </div>
     <div id="badge">GOLDEN EGG SHELL</div>
     <canvas id="prof" width="152" height="200"></canvas>
@@ -601,12 +606,16 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
     <button id="mSphere" class="gh">λ=0 球壳</button>
     <button id="mEgg" class="gh">λ=1 黄金蛋</button>
     <button id="reset" class="gh">重置</button>
+    <button id="iso" class="gh" title="真等轴测：方位 45° + 俯仰 35.2644°。这时 x/y/z 三根轴在屏幕上等长（1:1:1），球投成圆、立方体三面一样大。拖歪了随时点这里回来（HUD 的「轴比」会显示三个数，都是 1.000 就是等轴测）。">⚖ 等轴测</button>
     <button id="togp" class="gh on">剖面</button>
     <button id="anaBar" class="gh" title="红青立体：戴红青眼镜看（左红右青），可在参数面板调视差强度">🔴 红青 3D</button>
     <button id="themeb" class="gh">亮色</button>
+    <button id="btnGif" class="gh" title="把当前动画的**一个呼吸周期**录成 GIF（自动压到 5 MB 以内）">🎞 导出 GIF</button>
+    <button id="btnSym" class="gh" title="默认开启。按当前参数现场标定 Ω₀(λ)，让正视图里**上半与下半的整幅线密度一样**（λ 0→1 全过程跟踪）。再点一次关闭并恢复原 Ω₀。">⇅ 上下等密</button>
     <div class="spacer"></div>
     <button id="tog" class="gh">⚙ 参数面板</button>
   </div>
+  <div id="symInfo"></div>
 
   <div id="panel">
     <div id="panelHead" title="按住此标题栏可拖动浮窗">
@@ -659,7 +668,11 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
       <div class="gt">外鞘尺度（把最大半径钉到 R）</div>
       <div class="row">
         <div class="lab"><span>外鞘半径 R</span><span class="v" id="vR">4.00</span></div>
-        <input type="range" id="sR" min="0.5" max="8" step="0.01" value="4">
+        <input type="range" id="sR" min="0.05" max="8" step="0.01" value="4">
+        <div class="hint">范围 <b>0.05 ~ 8</b>（默认 4）。<b>相似律锁定</b>时 R 只改画面大小：
+          J×s、Ω₀×s<sup>3/2</sup>、RC/RJ/SIG/Δ<sub>tanh</sub>×s、EPSA×s²，s=R/4 ⇒ 形态自相似。<br>
+          R 很小时（如 0.05，s=0.0125）轨迹在屏幕上的<b>像素密度不变</b>，但绝对尺度下的数值余量变小，
+          λ=1 的对称性统计仍按几何归一化（网格随 R 缩放）。</div>
       </div>
       <div class="row"><table class="mini" id="geoTbl"></table></div>
       <div class="hint" id="hRhoTip"></div>
@@ -712,7 +725,15 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
       </div>
       <div class="row">
         <div class="lab"><span>粒子数 N</span><span class="v" id="vNP">28</span></div>
-        <input type="range" id="sNP" min="6" max="64" step="1" value="28">
+        <input type="range" id="sNP" min="0" max="420" step="1" value="28">
+        <div class="hint">范围 <b>0 ~ 420</b>。<b>0 = 一条丝都不画</b>（只剩外壳，用来看几何/剖面）；
+          <b>1 = 只看单独一条丝</b>怎么走（此时没有「疏密」可言）。
+          <b>「⇅ 上下等密」需要 ≥6 颗</b>才能统计，N 很大时只抽前 128 颗标定。<br>
+          滑动是粗调（一格 ≈ 2 颗），要精确值就<b>双击右侧数字手输</b>。<br>
+          ⚠️ 总点数预算固定 15 万 ⟹ <b>N &gt; 168 之后「加粒子」是靠「每颗减点」换来的</b>，总点反而下降、
+          画面从「连续丝」退化成「短线/撒点」。实测（1400×900）：N=28 段长 3.0 px、64 → 2.9、
+          96 → 3.0、128 → 3.2、<b>168 → 4.9（仍是连续丝，总点见顶 16.3 万）</b>、256 → 10.6、
+          420 → 19.0、1680 → 33.9（纯撒点，已从上限砍掉）。想看更密的丝请看 R / rc，别靠堆 N。</div>
       </div>
       <div class="row">
         <div class="lab"><span>每粒子积分时长 τ</span><span class="v" id="vSP">20.0</span></div>
@@ -721,8 +742,11 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
       </div>
       <div class="row">
         <div class="lab"><span>积分步长 dt</span><span class="v" id="vDT">2.20e-3</span></div>
-        <input type="range" id="sDT" min="6e-4" max="4e-3" step="1e-4" value="2.2e-3">
-        <div class="hint">同源视频用 5.5e-4；本页实时取 2.2e-3（实测转角收敛比仍 ∝dt）</div>
+        <input type="range" id="sDT" min="6e-4" max="4e-2" step="1e-4" value="2.2e-3">
+        <div class="hint">同源视频用 5.5e-4；本页实时取 2.2e-3（实测转角收敛比仍 ∝dt）。<br>
+          范围 <b>6e-4 ~ 4e-2</b>：往上调是<b>换速度</b> —— dt 越大越省时间，但 CFL=max|v|·dt/R 会超限
+          （HUD 的「余量」掉到 1× 以下就该回调），轨迹会明显失真；
+          <b>R 越小越要把 dt 调小</b>（R=0.05 建议 ≤1e-3），否则相对分辨率不够、丝会抖成折线。</div>
       </div>
       <div class="row">
         <div class="lab"><span>采样：目标屏幕步长</span><span class="v" id="vST">1.6 px</span></div>
@@ -750,8 +774,11 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
         <input type="range" id="sRS" min="0" max="2" step="0.01" value="0.35">
       </div>
       <div class="row">
-        <div class="lab"><span>俯仰角（35.264°=真等角，可负）</span><span class="v" id="vEL">35°</span></div>
-        <input type="range" id="sEL" min="-89" max="89" step="0.5" value="35.264">
+        <div class="lab"><span>俯仰角（等轴测 35.264°，需配方位 45°）</span><span class="v" id="vEL">35.264°</span></div>
+        <input type="range" id="sEL" min="-89" max="89" step="0.001" value="35.264389682754654">
+        <div class="hint">三轴屏幕长度 |eX|=√(cos²az+sin²az·sin²el)、|eY|=√(sin²az+cos²az·sin²el)、|eZ|=|cos el|。
+          <b>只有 az=45° 且 el=35.2644° 时三者才相等</b>（=√(2/3)）；方位留 0° 时是 1 : 0.58 : 0.82。
+          实时轴比看画面左上 HUD 的「轴比 x:y:z」。</div>
       </div>
       <div class="row">
         <div class="lab"><span>线宽</span><span class="v" id="vLW">1.10</span></div>
@@ -807,7 +834,7 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
       <div class="row">
         <button class="gh" id="btnZen">复位视角</button>
         <button class="gh" id="btnPanR">复位平移</button>
-        <button class="gh on" id="btnRotP">自转 开</button>
+        <button class="gh" id="btnRotP">自转 关</button>
       </div>
       <div class="hint" id="hView"></div>
     </div>
@@ -834,6 +861,25 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
         <button class="gh" id="btnRigid">刚体旋转档 关</button>
         <span class="std" id="rigInfo"></span>
       </div>
+      <div class="row">
+        <button class="gh" id="btnAngM">自由内落档（L 守恒） 关</button>
+        <span class="std" id="angmInfo"></span>
+      </div>
+      <div class="row" id="rowRhoS" style="display:none">
+        <div class="lab"><span>软芯半径 ρ<sub>s</sub></span><span class="v" id="vRhoS">0.000</span></div>
+        <input type="range" id="sRhoS" min="0" max="0.30" step="0.005" value="0">
+      </div>
+      <div class="hint" id="angmNote"></div>
+      <div class="row">
+        <button class="gh" id="btnSeedOrb">轨迹种子：普通流线 关</button>
+        <span class="std" id="seedInfo"></span>
+      </div>
+      <div class="hint" id="seedNote"></div>
+      <div class="row">
+        <button class="gh" id="btnMirror">镜像反向 关</button>
+        <span class="std" id="mirInfo"></span>
+      </div>
+      <div class="hint" id="mirNote">环向角速度整体反号（ω → −ω）：轨迹绕轴反向，ρ、z 不动。默认关（关着时逐位等于原版）。</div>
       <div class="hint" id="lkNote"></div>
     </div>
 
@@ -1067,7 +1113,11 @@ var P={R:4,J:19.8,OM0:9.6,RC:0.22,RJ:0.17,EPS:0.055,
           w = KDD·Ω₀/(ρ+r_c)^1.5 + KRR·W_R
           差动档 KDD=1,KRR=0,W_R=0 ⇒ w = 1·X + 0·0 ≡ X（有限数加零精确，逐位不变）
           刚体档 KDD=0,KRR=1,W_R=ω ⇒ w ≡ ω（与 ρ 无关） */
-       KDD:1,KRR:0,WR:0};
+       KDD:1,KRR:0,WR:0,
+       /* 自由内落档（可选）：LMOD=1 ⇒ 环向改用「角动量守恒」w = L₀/(ρ²+RHOS²)；
+          LMOD=0（默认）⇒ 逐位退回上面那个场角速度，旧行为一字不变。
+          RHOS 默认 0 = 纯 1/ρ²（老师 2026-11-01 指定）；数值上 ρ→0 由 WMAX 截断。 */
+       LMOD:0,RHOS:0};
 function fieldAt(g,Pp,x,y,z,t,out){
   var ea2=Pp.EPSA*Pp.EPSA;
   var rho2=x*x+y*y+ea2, rho=Math.sqrt(rho2), ir2=1/rho2;
@@ -1083,6 +1133,7 @@ function fieldAt(g,Pp,x,y,z,t,out){
   vz+=Pp.J*Math.exp(-r2/(Pp.RJ*Pp.RJ))*(z/Math.sqrt(z*z+dt2));
   vz+=Pp.EPS*z*((Math.cos(0.6*t)*(x*x-y*y)-Math.sin(0.6*t)*(2*x*y))*ir2)-Pp.KZ*t2+Pp.KZ*t3;
   var rq=rho+Pp.RC, w=Pp.KDD*(Pp.OM0/(rq*Math.sqrt(rq)))+Pp.KRR*Pp.WR;
+  w*=(Pp.MIRROR||1);            /* 一键镜像：环向整体反号 */
   out[0]=vr*x/rho-w*y; out[1]=vr*y/rho+w*x; out[2]=vz;
   return out;
 }
@@ -1106,9 +1157,16 @@ function rk4(g,Pp,st,t,dt){
    —— 真正的分辨率上限由总预算定：Δs 至少 = Σ弧长/PT_BUDGET，这样 28 颗粒子分辨率**一致**。
    （早期版本只按单颗 MAXP 各自折半重采样，实测会出现「同屏有的丝 0.0032 有的 0.048」
      15 倍的粗细差 —— 见 §3b 的实测表。） */
-var MAXP=12000, PT_BUDGET=150000;
+var MAXP_HI=12000, MAXP=MAXP_HI, PT_BUDGET=150000;
 var CX=[],CY=[],CZ=[],CN=[],CL=[],CIX=[],CIY=[],CIZ=[],CVM=null,CLA=null;
 function allocBuf(N){
+  /* ★ 单颗容量随 N 自适应（2026-11-01：滑杆上限曾放到 1680，实测画质崩，改回 420）。
+     固定 12000/颗 ⇒ N=1680 要 1680×12000×3×4Float32 ≈ 242 MB，浏览器必卡死；
+     就算上限砍到 420，这里也不能写死（防以后再放开）。
+     分辨率真正的上限是 PT_BUDGET（总点数），单颗容量只是「防单条越界」⇒ 按 N 均分即可：
+     下限 320（再低折线难看），N≤64 时仍取 12000 ⟹ 旧行为逐位不变。 */
+  MAXP = (N<=64) ? MAXP_HI
+       : Math.max(320, Math.min(MAXP_HI, Math.ceil(PT_BUDGET/Math.max(1,N)*2)+64));
   CX=[];CY=[];CZ=[];CN=[];CL=[];CVM=new Float32Array(N);CLA=new Float32Array(N);
   for(var i=0;i<N;i++){CX.push(new Float32Array(MAXP));CY.push(new Float32Array(MAXP));
     CZ.push(new Float32Array(MAXP));CN.push(0);CL.push(-9);CVM[i]=0;CLA[i]=0;}
@@ -1124,7 +1182,10 @@ function seedStates(N,g0,seed){
        实测踩过：R=2 时归一化初始半径被压到 R=4 的一半 ⇒ ρ̃中位数偏 29.3%。 */
     var rho0=0.06*sc+rnd()*(0.80*g0.rhoe0);
     var ph0=rnd()*2*Math.PI;
-    var az0=0.01+rnd()*0.05;
+    /* ★ 必须 ×sc：az0 是**长度**（z 方向初始偏移）。漏乘时 R≠4 的初始条件不再相似：
+       R=0.05 下 az0/ρ ≈ 0.2~1.2（R=4 只有 0.003~0.015）⟹ 轨迹完全换了一条，
+       存点数 1268→52、屏幕步长 2.9px→45.8px（实测 2026-11-01）。 */
+    var az0=(0.01+rnd()*0.05)*sc;
     CIX.push(rho0*Math.cos(ph0));
     CIY.push(rho0*Math.sin(ph0));
     CIZ.push((i%2===0?1:-1)*az0);
@@ -1154,7 +1215,18 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
   var R=Pp.R,J=Pp.J,OM0=Pp.OM0,RC=Pp.RC,EPS=Pp.EPS;
   var invRJ2=1/(Pp.RJ*Pp.RJ),sig2=Pp.SIG*Pp.SIG;
   var KR=Pp.KR,KZ=Pp.KZ,ea2=Pp.EPSA*Pp.EPSA,dt2=Pp.DTANH*Pp.DTANH,RMv=0.005*R;
-  var KD=Pp.KDD,KRR2=Pp.KRR,WRG=Pp.WR;
+  var KD=Pp.KDD,KRR2=Pp.KRR,WRG=Pp.WR,MIR=(Pp.MIRROR||1);   /* 注意：本函数内 R 是局部标量，不能读全局 R.mirror */
+  /* 自由内落档（LMOD=1）：L₀ 由「本粒子起点处的原场角速度」定
+       ω_场(ρ₀) = KD·Ω₀/(ρ₀+ρ_c)^1.5 + KRR2·W_R,   L₀ = (ρ₀²+ρ_s²)·ω_场(ρ₀)
+     ⇒ 起点处两档角速度**逐位相同**（切档不跳），之后 L 守恒：
+       ω(ρ) = L₀/(ρ²+ρ_s²)   —— ρ≫ρ_s 就是纯 1/ρ²（老师要的「平方」那段）
+     WMAX 是**数值保护**（一阶 RK 每步转角 ≤0.30 rad 才可信），不是物理：
+     真 1/ρ² 在 ρ→0 时无界，物理上要靠辐射/碰撞截断，本页用 WMAX 截。 */
+  var RS2=Pp.RHOS*Pp.RHOS, LM=Pp.LMOD, LP0=0, WMAX=0.30/dt;
+  if(LM===1){
+    var rho0=Math.sqrt(st[0]*st[0]+st[1]*st[1]+ea2), rq0=rho0+RC;
+    LP0=(rho0*rho0+RS2)*(KD*(OM0/(rq0*Math.sqrt(rq0)))+KRR2*WRG);
+  }
   var x=st[0],y=st[1],z=st[2],t=0,np=0,h=dt,h2=dt*0.5,h6=dt/6;
   var ox=CX[i],oy=CY[i],oz=CZ[i];
   var useArc=(sTarget>0&&sTarget===sTarget), sTar=useArc?sTarget:0, sAcc=sTar, stall=0, vmax=0, arcTot=0;
@@ -1178,7 +1250,8 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
       var r2=X*X+Y*Y+Z*Z;
       var vz=2*Z*(1-2*rho2*invF)+J*Math.exp(-r2*invRJ2)*(Z/Math.sqrt(Z*Z+dt2));
       vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2)-KZ*a2+KZ*a3;
-      var rq=rho+RC,w=KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG,irr=1/rho;
+      var rq=rho+RC,irr=1/rho,
+          w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);w*=MIR;
       k1x=vr*X*irr-w*Y;k1y=vr*Y*irr+w*X;k1z=vz; }
     { var X=x+h2*k1x,Y=y+h2*k1y,Z=z+h2*k1z,c09=c09b,s09=s09b,c06=c06b,s06=s06b;
       var rho2=X*X+Y*Y+ea2,rho=Math.sqrt(rho2),ir2=1/rho2;
@@ -1194,7 +1267,8 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
       var r2=X*X+Y*Y+Z*Z;
       var vz=2*Z*(1-2*rho2*invF)+J*Math.exp(-r2*invRJ2)*(Z/Math.sqrt(Z*Z+dt2));
       vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2)-KZ*a2+KZ*a3;
-      var rq=rho+RC,w=KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG,irr=1/rho;
+      var rq=rho+RC,irr=1/rho,
+          w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);w*=MIR;
       k2x=vr*X*irr-w*Y;k2y=vr*Y*irr+w*X;k2z=vz; }
     { var X=x+h2*k2x,Y=y+h2*k2y,Z=z+h2*k2z,c09=c09b,s09=s09b,c06=c06b,s06=s06b;
       var rho2=X*X+Y*Y+ea2,rho=Math.sqrt(rho2),ir2=1/rho2;
@@ -1210,7 +1284,8 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
       var r2=X*X+Y*Y+Z*Z;
       var vz=2*Z*(1-2*rho2*invF)+J*Math.exp(-r2*invRJ2)*(Z/Math.sqrt(Z*Z+dt2));
       vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2)-KZ*a2+KZ*a3;
-      var rq=rho+RC,w=KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG,irr=1/rho;
+      var rq=rho+RC,irr=1/rho,
+          w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);w*=MIR;
       k3x=vr*X*irr-w*Y;k3y=vr*Y*irr+w*X;k3z=vz; }
     { var X=x+h*k3x,Y=y+h*k3y,Z=z+h*k3z,c09=c09c,s09=s09c,c06=c06c,s06=s06c;
       var rho2=X*X+Y*Y+ea2,rho=Math.sqrt(rho2),ir2=1/rho2;
@@ -1226,7 +1301,8 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
       var r2=X*X+Y*Y+Z*Z;
       var vz=2*Z*(1-2*rho2*invF)+J*Math.exp(-r2*invRJ2)*(Z/Math.sqrt(Z*Z+dt2));
       vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2)-KZ*a2+KZ*a3;
-      var rq=rho+RC,w=KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG,irr=1/rho;
+      var rq=rho+RC,irr=1/rho,
+          w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);w*=MIR;
       k4x=vr*X*irr-w*Y;k4y=vr*Y*irr+w*X;k4z=vz; }
     var dvx=h6*(k1x+2*k2x+2*k3x+k4x),
         dvy=h6*(k1y+2*k2y+2*k3y+k4y),
@@ -1264,7 +1340,9 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
 /* ==================================================================
  * 4. 状态
  * ================================================================== */
-var R={lmMax:1,tb:5,manualLam:0,manual:false,
+/* R：外鞘半径默认值。以前只写在滑块的 value="4" 上，R.R 在 bind() 跑之前是 undefined；
+   这里显式给 4，任何早于 bind 的读取都不会拿到 NaN。 */
+var R={R:4,lmMax:1,tb:5,manualLam:0,manual:false,
        rs:0.35,el:35.264,lw:1.1,al:0.5,
        np:28,span:20,dt:2.2e-3,stride:6,budget:22,
        /* simLock：相似律锁定（默认开）。开 ⇒ R 一变，J/Ω₀/RC/RJ/SIG/DTANH/EPSA
@@ -1281,11 +1359,28 @@ var R={lmMax:1,tb:5,manualLam:0,manual:false,
        breathing:true,playing:true,
        /* 视角/位置：panX/panY = 平移像素（Shift+拖动改这两个），zoom = 缩放倍率 */
        /* orbFollow：闭合环是否随呼吸把不动点延拓到新 λ（旧行为是只淡出、曲线不动） */
-       panX:0,panY:0,zoom:1,cmap:'aurora',rigid:false,autoRot:true,orbFollow:true,
+       panX:0,panY:0,zoom:1,cmap:'aurora',rigid:false,
+       /* angmom：自由内落档（可选，默认关）。开 ⇒ 环向角速度由角动量守恒给出
+          ω = L₀/(ρ²+ρ_s²)，L₀ 由「该粒子起点处的原场角速度」定 ⇒ 切档瞬间速度连续。
+          rhoS：软芯半径 ρ_s（只在 angmom 档生效）。**默认 0 = 纯 1/ρ²**；
+          ρ_s>0 只是在近心处把 ω 压平（防止 ρ→0 时无界），代价是不再是严格平方律。 */
+       angmom:false,rhoS:0,
+       /* mirror：一键镜像。true 时环向角速度整体反号（φ→−φ），轨迹变镜像。 */
+       mirror:false,
+       /* seedOrb：粒子起点用「已解出的闭合曲线」还是「固定种子表」。
+          关=普通流线（一般不闭合，默认，旧行为）；开=沿闭合曲线取点（首尾相接）。 */
+       /* 自转默认关（2026-11-01）：开着时 az 以 0.35 rad/s ≈ 20°/s 漂移，
+          载入 1 秒就偏离等轴测 20° ⟹ 「三轴等长」永远只是一瞬间。要看转动点「自转 开」。 */
+       seedOrb:false,autoRot:false,orbFollow:true,
        /* 红青立体（Anaglyph 3D）：ana=开关；anaIpd=视差强度（瞳距倍率 0~3）；
           anaSwap=左右对调（红片戴右眼时用）。几何/颜色见 §6a。 */
        ana:false,anaIpd:1.0,anaSwap:false};
-var az=0,tB=0,lamNow=0,seed=20261014;
+/* 等轴测（isometric）角：atan(1/√2) = 35.2644°。**必须配方位 45°** 才能让三根坐标轴
+   在屏幕上等长（各 √(2/3)）；只给俯仰 35.264° 而方位留在 0° 时轴比是 1 : 0.58 : 0.82，
+   看着就是「被压扁」的 —— 2026-11-01 老师指出「没有设置 xyz 等轴比」的真正原因。
+   |eX|=√(cos²az+sin²az sin²el)｜|eY|=√(sin²az+cos²az sin²el)｜|eZ|=|cos el| */
+var ISO_EL=35.264389682754654, ISO_AZ=45, ISO_AZR=Math.PI/4;
+var az=ISO_AZR,tB=0,lamNow=0,seed=20261014;
 var _tbSig=-1;                        /* 呼吸周期指纹：一变就重定相位（别让 λ 跳） */
 var env=null,GEO=null,gE0=null,gE1=null,gLam=-9,gR=-9;
 var lamTol=0.02;
@@ -1348,6 +1443,17 @@ var ZSEC=XL;
    圈数与 Ω₀ 严格成正比：Ω₀*=4.80003→1.0000002 圈、9.60006→2.0000001、14.40009→3.0000003。 */
 var OML=4.80003;
 var ORB=null,orbShow=true,orbList=[],orbN=0;  /* 闭合轨道 {pts,lam,T,res,rho,N} —— 上半 z>0 */
+/* 粒子起点（可选档 R.seedOrb）：
+     关 ⇒ 固定种子表 CIX/CIY/CIZ（普通流线，积分一段后**一般回不到起点** ⇒ 不闭合）；
+     开 ⇒ 沿已解出的闭合曲线 ORB.pts 均匀取 np 个点（轨迹首尾相接 ⇒ 闭合）。
+   注意：闭合解是在**某个固定 λ** 下求的，呼吸会改 λ ⇒ 开这一档自动锁 λ（见 setSeedOrb）。 */
+function seedOf(i){
+  if(R.seedOrb && ORB && ORB.pts && ORB.pts.length>=9){
+    var n=(ORB.pts.length/3)|0, k=(Math.floor(i*n/Math.max(1,R.np)))%n;
+    return [ORB.pts[3*k],ORB.pts[3*k+1],ORB.pts[3*k+2]];
+  }
+  return [CIX[i],CIY[i],CIZ[i]];
+}
 var ORB_DN=null,orbListDn=[];                  /* 同上的**下半** z<0 那条（z=0 不变平面 ⇒ 必须单独解） */
 var cflNow=0.0148;                   /* CFL = max|v|·dt/R（帧内抽样估计） */
 
@@ -1766,6 +1872,383 @@ function drawProfile(cel,sel){
 /* ==================================================================
  * 8. 主循环（按 λ 变化的渐进式重积分）
  * ================================================================== */
+/* ==================================================================
+ * 8d. 一键导出 GIF —— 一个呼吸周期，自动压到 5 MB 以内
+ *   纯自实现 GIF89a + LZW（页面必须自包含，不能外链 gif.js）
+ *   调色板：216 web-safe + 40 灰阶 = 256 色；最近邻用 15 bit 查找表
+ *   体积控制：编码后超 5 MB ⟹「隔帧丢弃 + 延时相加」重编，最多 4 轮
+ * ================================================================== */
+var gifCap=null,gifCv=null,gifCx=null,gifLut=null,gifPal=null;
+var GIF_MAXB=5*1024*1024, GIF_TW=720;
+
+function gifMakePal(){
+  var p=new Uint8Array(768),i=0,r,g,b,k,v;
+  for(r=0;r<6;r++)for(g=0;g<6;g++)for(b=0;b<6;b++){p[i++]=r*51;p[i++]=g*51;p[i++]=b*51;}
+  for(k=0;k<40;k++){v=Math.round(k*255/39);p[i++]=v;p[i++]=v;p[i++]=v;}
+  return p;
+}
+/* 32×32×32 的桶中心 → 最近的调色板索引（一次建表，之后每像素 O(1)） */
+function gifMakeLut(p){
+  var lut=new Uint8Array(32768),r,g,b,j,dr,dg,db,d,bd,bi,R,G,B;
+  for(r=0;r<32;r++)for(g=0;g<32;g++)for(b=0;b<32;b++){
+    R=(r<<3)|4;G=(g<<3)|4;B=(b<<3)|4;bd=1e9;bi=0;
+    for(j=0;j<256;j++){
+      dr=R-p[j*3];dg=G-p[j*3+1];db=B-p[j*3+2];
+      d=dr*dr*3+dg*dg*6+db*db;
+      if(d<bd){bd=d;bi=j;}
+    }
+    lut[(r<<10)|(g<<5)|b]=bi;
+  }
+  return lut;
+}
+function gifBytes(cap){ return {a:new Uint8Array(cap||1<<18),n:0}; }
+function gifNeed(o,k){
+  if(o.n+k>o.a.length){
+    var b=new Uint8Array(Math.max(o.a.length*2,o.n+k+1024));
+    b.set(o.a.subarray(0,o.n));o.a=b;
+  }
+}
+function gifW8(o,v){ gifNeed(o,1);o.a[o.n++]=v&255; }
+function gifW16(o,v){ gifNeed(o,2);o.a[o.n++]=v&255;o.a[o.n++]=(v>>8)&255; }
+function gifWStr(o,s){ for(var i=0;i<s.length;i++)gifW8(o,s.charCodeAt(i)); }
+
+/* 单帧 LZW（GIF 变体：LSB 优先 + 255 字节子块）。哈希表版，比 Map 快一个量级。 */
+function gifLzw(o,idx,n,mcs){
+  var clear=1<<mcs,eoi=clear+1;
+  var cs=mcs+1,next=eoi+1,maxmax=4096;
+  var HS=5003,htab=new Int32Array(HS),codetab=new Int32Array(HS),i;
+  for(i=0;i<HS;i++)htab[i]=-1;
+  var hshift=0,f;for(f=HS;f<65536;f*=2)hshift++;hshift=8-hshift;
+  var acc=0,bits=0,bn=0,blk=new Uint8Array(255);
+  function flush(){ if(bn>0){ gifW8(o,bn);gifNeed(o,bn);o.a.set(blk.subarray(0,bn),o.n);o.n+=bn;bn=0; } }
+  function byteb(v){ blk[bn++]=v&255; if(bn===255)flush(); }
+  function emit(c){ acc|=c<<bits;bits+=cs; while(bits>=8){byteb(acc&255);acc>>=8;bits-=8;} }
+  emit(clear);
+  var ent=idx[0],c2,k,hi,fcode,disp,hit;
+  for(k=1;k<n;k++){
+    c2=idx[k];
+    fcode=(c2<<12)+ent;
+    hi=((c2<<hshift)^ent)%HS;
+    if(htab[hi]===fcode){ ent=codetab[hi]; continue; }
+    if(htab[hi]>=0){
+      disp=HS-hi; if(hi===0)disp=1; hit=false;
+      do{
+        hi-=disp; if(hi<0)hi+=HS;
+        if(htab[hi]===fcode){ ent=codetab[hi]; hit=true; break; }
+      }while(htab[hi]>=0);
+      if(hit) continue;
+    }
+    emit(ent); ent=c2;
+    if(next<maxmax){
+      /* ★ 码长增长必须在「emit 之后、分配之前」判：解码器读完第 k 个码才分配第 k 项，
+         比编码器晚一步。写成 next===(1<<cs) 会早一个码换位宽 ⟹ 位流错位、PIL 报
+         broken data stream（实测在第 257 码读到 998 > next=512）。 */
+      if(next>(1<<cs)-1&&cs<12)cs++;
+      codetab[hi]=next; htab[hi]=fcode; next++;
+    }else{
+      emit(clear);
+      for(i=0;i<HS;i++)htab[i]=-1;
+      next=eoi+1; cs=mcs+1;
+    }
+  }
+  emit(ent); emit(eoi);
+  if(bits>0)byteb(acc&255);
+  flush(); gifW8(o,0);
+}
+
+function gifBuild(frames,gw,gh,delays){
+  var o=gifBytes(1<<19),f;
+  if(!gifPal){ gifPal=gifMakePal(); gifLut=gifMakeLut(gifPal); }
+  gifWStr(o,'GIF89a');
+  gifW16(o,gw); gifW16(o,gh);
+  gifW8(o,0xF7);            /* 有全局色表 · 色深 8 · 色表 256 */
+  gifW8(o,0); gifW8(o,0);
+  gifNeed(o,768); o.a.set(gifPal,o.n); o.n+=768;
+  gifW8(o,0x21);gifW8(o,0xFF);gifW8(o,0x0B);
+  gifWStr(o,'NETSCAPE2.0');
+  gifW8(o,0x03);gifW8(o,0x01);gifW16(o,0);gifW8(o,0);   /* 无限循环 */
+  for(f=0;f<frames.length;f++){
+    gifW8(o,0x21);gifW8(o,0xF9);gifW8(o,0x04);
+    gifW8(o,0x04);                                   /* disposal=1，无透明 */
+    gifW16(o,Math.max(2,Math.round(delays[f])));
+    gifW8(o,0);gifW8(o,0);
+    gifW8(o,0x2C);
+    gifW16(o,0);gifW16(o,0);gifW16(o,gw);gifW16(o,gh);gifW8(o,0);
+    gifW8(o,8);
+    gifLzw(o,frames[f],gw*gh,8);
+  }
+  gifW8(o,0x3B);
+  return o.a.subarray(0,o.n);
+}
+
+function gifStart(){
+  if(gifCap) return;
+  var btn=document.getElementById('btnGif');
+  if(!btn) return;
+  var T=R.tb||5;
+  var c={btn:btn,T:T,nF:Math.max(24,Math.min(90,Math.round(T*15))),
+         frames:[],ts:[],t0:tB,last:-1e9,k:0,
+         wasP:R.playing,wasB:R.breathing,wasM:R.manual,wasL:R.manualLam};
+  /* 一个周期必须真的在呼吸、真的在播 */
+  R.playing=true; R.breathing=true; R.manual=false;
+  var gw=Math.min(GIF_TW,cv.width);
+  gw=Math.max(64,gw-(gw&1));
+  var gh=Math.max(64,Math.round(gw*cv.height/cv.width));
+  gh-=(gh&1);
+  c.gw=gw; c.gh=gh;
+  if(!gifCv){
+    gifCv=document.createElement('canvas');
+    gifCx=gifCv.getContext('2d',{willReadFrequently:true});
+  }
+  gifCv.width=gw; gifCv.height=gh;
+  if(!gifPal){ gifPal=gifMakePal(); gifLut=gifMakeLut(gifPal); }
+  c.gap=T/c.nF*0.7;
+  gifCap=c;
+  btn.textContent='● 录制 0/'+c.nF;
+  btn.style.background='#c62828'; btn.style.color='#fff'; btn.style.borderColor='#c62828';
+}
+
+function gifCapStep(){
+  var c=gifCap; if(!c) return;
+  var el=tB-c.t0;
+  if(el>=c.T || c.frames.length>=c.nF){ gifFinish(); return; }
+  if(el-c.last<c.gap) return;
+  gifCv.width=c.gw; gifCv.height=c.gh;
+  gifCx.drawImage(cv,0,0,c.gw,c.gh);
+  var d=gifCx.getImageData(0,0,c.gw,c.gh).data;
+  var p=c.gw*c.gh,idx=new Uint8Array(p),i,q=0;
+  for(i=0;i<p;i++){
+    idx[i]=gifLut[((d[q]>>3)<<10)|((d[q+1]>>3)<<5)|(d[q+2]>>3)];
+    q+=4;
+  }
+  c.frames.push(idx); c.ts.push(el); c.last=el;
+  c.btn.textContent='● 录制 '+c.frames.length+'/'+c.nF;
+}
+
+function gifFinish(){
+  var c=gifCap; if(!c) return;
+  gifCap=null;
+  R.playing=c.wasP; R.breathing=c.wasB; R.manual=c.wasM; R.manualLam=c.wasL;
+  var n=c.frames.length,i;
+  if(n<2){ c.btn.textContent='\U0001f39e 导出 GIF'; return; }
+  var dl=[];
+  for(i=0;i<n;i++){
+    var t1=(i+1<n?c.ts[i+1]:c.T);
+    dl.push(Math.max(2,Math.round((t1-c.ts[i])*100)));
+  }
+  c.btn.textContent='编码中…';
+  setTimeout(function(){
+    var frames=c.frames,delays=dl,out=null,tryN=0;
+    while(tryN<4){
+      out=gifBuild(frames,c.gw,c.gh,delays);
+      if(out.length<=GIF_MAXB||frames.length<8) break;
+      var nf=[],nd=[],j;
+      for(j=0;j<frames.length;j+=2){
+        nf.push(frames[j]); nd.push(delays[j]+(delays[j+1]||delays[j]));
+      }
+      frames=nf; delays=nd; tryN++;
+    }
+    window.__lastGif=out;                     /* 给探针取证用，无副作用 */
+    var mb=(out.length/1048576).toFixed(2);
+    try{
+      var blob=new Blob([out],{type:'image/gif'});
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a');
+      a.href=url; a.download='koilon_egg_'+frames.length+'f_'+Date.now()+'.gif';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(url);},6000);
+    }catch(e){}
+    c.btn.textContent='\u2713 '+mb+'MB / '+frames.length+'帧';
+    c.btn.style.background=''; c.btn.style.color=''; c.btn.style.borderColor='';
+    setTimeout(function(){c.btn.textContent='\U0001f39e 导出 GIF';},6000);
+  },40);
+}
+document.getElementById('btnGif').onclick=gifStart;
+window.__eggGif={start:gifStart,build:gifBuild,pal:gifMakePal,lut:gifMakeLut,
+                 state:function(){return gifCap;}};
+
+/* ==================================================================
+ * 8c. 上下等密（动态 Ω₀）
+ *   判据 = 正视图 30×30 网格里「上半覆盖区密度 / 下半覆盖区密度」= 1。
+ *   为什么必须动态：密度比 = 线数比 ÷ 面积比，而面积比只由 λ 定（Z_HI/|Z_LO|），
+ *   线数比由 Ω₀ 决定 ⟹ 每个 λ 都有各自的解，写死一个 4.2 只在 λ=1、默认 rc 下成立。
+ *   标定：λ 取 5 点 × Ω₀ 取 3 点，配对（z₀ 与 −z₀ 各跑一次）消抽样偏置，
+ *        再在跨 1 的区间线性插值；呼吸时按 λ 查表插值实时改 P.OM0。
+ *   成本：4 颗 × 2 次积分/评估 × 15 次 ≈ 2~4 s，分帧执行、按钮显示进度。
+ * ================================================================== */
+/* 上下等密是否**默认开启**（老师 2026-11-01 指定）：默认 true。
+   探针 / 对照实验要拿「未接管的 Ω₀」时，在 URL 上加 ?symlock=0 或 ?nosym=1 关掉。 */
+var SYM_DEF=!/[?&](symlock=0|nosym=1)(&|$)/.test(location.search||'');
+var SYM_LAM=[0.20,0.45,0.70,0.95];
+/* 🔴 下表是**参考尺度**（R=RREF=4）下的物理 Ω₀，不是当前 R 下的物理值。
+   真扫时乘 symRef()=s^1.5、symApply 应用时也乘回来 ⟹ 表与 R 无关。
+   （2026-11-01 补：R 下限放到 0.05 后若忘了乘，R=0.05 时还在扫 3~8 的物理 Ω₀，
+     那是应有值 0.0134 的 224~600 倍 ⟹ 标定出的整张表错位，而等密是默认开启的。） */
+var SYM_OM=[3.0,4.5,6.0,8.0];
+function symRef(){ return Math.pow(simS(),1.5); }   /* 参考 Ω₀ → 当前 R 的物理 Ω₀ */
+var symJob=null;
+
+/* 用给定 λ 与当前 P（含 P.OM0）估覆盖区密度比；网格范围取几何量，两次 pass 严格同网格 */
+function symRatio(lam,npUse){
+  var g=mkGeo(lam,P.R),GX=30,GY=30,NG=GX*GY;
+  var nst=Math.max(200,Math.round(R.span/R.dt));
+  var se=Math.max(R.stride,Math.ceil(nst/8000));
+  var zmin=g.ZLO,zmax=g.ZHI,spanZ=Math.max(1e-9,zmax-zmin),rmax=Math.max(1e-9,P.R);   /* 旧写 Math.max(0.5,P.R)：R<0.5 时网格比几何大 10 倍 ⟹ 点全挤中央、恒返回 1 */
+  var spanX=2*rmax;
+  var cu=new Float64Array(NG),cd=new Float64Array(NG);
+  var pf=0;
+  function cell(zz,xx){
+    var gx=Math.floor((xx+rmax)/spanX*GX); if(gx<0)gx=0; if(gx>GX-1)gx=GX-1;
+    var gy=Math.floor((zz-zmin)/spanZ*GY); if(gy<0)gy=0; if(gy>GY-1)gy=GY-1;
+    var zc=zmin+(gy+0.5)/GY*spanZ;
+    return [gx*GY+gy,zc>0];
+  }
+  for(pf=0;pf<2;pf++){
+    var i,k,q;
+    for(i=0;i<npUse;i++){
+      var st=seedOf(i);
+      if(pf) st=[st[0],st[1],-st[2]];
+      integrateP(g,P,i,st,nst,R.dt,se,0.02);
+    }
+    for(i=0;i<npUse;i++){
+      var bx=CX[i],by=CY[i],bz=CZ[i],n=CN[i]|0;
+      for(k=0;k<n-1;k++){
+        var x1=bx[k],y1=by[k],z1=bz[k],x2=bx[k+1],y2=by[k+1],z2=bz[k+1];
+        for(q=1;q<=2;q++){
+          var f=q/3, xx=x1+(x2-x1)*f, zz=z1+(z2-z1)*f, c=cell(zz,xx);
+          if(c[1]) cu[c[0]]++; else cd[c[0]]++;
+        }
+      }
+    }
+  }
+  var su=0,sd=0,nu=0,nd=0,nTU=0,nTD=0,j,gy0,zc;
+  for(gy0=0;gy0<GY;gy0++){ zc=zmin+(gy0+0.5)/GY*spanZ; if(zc>0)nTU+=GX; else nTD+=GX; }
+  for(j=0;j<NG;j++){ if(cu[j]>0){nu++;su+=cu[j];} if(cd[j]>0){nd++;sd+=cd[j];} }
+  if(nu<3||nd<3) return 1;
+  /* 整幅密度 = 该半段数 ÷ 该半总格数（含空格）—— 与 _probe_v9_symopt 的「整幅密度比」同口径。
+     ⚠️ 不要用「覆盖区密度」（÷ 非空格数）：实测只调 Ω₀ 到不了 1（λ=1 最好 0.87），
+        还要 rc 一起加才有 1.05，而 rc 有滑杆上限 0.60 ⟹ 覆盖区口径无法收敛。 */
+  return (su/Math.max(1,nTU))/Math.max(1e-9,(sd/Math.max(1,nTD)));
+}
+
+function symBtn(txt,hot){
+  var b=document.getElementById('btnSym');
+  if(!b) return;
+  if(txt) b.textContent=txt;
+  b.style.background=hot?'#c62828':'';
+  b.style.color=hot?'#fff':'';
+  b.style.borderColor=hot?'#c62828':'';
+}
+
+function symStart(){
+  if(symJob) return;
+  /* ★ 样本数闸门：symRatio 里若「每半非空格 <3」就直接 return 1（见函数开头），
+     于是 4 档 Ω₀ 的比值全是 1 ⟹ 插值 (r0-1)*(r1-1)<=0 恒成立、f=0 ⟹ 整表塌成第一档 3.0。
+     那不是「标定失败」而是「没数据」；N=1~3 时明确拒绝，别给出假表。 */
+  if(R.np<4){
+    symBtn('⇅ N 太小',false);
+    var e1=document.getElementById('symInfo');
+    if(e1) e1.innerHTML='粒子数 <b>N='+R.np+'</b> 太少：上下两半各需 ≥3 个非空网格才量得出密度比，'
+      +'现在量不出来，硬标定只会得到一张假表。<br>请把 N 调回 <b>≥6</b>（建议 28）再点标定。';
+    return;
+  }
+  symJob={k:0,tab:[],om0:P.OM0/symRef()};   /* 存参考值：symStop 按当时的 R 乘回去 */
+  symBtn('⇅ 标定 0/'+SYM_LAM.length,true);
+  setTimeout(symStep,20);
+}
+
+function symStep(){
+  var j=symJob; if(!j) return;
+  if(j.k>=SYM_LAM.length){ symDone(); return; }
+  var lam=SYM_LAM[j.k],omS=P.OM0,i,arr=[],sr=symRef();
+  for(i=0;i<SYM_OM.length;i++){
+    P.OM0=SYM_OM[i]*sr;   /* 表里存参考值；评估时才换成当前 R 的物理值 */
+    /* 抽样：N≤128 用全部（与画面同一样本）；N 更大时只取前 128 颗 ——
+       全量 1680 颗 × 2 pass × 16 次评估要几分钟，而 128 对已经足够稳（噪声 ~1/√128）。
+       注意：改抽样数会让密度比系统性偏移（实测 10 vs 12 颗差 0.07~0.1）⟹ 这个上限别随手改。 */
+    arr.push([SYM_OM[i],symRatio(lam,Math.min(R.np,128))]);
+  }
+  P.OM0=omS;
+  /* 在「密度比跨 1」的相邻档间线性插值；没有跨 1 就取最接近的档，按斜率外推并夹在 [1.2,20] */
+  arr.sort(function(a,b){return a[0]-b[0];});
+  var om=arr[0][0],found=false;
+  for(i=1;i<arr.length;i++){
+    var r0=arr[i-1][1],r1=arr[i][1];
+    if((r0-1)*(r1-1)<=0){
+      var f=(Math.abs(r0-1)<1e-9?0:(r0-1)/(Math.abs(r0-r1)<1e-9?1e-9:(r0-r1)));
+      om=arr[i-1][0]+(arr[i][0]-arr[i-1][0])*f; found=true; break;
+    }
+  }
+  if(!found){
+    var best=arr[0];
+    for(i=1;i<arr.length;i++) if(Math.abs(arr[i][1]-1)<Math.abs(best[1]-1)) best=arr[i];
+    om=best[0];
+  }
+  om=Math.max(1.2,Math.min(20,om));
+  j.tab.push([lam,+om.toFixed(3),arr.map(function(a){return +a[1].toFixed(3);})]);
+  j.k++;
+  symBtn('⇅ 标定 '+j.k+'/'+SYM_LAM.length,true);
+  setTimeout(symStep,0);
+}
+
+function symDone(){
+  var j=symJob; if(!j) return;
+  symJob=null;
+  R.symTab=j.tab.map(function(a){return [a[0],a[1]];});
+  R.symLock=true;
+  R.symOm0=j.om0;
+  markDirty();
+  symApply();
+  var s=R.symTab.map(function(a){return a[0].toFixed(2)+'→'+a[1].toFixed(2);}).join('　');
+  symBtn('⇅ 等密 ON',true);
+  var el=document.getElementById('symInfo');
+  if(el) el.innerHTML='已按当前参数标定：'+s
+    +'<br>Ω₀ 的滑杆值会随呼吸自动变（此模式下被接管）。'
+    +'<br>改了 rc / J / EPS（或粒子数）之后请再点一次按钮重标定（这张表是按标定那一刻的参数算的）。'
+    +'<br>改 <b>R</b> 不用重标定：表存的是参考尺度（R=4）的 Ω₀，会按 s<sup>1.5</sup> 自动跟着缩放。'
+    +(R.np>128?'<br>N='+R.np+'：标定只抽<b>前 128 颗</b>（全量太慢），画面用全部 '+R.np+' 颗。':'');
+}
+
+function symStop(){
+  if(symJob){ symJob=null; }
+  R.symLock=false; R.symTab=null;
+  if(R.symOm0!==undefined){ R.OM0=R.symOm0; P.OM0=R.symOm0*symRef();
+    var sv=document.getElementById('sOM'); if(sv) sv.value=String(R.symOm0);
+    var vv=document.getElementById('vOM'); if(vv) vv.textContent=R.symOm0.toFixed(2);
+  }
+  markDirty();
+  symBtn('⇅ 上下等密',false);
+  var el=document.getElementById('symInfo');
+  if(el) el.innerHTML='关闭中：Ω₀ 回到手动值 '+P.OM0.toFixed(2)+'。';
+}
+
+function symApply(){
+  if(!R.symLock||!R.symTab||R.symTab.length<2) return;
+  var t=R.symTab,lam=lamNow,i,om=t[0][1];
+  if(lam<=t[0][0]) om=t[0][1];
+  else if(lam>=t[t.length-1][0]) om=t[t.length-1][1];
+  else{
+    for(i=1;i<t.length;i++){
+      if(lam<=t[i][0]){
+        var f=(lam-t[i-1][0])/Math.max(1e-9,t[i][0]-t[i-1][0]);
+        om=t[i-1][1]+(t[i][1]-t[i-1][1])*f;
+        break;
+      }
+    }
+  }
+  P.OM0=om*symRef();   /* 表存参考值 ⟹ 换 R 之后仍精确有效（s^1.5 自动跟随） */
+  var vv=document.getElementById('vOM'); if(vv) vv.textContent=om.toFixed(2);
+  var sv=document.getElementById('sOM'); if(sv) sv.value=String(om);
+}
+
+document.getElementById('btnSym').onclick=function(){
+  if(symJob){ return; }
+  if(R.symLock) symStop(); else symStart();
+};
+window.__eggSym={start:symStart,stop:symStop,ratio:symRatio,def:SYM_DEF,
+                 state:function(){return {lock:!!R.symLock,tab:R.symTab,job:!!symJob,
+                                          def:SYM_DEF,om0:R.symOm0};}};
+
 function frame(now){
   var dtms=now-lastT;lastT=now;
   if(dtms>0&&dtms<600){fAcc+=dtms;fN++;if(fAcc>500){fps=Math.round(1000*fN/fAcc);fAcc=0;fN=0;}}
@@ -1788,6 +2271,7 @@ function frame(now){
   if(document.getElementById('hAZ'))syncAZ();
   if(gR!==P.R){env=envOf(P.R);gE0=mkGeo(0,P.R);gE1=mkGeo(1,P.R);gLam=-9;gR=P.R;
     markDirty();}
+  symApply();
   GEO=mkGeo(lamNow,P.R);
   /* 闭合环随呼吸跟随：λ 变了就把不动点延拓过去，再重建曲线（节流+退避在里面） */
   orbFollowStep();
@@ -1819,7 +2303,7 @@ function frame(now){
   var t0=performance.now();nRefresh=0;
   for(var q=0;q<dirty.length&&q<kmax;q++){
     var id=dirty[q][0];
-    var st=[CIX[id],CIY[id],CIZ[id]];
+    var st=seedOf(id);
     var ovP=integrateP(GEO,P,id,st,nsteps,R.dt,strideEff,sTar);
     nRefresh++;
     if(ovP){ /* 越界抽样（对已存点逐点算 ρ−ρe(z)） */
@@ -1854,6 +2338,7 @@ function frame(now){
 
   var td0=performance.now();
   draw();
+  if(gifCap) gifCapStep();
   msDraw=performance.now()-td0;
   updHUD();
   requestAnimationFrame(frame);
@@ -2591,8 +3076,19 @@ function fillLock() {
     + (ORB_DN.turnErr < 1e-5 ? ' <b class="eq">✓ 整数圈</b>' : ' <b class="bad">✗ 非整数</b>')
     + '　Ω₀*(下) = <b>' + ORB_DN.omSingle.toFixed(6) + '</b><br>';
   var cur = halves || '<span class="k">点「搜索闭合轨道」后此处显示实测圈数</span>';
-  var mode = R.rigid ? '<b>刚体档</b>（ω 与 ρ 无关，全族方位角同步到机器精度）' : '差动档（ω=Ω₀/(ρ+r_c)^1.5，内圈快外圈慢）';
-  el.innerHTML = rows + '模式：' + mode + '<br>' + cur;
+  var mode = R.rigid ? '<b>刚体档</b>（ω 与 ρ 无关，全族方位角同步到机器精度）'
+           : R.angmom ? '自由内落档（ω=L<sub>0</sub>/(ρ²+ρ<sub>s</sub>²)，ρ≫ρ<sub>s</sub> 时为<b>平方律</b>；ρ<sub>s</sub>='+R.rhoS.toFixed(3)+'）'
+           : '差动档（ω=Ω₀/(ρ+r_c)^1.5，内圈快外圈慢；线速度 v=ωρ 在 ρ=2r_c 处有峰）';
+  /* 轨迹闭合度（实测）：平均「首尾距 / 轨迹弧长」。普通种子一般 ≫0，闭合种子应 ≈0。 */
+  var cSum=0,cN=0,q;
+  for(q=0;q<R.np;q++){ var nq=CN[q]; if(nq<2) continue;
+    var dxq=CX[q][nq-1]-CX[q][0], dyq=CY[q][nq-1]-CY[q][0], dzq=CZ[q][nq-1]-CZ[q][0];
+    var dq=Math.sqrt(dxq*dxq+dyq*dyq+dzq*dzq), Lq=CLA[q]>0?CLA[q]:1e-9;
+    cSum+=dq/Lq; cN++; }
+  var closTxt = cN ? ((cSum/cN)*100).toFixed(3)+'%' : '—';
+  el.innerHTML = rows + '模式：' + mode + '<br>'
+    + '轨迹闭合度（首尾距/弧长，平均）：<b>' + closTxt + '</b>'
+    + (R.seedOrb?'（闭合种子档）':'（普通种子档）') + '<br>' + cur;
 }
 function showOrbBox() {
   var nUp=orbList.length,nDn=orbListDn.length;
@@ -2788,6 +3284,9 @@ function applySim(){
   P.DTANH=0.04  * s;
   P.EPSA = 1e-6 * s * s;
   P.KR=200;P.KZ=200;
+  /* 旋转档：自由内落是「环向律」而非相似律量，但必须随 R 一起重新同步
+     （否则改了 R、切了档，P.LMOD/RHOS 会停在旧值）。 */
+  P.LMOD=R.angmom?1:0; P.RHOS=R.rhoS;
 }
 /* ==================================================================
  * 11d. 双击数值 ⇒ 就地手输（所有带滑条的参数统一支持）
@@ -2870,13 +3369,26 @@ bind('sLMN','vLMN','manualLam',f3,function(){
 });
 bind('sR','vR','R',f2,function(){P.R=R.R;applySim();fillGeoTable();
   /* 几何整体按 R 缩放 ⇒ 初始位置也必须重撒（否则还停在旧 R 的坐标上） */
-  var g=mkGeo(lamNow,P.R);seedStates(R.np,g,seed);overEMA=-0.02;markDirty();});
+  var g=mkGeo(lamNow,P.R);seedStates(R.np,g,seed);overEMA=-0.02;
+  /* ★ 换 R 时把「弧长 EMA」清零：arcSumEMA 是全屏总弧长的滑动均值，
+     从 R=4 切到 R=0.05 时它还停在旧值（大 80 倍）⟹ sampTarget 被它顶住，
+     采样阈值比该有的大 20 倍 ⟹ 画面变成折线（实测存点数 1268→74，每段 41 px）。
+     清零后一帧内就按新的 projK 重新定标。 */
+  arcSumEMA=0;markDirty();});
 bind('sJ','vJ','J',f2,function(){applySim();markDirty();});
 bind('sOM','vOM','OM0',f2,function(){applySim();markDirty();});
 bind('sEP','vEP','EPS',f3,function(){applySim();markDirty();});
 bind('sRC','vRC','RC',f3,function(){applySim();markDirty();});
 bind('sRJ','vRJ','RJ',f3,function(){applySim();markDirty();});
 bind('sNP','vNP','np',function(x){return String(x|0)},function(){
+  /* 双击数值可手输 ⟹ 可能得到 0 / 负数 / 小数 / >64；一律夹回 [1,64] 并回写滑块与标签，
+     否则 N=0 会画成空屏（循环一次都不跑），统计里 np 还当分母。 */
+  var cl=Math.max(0,Math.min(420,Math.round(R.np)));
+  if(cl!==R.np){
+    R.np=cl;
+    var sq=document.getElementById('sNP'); if(sq)sq.value=String(cl);
+    var vq=document.getElementById('vNP'); if(vq)vq.textContent=String(cl);
+  }
   var g=mkGeo(lamNow,P.R);seedStates(R.np,g,seed);overEMA=-0.02;});
 bind('sSP','vSP','span',function(x){return x.toFixed(1)},function(){
   markDirty();document.getElementById('hLoops').textContent=(R.span/2.9).toFixed(1);});
@@ -2930,7 +3442,7 @@ function fillSamp(){
 var _lastSampTxt='';
 bind('sBG','vBG','budget',function(x){return (x|0)+' ms'});
 bind('sRS','vRS','rs',f2);
-bind('sEL','vEL','el',function(x){return Math.round(x)+'°'});
+bind('sEL','vEL','el',function(x){var y=Math.round(x*1000)/1000;return y+'°';});
 bind('sLW','vLW','lw',f2);
 bind('sAL','vAL','al',f2);
 
@@ -2958,6 +3470,26 @@ function syncAZ(){
   if(v&&v.textContent!==vs)v.textContent=vs;
   var h=document.getElementById('hAZ');
   if(h&&h.textContent!==vs)h.textContent=vs;
+  var ax=document.getElementById('hAx');
+  if(ax){var at=axisText(); if(ax.innerHTML!==at)ax.innerHTML=at;}
+}
+/* 三根坐标轴在屏幕上的长度（正交投影，未乘 k；以最大值归一） */
+function axisTriple(){
+  var e=R.el*Math.PI/180,se=Math.sin(e),ce=Math.cos(e),ca=Math.cos(az),sa=Math.sin(az);
+  return [Math.sqrt(ca*ca+sa*sa*se*se),Math.sqrt(sa*sa+ca*ca*se*se),Math.abs(ce)];
+}
+function axisText(){
+  var t=axisTriple(),m=Math.max(t[0],t[1],t[2]),u=function(x){return (x/m).toFixed(3);};
+  var iso=Math.abs(t[0]-t[1])<2e-3&&Math.abs(t[0]-t[2])<2e-3;
+  return u(t[0])+' : '+u(t[1])+' : '+u(t[2])+(iso?' <b class="eq">✓ 等轴测</b>':'');
+}
+function setIso(){
+  R.el=ISO_EL; az=ISO_AZR; R.panX=0; R.panY=0; R.zoom=1;
+  setSlider('sEL',ISO_EL); setSlider('sAZ',ISO_AZ);
+  /* 自转会让视角漂出等轴测 ⟹ 点这个按钮就把它停掉（按钮文字同步） */
+  if(R.autoRot){ R.autoRot=false; var b=document.getElementById('btnRotP');
+    if(b){b.className='gh';b.textContent='自转 关';} }
+  syncPan(); syncAZ(); fillView();
 }
 function fillView(){
   var hv=document.getElementById('hView'); if(!hv)return;
@@ -2965,7 +3497,7 @@ function fillView(){
     +'平移 ('+Math.round(R.panX)+', '+Math.round(R.panY)+') px　俯仰 '+Math.round(R.el)+'°　方位 '+Math.round(azDeg())+'°';
 }
 function resetView(what){
-  if(what!=='pan'){R.el=35.264;az=0;setSlider('sEL',35.264);}
+  if(what!=='pan'){R.el=ISO_EL;az=ISO_AZR;setSlider('sEL',ISO_EL);setSlider('sAZ',ISO_AZ);}
   R.panX=0;R.panY=0;R.zoom=1;syncPan();syncAZ();fillView();
 }
 (function(){
@@ -3002,6 +3534,7 @@ function resetView(what){
   var s=document.getElementById('sAZ');
   s.addEventListener('input',function(){az=parseFloat(s.value)*Math.PI/180;syncAZ();fillView();});
 })();
+document.getElementById('iso').onclick=setIso;
 document.getElementById('btnZen').onclick=function(){resetView('view');};
 document.getElementById('btnPanR').onclick=function(){resetView('pan');};
 document.getElementById('btnRotP').onclick=function(){
@@ -3010,19 +3543,130 @@ document.getElementById('btnRotP').onclick=function(){
 };
 /* 配色：下拉 + 快捷按钮（buildCmapUI 里挂的 onclick） */
 document.getElementById('selCmap').addEventListener('change',function(){setCmap(this.value);});
-/* 刚体旋转档（可选）：ω 由「随 ρ 变」改为「与 ρ 无关」，全族方位角因此同步 */
-function setRigid(on){
-  R.rigid=!!on;
-  if(R.rigid){P.KDD=0;P.KRR=1;P.WR=P.OM0/Math.pow(0.5*P.R+P.RC,1.5);}
-  else{P.KDD=1;P.KRR=0;P.WR=0;}
-  var b=document.getElementById('btnRigid');
-  b.className='gh'+(R.rigid?' on':'');b.textContent='刚体旋转档 '+(R.rigid?'开':'关');
-  document.getElementById('rigInfo').innerHTML=R.rigid
+/* 旋转档三选一（互斥）：差动（默认） / 刚体 / 自由内落（角动量守恒）。
+   ── 差动：ω = Ω₀/(ρ+ρ_c)^1.5（场给定，3/2 次幂）
+   ── 刚体：ω ≡ W_R（与 ρ 无关）
+   ── 自由内落：ω = L₀/(ρ²+ρ_s²)，L₀ 由粒子起点处的场角速度定 ⇒ 切档不跳
+   三者共用同一套按钮外观刷新（syncRotUI），避免互相调用绕成环。 */
+function syncRotUI(){
+  var b1=document.getElementById('btnRigid');
+  if(b1){b1.className='gh'+(R.rigid?' on':'');b1.textContent='刚体旋转档 '+(R.rigid?'开':'关');}
+  var i1=document.getElementById('rigInfo');
+  if(i1)i1.innerHTML=R.rigid
     ?'ω ≡ <b>'+P.WR.toFixed(4)+'</b>（与 ρ 无关）'
     :'ω = Ω₀/(ρ+r<sub>c</sub>)<sup>1.5</sup>';
+  var b2=document.getElementById('btnAngM');
+  if(b2){b2.className='gh'+(R.angmom?' on':'');b2.textContent='自由内落档（L 守恒） '+(R.angmom?'开':'关');}
+  var i2=document.getElementById('angmInfo');
+  if(i2)i2.innerHTML=R.angmom?'ω = L<sub>0</sub>/(ρ²+ρ<sub>s</sub>²)':'（关：沿用差动场）';
+  var rr=document.getElementById('rowRhoS');
+  if(rr)rr.style.display=R.angmom?'':'none';
+}
+function setRigid(on){
+  R.rigid=!!on;
+  if(R.rigid){R.angmom=false;P.LMOD=0;P.KDD=0;P.KRR=1;P.WR=P.OM0/Math.pow(0.5*P.R+P.RC,1.5);}
+  else{P.KDD=1;P.KRR=0;P.WR=0;}
+  syncRotUI();fillAngmNote();
   markDirty();fillLock();
 }
 document.getElementById('btnRigid').onclick=function(){setRigid(!R.rigid);};
+/* 自由内落档：只换「环向」，经向/轴向仍走原流场。详见 fillAngmNote() 的四条边界说明。 */
+function setAngM(on){
+  R.angmom=!!on;
+  P.LMOD=R.angmom?1:0;P.RHOS=R.rhoS;
+  if(R.angmom){R.rigid=false;P.KDD=1;P.KRR=0;P.WR=0;}
+  syncRotUI();fillAngmNote();
+  markDirty();fillLock();
+}
+document.getElementById('btnAngM').onclick=function(){setAngM(!R.angmom);};
+/* 轨迹种子档（可选）：闭合 / 不闭合。
+   闭合解 ORB 是在**某个固定 λ** 下求的，呼吸一改 λ 就失效 ⟹ 开这一档自动锁 λ（关呼吸）。 */
+function syncSeedUI(){
+  var b=document.getElementById('btnSeedOrb');
+  if(b){b.className='gh'+(R.seedOrb?' on':'');
+        b.textContent='轨迹种子：'+(R.seedOrb?'闭合轨道':'普通流线')+(R.seedOrb?' 开':' 关');}
+  var i=document.getElementById('seedInfo');
+  if(i)i.innerHTML=R.seedOrb
+    ?('λ='+(ORB&&ORB.lam!==undefined?ORB.lam.toFixed(4):'?')+' 的闭合解')
+    :'CIX/CIY/CIZ 种子表';
+  var n=document.getElementById('seedNote');
+  if(n)n.innerHTML=R.seedOrb
+    ?'粒子起点沿<b>闭合曲线</b>均匀取点（实测起点偏离曲线 &lt;1e-9）⇒ 轨迹<b>首尾相接</b>。'
+     +'<br>★ 但这条闭合解<b>数值上弱不稳定</b>：从不动点出发跑一个周期只漂 ~2%，'
+     +'从曲线尖段出发会漂到 ~4（实测 0.02 ~ 4.6）。<b>这是解的稳定性，不是绘图/积分的实现问题。</b>'
+     +'（闭合解锁定在固定 λ，故本档会<b>关掉呼吸</b>。）'
+    :'粒子从固定种子表出发 —— 这是<b>普通流线</b>，20 个时间单位后一般<b>回不到起点</b>（不闭合）。'
+     +'想看闭合：先点「🔍 搜索闭合轨道」，再开这一档。';
+}
+function setSeedOrb(on){
+  var want=!!on;
+  if(want && !(ORB&&ORB.pts&&ORB.pts.length>=9)){
+    var e=document.getElementById('seedNote');
+    if(e)e.innerHTML='<b>还没有闭合解</b> —— 先点「🔍 搜索闭合轨道」，解出一条再来开这一档。';
+    return;
+  }
+  R.seedOrb=want;
+  if(want){
+    R.breathing=false;R.manual=true;R.manualLam=lamNow;
+    try{ if(btnB)btnB.className=''; }catch(e0){}
+  }
+  syncSeedUI();markDirty();fillLock();
+}
+document.getElementById('btnSeedOrb').onclick=function(){setSeedOrb(!R.seedOrb);};
+
+/* 一键镜像：环向角速度整体反号 ⟹ 所有轨迹绕轴反向（φ→−φ，ρ 与 z 不变）。
+   代价：已解出的闭合轨道 ORB 是在**旧方向**下 Newton 打靶得到的，反向后作废。
+   只翻环向，不碰径向/轴向 ⟹ (ρ,z) 投影逐位不变，这是本档可被验证的定义。 */
+function setMirror(on){
+  R.mirror=!!on;
+  P.MIRROR=R.mirror?-1:1;          /* 真正的开关量：integrateP / fieldAt 只读这个 */
+  var b=document.getElementById('btnMirror');
+  if(b){b.className='gh'+(R.mirror?' on':'');b.textContent='镜像反向 '+(R.mirror?'开':'关');}
+  var i=document.getElementById('mirInfo');
+  if(i)i.innerHTML=R.mirror?'ω → <b>−ω</b>（绕轴反向）':'ω → +ω（默认方向）';
+  var n=document.getElementById('mirNote');
+  var hadOrb=!!(ORB&&ORB.pts&&ORB.pts.length>=9);
+  if(hadOrb){
+    R.seedOrb=false; ORB=null; orbList=[]; orbN=0;
+    if(n)n.innerHTML='方向已反转 —— 原闭合解是在<b>旧方向</b>下解出来的，已作废，需要重新「🔍 搜索闭合轨道」。';
+  }else if(n){
+    n.innerHTML=R.mirror
+      ? '环向角速度整体反号：轨迹变<b>镜像</b>（ρ、z 不变，只翻 φ）。<b>只翻环向</b>，不是把整幅图左右翻转。'
+      : '已回到默认方向。';
+  }
+  try{ syncSeedUI(); }catch(e){}
+  markDirty(); fillLock();
+}
+document.getElementById('btnMirror').onclick=function(){setMirror(!R.mirror);};
+
+(function(){
+  var s=document.getElementById('sRhoS');if(!s)return;
+  s.addEventListener('input',function(){
+    R.rhoS=Math.max(0,Math.min(0.30,parseFloat(s.value)||0));
+    P.RHOS=R.rhoS;
+    var v=document.getElementById('vRhoS');if(v)v.textContent=R.rhoS.toFixed(3);
+    fillAngmNote();markDirty();
+  });
+})();
+function fillAngmNote(){
+  var el=document.getElementById('angmNote');if(!el)return;
+  if(!R.angmom){
+    el.innerHTML='关闭时环向由<b>场</b>给定：ω = Ω₀/(ρ+r<sub>c</sub>)<sup>1.5</sup>'
+      +'（外慢内快，但只按 3/2 次幂；线速度 v=ωρ 在 ρ≈2r<sub>c</sub> 处有<b>峰</b>）。';
+    return;
+  }
+  el.innerHTML='<b>自由内落档（无扭矩 ⇒ 角动量守恒）</b>：每颗粒子带着自己的 '
+    +'L<sub>0</sub>=(ρ<sub>0</sub>²+ρ<sub>s</sub>²)·ω<sub>场</sub>(ρ<sub>0</sub>) 走，'
+    +'之后 ω=L<sub>0</sub>/(ρ²+ρ<sub>s</sub>²) —— ρ≫ρ<sub>s</sub> 时是<b>平方律 1/ρ²</b>。'
+    +'<br>① 切档瞬间两档速度<b>逐位相同</b>（L<sub>0</sub> 就按起点处的场角速度定），差异只往里才显现。'
+    +'<br>② 只换了<b>环向</b>：v<sub>ρ</sub>、v<sub>z</sub> 仍走原流场 ⟹ 这不是完整自由飞行'
+    +'（完整版要连径向一起由能量守恒定，本场没有势函数，做不出来）。'
+    +'<br>③ <b>闭合环层仍按差动场解出</b> ⟹ 本档粒子丝一般<b>不再闭合</b>，会与高亮的闭合环分道。'
+    +'<br>④ ρ<sub>s</sub> 现默认 <b>0</b>（= 纯 1/ρ²）；ρ→0 时每步转角由 0.30 rad 截断，那是数值保护、不是物理。'
+    +'<br>⑤ ρ<sub>s</sub> 只动<b>环向</b>（φ̇），v<sub>ρ</sub>、v<sub>z</sub> 一项都不含 ω '
+    +'⟹ 它<b>不改变</b>上下两半的疏密与高矮，只改变「绕了几圈 / 丝在画面上叠几层」。';
+}
+syncRotUI();fillAngmNote();
 /* 锁相档：Ω₀ = Ω₀*·k ⇒ 恰好 k 圈（离线实测 4.8/9.6/14.4 → 1/2/3 圈，残差 1e-13） */
 /* 锁相档：Ω₀ = Ω₀*·k ⇒ 恰好 k 圈。
    k 现为**可调**（滑块 1~8，步 0.02）。Ω₀* = OML 是实测值（来自最近一次解出的上半轨道）。
@@ -3361,7 +4005,8 @@ function setManual(v){
 document.getElementById('mSphere').onclick=function(){setManual(0);};
 document.getElementById('mEgg').onclick=function(){setManual(1);};
 document.getElementById('reset').onclick=function(){
-  seedStates(R.np,GEO?GEO:mkGeo(0,P.R),seed);tB=0;az=0;overEMA=-0.02;
+  seedStates(R.np,GEO?GEO:mkGeo(0,P.R),seed);tB=0;az=ISO_AZR;overEMA=-0.02;
+  setSlider('sAZ',ISO_AZ);
   setManual(0);lamNow=0;gLam=-9;
 };
 document.getElementById('togp').onclick=function(){
@@ -3789,7 +4434,7 @@ function boot(){
   var strideEff=Math.max(R.stride,Math.ceil(nsteps/MAXP));
   var sTar0=sampTarget();
   for(var i=0;i<R.np;i++){
-    var st=[CIX[i],CIY[i],CIZ[i]];
+    var st=seedOf(i);
     integrateP(GEO,P,i,st,nsteps,R.dt,strideEff,sTar0);
     if(i%4===0)wi.style.width=Math.round((i+1)/R.np*100)+'%';
   }
@@ -3809,6 +4454,17 @@ function boot(){
     XL:XL,PER_TAU:PER_TAU,cfl:function(){return cflNow;},
     /* 新增：配色 / 视角平移 / 锁相档 / 刚体档 */
     CMAPS:CMAPS,setCmap:setCmap,orbitStats:orbitStats,setRigid:setRigid,
+    /* 自由内落档（外部控制 + 探针）：开关状态 / 缓冲快照 / 粒子种子 */
+    setAngM:setAngM,angmOn:function(){return R.angmom;},
+    setSeedOrb:setSeedOrb,seedOrbOn:function(){return R.seedOrb;},
+    setMirror:setMirror,mirrorOn:function(){return R.mirror;},
+    orbReady:function(){return !!(ORB&&ORB.pts&&ORB.pts.length>=9);},
+    orbLam:function(){return ORB&&ORB.lam!==undefined?ORB.lam:null;},
+    buf:function(i){var n=CN[i]|0;
+      return {n:n,x:Array.prototype.slice.call(CX[i],0,n),
+               y:Array.prototype.slice.call(CY[i],0,n),
+               z:Array.prototype.slice.call(CZ[i],0,n)};},
+    seed:function(i){return seedOf(i);},seedRaw:function(i){return [CIX[i],CIY[i],CIZ[i]];},
     lockToRing:lockToRing,resetView:resetView,syncPan:syncPan,
     OML:function(){return OML;},rigidW:function(){return P.WR;},
     /* 参数浮窗（探针用）：开关 / 位置 / 复位 */
@@ -3825,452 +4481,4 @@ function boot(){
     orbAll:function(){return orbAll;},ZSEC:function(){return ZSEC;},
     setOrbFollow:function(on){R.orbFollow=!!on;var c=document.getElementById('ckOrbFollow');if(c)c.checked=R.orbFollow;},
     orbMarchOne:orbMarchOne,orbMarchTo:orbMarchTo,orbTryStep:orbTryStep,
-    lockK:function(){return LKK;},setLockK:function(k){lockToRing(k);},
-    applyLockK:function(){return applyLockK(false);},OMLv:function(){return OML;},
-    solveBothHalves:solveBothHalves,searchBothHalves:searchBothHalves,searchClosureAt:searchClosureAt,
-    solveLower:solveLower,solveDnScreen:solveDnScreen,dnRhoStar:dnRhoStar,
-    dnLast:function(){return _dnLast;},
-    /* 贴壁排名（请求 D2）：贴外壁 = min(ρe−ρ)；贴射流 = ρmin/r_J */
-    hugRank:hugRank,pickOrb:pickOrb,fillHug:fillHug,
-    deepHarvestBoth:deepHarvestBoth,harvestSection:harvestSection,dnDeepBand:dnDeepBand,
-    dnHarvest:function(){return dnHarvest;},deepLast:function(){return _deepLast;},
-    hugList:function(){return orbAll.filter(function(p){return p.orb&&p.orb.gapOutMin!==undefined;})
-      .map(function(p){var o=p.orb;return {zsec:p.zsec,N:o.N,k:o.kRing,rmin:o.rmin,rmax:o.rmax,
-        gapOutMin:o.gapOutMin,gapOutAvg:o.gapOutAvg,rJetRel:o.rJetRel,
-        zmin:o.zmin,zmax:o.zmax,lam:o.lam,rho:o.rho};});},
-    CX:function(){return CX},CY:function(){return CY},CZ:function(){return CZ},
-    CN:function(){return CN},CL:function(){return CL},CVM:function(){return CVM},
-    /* §3b 采样：k / Δs / 实测最大屏幕步长；setSamp 供探针切换两种采样做 A/B */
-    projK:function(){return projK()},sampTarget:function(){return sampTarget()},
-    maxSegPx:function(n){return maxSegPx(n)},fillSamp:fillSamp,MAXP:function(){return MAXP},
-    setSamp:function(px,arc){ if(px!==undefined&&isFinite(px))R.sampPx=px;
-      if(arc!==undefined)R.arcSample=!!arc;
-      var s=document.getElementById('sST');if(s)s.value=R.sampPx;
-      var c=document.getElementById('ckArc');if(c)c.checked=R.arcSample;
-      fillSamp();markDirty(); },
-    /* §0b 相似律（万能公式）：探针用来切开关、读缩放因子与实际生效值 */
-    RREF:RREF,simS:simS,applySim:applySim,secUp:secUp,rsS:rsS,
-    setSimLock:function(on){R.simLock=!!on;var c=document.getElementById('ckSim');
-      if(c)c.checked=R.simLock;applySim();
-      var g=mkGeo(lamNow,P.R);seedStates(R.np,g,seed);overEMA=-0.02;fillGeoTable();markDirty();},
-    /* 红青立体（Anaglyph 3D）：开关 / 瞳距 / 对调 / 每侧最大位移（探针用） */
-    ana:function(){return {on:R.ana,ipd:R.anaIpd,swap:R.anaSwap,sep:ANAC.sep,red:ANAC.red,cyan:ANAC.cyan,
-      shPx:R.anaIpd*ANAC.sep*projK(GEO)*GEO.R};},
-    setAna:setAna,anaSync:anaSync,ANAC:ANAC,
-    /* 时空弯曲 · 曲速引擎演算（探针对拍 + 折叠态断言用） */
-    WC:WC,warpCalc:warpCalc,warpUpd:warpUpd,
-    warpFc:function(){return wfc;},          /* rAF 链存活探针：两次采样必须在涨 */
-    warpOut:function(){var o=document.getElementById('wout');
-      return o?{html:o.innerHTML,text:o.textContent}:null;},
-    warpGrp:function(){return document.getElementById('grpWarp');},
-    warpGrpOpen:function(){var d=document.getElementById('grpWarp');return d?!!d.open:null;},
-    /* 左侧「结果」浮窗（老师 2026-10-15：结果与参数分居左右两侧） */
-    wres:function(){return document.getElementById('wres');},
-    wresOpen:function(){var d=document.getElementById('wres');
-      return d?!d.classList.contains('off'):null;},
-    /* 结果窗尺寸：框大小可调（拖右下角把手 / 双击复位），这里给探针与脚本一个读写口 */
-    wresSize:function(){var d=document.getElementById('wres');if(!d)return null;
-      var r=d.getBoundingClientRect();
-      return {w:Math.round(r.width),h:Math.round(r.height),user:!!d.dataset.userH,
-              left:Math.round(r.left),top:Math.round(r.top),
-              maxH:getComputedStyle(d).maxHeight};},
-    setWresSize:function(w,h){var d=document.getElementById('wres');if(!d)return null;
-      if(w>0)d.style.width=Math.round(w)+'px';
-      if(h>0)d.style.height=Math.round(h)+'px';
-      d.style.maxHeight='none';d.dataset.userH='1';fitWres();
-      var r=d.getBoundingClientRect();
-      return {w:Math.round(r.width),h:Math.round(r.height)};},
-    resetWresSize:function(){var d=document.getElementById('wres');if(!d)return null;
-      d.style.width='';d.style.height='';d.style.maxHeight='';delete d.dataset.userH;
-      fitWres();var r=d.getBoundingClientRect();
-      return {w:Math.round(r.width),h:Math.round(r.height),user:!!d.dataset.userH};},
-    setWresOpen:function(on){var d=document.getElementById('wres');if(!d)return null;
-      d.classList.toggle('off',!on);
-      var t=document.getElementById('wresTg');if(t)t.textContent=on?'▾':'▸';
-      fitWres();
-      return !d.classList.contains('off');},
-    setTau:function(t){WC.TAU=t;
-      var b1=document.getElementById('wpb1'),b2=document.getElementById('wpb2');
-      if(b1)b1.className='gh'+(t>1e-6?' on':'');
-      if(b2)b2.className='gh'+(t>1e-6?'':' on');
-      warpUpd();},
-    state:function(){var ratio=GEO.ZHI/Math.abs(GEO.ZLO);
-      return {lam:lamNow,k:GEO.k,b:GEO.b,S:GEO.S,ZHI:GEO.ZHI,ZLO:GEO.ZLO,ratio:ratio,
-        kE:KE,kElive:GEO.kE,ratioDev:ratio-KE,ratioDevLive:ratio-GEO.kE,
-        id1:GEO.k*GEO.b-1,id2:(1+GEO.kE*GEO.kE)/(1+GEO.kE)-GEO.b,
-        rhoe0:GEO.rhoe0,umax:GEO.umax,rhoeMax:GEO.rhoeMax,
-        np:R.np,pts:totalPts(),over:overEMA,fps:fps,nRefresh:nRefresh,
-        msInteg:msInteg,msDraw:msDraw,msPerStep:msPerStep,budget:R.budget,az:az,el:R.el,breathing:R.breathing,playing:R.playing,
-        cfl:cflNow,orbRes:ORB?ORB.res:null,orbN:ORB?ORB.N:null,orbShow:orbShow,orbCount:orbList.length,
-        /* 视角/配色/锁相（探针用） */
-        panX:R.panX,panY:R.panY,zoom:R.zoom,cmap:R.cmap,rigid:R.rigid,rigidW:P.WR,
-        autoRot:R.autoRot,palLen:PAL.length,pal0:PAL[0],palN:PAL[PAL.length-1],
-        omNow:P.OM0,OML:OML,
-        orbTurns:ORB&&ORB.turns!==undefined?ORB.turns:null,
-        orbKRing:ORB&&ORB.kRing!==undefined?ORB.kRing:null,
-        orbTurnsMap:ORB&&ORB.turnsMap!==undefined?ORB.turnsMap:null,
-        orbTurnsFlow:ORB&&ORB.turnsFlow!==undefined?ORB.turnsFlow:null,
-        orbSegReset:ORB?!!ORB.segReset:null,
-        orbOmegaSingle:ORB&&ORB.omSingle?ORB.omSingle:null,
-        orbWind:ORB&&ORB.wind?ORB.wind:null,orbSelfX:ORB&&ORB.selfX!==undefined?ORB.selfX:null,
-        /* 下半环 / 呼吸跟随 / k 可调（探针用） */
-        hasOrbDn:!!ORB_DN,orbDnTurns:ORB_DN&&ORB_DN.turns!==undefined?ORB_DN.turns:null,
-        orbDnKRing:ORB_DN&&ORB_DN.kRing!==undefined?ORB_DN.kRing:null,
-        orbDnLam:ORB_DN?ORB_DN.lam:null,orbUpLam:ORB?ORB.lam:null,
-        orbDnZsec:ORB_DN?ORB_DN.zsec:null,orbUpZsec:ORB?ORB.zsec:null,
-        orbUpEdge:ORB?!!ORB.marchPartial:false,orbDnEdge:ORB_DN?!!ORB_DN.marchPartial:false,
-        orbCountDn:orbListDn.length,orbFollow:R.orbFollow,orbFollowOK:orbFollowOK,orbFollowFail:orbFollowFail,
-        lockK:LKK,omRangeMax:(function(){var s=document.getElementById('sOM');return s?parseFloat(s.max):null;})(),
-        strideEff:strideEff,dt:R.dt,span:R.span,env:env,
-        /* §3b 采样（全部现算：旋钮/缩放一动就变） */
-        sampPx:R.sampPx,arcSample:R.arcSample,projKv:projK(),
-        /* §0b 相似律：缩放因子、实际生效值、无量纲组（探针判「形态自相似」用） */
-        simLock:R.simLock,RREF:RREF,simSv:simS(),secUp:secUp(),
-        effJ:P.J,effOM0:P.OM0,effRC:P.RC,effRJ:P.RJ,effSIG:P.SIG,effDTANH:P.DTANH,effEPSA:P.EPSA,
-        baseJ:R.J,baseOM0:R.OM0,baseRC:R.RC,baseRJ:R.RJ,
-        sigJ:P.J/P.R,sigOM:P.OM0/Math.pow(P.R,1.5),kapRC:P.RC/P.R,rhoJ:P.RJ/P.R,
-        sampDs:sampTarget(),maxSegPx:maxSegPx(8),maxP:MAXP,arcSum:arcSumEMA,ptBudget:PT_BUDGET,
-        vmax:(function(){var m=0;for(var i=0;i<R.np;i++)if(CVM[i]>m)m=CVM[i];return m;})(),
-        ptPerParticleAvg:(function(){var s=0;for(var i=0;i<R.np;i++)s+=CN[i];return R.np?s/R.np:0;})(),
-        ptMin:(function(){var m=1e9;for(var i=0;i<R.np;i++)if(CN[i]<m)m=CN[i];return m===1e9?0:m;})(),
-        ptMax:(function(){var m=0;for(var i=0;i<R.np;i++)if(CN[i]>m)m=CN[i];return m;})(),
-        arcPerParticle:(function(){var s=0,m=1e9,x=0;for(var i=0;i<R.np;i++){s+=CLA[i];if(CLA[i]<m)m=CLA[i];if(CLA[i]>x)x=CLA[i];}
-          return {sum:s,min:m===1e9?0:m,max:x,avg:R.np?s/R.np:0};})(),
-        ptPerParticle:(function(){var s=0;for(var i=0;i<R.np;i++)s+=CN[i];return R.np?Math.round(s/R.np):0;})(),
-        stallPts:(function(){var c=0;for(var i=0;i<R.np;i++)if(CN[i]<8)c++;return c;})(),
-        /* 下环两段式搜索的实况（面板/探针都要能看见「怎么找到的、筛了多少、试了多少」） */
-        dnTier:_dnLast?_dnLast.tier:null,dnScreenMs:_dnLast?_dnLast.screenMs:null,
-        dnTried:_dnLast?_dnLast.tried:null,dnScreened:_dnLast?_dnLast.screened:null,
-        dnBestRes:_dnLast?_dnLast.bestRes:null,
-        /* 贴壁（请求 D2）：全解里最小的「到外鞘间隙」与「ρmin/r_J」 */
-        orbCountAll:orbAll.length,
-        orbWallMin:(function(){var r=hugRank();return r.byWall?r.byWall.orb.gapOutMin:null;})(),
-        orbJetMin:(function(){var r=hugRank();return r.byJet?r.byJet.orb.rJetRel:null;})(),
-        orbDnGapOut:(ORB_DN&&ORB_DN.gapOutMin!==undefined)?ORB_DN.gapOutMin:null,
-        orbUpGapOut:(ORB&&ORB.gapOutMin!==undefined)?ORB.gapOutMin:null,
-        hugCount:orbAll.filter(function(p){return p.orb&&p.orb.gapOutMin!==undefined;}).length,
-        harvestCount:dnHarvest.length,
-        deepRep:_deepLast?_deepLast.rep:null,
-        /* 时空弯曲 · 曲速引擎演算（探针与 Python 参照逐量对拍） */
-        warp:(function(){var r=warpCalc();return{RP:WC.RP,BE:WC.BE,TAU:WC.TAU,lam:r.lam,
-          Reff:r.Reff,sc:r.sc,dhF:r.dhF,dhR:r.dhR,dhmax:r.dhmax,sig:r.sig,
-          E:r.E,Ef:r.Ef,Er:r.Er,M:r.M,Pz:r.Pz,thF:r.thF,thR:r.thR,
-          rhoF:r.rhoF,rhoR:r.rhoR,jzF:r.jzF,jzR:r.jzR};})()};},
-    setLam:function(v){setManual(v);lamNow=v;gLam=-9;},
-    setBreath:function(on){btnB.className=on?'on':'';R.breathing=on;
-      /* 与真实「🌬 呼吸」按钮对齐：关呼吸时把 manualLam 锁到当前 λ，
-         否则下一帧 lamNow 会跳回旧的 manualLam（画面与曲速面板都会闪一下） */
-      if(!on){R.manual=true;R.manualLam=lamNow;
-        var sl=document.getElementById('sLMN');if(sl)sl.value=lamNow;
-        var vl=document.getElementById('vLMN');if(vl)vl.textContent=f3(lamNow);}
-      warpUpd();},
-    flush:function(){ /* 强制把所有粒子按当前 λ 全部重算（用于截图/核验） */
-      for(var k=0;k<R.np;k++)CL[k]=-9;
-      var g2=mkGeo(lamNow,P.R),ns=Math.max(200,Math.round(R.span/R.dt));
-      var se=Math.max(R.stride,Math.ceil(ns/MAXP));
-      GEO=g2;                                 /* projK() 要用当前几何，先切过去 */
-      var sT=sampTarget();
-      for(var k2=0;k2<R.np;k2++){var s2=[CIX[k2],CIY[k2],CIZ[k2]];
-        integrateP(g2,P,k2,s2,ns,R.dt,se,sT);}
-      /* 全部粒子刚重算过 ⇒ 弧长总和是**精确值**，直接写进去，别让 EMA 拖后腿
-         （否则 Δs=Σ弧长/预算 会按旧值算，实测会多存 28% 的点） */
-      var aS=0;for(var k3=0;k3<R.np;k3++)aS+=CLA[k3];
-      if(aS>0&&isFinite(aS))arcSumEMA=aS;
-      msInteg=0;return totalPts();}
-  };
-  setInterval(function(){fillChk();fillSamp();},600);
-  requestAnimationFrame(frame);
-}
-buildPal();
-showWarmThenBoot();
-function showWarmThenBoot(){
-  var wi=document.getElementById('warmi');
-  requestAnimationFrame(function(){ wi.style.width='6%';
-    setTimeout(boot,40); });
-}
-})();
-</script>
-<!--FXCTL:JS--><script id="fxctl-js">
-/* ============================================================
-   PKS · 通用「调参浮窗」 (float_ctl.js)
-   作用：把页面里成块的参数控件（.ctl / .ctrl / .controls / .calc /
-        .panel[纯控件] / [data-param-panel]）收进右下角一个可拖动浮窗。
-   原则：
-     1. 只搬控件块本身，**不复制、不重建** ⇒ 原页面绑定在元素上的
-        事件监听、id、input 值全部照常工作。
-     2. 搬不走的、散的（每张卡片各一组、且组数很多）→ 整页放弃，
-        保持原样，并在 console 里说明原因，绝不半搬半留。
-     3. 位置写入 localStorage；双击标题栏回默认位；⇱/— 收起。
-   ============================================================ */
-(function () {
-  if (window.__FXCTL) return;
-
-  var SEL = '.ctl,.ctrl,.controls,.calc,.param-panel,.grp,.htgroup,[data-param-panel]';
-  var MAX_GROUPS = 16;    // 超过这个组数：判定为"散在每张卡片里"，整页跳过
-  var MIN_SHARE = 0.85;   // 收进去的滑块至少要占全页 85%，否则跳过（不做半搬半留）
-  var KEY = 'fxp:' + location.pathname;
-
-  function txt(el, n) {
-    var s = (el.textContent || '').replace(/\s+/g, ' ').trim();
-    if (n && s.length > n) s = s.slice(0, n - 1) + '…';
-    return s;
-  }
-  function inChrome(el) {
-    return !!(el.closest && el.closest('.topnav,header,nav,.topbar,.fxp,#fxp'));
-  }
-
-  /* ---------- 1. 找参数面板 ---------- */
-  // 页面自己已经有一个"贴右边的浮动参数窗"？有就不再叠第二个
-  function hasOwnDock() {
-    var els = [].slice.call(document.querySelectorAll('body > *'));
-    // 也看一两层深，很多页把 pwin 套在 wrapper 里
-    document.querySelectorAll('body div, body section, body aside').forEach(function (x) {
-      if (els.length < 400) els.push(x);
-    });
-    for (var i = 0; i < els.length; i++) {
-      var el = els[i];
-      if (el.id === 'fxp') continue;
-      if (getComputedStyle(el).position !== 'fixed') continue;
-      var r = el.getBoundingClientRect();
-      if (r.width > 240 && r.width < 620 && r.height > 240 &&
-          (innerWidth - r.right) < 70 && r.top < 220) return true;
-    }
-    return false;
-  }
-
-  function detect() {
-    var all = [].slice.call(document.querySelectorAll('input[type=range]'));
-    if (hasOwnDock()) {
-      return { panels: [], total: all.length, inline: 0, moved: 0, ok: false, own: true };
-    }
-    // 已经在自己的浮窗里（祖先 fixed）的滑块：不算在"待浮"里，也不搬
-    function inFixed(el) {
-      var a = el, d = 0;
-      while (a && d++ < 5) {
-        if (getComputedStyle(a).position === 'fixed') return true;
-        a = a.parentElement;
-      }
-      return false;
-    }
-    var inline = all.filter(function (i) { return !inFixed(i); });   // 仍躺在正文里的
-    var cands = [].slice.call(document.querySelectorAll(SEL)).filter(function (el) {
-      if (inChrome(el)) return false;
-      if (!el.querySelector('input[type=range]')) return false;
-      if (inFixed(el)) return false;                                 // 已在浮窗内
-      var hasCanvas = !!el.querySelector('canvas,svg,video,img');
-      var cls = el.className || '';
-      var isParamCol = /(^|\s)(ctl|ctrl|controls|calc|param-panel)(\s|$)/.test(cls);
-      if (hasCanvas && !isParamCol) return false;
-      if (el.classList.contains('panel') || el.classList.contains('grp')) {
-        return el.querySelectorAll('input[type=range]').length >= 2;
-      }
-      return true;
-    });
-    // 去重 + 保留最外层
-    cands = cands.filter(function (el, i) {
-      if (cands.indexOf(el) !== i) return false;
-      return !cands.some(function (o) { return o !== el && o.contains(el); });
-    });
-    var moved = 0;
-    cands.forEach(function (el) { moved += el.querySelectorAll('input[type=range]').length; });
-    var ok = cands.length > 0 && cands.length <= MAX_GROUPS &&
-             (inline.length ? moved / inline.length >= MIN_SHARE : false);
-    return { panels: cands, total: all.length, inline: inline.length, moved: moved, ok: ok };
-  }
-
-  /* ---------- 2. 取分组标签（最近的标题 / .vt）---------- */
-  function labelFor(el) {
-    var gt = el.querySelector && el.querySelector('.gt');
-    if (gt) return txt(gt, 22);
-    var v0 = el.closest && el.closest('.viz');
-    if (v0) { var t0 = v0.querySelector('.vt'); if (t0) return txt(t0, 22); }
-    var node = el, hop = 0;
-    while (node && hop++ < 6) {
-      var prev = node.previousElementSibling;
-      while (prev) {
-        if (/^H[1-4]$/.test(prev.tagName)) return txt(prev, 22);
-        if (prev.querySelector) {
-          var h = prev.querySelector('h2,h3,h4,.vt');
-          if (h) return txt(h, 22);
-        }
-        prev = prev.previousElementSibling;
-      }
-      node = node.parentElement;
-    }
-    return '';
-  }
-
-  /* 搬走控件后，父级若是两列网格且变空 → 收成一列，避免右侧留一条空白 */
-  function collapseTrack(el) {
-    var par = el.parentElement;
-    if (!par) return;
-    var cs = getComputedStyle(par);
-    if (cs.display !== 'grid') return;
-    var tracks = (cs.gridTemplateColumns || '').split(/\s+/).filter(function (x) { return x && x !== 'none'; });
-    if (tracks.length !== 2) return;
-    if (par.lastElementChild !== el) return;
-    par.style.gridTemplateColumns = '1fr';
-  }
-
-  /* ---------- 3. 搭面板 ---------- */
-  function build(d) {
-    var old = document.getElementById('fxp');
-    if (old) old.remove();
-
-    var p = document.createElement('div');
-    p.id = 'fxp';
-    var counts = d.panels.map(function (el) {
-      return el.querySelectorAll('input[type=range]').length;
-    });
-    var nRange = counts.reduce(function (a, b) { return a + b; }, 0);
-
-    p.innerHTML =
-      '<div class="fxp-h" id="fxpH">' +
-        '<span class="fxp-grip">⠿</span>' +
-        '<span class="fxp-t">调参</span>' +
-        '<span class="fxp-c">' + d.panels.length + ' 组 · ' + nRange + ' 滑块</span>' +
-        '<button class="fxp-b" data-a="mini" title="收起 / 展开">—</button>' +
-        '<button class="fxp-b" data-a="reset" title="回到默认位置（也可双击标题栏）">⟲</button>' +
-      '</div><div class="fxp-bd"></div>';
-
-    var bd = p.querySelector('.fxp-bd');
-    var used = {}, noteDone = false;
-    d.panels.forEach(function (el, i) {
-      var lb = labelFor(el) || ('参数组 ' + (i + 1));
-      if (used[lb]) { used[lb]++; lb = lb.slice(0, 16) + ' (' + used[lb] + ')'; } else { used[lb] = 1; }
-      var g = document.createElement('div');
-      g.className = 'fxp-grp';
-      var gl = document.createElement('div');
-      gl.className = 'fxp-gl';
-      gl.innerHTML = '<b>' + lb.replace(/</g, '&lt;') + '</b><i>' + counts[i] + '</i>';
-      g.appendChild(gl);
-
-      if (!noteDone && el.parentNode) {
-        var note = document.createElement('p');
-        note.className = 'fxp-note';
-        note.textContent = '参数已收进右侧浮窗「调参」（拖标题栏可挪走 · 双击回位）';
-        el.parentNode.insertBefore(note, el);
-        noteDone = true;
-      }
-      collapseTrack(el);
-
-      g.appendChild(el);          // ← 原节点整体搬入，事件与 id 不变
-      bd.appendChild(g);
-    });
-
-    document.body.appendChild(p);
-    return p;
-  }
-
-  /* ---------- 4. 位置 / 拖动 / 收起 ---------- */
-  function clamp(p) {
-    var r = p.getBoundingClientRect(), W = innerWidth, H = innerHeight;
-    var x = Math.min(Math.max(r.left, -r.width + 90), W - 90);
-    var y = Math.min(Math.max(r.top, 0), H - 44);
-    p.style.left = x + 'px'; p.style.top = y + 'px';
-    p.style.right = 'auto'; p.style.bottom = 'auto';
-  }
-  function defPos(p) {
-    p.style.left = ''; p.style.right = ''; p.style.top = ''; p.style.bottom = '';
-  }
-  function save(p) {
-    try {
-      var st = p.classList.contains('fxp-min');
-      if (!p.style.left) { localStorage.removeItem(KEY); return; }
-      localStorage.setItem(KEY, JSON.stringify({
-        x: parseFloat(p.style.left), y: parseFloat(p.style.top), mini: st
-      }));
-    } catch (e) {}
-  }
-  function load(p) {
-    try {
-      var s = localStorage.getItem(KEY);
-      /* 首次访问一律收起：页面本身就有「参数」竖条，浮窗默认展开会把画布挤掉 322px；
-         收起的标题条写着「调参 · N 组 · M 滑块」，一眼能看见、点一下就展开，状态会被记住。 */
-      if (!s) { p.classList.add('fxp-min'); return; }
-      var o = JSON.parse(s);
-      if (o.mini) p.classList.add('fxp-min');
-      if (typeof o.x === 'number' && isFinite(o.x)) {
-        p.style.left = o.x + 'px'; p.style.top = o.y + 'px';
-        p.style.right = 'auto'; p.style.bottom = 'auto';
-        clamp(p);
-      }
-    } catch (e) {}
-  }
-
-  function wire(p) {
-    var h = p.querySelector('#fxpH');
-    var drag = null;
-
-    h.addEventListener('pointerdown', function (ev) {
-      if (ev.target.closest('button')) return;
-      if (innerWidth <= 880) return;                 // 窄屏走底部抽屉，不拖
-      var r = p.getBoundingClientRect();
-      drag = { dx: ev.clientX - r.left, dy: ev.clientY - r.top, moved: false };
-      p.style.left = r.left + 'px'; p.style.top = r.top + 'px';
-      p.style.right = 'auto'; p.style.bottom = 'auto';
-      h.classList.add('fxp-drag');
-      h.setPointerCapture && h.setPointerCapture(ev.pointerId);
-      ev.preventDefault();
-    });
-    h.addEventListener('pointermove', function (ev) {
-      if (!drag) return;
-      drag.moved = true;
-      p.style.left = (ev.clientX - drag.dx) + 'px';
-      p.style.top = (ev.clientY - drag.dy) + 'px';
-      var r = p.getBoundingClientRect();
-      var nx = Math.min(Math.max(r.left, -r.width + 90), innerWidth - 90);
-      var ny = Math.min(Math.max(r.top, 0), innerHeight - 44);
-      p.style.left = nx + 'px'; p.style.top = ny + 'px';
-    });
-    function end() { if (drag) { h.classList.remove('fxp-drag'); save(p); drag = null; } }
-    h.addEventListener('pointerup', end);
-    h.addEventListener('pointercancel', end);
-
-    h.addEventListener('dblclick', function (ev) {
-      if (ev.target.closest('button')) return;
-      defPos(p);
-      try { localStorage.removeItem(KEY); } catch (e) {}
-    });
-
-    p.addEventListener('click', function (ev) {
-      var b = ev.target.closest('button[data-a]');
-      if (!b) return;
-      if (b.dataset.a === 'mini') { p.classList.toggle('fxp-min'); save(p); }
-      if (b.dataset.a === 'reset') { defPos(p); p.classList.remove('fxp-min'); save(p); }
-    });
-
-    addEventListener('resize', function () { if (p.style.left) clamp(p); });
-  }
-
-  /* ---------- 5. 启动 ---------- */
-  function boot() {
-    var d = detect();
-    if (!d.ok) {
-      if (d.own) {
-        console.info('[调参浮窗] 本页跳过：页面自己已有贴右的可拖动参数窗，不叠第二个');
-      } else if (d.inline === 0 && d.total > 0) {
-        console.info('[调参浮窗] 本页跳过：' + d.total + ' 个滑块全在页面自己的浮窗里，没有需要搬的');
-      } else if (d.panels.length) {
-        console.info('[调参浮窗] 本页跳过：' + d.panels.length + ' 组、待浮滑块 ' +
-          d.moved + '/' + d.inline + '（判据：≤' + MAX_GROUPS + ' 组且 ≥' +
-          Math.round(MIN_SHARE * 100) + '%；已在浮窗内的 ' + (d.total - d.inline) + ' 个不计）');
-      }
-      return;
-    }
-    var p = build(d);
-    load(p);
-    wire(p);
-    console.info('[调参浮窗] 已收 ' + d.moved + '/' + d.inline + ' 个待浮滑块，' +
-      d.panels.length + ' 组（另 ' + (d.total - d.inline) + ' 个本来就在浮窗里）');
-  }
-
-  window.__FXCTL = { detect: detect, boot: boot, build: build };
-
-  if (document.readyState === 'complete') setTimeout(boot, 60);
-  else addEventListener('load', function () { setTimeout(boot, 60); });
-})();
-
-</script><!--/FXCTL:JS-->
-</body>
-</html>
+    lockK:function(){retu

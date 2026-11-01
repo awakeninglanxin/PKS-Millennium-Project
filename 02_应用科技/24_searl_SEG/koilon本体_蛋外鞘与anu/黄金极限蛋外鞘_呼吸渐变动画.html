@@ -124,6 +124,11 @@ button.on{background:linear-gradient(135deg,#1e6fff,#00c2ff);border-color:#00c2f
 button.gh{background:transparent;border-color:var(--line2);color:var(--ink3);font-size:11.5px;padding:5px 9px}
 button.gh.on{background:var(--acc2);border-color:var(--acc2);color:#fff;box-shadow:none}
 .spacer{flex:1}
+/* 「⇅ 上下等密」的状态行：有内容才显示（:empty 隐藏），不占高度 */
+#symInfo{padding:7px 12px 9px;background:var(--bg3);border-top:1px dashed var(--line);
+  font-size:12px;line-height:1.65;color:var(--ink3);letter-spacing:.2px}
+#symInfo:empty{display:none}
+#symInfo b{color:var(--warm);font-weight:600}
 /* 参数浮窗：原为底部抽屉（max-height 张合、占 #stage 高度），改为右侧 fixed 浮窗，
    不参与 #app 的 flex 流 ⇒ 画布始终满高，浮窗只是叠在上面。
    拖动把手 = #panelHead（pointerdown 起拖，首次拖动把 right 锚点换算成 left）。 */
@@ -529,7 +534,7 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
       <div><span class="k">越界</span> <b id="hOver">0.00e+0</b> <span class="k">·</span> <b id="hP">0</b> <span class="k">点</span> <span class="k">·</span> <b id="hMn">0</b> <span class="k">刷新/帧 ·</span> <b id="hF">0</b> <span class="k">fps</span></div>
       <div><span class="k">CFL＝max|v|dt/R</span> <b id="hCfl">0.0148</b> <span class="k">余量</span> <b id="hCflM" class="eq">1.4×</b> <span class="k">·</span> <span class="k">闭合残差</span> <b id="hOrb">—</b></div>
       <div><span class="k">配色</span> <b id="hCmap">极光青金</b> <span class="k">·</span> <span class="k">绕轴圈数 k</span> <b id="hRing">—</b> <span class="k">·</span> <span class="k">单环 Ω₀*</span> <b id="hOML">4.800</b> <span class="k">·</span> <span class="k">Ω₀</span> <b id="hOM">9.600</b></div>
-      <div><span class="k">方位</span> <b id="hAZ">0°</b> <span class="k">· 平移</span> <b id="hPan">0,0</b> <span class="k">px · 视角</span> <b id="hZoom">1.00×</b> <span class="k">（Shift+拖动＝平移）</span></div>
+      <div><span class="k">方位</span> <b id="hAZ">0°</b> <span class="k">· 轴比 x:y:z</span> <b id="hAx">—</b> <span class="k">· 平移</span> <b id="hPan">0,0</b> <span class="k">px · 视角</span> <b id="hZoom">1.00×</b> <span class="k">（Shift+拖动＝平移）</span></div>
     </div>
     <div id="badge">GOLDEN EGG SHELL</div>
     <canvas id="prof" width="152" height="200"></canvas>
@@ -601,6 +606,7 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
     <button id="mSphere" class="gh">λ=0 球壳</button>
     <button id="mEgg" class="gh">λ=1 黄金蛋</button>
     <button id="reset" class="gh">重置</button>
+    <button id="iso" class="gh" title="真等轴测：方位 45° + 俯仰 35.2644°。这时 x/y/z 三根轴在屏幕上等长（1:1:1），球投成圆、立方体三面一样大。拖歪了随时点这里回来（HUD 的「轴比」会显示三个数，都是 1.000 就是等轴测）。">⚖ 等轴测</button>
     <button id="togp" class="gh on">剖面</button>
     <button id="anaBar" class="gh" title="红青立体：戴红青眼镜看（左红右青），可在参数面板调视差强度">🔴 红青 3D</button>
     <button id="themeb" class="gh">亮色</button>
@@ -609,6 +615,7 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
     <div class="spacer"></div>
     <button id="tog" class="gh">⚙ 参数面板</button>
   </div>
+  <div id="symInfo"></div>
 
   <div id="panel">
     <div id="panelHead" title="按住此标题栏可拖动浮窗">
@@ -661,7 +668,11 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
       <div class="gt">外鞘尺度（把最大半径钉到 R）</div>
       <div class="row">
         <div class="lab"><span>外鞘半径 R</span><span class="v" id="vR">4.00</span></div>
-        <input type="range" id="sR" min="0.5" max="8" step="0.01" value="4">
+        <input type="range" id="sR" min="0.05" max="8" step="0.01" value="4">
+        <div class="hint">范围 <b>0.05 ~ 8</b>（默认 4）。<b>相似律锁定</b>时 R 只改画面大小：
+          J×s、Ω₀×s<sup>3/2</sup>、RC/RJ/SIG/Δ<sub>tanh</sub>×s、EPSA×s²，s=R/4 ⇒ 形态自相似。<br>
+          R 很小时（如 0.05，s=0.0125）轨迹在屏幕上的<b>像素密度不变</b>，但绝对尺度下的数值余量变小，
+          λ=1 的对称性统计仍按几何归一化（网格随 R 缩放）。</div>
       </div>
       <div class="row"><table class="mini" id="geoTbl"></table></div>
       <div class="hint" id="hRhoTip"></div>
@@ -714,7 +725,15 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
       </div>
       <div class="row">
         <div class="lab"><span>粒子数 N</span><span class="v" id="vNP">28</span></div>
-        <input type="range" id="sNP" min="6" max="64" step="1" value="28">
+        <input type="range" id="sNP" min="0" max="420" step="1" value="28">
+        <div class="hint">范围 <b>0 ~ 420</b>。<b>0 = 一条丝都不画</b>（只剩外壳，用来看几何/剖面）；
+          <b>1 = 只看单独一条丝</b>怎么走（此时没有「疏密」可言）。
+          <b>「⇅ 上下等密」需要 ≥6 颗</b>才能统计，N 很大时只抽前 128 颗标定。<br>
+          滑动是粗调（一格 ≈ 2 颗），要精确值就<b>双击右侧数字手输</b>。<br>
+          ⚠️ 总点数预算固定 15 万 ⟹ <b>N &gt; 168 之后「加粒子」是靠「每颗减点」换来的</b>，总点反而下降、
+          画面从「连续丝」退化成「短线/撒点」。实测（1400×900）：N=28 段长 3.0 px、64 → 2.9、
+          96 → 3.0、128 → 3.2、<b>168 → 4.9（仍是连续丝，总点见顶 16.3 万）</b>、256 → 10.6、
+          420 → 19.0、1680 → 33.9（纯撒点，已从上限砍掉）。想看更密的丝请看 R / rc，别靠堆 N。</div>
       </div>
       <div class="row">
         <div class="lab"><span>每粒子积分时长 τ</span><span class="v" id="vSP">20.0</span></div>
@@ -723,8 +742,11 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
       </div>
       <div class="row">
         <div class="lab"><span>积分步长 dt</span><span class="v" id="vDT">2.20e-3</span></div>
-        <input type="range" id="sDT" min="6e-4" max="4e-3" step="1e-4" value="2.2e-3">
-        <div class="hint">同源视频用 5.5e-4；本页实时取 2.2e-3（实测转角收敛比仍 ∝dt）</div>
+        <input type="range" id="sDT" min="6e-4" max="4e-2" step="1e-4" value="2.2e-3">
+        <div class="hint">同源视频用 5.5e-4；本页实时取 2.2e-3（实测转角收敛比仍 ∝dt）。<br>
+          范围 <b>6e-4 ~ 4e-2</b>：往上调是<b>换速度</b> —— dt 越大越省时间，但 CFL=max|v|·dt/R 会超限
+          （HUD 的「余量」掉到 1× 以下就该回调），轨迹会明显失真；
+          <b>R 越小越要把 dt 调小</b>（R=0.05 建议 ≤1e-3），否则相对分辨率不够、丝会抖成折线。</div>
       </div>
       <div class="row">
         <div class="lab"><span>采样：目标屏幕步长</span><span class="v" id="vST">1.6 px</span></div>
@@ -752,8 +774,11 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
         <input type="range" id="sRS" min="0" max="2" step="0.01" value="0.35">
       </div>
       <div class="row">
-        <div class="lab"><span>俯仰角（35.264°=真等角，可负）</span><span class="v" id="vEL">35°</span></div>
-        <input type="range" id="sEL" min="-89" max="89" step="0.5" value="35.264">
+        <div class="lab"><span>俯仰角（等轴测 35.264°，需配方位 45°）</span><span class="v" id="vEL">35.264°</span></div>
+        <input type="range" id="sEL" min="-89" max="89" step="0.001" value="35.264389682754654">
+        <div class="hint">三轴屏幕长度 |eX|=√(cos²az+sin²az·sin²el)、|eY|=√(sin²az+cos²az·sin²el)、|eZ|=|cos el|。
+          <b>只有 az=45° 且 el=35.2644° 时三者才相等</b>（=√(2/3)）；方位留 0° 时是 1 : 0.58 : 0.82。
+          实时轴比看画面左上 HUD 的「轴比 x:y:z」。</div>
       </div>
       <div class="row">
         <div class="lab"><span>线宽</span><span class="v" id="vLW">1.10</span></div>
@@ -809,7 +834,7 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
       <div class="row">
         <button class="gh" id="btnZen">复位视角</button>
         <button class="gh" id="btnPanR">复位平移</button>
-        <button class="gh on" id="btnRotP">自转 开</button>
+        <button class="gh" id="btnRotP">自转 关</button>
       </div>
       <div class="hint" id="hView"></div>
     </div>
@@ -1132,9 +1157,16 @@ function rk4(g,Pp,st,t,dt){
    —— 真正的分辨率上限由总预算定：Δs 至少 = Σ弧长/PT_BUDGET，这样 28 颗粒子分辨率**一致**。
    （早期版本只按单颗 MAXP 各自折半重采样，实测会出现「同屏有的丝 0.0032 有的 0.048」
      15 倍的粗细差 —— 见 §3b 的实测表。） */
-var MAXP=12000, PT_BUDGET=150000;
+var MAXP_HI=12000, MAXP=MAXP_HI, PT_BUDGET=150000;
 var CX=[],CY=[],CZ=[],CN=[],CL=[],CIX=[],CIY=[],CIZ=[],CVM=null,CLA=null;
 function allocBuf(N){
+  /* ★ 单颗容量随 N 自适应（2026-11-01：滑杆上限曾放到 1680，实测画质崩，改回 420）。
+     固定 12000/颗 ⇒ N=1680 要 1680×12000×3×4Float32 ≈ 242 MB，浏览器必卡死；
+     就算上限砍到 420，这里也不能写死（防以后再放开）。
+     分辨率真正的上限是 PT_BUDGET（总点数），单颗容量只是「防单条越界」⇒ 按 N 均分即可：
+     下限 320（再低折线难看），N≤64 时仍取 12000 ⟹ 旧行为逐位不变。 */
+  MAXP = (N<=64) ? MAXP_HI
+       : Math.max(320, Math.min(MAXP_HI, Math.ceil(PT_BUDGET/Math.max(1,N)*2)+64));
   CX=[];CY=[];CZ=[];CN=[];CL=[];CVM=new Float32Array(N);CLA=new Float32Array(N);
   for(var i=0;i<N;i++){CX.push(new Float32Array(MAXP));CY.push(new Float32Array(MAXP));
     CZ.push(new Float32Array(MAXP));CN.push(0);CL.push(-9);CVM[i]=0;CLA[i]=0;}
@@ -1150,7 +1182,10 @@ function seedStates(N,g0,seed){
        实测踩过：R=2 时归一化初始半径被压到 R=4 的一半 ⇒ ρ̃中位数偏 29.3%。 */
     var rho0=0.06*sc+rnd()*(0.80*g0.rhoe0);
     var ph0=rnd()*2*Math.PI;
-    var az0=0.01+rnd()*0.05;
+    /* ★ 必须 ×sc：az0 是**长度**（z 方向初始偏移）。漏乘时 R≠4 的初始条件不再相似：
+       R=0.05 下 az0/ρ ≈ 0.2~1.2（R=4 只有 0.003~0.015）⟹ 轨迹完全换了一条，
+       存点数 1268→52、屏幕步长 2.9px→45.8px（实测 2026-11-01）。 */
+    var az0=(0.01+rnd()*0.05)*sc;
     CIX.push(rho0*Math.cos(ph0));
     CIY.push(rho0*Math.sin(ph0));
     CIZ.push((i%2===0?1:-1)*az0);
@@ -1334,11 +1369,18 @@ var R={R:4,lmMax:1,tb:5,manualLam:0,manual:false,
        mirror:false,
        /* seedOrb：粒子起点用「已解出的闭合曲线」还是「固定种子表」。
           关=普通流线（一般不闭合，默认，旧行为）；开=沿闭合曲线取点（首尾相接）。 */
-       seedOrb:false,autoRot:true,orbFollow:true,
+       /* 自转默认关（2026-11-01）：开着时 az 以 0.35 rad/s ≈ 20°/s 漂移，
+          载入 1 秒就偏离等轴测 20° ⟹ 「三轴等长」永远只是一瞬间。要看转动点「自转 开」。 */
+       seedOrb:false,autoRot:false,orbFollow:true,
        /* 红青立体（Anaglyph 3D）：ana=开关；anaIpd=视差强度（瞳距倍率 0~3）；
           anaSwap=左右对调（红片戴右眼时用）。几何/颜色见 §6a。 */
        ana:false,anaIpd:1.0,anaSwap:false};
-var az=0,tB=0,lamNow=0,seed=20261014;
+/* 等轴测（isometric）角：atan(1/√2) = 35.2644°。**必须配方位 45°** 才能让三根坐标轴
+   在屏幕上等长（各 √(2/3)）；只给俯仰 35.264° 而方位留在 0° 时轴比是 1 : 0.58 : 0.82，
+   看着就是「被压扁」的 —— 2026-11-01 老师指出「没有设置 xyz 等轴比」的真正原因。
+   |eX|=√(cos²az+sin²az sin²el)｜|eY|=√(sin²az+cos²az sin²el)｜|eZ|=|cos el| */
+var ISO_EL=35.264389682754654, ISO_AZ=45, ISO_AZR=Math.PI/4;
+var az=ISO_AZR,tB=0,lamNow=0,seed=20261014;
 var _tbSig=-1;                        /* 呼吸周期指纹：一变就重定相位（别让 λ 跳） */
 var env=null,GEO=null,gE0=null,gE1=null,gLam=-9,gR=-9;
 var lamTol=0.02;
@@ -2038,7 +2080,12 @@ window.__eggGif={start:gifStart,build:gifBuild,pal:gifMakePal,lut:gifMakeLut,
    探针 / 对照实验要拿「未接管的 Ω₀」时，在 URL 上加 ?symlock=0 或 ?nosym=1 关掉。 */
 var SYM_DEF=!/[?&](symlock=0|nosym=1)(&|$)/.test(location.search||'');
 var SYM_LAM=[0.20,0.45,0.70,0.95];
+/* 🔴 下表是**参考尺度**（R=RREF=4）下的物理 Ω₀，不是当前 R 下的物理值。
+   真扫时乘 symRef()=s^1.5、symApply 应用时也乘回来 ⟹ 表与 R 无关。
+   （2026-11-01 补：R 下限放到 0.05 后若忘了乘，R=0.05 时还在扫 3~8 的物理 Ω₀，
+     那是应有值 0.0134 的 224~600 倍 ⟹ 标定出的整张表错位，而等密是默认开启的。） */
 var SYM_OM=[3.0,4.5,6.0,8.0];
+function symRef(){ return Math.pow(simS(),1.5); }   /* 参考 Ω₀ → 当前 R 的物理 Ω₀ */
 var symJob=null;
 
 /* 用给定 λ 与当前 P（含 P.OM0）估覆盖区密度比；网格范围取几何量，两次 pass 严格同网格 */
@@ -2046,7 +2093,7 @@ function symRatio(lam,npUse){
   var g=mkGeo(lam,P.R),GX=30,GY=30,NG=GX*GY;
   var nst=Math.max(200,Math.round(R.span/R.dt));
   var se=Math.max(R.stride,Math.ceil(nst/8000));
-  var zmin=g.ZLO,zmax=g.ZHI,spanZ=Math.max(1e-9,zmax-zmin),rmax=Math.max(0.5,P.R);
+  var zmin=g.ZLO,zmax=g.ZHI,spanZ=Math.max(1e-9,zmax-zmin),rmax=Math.max(1e-9,P.R);   /* 旧写 Math.max(0.5,P.R)：R<0.5 时网格比几何大 10 倍 ⟹ 点全挤中央、恒返回 1 */
   var spanX=2*rmax;
   var cu=new Float64Array(NG),cd=new Float64Array(NG);
   var pf=0;
@@ -2095,7 +2142,17 @@ function symBtn(txt,hot){
 
 function symStart(){
   if(symJob) return;
-  symJob={k:0,tab:[],om0:P.OM0};
+  /* ★ 样本数闸门：symRatio 里若「每半非空格 <3」就直接 return 1（见函数开头），
+     于是 4 档 Ω₀ 的比值全是 1 ⟹ 插值 (r0-1)*(r1-1)<=0 恒成立、f=0 ⟹ 整表塌成第一档 3.0。
+     那不是「标定失败」而是「没数据」；N=1~3 时明确拒绝，别给出假表。 */
+  if(R.np<4){
+    symBtn('⇅ N 太小',false);
+    var e1=document.getElementById('symInfo');
+    if(e1) e1.innerHTML='粒子数 <b>N='+R.np+'</b> 太少：上下两半各需 ≥3 个非空网格才量得出密度比，'
+      +'现在量不出来，硬标定只会得到一张假表。<br>请把 N 调回 <b>≥6</b>（建议 28）再点标定。';
+    return;
+  }
+  symJob={k:0,tab:[],om0:P.OM0/symRef()};   /* 存参考值：symStop 按当时的 R 乘回去 */
   symBtn('⇅ 标定 0/'+SYM_LAM.length,true);
   setTimeout(symStep,20);
 }
@@ -2103,10 +2160,13 @@ function symStart(){
 function symStep(){
   var j=symJob; if(!j) return;
   if(j.k>=SYM_LAM.length){ symDone(); return; }
-  var lam=SYM_LAM[j.k],omS=P.OM0,i,arr=[];
+  var lam=SYM_LAM[j.k],omS=P.OM0,i,arr=[],sr=symRef();
   for(i=0;i<SYM_OM.length;i++){
-    P.OM0=SYM_OM[i];
-    arr.push([SYM_OM[i],symRatio(lam,R.np)]);   /* 必须用全部粒子：样本数不同会系统性偏移 */
+    P.OM0=SYM_OM[i]*sr;   /* 表里存参考值；评估时才换成当前 R 的物理值 */
+    /* 抽样：N≤128 用全部（与画面同一样本）；N 更大时只取前 128 颗 ——
+       全量 1680 颗 × 2 pass × 16 次评估要几分钟，而 128 对已经足够稳（噪声 ~1/√128）。
+       注意：改抽样数会让密度比系统性偏移（实测 10 vs 12 颗差 0.07~0.1）⟹ 这个上限别随手改。 */
+    arr.push([SYM_OM[i],symRatio(lam,Math.min(R.np,128))]);
   }
   P.OM0=omS;
   /* 在「密度比跨 1」的相邻档间线性插值；没有跨 1 就取最接近的档，按斜率外推并夹在 [1.2,20] */
@@ -2144,13 +2204,15 @@ function symDone(){
   var el=document.getElementById('symInfo');
   if(el) el.innerHTML='已按当前参数标定：'+s
     +'<br>Ω₀ 的滑杆值会随呼吸自动变（此模式下被接管）。'
-    +'<br>改了 rc / R / J / EPS 之后请再点一次按钮重标定（这张表是按标定那一刻的参数算的）。';
+    +'<br>改了 rc / J / EPS（或粒子数）之后请再点一次按钮重标定（这张表是按标定那一刻的参数算的）。'
+    +'<br>改 <b>R</b> 不用重标定：表存的是参考尺度（R=4）的 Ω₀，会按 s<sup>1.5</sup> 自动跟着缩放。'
+    +(R.np>128?'<br>N='+R.np+'：标定只抽<b>前 128 颗</b>（全量太慢），画面用全部 '+R.np+' 颗。':'');
 }
 
 function symStop(){
   if(symJob){ symJob=null; }
   R.symLock=false; R.symTab=null;
-  if(R.symOm0!==undefined){ P.OM0=R.symOm0; R.OM0=R.symOm0;
+  if(R.symOm0!==undefined){ R.OM0=R.symOm0; P.OM0=R.symOm0*symRef();
     var sv=document.getElementById('sOM'); if(sv) sv.value=String(R.symOm0);
     var vv=document.getElementById('vOM'); if(vv) vv.textContent=R.symOm0.toFixed(2);
   }
@@ -2174,7 +2236,7 @@ function symApply(){
       }
     }
   }
-  P.OM0=om;
+  P.OM0=om*symRef();   /* 表存参考值 ⟹ 换 R 之后仍精确有效（s^1.5 自动跟随） */
   var vv=document.getElementById('vOM'); if(vv) vv.textContent=om.toFixed(2);
   var sv=document.getElementById('sOM'); if(sv) sv.value=String(om);
 }
@@ -3307,13 +3369,26 @@ bind('sLMN','vLMN','manualLam',f3,function(){
 });
 bind('sR','vR','R',f2,function(){P.R=R.R;applySim();fillGeoTable();
   /* 几何整体按 R 缩放 ⇒ 初始位置也必须重撒（否则还停在旧 R 的坐标上） */
-  var g=mkGeo(lamNow,P.R);seedStates(R.np,g,seed);overEMA=-0.02;markDirty();});
+  var g=mkGeo(lamNow,P.R);seedStates(R.np,g,seed);overEMA=-0.02;
+  /* ★ 换 R 时把「弧长 EMA」清零：arcSumEMA 是全屏总弧长的滑动均值，
+     从 R=4 切到 R=0.05 时它还停在旧值（大 80 倍）⟹ sampTarget 被它顶住，
+     采样阈值比该有的大 20 倍 ⟹ 画面变成折线（实测存点数 1268→74，每段 41 px）。
+     清零后一帧内就按新的 projK 重新定标。 */
+  arcSumEMA=0;markDirty();});
 bind('sJ','vJ','J',f2,function(){applySim();markDirty();});
 bind('sOM','vOM','OM0',f2,function(){applySim();markDirty();});
 bind('sEP','vEP','EPS',f3,function(){applySim();markDirty();});
 bind('sRC','vRC','RC',f3,function(){applySim();markDirty();});
 bind('sRJ','vRJ','RJ',f3,function(){applySim();markDirty();});
 bind('sNP','vNP','np',function(x){return String(x|0)},function(){
+  /* 双击数值可手输 ⟹ 可能得到 0 / 负数 / 小数 / >64；一律夹回 [1,64] 并回写滑块与标签，
+     否则 N=0 会画成空屏（循环一次都不跑），统计里 np 还当分母。 */
+  var cl=Math.max(0,Math.min(420,Math.round(R.np)));
+  if(cl!==R.np){
+    R.np=cl;
+    var sq=document.getElementById('sNP'); if(sq)sq.value=String(cl);
+    var vq=document.getElementById('vNP'); if(vq)vq.textContent=String(cl);
+  }
   var g=mkGeo(lamNow,P.R);seedStates(R.np,g,seed);overEMA=-0.02;});
 bind('sSP','vSP','span',function(x){return x.toFixed(1)},function(){
   markDirty();document.getElementById('hLoops').textContent=(R.span/2.9).toFixed(1);});
@@ -3367,7 +3442,7 @@ function fillSamp(){
 var _lastSampTxt='';
 bind('sBG','vBG','budget',function(x){return (x|0)+' ms'});
 bind('sRS','vRS','rs',f2);
-bind('sEL','vEL','el',function(x){return Math.round(x)+'°'});
+bind('sEL','vEL','el',function(x){var y=Math.round(x*1000)/1000;return y+'°';});
 bind('sLW','vLW','lw',f2);
 bind('sAL','vAL','al',f2);
 
@@ -3395,6 +3470,26 @@ function syncAZ(){
   if(v&&v.textContent!==vs)v.textContent=vs;
   var h=document.getElementById('hAZ');
   if(h&&h.textContent!==vs)h.textContent=vs;
+  var ax=document.getElementById('hAx');
+  if(ax){var at=axisText(); if(ax.innerHTML!==at)ax.innerHTML=at;}
+}
+/* 三根坐标轴在屏幕上的长度（正交投影，未乘 k；以最大值归一） */
+function axisTriple(){
+  var e=R.el*Math.PI/180,se=Math.sin(e),ce=Math.cos(e),ca=Math.cos(az),sa=Math.sin(az);
+  return [Math.sqrt(ca*ca+sa*sa*se*se),Math.sqrt(sa*sa+ca*ca*se*se),Math.abs(ce)];
+}
+function axisText(){
+  var t=axisTriple(),m=Math.max(t[0],t[1],t[2]),u=function(x){return (x/m).toFixed(3);};
+  var iso=Math.abs(t[0]-t[1])<2e-3&&Math.abs(t[0]-t[2])<2e-3;
+  return u(t[0])+' : '+u(t[1])+' : '+u(t[2])+(iso?' <b class="eq">✓ 等轴测</b>':'');
+}
+function setIso(){
+  R.el=ISO_EL; az=ISO_AZR; R.panX=0; R.panY=0; R.zoom=1;
+  setSlider('sEL',ISO_EL); setSlider('sAZ',ISO_AZ);
+  /* 自转会让视角漂出等轴测 ⟹ 点这个按钮就把它停掉（按钮文字同步） */
+  if(R.autoRot){ R.autoRot=false; var b=document.getElementById('btnRotP');
+    if(b){b.className='gh';b.textContent='自转 关';} }
+  syncPan(); syncAZ(); fillView();
 }
 function fillView(){
   var hv=document.getElementById('hView'); if(!hv)return;
@@ -3402,7 +3497,7 @@ function fillView(){
     +'平移 ('+Math.round(R.panX)+', '+Math.round(R.panY)+') px　俯仰 '+Math.round(R.el)+'°　方位 '+Math.round(azDeg())+'°';
 }
 function resetView(what){
-  if(what!=='pan'){R.el=35.264;az=0;setSlider('sEL',35.264);}
+  if(what!=='pan'){R.el=ISO_EL;az=ISO_AZR;setSlider('sEL',ISO_EL);setSlider('sAZ',ISO_AZ);}
   R.panX=0;R.panY=0;R.zoom=1;syncPan();syncAZ();fillView();
 }
 (function(){
@@ -3439,6 +3534,7 @@ function resetView(what){
   var s=document.getElementById('sAZ');
   s.addEventListener('input',function(){az=parseFloat(s.value)*Math.PI/180;syncAZ();fillView();});
 })();
+document.getElementById('iso').onclick=setIso;
 document.getElementById('btnZen').onclick=function(){resetView('view');};
 document.getElementById('btnPanR').onclick=function(){resetView('pan');};
 document.getElementById('btnRotP').onclick=function(){
@@ -3909,7 +4005,8 @@ function setManual(v){
 document.getElementById('mSphere').onclick=function(){setManual(0);};
 document.getElementById('mEgg').onclick=function(){setManual(1);};
 document.getElementById('reset').onclick=function(){
-  seedStates(R.np,GEO?GEO:mkGeo(0,P.R),seed);tB=0;az=0;overEMA=-0.02;
+  seedStates(R.np,GEO?GEO:mkGeo(0,P.R),seed);tB=0;az=ISO_AZR;overEMA=-0.02;
+  setSlider('sAZ',ISO_AZ);
   setManual(0);lamNow=0;gLam=-9;
 };
 document.getElementById('togp').onclick=function(){
