@@ -17,6 +17,7 @@ build_koilon_app.py
 import base64, io, os, re, sys, hashlib
 import koilon_landing          # 每子页末尾的「落地价值」附录块（2026-11-01），见同目录 koilon_landing.py
 import koilon_coupling         # Ⅵ SEG 页的「koilon 内在运动模式耦合方程」块，见同目录 koilon_coupling.py
+import koilon_wakeman          # Ⅷ 本体页的「Wakeman 1980 手稿 / Hill 球涡」块，见同目录 koilon_wakeman.py
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -555,7 +556,7 @@ BODY_1680 = r"""
 """
 
 BODIES = [
-    dict(view='v9', roman='Ⅷ', short='本体·蛋外鞘', html=BODY_EGG,
+    dict(view='v9', roman='Ⅷ', short='本体·蛋外鞘', html=BODY_EGG + koilon_wakeman.v9_html(),
          bar='黄金极限蛋外鞘 · 呼吸渐变动画',
          file='koilon本体_蛋外鞘与anu/黄金极限蛋外鞘_呼吸渐变动画.html',
          title='黄金极限蛋外鞘 · 呼吸渐变动画'),
