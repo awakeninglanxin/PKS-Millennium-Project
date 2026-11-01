@@ -19,6 +19,7 @@ import koilon_landing          # 每子页末尾的「落地价值」附录块�
 import koilon_coupling         # Ⅵ SEG 页的「koilon 内在运动模式耦合方程」块，见同目录 koilon_coupling.py
 import koilon_selflock         # Ⅵ 页第十一节：φ_n 改成动力学变量（自锁相 / 闭合轨迹），见 koilon_selflock.py
 import koilon_wakeman          # Ⅷ 本体页的「Wakeman 1980 手稿 / Hill 球涡」块，见同目录 koilon_wakeman.py
+import koilon_energy           # Ⅷ 页第六节「能量账」+ 环流/净输出交互，见 koilon_energy.py
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -170,7 +171,7 @@ BODY_EGG = r"""
         </tbody>
       </table>
 
-      <h3 class="sec">二、三个自检闸门（原件自己算的，不是形容词）</h3>
+      <h3 class="sec">二、四个自检闸门（前三条原件自己算的，第 ④ 条是本页补的账）</h3>
       <div class="chain">
         <div class="step"><span class="n">1</span><b>越界 = 0</b>
           <p>统计有多少采样点跑出了外鞘。一旦 &gt; 0，「再循环」这条几何前提就不成立了 ——
@@ -184,6 +185,12 @@ BODY_EGG = r"""
           <p>尖/钝比应与 k<sub>E</sub>(λ) 相等；k·b−1 与 z₀−b 应恒为 0。
              原件在这三处都打了 ✓ —— 它们不是可调参数，是<b>几何自洽的校验位</b>。</p>
           <span class="fml">尖/钝比 ≡ k<sub>E</sub>(λ) ｜ k·b−1 = 0 ｜ z₀−b = 0</span></div>
+        <div class="step" style="border-color:#f0d2c2;background:linear-gradient(180deg,#fffaf6,#fdf1e9)"><span class="n">4</span><b>能量账（本页补的）</b>
+          <p>前三条都是<b>几何</b>闸门，一条能量都没有。补一条：
+             <b>净输出 = 流入 − 流出 − dE/dt</b>。闭环稳态 dE/dt = 0，
+             所以<b>净输出 ⟺ 有净流入</b>；说不出流入是什么，净输出就恒为 0 ——
+             不是「未测出」，是恒等式。详见<a href="#v9">第六节</a>。</p>
+          <span class="fml">净输出 = 流入 − 流出　｜　0 耗散 ⟹ 0 净输出</span></div>
       </div>
 
       <p class="note">
@@ -557,7 +564,7 @@ BODY_1680 = r"""
 """
 
 BODIES = [
-    dict(view='v9', roman='Ⅷ', short='本体·蛋外鞘', html=BODY_EGG + koilon_wakeman.v9_html(),
+    dict(view='v9', roman='Ⅷ', short='本体·蛋外鞘', html=BODY_EGG + koilon_wakeman.v9_html() + koilon_energy.ENERGY,
          bar='黄金极限蛋外鞘 · 呼吸渐变动画',
          file='koilon本体_蛋外鞘与anu/黄金极限蛋外鞘_呼吸渐变动画.html',
          title='黄金极限蛋外鞘 · 呼吸渐变动画'),
@@ -900,7 +907,7 @@ OVERVIEW = r"""
         <tr><td>"越舍越有"是不是原理</td>
           <td><a href="#v8">Ⅶ 双层框架</a>：匹配型曲线的峰在哪，什么时候这句话会变成借口</td></tr>
         <tr><td>再循环的几何本体</td>
-          <td><a href="#v9">Ⅷ 本体 · 蛋外鞘</a>：闭合残差 / 越界 / 尖钝比三个自检闸门；
+          <td><a href="#v9">Ⅷ 本体 · 蛋外鞘</a>：闭合残差 / 越界 / 尖钝比 / <b>能量账</b>四个自检闸门；
               太极的「闭合 + 不对称」= 第 ③④ 环的几何版</td></tr>
         <tr><td>正反旋的手性对</td>
           <td><a href="#v10">Ⅸ 本体 · Anu 正反旋</a>：Aizawa 方程 dθ/dt ≡ d 的定理、
