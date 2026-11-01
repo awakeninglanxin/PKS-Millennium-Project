@@ -198,7 +198,41 @@ ENERGY = r"""
 
       <h4 class="en-h4">六-5　如果底质是「一个以无限速度铺满空间的粒子」</h4>
       <p>
-        这一条来自 Bashar 的物理模型（老师 2026-11-01 转述）：
+        这一条来自 Bashar 的物理模型，<b>不是口耳相传的模糊印象，它有专名、有原文、有四处独立场次</b>：
+        英文叫 <b>the Prime Radiant</b>（Bashar 称这个词出自「our ancient language」）。
+        中文译本不统一 —— 原始辐射／基本辐射／原初辐射，三种都是同一个词。四处原文（逐字，未改一字）：
+      </p>
+      <p style="margin:0 0 9px;padding:8px 12px;border-left:3px solid #d8e4f2;background:#fbfdff;font-size:12.8px;line-height:1.72;color:#3b4a5c">
+        <span style="font-size:11.5px;color:#7b8b9e">2012-05-26 · Four Laws of Creation</span><br>
+        “Imagine that nothing exists but a single particle… <b>Because it is massless, that means it can move at infinite
+        speed. Something that moves at infinite speed can be everywhere all at the same time.</b> Therefore, what might
+        appear to be this particle and that particle… can thus then be understood to be <b>all the same particle moving so
+        fast that it appears next to itself at the same time</b>.”
+      </p>
+      <p style="margin:0 0 9px;padding:8px 12px;border-left:3px solid #d8e4f2;background:#fbfdff;font-size:12.8px;line-height:1.72;color:#3b4a5c">
+        <span style="font-size:11.5px;color:#7b8b9e">2012-06-16 · Anxiety（“The Big Bang” 一节）</span><br>
+        “The idea is what we call or refer to in our ancient language as <b>the Prime Radiant</b>… imagine if you will that
+        there is only one particle and nothing else… <b>it can travel at infinite speed. Nothing holds it back. There are no
+        laws of physics yet</b>… then that means <b>that particle can actually appear to be everywhere at once</b>.”
+      </p>
+      <p style="margin:0 0 9px;padding:8px 12px;border-left:3px solid #d8e4f2;background:#fbfdff;font-size:12.8px;line-height:1.72;color:#3b4a5c">
+        <span style="font-size:11.5px;color:#7b8b9e">2012-12-01 · Teleportation</span><br>
+        “we give you what we have called <b>the prime radiant</b>… a <b>single particle traveling at infinite speed</b>, thus
+        appearing <b>next to itself over and over and over again</b>, appearing to be many particles.”
+      </p>
+      <p style="margin:0 0 9px;padding:8px 12px;border-left:3px solid #d8e4f2;background:#fbfdff;font-size:12.8px;line-height:1.72;color:#3b4a5c">
+        <span style="font-size:11.5px;color:#7b8b9e">2015-06-20 · Mistaken Identity</span><br>
+        “<b>the universe is only one particle. It pretends to be many particles.</b> It appears to be many particles, but it's
+        actually only one particle… <b>it can occupy every single position</b> within that void.”
+      </p>
+      <p class="vsub">
+        出处：以上四段为 Bashar 现场问答的逐字记录（superphysics.org 归档，2012/2015 各场；另有一段
+        Darryl Anka 本人出镜的英文复述见 Buddha at the Gas Pump #236 逐字稿，他用的是
+        「<b>thought experiment</b>」和「<b>the ultimate timesharing framework</b>」）。
+        🔍 检索坑：YouTube 自动字幕常把 <i>prime radiant</i> 听成 <i>“prime radius”</i>，两个词都要试。
+      </p>
+      <p>
+        老师 2026-11-01 口述的版本，与这四处原文逐条对得上：
         <b>宇宙所有物质都由同一个粒子组成；它速度无限，所以「看似在空间的任何一个角落」——那就是 koilon；
         它看似分布均匀且不动，实际是无限速度。</b>
         听着像玄学，但把它拆成四条可判的命题，每条都能单独判，而且<b>判法不一样</b>：
@@ -247,6 +281,17 @@ ENERGY = r"""
         <b>「不可观测的规范选择 / 表象选择」</b>——两个表象给出同一组可观测值，就没有实验能分辨。
         这不丢人：量子力学的海森堡表象与薛定谔表象也是这么共存的。
         但它也意味着：<b>这句话本身不会给出任何可测的预言</b>，能给的预言全在「有限但极大」那个版本里。
+      </p>
+
+      <p class="note">
+        📎 <b>引用须知 —— 必须与上表一起读，否则等于是替原作者加戏</b>：
+        Bashar 在同一批原文里<b>自己两次声明这是比喻</b> ——
+        “this isn't meant to be absolutely literal, but it's the best analogy”（2012-06-16）、
+        “this is simply a symbol… a representational idea”（2015-06-20）；Darryl Anka 本人也称它是
+        “a thought experiment… not necessarily, absolutely representative of what reality is”。
+        ⟹ <b>上面那张表判的是「按字面读」的后果，不是原作者的主张。</b>
+        按作者自述读，它只是「不可观测的表象选择」的另一种说法，不给可测预言；
+        按字面读，才有 ②③④ 那三条否证。<b>两种读法不冲突，但绝不能只引一半。</b>
       </p>
 
       <h4 class="en-h4">六-6　如果 koilon 内部的振动频率是无限的</h4>

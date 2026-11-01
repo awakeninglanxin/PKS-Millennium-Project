@@ -310,7 +310,7 @@ r(θ) = r₀ · [ 1 + ε_r · cos( N·θ − δ* ) ]</div>
       </p>
       <div class="slk" id="slk">
         <div class="slkrow"><label for="slkN">谐波阶 N</label>
-          <input type="range" id="slkN" min="2" max="8" step="1" value="4">
+          <input type="range" id="slkN" min="1" max="8" step="1" value="4">
           <output id="slkNv">4</output></div>
         <div class="slkrow"><label for="slkE">相对失配 ε</label>
           <input type="range" id="slkE" min="0" max="0.50" step="0.01" value="0.20">
@@ -327,7 +327,9 @@ r(θ) = r₀ · [ 1 + ε_r · cos( N·θ − δ* ) ]</div>
             <div>判定　<b id="slkLk">失锁</b></div>
             <div>瓣数　<b id="slkPt">4</b></div>
             <div>每圈残差　<b id="slkRes">—</b></div>
-            <div class="slkhint" id="slkHint">把 K 拖到 N·ε 之上，环带会收成一朵静止的花。</div>
+            <div class="slkhint" id="slkHint">把 K 拖到 N·ε 之上，环带会收成一朵静止的花。
+              滑杆下限已放到 <b>1</b>，只为看 N = 1 / 2 的退化图案；<b>实际配置的粒子数下限是 6</b>（老师 2026-11-01 指定），
+              N 再小只是数学上的玩具。</div>
           </div>
         </div>
       </div>
