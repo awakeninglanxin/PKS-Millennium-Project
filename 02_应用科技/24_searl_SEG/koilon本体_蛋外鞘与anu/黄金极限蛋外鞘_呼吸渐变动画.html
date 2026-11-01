@@ -848,6 +848,11 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
         <span class="std" id="seedInfo"></span>
       </div>
       <div class="hint" id="seedNote"></div>
+      <div class="row">
+        <button class="gh" id="btnMirror">镜像反向 关</button>
+        <span class="std" id="mirInfo"></span>
+      </div>
+      <div class="hint" id="mirNote">环向角速度整体反号（ω → −ω）：轨迹绕轴反向，ρ、z 不动。默认关（关着时逐位等于原版）。</div>
       <div class="hint" id="lkNote"></div>
     </div>
 
@@ -1100,6 +1105,7 @@ function fieldAt(g,Pp,x,y,z,t,out){
   vz+=Pp.J*Math.exp(-r2/(Pp.RJ*Pp.RJ))*(z/Math.sqrt(z*z+dt2));
   vz+=Pp.EPS*z*((Math.cos(0.6*t)*(x*x-y*y)-Math.sin(0.6*t)*(2*x*y))*ir2)-Pp.KZ*t2+Pp.KZ*t3;
   var rq=rho+Pp.RC, w=Pp.KDD*(Pp.OM0/(rq*Math.sqrt(rq)))+Pp.KRR*Pp.WR;
+  w*=(Pp.MIRROR||1);            /* 一键镜像：环向整体反号 */
   out[0]=vr*x/rho-w*y; out[1]=vr*y/rho+w*x; out[2]=vz;
   return out;
 }
@@ -1171,7 +1177,7 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
   var R=Pp.R,J=Pp.J,OM0=Pp.OM0,RC=Pp.RC,EPS=Pp.EPS;
   var invRJ2=1/(Pp.RJ*Pp.RJ),sig2=Pp.SIG*Pp.SIG;
   var KR=Pp.KR,KZ=Pp.KZ,ea2=Pp.EPSA*Pp.EPSA,dt2=Pp.DTANH*Pp.DTANH,RMv=0.005*R;
-  var KD=Pp.KDD,KRR2=Pp.KRR,WRG=Pp.WR;
+  var KD=Pp.KDD,KRR2=Pp.KRR,WRG=Pp.WR,MIR=(Pp.MIRROR||1);   /* 注意：本函数内 R 是局部标量，不能读全局 R.mirror */
   /* 自由内落档（LMOD=1）：L₀ 由「本粒子起点处的原场角速度」定
        ω_场(ρ₀) = KD·Ω₀/(ρ₀+ρ_c)^1.5 + KRR2·W_R,   L₀ = (ρ₀²+ρ_s²)·ω_场(ρ₀)
      ⇒ 起点处两档角速度**逐位相同**（切档不跳），之后 L 守恒：
@@ -1207,7 +1213,7 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
       var vz=2*Z*(1-2*rho2*invF)+J*Math.exp(-r2*invRJ2)*(Z/Math.sqrt(Z*Z+dt2));
       vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2)-KZ*a2+KZ*a3;
       var rq=rho+RC,irr=1/rho,
-          w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);
+          w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);w*=MIR;
       k1x=vr*X*irr-w*Y;k1y=vr*Y*irr+w*X;k1z=vz; }
     { var X=x+h2*k1x,Y=y+h2*k1y,Z=z+h2*k1z,c09=c09b,s09=s09b,c06=c06b,s06=s06b;
       var rho2=X*X+Y*Y+ea2,rho=Math.sqrt(rho2),ir2=1/rho2;
@@ -1224,7 +1230,7 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
       var vz=2*Z*(1-2*rho2*invF)+J*Math.exp(-r2*invRJ2)*(Z/Math.sqrt(Z*Z+dt2));
       vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2)-KZ*a2+KZ*a3;
       var rq=rho+RC,irr=1/rho,
-          w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);
+          w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);w*=MIR;
       k2x=vr*X*irr-w*Y;k2y=vr*Y*irr+w*X;k2z=vz; }
     { var X=x+h2*k2x,Y=y+h2*k2y,Z=z+h2*k2z,c09=c09b,s09=s09b,c06=c06b,s06=s06b;
       var rho2=X*X+Y*Y+ea2,rho=Math.sqrt(rho2),ir2=1/rho2;
@@ -1241,7 +1247,7 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
       var vz=2*Z*(1-2*rho2*invF)+J*Math.exp(-r2*invRJ2)*(Z/Math.sqrt(Z*Z+dt2));
       vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2)-KZ*a2+KZ*a3;
       var rq=rho+RC,irr=1/rho,
-          w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);
+          w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);w*=MIR;
       k3x=vr*X*irr-w*Y;k3y=vr*Y*irr+w*X;k3z=vz; }
     { var X=x+h*k3x,Y=y+h*k3y,Z=z+h*k3z,c09=c09c,s09=s09c,c06=c06c,s06=s06c;
       var rho2=X*X+Y*Y+ea2,rho=Math.sqrt(rho2),ir2=1/rho2;
@@ -1258,7 +1264,7 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
       var vz=2*Z*(1-2*rho2*invF)+J*Math.exp(-r2*invRJ2)*(Z/Math.sqrt(Z*Z+dt2));
       vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2)-KZ*a2+KZ*a3;
       var rq=rho+RC,irr=1/rho,
-          w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);
+          w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);w*=MIR;
       k4x=vr*X*irr-w*Y;k4y=vr*Y*irr+w*X;k4z=vz; }
     var dvx=h6*(k1x+2*k2x+2*k3x+k4x),
         dvy=h6*(k1y+2*k2y+2*k3y+k4y),
@@ -1296,7 +1302,9 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
 /* ==================================================================
  * 4. 状态
  * ================================================================== */
-var R={lmMax:1,tb:5,manualLam:0,manual:false,
+/* R：外鞘半径默认值。以前只写在滑块的 value="4" 上，R.R 在 bind() 跑之前是 undefined；
+   这里显式给 4，任何早于 bind 的读取都不会拿到 NaN。 */
+var R={R:4,lmMax:1,tb:5,manualLam:0,manual:false,
        rs:0.35,el:35.264,lw:1.1,al:0.5,
        np:28,span:20,dt:2.2e-3,stride:6,budget:22,
        /* simLock：相似律锁定（默认开）。开 ⇒ R 一变，J/Ω₀/RC/RJ/SIG/DTANH/EPSA
@@ -1318,6 +1326,8 @@ var R={lmMax:1,tb:5,manualLam:0,manual:false,
           ω = L₀/(ρ²+ρ_s²)，L₀ 由「该粒子起点处的原场角速度」定 ⇒ 切档瞬间速度连续。
           rhoS：软芯半径 ρ_s（只在 angmom 档生效），ρ_s→0 即纯 1/ρ²。 */
        angmom:false,rhoS:0.06,
+       /* mirror：一键镜像。true 时环向角速度整体反号（φ→−φ），轨迹变镜像。 */
+       mirror:false,
        /* seedOrb：粒子起点用「已解出的闭合曲线」还是「固定种子表」。
           关=普通流线（一般不闭合，默认，旧行为）；开=沿闭合曲线取点（首尾相接）。 */
        seedOrb:false,autoRot:true,orbFollow:true,
@@ -3145,6 +3155,31 @@ function setSeedOrb(on){
 }
 document.getElementById('btnSeedOrb').onclick=function(){setSeedOrb(!R.seedOrb);};
 
+/* 一键镜像：环向角速度整体反号 ⟹ 所有轨迹绕轴反向（φ→−φ，ρ 与 z 不变）。
+   代价：已解出的闭合轨道 ORB 是在**旧方向**下 Newton 打靶得到的，反向后作废。
+   只翻环向，不碰径向/轴向 ⟹ (ρ,z) 投影逐位不变，这是本档可被验证的定义。 */
+function setMirror(on){
+  R.mirror=!!on;
+  P.MIRROR=R.mirror?-1:1;          /* 真正的开关量：integrateP / fieldAt 只读这个 */
+  var b=document.getElementById('btnMirror');
+  if(b){b.className='gh'+(R.mirror?' on':'');b.textContent='镜像反向 '+(R.mirror?'开':'关');}
+  var i=document.getElementById('mirInfo');
+  if(i)i.innerHTML=R.mirror?'ω → <b>−ω</b>（绕轴反向）':'ω → +ω（默认方向）';
+  var n=document.getElementById('mirNote');
+  var hadOrb=!!(ORB&&ORB.pts&&ORB.pts.length>=9);
+  if(hadOrb){
+    R.seedOrb=false; ORB=null; orbList=[]; orbN=0;
+    if(n)n.innerHTML='方向已反转 —— 原闭合解是在<b>旧方向</b>下解出来的，已作废，需要重新「🔍 搜索闭合轨道」。';
+  }else if(n){
+    n.innerHTML=R.mirror
+      ? '环向角速度整体反号：轨迹变<b>镜像</b>（ρ、z 不变，只翻 φ）。<b>只翻环向</b>，不是把整幅图左右翻转。'
+      : '已回到默认方向。';
+  }
+  try{ syncSeedUI(); }catch(e){}
+  markDirty(); fillLock();
+}
+document.getElementById('btnMirror').onclick=function(){setMirror(!R.mirror);};
+
 (function(){
   var s=document.getElementById('sRhoS');if(!s)return;
   s.addEventListener('input',function(){
@@ -3960,6 +3995,7 @@ function boot(){
     /* 自由内落档（外部控制 + 探针）：开关状态 / 缓冲快照 / 粒子种子 */
     setAngM:setAngM,angmOn:function(){return R.angmom;},
     setSeedOrb:setSeedOrb,seedOrbOn:function(){return R.seedOrb;},
+    setMirror:setMirror,mirrorOn:function(){return R.mirror;},
     orbReady:function(){return !!(ORB&&ORB.pts&&ORB.pts.length>=9);},
     orbLam:function(){return ORB&&ORB.lam!==undefined?ORB.lam:null;},
     buf:function(i){var n=CN[i]|0;
