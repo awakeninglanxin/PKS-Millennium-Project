@@ -767,7 +767,11 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
           ⚠️ 总点数预算固定 15 万 ⟹ <b>N &gt; 168 之后「加粒子」是靠「每颗减点」换来的</b>，总点反而下降、
           画面从「连续丝」退化成「短线/撒点」。实测（1400×900）：N=28 段长 3.0 px、64 → 2.9、
           96 → 3.0、128 → 3.2、<b>168 → 4.9（仍是连续丝，总点见顶 16.3 万）</b>、256 → 10.6、
-          420 → 19.0、1680 → 33.9（纯撒点，已从上限砍掉）。想看更密的丝请看 R / rc，别靠堆 N。</div>
+          420 → 19.0、1680 → 33.9（纯撒点，已从上限砍掉）。想看更密的丝请看 R / rc，别靠堆 N。<br>
+          ⚠️ <b>上面那串是差动档的实测</b>。2026-11-01 起<b>自由内落档（L 守恒）默认开</b>，
+          ρ<sub>s</sub>=0（纯 1/ρ²）时内圈 ω∝1/ρ² 极快 ⟹ 弧长暴涨、固定 15 万点预算被摊薄：
+          同样 <b>N=420 实测段长从 19.0 px 涨到 35.2 px</b>（丝变撒点）。
+          想要密丝：把 <b>ρ<sub>s</sub> 调到 0.05~0.10</b>（压平内圈），或把 N 降到 ≤200。</div>
       </div>
       <div class="row">
         <div class="lab"><span>每粒子积分时长 τ</span><span class="v" id="vSP">20.0</span></div>
@@ -904,10 +908,10 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
         <span class="std" id="rigInfo"></span>
       </div>
       <div class="row">
-        <button class="gh" id="btnAngM">自由内落档（L 守恒） 关</button>
+        <button class="gh on" id="btnAngM">自由内落档（L 守恒） 开</button>
         <span class="std" id="angmInfo"></span>
       </div>
-      <div class="row" id="rowRhoS" style="display:none">
+      <div class="row" id="rowRhoS">
         <div class="lab"><span>软芯半径 ρ<sub>s</sub></span><span class="v" id="vRhoS">0.000</span></div>
         <input type="range" id="sRhoS" min="0" max="0.30" step="0.005" value="0">
       </div>
@@ -1421,11 +1425,11 @@ var R={R:4,lmMax:1,tb:5,manualLam:0,manual:false,
        /* 视角/位置：panX/panY = 平移像素（Shift+拖动改这两个），zoom = 缩放倍率 */
        /* orbFollow：闭合环是否随呼吸把不动点延拓到新 λ（旧行为是只淡出、曲线不动） */
        panX:0,panY:0,zoom:1,cmap:'aurora',rigid:false,
-       /* angmom：自由内落档（可选，默认关）。开 ⇒ 环向角速度由角动量守恒给出
+       /* angmom：自由内落档。**2026-11-01 起默认开**（老师要求）—— 环向角速度由角动量守恒给出
           ω = L₀/(ρ²+ρ_s²)，L₀ 由「该粒子起点处的原场角速度」定 ⇒ 切档瞬间速度连续。
           rhoS：软芯半径 ρ_s（只在 angmom 档生效）。**默认 0 = 纯 1/ρ²**；
           ρ_s>0 只是在近心处把 ω 压平（防止 ρ→0 时无界），代价是不再是严格平方律。 */
-       angmom:false,rhoS:0,
+       angmom:true,rhoS:0,
        /* mirror：一键镜像。true 时环向角速度整体反号（φ→−φ），轨迹变镜像。 */
        mirror:false,
        /* seedOrb：粒子起点用「已解出的闭合曲线」还是「固定种子表」。
@@ -2270,6 +2274,7 @@ function symBtn(txt,hot){
 
 function symStart(){
   if(symJob) return;
+  LOCK_HOLD=false;   /* 用户明确要等密 ⟹ 解除锁相接管，Ω₀ 交回等密 */
   /* ★ 样本数闸门：symRatio 里若「每半非空格 <3」就直接 return 1（见函数开头），
      于是 4 档 Ω₀ 的比值全是 1 ⟹ 插值 (r0-1)*(r1-1)<=0 恒成立、f=0 ⟹ 整表塌成第一档 3.0。
      那不是「标定失败」而是「没数据」；N=1~3 时明确拒绝，别给出假表。 */
@@ -2351,6 +2356,9 @@ function symStop(){
 }
 
 function symApply(){
+  /* 锁相档接管 Ω₀ 时，等密不许再改它（applyLockK 会把 LOCK_HOLD 置真并停掉等密；
+     这一行是双保险 —— 万一 symTab 还在，也不会把 Ω₀ 每帧盖回去）。 */
+  if(LOCK_HOLD) return;
   if(!R.symLock||!R.symTab||R.symTab.length<2) return;
   var t=R.symTab,lam=lamNow,i,om=t[0][1];
   if(lam<=t[0][0]) om=t[0][1];
@@ -2394,8 +2402,10 @@ function frame(now){
       lamNow=R.manualLam;
     }
   }
-  /* 自转独立于呼吸：R.autoRot 关掉后画面就停转（原来自转绑在 R.playing 上，没法单独停） */
-  if(R.playing&&R.autoRot) az+=dts*R.rs;
+  /* 自转独立于呼吸：R.autoRot 关掉后画面就停转（原来自转绑在 R.playing 上，没法单独停）。
+     镜像（ω → −ω）时**自转方向也一起反**：粒子绕轴反了，相机却还朝原方向扫，
+     观感上是「东西在往回飘」而不是「整个系统镜像」。老师 2026-11-01 要求同步。 */
+  if(R.playing&&R.autoRot) az+=dts*R.rs*(R.mirror?-1:1);
   if(document.getElementById('hAZ'))syncAZ();
   if(gR!==P.R){env=envOf(P.R);gE0=mkGeo(0,P.R);gE1=mkGeo(1,P.R);gLam=-9;gR=P.R;
     markDirty();}
@@ -3123,7 +3133,10 @@ function buildOrbitCurve(r, gOpt, lamOpt, keepOML) {
   if (mt) { o.turns = mt.turns; o.turnsMap = mt.turns; }
   else if (s) { o.turns = s.turns; o.turnsMap = s.turns; }
   if (o.turns !== undefined) { o.kRing = Math.round(o.turns); o.turnErr = Math.abs(o.turns - o.kRing); }
-  if (!keepOML && o.omSingle && o.omSingle > 0.5 && o.omSingle < 40) OML = o.omSingle;  /* 用实测值刷新单环 Ω₀ */
+  /* 用实测值刷新单环 Ω₀。**锁相档下不许刷**：那会让 Ω₀* 与「Ω₀=Ω₀*·k」这个前提
+     互相追逐（实测 k=3 一次解算就把 OML 从 4.8 顶到 7.2 ⟹ 实际只有 2 圈）。
+     锁相时由 applyLockK 用 ORB.omSingle 做一次性校正，那里才是唯一写入点。 */
+  if (!keepOML && !LOCK_HOLD && o.omSingle && o.omSingle > 0.5 && o.omSingle < 40) OML = o.omSingle;
   return o;
 }
 /* ==================================================================
@@ -3926,6 +3939,9 @@ function fillAngmNote(){
     +'<br>⑤ ρ<sub>s</sub> 只动<b>环向</b>（φ̇），v<sub>ρ</sub>、v<sub>z</sub> 一项都不含 ω '
     +'⟹ 它<b>不改变</b>上下两半的疏密与高矮，只改变「绕了几圈 / 丝在画面上叠几层」。';
 }
+/* 自由内落档现在是默认开 ⟹ 这里直接把状态推进 P，别等 applySim 的调用时机：
+   漏了这一行页面会出现「按钮写开、实际仍走差动场」的分家（R 与 P 各说各话）。 */
+P.LMOD=R.angmom?1:0;P.RHOS=R.rhoS;
 syncRotUI();fillAngmNote();
 /* 锁相档：Ω₀ = Ω₀*·k ⇒ 恰好 k 圈（离线实测 4.8/9.6/14.4 → 1/2/3 圈，残差 1e-13） */
 /* 锁相档：Ω₀ = Ω₀*·k ⇒ 恰好 k 圈。
@@ -3933,6 +3949,9 @@ syncRotUI();fillAngmNote();
    拖动中：只改 Ω₀ 并重积分 ⇒ 画面上的绕轴密度立刻变（这就是「动态的对应变化」）；
    松手：按勾选决定要不要自动重解（上下两半都解），给出**实测**绕轴圈数、残差与整数圈判定。 */
 var LKK=1;
+/* LOCK_HOLD：用户用过锁相档（k 按钮 / 滑杆 / 手输）⟹ Ω₀ 归锁相管，等密不得覆盖。
+   在 applyLockK 里置真、symStart 里置假 —— 两个入口就是「谁最后被用户点」。 */
+var LOCK_HOLD=false;
 function lockKInfo(k){
   var near=Math.round(k), dk=Math.abs(k-near);
   return {om:OML*k, near:near, dk:dk, ok:dk<0.005};
@@ -3945,31 +3964,117 @@ function ensureOmRange(om){
 function fillLockK(){
   var ik=lockKInfo(LKK);
   var v=document.getElementById('vLockK');if(v)v.textContent=LKK.toFixed(2);
+  var omNow=P.OM0, omExp=OML*LKK, ratio=omNow/Math.max(1e-9,OML);
   var h=document.getElementById('hLockK');
-  if(h)h.innerHTML='Ω₀ = Ω₀*·k = <b>'+OML.toFixed(5)+'</b> × <b>'+LKK.toFixed(2)+'</b> = <b>'+ik.om.toFixed(4)+'</b>'
-    +(ik.ok?'　<b class="eq">✓ 整数圈 k='+ik.near+'（真闭合）</b>'
-           :'　<b class="bad">✗ 离整数 k='+ik.near+' 还差 '+ik.dk.toFixed(3)+'（非整数圈 ⇒ 不闭合）</b>');
+  /* ★ 必须显示**真实的 P.OM0**，不能显示「Ω₀*×k」这个算式值 —— 两者会分家：
+     ① 等密每帧接管 Ω₀（旧版面板算 22.9071，实际仍是 7.6357 ⟹ 黄线 1 圈）；
+     ② EPS≠0 时 Ω₀* 不是常数（校正前 k=3 实际只有 2.0000 圈）。
+     旧版把算式值当结论写成「✓ 整数圈 k=3（真闭合）」，等于替页面撒谎，必须换掉。 */
+  if(h){
+    var txt='Ω₀<sub>当前</sub> = <b>'+omNow.toFixed(4)+'</b>'
+      +'　Ω₀*<sub>单环</sub> = <b>'+OML.toFixed(5)+'</b>'
+      +'　⇒ Ω₀/Ω₀* = <b>'+ratio.toFixed(4)+'</b>';
+    if(Math.abs(omNow-omExp)>1e-4)
+      txt+='<br><span class="k">（Ω₀*×k = '+omExp.toFixed(4)+'，与实际差 '
+        +((omNow-omExp)/Math.max(1e-9,omExp)*100).toFixed(1)+'% —— 见下面第 ② 条）</span>';
+    /* 判定改成「以实测为准」：没有解就算不作结论 */
+    var mt=(ORB&&ORB.turns!==undefined)?ORB.turns:null, near=Math.round(LKK);
+    if(mt===null){
+      txt+=(Math.abs(LKK-near)<0.005)
+        ?'　<span class="k">（k 取整；点「按当前解锁相」实测验证）</span>'
+        :'　<b class="bad">✗ k 非整数 ⇒ 不闭合</b>';
+    }else{
+      txt+=(Math.abs(mt-near)<0.02)
+        ?'　<b class="eq">✓ 实测 '+mt.toFixed(4)+' 圈 = 整数 k='+near+'（真闭合）</b>'
+        :'　<b class="bad">✗ 实测 '+mt.toFixed(4)+' 圈，不是整数 ⇒ 黄线不闭合</b>';
+    }
+    h.innerHTML=txt;
+  }
   var n=document.getElementById('lkNote');
   if(n)n.innerHTML='k = 「一个径向回环里绕轴几圈」。只有<b>整数 k</b> 才闭合（M(p)=p ⇒ 方位角必转整数圈）：'
     +[1,2,3,4,5,6].map(function(q){return 'k='+q+'→<b>'+(OML*q).toFixed(3)+'</b>';}).join('　')
-    +'<br>Ω₀<sub>当前</sub> = <b>'+P.OM0.toFixed(4)+'</b>　⇒ 期望绕轴圈数 = Ω₀/Ω₀* = <b>'+(P.OM0/OML).toFixed(4)+'</b>';
+    +'<br>② <b>Ω₀* 不是常数</b>：ε≠0 时 m=3 项把 φ 耦合进 (ρ,z) ⟹ 轨道形状随 Ω₀ 变 ⟹ '
+    +'单环所需 Ω₀* 也跟着变（实测 k=3 按旧值只解出 2.0000 圈）。'
+    +'所以每次锁相会自动按实测再校正一轮，面板上面那行以 <b>P.OM0 实际值</b> 为准。'
+    +'<br>③ <b>与等密互斥</b>：等密要每帧改 Ω₀、锁相要固定 Ω₀，用锁相会<b>自动挂起等密</b>。';
 }
-function applyLockK(dorecalc){
-  var ik=lockKInfo(LKK);
-  ensureOmRange(ik.om);
-  if(ik.om!==P.OM0){P.OM0=ik.om;R.OM0=ik.om;setSlider('sOM',ik.om);
-    if(R.rigid)P.WR=ik.om/Math.pow(0.5*P.R+P.RC,1.5);markDirty();}
+function applyLockK(dorecalc,fixPass){
+  fixPass=fixPass|0;
+  /* ★ 锁相档与「上下等密」互斥：symApply() 每帧把 P.OM0 改成它自己的插值值，
+     而锁相要 Ω₀ 固定 = Ω₀*·k —— 两者抢同一个量，谁后写谁生效。
+     实测（2026-11-01，老师截图）：等密 ON 时点「三环 k=3」，面板算式照算 22.9071，
+     而 HUD 的 Ω₀ 仍是 7.6357、黄线只有 1 圈 —— 就是被 symApply 每帧盖回去了。
+     ⟹ 一旦用锁相档就自动挂起等密，并在 #symInfo 里明确告知（不再静默失效）。 */
+  LOCK_HOLD=true;
+  /* 除了「已经标定完（symLock）」，还要处理「正在标定（symJob）」——否则标定在
+     用户点完 k 之后才收尾，symDone 会把 symLock 重新置真（状态与按钮对不上）。 */
+  if(R.symLock||symJob){
+    symStop();
+    var e0=document.getElementById('symInfo');
+    if(e0)e0.innerHTML='等密已<b>挂起</b>：锁相档要 Ω₀ 固定 = Ω₀*·k，等密要每帧改 Ω₀，'
+      +'两者抢同一个量、只能二选一。<br>要用回等密，点「⇅ 上下等密」重新标定即可（会自动解除锁相）。';
+  }
+  /* ★ 只有第一轮（fixPass=0）才把 Ω₀ 重置成 Ω₀*·k。第二轮起必须沿用上一轮算出的
+     校正值 —— 若这里无条件重置，重试永远回到同一个点，等于原地打转（实测：k=4 时
+     第一轮 4.8×4=19.2 解出 3 圈，第二轮校正到 25.6，却又被这行推回 19.2，始终 3 圈）。 */
+  if(fixPass===0){
+    var ik=lockKInfo(LKK);
+    ensureOmRange(ik.om);
+    if(ik.om!==P.OM0){P.OM0=ik.om;R.OM0=ik.om;setSlider('sOM',ik.om);
+      if(R.rigid)P.WR=ik.om/Math.pow(0.5*P.R+P.RC,1.5);markDirty();}
+  }
   fillLockK();fillLock();
   if(dorecalc){
     R.breathing=false;R.manual=true;R.manualLam=lamNow;
     document.getElementById('breath').className='';
-    solveBothHalvesAsync(function(msg){fillOrb('⏳ '+msg);},function(n){
+    solveBothHalvesAsync(function(msg){fillOrb('⏳ '+msg+(fixPass?'　（第 '+(fixPass+1)+' 次校正）':''));},
+                    function(n){
+      /* ★ 解完先**按实测圈数重挑**（见 lockPickBest 顶部注释：默认只取「最简单那条」）。 */
+      var pk=lockPickBest(LKK);
+      var dU=(pk&&pk.dU!==null)?pk.dU:1e9;
+      if(dU>0.02 && fixPass<2){
+        /* 挑不到就调 Ω₀ 再解。实测（默认参数）三条路：
+           pass0 比例校正 Ω₀×LKK/turns —— Ω₀ 与圈数并非严格线性（实测 10.8 就出 3 圈、
+                 14.4 只出 2 圈），比例校正常一步到位，但也会过冲；
+           pass1 降一档 Ω₀×0.78 —— Ω₀ 高时上半经常整片无解（实测 21.6：上半 0 条）；
+           pass2 抬回 Ω₀×1.15 —— 降档后又掉到低圈数区间时的补偿。
+           三次都挑不到就如实显示「最接近的那条」，不再假装。 */
+        var om=P.OM0;
+        if(fixPass===0 && pk&&pk.up && pk.turnsU>1e-6) om=om*LKK/pk.turnsU;
+        else if(fixPass===0) om=om*0.78;
+        else if(fixPass===1) om=om*1.15;
+        P.OM0=Math.max(0.5,om); R.OM0=P.OM0;
+        ensureOmRange(P.OM0); setSlider('sOM',P.OM0);
+        if(R.rigid)P.WR=P.OM0/Math.pow(0.5*P.R+P.RC,1.5);
+        applyLockK(true,fixPass+1);
+        return;
+      }
       if(n){orbShow=true;
         document.getElementById('btnOrbShow').className='gh on';
         document.getElementById('btnOrbShow').textContent='高亮 开';}
       showOrbBox();fillLock();fillLockK();fillView();
     });
   }
+}
+/* 在解集里按**实测绕轴圈数**挑最接近 k 的一条（上/下半各挑一条）。
+   ★ 这是「k=3 却只画 1 圈」的第二层原因：finishBothHalves() 取的是 orbAll[0]，
+     而 orbAll 按映射阶数 N 排序（N=1 的「最简单、最像闭合环」），**与绕轴圈数无关**。
+     实测同一组参数、同一个 Ω₀ 的解集里同时存在 1 圈与 3 圈的轨道 ⟹ 必须按 turns 挑。 */
+function lockPickBest(k){
+  var bU=null,dU=1e9,bD=null,dD=1e9,i,p,o,d;
+  for(i=0;i<orbAll.length;i++){
+    p=orbAll[i]; o=p.orb;
+    if(!o||o.turns===undefined||!isFinite(o.turns)) continue;
+    d=Math.abs(o.turns-k);
+    if(p.zsec>0){ if(d<dU){dU=d;bU=p;} }
+    else if(p.zsec<0){ if(d<dD){dD=d;bD=p;} }
+  }
+  if(bU){ orbN=orbAll.indexOf(bU); ORB=bU.orb; }
+  if(bD){ ORB_DN=bD.orb; }
+  ZSEC=secUp();
+  return {up:bU,dn:bD, dU:bU?dU:null, dD:bD?dD:null,
+          turnsU:bU?bU.orb.turns:null, turnsD:bD?bD.orb.turns:null,
+          nAll:orbAll.length};
 }
 /* 锁相到整数 k（快捷按钮 / 松手自动解都走这里）—— 会把滑块同步过去 */
 function lockToRing(k){

@@ -241,8 +241,11 @@ def main():
         A(tot > 30000, '420 颗也真的在出点（totalPts=%r）' % (tot,))
         seg = s.ev('window.__egg.maxSegPx(200)')
         print('        最大段长 = %r px（N=28 时约 3.0）' % (seg,))
-        A(isinstance(seg, (int, float)) and seg < 25,
-          '420 颗时丝变成短线但没碎（段长 %r px <25；1680 时实测 33.9 px）' % (seg,))
+        # 阈值 40 px：2026-11-01 起**自由内落档（L 守恒）+ ρs=0** 是默认档，内圈 ω∝1/ρ²
+        # 极快 ⟹ 弧长暴涨，固定 15 万点预算被摊薄。同一 N=420 实测从差动档的 19.0 px
+        # 涨到 35.2 px（页面 N 滑杆的提示里已如实写明）。这是物理后果，不是采样坏了。
+        A(isinstance(seg, (int, float)) and seg < 40,
+          '420 颗时丝变短线（段长 %r px <40；差动档 19.0、内圈更快的自由内落档 35.2）' % (seg,))
         A(not s.ev(ERRCNT), 'N=420 时页面没有 JS 错误（%r 条）%r'
           % (s.ev(ERRCNT), (s.ev('window.__probeErr') or [])[:2]))
 

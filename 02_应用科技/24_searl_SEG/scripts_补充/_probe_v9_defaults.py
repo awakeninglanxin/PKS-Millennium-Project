@@ -46,8 +46,14 @@ PROBE = r"""
   A(E.mirrorOn()===false, '镜像反向默认关');
   A(E.P.MIRROR===undefined || E.P.MIRROR===1, 'P.MIRROR 默认未翻（' + E.P.MIRROR + '）');
   A(E.seedOrbOn()===false, '轨迹种子默认「普通流线」');
-  A(E.angmOn()===false, '自由内落档默认关');
-  A(P.LMOD===0, 'LMOD 默认 0（走场角速度）实测 '+P.LMOD);
+  /* 2026-11-01 起**需求反转**：老师要求「自由内落档（L 守恒）开」作为网页默认设置。
+     所以这里断言的是「默认开」，与旧版相反 —— 不是页面回退。 */
+  A(E.angmOn()===true, '自由内落档默认开（2026-11-01 起）');
+  A(P.LMOD===1, 'LMOD 默认 1（走 L 守恒环向）实测 '+P.LMOD);
+  A((document.getElementById('btnAngM')||{}).className.indexOf('on')>=0,
+    '按钮「自由内落档（L 守恒） 开」带 on 高亮');
+  A(getComputedStyle(document.getElementById('rowRhoS')).display!=='none',
+    'ρs 软芯半径那一行默认可见');
   A(P.KDD===1 && P.KRR===0, '差动档 KDD=1 / KRR=0 实测 '+P.KDD+' / '+P.KRR);
   A(document.getElementById('btnMirror'), '面板里已有「镜像反向」按钮');
 
