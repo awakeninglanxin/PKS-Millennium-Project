@@ -605,7 +605,7 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
     <button id="anaBar" class="gh" title="红青立体：戴红青眼镜看（左红右青），可在参数面板调视差强度">🔴 红青 3D</button>
     <button id="themeb" class="gh">亮色</button>
     <button id="btnGif" class="gh" title="把当前动画的**一个呼吸周期**录成 GIF（自动压到 5 MB 以内）">🎞 导出 GIF</button>
-    <button id="btnSym" class="gh" title="按当前参数现场标定 Ω₀(λ)，让正视图里**上半与下半的覆盖区密度一样**（λ 0→1 全过程跟踪）。再点一次关闭并恢复原 Ω₀。">⇅ 上下等密</button>
+    <button id="btnSym" class="gh" title="默认开启。按当前参数现场标定 Ω₀(λ)，让正视图里**上半与下半的整幅线密度一样**（λ 0→1 全过程跟踪）。再点一次关闭并恢复原 Ω₀。">⇅ 上下等密</button>
     <div class="spacer"></div>
     <button id="tog" class="gh">⚙ 参数面板</button>
   </div>
@@ -2034,6 +2034,9 @@ window.__eggGif={start:gifStart,build:gifBuild,pal:gifMakePal,lut:gifMakeLut,
  *        再在跨 1 的区间线性插值；呼吸时按 λ 查表插值实时改 P.OM0。
  *   成本：4 颗 × 2 次积分/评估 × 15 次 ≈ 2~4 s，分帧执行、按钮显示进度。
  * ================================================================== */
+/* 上下等密是否**默认开启**（老师 2026-11-01 指定）：默认 true。
+   探针 / 对照实验要拿「未接管的 Ω₀」时，在 URL 上加 ?symlock=0 或 ?nosym=1 关掉。 */
+var SYM_DEF=!/[?&](symlock=0|nosym=1)(&|$)/.test(location.search||'');
 var SYM_LAM=[0.20,0.45,0.70,0.95];
 var SYM_OM=[3.0,4.5,6.0,8.0];
 var symJob=null;
@@ -2139,7 +2142,9 @@ function symDone(){
   var s=R.symTab.map(function(a){return a[0].toFixed(2)+'→'+a[1].toFixed(2);}).join('　');
   symBtn('⇅ 等密 ON',true);
   var el=document.getElementById('symInfo');
-  if(el) el.innerHTML='已按当前参数标定：'+s+'<br>Ω₀ 的滑杆值会随呼吸自动变（此模式下被接管）。';
+  if(el) el.innerHTML='已按当前参数标定：'+s
+    +'<br>Ω₀ 的滑杆值会随呼吸自动变（此模式下被接管）。'
+    +'<br>改了 rc / R / J / EPS 之后请再点一次按钮重标定（这张表是按标定那一刻的参数算的）。';
 }
 
 function symStop(){
@@ -2178,8 +2183,9 @@ document.getElementById('btnSym').onclick=function(){
   if(symJob){ return; }
   if(R.symLock) symStop(); else symStart();
 };
-window.__eggSym={start:symStart,stop:symStop,ratio:symRatio,
-                 state:function(){return {lock:!!R.symLock,tab:R.symTab,job:!!symJob};}};
+window.__eggSym={start:symStart,stop:symStop,ratio:symRatio,def:SYM_DEF,
+                 state:function(){return {lock:!!R.symLock,tab:R.symTab,job:!!symJob,
+                                          def:SYM_DEF,om0:R.symOm0};}};
 
 function frame(now){
   var dtms=now-lastT;lastT=now;
@@ -4534,6 +4540,9 @@ function boot(){
   };
   setInterval(function(){fillChk();fillSamp();},600);
   requestAnimationFrame(frame);
+  /* 「上下等密」默认开启：等首帧画出来再标定，别挡住预热 / 首屏。
+     标定本身分帧跑（symStep 每个 setTimeout 一个 λ 点），约 7~9 s，按钮会显示进度。 */
+  if(SYM_DEF) setTimeout(function(){ if(!R.symLock&&!symJob) symStart(); },900);
 }
 buildPal();
 showWarmThenBoot();
