@@ -17,6 +17,7 @@ build_koilon_app.py
 import base64, io, os, re, sys, hashlib
 import koilon_landing          # 每子页末尾的「落地价值」附录块（2026-11-01），见同目录 koilon_landing.py
 import koilon_coupling         # Ⅵ SEG 页的「koilon 内在运动模式耦合方程」块，见同目录 koilon_coupling.py
+import koilon_selflock         # Ⅵ 页第十一节：φ_n 改成动力学变量（自锁相 / 闭合轨迹），见 koilon_selflock.py
 import koilon_wakeman          # Ⅷ 本体页的「Wakeman 1980 手稿 / Hill 球涡」块，见同目录 koilon_wakeman.py
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -126,7 +127,7 @@ MODULES = [
                '判别格里显示的结论不同，这就是那个"异常点"。',
                '拖 <b>负阻维持比 r</b>：击穿后维持电压越低，发光掉得越快，但转速不受影响。',
                '拖 <b>负载 κ_L</b> 找共振峰：如果峰值真的存在且对应 κ_L 稳定，那 ω_k 就是一个可测的常数。'],
-         after=koilon_coupling.V7_COUPLING),
+         after=koilon_coupling.V7_COUPLING + koilon_selflock.SELF_LOCK),
     dict(key='m7', view='v8', roman='Ⅶ', file='07_Koilon双层框架说明.html',
          name='双层框架 · 物理层 / 诠释层', short='双层框架',
          sub='把"可测、可错"的部分与"不可证、但可保留"的部分分开写。两层各自站得住，不互相拖累。',
