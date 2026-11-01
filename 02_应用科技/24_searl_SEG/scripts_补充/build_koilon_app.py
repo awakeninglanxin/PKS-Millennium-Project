@@ -15,6 +15,7 @@ build_koilon_app.py
   python scripts_补充/build_koilon_app.py --dry      # 只报体积
 """
 import base64, io, os, re, sys, hashlib
+import koilon_landing          # 每子页末尾的「落地价值」附录块（2026-11-01），见同目录 koilon_landing.py
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -1367,6 +1368,8 @@ def main():
                .replace('<!--__VIEWS__-->', build_views())
                .replace('<!--__MODSRC__-->', build_sources()))
     assert '<!--__' not in html, '还有未替换的占位符'
+    # 落地价值：按 section 边界注入（不碰任何子页原有内容，也不产生 <table>）
+    html = koilon_landing.inject(html)
     data = html.encode('utf-8')
     if '--dry' in sys.argv:
         print('dry: %d B' % len(data))
