@@ -1,17 +1,33 @@
 # -*- coding: utf-8 -*-
-"""sync_egg_dual.py —— 把「黄金极限蛋外鞘_呼吸渐变动画.html」从主落点同步到副本落点
+"""sync_egg_dual.py —— 【已停用 · 2026-11-02 单落点收敛】
 
-⚠️ 两个落点**不是硬链接**，且各自的「关联站点」导航 href 不同（相对路径不同），
-   所以不能直接 cp：直接 cp 会把副本的导航也换成主落点的，点开就 404。
+历史作用：把「黄金极限蛋外鞘_呼吸渐变动画.html」从主落点同步到副本落点，
+         只替换「<div id="navB"> … </div>」段以保住副本的相对导航。
 
-本脚本的做法：
-   1. 以主落点文件为准；
-   2. 只把「<div id="navB"> … </div>」这一段换成**副本现有的**那一段；
-   3. 其余字节完全照抄（行尾、BOM、体积逐字节保留）。
+为什么停用
+----------
+2026-11-02 全盘取证：同名页面曾有 11 份、3 个 inode（nlink 9 的 v9.30 一份字节
+被 9 处硬链接共享 ⟹ 8 处导航必死链；另有 1 份 10-31 的陈旧 245,553 B）。
+已全部送回收站，全盘只剩**唯一正本**：
 
-用法：
-   py -3.12 scripts_补充/sync_egg_dual.py --dry     # 只报差异，不写
-   py -3.12 scripts_补充/sync_egg_dual.py           # 真写
+    D:/AAA我的文件/PKS_千禧难题_GitHub版/02_应用科技/24_searl_SEG/
+        koilon本体_蛋外鞘与anu/黄金极限蛋外鞘_呼吸渐变动画.html
+
+原副本落点 D:/AAA我的文件/螺旋混沌吸引子/ 已整体搬进 02_应用科技/螺旋混沌吸引子/，
+并在原位置留了目录联接（junction）；该目录里现在只有一份 2 KB 的**跳转页**。
+若本脚本再被跑一次，它会把那 2 KB 跳转页覆盖成 448 KB 正文 ⟹ 又出现第二个落点。
+
+守卫
+----
+脚本开跑前先验副本：体积 < 50,000 B 或找不到 navB 段 ⟹ 直接判为「跳转页/非正文」，
+拒绝写入并退出码 3。主落点缺失同样退出。
+
+用法
+----
+   py -3.12 scripts_补充/sync_egg_dual.py --dry     # 只体检，不写
+   py -3.12 scripts_补充/sync_egg_dual.py           # 默认也会被守卫挡下（除非 --force）
+
+真要恢复双落点，先删掉这条守卫，并想清楚「哪一份是正本」。
 """
 import hashlib
 import os
@@ -22,6 +38,7 @@ MAIN = r"D:/AAA我的文件/PKS_千禧难题_GitHub版/02_应用科技/24_searl_
 COPY = r"D:/AAA我的文件/螺旋混沌吸引子/黄金极限蛋外鞘_呼吸渐变动画.html"
 
 NAV_RE = re.compile(rb'<div id="navB">.*?</div>', re.S)
+BODY_MIN = 50000          # 正文页最小体积；低于此值必是跳转页/占位页
 
 
 def md5(b):
@@ -30,26 +47,38 @@ def md5(b):
 
 def main():
     dry = '--dry' in sys.argv
+    force = '--force' in sys.argv
+
     if not os.path.exists(MAIN):
-        print('主落点不存在:', MAIN)
+        print('[FAIL] 主落点不存在:', MAIN)
         return 1
     if not os.path.exists(COPY):
-        print('副本落点不存在:', COPY)
-        return 1
+        print('[OK] 副本落点已不存在 —— 单落点状态，无需同步')
+        print('     正本:', MAIN)
+        return 0
 
     a = open(MAIN, 'rb').read()
     b = open(COPY, 'rb').read()
 
+    # ---- 守卫：副本必须是「正文页」才允许同步 ----
+    if len(b) < BODY_MIN and not force:
+        print('[STOP] 副本只有 %d B（< %d B），判定为跳转页/占位页。' % (len(b), BODY_MIN))
+        print('       副本:', COPY)
+        print('       全站已收敛为单落点，再同步会重新制造第二个落点。')
+        print('       确实要恢复双落点请加 --force，并自行确认哪一份是正本。')
+        return 3
+
     ma = NAV_RE.search(a)
     mb = NAV_RE.search(b)
     if not ma or not mb:
-        print('找不到 navB 段：main=%s copy=%s' % (bool(ma), bool(mb)))
-        return 1
+        print('[STOP] 找不到 navB 段：main=%s copy=%s' % (bool(ma), bool(mb)))
+        if not force:
+            return 3
 
     nav_a = ma.group(0)
     nav_b = mb.group(0)
     if nav_a == nav_b:
-        print('两边导航已经一致（同源？）—— 仍按副本导航写入')
+        print('[WARN] 两边导航段已一致（疑似同源/硬链接）—— 仍按副本导航写入')
 
     out = a[:ma.start()] + nav_b + a[ma.end():]
 
@@ -65,7 +94,10 @@ def main():
         print('[dry] 未写入')
         return 0
 
-    open(COPY, 'wb').write(out)
+    with open(COPY, 'r+b') as f:
+        f.seek(0)
+        f.write(out)
+        f.truncate()
     print('已写入副本')
     back = open(COPY, 'rb').read()
     print('校验   : %8d B  LF=%-5d md5=%s' % (len(back), back.count(b'\n'), md5(back)))
