@@ -104,6 +104,45 @@ body.light canvas#cv{background:transparent}
    ⇒ 只有 !important 才压得住（展开时 .off 一移除，内联高度自动恢复） */
 #wres.off{height:auto!important;max-height:none!important}
 body.light #wres{box-shadow:0 14px 44px rgba(60,80,120,.24)}
+/* ═══ SEG 三层磁压 / 方案 B·C「左栏数据窗」（v9.28，老师 2026-11-02）
+   位置 = 「曲速引擎演算·结果」正下方，同样可收起 / 可拖动 / 可拖右下角改大小。
+   真正的可用高度由 fitSres() 运行时算（#wres 底边 + 8 → min(#nav,#prof) 顶边 − 6）。 */
+#sres{position:fixed;left:12px;top:430px;width:300px;z-index:29;
+  display:flex;flex-direction:column;max-height:max(110px,calc(100vh - 700px));
+  background:var(--panelbg);border:1px solid var(--line2);border-radius:9px;
+  box-shadow:0 14px 44px rgba(0,0,0,.45);
+  font-size:11px;color:var(--ink3);overflow:hidden}
+#sresH{display:flex;align-items:center;gap:5px;padding:6px 9px;flex:none;
+  border-bottom:1px solid var(--line);background:var(--bg3);color:var(--ink2);
+  font-weight:600;letter-spacing:.3px;
+  cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
+#sresH.grabbing{cursor:grabbing}
+#sresH .std{font-weight:400;color:var(--ink5);letter-spacing:0;font-size:10px}
+#sresH .tg{margin-left:auto;color:var(--ink5);flex:none}
+#sresB{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#sres .warp-out{margin:0;padding:8px 10px}
+#sres.off #sresB{display:none}
+#sres.off #sresH{border-bottom:0}
+#sres.off{height:auto!important;max-height:none!important}
+#sres.off .frz{display:none}
+body.light #sres{box-shadow:0 14px 44px rgba(60,80,120,.24)}
+/* 小控件区：标签 | 滑条 | 读数 = 三列一行（左栏只有 300 px，行高必须压到 ~14 px） */
+.segctl{display:grid;grid-template-columns:36px 1fr 46px;gap:2px 5px;align-items:center;
+  margin:0 0 5px;font-size:10px;color:var(--ink4)}
+.segctl .k2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.segctl input[type=range]{width:100%;margin:0;height:12px}
+.segctl .sv{color:var(--ink2);font-variant-numeric:tabular-nums;text-align:right;font-size:10px}
+.segctl select{grid-column:1/4;width:100%;background:var(--bg2);color:var(--ink2);
+  border:1px solid var(--line2);border-radius:6px;padding:1px 3px;font-size:10px}
+#sres hr{border:0;border-top:1px solid var(--line);margin:7px 0}
+#sres .tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
+  font-size:10.5px;margin:2px 0 1px}
+#sres .tbl th{color:var(--ink5);font-weight:400;text-align:right;padding:0 2px}
+#sres .tbl th:first-child{text-align:left}
+#sres .tbl td{color:var(--ink2);text-align:right;padding:0 2px}
+#sres .tbl td:first-child{text-align:left;color:var(--ink4)}
+.warp-out .fake{color:var(--hot)}       /* 示意 / 已被物理否决 */
+.warp-out .real{color:var(--ok)}       /* 可一行验算的真公式 */
 #warm{position:absolute;inset:0;background:var(--bg);display:flex;align-items:center;
   justify-content:center;flex-direction:column;gap:10px;color:var(--ink3);font-size:12px;z-index:9}
 #warm .bw{width:220px;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
@@ -626,6 +665,42 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
         <span class="tg" id="wresTg">▾</span>
       </div>
       <div id="wresB"><div class="warp-out" id="wout">计算中…</div></div>
+    </div>
+    <!-- SEG 三层磁压 / 方案 B·C 数据窗：同样可收起·可拖动·可拖右下角改大小。
+         数据源 = 归档_元宝回答_kN0L3WKMMXh5_20261102/ 的 02（A/B/C）与 03（SEG 三环）。 -->
+    <div id="sres">
+      <div id="sresH" title="按住标题栏拖动浮窗 · 点击收起/展开 · 拖右下角改大小（双击复位）">
+        <span>🧲 SEG 三层磁压 · 方案 B/C</span>
+        <span class="std">实时</span>
+        <span class="tg" id="sresTg">▾</span>
+      </div>
+      <div id="sresB">
+        <div class="warp-out" style="padding-bottom:0">
+          <div class="segctl">
+            <span class="k2" title="外环半径；内/中/外 = r_out/3、2r_out/3、r_out">r<sub>out</sub></span>
+            <input type="range" id="sSRO" min="0.3" max="3" step="0.01" value="0.9">
+            <span class="sv" id="vSRO">0.90 m</span>
+            <span class="k2" title="喷口 / 包覆面磁场强度">B₀</span>
+            <input type="range" id="sSBO" min="0.1" max="10" step="0.05" value="2">
+            <span class="sv" id="vSBO">2.00 T</span>
+            <span class="k2" title="偏心量 e = 环心相对磁轴的偏移 / 外环半径（0…1）">偏心 e</span>
+            <input type="range" id="sSEO" min="0" max="1" step="0.001" value="0.02">
+            <span class="sv" id="vSEO">0.020</span>
+            <span class="k2" title="喷口/包覆扇区个数；0 = 轴对称（净侧推力严格 0）">阶数 m</span>
+            <input type="range" id="sSMO" min="0" max="12" step="1" value="0">
+            <span class="sv" id="vSMO">0 阶</span>
+            <select id="selSMech" title="C 磁帆：F=p·S（磁压×面积）；B 磁喷嘴：F=½B₀Ir_j（洛伦兹力）">
+              <option value="C" selected>机制 C · 磁帆 F = p·S</option>
+              <option value="B">机制 B · 磁喷嘴 F = ½B₀Ir_j</option>
+            </select>
+            <select id="selSCur" title="产生 B₀ 所需的线圈电流：元宝口径直接取 4.6×10⁵ A；实算按螺线管 N·I=B₀L/μ₀">
+              <option value="doc" selected>电流口径 · 元宝 4.6×10⁵ A</option>
+              <option value="coil">电流口径 · 螺线管实算</option>
+            </select>
+          </div>
+        </div>
+        <div class="warp-out" id="sout" style="padding-top:0">计算中…</div>
+      </div>
     </div>
     <div id="warm"><div id="warmt">正在按 λ=0 积分初始外鞘…</div>
       <div class="bw"><div class="bi" id="warmi"></div></div></div>
@@ -6003,6 +6078,188 @@ requestAnimationFrame(warpLoop);
 /* 呼吸开关会立刻改写 lamNow（关闭时锁到当前值）⇒ 补一次刷新，
    否则面板停在旧呼吸相位（aizawa 2026-10-15 踩过：Reff 2.061 ≠ 2.612） */
 btnB.addEventListener('click',function(){warpUpd();});
+/* ==================================================================
+ * 11f. SEG 三层磁压 / 方案 B·C「左栏数据窗」（v9.28，老师 2026-11-02）
+ *    数据源 = 归档_元宝回答_kN0L3WKMMXh5_20261102/02（A/B/C 三方案）+ 03（SEG 三环 12/22/32）。
+ *    🔴 三类口径必须分开标、不许混：
+ *      real  磁压 p=B²/2μ₀、磁帆 F=p·S、磁喷嘴 F=½B₀I·r_j、安匝 N·I=B₀L/μ₀、
+ *            焦耳热 I²R、卡诺 COP=Tc/(T_amb−Tc) —— 每条都能一行验算
+ *      model 侧推力 F_side：本页自己加的对称性推论（判据见面板），元宝原文没有这一条
+ *      fake  Tc 随外环质量占比抬升 —— 元宝 03 §3 已明确否决，只留作对照
+ *    老师原话要的四样（侧推力 / 磁压 / 质量梯度 / 临界 Tc / 线圈电流）全在这里。
+ * ================================================================== */
+var SEG={rout:0.9,B0:2.0,e:0.02,m:0,mech:'C',cur:'doc'};
+var SEGK={RJET:0.1923,IDOC:4.6e5,TURN:200,LEN:0.30,WIRE:0.010,RHOCU:1.68e-8,
+          TC:92.0,TAMB:300.0,QLEAK:50.0,MS:[4.25,4.50,10.75],NS:[12,22,32],G0:9.80665};
+function segCalc(){
+  var K=SEGK,MU0=4*Math.PI*1e-7;
+  var r=[SEG.rout/3,SEG.rout*2/3,SEG.rout],i;
+  var o={r:r,B:[],p:[],S:[],F:[],sig:[],M:K.MS,N:K.NS};
+  var Fsum=0;
+  for(i=0;i<3;i++){
+    var B=SEG.B0*Math.pow(K.RJET/r[i],2);      /* B ∝ r⁻²（03 §2） */
+    var p=B*B/(2*MU0);                         /* 磁压 p=B²/2μ₀ */
+    var S=2*Math.PI*r[i]*r[i];                 /* 半球包覆面积 2πr² */
+    o.B.push(B);o.p.push(p);o.S.push(S);o.F.push(p*S);
+    o.sig.push(K.MS[i]/(2*Math.PI*r[i]));      /* 环线密度 kg/m */
+    Fsum+=p*S;
+  }
+  o.Mtot=K.MS[0]+K.MS[1]+K.MS[2];
+  o.pRatio=o.p[0]/o.p[2];
+  o.Fsum=Fsum;
+  o.share=[K.MS[0]/o.Mtot,K.MS[1]/o.Mtot,K.MS[2]/o.Mtot];
+  o.grad1=(o.sig[1]-o.sig[0])/(r[1]-r[0]);
+  o.grad2=(o.sig[2]-o.sig[1])/(r[2]-r[1]);
+  /* 线圈：安匝 N·I = B₀L/μ₀ 是硬指标（与绕几匝无关） */
+  o.NI=SEG.B0*K.LEN/MU0;
+  o.Icoil=o.NI/K.TURN;
+  o.I=(SEG.cur==='doc')?K.IDOC:o.Icoil;
+  o.llen=K.TURN*2*Math.PI*r[2];
+  o.Aw=Math.PI*K.WIRE*K.WIRE/4;
+  o.Rc=K.RHOCU*o.llen/o.Aw;
+  o.Pj=o.I*o.I*o.Rc;
+  o.PjIdeal=o.Icoil*o.Icoil*o.Rc;
+  o.J=o.I/o.Aw/1e6;                            /* A/mm² */
+  /* 临界温度 / 制冷（真热力学）+ 示意项 */
+  o.Tc=K.TC;o.dT=K.TAMB-K.TC;o.cop=o.Tc/o.dT;o.Pcool=K.QLEAK/o.cop;
+  o.share3=o.share[2];
+  o.TcFake=K.TC+16*(o.share3/0.551);           /* 示意：占比 55.1% ⟹ +16 K */
+  /* 侧推力（model）：F₁ = 一个方向的整机推力 */
+  o.F1=(SEG.mech==='C')?Fsum:0.5*SEG.B0*o.I*K.RJET;
+  var m=Math.round(SEG.m),e=SEG.e;
+  if(m<=0){o.Fs=0;o.rule='m=0（轴对称）⟹ F_side ≡ 0';}
+  else if(m===1){o.Fs=o.F1*(1+e);o.rule='m=1（单口火箭）⟹ F₁(1+e)';}
+  else{o.Fs=o.F1*e*m/2;o.rule='m≥2（e 调制）⟹ F₁·e·m/2';}
+  o.a=o.Fs/o.Mtot;o.ag=o.a/K.G0;
+  o.ex=o.F1*0.02*7/2;                          /* 面板上的「示例：e=0.02、m=7」 */
+  return o;
+}
+function segF(x,d){return (Math.abs(x)<1e-12?0:x).toFixed(d);}
+function segE(x,d){                              /* 工程记数，不含单位：206.8k / 1.38M / 51.19G */
+  var ax=Math.abs(x),n=(d===undefined?1:d);
+  if(ax>=1e12)return (x/1e12).toFixed(2)+'T';
+  if(ax>=1e9)return (x/1e9).toFixed(2)+'G';
+  if(ax>=1e6)return (x/1e6).toFixed(2)+'M';
+  if(ax>=1e3)return (x/1e3).toFixed(n)+'k';
+  if(ax>=1)return x.toFixed(n);
+  return x.toPrecision(2);
+}
+function segN(x){return segE(x,1)+'N';}          /* 力 */
+function segA(x){                                /* 电流：小值给整数，别写成 2.4kA */
+  return (Math.abs(x)<1e4?Math.round(x):segE(x,1))+'A';
+}
+function segW(x){return segE(x,2)+'W';}          /* 功率 */
+function segL(x){return (Math.abs(x)<1e4?Math.round(x):segE(x,1))+'m';}
+function segRender(o){
+  var el=document.getElementById('sout'); if(!el)return;
+  var nm=['内','中','外'],h='',i;
+  h+='<div class="wt">① 偏心 m 阶 ⟹ 净侧推力（model）</div>';
+  h+='<div class="wr"><span class="k">F₁ 单口 / 整机</span><span class="v">'+segN(o.F1)+'</span></div>';
+  h+='<div class="wr"><span class="k">m = '+Math.round(SEG.m)+' · e = '+segF(SEG.e,3)+'</span><span class="v">'+o.rule+'</span></div>';
+  h+='<div class="wr"><span class="k">净侧推力 F_side</span><span class="v '+(o.Fs>0?'real':'')+'">'+segN(o.Fs)+'</span></div>';
+  h+='<div class="wr"><span class="k">加速度 F/M（M=19.5 kg）</span><span class="v">'+segF(o.a,0)+' m/s² = '+segF(o.ag,1)+' g</span></div>';
+  h+='<div class="wr"><span class="k">方向</span><span class="v">沿偏心方向（第 1 扇区）</span></div>';
+  h+='<div class="sub"><b>判据</b>：m≥2 且 e=0 ⟹ F_side ≡ 0（Σcosθ=0、Σcosθsinθ=0、Σcos²θ=m/2 精确抵消）。'
+    +'所以「m≠0」本身不出推力 —— 出推力的是<b>偏心 e≠0</b>，或单口 m=1。</div>';
+  h+='<div class="wr"><span class="k">示例 m=7 · e=0.02</span><span class="v">'+segN(o.ex)+' ⟹ a='+segF(o.ex/o.Mtot,0)+' m/s²</span></div>';
+  h+='<div class="sub warn">⚠ 加速度只按三环机械质量 19.5 kg 算，不含电源/杜瓦/工质；'
+    +'10³~10⁴ m/s² 的量级说明元宝那组推力数没做质量预算，实物必须先给整机质量。</div>';
+  h+='<hr>';
+  h+='<div class="wt">② SEG 三层 · 结构与磁压</div>';
+  h+='<table class="tbl"><tr><th>层</th><th>r/m</th><th>柱</th><th>kg</th><th>B/T</th><th>p/kPa</th></tr>';
+  for(i=0;i<3;i++){
+    h+='<tr><td>'+nm[i]+'</td><td>'+segF(o.r[i],2)+'</td><td>'+o.N[i]+'</td><td>'
+      +segF(o.M[i],2)+'</td><td>'+segF(o.B[i],3)+'</td><td>'
+      +segF(o.p[i]/1e3,o.p[i]>=1e5?0:1)+'</td></tr>';
+  }
+  h+='</table>';
+  h+='<div class="wr"><span class="k">内/外 磁压比</span><span class="v real">'+segF(o.pRatio,1)+'×</span></div>';
+  h+='<div class="sub">B ∝ r⁻² ⟹ p ∝ r⁻⁴ ⟹ 81×（03 §2 另一口径按 p∝r⁻² 给 9×；方向都是内强外弱）。</div>';
+  h+='<div class="wr"><span class="k">整机质量（三环）</span><span class="v">'+segF(o.Mtot,2)+' kg</span></div>';
+  h+='<div class="wr"><span class="k">质量梯度 dσ/dr</span><span class="v">'+segF(o.grad1,2)+' → '+segF(o.grad2,2)+' kg/m²</span></div>';
+  h+='<div class="sub">σ = 环质量/周长：'+segF(o.sig[0],2)+' / '+segF(o.sig[1],2)+' / '+segF(o.sig[2],2)
+    +' kg/m。<b>非单调</b>——外环那 6 kg 负载造成（03 §1）。</div>';
+  h+='<hr>';
+  h+='<div class="wt">③ 磁帆力（real · 半球包覆 S=2πr²）</div>';
+  h+='<div class="wr"><span class="k">F 内 / 中 / 外</span><span class="v">'+segN(o.F[0])+' / '+segN(o.F[1])+' / '+segN(o.F[2])+'</span></div>';
+  h+='<div class="wr"><span class="k">Σ 三环 = F₁</span><span class="v real">'+segN(o.Fsum)+'</span></div>';
+  h+='<div class="wr"><span class="k">内环占整机推力</span><span class="v">'+segF(o.F[0]/o.Fsum*100,1)+'%</span></div>';
+  h+='<div class="sub">p∝r⁻⁴ 但 S∝r² ⟹ F∝r⁻²：越往里越出力，面积往外涨 9 倍仍追不回来。</div>';
+  h+='<hr>';
+  h+='<div class="wt">④ 线圈 · 安匝是硬指标（real）</div>';
+  h+='<div class="wr"><span class="k">N·I = B₀L/μ₀</span><span class="v">'+segE(o.NI,1)+'A·匝</span></div>';
+  h+='<div class="wr"><span class="k">N=200 ⟹ I</span><span class="v">'+segA(o.Icoil)+'</span></div>';
+  h+='<div class="wr"><span class="k">铜线总长 / 电阻</span><span class="v">'+segL(o.llen)+' / '+segF(o.Rc,3)+' Ω</span></div>';
+  h+='<div class="wr"><span class="k">当前口径 I</span><span class="v">'+segA(o.I)+'</span></div>';
+  h+='<div class="wr"><span class="k">焦耳热 I²R</span><span class="v '+(o.Pj>1e4?'warn':'')+'">'+segW(o.Pj)+'</span></div>';
+  h+='<div class="wr"><span class="k">电流密度 J</span><span class="v '+(o.J>30?'warn':'')+'">'+segF(o.J,1)+' A/mm²</span></div>';
+  h+='<div class="sub">口径 = 元宝 4.6×10⁵ A 时同一只线圈的焦耳热 ≈ '+segW(SEGK.IDOC*SEGK.IDOC*o.Rc)
+    +' ⟹ 不可能；88.5 kN 是在「不计发热」下算的（02 §5 自己承认）。</div>';
+  h+='<hr>';
+  h+='<div class="wt">⑤ 临界温度与制冷</div>';
+  h+='<div class="wr"><span class="k">Tc（YBCO）</span><span class="v real">'+segF(o.Tc,1)+' K</span></div>';
+  h+='<div class="wr"><span class="k">ΔT = T_amb − Tc</span><span class="v">'+segF(o.dT,1)+' K</span></div>';
+  h+='<div class="wr"><span class="k">卡诺 COP ⟹ 排 50 W 需电功</span><span class="v">'+segF(o.Pcool,0)+' W</span></div>';
+  h+='<div class="wr"><span class="k">示意：外环占比 '+segF(o.share3*100,1)+'% ⟹ +16 K</span><span class="v fake">'+segF(o.TcFake,1)+' K 已否决</span></div>';
+  h+='<div class="sub">质量与 Tc 无关（03 §3）：Tc 由材料/晶格/掺杂定；越重热容越大、降温反而更难。</div>';
+  h+='<hr><div class="sub">固定值：r<sub>J</sub>='+String(SEGK.RJET)+' m（02 默认）· N='+SEGK.TURN
+    +' 匝 · L='+SEGK.LEN.toFixed(2)+' m · 铜线 φ'+(SEGK.WIRE*1000).toFixed(0)+' mm（ρ=1.68×10⁻⁸ Ω·m）· '
+    +'Tc='+SEGK.TC.toFixed(0)+' K（YBCO）· T<sub>amb</sub>='+SEGK.TAMB.toFixed(0)+' K · 漏热 '+SEGK.QLEAK.toFixed(0)+' W</div>';
+  el.innerHTML=h;
+}
+function segUpd(){var o=segCalc();segRender(o);window.__segLast=o;return o;}
+function segBind(id,pid,key,fmt){
+  var s=document.getElementById(id),v=pid?document.getElementById(pid):null;
+  if(!s)return;
+  function upd(){SEG[key]=parseFloat(s.value);if(v)v.textContent=fmt(SEG[key]);segUpd();}
+  s.addEventListener('input',upd);upd();
+}
+segBind('sSRO','vSRO','rout',function(x){return x.toFixed(2)+' m';});
+segBind('sSBO','vSBO','B0',function(x){return x.toFixed(2)+' T';});
+segBind('sSEO','vSEO','e',function(x){return x.toFixed(3);});
+segBind('sSMO','vSMO','m',function(x){return Math.round(x)+' 阶';});
+(function(){
+  var a=document.getElementById('selSMech');
+  if(a)a.addEventListener('change',function(){SEG.mech=a.value;segUpd();});
+  var b=document.getElementById('selSCur');
+  if(b)b.addEventListener('change',function(){SEG.cur=b.value;segUpd();});
+})();
+bindFloat(document.getElementById('sres'),document.getElementById('sresH'),
+  {toggle:true,tg:document.getElementById('sresTg'),resize:true,
+   onSize:function(){if(window.__fitSres)window.__fitSres();}});
+/* 数据窗的可用高度：上界 #wres 底边 + 8，下界 min(#nav, #prof) 顶边 − 6。
+   ⚠ #nav 与 #prof 都是 bottom 锚定 ⟹ 视口一变矮它们会上爬，写死高度必撞。 */
+function fitSres(){
+  var s=document.getElementById('sres'),w=document.getElementById('wres'),
+      bar=document.getElementById('bar');
+  if(!s||!w)return;
+  if(s.classList.contains('off')){
+    if(s.dataset.userH!=='1')s.style.maxHeight='';
+    return;
+  }
+  /* 上界：#wres 底边 + 8（两窗不叠）；下界：#bar 顶边 − 6（不许压住底部按钮条）。
+     中段临时压住 #nav / #prof —— 它们都是 bottom 锚定，视口变矮就往上爬，
+     实测 800 高时左栏只剩 0 px 缝隙，硬躲开等于没有窗。SEG 收起后它们自动露出。 */
+  var wUser=(w.dataset.userH==='1')||(!!w.style.left);
+  if(!s.style.left&&!wUser){
+    s.style.top=Math.round(w.getBoundingClientRect().bottom+8)+'px';
+  }
+  var top=s.getBoundingClientRect().top;
+  var bot=bar?bar.getBoundingClientRect().top-6:window.innerHeight-8;
+  var avail=(s.dataset.userH==='1')?(window.innerHeight-8-top):(bot-top);
+  avail=Math.min(avail,560);                       /* 高屏上别拉成一整列 */
+  s.style.maxHeight=Math.max(60,Math.round(avail))+'px';
+}
+window.__fitSres=fitSres;
+window.addEventListener('resize',fitSres);
+(function(){
+  var ids=['wresH','navH','sresH'];
+  for(var i=0;i<ids.length;i++){
+    var e=document.getElementById(ids[i]); if(!e)continue;
+    e.addEventListener('click',function(){setTimeout(fitSres,0);});
+  }
+})();
+setTimeout(fitSres,0);
 
 function setManual(v){
   /* ★ 先把 λ 落下来再渲染：否则 warpUpd() 画的是旧 lamNow，
@@ -6397,7 +6654,8 @@ function bindFloat(el,hd,opt){
 bindFloat(document.getElementById('panel'),document.getElementById('panelHead'));
 bindFloat(document.getElementById('wres'),document.getElementById('wresH'),
   {toggle:true,tg:document.getElementById('wresTg'),
-   resize:true,onSize:function(){if(window.__fitWres)window.__fitWres();}});
+   resize:true,onSize:function(){if(window.__fitWres)window.__fitWres();
+     if(window.__fitSres)window.__fitSres();}});
 document.getElementById('panelClose').onclick=function(){setPanelOpen(false);};
 
 /* 左侧「结果」浮窗的可用高度是**算出来的**，不写死 100vh−616px：
@@ -6426,6 +6684,11 @@ function fitWres(){
   var avail=bot-w.getBoundingClientRect().top;
   w.style.maxHeight=Math.max(96,Math.round(avail))+'px';
 }
+window.__fitWres=fitWres;
+/* v9.28：左栏两窗共享高度 ⇒ 曲速窗 fit 完必须让 SEG 窗重排一次。
+   顺序错了会重叠（实测 sres.top 232 < wres.bottom 376）。不递归：fitSres 不回调本函数。 */
+window.__fitWresRaw=fitWres;
+fitWres=function(){window.__fitWresRaw();if(window.__fitSres)window.__fitSres();};
 window.__fitWres=fitWres;
 window.addEventListener('resize',fitWres);
 /* 收起/展开、nav 张合都会改变可用空间 ⇒ 那一次 click 之后再量（同一次事件里 DOM 还没回流） */
@@ -6647,6 +6910,31 @@ function boot(){
       if(b1)b1.className='gh'+(t>1e-6?' on':'');
       if(b2)b2.className='gh'+(t>1e-6?'':' on');
       warpUpd();},
+    /* SEG 三层磁压 / 方案 B·C 数据窗（v9.28，探针读这里，别去解析 HTML） */
+    seg:function(){return window.__segLast||segCalc();},
+    segP:function(){return SEG;},
+    segK:function(){return SEGK;},
+    segCalc:segCalc,
+    segOpen:function(){var d=document.getElementById('sres');
+      return d?!d.classList.contains('off'):null;},
+    setSegOpen:function(on){var d=document.getElementById('sres');if(!d)return null;
+      d.classList.toggle('off',!on);
+      var t=document.getElementById('sresTg');if(t)t.textContent=on?'▾':'▸';
+      fitSres();return !d.classList.contains('off');},
+    segSize:function(){var d=document.getElementById('sres');if(!d)return null;
+      var r=d.getBoundingClientRect();
+      return {w:Math.round(r.width),h:Math.round(r.height),top:Math.round(r.top),
+              maxH:getComputedStyle(d).maxHeight,user:!!d.dataset.userH};},
+    setSeg:function(k,v){SEG[k]=v;
+      var map={rout:'sSRO',B0:'sSBO',e:'sSEO',m:'sSMO'};
+      if(map[k]){var s=document.getElementById(map[k]);
+        if(s){s.value=String(v);s.dispatchEvent(new Event('input',{bubbles:true}));}}
+      else if(k==='mech'){var a=document.getElementById('selSMech');if(a)a.value=v;segUpd();}
+      else if(k==='cur'){var b=document.getElementById('selSCur');if(b)b.value=v;segUpd();}
+      else segUpd();
+      return SEG;},
+    segOut:function(){var o=document.getElementById('sout');
+      return o?{html:o.innerHTML,text:o.textContent}:null;},
     state:function(){var ratio=GEO.ZHI/Math.abs(GEO.ZLO);
       return {lam:lamNow,k:GEO.k,b:GEO.b,S:GEO.S,ZHI:GEO.ZHI,ZLO:GEO.ZLO,ratio:ratio,
         kE:KE,kElive:GEO.kE,ratioDev:ratio-KE,ratioDevLive:ratio-GEO.kE,
