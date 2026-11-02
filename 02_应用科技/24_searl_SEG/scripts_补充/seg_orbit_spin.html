@@ -42,7 +42,7 @@ canvas{border:1px solid #ccc;border-radius:10px;display:block;margin:4px auto}
 .vljudge b{color:#c0392b}</style></head><body>
 <div id="header">
 <button id="toggleHdr" onclick="document.getElementById('header').classList.toggle('collapsed')">−</button>
-<h1>SEG / IGV 文档物理引擎 · 2D 俯视 + 剖面正视（双视图）· 质量推荐</h1>
+<h1>SEG / IGV 文档物理引擎 · 2D 俯视 + 2D 剖面正视（双视图）· 三层速度律 · 质量推荐</h1>
 <div class="topbar">
   <select id="devSelect" onchange="loadDev(this.value)"></select>
   <select id="schemeSelect" onchange="loadScheme(this.value)"></select>
@@ -70,7 +70,7 @@ canvas{border:1px solid #ccc;border-radius:10px;display:block;margin:4px auto}
     <option value="peq">端点对齐 β^i（三级每级等比）</option>
   </select>
   <button onclick="probeMidInvariant()">ρ中 能动吗？（实测）</button>
-  <span class="vlnote">改滚筒数会改 ρ，读数实时重算</span>
+  <span class="vlnote">改滚筒数会改 ρ，读数实时重算 · 本页为唯一正典（旧版 seg_orbit_spin原版.html 已归档）</span>
 </div>
 <div id="vLawTab"></div>
 <div id="vLawProbe" class="vljudge"></div>
@@ -160,7 +160,7 @@ function computeMaterialDensity(mass, devk){
 }
 
 // Globals
-let devKey='SEG',schemeId=9,cfg=ALL_CFGS[0],geo,angle=0,viewYaw=0,viewYawAuto=true,speed=0.6,paused=false,showTrajectory=true,showSpiral=true,showBSpiral=true,curveMode='catmull';
+let devKey='SEG',schemeId=9,cfg=ALL_CFGS[0],geo,angle=0,speed=0.6,paused=false,showTrajectory=true,showSpiral=true,showBSpiral=true,curveMode='catmull';
 let spiralTrail=[],bSpiralTrail=[],trajTrail=[[],[],[]],trailMul=1,rampProg=0,rampRate=0.002,selfRotLocked=true,selfRotOver=[-1,-1,-1],selfAngles=[0,0,0];let vLaw='ramp';
 function getSelfRot(i){return selfRotLocked?-(geo.layers[i].statorPoles/geo.layers[i].rollerPoles):selfRotOver[i];}
 function updateTrailDisplay(){const base=1+1.5*rampProg;let syncRad=4;document.getElementById('syncFramesN').textContent='';for(let r=1;r<=20;r++){if(Math.abs(base*r-Math.round(base*r))<1e-9){syncRad=r;break;}}const sf=Math.round(syncRad*1257/(speed||0.5));document.getElementById('syncFramesN').textContent='同步≈'+sf+'帧';document.getElementById('trailN').textContent=trailMul+'x';}
@@ -452,12 +452,12 @@ function resetHeights(){heightAuto=true;heightOverrides={s:[],r:[]};paramAuto=tr
 // init
 c2d.addEventListener('wheel',e=>{e.preventDefault();speed=Math.max(0,Math.min(4,speed+(e.deltaY>0?-0.2:0.2)));document.getElementById('spd').textContent=speed+'x';});
 c3dv.addEventListener('wheel',e=>{e.preventDefault();speed=Math.max(0.1,Math.min(4,speed+(e.deltaY>0?-0.2:0.2)));document.getElementById('spd').textContent=speed+'x';});
-c2d.addEventListener('click',()=>{togglePlay();if(!paused&&speed===0){speed=0.5;}});c3dv.addEventListener('click',()=>{viewYawAuto=!viewYawAuto;});
+c2d.addEventListener('click',()=>{togglePlay();if(!paused&&speed===0){speed=0.5;}});c3dv.addEventListener('click',()=>{togglePlay();});
 if(schemeId===9)cfg=ALL_CFGS[2];
 geo=computeGeometry(devKey,schemeId,cfg);buildDevSelect();buildSchemeSelect();buildCfgSelect();buildMassSelect();
 if(schemeId===9)document.getElementById('cfgSelect').value=2;
 initParticles();updateStatus();syncHtSliders();updateSliderLock();updateVolDisplay();
-setInterval(()=>{if(!paused){rampProg=Math.min(1,rampProg+rampRate*speed);angle+=0.005*speed;for(let i=0;i<3;i++)selfAngles[i]+=0.005*speed*getSelfRot(i);}if(viewYawAuto)viewYaw+=0.003*speed;updateTrailDisplay();},16);
+setInterval(()=>{if(!paused){rampProg=Math.min(1,rampProg+rampRate*speed);angle+=0.005*speed;for(let i=0;i<3;i++)selfAngles[i]+=0.005*speed*getSelfRot(i);}updateTrailDisplay();},16);
 function togglePlay(){paused=!paused;if(!paused&&speed===0){speed=0.6;}syncPlay();}
 var __pz=null,__spv=null;
 function syncPlay(){if(__pz===paused&&__spv===speed)return;__pz=paused;__spv=speed;var b=document.getElementById('btnPlay');if(b){var t=paused?'▶ 播放':'⏸ 暂停';if(b.textContent!==t)b.textContent=t;}
