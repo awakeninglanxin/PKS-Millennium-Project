@@ -124,6 +124,7 @@ button.on{background:linear-gradient(135deg,#1e6fff,#00c2ff);border-color:#00c2f
 button.gh{background:transparent;border-color:var(--line2);color:var(--ink3);font-size:11.5px;padding:5px 9px}
 button.gh.on{background:var(--acc2);border-color:var(--acc2);color:#fff;box-shadow:none}
 button.gh.dim{opacity:.5}
+.hint.dim{opacity:.55}   /* v9.20：双线关掉时那段说明压暗（原来 div.hint.dim 没有样式，切换是空操作） */
 /* n 刀挡位：固定 4 列 × 2 行（flex-wrap 会让 12 刀单独掉一行，很难看） */
 #bladeNPick{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 #bladeNPick button{padding:4px 0;font-size:11px;white-space:nowrap;text-align:center}
@@ -217,6 +218,7 @@ label.ck input[type=checkbox]:checked::after{content:"✓";position:absolute;lef
 .warp-out .neg{color:var(--warm)}      /* 恒负能量（奇异物质）——琥珀/黄 */
 .warp-out .pos{color:var(--acc2)}      /* 梯度 / 时钟因子——青 */
 .warp-out .warn{color:var(--hot)}      /* 视界警告——红 */
+.hint.warn{color:var(--hot)}
 .warp-out .sub{color:var(--ink5);font-size:10px;line-height:1.55;margin-top:3px}
 details.fml{margin-top:10px;border:1px solid var(--line2);border-radius:9px;background:var(--bg2)}
 details.fml>summary{list-style:none;cursor:pointer;user-select:none;-webkit-user-select:none;
@@ -693,6 +695,11 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
     <div class="grp">
       <div class="gt">动力学（调参链 R×2 / J×3 / Ω₀×2）</div>
       <div class="row">
+        <div class="lab"><span>流向 <span class="std">（可选项）</span></span><span class="v" id="vFLIP">正流 · 赤道聚 → 极区喷</span></div>
+        <div class="presets"><!-- flowui v9.20：双线并绕默认开 + 两族互为反色 --><button class="gh" id="btnFlip" title="把整条混沌流的**输运方向**翻过来：正流是「赤道内聚 → 南北极喷射」，反流是「南北极吸聚入内核 → 赤道旋出」。做法是只反输运、保留软墙约束（v_flip = −v + 2·v_C），所以轨迹仍有界（实测 6 个种子跑 100 s，max|r| 7.1~7.3，不逃逸）。环向自转方向不变。可与右边「严格逆时」叠加。默认关。">⇄ 反流 · 关</button><button class="gh" id="btnTimeRev" title="严格时间反演 t→−t：把速度**整体**取反（含软墙约束、含环向自转），等于让时间倒流。⚠ 本场是耗散的（div F&lt;0 才有吸引子），逆时后散度变号 ⟹ 吸引子变排斥子，粒子指数飞出去、轨迹被清空 —— 这是数学必然，不是页面出错。λ=1（蛋形）时实测 6 个种子分别在 2.3 / 3.4 / 3.7 / 4.5 / 7.8 / 10.6 秒后 |r|&gt;1000 被清空。想看「倒流但仍有界」请只用左边那个 ⇄ 反流。">↺ 严格逆时 · 关</button><button class="gh on" id="btnDual" title="双线并绕（默认开）：同一结构里**同时**跑正流与反流两族粒子，按配对号 (i&gt;&gt;1)&amp;1 各占一半。反流那族绕 z 整体偏 90°（俯视图可调）⟹ 手臂彼此错开、一出一入交替，像特斯拉双线并绕（两线电流异向）。子午剖面里两族落在**同一条曲线**上，只是一边走一边反向 ⟹ 轮廓更实、更干净。两族**互为反色**：正流暖（琥珀→奶白）、反流冷（深靛→天蓝），同明度、色相相差 180°，一眼分正反。★ 走的是**轨迹层的相位错位**：两族各自用 σ=±1 的场独立积分，不存在 v+(−v)=0 的零场问题（我们从不把两个速度相加成一个场）。">⇄⇄ 双线并绕 · 开</button></div>
+        <div class="hint" id="hFlip">关 = 原行为：赤道向内聚、南北极向外喷；开 = 反过来：粒子从南北两极被吸入、沿内壁下沉到赤道，再从赤道被旋出。<b>环向自转方向不跟着反</b>（只反径向/轴向输运），所以画面是「倒流但仍同一个转向」。<br><b>两个开关可以叠加</b>：先反流、再整体逆时 ⟹ 输运取正、软墙取反（v_T − v_C），同样会逃逸。严格逆时（t→−t）是全场取反，耗散系统逆时必然发散 —— <b>这不是 bug，是吸引子变排斥子</b>。实测（6 个种子）<b>λ=1 蛋形：2.3 ~ 10.6 s</b>；<b>默认的球形 λ=0：约 26 s</b>（球形态收缩更慢，逃逸也慢）后 |r|&gt;1000 被清空。只想看有界的倒流，单开「⇄ 反流」即可。</div>
+      </div>
+      <div class="row">
         <div class="lab"><span>J · 喷流冲力</span><span class="v" id="vJ">19.80</span></div>
         <input type="range" id="sJ" min="0" max="40" step="0.01" value="19.8">
         <div class="hint">J↑ ⇒ 轴向推速↑、喷流相对外鞘<b>更细更急</b></div>
@@ -803,6 +810,20 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
         <div class="hint" id="hQ"></div>
       </div>
       <div class="row">
+        <div class="lab"><span>初值分布</span><span class="v dim" id="vSeedF">双锥漏斗</span></div>
+        <div class="presets" id="seedSeg">
+          <button class="gh on" data-sm="2">双锥漏斗</button>
+          <button class="gh" data-sm="0">赤道薄盘</button>
+          <button class="gh" data-sm="1">泡内全空间</button>
+        </div>
+        <div class="hint"><b>双锥漏斗</b>（默认）把种子排在「从赤道边缘收到南北极」的两张锥面上，
+          开「⇄ 反流」时看见的就是上下两个朝中心的漏斗。<br>
+          <b>赤道薄盘</b>是旧默认（只占泡高 6%，历史探针都用它），反流下会被压成
+          「中央竖柱 + 赤道水平盘」—— 因为极轴 ρ=0 与赤道面 z=0 是<b>精确不变流形</b>，
+          落在上面的粒子只能走直线，不是渲染问题。<br>
+          <b>泡内全空间</b>按体积均匀铺满整颗蛋。切档会重撒种子、重算全部轨迹。</div>
+      </div>
+      <div class="row">
         <div class="lab"><span>粒子数 N</span><span class="v" id="vNP">18</span></div>
         <input type="range" id="sNP" min="0" max="420" step="1" value="18">
         <div class="hint">范围 <b>0 ~ 420</b>。<b>0 = 一条丝都不画</b>（只剩外壳，用来看几何/剖面）；
@@ -872,6 +893,31 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
         <input type="range" id="sAL" min="0.08" max="1" step="0.01" value="0.5">
       </div>
       <div class="row">
+        <div class="lab"><span>泛光 · 流光</span><span class="v" id="vBLM">0.55</span></div>
+        <input type="range" id="sBLM" min="0" max="1.5" step="0.05" value="0.55">
+      </div>
+      <div class="row">
+        <div class="lab"><span>双线相位差</span><span class="v" id="vDP">90°</span></div>
+        <input type="range" id="sDP" min="0" max="180" step="5" value="90">
+        <div class="hint" id="hDual"><div style="margin:0 0 7px;line-height:1.95"><span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;margin-right:14px"><span style="display:inline-block;width:30px;height:8px;border-radius:5px;background:linear-gradient(90deg,#963e0c,#ee982c,#ffecb2)"></span><b>正流 σ=+1</b><span style="opacity:.78">赤道聚→两极喷·暖</span></span><span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap"><span style="display:inline-block;width:30px;height:8px;border-radius:5px;background:linear-gradient(90deg,#0e5abe,#46beff,#d7f0ff)"></span><b>反流 σ=−1</b><span style="opacity:.78">两极吸→赤道出·冷</span></span><div style="opacity:.55;line-height:1.5">（互为反色：同明度、色相 +180°；泡壁在双线档自动转灰白，不抢这两色）</div></div>只对「⇄⇄ 双线并绕」有效：σ=−1 那族绕 z 整体转过的角度。
+          <b>90° 时两族的臂插在对方空档里</b>，一出一入最清楚；0° 两族从同一点出发（看着重合）；
+          180° 等于对径。<br>
+          ⚠️ 相对方位差<b>不是守恒量</b>：环向速度 w=w(ρ) 随 ρ 变，而两族的 ρ 走向相反，
+          所以 Δφ 会一路漂 —— 越靠赤道（ρ 大、w 小）追得越慢，靠近轴心（w∝1/ρ² 极大）会飞快错开。
+          「并绕」是<b>两股在同一个形状里对流</b>，不是一根刚性双股螺旋。<br>
+          实测（同点取 5 处）：输运分量 vr、vz 严格反号（差 &lt;2e-3），环向 vφ 逐位相同（Δ≤2e-15）
+          ⟹ 两族走<b>同一族流线、方向相反</b>。剖面形状拟合 lnρ ≈ −0.45·ln|z|
+          ⟹ 更接近旋转抛物面 ρ²z=c，不是双曲面 ρz=c（后者斜率该是 −1）。<br>
+          这一档会临时换用「两族专用配色」（正流琥珀→奶白、反流深青→冰蓝），关掉就恢复你选的色板。</div>
+      </div>
+      <div class="row">
+        <div class="lab"><span>光雾 · 弥散</span><span class="v" id="vHZ">0</span></div>
+        <input type="range" id="sHZ" min="0" max="1.5" step="0.05" value="0">
+        <div class="hint"><b>泛光</b>把整幅缩到 1/3 再放大叠回（加色混合）⟹ 细线变亮、交叉处成亮斑（约 3 px）；
+          <b>光雾</b>再缩到 1/10 叠一层（约 10 px）⟹ 整团化开成雾。两个都可单独关，
+          <b>光雾默认 0（关）</b>。想更接近参考图那种大范围流光，就把光雾推到 0.4~0.6。</div>
+      </div>
+      <div class="row">
         <button class="gh on" id="autoEx">线宽/亮度 自动 开</button>
       </div>
       <div class="hint" id="autoInfo"></div>
@@ -880,7 +926,7 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
         L 小 ⇒ 线粗而亮；L 大 ⇒ 线细而淡；<b>使 1−(1−α)^(L·w/A) ≡ 常数</b>，
         所以叠加后的整体亮度与参数无关。关掉自动则回到上面两只滑杆。</div>
       <div class="presets">
-        <button class="gh" id="shl">外鞘轮廓 关</button>
+        <button class="gh on" id="shl">外鞘轮廓 开</button>
         <button class="gh on" id="sgd">黑洞辉光 开</button>
         <button class="gh" id="sax">坐标轴 关</button>
       </div>
@@ -1078,6 +1124,20 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
     <details class="grp">
       <summary class="gt">工艺出处 <span class="std">（本页展示方式借自 aizawa.html 的哪些做法 —— 点开看）</span></summary>
       <div class="row"><div class="kbox v" id="craftBox"></div></div>
+    </details>
+    <!-- 数学出处（放在参数面板最底部） -->
+    <details class="grp" id="grpMath">
+      <summary class="gt">📐 数学出处 · 为什么刀数 = n<span class="std">（配套说明页 · 点开）</span></summary>
+      <div class="row">
+        <div class="kbox">
+          <div class="ttl">Thomas 三刀 与 任意 n 刀 · 数学说明</div>
+          <div>C₃ 等变为什么必然三刀、低阶谐波为何被禁戒、群平均为什么只在 n=3 成立、
+            圆柱筒化怎么造任意 n 刀、瓣形幅度判据，以及「⇄ 反流 / ↺ 严格逆时」的推导与实测数字。</div>
+          <div style="margin-top:8px">
+            <a href="Thomas三刀与n刀瓣形_数学说明.html" target="_blank" rel="noopener">打开说明页 →</a>
+          </div>
+        </div>
+      </div>
     </details>
     <div style="height:10px"></div>
     </div><!-- /#panelBody -->
@@ -1280,8 +1340,15 @@ function fieldAt(g,Pp,x,y,z,t,out){
     vz+=Pp.EPS*z*(qzv[0]*Math.cos(wv)-qzv[1]*Math.sin(wv));
   }else vz+=Pp.EPS*z*((Math.cos(0.6*t)*(x*x-y*y)-Math.sin(0.6*t)*(2*x*y))*ir2);
   vz-=Pp.KZ*t2;vz+=Pp.KZ*t3;
+  if(Pp.FLIP){vr=-vr-2*Pp.KR*t1;vz=-vz-2*Pp.KZ*t2+2*Pp.KZ*t3;}
+  /* 两者**可叠加**（按顺序作用）：
+     FLIP ⇒ −v_T + v_C（有界反流）；TREV ⇒ 再整体取反 ⇒ v_T − v_C（发散）。
+     只开 TREV 时上式退化为 −v，即严格 t→−t。 */
+  if(Pp.TREV){vr=-vr;vz=-vz;}
+  /* FLIP=1：vr/vz 的**输运**部分反号，-KR·t1 / ±KZ·t2,3 这两处软墙保持原号
+     （等价 v_flip = -v + 2·v_C）。t→−t 的严格逆时会把软墙也反掉 ⟹ 轨迹逃逸。 */
   var rq=rho+Pp.RC, w=Pp.KDD*(Pp.OM0/(rq*Math.sqrt(rq)))+Pp.KRR*Pp.WR;
-  w*=(Pp.MIRROR||1);            /* 一键镜像：环向整体反号 */
+  w*=(Pp.MIRROR||1)*(Pp.TREV?-1:1);   /* 镜像反号；严格逆时 t→−t 环向也反 */
   out[0]=vr*x/rho-w*y; out[1]=vr*y/rho+w*x; out[2]=vz;
   return out;
 }
@@ -1325,18 +1392,49 @@ function seedStates(N,g0,seed){
   var rnd=mulberry(seed);
   var sc=simS();                        /* 相似律：初始位置也是长度量 ⇒ ×sc */
   CIX=[];CIY=[];CIZ=[];
+  var _cz=0,_ck=0,_cp=0;   /* 双锥档的「组参数」缓存（每两颗一组，严格镜像） */
   for(var i=0;i<N;i++){
-    /* ⚠️ 只有绝对项 0.06 要 ×sc；ρe₀ 本身已 ∝ R，整条乘 sc 会变成 ∝R²（双缩放）。
-       实测踩过：R=2 时归一化初始半径被压到 R=4 的一半 ⇒ ρ̃中位数偏 29.3%。 */
-    var rho0=0.06*sc+rnd()*(0.80*g0.rhoe0);
-    var ph0=rnd()*2*Math.PI;
-    /* ★ 必须 ×sc：az0 是**长度**（z 方向初始偏移）。漏乘时 R≠4 的初始条件不再相似：
-       R=0.05 下 az0/ρ ≈ 0.2~1.2（R=4 只有 0.003~0.015）⟹ 轨迹完全换了一条，
-       存点数 1268→52、屏幕步长 2.9px→45.8px（实测 2026-11-01）。 */
-    var az0=(0.01+rnd()*0.05)*sc;
+    var rho0,ph0,z0v;
+    if(R.seedMode===2){
+      /* ★ 默认档：双锥漏斗。种子铺在「从赤道边缘一路收到南北极」的两张锥面上。
+         🔴 必须**每两颗一组**共用 (|z|,κ,φ)、只差 z 符号：symRatio 的配对统计
+            （pf=1 把 z 取反再跑一遍）假设初值严格镜像。实测成对之前密度比
+            0.68~0.78 且不随 Ω₀ 跨 1 ⟹ 「⇅ 上下等密」标定退化成写死 3.0。
+         🔴 |z| 上限取 min(ZHI,−ZLO)：λ>0 时蛋形上下不等高，用单侧极限会让
+            另一侧种子跑到泡外，对称性立刻丢掉。 */
+      if((i&1)===0){
+        _cz=0.14+0.81*rnd();
+        _ck=0.30+0.65*rnd();
+        _cp=rnd()*2*Math.PI;
+      }
+      var zmax=Math.min(g0.ZHI,-g0.ZLO);
+      var az=_cz*zmax;
+      var re2=Math.min(g0.rhoe0,rhoeAt(g0,az),rhoeAt(g0,-az));
+      rho0=_ck*re2; ph0=_cp;
+      z0v=(i&1)?-az:az;
+    }else if(R.seedMode===1){
+      /* 泡内按**体积**均匀：z 均匀抽 × ρ∝√U（面积元 ρdρ ⟹ 半径分布 ∝ρ）。 */
+      z0v=g0.ZLO+rnd()*(g0.ZHI-g0.ZLO);
+      var re0=Math.min(g0.rhoe0,rhoeAt(g0,z0v));
+      var lo0=0.06*sc,hi0=(re0>lo0*1.2?0.92*re0:lo0*1.2);
+      rho0=lo0+Math.sqrt(rnd())*(hi0-lo0);
+      ph0=rnd()*2*Math.PI;
+    }else{
+      /* ⚠️ 只有绝对项 0.06 要 ×sc；ρe₀ 本身已 ∝ R，整条乘 sc 会变成 ∝R²（双缩放）。
+         实测踩过：R=2 时归一化初始半径被压到 R=4 的一半 ⇒ ρ̃中位数偏 29.3%。
+         🔴 这一支的 rnd() 调用顺序（rho0 → ph0 → az0）**不能动**，
+            否则薄盘档的种子序列全变、20 多个探针基线一起漂。 */
+      rho0=0.06*sc+rnd()*(0.80*g0.rhoe0);
+      ph0=rnd()*2*Math.PI;
+      /* ★ 必须 ×sc：az0 是**长度**（z 方向初始偏移）。漏乘时 R≠4 的初始条件不再相似：
+         R=0.05 下 az0/ρ ≈ 0.2~1.2（R=4 只有 0.003~0.015）⟹ 轨迹完全换了一条，
+         存点数 1268→52、屏幕步长 2.9px→45.8px（实测 2026-11-01）。 */
+      var az0=(0.01+rnd()*0.05)*sc;
+      z0v=(i%2===0?1:-1)*az0;
+    }
     CIX.push(rho0*Math.cos(ph0));
     CIY.push(rho0*Math.sin(ph0));
-    CIZ.push((i%2===0?1:-1)*az0);
+    CIZ.push(z0v);
   }
   allocBuf(N);
 }
@@ -1358,11 +1456,17 @@ function seedStates(N,g0,seed){
  * 极端缩放下 Δs 会小于预算：填满 MAXP 就**折半重采样**（阈值×2），依旧弧长均匀。
  * ================================================================== */
 var STALL_N=4000;                     /* 连续多少步凑不满 2% 阈值 ⇒ 判「已落入不动点」提前收工 */
-function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,S2=g.S2,b=g.b,s=g.s,c2=g.c2;
+function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget,spc){  var S=g.S,invS=g.invS,S2=g.S2,b=g.b,s=g.s,c2=g.c2;
   var D2=g.DELTA2,EV=g.EPSV,ZTOP=g.ZTOP,ZBOT=g.ZBOT;
   var R=Pp.R,J=Pp.J,OM0=Pp.OM0,RC=Pp.RC,EPS=Pp.EPS,M1=Pp.M1,MWR=Pp.M1WR,MPH=Pp.M1PH;
   var invRJ2=1/(Pp.RJ*Pp.RJ),sig2=Pp.SIG*Pp.SIG;
   var KR=Pp.KR,KZ=Pp.KZ,ea2=Pp.EPSA*Pp.EPSA,dt2=Pp.DTANH*Pp.DTANH,RMv=0.005*R;
+  /* v9.19 双线并绕：spc=1 的粒子走**反号 FLIP** —— σ=−1 那一族。
+     ★ 用 XOR 而不是直接赋值：flowRev 开着时 spc=1 自动变成正流，两支永远互补。
+     ★ 只改输运方向、仍保留软墙 ⟹ 与「⇄ 反流」完全同一个定义（v_σ=−v+2v_C），
+       所以不会像严格逆时那样指数逃逸。
+     通项：v_σ = σ·(v − v_C) + v_C ,  σ = ±1 ；σ=+1 正流、σ=−1 反流。 */
+  var FLIP=(Pp.FLIP?1:0)^(spc?1:0),TREV=Pp.TREV?1:0;   /* 0 时下面 4 处 if 全短路，逐位不变 */
   var NB=(Pp.NBL|0)||3,KT=Pp.KTZ||0,BL=Pp.BL||0,CNF=Pp.CN?1:0;   /* 刀瓣场：EPS 谐波 + 面瓣化 + 整场 C_n 化 */
   var KD=Pp.KDD,KRR2=Pp.KRR,WRG=Pp.WR,MIR=(Pp.MIRROR||1);   /* 注意：本函数内 R 是局部标量，不能读全局 R.mirror */
   /* 自由内落档（LMOD=1）：L₀ 由「本粒子起点处的原场角速度」定
@@ -1416,8 +1520,10 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
         vz+=EPS*Z*(qz[0]*Math.cos(wn)-qz[1]*Math.sin(wn));
       }else vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2);
       vz-=KZ*a2;vz+=KZ*a3;
+      if(FLIP){vr=-vr-2*KR*a1;vz=-vz-2*KZ*a2+2*KZ*a3;}
+      if(TREV){vr=-vr;vz=-vz;}
       var rq=rho+RC,irr=1/rho,
-          w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);w*=MIR;
+          w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);w*=MIR*(TREV?-1:1);
       k1x=vr*X*irr-w*Y;k1y=vr*Y*irr+w*X;k1z=vz; }
     { var X=x+h2*k1x,Y=y+h2*k1y,Z=z+h2*k1z,c09=c09b,s09=s09b,c06=c06b,s06=s06b,c1=c1b,s1=s1b;
       var rho2=X*X+Y*Y+ea2,rho=Math.sqrt(rho2),ir2=1/rho2;
@@ -1445,8 +1551,10 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
         vz+=EPS*Z*(qz[0]*Math.cos(wn)-qz[1]*Math.sin(wn));
       }else vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2);
       vz-=KZ*a2;vz+=KZ*a3;
+      if(FLIP){vr=-vr-2*KR*a1;vz=-vz-2*KZ*a2+2*KZ*a3;}
+      if(TREV){vr=-vr;vz=-vz;}
       var rq=rho+RC,irr=1/rho,
-          w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);w*=MIR;
+          w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);w*=MIR*(TREV?-1:1);
       k2x=vr*X*irr-w*Y;k2y=vr*Y*irr+w*X;k2z=vz; }
     { var X=x+h2*k2x,Y=y+h2*k2y,Z=z+h2*k2z,c09=c09b,s09=s09b,c06=c06b,s06=s06b,c1=c1b,s1=s1b;
       var rho2=X*X+Y*Y+ea2,rho=Math.sqrt(rho2),ir2=1/rho2;
@@ -1474,8 +1582,10 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
         vz+=EPS*Z*(qz[0]*Math.cos(wn)-qz[1]*Math.sin(wn));
       }else vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2);
       vz-=KZ*a2;vz+=KZ*a3;
+      if(FLIP){vr=-vr-2*KR*a1;vz=-vz-2*KZ*a2+2*KZ*a3;}
+      if(TREV){vr=-vr;vz=-vz;}
       var rq=rho+RC,irr=1/rho,
-          w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);w*=MIR;
+          w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);w*=MIR*(TREV?-1:1);
       k3x=vr*X*irr-w*Y;k3y=vr*Y*irr+w*X;k3z=vz; }
     { var X=x+h*k3x,Y=y+h*k3y,Z=z+h*k3z,c09=c09c,s09=s09c,c06=c06c,s06=s06c,c1=c1c,s1=s1c;
       var rho2=X*X+Y*Y+ea2,rho=Math.sqrt(rho2),ir2=1/rho2;
@@ -1503,8 +1613,10 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
         vz+=EPS*Z*(qz[0]*Math.cos(wn)-qz[1]*Math.sin(wn));
       }else vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2);
       vz-=KZ*a2;vz+=KZ*a3;
+      if(FLIP){vr=-vr-2*KR*a1;vz=-vz-2*KZ*a2+2*KZ*a3;}
+      if(TREV){vr=-vr;vz=-vz;}
       var rq=rho+RC,irr=1/rho,
-          w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);w*=MIR;
+          w=(LP0>0?Math.min(LP0/(rho2+RS2),WMAX):KD*(OM0/(rq*Math.sqrt(rq)))+KRR2*WRG);w*=MIR*(TREV?-1:1);
       k4x=vr*X*irr-w*Y;k4y=vr*Y*irr+w*X;k4z=vz; }
     var dvx=h6*(k1x+2*k2x+2*k3x+k4x),
         dvy=h6*(k1y+2*k2y+2*k3y+k4y),
@@ -1544,9 +1656,17 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget){  var S=g.S,invS=g.invS,
  * ================================================================== */
 /* R：外鞘半径默认值。以前只写在滑块的 value="4" 上，R.R 在 bind() 跑之前是 undefined；
    这里显式给 4，任何早于 bind 的读取都不会拿到 NaN。 */
-var R={R:4,lmMax:1,tb:5,manualLam:0,manual:false,
+var R={R:4,lmMax:1,tb:5,manualLam:0,manual:true,
        rs:0.35,el:35.264,lw:1.1,al:0.5,
        np:18,span:20,dt:2.2e-3,stride:6,budget:22,
+       /* v9.15c 初值分布：0=赤道薄盘（旧默认/历史基线）1=泡内全空间 2=双锥漏斗
+          ★ 默认 2：种子排在「从赤道边缘收到南北极」的两张锥面上 ⟹ 反流时看见的是漏斗，
+            不是被压在赤道面上的一圈水平线（薄盘档必然压成「柱+盘」，因为极轴 ρ=0
+            与赤道面 z=0 是精确不变流形）。 */
+       seedMode:2,
+       /* v9.16 泛光（1/3 缩小、≈3 px 锐光）：0 = 关；0.4~0.7 像参考图的「流光」。
+          v9.18 光雾（1/10 缩小、≈10 px 弥散）单独一个开关，**默认 0 = 不打开**。 */
+       bloom:0.55,haze:0,
        /* simLock：相似律锁定（默认开）。开 ⇒ R 一变，J/Ω₀/RC/RJ/SIG/DTANH/EPSA
           与断面、种子表、初始位置全部按万能公式 s=R/4 缩放，**形态自相似**（R 只改画面大小）。
           关 ⇒ 保持"绝对物理"语义（RJ/RC 等是真涡旋芯，容器 R 独立变大）——
@@ -1560,10 +1680,28 @@ var R={R:4,lmMax:1,tb:5,manualLam:0,manual:false,
        /* 刀瓣场（可选，默认关 ⟹ 与加这个开关之前逐位相同）。
           bladeOn=true 时才会用 NBL/KTZ 覆盖写死的 m=3 / k_z=0。 */
        bladeOn:false,NBL:3,KTZ:0,BL:0.30,
+       /* 反流（可选，默认关 ⟹ 逐位不变）：true 时把输运反号、软墙保留，
+          即「南北极吸聚 → 赤道旋出」。详见 setFlowRev 上的注释。 */
+       flowRev:false,
+       /* 严格逆时 t→−t（可选，默认关）：全场反号、含软墙与环向 ω。
+          耗散场反时 div 变号 ⟹ 轨迹指数逃逸，这是数学必然（见 setTimeRev 注释）。 */
+       timeRev:false,
+       /* v9.20 双线并绕（**默认开**，老师 2026-11-02 要求；同时要求两族互为反色）。
+          同一结构里**同时**跑正流与反流两族粒子，按**配对号** (i>>1)&1 各占一半
+          （按 i 奇偶会把反流族锁死在下半空间，原因见 spcOf 上方注释）。
+          反流那族在 φ 上整体偏 dualPhi 度 ⟹ 俯视图上两族的臂彼此错开 90°、一出一入交替，
+          像特斯拉双线并绕（两线电流异向）；子午剖面里两族叠在同一条曲线上，轮廓更干净。
+          ★ 老师点的关键：走的是**轨迹层的相位错位**，不是场的矢量叠加 ——
+            两族各自用自己的场（σ=+1 / σ=−1）独立积分，同一批粒子走两遍，
+            **不存在 v+(−v)=0 的问题**（那是「先把两个速度相加成一个场」才会踩的坑，我们不做）。
+            屏幕上只是两条轨迹分别上色、同屏绘制 n = n₊ + n₋；渲染层无相互作用项。 */
+       dualFlow:true,dualPhi:90,
        /* sampPx/arcSample：§3b 的「按弧长（屏幕像素）等距」采样旋钮 */
        sampPx:1.6,arcSample:true,
-       showProf:true,showShell:false,showGlow:true,showAxes:false,
-       breathing:true,playing:true,
+       showProf:true,showShell:true,showGlow:true,showAxes:false,
+       /* 2026-11-02 老师要求：打开就**停在球形**（λ=0），不要一进来演示「球→蛋」的渐变。
+          想看成呼吸，点顶部的「▶ 呼吸」（或在「呼吸」组里拖「手动 λ」）。 */
+       breathing:false,playing:true,
        /* 视角/位置：panX/panY = 平移像素（Shift+拖动改这两个），zoom = 缩放倍率 */
        /* orbFollow：闭合环是否随呼吸把不动点延拓到新 λ（旧行为是只淡出、曲线不动） */
        panX:0,panY:0,zoom:1,cmap:'aurora',rigid:false,
@@ -1608,7 +1746,10 @@ var AUTO={on:true,dbg:false,dbgT:null,B:0.0455,a0:0.50,wMin:0.40,wMax:3.0,
              trim=alpha 的乘子，只由这个环动；w 仍由前馈决定（管"手感"，不管亮度）。 */
           /* T 的口径 = **画布平均亮度**（含 alpha）。旧默认档 lw=1.10/al=0.50 实测 0.0145，
              所以自动在默认状态就把画布维持在 0.0145：观感与改前一致，只在参数偏离时接管。 */
-          T:0.0150,trim:1.0,meas:-1,_lumT:0};
+          /* v9.21【KW15】老师 2026-11-02：自动档的线宽与亮度各 +15%（原来看不清线）。
+             亮度由这个闭环目标定 ⟹ T ×1.15（0.0150 → 0.01725，伺服会把画布拉到新目标）；
+             线宽由前馈定 ⟹ autoExp 里乘 KW（夹取范围也一起乘，否则撞 wMax 会吃掉这 15%）。 */
+          KW:1.15,T:0.01725,trim:1.0,meas:-1,_lumT:0};
 /* d* = ln(1−B)/ln(1−a₀)：w 没撞夹时 alpha 恰好等于 a₀ */
 var AUTO_DS=Math.log(1-AUTO.B)/Math.log(1-AUTO.a0);
 var _tbSig=-1;                        /* 呼吸周期指纹：一变就重定相位（别让 λ 跳） */
@@ -1683,6 +1824,24 @@ function seedOf(i){
     return [ORB.pts[3*k],ORB.pts[3*k+1],ORB.pts[3*k+2]];
   }
   return [CIX[i],CIY[i],CIZ[i]];
+}
+/* v9.19/v9.20 双线并绕的**相错**：σ=−1 那族整体绕 z 转 R.dualPhi 度。
+   ★ 这不是另造一条流线，而是同一族流线的**转动副本**（只在起点转 φ，之后的场完全一样）。
+   🔴 「Δφ 是运动不变量」是**错的**，2026-11-02 已改：w=w(ρ) 随 ρ 变，而两族的 ρ 走向相反，
+      Δφ 会一路漂 ⟹ 并绕是「两股在同一形状里对流」，不是一根刚性双股螺旋。 */
+/* v9.19 族别 σ：**按「配对号」分，不按奇偶**。
+   🔴 双锥档（seedMode=2）与薄盘档（0）的种子都是 (i, i+1) 成对的镜像对（只差 z 符号）。
+      若按 i&1 分族，σ=−1 那族就只占下半空间 ⟹ 俯视图上根本看不到两族交替，
+      而且两族在 (ρ,z) 剖面里各占一半高度、叠不出「同一条曲线」。
+      取 (i>>1)&1 = 配对索引的奇偶：同一对必属同一族，族与 z 无关，两族都上下全占。 */
+function spcOf(i){return (R.dualFlow&&((i>>1)&1))?1:0;}
+function seedFor(i){
+  var st=seedOf(i);
+  if(spcOf(i)){
+    var a2=R.dualPhi*Math.PI/180, ca2=Math.cos(a2), sa2=Math.sin(a2);
+    return [st[0]*ca2-st[1]*sa2, st[0]*sa2+st[1]*ca2, st[2]];
+  }
+  return st;
 }
 var ORB_DN=null,orbListDn=[];                  /* 同上的**下半** z<0 那条（z=0 不变平面 ⇒ 必须单独解） */
 var cflNow=0.0148;                   /* CFL = max|v|·dt/R（帧内抽样估计） */
@@ -1797,9 +1956,34 @@ function drawCmapBar(){
 }
 function setCmap(k){R.cmap=k;buildPal();buildCmapUI();drawCmapBar();markDirty();}
 buildPal();
+/* v9.19 双线并绕的**第二套色**（只在 dualFlow 档用）：
+   0..NB-1 = 正流（琥珀 → 奶白），NB..2NB-1 = 反流（深青 → 冰蓝）。
+   两族各自仍按**高度**调亮度（下面暗端、上面亮端）⟹「上下」还读得出来，
+   而「正/反」靠色相一眼分开 —— 这是看「一出一入交替」的必要条件。
+   🔴 不能沿用 R.cmap：aurora 的下半本来就是青蓝，反流那族会和下半糊成一片。 */
+var NB2=NB*2, DPAL=[];
+/* v9.20：两族**互为反色**（老师原话「否则我不知道正反流是哪个」）。
+   做法 = 同明度 + 色相相差 180°：琥珀 35° ↔ 靛蓝 212°，两条色带的**亮度序列逐档对齐**
+   （暗端 L≈79 vs 83、中段 L≈162 vs 165、亮端 L≈234 vs 235，差 <3%）。
+   🔴 不用严格 RGB 互补 255−c：那会把亮度也一起翻过来 —— 琥珀暗端 (150,62,12) 的互补是
+      (105,193,243) 亮蓝，反流就变成「下亮上暗」，高度编码被反转，只会更乱。
+      同明度互补才是「一眼分出两族、又不破坏高度」的正确做法。 */
+function buildDualPal(){
+  var fw=ramp([[0,150,62,12],[.5,238,152,44],[1,255,236,178]]);   /* 正流：深琥珀→金→奶白 */
+  var fc=ramp([[0,14,90,190],[.5,70,190,255],[1,215,240,255]]);    /* 反流：深靛→天蓝→冷白 */
+  DPAL=[];
+  for(var k=0;k<2;k++){
+    var f=k?fc:fw;
+    for(var i=0;i<NB;i++){
+      var c=toneFor(f(i/(NB-1)));
+      DPAL.push([Math.round(c[0]),Math.round(c[1]),Math.round(c[2])]);
+    }
+  }
+}
+buildDualPal();
 /* 分桶：pX/pY 屏幕坐标，pB 桶号；段按桶归并到 seg（计数排序，单趟两遍） */
 var pX=null,pY=null,pB=null,seg=null,segCap=0;
-var cnt=new Int32Array(NB),off=new Int32Array(NB+1),cur=new Int32Array(NB);
+var cnt=new Int32Array(NB2),off=new Int32Array(NB2+1),cur=new Int32Array(NB2);
 function ensureBuf(totalPts){
   var need=Math.max(1024,totalPts+2);
   if(need<=segCap)return;
@@ -1871,35 +2055,69 @@ function strokeOrbit(o,rgb,caz,saz,cel,sel,ox,oy,k,follow,sgn){
   ctx.fillStyle='rgba('+rgb+',1)';ctx.fill();
 }
 
-/* 外鞘轮廓（解析 ρe(z)）：34 条纬圈 + 8 条经线。红青下按眼别重投一遍。 */
+/* 外鞘轮廓（解析 ρe(z)）：纬圈 + 经线 + 一族同向斜线（每格一条对角线）⟹ 三角形网格。
+   · 三条线族才出三角：纬圈（横向环）× 经线（纵向弧）× 斜线（每格一条对角线）。
+   · 斜线取**同向螺旋** th = θ_i + j·Δθ，不是上下之字：逐段恰是第 j 带第 i 列那一格的
+     对角线、方向一致 ⟹ 读成三角网格；±交替之字会变成人字/羽毛纹，看不出三角。
+   · 🔴 格子宽高比必须和球体配对：赤道周长 2πR、总高 2R（λ=0）⟹ 格宽 2πR/NM、格高 2R/NR，
+     近等边要 NR ≈ 0.318·NM。默认 NM=36 / NR=12（格宽 0.698R / 格高 0.667R）。
+     早期 NR=34/NM=12 的宽高比是 8.9:1，斜线几近水平，完全读不出三角形。
+   红青下按眼别重投一遍。 */
 function shellPass(A,sgn,rgb){
   if(!R.showShell)return;
   var g=A.g,caz=A.caz,saz=A.saz,cel=A.cel,sel=A.sel,ox=A.ox,oy=A.oy,k=A.k;
-  var sec=anaSec(sgn,k),j,ii,th,re;
-  ctx.lineWidth=1;
-  ctx.strokeStyle=rgb?('rgba('+rgb+',0.15)')
-    :(A.light?'rgba(30,90,150,0.30)':'rgba(120,190,255,0.20)');
-  var NR=34,NA=48;
+  var sec=anaSec(sgn,k),j,ii,th,th2,re,zz;
+  var NR=12,NM=36,NPHI=64,NZ=32;
+  var H=g.ZHI-g.ZLO;
+  function proj(zq,thq,re2){        /* 柱坐标 → 屏幕（re2 传 0 则现算） */
+    if(!re2)re2=rhoeAt(g,zq);
+    var X=re2*Math.cos(thq),Y=re2*Math.sin(thq);
+    var x1=X*caz-Y*saz,y1=X*saz+Y*caz;
+    return [ox+k*x1+sec*(y1*cel+zq*sel),oy-k*(zq*cel-y1*sel)];
+  }
+  /* v9.21【MESH80】外鞘三角网格：**固定**亮度/线宽（不吃自动曝光），
+     线宽比原来的 1 px 低 20% ⟹ 0.80 px（DPR=2 下仍是 1.6 物理像素）。
+     🔴 口径：**alpha 保持原值不动**。第一版把 alpha 也乘 0.8，实测纯网格画面亮度
+        0.00651→0.00411 = −37%（两个 0.8 相乘），比「低 20%」过了一大截 ——
+        画面亮度本来就 ∝ 线宽×alpha，线宽降 20% 时亮度已经跟着降了。 */
+  ctx.lineWidth=0.80;
+  /* —— 纬圈（环向独立取 64 段，圆才不显棱角）—— */
+  /* v9.20：双线并绕档下泡壁改用**中性灰白**。
+     🔴 原来那层淡蓝(120,190,255)与「反流·冷」(深靛→天蓝)撞色 —— 默认态截图里
+        眼睛会把网格当成反流轨迹，两族的暖/冷对比被削掉一半。
+        两族既然已经独占暖/冷两个色相，网格就必须退到无彩色（灰白）。 */
+  ctx.strokeStyle=rgb?('rgba('+rgb+',0.16)')
+    :(R.dualFlow?(A.light?'rgba(70,74,84,0.26)':'rgba(206,212,222,0.20)')
+                :(A.light?'rgba(30,90,150,0.31)':'rgba(120,190,255,0.21)'));
   for(j=0;j<NR;j++){
-    var zz=g.ZLO+(j+0.5)/NR*(g.ZHI-g.ZLO); re=rhoeAt(g,zz);
+    zz=g.ZLO+(j+0.5)/NR*H; re=rhoeAt(g,zz);
     ctx.beginPath();
-    for(ii=0;ii<=NA;ii++){
-      th=ii/NA*6.2831853;
-      var X=re*Math.cos(th),Y=re*Math.sin(th);
-      var x1=X*caz-Y*saz,y1=X*saz+Y*caz;
-      var px=ox+k*x1+sec*(y1*cel+zz*sel),py=oy-k*(zz*cel-y1*sel);
-      if(ii===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+    for(ii=0;ii<=NPHI;ii++){
+      var pt=proj(zz,ii/NPHI*6.2831853,re);
+      if(ii===0)ctx.moveTo(pt[0],pt[1]);else ctx.lineTo(pt[0],pt[1]);
     }
     ctx.stroke();
   }
-  for(ii=0;ii<8;ii++){
-    th=ii/8*6.2831853;ctx.beginPath();
-    for(j=0;j<=60;j++){
-      var z3=g.ZLO+j/60*(g.ZHI-g.ZLO);re=rhoeAt(g,z3);
-      var X2=re*Math.cos(th),Y2=re*Math.sin(th);
-      var x12=X2*caz-Y2*saz,y12=X2*saz+Y2*caz;
-      var px2=ox+k*x12+sec*(y12*cel+z3*sel),py2=oy-k*(z3*cel-y12*sel);
-      if(j===0)ctx.moveTo(px2,py2);else ctx.lineTo(px2,py2);
+  /* —— 经线 —— */
+  for(ii=0;ii<NM;ii++){
+    th=ii/NM*6.2831853;ctx.beginPath();
+    for(j=0;j<=NZ;j++){
+      var p2=proj(g.ZLO+j/NZ*H,th,0);
+      if(j===0)ctx.moveTo(p2[0],p2[1]);else ctx.lineTo(p2[0],p2[1]);
+    }
+    ctx.stroke();
+  }
+  /* —— 斜线（三角化）：第 i 列第 j 带的对角线，同向 ⟹ 三角网格 —— */
+  ctx.strokeStyle=rgb?('rgba('+rgb+',0.135)')
+    :(R.dualFlow?(A.light?'rgba(70,74,84,0.21)':'rgba(206,212,222,0.155)')
+                :(A.light?'rgba(30,90,150,0.27)':'rgba(120,190,255,0.185)'));
+  var dth=6.2831853/NM;
+  for(ii=0;ii<NM;ii++){
+    ctx.beginPath();
+    for(j=0;j<NR;j++){
+      th2=ii*dth+j*dth;
+      var pd=proj(g.ZLO+(j+0.5)/NR*H,th2,0);
+      if(j===0)ctx.moveTo(pd[0],pd[1]);else ctx.lineTo(pd[0],pd[1]);
     }
     ctx.stroke();
   }
@@ -1942,7 +2160,8 @@ function autoExp(Lsum){
     AUTO.L+=(L-AUTO.L)*kk;
   }
   var d=AUTO.L/area;                        /* w=1 时的覆盖深度 */
-  var w=Math.min(AUTO.wMax,Math.max(AUTO.wMin,AUTO_DS/Math.max(1e-9,d)));
+  /* v9.21：线宽整体 ×KW（默认 1.15）；夹取上下限同样按 KW 缩放 ⟹ 这 15% 不会被限幅吃掉 */
+  var w=Math.min(AUTO.wMax*AUTO.KW,Math.max(AUTO.wMin*AUTO.KW,AUTO_DS/Math.max(1e-9,d)*AUTO.KW));
   var dep=Math.max(1e-4,d*w);
   var a=Math.min(1,Math.max(0.05,1-Math.pow(1-AUTO.B,1/dep)));
   AUTO.w+=(w-AUTO.w)*0.18;                  /* 输出 EMA：轻，避免逐帧跳 */
@@ -1971,16 +2190,17 @@ function tracksPass(A,sgn,rgb){
       qx=pX[np2];qy=pY[np2];
       var u=(Zz-zlo)/span; if(u<0)u=0; else if(u>1)u=1;
       var cc=(u*(NB-1))|0; if(cc<0)cc=0; else if(cc>NB-1)cc=NB-1;
-      pB[np2]=cc; np2++;
+      /* 双线并绕：σ=−1 那族加族偏移 NB ⟹ 两族各用自己那半套色（DPAL） */
+      pB[np2]=cc+(spcOf(i)?NB:0); np2++;
     }
   }
-  for(var b3=0;b3<NB;b3++)cnt[b3]=0;
+  for(var b3=0;b3<NB2;b3++)cnt[b3]=0;
   for(var p=0;p<pStart.length;p++){
     var s0=pStart[p],L=pLen[p];
     for(var jj=0;jj<L-1;jj++) cnt[pB[s0+jj]]++;
   }
   off[0]=0;
-  for(var b5=0;b5<NB;b5++){off[b5+1]=off[b5]+cnt[b5]*4;cur[b5]=off[b5];}
+  for(var b5=0;b5<NB2;b5++){off[b5+1]=off[b5]+cnt[b5]*4;cur[b5]=off[b5];}
   for(var p2=0;p2<pStart.length;p2++){
     var s1=pStart[p2],L2=pLen[p2];
     for(var j3=0;j3<L2-1;j3++){
@@ -1998,9 +2218,10 @@ function tracksPass(A,sgn,rgb){
   var al=ex.a*((ORB&&orbShow)?0.26:1);
   /* 红青下每只眼只出半张图（另半张被镜片滤掉）⇒ 提亮到 ~0.9 才不至于灰扑扑 */
   if(rgb)al=Math.min(1,al*1.75);
-  for(var b7=0;b7<NB;b7++){
+  for(var b7=0;b7<NB2;b7++){
     var m=cnt[b7];if(m===0)continue;
-    var col=PAL[b7];
+    /* 关档时桶号只到 NB-1 ⟹ 这里必然取 PAL，与加本功能之前逐位相同 */
+    var col=R.dualFlow?DPAL[b7]:PAL[b7];
     ctx.strokeStyle=rgb?('rgba('+rgb+','+al.toFixed(3)+')')
                        :('rgba('+col[0]+','+col[1]+','+col[2]+','+al.toFixed(3)+')');
     ctx.beginPath();
@@ -2063,6 +2284,8 @@ function draw(){
   if(tot<2)return;
   for(var ej=0;ej<EY.length;ej++)orbitsPass(A,EY[ej].sgn,EY[ej].rgb);
   if(AUTO.dbg){AUTO.dbgT=[dbg1,dbg2,lumMean()];}
+  /* 泛光放在测光之后：自动曝光量的是「墨」，泛光不能进闭环（见 bloomPass 注释）。 */
+  bloomPass(R.bloom,R.haze);
 
   drawProfile(cel,sel);
 }
@@ -2086,6 +2309,40 @@ function drawGlow(ox,oy,k,light){
      同样改成相似律不变量 k*0.00875*g.R（R=4 时 0.00875*4=0.035，与旧式逐位相同）。 */
   ctx.fillStyle=light?'#c8892a':'#fff3d0';
   ctx.beginPath();ctx.arc(ox,oy,Math.max(1.6,k*0.00875*(GEO?GEO.R:4)),0,6.2831853);ctx.fill();
+}
+
+/* ===== 泛光 / 流光（v9.16）=====
+   缩到 1/3 → 放大叠回（lighter）。缩小的双线性重采样本身就是一次低通，
+   等价于大半径模糊，成本只有两次 drawImage，比 ctx.filter='blur()' 稳。
+   ⚠️ 必须在 expServo()/lumMean() 之后调用（否则和自动曝光互相打架）。
+   amt=0 直接 return ⟹ 旧观感逐位不变。 */
+var _bcv=[null,null],_bcx=[null,null];
+/* 两个尺度、两个独立开关（v9.18，按老师要求拆开）：
+     [0] 1/3 缩小 ≈ 3 px —— 泛光 bloom：线本身发亮、交叉成亮斑
+     [1] 1/10 缩小 ≈ 10 px —— 光雾 haze：整团化开成雾（**默认关**）
+   权重分开给：锐光负责「亮」，弥散负责「体积」。 */
+var BLOOM_DIV=[3,10], BLOOM_W=[0.60,0.46];
+function bloomPass(amt,haze){
+  var lv=[amt||0,haze||0];
+  if(!(lv[0]>0||lv[1]>0)||!W||!H) return;
+  var lightish=document.body.classList.contains('light');
+  for(var i=0;i<2;i++){
+    var dv=BLOOM_DIV[i], wt=BLOOM_W[i]*(lightish?0.45:1);
+    var a=lv[i]*wt; if(a<=0.002) continue;
+    if(!_bcv[i]){_bcv[i]=document.createElement('canvas');_bcx[i]=_bcv[i].getContext('2d');}
+    var bw=Math.max(6,Math.round(cv.width/dv)), bh=Math.max(6,Math.round(cv.height/dv));
+    if(_bcv[i].width!==bw||_bcv[i].height!==bh){_bcv[i].width=bw;_bcv[i].height=bh;}
+    var bx=_bcx[i];
+    bx.globalCompositeOperation='source-over';
+    bx.clearRect(0,0,bw,bh);
+    bx.drawImage(cv,0,0,cv.width,cv.height,0,0,bw,bh);
+    ctx.save();
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.globalCompositeOperation='lighter';
+    ctx.globalAlpha=a>1?1:a;
+    ctx.drawImage(_bcv[i],0,0,bw,bh,0,0,cv.width,cv.height);
+    ctx.restore();
+  }
 }
 
 /* ==================================================================
@@ -2534,13 +2791,54 @@ var SYM_LAM=[0.20,0.45,0.70,0.95];
    真扫时乘 symRef()=s^1.5、symApply 应用时也乘回来 ⟹ 表与 R 无关。
    （2026-11-01 补：R 下限放到 0.05 后若忘了乘，R=0.05 时还在扫 3~8 的物理 Ω₀，
      那是应有值 0.0134 的 224~600 倍 ⟹ 标定出的整张表错位，而等密是默认开启的。） */
-var SYM_OM=[3.0,4.5,6.0,8.0];
+/* v9.18：扫 7 档（原 4 档）。双锥初值下 λ=0.45/0.95 的密度比落在 0.72~0.77，
+   4 档 3~8 内没跨过 1 ⟹ 标定退化成取最近档。加宽到 2~15 才找得到过零点。
+   点数是 7 而不是 4，标定慢约 75%，但按钮已静默（老师要求），用户看不到。 */
+var SYM_OM=[2.0,3.0,4.5,6.0,8.0,11.0,15.0];
 function symRef(){ return Math.pow(simS(),1.5); }   /* 参考 Ω₀ → 当前 R 的物理 Ω₀ */
 var symJob=null;
 
 /* 用给定 λ 与当前 P（含 P.OM0）估覆盖区密度比；网格范围取几何量，两次 pass 严格同网格 */
+/* v9.18：等密标定的**统计样本必须与「初值分布」解耦**。
+   原来用 seedOf(i) 取当前种子 —— 老师把初值换成双锥（|z| 可到 3.8）后，
+   配对镜像（pf=1 把 z 取反）的初值不再对称，Ω₀ 的调制被初值偏差淹没 ⟹
+   密度比卡在 0.72~0.87 跨不过 1，标定退化成写死档位（实测 5 FAIL）。
+   改成固定用**薄盘规范种子**（与 seedStates 薄盘分支同一式子、固定随机种子）：
+   标出来的表只反映「场本身在标准样本下的上下不对称」，换任何初值都成立。
+   缓存按 (R, lam, n) 命中，同一 lam 的 7 个 Ω₀ 档共用一张表，不重复生成。 */
+var _symSeedCache=null;
+function symSeeds(g,n){
+  if(_symSeedCache&&_symSeedCache.n>=n&&_symSeedCache.R===g.R&&_symSeedCache.lam===g.lam)
+    return _symSeedCache.a;
+  var rnd=mulberry(20261102), sc=simS(), a=[], i, rho0, ph0, az0;
+  for(i=0;i<n;i++){
+    rho0=0.06*sc+rnd()*(0.80*g.rhoe0);
+    ph0=rnd()*2*Math.PI;
+    az0=(0.01+rnd()*0.05)*sc;
+    a.push([rho0*Math.cos(ph0),rho0*Math.sin(ph0),(i%2===0?1:-1)*az0]);
+  }
+  _symSeedCache={n:n,R:g.R,lam:g.lam,a:a};
+  return a;
+}
 function symRatio(lam,npUse){
   var g=mkGeo(lam,P.R),GX=30,GY=30,NG=GX*GY;
+  var _ss=symSeeds(g,npUse);
+  /* v9.21【SYM_SHADOW】标定期间**借影子缓冲**，绝不动屏幕缓冲。
+     🔴 根因（老师反复提过的那件事）：integrateP 直接写全局 CX/CY/CZ/CN，并写
+        CL[i]=g.lam；CL 是「这条丝属于哪个 λ」的唯一记录 ⟹ 标定的 4 档 λ 一旦写进 CL，
+        画面（lamNow=0）下一帧就被判脏并换成那些 λ 的形状 ——
+        肉眼看到的就是「打开先演示一遍 λ 0→1 的定格」。只静默按钮文案治不了它。
+     影子按 npUse 建（integrateP 只碰 i<npUse）；CVM/CLA 一起影子化，否则本帧的
+     全屏弧长累加与 CFL 会被标定的临时值污染。 */
+  var svCX=CX,svCY=CY,svCZ=CZ,svCN=CN,svCL=CL,svCVM=CVM,svCLA=CLA;
+  var shX=[],shY=[],shZ=[],shN=[],shL=[],_i0;
+  for(_i0=0;_i0<npUse;_i0++){
+    shX.push(new Float32Array(MAXP));shY.push(new Float32Array(MAXP));
+    shZ.push(new Float32Array(MAXP));shN.push(0);shL.push(-9);
+  }
+  CX=shX;CY=shY;CZ=shZ;CN=shN;CL=shL;
+  CVM=new Float32Array(npUse);CLA=new Float32Array(npUse);
+  function _unsym(){CX=svCX;CY=svCY;CZ=svCZ;CN=svCN;CL=svCL;CVM=svCVM;CLA=svCLA;}
   var nst=Math.max(200,Math.round(R.span/R.dt));
   var se=Math.max(R.stride,Math.ceil(nst/8000));
   var zmin=g.ZLO,zmax=g.ZHI,spanZ=Math.max(1e-9,zmax-zmin),rmax=Math.max(1e-9,P.R);   /* 旧写 Math.max(0.5,P.R)：R<0.5 时网格比几何大 10 倍 ⟹ 点全挤中央、恒返回 1 */
@@ -2556,7 +2854,7 @@ function symRatio(lam,npUse){
   for(pf=0;pf<2;pf++){
     var i,k,q;
     for(i=0;i<npUse;i++){
-      var st=seedOf(i);
+      var st=[_ss[i][0],_ss[i][1],_ss[i][2]];
       if(pf) st=[st[0],st[1],-st[2]];
       integrateP(g,P,i,st,nst,R.dt,se,0.02);
     }
@@ -2574,16 +2872,26 @@ function symRatio(lam,npUse){
   var su=0,sd=0,nu=0,nd=0,nTU=0,nTD=0,j,gy0,zc;
   for(gy0=0;gy0<GY;gy0++){ zc=zmin+(gy0+0.5)/GY*spanZ; if(zc>0)nTU+=GX; else nTD+=GX; }
   for(j=0;j<NG;j++){ if(cu[j]>0){nu++;su+=cu[j];} if(cd[j]>0){nd++;sd+=cd[j];} }
-  if(nu<3||nd<3) return 1;
+  if(nu<3||nd<3){_unsym();return 1;}
   /* 整幅密度 = 该半段数 ÷ 该半总格数（含空格）—— 与 _probe_v9_symopt 的「整幅密度比」同口径。
      ⚠️ 不要用「覆盖区密度」（÷ 非空格数）：实测只调 Ω₀ 到不了 1（λ=1 最好 0.87），
         还要 rc 一起加才有 1.05，而 rc 有滑杆上限 0.60 ⟹ 覆盖区口径无法收敛。 */
-  return (su/Math.max(1,nTU))/Math.max(1e-9,(sd/Math.max(1,nTD)));
+  var _res=(su/Math.max(1,nTU))/Math.max(1e-9,(sd/Math.max(1,nTD)));
+  _unsym();
+  return _res;
 }
 
+/* 静默开关（v9.15）：老师要求打开网页时**不要看到「标定 k/4」的红底闪烁**。
+   false ⟹ 按钮文案恒为「⇅ 上下等密」，只切 on 态；true ⟹ 恢复旧的进度显示。 */
+var SYM_VERBOSE=false;
 function symBtn(txt,hot){
   var b=document.getElementById('btnSym');
   if(!b) return;
+  if(!SYM_VERBOSE){
+    b.className='gh'+(hot?' on':'');
+    b.style.background='';b.style.color='';b.style.borderColor='';
+    return;
+  }
   if(txt) b.textContent=txt;
   b.style.background=hot?'#c62828':'';
   b.style.color=hot?'#fff':'';
@@ -2676,6 +2984,11 @@ function symApply(){
   if(LOCK_HOLD) return;
   if(!R.symLock||!R.symTab||R.symTab.length<2) return;
   var t=R.symTab,lam=lamNow,i,om=t[0][1];
+  /* v9.18：λ=0（球形）**上下天然对称，等密没有可补偿的量**，此时不许改 Ω₀。
+     否则表首点在 λ=0.20（标定值是 2.5 左右），clamp 下来会把默认档 Ω₀ 从 9.6
+     压到 2.5 ⟹ 环向速度掉到 1/4，打开就是一堆子午面环，与老师熟悉的观感完全不同。
+     （实测 2026-11-02：加这条之前默认档 P.OM0 被改成 2.495。） */
+  if(lam<=1e-6) return;
   if(lam<=t[0][0]) om=t[0][1];
   else if(lam>=t[t.length-1][0]) om=t[t.length-1][1];
   else{
@@ -2756,8 +3069,10 @@ function frame(now){
   var t0=performance.now();nRefresh=0;
   for(var q=0;q<dirty.length&&q<kmax;q++){
     var id=dirty[q][0];
-    var st=seedOf(id);
-    var ovP=integrateP(GEO,P,id,st,nsteps,R.dt,strideEff,sTar);
+    /* v9.19 双线并绕：增量重算这条路径也必须走 seedFor + spc，
+       否则只有 boot/flush 生效、平时呼吸/改参数时又退回单族（三个入口又分叉的老坑）。 */
+    var st=seedFor(id);
+    var ovP=integrateP(GEO,P,id,st,nsteps,R.dt,strideEff,sTar,spcOf(id));
     nRefresh++;
     if(ovP){ /* 越界抽样（对已存点逐点算 ρ−ρe(z)） */
       var bx=CX[id],by=CY[id],bz=CZ[id],nn=CN[id],mx=-1e9;
@@ -3837,6 +4152,9 @@ function applySim(){
   P.KTZ = R.bladeOn ? (R.KTZ||0) : 0;
   P.BL  = R.bladeOn ? (R.BL||0) : 0;
   P.CN  = R.bladeOn ? 1 : 0;   /* 1 ⇒ 整场严格 C_n（vz 也换成 n 阶） */
+  /* 反流：0=正流（默认）、1=输运反号；见 fieldAt 里 v = -v + 2·v_C 的推导 */
+  P.FLIP = R.flowRev ? 1 : 0;
+  P.TREV = R.timeRev ? 1 : 0;
   /* m=1 项 ∝ρ 与 EPS 同构 ⟹ 无量纲，不随 R 缩放（与 EPS/KR/KZ 同列） */
   P.M1 = R.M1; P.M1WR = R.M1WR;
   /* ⚠️ 单位：面板/R 存的是**度**（人读的），场里要**弧度**（sin 的相位）。
@@ -3938,6 +4256,67 @@ bind('sEP','vEP','EPS',f3,function(){applySim();markDirty();});
 /* ── 刀瓣场（可选）：开关 + 刀数 n + 扭转 k_z ─────────────────────────
    开关是**唯一入口**：面板按钮、__egg.setBlade 都走 setBlade(on)。
    （教训 2026-11-01：相似律锁定当初三个入口各写一套，行为分叉。） */
+/* ==== 反流 FLIP（v9.10） ==== */
+/* 反流唯一入口（按钮 / __egg / 以后任何入口都走这里，别再各写一套） */
+/* ==== 严格逆时 TREV（v9.11） ==== */
+/* 两个流向开关的统一刷新：按钮文案/亮灭 + 优先级提示（TREV 优先于 FLIP）
+   🔴 只在这里改样式 ⟹ setFlowRev / setTimeRev 不会各写一套（相似律锁定踩过的坑） */
+function syncFlowUI(){
+  var b1=document.getElementById('btnFlip'), b2=document.getElementById('btnTimeRev');
+  if(b2){b2.textContent='↺ 严格逆时 · '+(R.timeRev?'开':'关');
+         b2.className='gh'+(R.timeRev?' on':'');}
+  if(b1){
+    b1.textContent=R.flowRev?'⇄ 反流 · 开':'⇄ 反流 · 关';
+    /* 两个开关**可叠加**（FLIP 先、TREV 后），所以不置灰，只在 title 里说清组合含义 */
+    b1.className='gh'+(R.flowRev?' on':'');
+    b1.title=(R.flowRev&&R.timeRev)
+      ?'两者叠加 = 输运取正、软墙取反（v_T − v_C）—— 同样会逃逸。'
+      :(R.timeRev?'单独开着严格逆时；再点这个就是叠加（v_T − v_C）。'
+                   :'只反输运、保留软墙 ⟹ 有界反流（实测 rmax 7.3，不逃逸）。');
+  }
+  var v=document.getElementById('vFLIP');
+  if(v){
+    v.textContent = (R.timeRev&&R.flowRev) ? '反流 + 逆时（叠加）'
+                  : R.timeRev ? '严格逆时 t→−t（发散）'
+                  : (R.flowRev ? '反流 · 极点吸 → 赤道出' : '正流 · 赤道聚 → 极区喷');
+    v.className='v'+((R.timeRev||R.flowRev)?'':' dim');
+  }
+  var h=document.getElementById('hFlip');
+  if(h)h.className='hint'+(R.timeRev?' warn':'');
+}
+function setTimeRev(on){
+  R.timeRev=!!on; syncFlowUI(); applySim(); markDirty();
+}
+function setFlowRev(on){
+  R.flowRev=!!on;
+  var b=document.getElementById('btnFlip');
+  if(b){b.textContent=R.flowRev?'⇄ 反流 · 开（极点吸 → 赤道出）'
+                                 :'⇄ 反流 · 关（赤道聚 → 极区喷）';
+        b.className='gh'+(R.flowRev?' on':'');}
+  var v=document.getElementById('vFLIP');
+  if(v){v.textContent=R.flowRev?'反流 · 极点吸 → 赤道出':'正流 · 赤道聚 → 极区喷';
+        v.className='v'+(R.flowRev?'':' dim');}
+  syncFlowUI(); applySim();markDirty();
+}
+var _trBtn=document.getElementById('btnTimeRev');
+if(_trBtn)_trBtn.onclick=function(){setTimeRev(!R.timeRev);};
+setTimeRev(false);   /* 初始化：按钮文字 + P.TREV=0 */
+var _flBtn=document.getElementById('btnFlip');
+if(_flBtn)_flBtn.onclick=function(){setFlowRev(!R.flowRev);};
+setFlowRev(false);   /* 初始化：按钮文字 + P.FLIP=0 */
+/* v9.19 双线并绕唯一入口（按钮 / __egg 都走这里） */
+function setDual(on){
+  R.dualFlow=!!on;
+  var b=document.getElementById('btnDual');
+  if(b){b.textContent='⇄⇄ 双线并绕 · '+(R.dualFlow?'开':'关');
+        b.className='gh'+(R.dualFlow?' on':'');}
+  var h=document.getElementById('hDual');
+  if(h)h.className='hint'+(R.dualFlow?'':' dim');
+  markDirty();
+}
+var _duBtn=document.getElementById('btnDual');
+if(_duBtn)_duBtn.onclick=function(){setDual(!R.dualFlow);};
+setDual(R.dualFlow);   /* v9.20 初始化：把按钮文案/高亮/提示一起对齐到默认态（默认开） */
 function setBlade(on){
   R.bladeOn=!!on;
   var b=document.getElementById('btnBlade');
@@ -4132,6 +4511,10 @@ bind('sRS','vRS','rs',f2);
 bind('sEL','vEL','el',function(x){var y=Math.round(x*1000)/1000;return y+'°';});
 bind('sLW','vLW','lw',f2);
 bind('sAL','vAL','al',f2);
+bind('sBLM','vBLM','bloom',f2);
+/* v9.19 双线相位差：改了要重算轨迹（桶号/相位都在积分里） */
+bind('sDP','vDP','dualPhi',function(v){return v.toFixed(0)+'\u00b0';},function(){markDirty();});
+bind('sHZ','vHZ','haze',f2);
 
 /* 自动曝光开关 + 面板实况。开时两只滑杆置灰（值仍保留，关掉即恢复）。 */
 function syncAutoUI(){
@@ -4191,7 +4574,7 @@ function syncAutoInfo(){
   if(now-_autoMs<240)return;_autoMs=now;
   var lw=document.getElementById('vLW'),la=document.getElementById('vAL'),
       inf=document.getElementById('autoInfo');
-  if(lw)lw.textContent=AUTO.w.toFixed(2);
+  if(lw)lw.textContent=(AUTO.w*AUTO.KW).toFixed(2);   /* v9.21：显示真正生效的线宽 */
   if(la)la.textContent=AUTO.a.toFixed(2);
   var dep=AUTO.L/Math.max(1,W*H)*AUTO.w;
   var txt='墨长 '+Math.round(AUTO.L/1000)+'k px · 覆盖深度 '+dep.toFixed(2)+
@@ -4874,6 +5257,23 @@ document.getElementById('themeb').onclick=function(){
 var bShell=document.getElementById('shl');
 bShell.onclick=function(){R.showShell=!R.showShell;
   this.className='gh'+(R.showShell?' on':'');this.textContent='外鞘轮廓 '+(R.showShell?'开':'关');};
+/* 初值分布（v9.15c 三档）：所有入口走同一个 setSeedMode，避免「按钮改了但状态没改」 */
+(function(){
+  var box=document.getElementById('seedSeg'); if(!box) return;
+  var bs=box.getElementsByTagName('button');
+  var NAME={0:'赤道薄盘',1:'全空间',2:'双锥漏斗'};
+  window.__setSeedMode=function(m){
+    m=(m|0); if(!(m in NAME)) m=2;
+    R.seedMode=m;
+    for(var i=0;i<bs.length;i++)
+      bs[i].className='gh'+(parseInt(bs[i].getAttribute('data-sm'),10)===m?' on':'');
+    var v=document.getElementById('vSeedF'); if(v) v.textContent=NAME[m];
+    seedStates(R.np,GEO?GEO:mkGeo(0,P.R),seed);
+    tB=0;overEMA=-0.02;markDirty();
+  };
+  for(var i=0;i<bs.length;i++)
+    bs[i].onclick=function(){window.__setSeedMode(parseInt(this.getAttribute('data-sm'),10));};
+})();
 var bGlow=document.getElementById('sgd');
 bGlow.onclick=function(){R.showGlow=!R.showGlow;
   this.className='gh'+(R.showGlow?' on':'');this.textContent='黑洞辉光 '+(R.showGlow?'开':'关');};
@@ -5281,16 +5681,16 @@ function boot(){
   var strideEff=Math.max(R.stride,Math.ceil(nsteps/MAXP));
   var sTar0=sampTarget();
   for(var i=0;i<R.np;i++){
-    var st=seedOf(i);
-    integrateP(GEO,P,i,st,nsteps,R.dt,strideEff,sTar0);
+    var st=seedFor(i);
+    integrateP(GEO,P,i,st,nsteps,R.dt,strideEff,sTar0,spcOf(i));
     if(i%4===0)wi.style.width=Math.round((i+1)/R.np*100)+'%';
   }
   wi.style.width='100%';
   overEMA=-0.02;
   document.getElementById('warm').style.display='none';
   fitWres();                              /* 布局定型后再量一次左侧结果窗的可用高度 */
-  /* 让「手动 λ」滑块与呼吸解耦：默认走呼吸 */
-  R.manual=false;
+  /* 保持与上面 R 的默认一致：停在手动 λ（=0，球形），不自动走呼吸 */
+  R.manual=true;
   fillGeoTable();
   warpUpd();                       /* 曲速面板：预热结束后按当前 (λ,R) 出数 */
   window.__egg={
@@ -5317,6 +5717,20 @@ function boot(){
     setMirror:setMirror,mirrorOn:function(){return R.mirror;},
     /* 刀瓣场（可选）：开关 / 刀数 / 扭转 / 锐度 / 解析场（探针验 C_n 等变用） */
     setBlade:setBlade,setBladeN:setBladeN,pickBladeN:pickBladeN,
+    setFlowRev:setFlowRev,flowRevOn:function(){return !!R.flowRev;},
+    /* 初值分布 0=薄盘 1=全泡 2=双锥漏斗（默认） */
+    setSeedMode:function(m){window.__setSeedMode(m);return R.seedMode;},
+    seedMode:function(){return R.seedMode;},
+    setTimeRev:setTimeRev,timeRevOn:function(){return !!R.timeRev;},
+    /* 双线并绕：开关 / 相位 / 族别（0 正流,1 反流） */
+    setDual:setDual,dualOn:function(){return !!R.dualFlow;},
+    /* v9.20：探针验收「两族互为反色」要读回两半套色（0..NB-1 正流 / NB..2NB-1 反流） */
+    dualPal:function(){return DPAL.slice();},dualNB:function(){return NB;},
+    setDualPhi:function(v){setSlider('sDP',v);return R.dualPhi;},
+    dualPhi:function(){return R.dualPhi;},
+    spcOf:spcOf,
+    trevP:function(){return P.TREV?1:0;},
+    flipP:function(){return P.FLIP?1:0;},
     bladeOn:function(){return !!R.bladeOn;},bladeSharp:bladeSharp,
     setBladeB:function(v){R.BL=v;var s=document.getElementById('sBL');if(s)s.value=String(v);var t=document.getElementById('vBL2');if(t)t.textContent=v.toFixed(2);applySim();markDirty();},
     /* vrN/vzN/same：让探针能直接断言「两处同阶」。关态时 vz 仍是写死的 m=2，故 vzN=2。 */
@@ -5330,6 +5744,11 @@ function boot(){
                y:Array.prototype.slice.call(CY[i],0,n),
                z:Array.prototype.slice.call(CZ[i],0,n)};},
     seed:function(i){return seedOf(i);},seedRaw:function(i){return [CIX[i],CIY[i],CIZ[i]];},
+    /* v9.19：探针要取证「两族是同一条曲线、只差方向」就必须能读回存点 */
+    seedFor:seedFor,spcOf:spcOf,
+    trajOf:function(i){var n=CN[i]|0,a=new Array(n);
+      for(var k=0;k<n;k++)a[k]=[CX[i][k],CY[i][k],CZ[i][k]];return a;},
+    cnOf:function(i){return CN[i]|0;},
     lockToRing:lockToRing,resetView:resetView,syncPan:syncPan,
     OML:function(){return OML;},rigidW:function(){return P.WR;},
     /* 参数浮窗（探针用）：开关 / 位置 / 复位 */
@@ -5493,8 +5912,8 @@ function boot(){
       var se=Math.max(R.stride,Math.ceil(ns/MAXP));
       GEO=g2;                                 /* projK() 要用当前几何，先切过去 */
       var sT=sampTarget();
-      for(var k2=0;k2<R.np;k2++){var s2=seedOf(k2);
-        integrateP(g2,P,k2,s2,ns,R.dt,se,sT);}
+      for(var k2=0;k2<R.np;k2++){var s2=seedFor(k2);
+        integrateP(g2,P,k2,s2,ns,R.dt,se,sT,spcOf(k2));}
       /* 全部粒子刚重算过 ⇒ 弧长总和是**精确值**，直接写进去，别让 EMA 拖后腿
          （否则 Δs=Σ弧长/预算 会按旧值算，实测会多存 28% 的点） */
       var aS=0;for(var k3=0;k3<R.np;k3++)aS+=CLA[k3];
@@ -5505,6 +5924,9 @@ function boot(){
   requestAnimationFrame(frame);
   /* 「上下等密」默认开启：等首帧画出来再标定，别挡住预热 / 首屏。
      标定本身分帧跑（symStep 每个 setTimeout 一个 λ 点），约 7~9 s，按钮会显示进度。 */
+  /* 先把按钮置成静态「已开启」，再开始标定 ⟹ 打开时按钮不跳不变色（v9.15）。 */
+  var _bs=document.getElementById('btnSym');
+  if(_bs&&SYM_DEF){ _bs.className='gh on'; }
   if(SYM_DEF) setTimeout(function(){ if(!R.symLock&&!symJob) symStart(); },900);
 }
 buildPal();
@@ -5794,6 +6216,13 @@ function showWarmThenBoot(){
   window.__FXCTL = { detect: detect, boot: boot, build: build };
 
   if (document.readyState === 'complete') setTimeout(boot, 60);
+  else addEventListener('load', function () { setTimeout(boot, 60); });
+})();
+
+</script><!--/FXCTL:JS-->
+</body>
+</html>
+) setTimeout(boot, 60);
   else addEventListener('load', function () { setTimeout(boot, 60); });
 })();
 
