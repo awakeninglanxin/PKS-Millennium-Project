@@ -85,7 +85,12 @@ HEAD = r"""
   A(E.P.CN===1,'开：P.CN=1 ⟹ vz 也换成 n 阶（整场严格 C_n）');
   A(Math.abs(E.P.BL-0.30)<1e-9,'开：B 默认 0.30（一开就看得见瓣）');
 
-  /* ③ C_n 等变 */
+  /* ③ C_n 等变
+     🔴 v9.25 起网页默认 EPS=0，而「刀瓣」的 n 阶项**本来就住在 ε 项里**：
+        ε=0 时 bulk 内没有任何 φ 依赖（实测 C₃ 残差与半角差同量级、都 < 1e-4）
+        ⟹ 这组断言在默认态必然红。本段测的是「ε 谐波族」的数学，故显式把 ε 抬回 0.055；
+        ε=0 的真实后果由下面的 ③b 单独断言（留档，不许悄悄放过）。 */
+  var _epsKeep=E.P.EPS; E.R.EPS=0.055; E.applySim();
   var eq=[];
   [2,3,4,5,6,8,12].forEach(function(n){
     E.setBladeN(n);                      /* 探针自身 bug：原来漏了这行，P.NBL 恒为 3 */
@@ -114,6 +119,22 @@ HEAD = r"""
   });
   out.info.eq=eq;
   E.setBlade(false);
+  /* ③b ε 与刀瓣的耦合（v9.25 默认态的**真实后果**，必须留档）：
+     ε=0 ⟹ 软壁的面瓣化 BL 只作用于贴壁薄层 ⟹ bulk 采样点上看不到 n 阶结构。 */
+  E.R.EPS=0; E.applySim();
+  (function(){
+    var n=3, c3=Math.cos(2*Math.PI/n), s3=Math.sin(2*Math.PI/n), w1=0;
+    var a=[0,0,0], b=[0,0,0], q, xx, zz;
+    for(q=0;q<4;q++){
+      xx=0.9+0.10*q; zz=0.55-0.08*q;
+      E.fieldAt(g,E.P,xx,0.0,zz,0.2,a);
+      E.fieldAt(g,E.P,xx*c3-0.0*s3, xx*s3+0.0*c3, zz,0.2,b);
+      w1=Math.max(w1,Math.abs(b[0]-(a[0]*c3-a[1]*s3)),
+                     Math.abs(b[1]-(a[0]*s3+a[1]*c3)),Math.abs(b[2]-a[2]));
+    }
+    A(w1<1e-4,'ε=0 时 bulk 的 n 阶结构消失（C₃ 残差 '+w1.toExponential(1)+' < 1e-4）⟹ 刀瓣只剩贴壁 n 棱');
+  })();
+  E.R.EPS=_epsKeep; E.applySim();
   A(E.P.CN===0&&Math.abs(E.P.BL)<1e-12,'关回去：P.CN=0 / B=0（可逆）');
   return out;
 })()

@@ -724,15 +724,21 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
         <div class="hint">Ω₀↑ ⇒ 单位时间绕轴圈数↑、编织网更密</div>
       </div>
       <div class="row">
-        <div class="lab"><span>ε · 编织扰动强度</span><span class="v" id="vEP">0.055</span></div>
-        <input type="range" id="sEP" min="0" max="0.3" step="0.001" value="0.055">
-        <div class="hint">唯一显含 t 的项；ε→0 退化为规整嵌套流线，ε≳0.2 散成湍状奇怪吸引子</div>
+        <div class="lab"><span>ε · 编织扰动强度</span><span class="v" id="vEP">0.000</span></div>
+        <input type="range" id="sEP" min="0" max="0.3" step="0.001" value="0">
+        <div class="hint"><b>v9.25 默认 0 = 场不显含 t（严格定常）</b>。ε 是全场<b>唯一</b>显含时间的项；
+          置 0 后退化为规整嵌套流线，闭合只需「圈数是否整数」。ε≳0.2 会散成湍状奇怪吸引子。<br>
+          两个角频率已<b>锁定为常量</b>：FREQ_E1 = 0.90、FREQ_E2 = 0.60（共用角相速度 ω₀ = 0.30
+          ⟹ 图案公共周期 T<sub>ε</sub> = 2π/0.3 = <b>20.944</b>）。ε=0 时 T<sub>ε</sub> 自动停用。</div>
       </div>
       <div class="row">
         <div class="lab"><span>🔪 刀瓣场 · n 刀分化</span><span class="v dim" id="vBL">关</span></div>
         <div class="presets" id="bladeBtns"><button class="gh" id="btnBlade" title="把上面 ε 那条径向谐波的阶数打开：vr += ε·ρ·sin(nφ + k_z·z + 0.9t)。关 = 保持原写死的 m=3（三瓣），与加这个开关之前逐位相同。">刀瓣场 · 关</button></div>
         <div class="hint"><b>可选，默认关</b>（关着时热路径走短路，画面与之前<b>逐位相同</b>）。<br>
-          开 = 让 ε 项的<b>谐波阶数 n</b> 可调 ⟹ 轨迹分化成 <b>n 条刀臂</b>。</div>
+          开 = 让 ε 项的<b>谐波阶数 n</b> 可调 ⟹ 轨迹分化成 <b>n 条刀臂</b>。<br>
+          <b>⚠️ 与 v9.25 默认 ε=0 的耦合（实测）</b>：n 阶项就住在 ε 项里 ⟹ ε=0 时
+          bulk 内没有 φ 依赖（C₃ 残差 &lt; 1e-4），刀瓣<b>只剩贴壁的 n 棱</b>；
+          要看 bulk 的 n 条刀臂，把上面 ε 拉回 ≥ 0.02。</div>
       </div>
       <div class="row" id="rowNB">
         <div class="lab"><span>刀数 n · 谐波阶数</span><span class="v" id="vNB">3</span></div>
@@ -1287,7 +1293,23 @@ function envOf(R){
  *      J × s、OM0 × s^1.5、RC/RJ/SIG/DTANH × s、EPSA × s²；EPS/KR/KZ 无量纲不动。
  *    面板滑条改的是基准值 ⇒「拖滑条」永远语义一致，不会因 R 变化而跳。
  * ================================================================== */
-var P={R:4,J:19.8,OM0:9.6,RC:0,RJ:0.17,EPS:0.055,
+/* ==================================================================
+ * 1b. 【FREQ_LOCK v9.25】编织扰动的两个角频率 —— 单一真源
+ * ------------------------------------------------------------------
+ *  文档 §7.3 / §7.5：ε 项 = ε·ρ·sin(3φ + 0.9t) + ε·z·cos(2φ + 0.6t)
+ *  ⟹ 0.9 与 0.6 **不是两个独立旋钮**：它们共用同一个角相速度 ω₀ = 0.3
+ *     （0.9 = 3ω₀、0.6 = 2ω₀ ⟹ m 阶谐波的相位按 m·ω₀ 走，图案整体共转）。
+ *     所以图案的公共周期 T_ε = 2π/ω₀ = 20.944…（= 2π/0.6 与 2π/0.9 的最小公倍）。
+ *  🔴 为什么必须集中：以前 0.9/0.6 是散落在 fieldAt、integrateP 的 4 个 RK4 stage、
+ *     nHarm 与 nCS 分支里的**字面量**（共 7 处）。要关死「场显含时间」这件事，
+ *     漏改一处就等于没关 —— 而漏改是看不出来的（周期项幅度小、画面只是慢慢漂）。
+ * ================================================================== */
+var FREQ_E1 = 0.9;                     /* m=3 分量角频率 rad/s（文档 FREQ_E1） */
+var FREQ_E2 = 0.6;                     /* m=2 分量角频率 rad/s（文档 FREQ_E2） */
+var FREQ_GCD = 0.3;                    /* 公共角相速度 rad/s = gcd(0.9,0.6)；刀瓣 m=n 用 n·FREQ_GCD */
+var PER_TAU = 2 * Math.PI / FREQ_GCD;  /* T_ε = 20.944…：闭合判据里「T 是否整数倍」用 */
+
+var P={R:4,J:19.8,OM0:9.6,RC:0,RJ:0.17,EPS:0,
        SIG:2e-3,KR:200,KZ:200,EPSA:1e-6,DTANH:0.04,
        /* 角速度 w 的线性混合（避免热路径分支）：
           w = KDD·Ω₀/(ρ+r_c)^1.5 + KRR·W_R
@@ -1337,7 +1359,7 @@ function nHarm(nb,rho,x,y,kt,z,t){
   if(!(rho>0))return 0;
   var cs=x/rho, sn=y/rho, cn=cs, cn2=sn, k, tmp;
   for(k=2;k<=nb;k++){ tmp=cn*cs-cn2*sn; cn2=cn2*cs+cn*sn; cn=tmp; }
-  var ps=0.9*t+kt*z;
+  var ps=FREQ_E1*t+kt*z;
   return rho*(cn2*Math.cos(ps)+cn*Math.sin(ps));
 }
 function fieldAt(g,Pp,x,y,z,t,out){
@@ -1354,7 +1376,7 @@ function fieldAt(g,Pp,x,y,z,t,out){
   /* 刀瓣场：n=3 且 k_z=0 走原来的写死式（逐位不变）；否则按 n 阶谐波算 */
   if(Pp.EPS!==0){
     var nbA=(Pp.NBL|0)||3, ktA=Pp.KTZ||0;
-    if(nbA===3&&ktA===0)vr+=Pp.EPS*((Math.cos(0.9*t)*(3*x*x*y-y*y*y)+Math.sin(0.9*t)*(x*x*x-3*x*y*y))*ir2);
+    if(nbA===3&&ktA===0)vr+=Pp.EPS*((Math.cos(FREQ_E1*t)*(3*x*x*y-y*y*y)+Math.sin(FREQ_E1*t)*(x*x*x-3*x*y*y))*ir2);
     else vr+=Pp.EPS*nHarm(nbA,rho,x,y,ktA,z,t);
   }
   vr-=Pp.KR*t1;
@@ -1365,9 +1387,9 @@ function fieldAt(g,Pp,x,y,z,t,out){
   var vz=2*z*(1-2*rho2*invF);
   vz+=Pp.J*Math.exp(-r2/(Pp.RJ*Pp.RJ))*(z/Math.sqrt(z*z+dt2));
   if(Pp.CN&&Pp.EPS!==0){
-    var nbV=(Pp.NBL|0)||3,qzv=nCS(nbV,x,y,rho,Pp.KTZ||0,z,_cs),wv=0.3*nbV*t;
+    var nbV=(Pp.NBL|0)||3,qzv=nCS(nbV,x,y,rho,Pp.KTZ||0,z,_cs),wv=FREQ_GCD*nbV*t;
     vz+=Pp.EPS*z*(qzv[0]*Math.cos(wv)-qzv[1]*Math.sin(wv));
-  }else vz+=Pp.EPS*z*((Math.cos(0.6*t)*(x*x-y*y)-Math.sin(0.6*t)*(2*x*y))*ir2);
+  }else vz+=Pp.EPS*z*((Math.cos(FREQ_E2*t)*(x*x-y*y)-Math.sin(FREQ_E2*t)*(2*x*y))*ir2);
   vz-=Pp.KZ*t2;vz+=Pp.KZ*t3;
   /* v9.24 σ 连续 / 壁符号（与 integrateP 里同一段）：
      v(σ,τ) = σ·v_T + τ·v_C ；σ=1,τ=1 整段跳过（旧行为逐位不变）。 */
@@ -1527,9 +1549,9 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget,spc){  var S=g.S,invS=g.i
   var useArc=(sTarget>0&&sTarget===sTarget), sTar=useArc?sTarget:0, sAcc=sTar, stall=0, vmax=0, arcTot=0;
   for(var n=0;n<nsteps;n++){
     var t2=t+h2,t3=t+h;
-    var c09a=Math.cos(0.9*t),s09a=Math.sin(0.9*t),c06a=Math.cos(0.6*t),s06a=Math.sin(0.6*t);
-    var c09b=Math.cos(0.9*t2),s09b=Math.sin(0.9*t2),c06b=Math.cos(0.6*t2),s06b=Math.sin(0.6*t2);
-    var c09c=Math.cos(0.9*t3),s09c=Math.sin(0.9*t3),c06c=Math.cos(0.6*t3),s06c=Math.sin(0.6*t3);
+    var c09a=Math.cos(FREQ_E1*t),s09a=Math.sin(FREQ_E1*t),c06a=Math.cos(FREQ_E2*t),s06a=Math.sin(FREQ_E2*t);
+    var c09b=Math.cos(FREQ_E1*t2),s09b=Math.sin(FREQ_E1*t2),c06b=Math.cos(FREQ_E2*t2),s06b=Math.sin(FREQ_E2*t2);
+    var c09c=Math.cos(FREQ_E1*t3),s09c=Math.sin(FREQ_E1*t3),c06c=Math.cos(FREQ_E2*t3),s06c=Math.sin(FREQ_E2*t3);
     /* m=1 相位：M1=0 时一颗 cos/sin 都不算（默认档零开销、逐位不变）。
        t2=t+h/2、t3=t+h ⟹ 相位偏移分别是 0.3·h/2 与 0.3·h（不是 0.15/0.3 这种写死的）。 */
     var c1a=0,s1a=0,c1b=0,s1b=0,c1c=0,s1c=0;
@@ -1558,7 +1580,7 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget,spc){  var S=g.S,invS=g.i
       var vz=2*Z*(1-2*rho2*invF)+J*Math.exp(-r2*invRJ2)*(Z/Math.sqrt(Z*Z+dt2));
       if(CNF&&EPS!==0){
         /* 刀瓣场：vz 也换成 n 阶 ⟹ 与 vr 同阶，整场严格 C_n 等变 */
-        var qz=nCS(NB,X,Y,rho,KT,Z,_cs),wn=0.3*NB*t;
+        var qz=nCS(NB,X,Y,rho,KT,Z,_cs),wn=FREQ_GCD*NB*t;
         vz+=EPS*Z*(qz[0]*Math.cos(wn)-qz[1]*Math.sin(wn));
       }else vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2);
       vz-=KZ*a2;vz+=KZ*a3;
@@ -1591,7 +1613,7 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget,spc){  var S=g.S,invS=g.i
       var vz=2*Z*(1-2*rho2*invF)+J*Math.exp(-r2*invRJ2)*(Z/Math.sqrt(Z*Z+dt2));
       if(CNF&&EPS!==0){
         /* 刀瓣场：vz 也换成 n 阶 ⟹ 与 vr 同阶，整场严格 C_n 等变 */
-        var qz=nCS(NB,X,Y,rho,KT,Z,_cs),wn=0.3*NB*t;
+        var qz=nCS(NB,X,Y,rho,KT,Z,_cs),wn=FREQ_GCD*NB*t;
         vz+=EPS*Z*(qz[0]*Math.cos(wn)-qz[1]*Math.sin(wn));
       }else vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2);
       vz-=KZ*a2;vz+=KZ*a3;
@@ -1624,7 +1646,7 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget,spc){  var S=g.S,invS=g.i
       var vz=2*Z*(1-2*rho2*invF)+J*Math.exp(-r2*invRJ2)*(Z/Math.sqrt(Z*Z+dt2));
       if(CNF&&EPS!==0){
         /* 刀瓣场：vz 也换成 n 阶 ⟹ 与 vr 同阶，整场严格 C_n 等变 */
-        var qz=nCS(NB,X,Y,rho,KT,Z,_cs),wn=0.3*NB*t;
+        var qz=nCS(NB,X,Y,rho,KT,Z,_cs),wn=FREQ_GCD*NB*t;
         vz+=EPS*Z*(qz[0]*Math.cos(wn)-qz[1]*Math.sin(wn));
       }else vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2);
       vz-=KZ*a2;vz+=KZ*a3;
@@ -1657,7 +1679,7 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget,spc){  var S=g.S,invS=g.i
       var vz=2*Z*(1-2*rho2*invF)+J*Math.exp(-r2*invRJ2)*(Z/Math.sqrt(Z*Z+dt2));
       if(CNF&&EPS!==0){
         /* 刀瓣场：vz 也换成 n 阶 ⟹ 与 vr 同阶，整场严格 C_n 等变 */
-        var qz=nCS(NB,X,Y,rho,KT,Z,_cs),wn=0.3*NB*t;
+        var qz=nCS(NB,X,Y,rho,KT,Z,_cs),wn=FREQ_GCD*NB*t;
         vz+=EPS*Z*(qz[0]*Math.cos(wn)-qz[1]*Math.sin(wn));
       }else vz+=EPS*Z*((c06*(X*X-Y*Y)-s06*(2*X*Y))*ir2);
       vz-=KZ*a2;vz+=KZ*a3;
@@ -1724,7 +1746,11 @@ var R={R:4,lmMax:1,tb:5,manualLam:0,manual:true,
           并且闭合环会因断面漂移 + 种子够不到壁而消失（面板会明确提示）。 */
        simLock:true,
        /* 相似律基准值（R=RREF 时的值；实际生效值 = 基准值 × 缩放因子，见 applySim） */
-       J:19.8,OM0:9.6,RC:0,RJ:0.17,EPS:0.055,
+       /* v9.25【稳态默认】EPS=0（老师 2026-11-02 指定）：ε 是唯一显含 t 的项，
+          置 0 ⟹ 场严格定常，(ρ,z) 系统与方位角解耦，闭合判据只剩「圈数是否整数」。
+          **其余三个参数 J / RJ / OM0 一个都没动**（它们本来就不含 t）。
+          想回到「编织网 / 湍状奇怪吸引子」，把本滑条拖到 0.02~0.2 即可。 */
+       J:19.8,OM0:9.6,RC:0,RJ:0.17,EPS:0,
        /* m=1 偶极偏心：M1=幅度（默认 0=关）、M1WR=相位速率 rad/s（0.3 = 与 m=3/m=2 同相速度） */
        M1:0,M1WR:0,M1PH:0,
        /* 刀瓣场（可选，默认关 ⟹ 与加这个开关之前逐位相同）。
@@ -3452,12 +3478,14 @@ function fillGeoTable(){
  *        M 的不动点 = 粒子转一圈回到截面同一点 ⇒ 三维里首尾相接。
  *        （与 aizawa.html 用庞加莱截面回归度判闭合是同一套思路，
  *          只是这里把它解到底：直接求不动点，而不是只统计离散度。）
- *  注意：场里含 cos(0.9t)、cos(0.6t) 的**时间显式**项（周期 20.944），
+ *  注意：场里含 cos(FREQ_E1·t)、cos(FREQ_E2·t) 的**时间显式**项（T_ε=20.944），
  *        所以严格意义的周期轨道要求 T 也接近 20.944 的整数倍；
  *        否则得到的是「从相位 t=0 起算的一条几何闭合曲线」——
  *        视觉上完全闭合，但继续跑会因相位漂移而离开。本页如实标注。
+ *  ⚠️ v9.25 起**默认 ε=0** ⟹ 上述相位项整段消失，场不显含 t，
+ *        「T 是否接近 T_ε 整数倍」这条判据自动停用，闭合只剩「绕轴圈数是否整数」。
  * ================================================================== */
-var PER_TAU = 2 * Math.PI / 0.3;      /* 扰动固有周期 2π/gcd(0.9,0.6)=20.944 */
+/* PER_TAU 已在 §1b 的 FREQ_LOCK 块声明（= 2π/FREQ_GCD = 20.944…），此处不再重复声明。 */
 
 /* 单次截面映射（线性插值到面上，保证关于初值光滑 → Newton 可导） */
 function crossMapJS(g, Pp, x, y, dt, maxT) {
@@ -4127,8 +4155,11 @@ function showOrbBox() {
         +'最近轴距离 ρ<sub>min</sub> = '+O.rmin.toFixed(4)+' = <b>'+O.rJetRel.toFixed(2)+' × r<sub>J</sub></b>'
         +'（r<sub>J</sub>='+P.RJ.toFixed(3)+'，射流项 J·exp(−r²/r<sub>J</sub>²) 的特征半径）'
         +'　所在高度带 z ∈ ['+O.zmin.toFixed(2)+', '+O.zmax.toFixed(2)+']<br>' : '')
-    + '<span class="k">相位回归 T / T<sub>ε</sub> = '+ph.toFixed(4)+'（距整数 '+phf.toFixed(4)+'）'
-    +(phf<0.02?' <b class="eq">✓ 也是严格周期</b>':'（几何闭合）')+'</span>';
+    + (P.EPS===0
+      ? '<span class="k">相位回归 T / T<sub>ε</sub>：<b class="eq">不适用</b>（ε=0 ⟹ 场不显含 t，'
+        +'T<sub>ε</sub>=20.944 已停用 ⟹ 闭合判据只剩「绕轴圈数是否为整数」）</span>'
+      : '<span class="k">相位回归 T / T<sub>ε</sub> = '+ph.toFixed(4)+'（距整数 '+phf.toFixed(4)+'）'
+        +(phf<0.02?' <b class="eq">✓ 也是严格周期</b>':'（几何闭合）')+'</span>');
   fillOrb(s);
   fillLock();
 }
@@ -6124,6 +6155,9 @@ function boot(){
     searchClosure:searchClosure,crossMapJS:crossMapJS,newtonJS:newtonJS,
     crossMapAzJS:crossMapAzJS,mapTurnsJS:mapTurnsJS,crossMapNJ:crossMapNJ,
     XL:XL,PER_TAU:PER_TAU,cfl:function(){return cflNow;},
+    /* v9.25 FREQ_LOCK：三个频率常量 + T_ε + 当前是否真的定常（EPS=0 且无 m=1 / 刀瓣谐波） */
+    freq:function(){return {E1:FREQ_E1,E2:FREQ_E2,gcd:FREQ_GCD,TEPS:PER_TAU,
+                            EPS:P.EPS,steady:(P.EPS===0)};},
     /* 新增：配色 / 视角平移 / 锁相档 / 刚体档 */
     CMAPS:CMAPS,setCmap:setCmap,orbitStats:orbitStats,setRigid:setRigid,
     /* 自由内落档（外部控制 + 探针）：开关状态 / 缓冲快照 / 粒子种子 */

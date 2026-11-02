@@ -26,7 +26,8 @@ import urllib.request
 ROOT = r"D:/AAA我的文件/PKS_千禧难题_GitHub版/02_应用科技/24_searl_SEG/koilon本体_蛋外鞘与anu"
 CHROME = r"C:/Program Files/Google/Chrome/Application/chrome.exe"
 FILE = '黄金极限蛋外鞘_呼吸渐变动画.html'
-C = {2: 1.000, 3: 1.025, 4: 1.048, 5: 1.124, 6: 1.285, 7: 1.467, 8: 1.553}
+# v9.23 起 c(3) ≡ 1（n=3 是默认参照档 ⟹ 默认画面逐位不变）；此表原先残留 1.025 是旧值。
+C = {2: 1.000, 3: 1.000, 4: 1.048, 5: 1.124, 6: 1.285, 7: 1.467, 8: 1.553}
 PASS, FAIL = [], []
 
 
