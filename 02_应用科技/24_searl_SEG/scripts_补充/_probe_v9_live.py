@@ -45,7 +45,7 @@ import urllib.request
 CHROME = r"C:/Program Files/Google/Chrome/Application/chrome.exe"
 
 NODE = "OzCQWIKX9fN9B4BU9EJ6WV"
-HASH = "Ar_R155EdEDp"
+HASH = "rtxwJYSUzyXh"
 LIVE = ("https://workbuddy-space-static.codebuddy.work/page/%s/%s/"
         "koilon%%E6%%9C%%AC%%E4%%BD%%93_%%E8%%9B%%8B%%E5%%A4%%96%%E9%%9E%%98%%E4%%B8%%8Eanu/"
         "%%E9%%BB%%84%%E9%%87%%91%%E6%%9E%%81%%E9%%99%%90%%E8%%9B%%8B%%E5%%A4%%96%%E9%%9E%%98_"
@@ -87,6 +87,25 @@ CHECK = r"""
   A(!!document.getElementById('btnSimLock'),'#btnSimLock 相似律锁定按钮在');
   A(!!document.getElementById('btnRScan'),'#btnRScan 一键 R 扫描 GIF 按钮在');
   A(typeof E.setSimLock==='function','__egg.setSimLock 存在（三入口统一的那一份）');
+
+  /* ④b n 刀选项卡（线上必须同样可用：chips 是 ★JS 建的，pnid 注入后最容易漏在 body 外） */
+  var box=document.getElementById('bladeNPick');
+  A(!!box,'#bladeNPick 刀数选项卡容器在');
+  if(box){
+    var bs=box.getElementsByTagName('button');
+    A(bs.length===8,'选项卡 8 个挡位（实测 '+bs.length+'）');
+    /* ⚠️ 面板折叠时宽度恒 0 —— 必须先展面板再量，否则是断言写错不是页面错 */
+    A(document.body.contains(box)&&document.body.contains(document.getElementById('sNB')),
+      '选项卡与 #sNB 都在 body 内（没被插到 </html> 外）');
+    if(E.setPanelOpen)E.setPanelOpen(true);
+    box.querySelector('button[data-nb="5"]').click();
+    var p5=E.bladeP();
+    A(E.bladeOn()===true,'点「5 刀」自动开刀瓣场');
+    A(p5.vrN===5&&p5.vzN===5&&p5.same===true,
+      '★ 线上点 5 刀后两处同阶：vrN='+p5.vrN+' / vzN='+p5.vzN);
+    E.setBlade(false);
+    A(E.bladeOn()===false,'线上可关回去（关态 vz 回 m=2：vzN='+E.bladeP().vzN+'）');
+  }
 
   /* ⑤ pnid 注入后 DOM 仍完整的基本盘 */
   A(!!document.querySelector('canvas'),'canvas 在');
@@ -164,11 +183,12 @@ def main():
         print('FAIL 抓到的是安全闸拦截页，说明这个地址只能被 iframe 嵌入')
         return 1
     for k, need in (('function integrateP', 1), ('id="btnBlade"', 1),
-                    ('id="btnSimLock"', 1), ('id="btnRScan"', 1)):
+                    ('id="btnSimLock"', 1), ('id="btnRScan"', 1),
+                    ('id="bladeNPick"', 1)):
         if txt.count(k) < need:
             print('FAIL 线上字节里缺 %s（%d 次）' % (k, txt.count(k)))
             return 1
-    print('  ✓ 线上字节含刀瓣/相似律/R 扫描 三处新件')
+    print('  ✓ 线上字节含刀瓣/相似律/R 扫描/刀数选项卡 四处新件')
 
     tmp = os.path.join(os.environ.get('TEMP', 'C:/tmp'), '_probe_live_run')
     shutil.rmtree(tmp, ignore_errors=True)

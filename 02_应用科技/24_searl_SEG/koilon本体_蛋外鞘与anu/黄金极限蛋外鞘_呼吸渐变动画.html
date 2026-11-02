@@ -123,6 +123,10 @@ button.on{background:linear-gradient(135deg,#1e6fff,#00c2ff);border-color:#00c2f
   color:#fff;font-weight:600;box-shadow:0 0 12px rgba(0,194,255,.32)}
 button.gh{background:transparent;border-color:var(--line2);color:var(--ink3);font-size:11.5px;padding:5px 9px}
 button.gh.on{background:var(--acc2);border-color:var(--acc2);color:#fff;box-shadow:none}
+button.gh.dim{opacity:.5}
+/* n 刀挡位：固定 4 列 × 2 行（flex-wrap 会让 12 刀单独掉一行，很难看） */
+#bladeNPick{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#bladeNPick button{padding:4px 0;font-size:11px;white-space:nowrap;text-align:center}
 .spacer{flex:1}
 /* 「⇅ 上下等密」的状态行：有内容才显示（:empty 隐藏），不占高度 */
 #symInfo{padding:7px 12px 9px;background:var(--bg3);border-top:1px dashed var(--line);
@@ -712,6 +716,7 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
       <div class="row" id="rowNB">
         <div class="lab"><span>刀数 n · 谐波阶数</span><span class="v" id="vNB">3</span></div>
         <input type="range" id="sNB" min="2" max="12" step="1" value="3" disabled>
+        <div class="presets" id="bladeNPick" title="点一下直接切到 n 刀（会自动打开刀瓣场，并让 vr / vz 两处同阶）"></div>
         <div class="hint">vr += ε·ρ·sin(<b>n</b>φ + k<sub>z</sub>z + 0.9t)，φ 绕 z 轴量。<br>
           🔴 <b>为什么「阶数 = 刀数」不是巧合</b>：场在 φ→φ+2π/n 下不变（C<sub>n</sub> 等变）⟹
           按 φ 做傅里叶展开时<b>只剩 n 的整数倍谐波</b>，一阶/二阶项被对称性禁戒 ⟹
@@ -3942,6 +3947,7 @@ function setBlade(on){
     var s=document.getElementById(id);
     if(s){s.disabled=!R.bladeOn;s.style.opacity=R.bladeOn?'':'0.45';}
   });
+  syncBladeChips();
   applySim();markDirty();
 }
 /* 刀瓣锐度：|⟨e^{i·n·φ}⟩| —— 把点云按 φ 投影后的 n 阶傅里叶分量（相对平均密度）。
@@ -3982,8 +3988,47 @@ function updBlade(){
   var sA=bladeSharp(nb===2?4:2), sB=bladeSharp(nb===3?5:3);
   el.innerHTML='实测<b>瓣形幅度</b>：<b>n='+nb+' 阶 '+s1.toFixed(3)+'</b>，乱阶对照 '
     +sA.toFixed(3)+' / '+sB.toFixed(3)
-    +'（峰值恒落在 k=n ⟹ 刀数 = n；n 越大瓣越浅，这是几何必然）。';
+    +'（峰值恒落在 k=n ⟹ 刀数 = n；n 越大瓣越浅，这是几何必然）。'
+    +'<br>vr 阶 = '+nb+'，vz 阶 = '+(P.CN?nb:2)
+    +(P.CN?(' ⟹ <b>两处同阶 ✓ 整场 C<sub>'+nb+'</sub> 等变</b>')
+          :'（关态：vz 仍是写死的 m=2，与 vr 的 m=3 不同阶）');
 }
+/* ── n 刀快选挡位（选项卡）────────────────────────────────────────────
+   🔴 唯一入口：pickBladeN → setBlade(true) + setBladeN(n)。
+      三个入口各写一套是 2026-11-01 相似律锁定踩过的坑，这里不再犯第二次。 */
+var BLADE_PICK=[2,3,4,5,6,8,10,12];
+function setBladeN(n){
+  R.NBL=Math.max(2,Math.min(12,Math.round(n)));
+  var s=document.getElementById('sNB'); if(s)s.value=String(R.NBL);
+  var v=document.getElementById('vNB'); if(v)v.textContent=String(R.NBL);
+  syncBladeChips();
+  applySim();markDirty();
+}
+function syncBladeChips(){
+  var box=document.getElementById('bladeNPick'); if(!box)return;
+  var i,btns=box.getElementsByTagName('button');
+  for(i=0;i<btns.length;i++){
+    var nb=btns[i].getAttribute('data-nb')|0;
+    btns[i].className='gh'+((nb===(R.NBL|0))?' on':'')+(R.bladeOn?'':' dim');
+  }
+}
+function pickBladeN(n){
+  n=Math.max(2,Math.min(12,Math.round(n)));
+  if(!R.bladeOn)setBlade(true);   /* 选 n 刀 = 明确要用这个功能 */
+  setBladeN(n);
+}
+(function(){
+  var box=document.getElementById('bladeNPick'); if(!box)return;
+  var i,b;
+  for(i=0;i<BLADE_PICK.length;i++){
+    b=document.createElement('button');
+    b.className='gh'; b.setAttribute('data-nb',String(BLADE_PICK[i]));
+    b.textContent=BLADE_PICK[i]+' 刀';
+    b.onclick=function(){pickBladeN(this.getAttribute('data-nb')|0);};
+    box.appendChild(b);
+  }
+  syncBladeChips();
+})();
 var _blBtn=document.getElementById('btnBlade');
 if(_blBtn)_blBtn.onclick=function(){setBlade(!R.bladeOn);};
 setBlade(false);   /* 初始化：按钮文字/禁用态 + P.NBL/P.KTZ 落到 n=3/k_z=0 */
@@ -5271,10 +5316,13 @@ function boot(){
     setSeedOrb:setSeedOrb,seedOrbOn:function(){return R.seedOrb;},
     setMirror:setMirror,mirrorOn:function(){return R.mirror;},
     /* 刀瓣场（可选）：开关 / 刀数 / 扭转 / 锐度 / 解析场（探针验 C_n 等变用） */
-    setBlade:setBlade,setBladeN:function(n){R.NBL=Math.max(2,Math.min(12,Math.round(n)));var s=document.getElementById('sNB');if(s)s.value=String(R.NBL);var v=document.getElementById('vNB');if(v)v.textContent=String(R.NBL);applySim();markDirty();},
+    setBlade:setBlade,setBladeN:setBladeN,pickBladeN:pickBladeN,
     bladeOn:function(){return !!R.bladeOn;},bladeSharp:bladeSharp,
     setBladeB:function(v){R.BL=v;var s=document.getElementById('sBL');if(s)s.value=String(v);var t=document.getElementById('vBL2');if(t)t.textContent=v.toFixed(2);applySim();markDirty();},
-    bladeP:function(){return {NBL:P.NBL,KTZ:P.KTZ,BL:P.BL,CN:P.CN,EPS:P.EPS};},fieldAt:fieldAt,
+    /* vrN/vzN/same：让探针能直接断言「两处同阶」。关态时 vz 仍是写死的 m=2，故 vzN=2。 */
+    bladeP:function(){var nb=(P.NBL|0)||3;
+      return {NBL:P.NBL,KTZ:P.KTZ,BL:P.BL,CN:P.CN,EPS:P.EPS,
+              vrN:nb,vzN:(P.CN?nb:2),same:!!P.CN};},fieldAt:fieldAt,
     orbReady:function(){return !!(ORB&&ORB.pts&&ORB.pts.length>=9);},
     orbLam:function(){return ORB&&ORB.lam!==undefined?ORB.lam:null;},
     buf:function(i){var n=CN[i]|0;
