@@ -632,7 +632,7 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
       <div id="navB">
         <a class="nl" href="aizawa.html" data-gh="aizawa.html">🌀 aizawa · 曲速引擎演算</a>
         <a class="nl" href="AAA_Anu七级螺旋主界面.html" data-gh="AAA_Anu七级螺旋主界面.html">✨ Anu 七级螺旋主界面</a>
-        <a class="nl" href="../时空弯曲不同模型表达/index.html" data-gh="../时空弯曲不同模型表达/index.html">🌌 PKS 时空弯曲 8 页</a>
+        <a class="nl" href="时空弯曲不同模型表达/index.html" data-gh="时空弯曲不同模型表达/index.html">🌌 PKS 时空弯曲 8 页</a>
         <a class="nl" href="AAA_Milnor28主界面.html" data-gh="AAA_Milnor28主界面.html">🧭 Milnor 2⁸ 流形</a>
       </div>
     </div>
@@ -6321,6 +6321,15 @@ function fitSres(){
   var s=document.getElementById('sres'),w=document.getElementById('wres'),
       bar=document.getElementById('bar');
   if(!s||!w)return;
+  var wUser=(w.dataset.userH==='1')||(!!w.style.left);
+  var sUser=!!s.style.left;                       /* 被水平拖过就不再自动排位 */
+  /* v9.30 修复：顶边跟随 #wres 这句**必须在 off 判断之前**。
+     否则曲速窗一收起（自身变矮、bottom 上移），SEG 标题栏仍停在展开时的 top，
+     正好压到左栏「📚 关联站点」的标题行上 ⟹ 折叠箭头点不到（2026-11-02 截图确认）。
+     用户手动拖过（s.style.left / dataset.userH）就不动，尊重手工位置。 */
+  if(!sUser&&!wUser){
+    s.style.top=Math.round(w.getBoundingClientRect().bottom+8)+'px';
+  }
   if(s.classList.contains('off')){
     if(s.dataset.userH!=='1')s.style.maxHeight='';
     return;
@@ -6328,10 +6337,6 @@ function fitSres(){
   /* 上界：#wres 底边 + 8（两窗不叠）；下界：#bar 顶边 − 6（不许压住底部按钮条）。
      中段临时压住 #nav / #prof —— 它们都是 bottom 锚定，视口变矮就往上爬，
      实测 800 高时左栏只剩 0 px 缝隙，硬躲开等于没有窗。SEG 收起后它们自动露出。 */
-  var wUser=(w.dataset.userH==='1')||(!!w.style.left);
-  if(!s.style.left&&!wUser){
-    s.style.top=Math.round(w.getBoundingClientRect().bottom+8)+'px';
-  }
   var top=s.getBoundingClientRect().top;
   var bot=bar?bar.getBoundingClientRect().top-6:window.innerHeight-8;
   var avail=(s.dataset.userH==='1')?(window.innerHeight-8-top):(bot-top);
