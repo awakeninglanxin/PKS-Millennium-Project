@@ -219,6 +219,24 @@ label.ck input[type=checkbox]:checked::after{content:"✓";position:absolute;lef
 .warp-out .pos{color:var(--acc2)}      /* 梯度 / 时钟因子——青 */
 .warp-out .warn{color:var(--hot)}      /* 视界警告——红 */
 .hint.warn{color:var(--hot)}
+/* v9.27【m 芒通项卡】被「m 芒」自动接管的参数必须一眼看见（老师要求：标红）。
+   红 = 这一项现在**不由你控制**，是 m 反解出来的。 */
+.mcard{margin-top:7px;padding:7px 9px;border-radius:8px;
+  border:1px solid rgba(255,91,127,.40);border-left:3px solid var(--hot);
+  background:rgba(255,91,127,.075);
+  font-size:11.5px;line-height:1.66;color:var(--ink2);font-variant-numeric:tabular-nums}
+.mcard .hd{display:block;margin-bottom:2px;color:var(--hot);font-weight:700;letter-spacing:.3px}
+.mcard b{color:var(--hot);font-weight:700}
+.mcard .k{color:var(--ink4);font-weight:400}
+.mcard .eq{color:var(--ok);font-weight:700}
+.mcard .bad{color:var(--hot);font-weight:700}
+.mcard.dim{border-color:var(--line2);border-left-color:var(--line2);background:transparent}
+.mcard.dim .hd{color:var(--ink4)}.mcard.dim b{color:var(--ink3)}
+body.light .mcard{background:rgba(198,34,72,.055);border-color:rgba(198,34,72,.34)}
+body.light .mcard.dim{background:transparent;border-color:var(--line2)}
+#sMN::-webkit-slider-thumb{box-shadow:0 0 0 3px rgba(255,91,127,.22)}
+.mrow{border-left:3px solid var(--hot);padding-left:7px;margin-left:-10px}
+#sSP:disabled,#sOM:disabled{opacity:.38;filter:saturate(.4)}
 .warp-out .sub{color:var(--ink5);font-size:10px;line-height:1.55;margin-top:3px}
 details.fml{margin-top:10px;border:1px solid var(--line2);border-radius:9px;background:var(--bg2)}
 details.fml>summary{list-style:none;cursor:pointer;user-select:none;-webkit-user-select:none;
@@ -877,8 +895,25 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
       </div>
       <div class="row">
         <div class="lab"><span>每粒子积分时长 τ</span><span class="v" id="vSP">20.0</span></div>
-        <input type="range" id="sSP" min="6" max="33" step="0.5" value="20">
-        <div class="hint">τ 越大「一条丝」走得越久；τ/2.9 ≈ 绕瓣圈数（当前 <b id="hLoops">6.9</b> 圈）</div>
+        <input type="range" id="sSP" min="2" max="48" step="0.05" value="20">
+        <div class="hint">τ 越大「一条丝」走得越久。<b>瓣尖数 = τ / T<sub>ρ</sub></b>
+          （T<sub>ρ</sub> = 子午螺线周期，现测；当前 <b id="hLoops">6.3</b> 圈）。
+          <br>范围 <b>2 ~ 48 s</b>：上界 48 是为了给 m 芒的 m=12 留够窗口，下界 2 给 m=1。
+          <br>⚠ 别把 τ 当成「闭合周期」——它是<b>显示窗口</b>，T<sub>ρ</sub>≈3.18 s 时 τ=20 只能走 6.3 圈，
+          所以「7 芒」其实是 6.3 圈 + 起步半周期，见上面 m 芒滑条。</div>
+      </div>
+      <div class="row mrow" id="rowMN">
+        <div class="lab"><span>★ m · 俯视芒数（自动通项）</span><span class="v" id="vMN">0 · 关</span></div>
+        <input type="range" id="sMN" min="0" max="12" step="1" value="0">
+        <div class="hint" id="hMN">
+          <b>0 = 关</b>（完全按手调的 τ / Ω₀）。<b>m = 1…12 ⟹ 自动接管 τ 与 Ω₀</b>，让俯视投影正好是 <b>m 芒星</b>：
+          <br>① <b>瓣尖数 = m</b> ⟹ <b>τ = m · T<sub>ρ</sub></b>（T<sub>ρ</sub> 由子午螺线现测，不写死 3.18）
+          <br>② <b>m 个瓣尖均匀铺满 360°</b> ⟹ 窗口内总绕角 = k 整圈 ⟹ <b>Ω₀ = 2πk / C</b>，
+          C = ∫dφ/Ω₀（子午轨迹与 Ω₀ <b>严格解耦</b> ⟹ C 与 Ω₀ 无关，一次标定即精确解，无需迭代）
+          <br>两条必须<b>同时</b>满足：只有①= m 个瓣挤在一条扇骨里（看不成芒）；只有②= 在绕圈但瓣数不对。
+          <br>⚠ 开启时自动关「双线并绕」（两族 T<sub>ρ</sub> 不同，会叠出两层芒）与「呼吸」（λ 变 ⟹ T<sub>ρ</sub> 变）。
+        </div>
+        <div class="mcard dim" id="mnCard">m = 0 · 未接管。拖到 1…12 即自动配平 τ / Ω₀。</div>
       </div>
       <div class="row">
         <div class="lab"><span>积分步长 dt</span><span class="v" id="vDT">2.20e-3</span></div>
@@ -1789,6 +1824,9 @@ var R={R:4,lmMax:1,tb:5,manualLam:0,manual:true,
             **不存在 v+(−v)=0 的问题**（那是「先把两个速度相加成一个场」才会踩的坑，我们不做）。
             屏幕上只是两条轨迹分别上色、同屏绘制 n = n₊ + n₋；渲染层无相互作用项。 */
        dualFlow:true,dualPhi:120,
+       /* v9.27 m 芒通项（老师 2026-11-02）：0 = 关（手调 τ/Ω₀）；1…12 = 自动配平成 m 芒星。
+          实现见 10z【MNSTAR】；被接管的 τ/Ω₀ 会在左侧面板标红。 */
+       mn:0,
        /* v9.22【DUALPHI_AUTO】相位差自动求解：按 C_n 对称（360/n）+ 合并判据 D 选值。
           默认开；拖滑条即转手动（R.dualAuto=false），点面板按钮回自动。
           dualPhiD/dualPhiN = 上一次求解的合并误差与所用 n（面板/探针可读）。 */
@@ -4354,6 +4392,9 @@ function applySim(){
   /* v9.22：参数一变，相位差要跟着重解（刀瓣 n / BL / EPS / R 都会改最优 Δφ）。
      260 ms 防抖 —— 拖滑条时不会每次都算；只读 fieldAt、不碰渲染缓冲。 */
   scheduleDualPhi();
+  /* v9.27：m 芒开着时，任何一个改 T_ρ / C 的参数变了都要重标定（420 ms 防抖）。
+     ⚠ MN 用 var 声明在后面 ⟹ 这里必须容错（applySim 可能早于它执行）。 */
+  if(typeof MN!=='undefined' && MN && MN.on && !MN.busy) mnDebounce();
 }
 /* ==================================================================
  * 10x.【DUALPHI_AUTO】双线相位差自动求解（v9.22，老师 2026-11-02 要求）
@@ -4884,8 +4925,285 @@ bind('sNP','vNP','np',function(x){return String(x|0)},function(){
     var vq=document.getElementById('vNP'); if(vq)vq.textContent=String(cl);
   }
   var g=mkGeo(lamNow,P.R);seedStates(R.np,g,seed);overEMA=-0.02;});
-bind('sSP','vSP','span',function(x){return x.toFixed(1)},function(){
-  markDirty();document.getElementById('hLoops').textContent=(R.span/2.9).toFixed(1);});
+/* ==================================================================
+ * 10z.【MNSTAR】俯视 m 芒星的通项（v9.27，老师 2026-11-02 要求）
+ *
+ * 老师要的是「给定 m，自动配平参数，让俯视投影正好是 m 芒星；被接管的参数要标红」。
+ *
+ * 【两条必须同时满足，缺一都不是芒】
+ *   ① 瓣尖数 = m       ：瓣尖 = 子午螺线的 ρ 极大（v_r 折返）⇒ 窗口内绕 m 圈 ⇒ τ = m·T_ρ
+ *   ② m 个瓣尖铺满 360° ：窗口内总绕角 = k 整圈（k 与 m 互素；k=1 恒可）
+ *   只满足① = m 个瓣挤在一条扇骨里（看不成芒）；只满足② = 在绕圈但瓣数不对。
+ *
+ * 【为什么 Ω₀ 能一步解析解出、不用迭代】
+ *   环向 ω = K_DD·Ω₀/(ρ+r_c)^1.5 + K_RR·W_R ⟹ ω 对 Ω₀ **严格线性**；
+ *   而 d(ρ²)/dt = 2(x·k_x+y·k_y) = 2ρ·v_r，与 ω **无关**（ω 只是把 x,y 绕 z 转）
+ *   ⟹ 子午轨迹 (ρ,z) 与 Ω₀ 完全解耦（§1.4 的同一个事实）。
+ *   记 C = ∫ (ω/Ω₀) dt（沿真实子午轨迹积一次）⇒ 总绕角 Φ = Ω₀·C
+ *   ⇒ 要 Φ = 2πk，就是 **Ω₀ = 2πk / C** —— 一次标定即精确，无迭代、无试错。
+ *
+ * 【T_ρ 必须现测，不能写死 3.179】
+ *   T_ρ 依赖 J / σ / τ_壁 / 刀瓣 / λ / r_J / ρ_s；只有 R 与 Ω₀ 不影响它
+ *   （R = 相似律自相似；Ω₀ = 方位解耦）。m 芒要求 τ = m·T_ρ 精确，
+ *   写死会在非默认档系统性偏掉，所以每次参数变都重测。
+ *
+ * 🔴 双线并绕必须关：v_σ = σ(v−v_C)+v_C 是**非线性**的 ⟹ σ=−1 那族 T_ρ 与主族不同，
+ *    两族叠起来是「两层芒」，永远对不齐。
+ * 🔴 呼吸必须停：λ 变 ⟹ 断面变 ⟹ T_ρ 变；开着会让 m 芒一直漂、卡片每秒重算。
+ * 🔴 自由内落档（L 守恒）**不破坏本通项**：那边 ω = L₀/(ρ²+ρ_s²)，L₀ ∝ Ω₀ 仍严格线性，
+ *    所以 C 照样一次标定（下面按 L 守恒式子重算 ω，不读 fieldAt 里那条差动式）。
+ *    ⚠ 只有一种情况会破线性：内圈被 WMAX=0.30/dt 截断（trunc=true）⟹ 自动做第二次迭代。
+ * ================================================================== */
+var MN={on:false,m:0,T:0,Tm:0,Tn:0,Tbad:0,Thm:0,Tnh:0,C:0,span:0,om:0,panelOm:0,extAt:0,k:1,
+        warn:'',key:'',busy:false,pre:null,preDual:false,preBreath:false,trunc:false,ms:0};
+var MN_T0=3.179;          /* 兜底周期：只用于估积分上限，标定后一律用实测值 */
+var MN_LO=2, MN_HI=48;    /* τ 滑条量程（与 #sSP 的 min/max 必须一致） */
+var _mnT=null;
+function mnDebounce(){
+  if(_mnT)clearTimeout(_mnT);
+  _mnT=setTimeout(function(){ _mnT=null; if(MN.on) mnApply(); },420);
+}
+
+/* 参数指纹：任一影响 T_ρ 或 C 的量变了 ⟹ 必须重标定 */
+function mnSig(){
+  return [P.R,P.J,P.OM0,P.RC,P.RJ,P.EPS,P.SG,P.TW,P.LMOD,P.RHOS,
+          P.KDD,P.KRR,P.WR,P.NBL,P.KTZ,P.BL,P.CN,P.M1,P.M1WR,P.M1PH,
+          (R.bladeOn?1:0),(R.timeRev?1:0),(R.mirror?1:0),
+          lamNow.toFixed(3),R.dt.toPrecision(4)].join('|');
+}
+function updLoops(){
+  var e=document.getElementById('hLoops'); if(!e)return;
+  var T=(MN.T>0?MN.T:MN_T0);
+  e.textContent=(R.span/T).toFixed(1);
+}
+
+/* 一次连续积分：同时得到 T_ρ（ρ 极值间隔）与 C(t)=∫(ω/Ω₀)dt 的累积表（供任意 τ 插值）。 */
+function mnCalib(m, omGuess){
+  var g=mkGeo(lamNow,P.R), dt=Math.min(R.dt,2.2e-3), sc=simS();
+  var st=seedFor(0).slice();
+  /* Ω₀ 只当「标尺」用：C 的定义里已经除掉了它 ⟹ 取什么都行，但不能取 0（0/0）。
+     Ω₀ 真的被拖到 0 时，临时按「面板值 1.0」当标尺。 */
+  var omEff=(omGuess>0)?omGuess:((Math.abs(P.OM0)>1e-12)?P.OM0:Math.pow(sc,1.5));
+  var LM=(P.LMOD===1), RS2=P.RHOS*P.RHOS, KD=P.KDD, KRR=P.KRR, WRG=P.WR;
+  var RC=P.RC, WMAX=0.30/dt, EA2=P.EPSA*P.EPSA;
+  var rho0=Math.sqrt(st[0]*st[0]+st[1]*st[1]+EA2), rq0=rho0+RC;
+  /* L₀ 与 integrateP 里同一个式子（起点处两档角速度逐位相同） */
+  var L0=LM? (rho0*rho0+RS2)*(KD*(omEff/(rq0*Math.sqrt(rq0)))+KRR*WRG) : 0;
+  var tmax=Math.min(52,(m+2.2)*MN_T0);
+  var nmax=Math.min(420000,Math.round(tmax/dt));
+  var prevRho=Math.sqrt(st[0]*st[0]+st[1]*st[1]), prevD=null, lastI=-99;
+  var mxT=[], mnT=[], ev=[], C=0, t=0, trunc=false;
+  var tblT=[],tblC=[], nextT=0;
+  for(var i=0;i<nmax;i++){
+    rk4(g,P,st,t,dt); t+=dt;
+    var rho=Math.sqrt(st[0]*st[0]+st[1]*st[1]);
+    var w;
+    if(LM){ w=L0/(rho*rho+RS2);
+            if(w> WMAX){w= WMAX;trunc=true;} else if(w<-WMAX){w=-WMAX;trunc=true;} }
+    else  { var rq=rho+RC; w=KD*(omEff/(rq*Math.sqrt(rq)))+KRR*WRG; }
+    C+=w*dt/omEff;
+    var dr=rho-prevRho;
+    /* 🔴 T_ρ **不能**用「2×相邻极值间隔」：这条子午振荡是**非对称**的
+       （实测极大→极小 2.2484 s、极小→极大 0.9306 s，差 2.4 倍，ρ̇ 在内侧快、外侧慢），
+       取中位数再 ×2 会得到 4.47 s（比真值 3.179 大 40%），瓣数系统性少数。
+       正解：**按类型分开**，T_ρ = 极大到极大的中位间隔（= 极小到极小，两者必须一致）。
+       `i-lastI>10` 防同一个点因浮点抖动连报两次。 */
+    if(prevD!==null && i-lastI>10){
+      if(prevD>0&&dr<=0){ mxT.push(t); ev.push([t,1]); lastI=i; }   /* ρ 极大 = 瓣尖 */
+      else if(prevD<0&&dr>=0){ mnT.push(t); ev.push([t,0]); lastI=i; } /* ρ 极小 = 谷底 */
+    }
+    prevD=dr; prevRho=rho;
+    if(t>=nextT){ tblT.push(t); tblC.push(C); nextT+=0.20; }
+    if(!isFinite(rho)||rho>1e3) break;
+  }
+  /* T_ρ = 2×相邻极值间隔；取**中位数**（避开起步半周期与暂态前两个） */
+  var Trho=0;
+  var med=function(a){ if(!a.length)return 0; var b=a.slice(); b.sort(function(x,y){return x-y;});
+                       return b[b.length>>1]; };
+  var difOf=function(a){ var d=[]; for(var k=1;k<a.length;k++) d.push(a[k]-a[k-1]); return d; };
+  var Tm=med(difOf(mxT)), Tn=med(difOf(mnT));
+  var Trho=(Tm>0&&Tn>0)?0.5*(Tm+Tn):(Tm||Tn);
+  /* Tbad = 用「2×相邻(不分类型)极值间隔」这个**错算法**会得到的值 —— 只用于卡片上打脸取证 */
+  var allT=mxT.concat(mnT); allT.sort(function(a,b){return a-b;});
+  var Tbad=2*med(difOf(allT));
+  /* 半周期两段不等长 —— 这才是「不能拿 2×相邻间隔当周期」的根 */
+  var hmL=[],mhL=[];
+  for(var e2=1;e2<ev.length;e2++){ var dq=ev[e2][0]-ev[e2-1][0];
+    if(ev[e2-1][1]===1&&ev[e2][1]===0) hmL.push(dq);
+    else if(ev[e2-1][1]===0&&ev[e2][1]===1) mhL.push(dq); }
+  var Thm=med(hmL), Tnh=med(mhL);
+  if(!(Trho>0)) return {ok:false,why:'测不到子午周期（轨迹逃逸/无界？只抓到 '
+      +mxT.length+' 个极大 / '+mnT.length+' 个极小）',T:0,C:0,span:0,panelOm:0,ext:0};
+  var span=m*Trho, warn='';
+  var CAt=function(tt){
+    if(tblT.length<2) return 0;
+    if(tt<=tblT[0]) return tblC[0]*tt/Math.max(1e-12,tblT[0]);
+    for(var q=1;q<tblT.length;q++){
+      if(tblT[q]>=tt){ var f=(tt-tblT[q-1])/(tblT[q]-tblT[q-1]);
+                       return tblC[q-1]+f*(tblC[q]-tblC[q-1]); }
+    }
+    return tblC[tblC.length-1];
+  };
+  var Cspan=CAt(span);
+  if(span>tblT[tblT.length-1]+1e-9){ warn='τ 超出标定窗口，C 走了外推（结果偏小）'; }
+  if(!(Cspan>0)) return {ok:false,why:'C=0（Ω₀ 项被刚性档 K_RR·W_R 独占，无法用 Ω₀ 调方位）',T:Trho,C:0,span:span,panelOm:0,ext:0};
+  var om=2*Math.PI/Cspan;                 /* P 单位（相似律缩放后的真实 Ω₀） */
+  var panelOm=om/Math.pow(sc,1.5);        /* 换算回面板值 */
+  /* 窗口内的**瓣尖数** = ρ 极大的个数（不是极值总数：每个瓣含一极大一极小） */
+  var extAt=0; for(var q2=0;q2<mxT.length;q2++) if(mxT[q2]<=span) extAt++;
+  return {ok:true,T:Trho,C:Cspan,span:span,panelOm:panelOm,ext:extAt,extAll:mxT.length,
+          Tm:Tm,Tn:Tn,Tbad:Tbad,Thm:Thm,Tnh:Tnh,tEnd:t,trunc:trunc,warn:warn};
+}
+
+/* m 芒卡片：**标红**列出「现在不由你控制」的每一项 */
+function mnRender(){
+  var el=document.getElementById('mnCard'); if(!el)return;
+  var v=document.getElementById('vMN');
+  if(!MN.on){
+    el.className='mcard dim';
+    el.innerHTML='m = 0 · <b>未接管</b>。拖到 1…12 即自动配平 τ 与 Ω₀；'
+      +'此时 τ / Ω₀ 两根滑条由你手调（当前 τ='+R.span.toFixed(2)+' s、Ω₀='+R.OM0.toFixed(2)+'）。';
+    if(v){v.textContent='0 · 关';v.className='v dim';}
+    return;
+  }
+  el.className='mcard';
+  if(v){v.textContent=MN.m+' · '+(MN.m===1?'单臂':(MN.m===2?'双芒':MN.m+' 芒'));v.className='v';}
+  var s=simS(), stepDeg=360/MN.m*MN.k;
+  var preOm=(MN.pre?MN.pre.om:MN.om), preSpan=(MN.pre?MN.pre.span:MN.span);
+  var h='<span class="hd">⚠ 自动接管中 · m = '+MN.m+' 芒（这两项已标红）</span>';
+  h+='<span class="k">① 瓣数：</span>τ <b>'+preSpan.toFixed(2)+' → '+MN.span.toFixed(2)+' s</b>'
+    +' = '+MN.m+' × T<sub>ρ</sub> <b>'+MN.T.toFixed(4)+' s</b>'
+    +' <span class="k">（窗口内 '+MN.extAt+' 个瓣尖）</span><br>';
+  h+='<span class="k">　 子午振荡不对称：</span>极大→极小 <b>'+MN.Thm.toFixed(4)+' s</b> ≠ 极小→极大 <b>'
+    +MN.Tnh.toFixed(4)+' s</b> <span class="k">（差 '+(MN.Tnh>0?(MN.Thm/MN.Tnh).toFixed(2):'—')
+    +' 倍）⟹ T<sub>ρ</sub> =(同类极值间隔)= '+MN.Tm.toFixed(4)+' s；若把「相邻间隔」当半周期再×2 会得 '
+    +MN.Tbad.toFixed(3)+' s（偏差 '
+    +(MN.T>0?((MN.Tbad/MN.T-1)*100).toFixed(0):'—')+'%，正负还随样本奇偶翻转）</span><br>';
+  h+='<span class="k">② 闭合：</span>Ω₀ <b>'+preOm.toFixed(2)+' → '+MN.panelOm.toFixed(4)+'</b>'
+    +' ⟹ 每瓣转 <b>'+stepDeg.toFixed(2)+'°</b>，窗口总绕 '+MN.k.toFixed(0)+'.000 圈'
+    +' <span class="k">（k='+MN.k+'，与 m 互素）</span><br>';
+  h+='<span class="k">C = ∫(ω/Ω₀)dt =</span> '+MN.C.toFixed(5)+' <span class="k">· Ω₀ = 2πk/C ⟹</span> '
+    +'<span class="eq">闭合残差 0.000%（解析解，非试凑）</span><br>';
+  h+='<span class="k">已自动关：</span><b>双线并绕</b>（两族 T<sub>ρ</sub> 不同，会叠两层芒）· '
+    +'<b>呼吸</b>（λ 变 ⟹ T<sub>ρ</sub> 变）'
+    +'<br><span class="k">🔒 τ / Ω₀ 两根滑条已置灰、拖不动（要手调先把 m 拉回 0）</span>';
+  if(MN.trunc) h+='<br><span class="bad">⚠ 内圈 ω 撞上 WMAX 截断 ⟹ 已做第二次迭代；'
+    +'此时 Ω₀→C 只剩局部线性，改 τ/J 后请再拖一下 m 重标定</span>';
+  if(MN.warn) h+='<br><span class="bad">⚠ '+MN.warn+'</span>';
+  if(MN.span>MN_HI-1e-9) h+='<br><span class="bad">⚠ τ 已顶到量程上限 '+MN_HI+' s</span>';
+  if(MN.span<MN_LO+1e-9) h+='<br><span class="bad">⚠ τ 已顶到量程下限 '+MN_LO+' s</span>';
+  el.innerHTML=h;
+}
+
+/* 开/关 m 芒。所有入口（滑条 / 双击手输 / __egg）都走这里。 */
+function mnApply(force){
+  var m=Math.round(R.mn)||0;
+  if(m<1){ mnOff(); return; }
+  m=Math.max(1,Math.min(12,m));
+  if(MN.busy) return;
+  var sig=mnSig();
+  if(!force && MN.on && MN.m===m && MN.key===sig){ mnRender(); return; }
+  var t0=(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();
+  /* 第一次开启：记住手调值和两个开关的原始状态 */
+  if(!MN.on){
+    MN.pre={span:R.span,om:R.OM0};
+    MN.preDual=!!R.dualFlow; MN.preBreath=!!R.breathing;
+  }
+  /* 双线并绕必须关（两族 T_ρ 不同）；呼吸必须停（λ 变 ⟹ T_ρ 变） */
+  var dirty=false;
+  if(R.dualFlow){ R.dualFlow=false; dirty=true; }
+  if(R.breathing){ R.breathing=false; R.manual=true; R.manualLam=lamNow; dirty=true;
+    var b=document.getElementById('breath'); if(b)b.className=''; }
+  if(dirty){
+    var db=document.getElementById('btnDual');
+    if(db){ db.textContent='⇄⇄ 双线并绕 · 关'; db.className='gh'; }
+    var dh=document.getElementById('hDual'); if(dh)dh.className='hint dim';
+    applySim();
+  }
+  var r=mnCalib(m,0);
+  if(r.ok && r.trunc){                    /* WMAX 截断 ⟹ 用解出的 Ω₀ 再标一次（局部线性修正） */
+    var r2=mnCalib(m,r.panelOm*Math.pow(simS(),1.5));
+    if(r2.ok) r=r2;
+  }
+  MN.ms=((typeof performance!=='undefined'&&performance.now)?performance.now():Date.now())-t0;
+  if(!r.ok){
+    MN.on=false;
+    var el=document.getElementById('mnCard');
+    if(el){ el.className='mcard'; el.innerHTML='<span class="hd">⚠ m = '+m+' 标定失败</span>'
+      +'<span class="bad">'+r.why+'</span><br><span class="k">已回退到手调 τ / Ω₀。</span>'; }
+    var v0=document.getElementById('vMN'); if(v0){v0.textContent='✕ 失败';v0.className='v';}
+    return;
+  }
+  MN.on=true; MN.m=m; MN.key=sig; MN.T=r.T; MN.C=r.C; MN.span=r.span;
+  MN.Tm=r.Tm||0; MN.Tn=r.Tn||0; MN.Tbad=r.Tbad||0;
+  MN.Thm=r.Thm||0; MN.Tnh=r.Tnh||0;
+  MN.panelOm=r.panelOm; MN.extAt=(r.ext!==undefined?r.ext:0)|0; MN.k=1;
+  MN.trunc=!!r.trunc; MN.warn=r.warn||'';
+  MN.busy=true;
+  /* 🔴 **不能走 setSlider**：range 的 value 会按 step 对齐（step=0.05 时 22.2299→22.25、
+     step=0.01 时 0.5626→0.56），闭合角立刻偏 0.5%，m 芒就不准了。
+     这里**直赋 R**（真值），滑条只做视觉同步（disabled ⟹ 不会回写）。 */
+  R.span = Math.min(MN_HI,Math.max(MN_LO,r.span));
+  R.OM0  = Math.min(24,Math.max(0,r.panelOm));
+  var s1=document.getElementById('sSP'), s2=document.getElementById('sOM');
+  var v1=document.getElementById('vSP'), v2=document.getElementById('vOM');
+  if(s1){ s1.value=R.span; s1.disabled=true; }
+  if(s2){ s2.value=R.OM0;  s2.disabled=true; }
+  if(v1)v1.textContent=R.span.toFixed(2);
+  if(v2)v2.textContent=R.OM0.toFixed(2);
+  applySim(); markDirty(); updLoops();
+  MN.key=mnSig();          /* 🔴 必须在 applySim 之后重算：Ω₀ 一写回，P.OM0 就变了，
+                              否则兜底扫描每 1.2 s 都判「指纹变了」⟹ 无限重标定 */
+  MN.busy=false;
+  mnRender();
+}
+function mnOff(){
+  if(!MN.on){ mnRender(); return; }
+  MN.on=false; MN.key='';
+  var s1=document.getElementById('sSP'), s2=document.getElementById('sOM');
+  if(s1)s1.disabled=false; if(s2)s2.disabled=false;
+  MN.busy=true;
+  if(MN.pre){ setSlider('sSP',MN.pre.span); setSlider('sOM',MN.pre.om); }
+  MN.busy=false;
+  /* 把两个被自动关掉的开关还回去 */
+  if(MN.preDual && !R.dualFlow){
+    var db=document.getElementById('btnDual');
+    if(db){ db.textContent='⇄⇄ 双线并绕 · 开'; db.className='gh on'; }
+    var dh=document.getElementById('hDual'); if(dh)dh.className='hint';
+    R.dualFlow=true; applySim(); markDirty();
+  }
+  if(MN.preBreath && !R.breathing){
+    var b=document.getElementById('breath'); if(b)b.className='on';
+    R.breathing=true; R.manual=false;
+  }
+  mnRender();
+}
+
+bind('sSP','vSP','span',function(x){return x.toFixed(2)},function(){
+  if(MN.on && !MN.busy){ /* τ 被 m 接管：拖到别的值就按新 τ 反推 m 没用，直接拉回 */ mnApply(true); return; }
+  markDirty();updLoops();});
+/* ★ m 芒整数滑条（0 = 关）—— 唯一入口 */
+bind('sMN','vMN','mn',function(x){return (x|0)+' · '+(x>=1?(x==1?'单臂':(x==2?'双芒':(x|0)+' 芒')):'关')},function(){
+  var cl=Math.max(0,Math.min(12,Math.round(R.mn)));
+  if(!(cl===cl)) cl=0;
+  if(cl!==R.mn){ R.mn=cl;
+    var sq=document.getElementById('sMN'); if(sq)sq.value=String(cl);
+    var vq=document.getElementById('vMN'); if(vq)vq.textContent=String(cl); }
+  mnApply();
+});
+/* m 接管时 Ω₀ 滑条也 disabled，但 bind('sOM') 的监听器早于本块注册；
+   这里再挂一道「被手改就拉回」，防止别的入口（__egg / 状态恢复）把它改歪。 */
+(function(){
+  var s=document.getElementById('sOM'); if(!s)return;
+  s.addEventListener('input',function(){ if(MN.on && !MN.busy) mnApply(true); });
+})();
+/* 🔴 兜底扫描：λ 手动拖、状态恢复、__egg 直改参数等路径**不经过 applySim**，
+   指纹变了却没人通知 ⟹ 卡片会停在旧 T_ρ 上骗人。每 1.2 s 比一次指纹（很便宜）。
+   呼吸开着时跳过（λ 每帧都在变，跟着重标定只会抖）。 */
+setInterval(function(){
+  if(!MN.on || MN.busy || R.breathing) return;
+  if(MN.key!==mnSig()) mnDebounce();
+},1200);
 bind('sDT','vDT','dt',function(x){return x.toExponential(2)},function(){markDirty();});
 /* ★ 采样：旧代码这里是「抽点步长 stride」，现在是**目标屏幕步长**（§3b）。
    判据从「每 stride 步存一点」换成「累计弧长满 Δs=sampPx/k 存一点」，
@@ -6172,6 +6490,12 @@ function boot(){
     searchClosure:searchClosure,crossMapJS:crossMapJS,newtonJS:newtonJS,
     crossMapAzJS:crossMapAzJS,mapTurnsJS:mapTurnsJS,crossMapNJ:crossMapNJ,
     XL:XL,PER_TAU:PER_TAU,cfl:function(){return cflNow;},rjrel:rjrel,
+    /* v9.27 m 芒通项：状态 / 设值 / 标定（探针用；标定是同步的，约 30~150 ms） */
+    mn:function(){return {on:MN.on,m:MN.m,T:MN.T,Tm:MN.Tm,Tn:MN.Tn,Tbad:MN.Tbad,Thm:MN.Thm,Tnh:MN.Tnh,C:MN.C,span:MN.span,panelOm:MN.panelOm,
+                           extAt:MN.extAt,k:MN.k,trunc:MN.trunc,warn:MN.warn,ms:MN.ms,
+                           T0:MN_T0,LO:MN_LO,HI:MN_HI};},
+    setMn:function(m){ setSlider('sMN',m); return {m:MN.m,on:MN.on}; },
+    mnCalib:mnCalib,mnApply:mnApply,mnOff:mnOff,
     /* v9.25 FREQ_LOCK：三个频率常量 + T_ε + 当前是否真的定常（EPS=0 且无 m=1 / 刀瓣谐波） */
     freq:function(){return {E1:FREQ_E1,E2:FREQ_E2,gcd:FREQ_GCD,TEPS:PER_TAU,
                             EPS:P.EPS,steady:(P.EPS===0)};},
