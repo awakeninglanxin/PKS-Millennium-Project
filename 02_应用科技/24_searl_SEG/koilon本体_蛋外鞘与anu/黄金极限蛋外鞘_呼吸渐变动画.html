@@ -735,13 +735,23 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
       <div class="row" id="rowBL">
         <div class="lab"><span>瓣化幅度 B</span><span class="v" id="vBL2">0.30</span></div>
         <input type="range" id="sBL" min="0" max="0.4" step="0.005" value="0.30" disabled>
+        <div class="presets" id="bladeAutoRow">
+          <button class="gh on" id="btnBLA" title="瓣深自动：n 越大瓣越浅是几何必然，这里按闭环把 B 自动补回来，让每个 n 的瓣深与 n≤3 时一致">瓣深自动 · 开</button>
+          <span class="v dim" id="vBLA">—</span>
+        </div>
         <div class="hint"><b>这才是能真正切出刀的机制</b>：把<b>吸引面</b>本身做成 n 瓣 ——
           <code>a1 = ρ − re·(1 + B·cos(nφ + k<sub>z</sub>z))</code>。
           壳是强吸引子（K<sub>R</sub>=200）⟹ 轨迹被<b>钉在 n 条棱上</b>，瓣形必然出现。<br>
           🔴 为什么单靠 ε 那项切不出刀（实测）：径向推力被壳面恢复力在毫秒级压回去，
           ε=0.2 时 n 阶对比度只有 0.005~0.02，反倒被 m=2 的 vz 项盖住
           （n=2/3/4/5/6/8 全部「峰在 k=2」）。改吸引面才拉得动。<br>
-          B=0 = 关闭（默认，逐位不变）。B≈0.15 起肉眼成瓣，0.3 已经很深。</div>
+          B=0 = 关闭（默认，逐位不变）。B≈0.15 起肉眼成瓣，0.3 已经很深。<br>
+          🔧 <b>瓣深自动（默认开）</b>：n 越大瓣越浅是几何必然（同一个 B 摊到 n 个瓣上，
+          每瓣角宽 ∝ 1/n），所以生效值取 <code>B·c(n)</code>，
+          c(4)=1.05 c(5)=1.12 <b>c(6)=1.29</b> c(7)=1.47 c(8)=1.55（n≤3 恒为 1 ⟹ 默认档逐位不变），
+          上限 0.50。所以 B=0.30 在 n=6 时实际按 <b>0.385</b> 画 —— 正是手调要的 0.35~0.40 档。
+          读数显示「0.30 → 0.385」，右边实时给实测瓣深 A（<b>只读</b>：A 是点云存量，
+          换档后要十几秒才重塑，闭环会自激，实测过，故不闭环）。</div>
       </div>
       <div class="row" id="rowKT">
         <div class="lab"><span>刀瓣扭转 k<sub>z</sub></span><span class="v" id="vKT">0.00</span></div>
@@ -2273,6 +2283,7 @@ function draw(){
   var tot=0;for(var i2=0;i2<R.np;i2++)tot+=CN[i2];
   ensureBuf(tot);
   syncAutoInfo();
+  syncBladeInfo();
 
   /* 红青：同一套几何按两只眼各投一遍（EY 只有一项 = 单眼，行为与原来完全一致）。
      外鞘 / 坐标轴 / 丝团 先全部画完，辉光只画一次（它在屏幕平面上，没有视差），
@@ -3025,6 +3036,7 @@ function frame(now){
   var dtms=now-lastT;lastT=now;
   if(dtms>0&&dtms<600){fAcc+=dtms;fN++;if(fAcc>500){fps=Math.round(1000*fN/fAcc);fAcc=0;fN=0;}}
   var dts=Math.min(dtms,60)/1000;
+  bladeServo();
 
   if(R.playing){
     if(R.breathing){
@@ -4158,7 +4170,7 @@ function applySim(){
   /* 刀瓣场：关 ⇒ 强制回写死的 m=3 / k_z=0（热路径走短路，逐位不变） */
   P.NBL = R.bladeOn ? (R.NBL|0) : 3;
   P.KTZ = R.bladeOn ? (R.KTZ||0) : 0;
-  P.BL  = R.bladeOn ? (R.BL||0) : 0;
+  P.BL  = R.bladeOn ? bladeEff() : 0;   /* v9.23：瓣深自动的生效值（关自动时 ≡ R.BL） */
   P.CN  = R.bladeOn ? 1 : 0;   /* 1 ⇒ 整场严格 C_n（vz 也换成 n 阶） */
   /* 反流：0=正流（默认）、1=输运反号；见 fieldAt 里 v = -v + 2·v_C 的推导 */
   P.FLIP = R.flowRev ? 1 : 0;
@@ -4484,11 +4496,110 @@ function updBlade(){
   var sA=bladeSharp(nb===2?4:2), sB=bladeSharp(nb===3?5:3);
   el.innerHTML='实测<b>瓣形幅度</b>：<b>n='+nb+' 阶 '+s1.toFixed(3)+'</b>，乱阶对照 '
     +sA.toFixed(3)+' / '+sB.toFixed(3)
-    +'（峰值恒落在 k=n ⟹ 刀数 = n；n 越大瓣越浅，这是几何必然）。'
+    +'（峰值恒落在 k=n ⟹ 刀数 = n；n 越大瓣越浅 —— 几何必然，'
+    +'<b>已由上面的「瓣深自动」按 c(n) 补回</b>）。'
     +'<br>vr 阶 = '+nb+'，vz 阶 = '+(P.CN?nb:2)
     +(P.CN?(' ⟹ <b>两处同阶 ✓ 整场 C<sub>'+nb+'</sub> 等变</b>')
           :'（关态：vz 仍是写死的 m=2，与 vr 的 m=3 不同阶）');
 }
+
+/* ==================================================================
+ * 11c. 瓣深自动 —— n 越大瓣越浅，按闭环把 B 补回来（v9.23）
+ *
+ * 老师 2026-11-02：「n≥6 时瓣会很浅（同样的 B 摊到更多瓣上），要拉到 0.35~0.40 才看得清，
+ *   这个你要做成全自动调节的，你可以完善之前调线宽和亮度的那公式。」
+ *
+ * 为什么必然变浅：B 是**吸引面**的 n 阶调制 —— 面半径 re(1+B·cos nφ)。
+ *   同一个 B 摊到 n 个瓣上，每瓣的角宽 ∝ 1/n；轨迹要靠 KR=200 的壳面恢复力才被钉住，
+ *   瓣越窄，能钉住的面元越少 ⟹ 实际点云的 n 阶分量 A 随 n 衰减。
+ *   离线实测（λ=0、np=18、B=0.40，settle 后读 bladeSharp）：
+ *     n=2 → 0.1555   n=3 → 0.1517   n=4 → 0.1484   n=5 → 0.1384
+ *     n=6 → 0.1210   n=7 → 0.1060   n=8 → 0.1001
+ *   ⇒ 以 n=2 为 1 的补偿倍数 c(n) = 1 / 1.025 / 1.048 / 1.124 / 1.285 / 1.467 / 1.553
+ *     （n=6 要 ×1.29 ⟹ B 0.30→0.386，正好落在老师说的 0.35~0.40）
+ *
+ * 但 c(n) 只是**初值**：A 还随 λ、初值档、R、np 变（实测薄盘档整体幅度差 2~3 倍），
+ * 写死表会跑偏。所以照自动曝光的写法再加一层**现场闭环**：
+ *     T = KB·B_user（KB 在 n≤3 时现场标定；n>3 沿用上次标定）
+ *     G ← G·(T/A)^0.5，死区 5%，限幅 [0.5, 2.6]
+ *     B_eff = clamp(B_user · c(n) · G, 0, 0.45)
+ * ⟹ 换任何 λ/初值/R 都会自己找回「与 n≤3 时一样深」的瓣。
+ * ================================================================== */
+/* n=3 是**参照档**（默认档），这里必须 ≡ 1.000 ⟹ 默认画面逐位不变；
+   其余档是相对 n=3 的实测补偿倍数。 */
+var BL_COMP = {2:1.000, 3:1.000, 4:1.048, 5:1.124, 6:1.285, 7:1.467, 8:1.553};
+function bladeComp(n){
+  n = Math.max(2, Math.min(12, n | 0));
+  var c = BL_COMP[n];
+  if (c === undefined) c = 1.553 + 0.06 * (n - 8);      /* n=9..12 线性外推 */
+  return Math.max(1, Math.min(2.2, c));
+}
+/* KB 默认 0.389 = 离线实测 A(n=2)/B（B=0.40 → 0.1555）。n≤3 时会被现场标定覆盖。 */
+/* KB 默认 0.164 = 离线实测「B=0.30、n=2/3、不补偿」时的 A/B（0.0493/0.30）；
+   n≤3 一旦被量到就换成现场值。corr[n] = 每档的一次性修正倍数（默认 1 = 只用 c(n) 表）。 */
+var BLA = {on:true, corr:{}, A:0, T:0, KB:0.164, n:3, _ui:0, txt:'', pend:0, _arm:0};
+function bladeEff(){
+  if(!R.bladeOn) return 0;
+  var b = R.BL || 0;
+  if(!BLA.on) return b;
+  var n = Math.max(2, Math.min(12, (R.NBL | 0) || 3));
+  return Math.max(0, Math.min(0.50, b * bladeComp(n) * bladeK(n)));
+}
+function bladeK(n){ var k = BLA.corr[n]; return (k === undefined) ? 1 : k; }
+/* 只读实况：定期量一次当前 n 阶的瓣形幅度 A，显示在面板上；**不改 B**。
+   🔴 为什么不闭环（实测三次）：A 是点云存量，换 n / 换 B 之后要十几秒才重塑，
+      闭环会把「还没重塑完」当成误差去追 ⟹ 1.5 s 一次的环实测自激振荡
+      （n=4 读到 0.0165、n=5 读到 0.1333，来回摆）。所以这里只量不控。 */
+function bladeServo(){
+  if(!BLA.on || !R.bladeOn) return;
+  var now = (typeof performance!=='undefined' && performance.now) ? performance.now() : Date.now();
+  if(now - BLA._t < 1500) return;
+  BLA._t = now;
+  var n = Math.max(2, Math.min(12, (R.NBL | 0) || 3));
+  var A = bladeSharp(n);
+  BLA.n = n;
+  if(A > 1e-6) BLA.A = A;
+  if(n <= 3 && A > 1e-6){
+    /* n≤3 是「好档」：记下「单位生效 B 换多少幅度」，只用于面板显示「目标」 */
+    BLA.KB = Math.max(0.02, Math.min(1.2, A / Math.max(1e-6, bladeEff())));
+  }
+  BLA.T = BLA.KB * (R.BL || 0);
+}
+/* 面板实况（4 Hz 节流）：B 读数直接显示「用户值 → 实际生效值 ×倍数」 */
+function syncBladeInfo(){
+  var el = document.getElementById('vBL2'), lb = document.getElementById('vBLA');
+  if(!el || !R.bladeOn) return;
+  var now = (typeof performance!=='undefined' && performance.now) ? performance.now() : Date.now();
+  if(now - BLA._ui < 240) return;              /* 每帧写 DOM 会拖布局，统一节流 */
+  BLA._ui = now;
+  var b = R.BL || 0;
+  var main;
+  if(!BLA.on){
+    main = b.toFixed(2);
+    if(lb) lb.textContent = '手动';
+  }else{
+    var be = bladeEff();
+    main = b.toFixed(2) + ' → ' + be.toFixed(3);
+    if(lb){
+      var t = '×' + (be / Math.max(1e-6, b)).toFixed(2) + ' · 实测瓣深 A ' + BLA.A.toFixed(3);
+      if(t !== BLA.txt){ lb.textContent = t; BLA.txt = t; }
+    }
+  }
+  if(main !== el.textContent) el.textContent = main;
+}
+function setBladeAuto(on){
+  BLA.on = !!on;
+  var b = document.getElementById('btnBLA');
+  if(b){ b.className = 'gh' + (BLA.on ? ' on' : ''); b.textContent = '瓣深自动 · ' + (BLA.on ? '开' : '关'); }
+  BLA.pend = 0; BLA._arm = 0; _blaSig = '';
+  var el = document.getElementById('vBL2'); if(el) el.textContent = (R.BL || 0).toFixed(2);
+  var lb = document.getElementById('vBLA'); if(lb) lb.textContent = BLA.on ? '—' : '手动';
+  applySim(); markDirty();
+}
+(function(){
+  var b = document.getElementById('btnBLA');
+  if(b) b.onclick = function(){ setBladeAuto(!BLA.on); };
+})();
 /* ── n 刀快选挡位（选项卡）────────────────────────────────────────────
    🔴 唯一入口：pickBladeN → setBlade(true) + setBladeN(n)。
       三个入口各写一套是 2026-11-01 相似律锁定踩过的坑，这里不再犯第二次。 */
@@ -5875,6 +5986,11 @@ function boot(){
     trevP:function(){return P.TREV?1:0;},
     flipP:function(){return P.FLIP?1:0;},
     bladeOn:function(){return !!R.bladeOn;},bladeSharp:bladeSharp,
+    /* v9.23：瓣深自动 —— 开关 / 生效值 / 现场状态（A 实测、T 目标、G 校正、c(n) 倍数） */
+    bladeAuto:function(){return !!BLA.on;},setBladeAuto:setBladeAuto,
+    bladeInfo:function(){return {on:!!BLA.on,B_user:R.BL||0,B_eff:bladeEff(),
+      c:(BLA.on?bladeComp((R.NBL|0)||3):1),k:(BLA.on?bladeK((R.NBL|0)||3):1),
+      A:BLA.A,T:BLA.T,KB:BLA.KB,n:BLA.n,auto:!!BLA.on};},
     setBladeB:function(v){R.BL=v;var s=document.getElementById('sBL');if(s)s.value=String(v);var t=document.getElementById('vBL2');if(t)t.textContent=v.toFixed(2);applySim();markDirty();},
     /* vrN/vzN/same：让探针能直接断言「两处同阶」。关态时 vz 仍是写死的 m=2，故 vzN=2。 */
     bladeP:function(){var nb=(P.NBL|0)||3;

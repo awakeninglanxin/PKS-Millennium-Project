@@ -201,7 +201,10 @@ def main():
     if isinstance(st, dict) and st.get('info', {}).get('off'):
         print('关态 P：', json.dumps(st['info']['off']))
 
-    print('… 逐档扫 n（每档 N=18 颗 × 6000 步）')
+    # 🔴 v9.23 起「瓣越浅」只在**关掉瓣深自动**时成立（自动档会把 B 补回来）
+    if ev('!!window.__egg && !!window.__egg.setBladeAuto'):
+        ev('window.__egg.setBladeAuto(false)')
+    print('… 逐档扫 n（每档 N=18 颗 × 6000 步；已临时关闭瓣深自动）')
     vals = {}
     for n in (2, 3, 4, 5, 6, 8, 12):
         r = ev(SWEEP % n)
@@ -220,6 +223,9 @@ def main():
         ok.append('刀数越大瓣越浅（n=2→%.3f 递减到 n=6→%.3f）——几何必然' % (seq[0], seq[-1]))
     else:
         bad.append('瓣形幅度未随 n 单调递减：%s' % [round(v, 3) for v in seq])
+
+    if ev('!!window.__egg && !!window.__egg.setBladeAuto'):
+        ev('window.__egg.setBladeAuto(true)')
 
     # ⑥ 布局三档
     ev('window.__egg.setPanelOpen&&window.__egg.setPanelOpen(true)')
