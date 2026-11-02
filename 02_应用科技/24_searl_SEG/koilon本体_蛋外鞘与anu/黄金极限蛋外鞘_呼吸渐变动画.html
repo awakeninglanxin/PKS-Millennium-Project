@@ -6278,18 +6278,35 @@ function segGeom(){
           mass:mass.map(function(v){return v/1000;}),   /* g → kg */
           num:num,poles:poles,manual:false};
 }
-/* 手动模式（元宝口径）只有两样东西是真的：三层质量 MS=[4.25,4.50,10.75] kg、
-   环心半径 r_out/3 等分。**壁厚、定子高、滚筒直径元宝一个都没给** ⟹ 这里返回 null，
-   表格显示「—」，绝不替它编一个「看起来合理」的数。
-   唯一能推的是体积：V = m/ρ（ρ=2.5 g/cm³）—— 这是「如果这 4.25 kg 是实心钢」的下限，
-   而它与 r_out=0.9 m 的环截面一比就知道厚度只有 3 mm（面板会把这句写出来）。 */
+/* 手动模式（元宝口径）几何反解 —— v9.39
+   元宝给全了的：三层质量 MS=[4.25,4.50,10.75] kg、环心半径 r_out/3 等分、每层柱数 NS、ρ。
+   **壁厚 / 定子高 / 滚筒直径 / 滚筒高 —— 元宝一个都没给**。
+   一个体积方程 V=m/ρ 撑不起 3 个未知量（Br、BR、h_s）⟹ 必须补一条**显式**几何假设。
+   取「方截面」假设（材料用量最小的那个唯一解）：环径向宽 = 定子高 = a = √(V/(2πr))。
+     实测 r_out=1.28 ⟹ a = 25.1 / 18.4 / 23.1 mm（内/中/外）
+   滚筒取「能塞进这个薄环里的最大圆柱」：D = h_r = a（再大装不进去）。
+   🔴 这不是元宝的真值，是**在给定质量下唯一自洽**的那套尺寸：π(BR²−Br²)·h = m/ρ
+      逐位回到 4.25 / 4.50 / 10.75 kg（探针 _probe_v9_geom 校验 9 项）。
+   🔴 也从这里能看出那组质量的含义：1.7 L 的钢摊在 r=0.43 m 的环上只剩 25 mm 见方，
+      而同半径要排 12 个「相切」滚筒得 D=225 mm ⟹ 差 9 倍，故 NS 只能是**稀疏柱数**，
+      不能按「滚筒相切布满环周」去解读。 */
 function segGeomManual(){
-  var rr=[SEG.rout/3,SEG.rout*2/3,SEG.rout],i,V=[],mass=[];
-  var rho=SEGD.rho;
-  for(i=0;i<3;i++){mass[i]=SEGK.MS[i];V[i]=(mass[i]*1000)/rho;}   /* cm³ */
-  return {r:rr,Br:[null,null,null],BR:[null,null,null],hS:[null,null,null],
-          hR:[null,null,null],D:[null,null,null],mass:mass,
-          num:SEGK.NS,poles:SEGK.NS,manual:true,V:V};
+  var rr=[SEG.rout/3,SEG.rout*2/3,SEG.rout],i;
+  var rho=SEGD.rho;                       /* g/cm³ */
+  var Br=[],BR=[],hS=[],hR=[],D=[],V=[],mass=[],A=[],a2=[];
+  for(i=0;i<3;i++){
+    mass[i]=SEGK.MS[i];                   /* kg（元宝给的真值） */
+    V[i]=(mass[i]*1000)/rho;              /* cm³ = kg×1000/ρ */
+    var rm=rr[i]*100;                     /* cm 环心半径 */
+    var Am=V[i]/(2*Math.PI*rm);           /* cm² 环等效截面 */
+    var a=Math.sqrt(Am);                  /* cm 方截面边长 */
+    A[i]=Am; a2[i]=a;
+    hS[i]=a;                              /* cm 定子高 = 环宽 */
+    Br[i]=(rm-a/2)/100; BR[i]=(rm+a/2)/100;   /* m 内径 / 外径 */
+    D[i]=a; hR[i]=a;                      /* cm 滚筒 D×h_r = 环内最大圆柱 */
+  }
+  return {r:rr,Br:Br,BR:BR,hS:hS,hR:hR,D:D,mass:mass,
+          num:SEGK.NS,poles:SEGK.NS,manual:true,V:V,A:A,sq:true};
 }
 function segCalc(){
   var K=SEGK,MU0=4*Math.PI*1e-7;
@@ -6374,8 +6391,10 @@ function segRender(o){
   h+='</details>';
   h+='<hr>';
   h+='<details class="segd" open><summary class="wt">② SEG 三层 · 结构与磁压</summary>';
-  /* ② 完整几何（v9.34 补）：内径→外径 / 定子高 / 滚筒 D×h_r / 体积 / 质量 / 柱数
-     两张表分工：上表「几何」，下表「电磁」。300 px 宽放不下 9 列，这是唯一能读的排法。 */
+  /* ② 完整几何（v9.34 补 · v9.39 手动档也出数）：内径→外径 / 定子高 / 滚筒 D×h_r /
+     体积 / 质量。两张表分工：上表「几何」，下表「电磁」。322 px 宽放不下 9 列。
+     🔴 手动档曾经全印「—」（v9.34 的「诚实留空」）⟹ 默认档打开看到的就是一张空表，
+        等于没做。v9.39 改为方截面反解：唯一自洽、质量精确守恒、假设写在表下。 */
   var gm=o.G||segGeomManual();
   function dash(x,f,d){return (x===null||x===undefined)?'—':segF(x,f)+(d||'');}
   h+='<table class="tbl"><tr><th>层</th><th>B<sub>r</sub>→B<sub>R</sub>/m</th>'
@@ -6412,12 +6431,20 @@ function segRender(o){
       +segF(o.M[0],2)+'/'+segF(o.M[1],2)+'/'+segF(o.M[2],2)+' kg，'
       +'比方案 1 按几何算出的十几 kg 小两个量级 —— 那组默认值与几何不自洽。</div>';
   }else{
-    h+='<div class="sub warn">⚠ <b>元宝口径没给几何</b>：只有三层质量 4.25/4.50/10.75 kg '
-      +'与环心等分半径，<b>壁厚、定子高、滚筒直径一个都没有</b> ⟹ 那几列是「—」，'
-      +'不是漏算。4.25 kg ÷ 2.5 g/cm³ = '+segF(o.M[0]*1000/2.5/1000,2)
-      +' L 是「若为实心钢」的体积，摊到 r≈'+segF(o.r[0],2)+' m 的环上只有约 '
-      +segF(o.M[0]*1000/2.5/(2*Math.PI*o.r[0]*100*10),2)+' mm 厚 —— 这说明那组质量'
-      +'与 0.9 m 的外径根本不是同一套几何。要完整参数，把上面的「设计」切到方案 1…9。</div>';
+    h+='<div class="sub">几何由<b>元宝质量反解</b>（方截面假设：环宽 = 定子高 = √(V/2πr)，'
+      +'滚筒取环内能容纳的最大圆柱 D=h<sub>r</sub>）。ρ='+segF(SEGD.rho,2)+' g/cm³；'
+      +'V = m/ρ ⟹ '+segF(gm.V[0]/1000,2)+' / '
+      +segF(gm.V[1]/1000,2)+' / '
+      +segF(gm.V[2]/1000,2)+' L；'
+      +'环截面 '+segF(gm.A[0],2)+' / '+segF(gm.A[1],2)+' / '
+      +segF(gm.A[2],2)+' cm²。</div>';
+    h+='<div class="sub warn">⚠ 元宝只给了<b>质量 + 环心半径 + 柱数</b>，壁厚/定子高/滚筒'
+      +'尺寸一个都没给 ⟹ 上表是<b>唯一自洽的反解</b>（π(BR²−Br²)·h = m/ρ 精确回到 '
+      +segF(o.Mring,2)+' kg），不是元宝真值。注意 r='+segF(o.r[0],2)+' m 的环只有 '
+      +segF(gm.hS[0]*10,1)+' mm 见方 —— 该半径下若要排 '+o.N[0]+' 个相切滚筒需 D='
+      +segF(2*Math.PI*o.r[0]/o.N[0]*1000,0)+' mm，差 '+segF(2*Math.PI*o.r[0]/o.N[0]/
+      (gm.hS[0]/100),1)+' 倍 ⟹ <b>「柱数 '+o.N.join('/')+'」只能读作稀疏柱数，'
+      +'不是滚筒相切布满</b>。要元宝原文没有的完整设计，把「设计」切到方案 1…9。</div>';
   }
   h+='<div class="wr"><span class="k">内/外 磁压比</span><span class="v real">'+segF(o.pRatio,1)+'×</span></div>';
   h+='<div class="sub">B ∝ r⁻² ⟹ p ∝ r⁻⁴ ⟹ 81×（03 §2 另一口径按 p∝r⁻² 给 9×；方向都是内强外弱）。</div>';
