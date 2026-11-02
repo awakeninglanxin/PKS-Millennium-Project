@@ -19,6 +19,9 @@ const H = require('./hexagram.cjs');
 function tryLoad(p) { try { return require(p); } catch (e) { return null; } }
 const INT = tryLoad('./_intensity_result.json');
 const ANCH = tryLoad('./_anchor_result.json');
+/* 「演绎」从「只看回访间隔」升级成「解析预测稳态分布」的那份实测。
+ * 缺失 ⇒ 退回旧判据（观测档），绝不假装有解析预测。 */
+const DED = tryLoad('./_deduce_result.json');
 
 /* 阶梯：pairs 按阈值从高到低排，x 达到哪一档就取哪一档的值。
  * 用法 pick(19.05, [[15,8],[8,7],[3,5],[0,3]]) ⇒ 8 */
@@ -148,6 +151,7 @@ function build(R, TOTAL, opts) {
    * 没有它，「分挂在实测上」这句话就只是我在文档里这么写。 */
   const INTV = (opts && opts.int) || INT;
   const ANCV = (opts && opts.anch) || ANCH;
+  const DEDV = (opts && opts.ded) || DED;
   const M = R.meta;
   const G = {};
   const S = {};
@@ -176,6 +180,27 @@ function build(R, TOTAL, opts) {
   const ageA = S.A.ageAll;
   const ageC = S.C.ageAll;
   const span = ageA / M.mwin;                     // ＝多少个窗口才回来一次
+
+  /* ── 演绎：解析预测是否成立（_deduce.cjs）──
+   * 🔴 为什么不能只看「最差卦多久不回来」：那是在看后端，不是在推。
+   *    现在多了一条：从 6 个权重 + θ 解自洽不动点，能预测 4096 个增广状态的稳态分布。
+   *    判据要三样同时成立，缺一不给：
+   *      ① 自预测中位误差 < 15%（模型不是「知道大概均匀」）
+   *      ② 交叉预测 / 自预测 ≥ 3×（用错表必须崩，否则判据没牙）
+   *      ③ 自预测误差 / 种子噪声底 ≥ 3（准不是靠样本多）
+   *    通过给 6 分：只覆盖「θ 冻结」的稳态，自改那一半仍是模拟、动力学不收敛（周期 2）。 */
+  const DC = DEDV && DEDV.cross ? DEDV.cross : null;
+  const dedSelf = DC ? DC.selfMed : NaN;
+  const dedSep = DC ? DC.sep : NaN;
+  const dedNoise = DC ? DC.noiseMed : NaN;
+  const dedSnr = Number.isFinite(dedSelf) && dedNoise > 0 ? dedSelf / dedNoise : NaN;
+  const dedOk = Number.isFinite(dedSelf) && dedSelf < 0.15 && dedSep >= 3 && dedSnr >= 3;
+
+  /* 旧判据（观测档）留着当底：解析预测没做成时，它仍能说「最差那卦多久不回来」。
+   * 🔴 但两边封顶不同：解析成立 ⇒ 至少 6 分；解析失败 ⇒ 最多 5 分。
+   *    否则「后端观测得好」会冒充「推得出来」，那正是这次要修的那个错。 */
+  const yanBase = pick(span, [[30, 1], [10, 3], [3, 5], [1, 8], [0, 10]]);
+  const yanScore = dedOk ? Math.max(yanBase, 6) : Math.min(yanBase, 5);
 
   /* ── 选美：吸引力 γ 的留存率 ── */
   const g0 = M.theta0[2];
@@ -235,13 +260,20 @@ function build(R, TOTAL, opts) {
     {
       /* 🔴 阶梯表必须按阈值从高到低排。第一版写成 [[1,10],[3,8],…] 的升序，
        *    span=29.9 一进去就命中 [10,5]，演绎直接虚高 2 分 —— band 自洽检查当场抓住。 */
-      key: 'yan', zh: '演绎', ord: 2, score: pick(span, [[30, 1], [10, 3], [3, 5], [1, 8], [0, 10]]),
-      own: pick(span, [[30, 1], [10, 3], [3, 5], [1, 8], [0, 10]]),
-      band: bandOf(pick(span, [[30, 1], [10, 3], [3, 5], [1, 8], [0, 10]])),
-      crit: '从压缩表征反复生成全体：按回访间隔判，不看累计覆盖',
-      evid: '最差那一卦 ' + i0(ageA) + ' 步没回来 ＝ ' + f2(span) + ' 个 W=' + i0(M.mwin) + ' 窗；而 ' + R.groups.length + ' 组累计 cover 全是 64',
-      why: '累计 cover 是错量：全组都满分、年龄却跨 ' + i0(ageA / S.C.ageAll) + ' 倍。换成回访间隔后这条不成立',
-      num: span,
+      key: 'yan', zh: '演绎', ord: 2,
+      score: yanScore,
+      own: yanScore,
+      band: bandOf(yanScore),
+      crit: dedOk
+        ? '从压缩表征推出全体，再拿实测对：解自洽不动点算出 4096 个状态的稳态分布，不看后端'
+        : '从压缩表征反复生成全体：按回访间隔判，不看累计覆盖',
+      evid: dedOk
+        ? '解析预测 64/64 卦的稳态分布，中位误差 ' + f2(dedSelf * 100) + '%、P95 ' + f2(DC.grid[0][0].p95 * 100) + '%；用随机表交叉预测立刻崩到 ' + f2(DC.crossMed * 100) + '%（' + f2(dedSep) + '×）；种子噪声底只有 ' + f2(dedNoise * 100) + '%'
+        : '最差那一卦 ' + i0(ageA) + ' 步没回来 ＝ ' + f2(span) + ' 个 W=' + i0(M.mwin) + ' 窗；而 ' + R.groups.length + ' 组累计 cover 全是 64',
+      why: (dedOk
+        ? '给 ' + yanScore + ' 分不到更高：解析只覆盖「θ 冻结」的稳态；自改（θ 漂移）那一半仍只能模拟，且链的周期是 2（Q₆ 二部 + 禁回头）⇒ 单步分布永不收敛，只有时间平均有稳态。'
+        : '累计 cover 是错量：全组都满分、年龄却跨 ' + i0(ageA / S.C.ageAll) + ' 倍。换成回访间隔后这条不成立'),
+      num: dedOk ? dedSelf : span,
     },
     {
       key: 'xuan', zh: '选美', ord: 3,
@@ -326,7 +358,11 @@ function build(R, TOTAL, opts) {
 
   return { axes, total, own, max, keepX, rejRate, relDiff, maxDev, span, gKeep,
     truthIn, auditScore: AUDIT_SCORE, plan, rejPct: f2(rejRate * 100),
-    nPass, intPass, intRej, intMetricN, tongScore, migrateN, anc, ancReady: !!anc };
+    nPass, intPass, intRej, intMetricN, tongScore, migrateN, anc, ancReady: !!anc,
+    /* v12 演绎：解析预测。yanScore 与 ded* 都要吐出来，屏上才能现算口径变更，
+     * 而不是把历史分写成常量。dedBase＝旧观测档（解析没做成时用的那个）。 */
+    yanScore, yanBase, dedOk, dedSelf, dedSep, dedNoise, dedSnr,
+    dedP95: DC ? DC.grid[0][0].p95 : NaN, dedCross: DC ? DC.crossMed : NaN };
 }
 
 module.exports = build;

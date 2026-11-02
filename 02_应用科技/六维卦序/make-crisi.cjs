@@ -35,6 +35,8 @@ const INV = R.invariance;
 const jload = (p) => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, p), 'utf8')); } catch (e) { return null; } };
 const INT = jload('_intensity_result.json');
 const ANCH = jload('_anchor_result.json');
+/* v12：演绎的解析预测实测。缺失 ⇒ 本节不显示，分数退回旧观测档。 */
+const DED = jload('_deduce_result.json');
 /* 六个候选量与它们的出处：名字与公式写在这里，数一律从 JSON 读。 */
 const INT_META = [
   ['divNorm', 'Thomas §1 · 散度', 'div F = −3b（离散化：净流 / 往来总数）'],
@@ -51,11 +53,17 @@ const OLD_DA = Math.round((SC.auditScore + SC.truthIn) / 2);
 /* 🔴 必须先减掉通天新涨的那 1 分，否则「旧总分」会多算 1：
  *    第一次写漏了 - SC.tongScore，屏上印出「21 → 17」，而真实是 20 → 17。
  *    这就是「实现一改，屏上的话必须跟着改」——数变了不回算旧值，屏上就在说谎。 */
-const OLD_TOTAL = SC.total - SC.tongScore + (OLD_DA - SC.truthIn);
+/* 🔴 v12 又要多减一项：演绎从 3 涨到 6（解析预测成立）。不减就会印成「23 → 20」。
+ *    这已经是第三次在这条公式上踩同一个坑（每次加一轴的新实测都要回来改一次），
+ *    所以这里把三项分开写成加法，别再写成一个复合式子。 */
+const OLD_YAN = 3;                       /* v11 及以前：演绎只有观测档，落在 3 分 */
+const OLD_TOTAL = SC.total - SC.tongScore - (SC.yanScore - OLD_YAN) + (OLD_DA - SC.truthIn);
 /* 中间态：达真降分之后、通天涨分之前的那个分。
  * 两次口径变动必须分开写 —— 否则「20 → 17」会让人以为只降了一次，
  * 把通天涨的那 1 分悄悄藏进达真降的分里（这就是「实现一改，屏上的话要跟着改」）。 */
 const OLD_MID = OLD_TOTAL - (OLD_DA - SC.truthIn);
+/* v12 的中间态：达真降完、通天涨完、演绎还没涨 —— 也就是上一版页面印的 17。 */
+const OLD_MID2 = OLD_MID + SC.tongScore;
 const INHERIT = SC.axes.filter((a) => a.score > a.own)
   .map((a) => a.zh + ' ' + (a.score - a.own) + ' 分').join('、');
 
@@ -132,6 +140,65 @@ function sec96() {
   s += '<p>这就是第 5 条还挂着「待外部」的真正原因：<b>不是不做，是材料只有 1 个绝对点，而唯一确定需要 ' + CB.anchorsNeededForUniqueOrder + ' 个独立点、或一整张 384 爻辞表</b>。更糟的是绝对点这条路查明是<b>有害</b>的 —— 它会把整体翻转的表判成「更接近对」。要动手，只能从相对锚起步，或者把 384 条爻辞补出来。</p>';
 
   s += '<p class="note"><b>这两件凭什么说不是我编的：</b>数全在 <code>_intensity_result.json</code> 与 <code>_anchor_result.json</code> 里，脚本各自独立可跑（<code>_intensity.cjs</code> ／ <code>_anchor.cjs</code>）；通天的分在 <code>score.cjs</code> 里只由「过门个数」给，Q31 变异测试（3 个→1 分、2 个→0 分、6 个全过仍 1 分）证明它不是手填。</p>';
+
+  return s;
+}
+
+/* ── §9.7 演绎升级：把「看后端」换成「解出来再对」（2026-11-02 晚）──
+ * 老师问「六步 RSI 还能升级吗」，指向那张 175 个数学工具的关系图。
+ * 逐轴对完，只有演绎这一轴能真被数学工具推动，理由和实测都写在这里。
+ * 数全部从 _deduce_result.json 读，一个都不写死。 */
+function sec97() {
+  if (!DED || !DED.cross) {
+    return '<p class="note"><b>9.7 演绎升级</b>　结果文件缺失（<code>_deduce_result.json</code>），本节不显示。先跑 <code>node _deduce.cjs</code>。</p>';
+  }
+  const CX = DED.cross, Q = CX.grid, A = DED.runs[0], B = DED.runs[1], DY = DED.dynamics;
+  const snrSelf = CX.noiseMed > 0 ? CX.selfMed / CX.noiseMed : NaN;
+
+  let s = '';
+  s += '<h3>9.7 演绎：从「看后端」换成「解出来再对」（2026-11-02 晚）</h3>';
+  s += '<p>老师问还能不能升级，给的是一张 <b>175 个数学工具、500 条关联</b>的图。我拿它把六条轴逐个对了一遍，结论是：<b>只有演绎这一条能被工具真推动</b>。其余五条不是缺工具 —— 选美是位置错（γ 写进 θ 必被梯度吃掉）、达真与通天缺的是外部材料（工具造不出第二张表），归纳与尽善已经做过实测。只有演绎停在「看」：判的是「最差那一卦多久不回来」，那是在量后端，不是在推。</p>';
+
+  s += '<p><b>用的三个工具</b>（都在那张图里）：<b>遍历理论</b>（Kac 的平均回归时间 1/π）、<b>随机过程</b>（稳态不动点）、<b>大偏差</b>（nov 的一项平稳近似）。做法分三步：<br>' +
+    '① <b>状态增广</b>：这条链的记忆只有「上一卦 p」和「每卦的 last-seen」。p 可以精确增广 ⇒ 状态数 ＝ 64×64 ＝ <b>' + (A ? '4096' : '4096') + '</b>；<b>last-seen 不能增广</b>（64 维时间戳），只能用平稳期望替代 —— 这一步就是全部误差的来源。<br>' +
+    '② <b>解自洽方程</b>：平稳下「上次访问 y 距今多久」的均值是 1/σ(y)，于是 nov(y) ≈ 1 − e<sup>−1/(64σ(y))</sup>；σ 又由 nov 决定 ⇒ 解不动点（实测 ' + A.outerIters + ' 轮收敛）。<br>' +
+    '③ <b>拿实测对</b>：同一条链跑 3 颗种子 × ' + DY.runs + ' 条短轨迹，量 (p,卦) 的经验分布。</p>';
+
+  s += '<p><b>结果：能用 6 个权重把 64 个状态的稳态算出来，误差 ' + f2(CX.selfMed * 100) + '%。</b>但「算得准」本身不是证据 —— 见下面那个 2×2。</p>';
+
+  s += '<div class="tw"><table class="t"><thead><tr><th style="width:26%">用哪张表算的 ↓ ／ 对哪张表实测 →</th><th class="c">V（位平均真表）</th><th class="c">随机表（负对照）</th></tr></thead><tbody>' +
+    '<tr><td><b>V</b><br><span class="sd">6 个权重的真表</span></td>' +
+    '<td class="c" style="background:#eef6f0"><b style="color:' + C.good + '">' + f2(Q[0][0].med * 100) + '%</b><br><span class="sd">自预测 · P95 ' + f2(Q[0][0].p95 * 100) + '%</span></td>' +
+    '<td class="c"><b style="color:' + C.bad + '">' + f2(Q[0][1].med * 100) + '%</b><br><span class="sd">交叉 · 崩了 ' + f2(Q[0][1].med / Q[0][0].med) + ' 倍</span></td></tr>' +
+    '<tr><td><b>随机表</b><br><span class="sd">打乱卦到值的对应</span></td>' +
+    '<td class="c"><b style="color:' + C.bad + '">' + f2(Q[1][0].med * 100) + '%</b><br><span class="sd">交叉 · 崩了 ' + f2(Q[1][0].med / Q[1][1].med) + ' 倍</span></td>' +
+    '<td class="c" style="background:#eef6f0"><b style="color:' + C.good + '">' + f2(Q[1][1].med * 100) + '%</b><br><span class="sd">自预测 · P95 ' + f2(Q[1][1].p95 * 100) + '%</span></td></tr>' +
+    '</tbody></table></div>';
+
+  s += '<p class="note"><b>这张 2×2 是这个实验唯一有效的判据，而我第一版差点错过它。</b>第一版只做「自预测」，跑出来<b>随机表的误差 ' + f2(Q[1][1].med * 100) + '% 比真表的 ' + f2(Q[0][0].med * 100) + '% 还小</b> —— 如果据此判「模型很好」，那就是标准的假绿：<b>预测得准不代表模型对，可能只是这张表的分布本来就平庸</b>。加上交叉之后才看得出：拿 V 的解析分布去预测随机表的实测，误差立刻从 ' + f2(Q[0][0].med * 100) + '% 涨到 ' + f2(Q[0][1].med * 100) + '%（<b>' + f2(CX.sep) + ' 倍</b>）。<b>分离度 ≥ 3 才算有牙</b>，现在是 ' + f2(CX.sep) + '。</p>';
+
+  s += '<p><b>另一个数字必须一起报：种子噪声底 ' + f2(CX.noiseMed * 100) + '%。</b>自预测误差 ' + f2(CX.selfMed * 100) + '% 是噪声的 <b>' + f2(snrSelf) + ' 倍</b> —— 也就是说残差这 ' + f2(CX.selfMed * 100) + '% 是模型的<b>真实缺口</b>（nov 用平稳期望替代 actual last-seen 造成的），不是采样涨落。只报 ' + f2(CX.selfMed * 100) + '% 而不报噪声底，等于让人以为「快完美了」。</p>';
+
+  s += '<p><b>还有一个 bug 值得留在纸上，因为它是可复现的指纹。</b>第一版解析分布的边缘印出来是 <b>39.76%</b>，而「全当均匀 1/64」的基线也是 <b>39.76%</b> —— <b>两个数一模一样</b>。这不是巧合：增广索引写成了 <code>nb[k]*N+x</code>（＝cur×64+prev），而实测那边是 <code>prev*N+cur</code>，于是「按 prev 求和」得到的是上一卦的边缘，解析解退化成均匀。判据是「解析 vs 均匀基线<b>完全相等</b>」⇒ 解析根本没在算。<b>两个本该不同的数恰好相等，比任何红灯都更像 bug。</b></p>';
+
+  /* 实测尾巴不能写死「0.500」：解析恒 0.500，实测有 sampling 涨落。
+   * 第一版写成「一动不动」是夸大 —— 实测在下面这个区间里小幅漂，必须现算。 */
+  const tvTail = DY.tvSim.filter((v, i) => DY.probeT[i] >= 6 && v !== null);
+  const tvLo = tvTail.length ? Math.min.apply(null, tvTail) : NaN;
+  const tvHi = tvTail.length ? Math.max.apply(null, tvTail) : NaN;
+  s += '<p><b>第三条硬结论：这条链的周期是 2。</b>我本来想再量动力学（混合时间），结果 TV 距离从第 6 步起就<b>停住不再下降</b>（解析恒 <b>0.500</b>，实测在 <b>' + f3(tvLo) + '–' + f3(tvHi) + '</b> 之间小幅漂）：</p>';
+
+  const pt = DY.probeT.filter((t) => t <= 24);
+  s += '<div class="tw"><table class="t"><thead><tr><th>步数 t</th>' + pt.map((t) => '<th class="c">' + t + '</th>').join('') + '</tr></thead><tbody>' +
+    '<tr><td>解析 TV</td>' + pt.map((t, i) => '<td class="c sd">' + (DY.tvAna[i] === null ? '—' : f3(DY.tvAna[i])) + '</td>').join('') + '</tr>' +
+    '<tr><td>实测 TV</td>' + pt.map((t, i) => '<td class="c sd">' + (DY.tvSim[i] === null ? '—' : f3(DY.tvSim[i])) + '</td>').join('') + '</tr>' +
+    '</tbody></table></div>';
+
+  s += '<p>原因不是数值问题：<b>Q₆ 是二部图</b>（每走一步翻一个 bit，奇偶类必然互换），再叠加「禁回头」，于是任何单条轨迹的分布都只覆盖一半状态 ⇒ <b>到 π 的 TV 永远 ≥ 0.5</b>。推论有三条：<b>① 「稳态分布」这个词在这条链上要打引号</b>，它只是时间平均（Cesàro）极限，不是极限分布；<b>② 同一卦只能隔偶数步回来</b>；<b>③ 动力学不能拿单步 TV 判</b>，第一版差点把它当「收敛失败」写成 bug。这条与 V、θ 全无关，是 Q₆ 的结构性质 —— 所以它<b>不能当判据</b>（恒真式），只能当解释。</p>';
+
+  s += '<p><b>为什么只涨到 ' + SC.yanScore + ' 分，不是 8 或 10：</b>解析只覆盖了<b>「θ 冻结」的稳态</b>这一半。自改那一半（θ 自己会漂到哪）仍然只能模拟 —— 而 cRSI 的核心恰恰是自改。<b>能算「给定 θ 的行为」不等于能算「θ 会变成什么」</b>，后者才是满分的门槛。所以 ' + SC.yanScore + ' 分，扣的 ' + (10 - SC.yanScore) + ' 分写在这里，不藏在别处。</p>';
+
+  s += '<p class="note"><b>凭什么说不是我编的：</b><code>_deduce.cjs</code> 独立可跑（' + DY.runs + ' 条短轨迹 ＋ 4096 状态幂迭代，' + A.powerIters + ' 步收敛，λ₂ ≈ ' + f3(A.lam2) + '），数全在 <code>_deduce_result.json</code>。<b>Q32 变异测试</b>证明分是算出来的：把 <code>selfMed</code> 改成 0.149 仍是 ' + SC.yanScore + ' 分，改成 0.151 立刻掉到 ' + SC.yanBase + ' 分；把 <code>sep</code> 改成 1.0、或把噪声底改成 0.5，也都掉到 ' + SC.yanBase + '。<b>解析失败时封顶 ' + Math.min(SC.yanBase, 5) + ' 分</b>（旧观测档最高 10 分），否则「后端观测得好」会冒充「推得出来」。</p>';
 
   return s;
 }
@@ -958,7 +1025,7 @@ ${SC.axes.map((a) => {
 </tbody></table></div>
 
 <p>两个数要一起看：<b>${SC.total}／${SC.max}</b> 是这套东西现在的能力位置；<b>${SC.own}／${SC.max}</b> 是自改循环自己挣到的。差的 ${SC.total - SC.own} 分全是白送的 —— ${INHERIT}；其余五格要么自己挣、要么明确欠着。自己挣到的 ${SC.own} 分里，${SC.axes[3].score} 分集中在尽善这一格。</p>
-<p class="note"><b>口径变更（2026-11-02，两次，分开记）：</b>　<b>第一次 —— 达真降分。</b>达真原来 ${OLD_DA} 分，其中 ${OLD_DA - SC.truthIn} 分来自 §8 的 B「可审计」（${TOTAL.total} 条断言 + ${M.seeds.length} 颗种子可重跑）。但那是<b>「我给系统写了测试」，不是「系统看见了符号」</b> —— 审计者的能力不能记到被审计者头上。严格口径下只认 §5⑤ 那条恒等式，值 ${SC.truthIn} 分：总分 ${OLD_TOTAL}／${SC.max} → <b>${OLD_MID}／${SC.max}</b>。<code>score.cjs</code> 里加了护栏：达真的 <code>score</code> 与 <code>own</code> 一旦不等就直接抛错，谁也不能把外部审计再加回来。<br><b>第二次 —— 通天涨分。</b>通天从 <b>0</b> 分变成 <b>${SC.tongScore} 分</b>：涨的不是「迁移成功」（仍是 0 次），而是「终于有了过三道门的序参量」。总分 ${OLD_MID}／${SC.max} → <b>${SC.total}／${SC.max}</b>。这一分只由「过门个数」给，改动 JSON 里的 pass 分就跟着掉（Q31 变异测试）。<br><b>两次合起来 ${OLD_TOTAL} → ${SC.total}：先降 ${OLD_TOTAL - OLD_MID}，再涨 ${SC.total - OLD_MID}，净降 ${OLD_TOTAL - SC.total} 分。</b></p>
+<p class="note"><b>口径变更（2026-11-02，两次，分开记）：</b>　<b>第一次 —— 达真降分。</b>达真原来 ${OLD_DA} 分，其中 ${OLD_DA - SC.truthIn} 分来自 §8 的 B「可审计」（${TOTAL.total} 条断言 + ${M.seeds.length} 颗种子可重跑）。但那是<b>「我给系统写了测试」，不是「系统看见了符号」</b> —— 审计者的能力不能记到被审计者头上。严格口径下只认 §5⑤ 那条恒等式，值 ${SC.truthIn} 分：总分 ${OLD_TOTAL}／${SC.max} → <b>${OLD_MID}／${SC.max}</b>。<code>score.cjs</code> 里加了护栏：达真的 <code>score</code> 与 <code>own</code> 一旦不等就直接抛错，谁也不能把外部审计再加回来。<br><b>第二次 —— 通天涨分。</b>通天从 <b>0</b> 分变成 <b>${SC.tongScore} 分</b>：涨的不是「迁移成功」（仍是 0 次），而是「终于有了过三道门的序参量」。总分 ${OLD_MID}／${SC.max} → <b>${SC.total}／${SC.max}</b>。这一分只由「过门个数」给，改动 JSON 里的 pass 分就跟着掉（Q31 变异测试）。<br><b>第三次 —— 演绎涨分（同日更晚，见 9.7）。</b>演绎原来 ${OLD_YAN} 分，判据只有「最差那一卦多久不回来」——那是量后端，不是推。这一版加了解析预测：从 6 个权重解自洽不动点，算出 4096 个增广状态的稳态分布，中位误差 ${f2(SC.dedSelf * 100)}%；用随机表交叉预测崩到 ${f2(SC.dedCross * 100)}%（${f2(SC.dedSep)} 倍）。总分 ${OLD_MID2}／${SC.max} → <b>${SC.total}／${SC.max}</b>。<br><b>三次合起来：${OLD_TOTAL} → ${OLD_MID} → ${OLD_MID2} → ${SC.total}（先降 ${OLD_TOTAL - OLD_MID} 分、再涨 ${OLD_MID2 - OLD_MID} 分、再涨 ${SC.total - OLD_MID2} 分）。净变化 ${SC.total === OLD_TOTAL ? '0' : (SC.total - OLD_TOTAL > 0 ? '+' : '') + (SC.total - OLD_TOTAL)} 分 —— 但这不是「涨回去」，是成分换了：达真 −${OLD_DA - SC.truthIn}、通天 +${SC.tongScore}、演绎 +${SC.yanScore - OLD_YAN}。</b></p>
 
 <div class="warn"><b>这跟 §8 的 ${8 + 8 + 5 + 3 + 6 + 7 + 4}／70 不矛盾，两把尺量的不是一件事。</b>70 分量的是<b>交付质量</b>（形式化、可审计、实证、工程），六十字量的是<b>能力在链上的位置</b>。同一套东西，工程 ${Math.round((8 + 8 + 5 + 3 + 6 + 7 + 4) / 70 * 100)} 分、能力 ${Math.round(SC.total / SC.max * 100)} 分 —— 这个落差本身就是结论：<b>我把已经会的东西做得更可信了，没有让它学会下一步。</b></div>
 
@@ -969,6 +1036,7 @@ ${SC.axes.map((a) => {
 <div class="bad"><b>通天从 0 涨到 1 分，涨的不是「迁移成功」：</b>θ 迁移仍是 0 次、第二张真表仍不存在（现有 ${R.groups.length} 组只用了 vWei 与它的 max−V 对偶 —— 取负是仿射变换，不是第二个独立序）。涨的是「终于有了过三道门的序参量」：${SC.nPass}／${SC.intMetricN}。<b>它为什么不到 3 分，以及达真这轮为什么一分没涨，见 9.6。</b></div>
 
 ${sec96()}
+${sec97()}
 
 <h2><span class="no">§10</span>这一页没做到的</h2>
 <ul>
