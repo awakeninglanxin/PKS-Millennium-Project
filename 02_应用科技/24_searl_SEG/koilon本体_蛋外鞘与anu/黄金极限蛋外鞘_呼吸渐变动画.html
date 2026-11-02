@@ -989,6 +989,12 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
           <br>⚠ 开启时自动关「双线并绕」（两族 T<sub>ρ</sub> 不同，会叠出两层芒）与「呼吸」（λ 变 ⟹ T<sub>ρ</sub> 变）。
         </div>
         <div class="mcard dim" id="mnCard">m = 0 · 未接管。拖到 1…12 即自动配平 τ / Ω₀。</div>
+        <label class="ck" id="ckFullWrap"><input type="checkbox" id="ckMnFull">
+          <b>◯ 单周期环</b>（锁正俯视 90° · 窗口正好 <b>1.0000 圈</b>）</label>
+        <div class="hint" id="hFull">勾上即把相机摆到<b>正俯视</b>：等轴测俯仰 35.26° 会把俯视圆压成
+          <b>57.7%</b> 的椭圆，m 个花瓣互相叠压 ⟹ 看着不像完整的 m 芒星。<br>
+          参数本身早就是一个完整周期（实测 m=1…12：绕圈 0.9993~1.0000、瓣尖 = m、首尾缺口 2e-4）；
+          这个开关只负责<b>把视角摆正</b>，再重标定一次。粒子数取 1~2 才看得清单条曲线。</div>
       </div>
       <div class="row">
         <div class="lab"><span>积分步长 dt</span><span class="v" id="vDT">2.20e-3</span></div>
@@ -1025,10 +1031,13 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
       </div>
       <div class="row">
         <div class="lab"><span>俯仰角（等轴测 35.264°，需配方位 45°）</span><span class="v" id="vEL">35.264°</span></div>
-        <input type="range" id="sEL" min="-89" max="89" step="0.001" value="35.264389682754654">
+        <input type="range" id="sEL" min="-90" max="90" step="0.001" value="35.264389682754654">
         <div class="hint">三轴屏幕长度 |eX|=√(cos²az+sin²az·sin²el)、|eY|=√(sin²az+cos²az·sin²el)、|eZ|=|cos el|。
           <b>只有 az=45° 且 el=35.2644° 时三者才相等</b>（=√(2/3)）；方位留 0° 时是 1 : 0.58 : 0.82。
-          实时轴比看画面左上 HUD 的「轴比 x:y:z」。</div>
+          实时轴比看画面左上 HUD 的「轴比 x:y:z」。
+          <br>量程 <b>−90°…90°</b>：拉到 <b>90°</b> 就是严格正俯视（z 轴投影 = |cos90°| = 0，
+          俯视圆 <b>1:1 不变形</b>）；等轴测 35.264° 会把圆压成 <b>57.7%</b> 的椭圆。
+          最省事的入口是下面 m 芒卡片里的 <b>◯ 单周期环</b>，它一键锁 90°。</div>
       </div>
       <div class="row">
         <div class="lab"><span>线宽</span><span class="v" id="vLW">1.10</span></div>
@@ -5032,6 +5041,8 @@ bind('sNP','vNP','np',function(x){return String(x|0)},function(){
 var MN={on:false,m:0,T:0,Tm:0,Tn:0,Tbad:0,Thm:0,Tnh:0,C:0,span:0,om:0,panelOm:0,extAt:0,k:1,
         warn:'',key:'',busy:false,pre:null,preDual:false,preBreath:false,trunc:false,ms:0};
 var MN_T0=3.179;          /* 兜底周期：只用于估积分上限，标定后一律用实测值 */
+/* v9.29【MN_FULL】单周期环：只改**视角**，不改场。saved 存旧视角以备还原。 */
+var MNF={on:false,saved:null};
 var MN_LO=2, MN_HI=48;    /* τ 滑条量程（与 #sSP 的 min/max 必须一致） */
 var _mnT=null;
 function mnDebounce(){
@@ -5162,6 +5173,13 @@ function mnRender(){
   h+='<span class="k">已自动关：</span><b>双线并绕</b>（两族 T<sub>ρ</sub> 不同，会叠两层芒）· '
     +'<b>呼吸</b>（λ 变 ⟹ T<sub>ρ</sub> 变）'
     +'<br><span class="k">🔒 τ / Ω₀ 两根滑条已置灰、拖不动（要手调先把 m 拉回 0）</span>';
+  if(typeof MNF!=='undefined'&&MNF.on){
+    var elDeg=Math.round(R.el);
+    h+='<br><span class="eq">◯ 单周期环：窗口 ∫ωdt = 2π = <b>1.0000 圈</b> · '
+      +MN.extAt+' 个瓣 · 俯仰 <b>'+elDeg+'°</b>'
+      +(Math.abs(R.el-90)>0.6?' <b class="bad">（视角已被你拖动 ⟹ 再点一下复选框重锁）</b>'
+                             :' ✓ 正俯视（z 轴投影 = 0）')+'</span>';
+  }
   if(MN.trunc) h+='<br><span class="bad">⚠ 内圈 ω 撞上 WMAX 截断 ⟹ 已做第二次迭代；'
     +'此时 Ω₀→C 只剩局部线性，改 τ/J 后请再拖一下 m 重标定</span>';
   if(MN.warn) h+='<br><span class="bad">⚠ '+MN.warn+'</span>';
@@ -5233,6 +5251,10 @@ function mnApply(force){
   mnRender();
 }
 function mnOff(){
+  if(typeof MNF!=='undefined'&&MNF.on){          /* v9.29：m 回 0 ⟹ 单周期环一起撤 */
+    var ckf=document.getElementById('ckMnFull'); if(ckf)ckf.checked=false;
+    mnFullSet(false);
+  }
   if(!MN.on){ mnRender(); return; }
   MN.on=false; MN.key='';
   var s1=document.getElementById('sSP'), s2=document.getElementById('sOM');
@@ -5253,6 +5275,72 @@ function mnOff(){
   }
   mnRender();
 }
+
+/* ==================================================================
+ * 10z-bis.【MN_FULL】单周期环（v9.29，老师 2026-11-02）
+ *   老师原话：「m 俯视我没有看见完整 m 芒星的一个完整周期的曲线，能自动调参
+ *              满足一个完整周期吗？作为可选项功能」
+ * ----------------------------------------------------------------
+ * 🔴 先摆事实（_diag_mn04.py 实测，R=0.04 / J=0 / rc=0 / np=1）：
+ *    m=1…12 每一档 **绕圈 0.9993~1.0000**（= 1 整圈）、**瓣尖数 = m**、
+ *    **首尾缺口 2.1e-4~7.2e-4**（相对 ρ 尺度 0.011~0.034 是 0.6~2%）。
+ *    ⟹ 参数层面早就是「一个完整周期」，卡的不是 τ/Ω₀（它们由通项保证）。
+ * 🔴 真正让人「看不全」的是**视角**：默认等轴测俯仰 35.264°，
+ *    正交投影把俯视圆压成 sin(35.264°) = 0.577 的椭圆，m 个花瓣沿该方向叠压，
+ *    看起来就像「缺了几瓣 / 只走了一段弧」。俯仰到 90° 时 z 轴投影 = |cos90°| = 0，
+ *    x-y 平面 1:1，才是真正的俯视。
+ * ⟹ 本开关**一个字都不改场**：只把 el 锁 90°、方位归 0、平移清零、停自转，
+ *    再把 m 补成当前 τ/T_ρ 对应的整数（m=0 时），重标定一次。
+ * ================================================================== */
+function mnFullSet(on){
+  var ck=document.getElementById('ckMnFull');
+  if(on===undefined) on=!!(ck&&ck.checked);
+  if(on){
+    if(!MNF.on){
+      MNF.saved={el:R.el,az:az,zoom:R.zoom,panX:R.panX,panY:R.panY,autoRot:!!R.autoRot,
+                 np:R.np};
+    }
+    /* ① m=0 ⟹ 按当前窗口的圈数取最接近的整数（不是随便给 5） */
+    var m=Math.round(R.mn)||0;
+    if(m<1){
+      var T=(MN.T>0?MN.T:MN_T0);
+      m=Math.max(1,Math.min(12,Math.round((R.span||T)/T)));
+      setSlider('sMN',m);              /* 走 bind 入口 ⟹ 自动 mnApply + markDirty */
+    }
+    /* ①-b 粒子数收到 1：多条丝叠在一起就分不出「一条曲线」的一个周期 */
+    if((R.np|0)>1) setSlider('sNP',1);
+    /* ② 正俯视：el=90 ⟹ axisTriple 的 z 分量 |cos90°| = 0，x:y = 1:1 */
+    R.autoRot=false; R.el=90; az=0; R.panX=0; R.panY=0;
+    setSlider('sEL',90); setSlider('sAZ',0);
+    syncPan(); syncAZ(); fillView();
+    var b=document.getElementById('btnRotP');
+    if(b){ b.className='gh'; b.textContent='自转 关'; }
+    MNF.on=true;
+    mnApply(true);                     /* 视角变了 ⟹ 重标定（C 与视角无关，但保险） */
+  }else{
+    var was=MNF.on; MNF.on=false;
+    if(MNF.saved){
+      R.el=MNF.saved.el; az=MNF.saved.az; R.zoom=MNF.saved.zoom;
+      R.panX=MNF.saved.panX; R.panY=MNF.saved.panY; R.autoRot=MNF.saved.autoRot;
+      setSlider('sEL',Math.round(MNF.saved.el));
+      setSlider('sAZ',Math.round(((MNF.saved.az*180/Math.PI)%360+360)%360));
+      syncPan(); syncAZ(); fillView();
+      var b2=document.getElementById('btnRotP');
+      if(b2){ b2.className=R.autoRot?'gh on':'gh'; b2.textContent=R.autoRot?'自转 开':'自转 关'; }
+      if(MNF.saved && (MNF.saved.np|0)>0 && (R.np|0)!==(MNF.saved.np|0)){
+        setSlider('sNP',MNF.saved.np);        /* 粒子数原样还回去 */
+      }
+      MNF.saved=null;
+    }
+    if(was){ mnRender(); markDirty(); }
+  }
+  if(ck && ck.checked!==MNF.on) ck.checked=MNF.on;
+  mnRender();
+}
+(function(){
+  var ck=document.getElementById('ckMnFull');
+  if(ck) ck.addEventListener('change',function(){ mnFullSet(!!ck.checked); });
+})();
 
 bind('sSP','vSP','span',function(x){return x.toFixed(2)},function(){
   if(MN.on && !MN.busy){ /* τ 被 m 接管：拖到别的值就按新 τ 反推 m 没用，直接拉回 */ mnApply(true); return; }
@@ -7316,13 +7404,6 @@ function showWarmThenBoot(){
   window.__FXCTL = { detect: detect, boot: boot, build: build };
 
   if (document.readyState === 'complete') setTimeout(boot, 60);
-  else addEventListener('load', function () { setTimeout(boot, 60); });
-})();
-
-</script><!--/FXCTL:JS-->
-</body>
-</html>
-) setTimeout(boot, 60);
   else addEventListener('load', function () { setTimeout(boot, 60); });
 })();
 
