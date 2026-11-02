@@ -28,6 +28,10 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _cdp import CDP as _CDP  # noqa: E402
 
 ROOT = r"D:/AAA我的文件/PKS_千禧难题_GitHub版/02_应用科技/24_searl_SEG"
 SRC = os.path.join(ROOT, 'AAA_koilon磁帆与SEG飞行原理_集成仿真台.html')
@@ -47,6 +51,18 @@ INJECT = r"""
     else R.bad.push(name + ' :: ' + JSON.stringify(extra === undefined ? null : extra));
   }
   function txt(el){ return el ? (el.textContent || '') : ''; }
+
+  /* 2026-11-02 补：任何 iframe 一 load 就立刻把内嵌页的动画停掉（paused=true）。
+     原因：蛋外鞘页自 v9.40 起默认 paused=false，一加载就跑 300 粒子 rAF；
+     headless 软渲染下每帧极慢 ⟹ 渲染进程永远不 idle ⟹ --dump-dom 等不到 load，
+     实测墙钟 >240 s 直接 TimeoutExpired。iframe 同源（同一个 http server），可直接进 contentWindow。
+     只停动画、不改布局：section#v9 的尺寸测量不依赖内嵌页是否在动。 */
+  document.addEventListener('load', function(e){
+    var t = e.target;
+    if(t && t.tagName === 'IFRAME'){
+      try{ t.contentWindow.paused = true; }catch(err){}
+    }
+  }, true);
 
   step(1500, function(){
     var nav = [].slice.call(document.querySelectorAll('nav.tabs button'));
@@ -172,6 +188,15 @@ INJECT = r"""
   function finish(){
     var o = document.getElementById('__out');
     if(o) o.textContent = 'RESULT::' + JSON.stringify(R);
+    /* 2026-11-02 补：量完就把内嵌页的动画停掉。
+       否则 --dump-dom 要等 --virtual-time-budget 耗尽，而 iframe 里蛋外鞘页
+       （v9.40 起 paused=false，一加载就跑 300 粒子的 rAF）会把 9000ms 虚拟时间
+       按 60fps 展开成几百帧重绘 ⟹ 实测墙钟 >180 s 直接 TimeoutExpired。
+       停动画只是为了「量完能退场」，所有测量都在这行之前完成，不影响读数。 */
+    try{
+      var frs=[].slice.call(document.querySelectorAll('iframe'));
+      frs.forEach(function(f){ try{ f.contentWindow.paused = true; }catch(e){} });
+    }catch(e){}
   }
 })();
 </script>
@@ -184,6 +209,20 @@ def free_port():
     p = s.getsockname()[1]
     s.close()
     return p
+
+
+def _ws_url(port, tries=120):
+    """等 Chrome 起来并返回 page 目标的 ws 地址。"""
+    for _ in range(tries):
+        try:
+            raw = urllib.request.urlopen('http://127.0.0.1:%d/json/list' % port, timeout=1).read()
+            for t in json.loads(raw):
+                if t.get('type') == 'page' and t.get('url', '') != 'about:blank':
+                    return t['webSocketDebuggerUrl']
+        except Exception:
+            pass
+        time.sleep(0.25)
+    return None
 
 
 def run_one(width):
@@ -200,12 +239,48 @@ def run_one(width):
     time.sleep(0.3)
     url = 'http://127.0.0.1:%d/_probe_v9_tmp.html' % port
     prof = os.path.join(TMP, 'prof%d' % width)
-    cmd = [CHROME, '--headless=new', '--disable-gpu', '--no-first-run', '--hide-scrollbars',
-           '--user-data-dir=' + prof, '--virtual-time-budget=9000',
-           '--window-size=%d,1400' % width, '--dump-dom', url]
+    cdpp = free_port()
+    # 2026-11-02 改：不再用 --dump-dom。
+    # 原写法 `--dump-dom --virtual-time-budget=N` 在本机 Chrome 上「永远等不到 load」：
+    # Ⅷ 页内嵌蛋外鞘 iframe（v9.40 起默认 paused=false，300 粒子 rAF），headless 软渲染下
+    # 渲染进程不 idle ⟹ 实测 1300 / 758 两档都 >240 s 直接 TimeoutExpired（4 分钟白等两轮）。
+    # 改为 CDP：页面照常跑，脚本自己轮询 <pre id="__out">，读到 RESULT:: 就收工，不依赖 load 事件。
+    proc = subprocess.Popen(
+        [CHROME, '--headless=new', '--disable-gpu', '--no-first-run',
+         '--no-default-browser-check', '--hide-scrollbars',
+         '--remote-debugging-port=%d' % cdpp,
+         '--user-data-dir=' + prof, '--window-size=%d,1400' % width, url],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    c = None
     try:
-        out = subprocess.run(cmd, capture_output=True, timeout=180).stdout.decode('utf-8', 'replace')
+        ws = _ws_url(cdpp)
+        if not ws:
+            return None, 'no cdp'
+        c = _CDP(ws)
+        out = ''
+        for _ in range(240):                     # 最长 120 s
+            try:
+                out = c.ev("(function(){var o=document.getElementById('__out');"
+                           "return o?o.textContent:'';})()") or ''
+            except Exception:
+                out = ''
+            if 'RESULT::' in out:
+                break
+            time.sleep(0.5)
     finally:
+        try:
+            if c:
+                try:
+                    c.call('Browser.close', {})
+                except Exception:
+                    pass
+                c.close()
+        except Exception:
+            pass
+        try:
+            proc.terminate()
+        except Exception:
+            pass
         httpd.shutdown()
     m = re.search(r'RESULT::(\{.*?\})</pre>', out, re.S)
     if not m:
