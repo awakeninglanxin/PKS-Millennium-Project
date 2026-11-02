@@ -273,13 +273,46 @@ const BOX = (re, extra) => '(' + function (reStr, extraH) {
 
   /* 口径变更（2026-11-02）：达真从 5 降到 1，屏上的话必须跟着改 —— 只改数不改字就是两份真相。
    * 旧总分由同一批数现算，不手写；判据读的是屏上的字。 */
-  const OLD_TOTAL = SC.total + (Math.round((SC.auditScore + SC.truthIn) / 2) - SC.truthIn);
+  /* 🔴 旧总分必须先减掉通天新涨的那 1 分，否则算出来的「旧值」比真实大 1
+   *    （第一版漏了这一步：探针期望 21，页面写 20 —— 页面是对的，判据错了。
+   *     判据写错就会去改本来对的实现，所以这里跟页面用同一个公式）。 */
+  const OLD_DA = Math.round((SC.auditScore + SC.truthIn) / 2);
+  const OLD_TOTAL = SC.total - SC.tongScore + (OLD_DA - SC.truthIn);
+  const OLD_MID = OLD_TOTAL - (OLD_DA - SC.truthIn);
   ck(/口径变更/.test(r.txt) && /审计者的能力不能记到被审计者头上/.test(r.txt) &&
     /不计入本尺/.test(r.txt) &&
-    r.txt.indexOf(OLD_TOTAL + '／' + SC.max) >= 0 && r.txt.indexOf(SC.total + '／' + SC.max) >= 0,
-    '屏上有口径变更说明：达真降分后话跟着改（旧 ' + OLD_TOTAL + '／' + SC.max +
-    ' → 新 ' + SC.total + '／' + SC.max + '，且写明外部审计不计入本尺）',
+    r.txt.indexOf(OLD_TOTAL + '／' + SC.max) >= 0 &&
+    r.txt.indexOf(OLD_MID + '／' + SC.max) >= 0 &&
+    r.txt.indexOf(SC.total + '／' + SC.max) >= 0,
+    '屏上两次口径变动都写明：' + OLD_TOTAL + ' → ' + OLD_MID + '（达真降）→ ' + SC.total +
+    '（通天涨），且写明外部审计不计入本尺',
     '口径变更段 + 达真 evid');
+
+  /* 三个数逐个现算：先降 / 再涨 / 净降。只写结论不写算术，就等于让人自己猜。 */
+  const dropN = OLD_TOTAL - OLD_MID, riseN = SC.total - OLD_MID, netN = OLD_TOTAL - SC.total;
+  /* 🔴 检查串一律不许带空格：第 39 行 txt 已经 replace(/\s+/g,'') 去干净了。
+   *    第一版带了空格（'先降 4'、'9.6 两件实测'、'迁移 0 次'），四条全假红 ——
+   *    页面是对的，是判据忘了这件事。这类假红最坑：会让人去改本来对的实现。 */
+  ck(r.txt.indexOf('先降' + dropN + '，再涨' + riseN + '，净降' + netN + '分') >= 0,
+    '两次变动的算术自洽：先降 ' + dropN + '、再涨 ' + riseN + '、净降 ' + netN + '（三个数都现算）',
+    dropN + '/' + riseN + '/' + netN);
+
+  console.log('=== 9.6 两件实测 ===');
+  ck(/9\.6两件实测/.test(r.txt), '9.6 这一节在屏上（不是只落在 JSON 里）', '有');
+  const INT_NAMES = ['瓣形幅度', '综卦对合', '错卦对合'];
+  ck(INT_NAMES.every((s) => r.txt.indexOf(s) >= 0),
+    '三个过门的量都在屏上点名（' + INT_NAMES.join('、') + '）',
+    INT_NAMES.map((s) => (r.txt.indexOf(s) >= 0 ? '✓' : '✗')).join(''));
+  ck(/挡下/.test(r.txt), '被挡下的也写在屏上（只报通过的等于藏起一半）', '有');
+  ck(r.txt.indexOf(SC.nPass + '／' + SC.intMetricN) >= 0,
+    '屏上的过门数 = score.cjs 现算的 ' + SC.nPass + '／' + SC.intMetricN, SC.nPass);
+  ck(/迁移0次/.test(r.txt), '涨分的同时仍写明「迁移 0 次」（不许只报喜）', '有');
+  const ancv = SC.anc || {};
+  ck(Number.isFinite(ancv.offsetInV) && Number.isFinite(ancv.offsetInAdv) &&
+    r.txt.indexOf('错位' + ancv.offsetInV) >= 0 && r.txt.indexOf('错位' + ancv.offsetInAdv) >= 0,
+    '单点锚的错位量都在屏上（V 下 ' + ancv.offsetInV + '、max−V 下 ' + ancv.offsetInAdv +
+    '）—— 这是「绝对锚会反向骗人」的硬证据',
+    ancv.offsetInV + '/' + ancv.offsetInAdv);
 
   console.log('=== 置顶大纲（十二个字六条） ===');
   const P = r.plan;
@@ -474,13 +507,16 @@ const BOX = (re, extra) => '(' + function (reStr, extraH) {
     const box = await c.evalJs(BOX(re, h));
     if (box) { await shotTo(OUT + f, box); shots.push(f); }
   }
+  /* 9.6 是这轮新加的两张表，单独截一张长图：表格挤不挤、有没有溢出，只能看。 */
+  const box96 = await c.evalJs('(function(){var hs=document.querySelectorAll("h3");for(var i=0;i<hs.length;i++){if(hs[i].textContent.indexOf("9.6")>=0){var b=hs[i].getBoundingClientRect();return{x:0,y:Math.max(0,b.top+scrollY-8),w:document.documentElement.clientWidth,h:2000};}}return null;})()');
+  if (box96) { await shotTo(OUT + 'cr_s96.png', box96); shots.push('cr_s96.png'); }
   for (let i = 1; i <= r.fig; i++) {
     const box = await c.evalJs('(function(i){var fs=document.querySelectorAll("figure.fig");var f=fs[i-1];if(!f)return null;var b=f.getBoundingClientRect();return {x:0,y:Math.max(0,b.top+scrollY-6),w:document.documentElement.clientWidth,h:b.height+14};})(' + i + ')');
     if (box) { await shotTo(OUT + 'cr_fig' + i + '.png', box); shots.push('cr_fig' + i + '.png'); }
   }
-  const wantShots = (r.plan ? 1 : 0) + 2 + r.fig;
+  const wantShots = (r.plan ? 1 : 0) + 2 + 1 + r.fig;
   ck(shots.length === wantShots,
-    '截图 ' + wantShots + ' 张（置顶大纲 + 2 节 + ' + r.fig + ' 图，张数跟着页面走）', shots.join(','));
+    '截图 ' + wantShots + ' 张（置顶大纲 + 2 节 + 9.6 + ' + r.fig + ' 图，张数跟着页面走）', shots.join(','));
 
   /* 375 */
   await c.send('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 1, mobile: true });

@@ -1014,6 +1014,31 @@ sec('Q 段 · 自改动力学（cRSI）');
     da0.score + '→' + da1.score + ' / 改断言数 ' + da2.score + ' / own ' + da0.own + ',' + da1.own);
 }
 
+/* Q31 通天分挂不挂在实测上：注入改过 pass 的 _intensity_result.json，
+ * 看分会不会跟着掉。四档：基线 3 个过门、少一个、全不过、全过。
+ * 🔴 「全过也不涨」这一档是故意留的：证明阶梯不是「越多越好」，
+ *    而是「有观测量只值 1 分，迁移没做就到此为止」。 */
+{
+  const SCORE = require('./score.cjs'); /* 937 行那个是块级作用域，这里够不到，自己取一次（require 有缓存，同一个函数） */
+  const RJ2 = JSON.parse(fs.readFileSync(path.join(__dirname, '_crisi_result.json'), 'utf8'));
+  const T2 = { total: pass + fail }; /* 通天不吃 TOTAL，只取当前已核验数，避免依赖还没写出的 _last-test.json */
+  const INT0 = require('./_intensity_result.json');
+  const mutInt = (f) => {
+    const o = JSON.parse(JSON.stringify(INT0));
+    f(o.reportNormalized);
+    return { int: o };
+  };
+  const tongOf = (opt) => SCORE(RJ2, T2, opt).axes.find((a) => a.key === 'tong');
+  const t0 = tongOf(undefined);
+  const t1 = tongOf(mutInt((rn) => { rn.aPop.pass = false; }));
+  const t2 = tongOf(mutInt((rn) => { rn.aPop.pass = false; rn.dZong.pass = false; rn.dCuo.pass = false; }));
+  const t3 = tongOf(mutInt((rn) => { Object.keys(rn).forEach((k) => { rn[k].pass = true; }); }));
+  chk(t0.score === 1 && t1.score === 0 && t2.score === 0 && t3.score === 1,
+    'Q31 通天分只由「过门序参量个数」给（3 个→1 分；掉到 2 个→0 分；6 个全过也仍 1 分）⇒ 不是手填，也不是越多越好',
+    t0.score + '→' + t1.score + '→' + t2.score + '→' + t3.score +
+    '（nPass ' + t0.num + '/' + t1.num + '/' + t2.num + '/' + t3.num + '）');
+}
+
 /* ================= 输出 ================= */
 lines.forEach((l) => console.log(l));
 console.log('\n' + '─'.repeat(60));

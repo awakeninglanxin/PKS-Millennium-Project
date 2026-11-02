@@ -13,6 +13,13 @@
  */
 const H = require('./hexagram.cjs');
 
+/* 两件实测（2026-11-02「点头」后新增）。缺失时降级为 null，
+ * 绝不让旧口径冒充「有数」：文件不在，通天就回 0，页面自己会说没测。
+ * —— 这是「分数必须挂在实测上」的执行细节，不是可选装饰。 */
+function tryLoad(p) { try { return require(p); } catch (e) { return null; } }
+const INT = tryLoad('./_intensity_result.json');
+const ANCH = tryLoad('./_anchor_result.json');
+
 /* 阶梯：pairs 按阈值从高到低排，x 达到哪一档就取哪一档的值。
  * 用法 pick(19.05, [[15,8],[8,7],[3,5],[0,3]]) ⇒ 8 */
 function pick(x, pairs) {
@@ -86,14 +93,20 @@ function makePlan(c) {
       ord: 5, zh: '达真', st: 'outside',
       what: '外部参照 —— 唯一能看见符号的东西',
       check: 'θ 在 Ω → max − V 下会变',
-      evid: '没做过：外部参照实验 0 次（内部恒等式做过，θ 不变）；锚是 384 条爻辞里没进 V 的卦效应，不是第二张表',
+      evid: c.ancReady
+        ? '没做过：外部参照实验仍是 0 次。做过的两次全是证伪 —— 内部恒等式（θ 不变）、单点锚（谦在 V 下排 ' +
+          c.ancR + '、在 max−V 下排 ' + c.ancA + '，这个锚反而更认可那张翻转表）'
+        : '没做过：外部参照实验 0 次；锚是 384 条爻辞里没进 V 的卦效应，不是第二张表',
       at: '§5⑤',
     },
     {
-      ord: 6, zh: '通天', st: 'none',
-      what: '迁强度量不迁 θ：真表 A → 真表 B（先对齐控制参数 g）',
-      check: '归一化后：异源表偏差 < 同类扰动组内偏差 < 随机基线偏差',
-      evid: '没做过：迁移 0 次；现有 ' + c.nGroups + ' 组只用了 vWei 与它的 max−V 对偶，没有第二个独立序',
+      ord: 6, zh: '通天', st: 'ready',
+      what: '迁强度量不迁 θ：先把控制参数 g 对齐，再看序参量稳不稳',
+      check: '归一化后 d_in < d_out 且 d_in < d_rand，余量 ≥ 3×，信噪比 ≥ 3',
+      evid: c.intPass > 0
+        ? '没做过迁移（0 次）；序参量已测：' + c.intPass + ' 个过三道门（' + c.intPassNames + '），另有 ' +
+          c.intRej + ' 个候选被挡下'
+        : '没做过：迁移 0 次；现有 ' + c.nGroups + ' 组只用了 vWei 与它的 max−V 对偶，没有第二个独立序',
       at: '§6',
     },
   ];
@@ -129,7 +142,12 @@ function assertPlan(plan) {
   return plan;
 }
 
-function build(R, TOTAL) {
+function build(R, TOTAL, opts) {
+  /* 可注入实测（只给测试用）：opts.int / opts.anch 覆盖文件读取。
+   * 有它才能做变异测试 —— 把某个 pass 改成 false，看分是不是真的跟着掉；
+   * 没有它，「分挂在实测上」这句话就只是我在文档里这么写。 */
+  const INTV = (opts && opts.int) || INT;
+  const ANCV = (opts && opts.anch) || ANCH;
   const M = R.meta;
   const G = {};
   const S = {};
@@ -180,8 +198,30 @@ function build(R, TOTAL) {
   const relDiff = INV.maxAbsDiff / Math.max(Math.abs(INV.onTrue.a), Math.abs(INV.onTrue.k), 1e-9);
   const truthIn = pick(relDiff, [[0.5, 8], [0.1, 5], [0.01, 3], [0, 1]]);
 
-  /* ── 通天：第二张真表上的迁移，做没做 ── */
+  /* ── 通天：两个来源，缺一不可 ──
+   * ① 序参量合格数：_intensity.cjs 按三道门（单调 + 余量 ≥3× + 信噪比 ≥3）筛出的个数；
+   * ② 迁移次数：仍是 0（没有第二张真表，θ 一次没搬过）。
+   * 🔴 分只由 ① 给，3 个以上才给 1 分，不到 3 个就是 0。
+   *    把 _intensity_result.json 里任何一个 pass 改成 false，分必须跟着掉
+   *    —— 这就是它「不是手填」的可验证处（test-hex 里有对应的变异测试）。 */
   const migrateN = 0;
+  const intPass = INTV && INTV.reportNormalized
+    ? Object.keys(INTV.reportNormalized).filter((k) => INTV.reportNormalized[k] && INTV.reportNormalized[k].pass === true)
+    : [];
+  const nPass = intPass.length;
+  const intMetricN = INTV && INTV.reportNormalized ? Object.keys(INTV.reportNormalized).length : 0;
+  const intRej = Math.max(0, intMetricN - nPass);
+  /* 被挡下的名字也从 JSON 现读，不许在文案里写死「divNorm 信噪比 1.30」——
+   * 数据一变那句话就成了假话（这正是「实现一改，屏上的话必须跟着改」）。 */
+  const intRejNames = INTV && INTV.reportNormalized
+    ? Object.keys(INTV.reportNormalized)
+        .filter((k) => INTV.reportNormalized[k] && INTV.reportNormalized[k].pass !== true)
+        .join('、')
+    : '';
+  const tongScore = pick(nPass, [[3, 1], [0, 0]]);
+
+  /* ── 达真：单点外部锚的实测量（只作证据，不加分）── */
+  const anc = ANCV && ANCV.singleAnchor ? ANCV.singleAnchor : null;
 
   const axes = [
     {
@@ -225,17 +265,24 @@ function build(R, TOTAL) {
       key: 'da', zh: '达真', ord: 5, score: truthIn, own: truthIn,
       band: bandOf(truthIn),
       crit: '系统能不能对一个不由 Ω 生成、且不随目标函数变号的参照负责（判方向，不看快慢）',
-      evid: '外部审计 ' + (TOTAL.total || 0) + ' 条断言 + ' + M.seeds.length + ' 颗种子可重跑（＝§8 的 B，' + AUDIT_SCORE + ' 分，是审计者的能力，不计入本尺）；内部：Ω→max−V 下 θ 只差 ' + INV.maxAbsDiff.toExponential(2) + '（相对 ' + relDiff.toExponential(2) + '），落点却 ' + INV.homeTrue + '→' + INV.homeNeg,
-      why: '严格口径只认内部这一半：做了一次「证明自己看不见符号」的诚实体检，值 ' + truthIn + ' 分。外部那半边是「我写了测试」，不是「系统看见了真假」—— 把审计者的能力记到被审计者头上，比读文献涨分更隐蔽。score＝own，一分继承都不给',
+      evid: '外部审计 ' + (TOTAL.total || 0) + ' 条断言 + ' + M.seeds.length + ' 颗种子可重跑（＝§8 的 B，' + AUDIT_SCORE + ' 分，是审计者的能力，不计入本尺）；内部：Ω→max−V 下 θ 只差 ' + INV.maxAbsDiff.toExponential(2) + '（相对 ' + relDiff.toExponential(2) + '），落点却 ' + INV.homeTrue + '→' + INV.homeNeg + (anc ? '；单点锚：谦排 ' + anc.rankInV + ' vs ' + anc.rankInAdv : ''),
+      why: '严格口径只认内部这一半：做了一次「证明自己看不见符号」的诚实体检，值 ' + truthIn + ' 分。外部那半边是「我写了测试」，不是「系统看见了真假」—— 把审计者的能力记到被审计者头上，比读文献涨分更隐蔽。' +
+        (anc ? '另做了一次证伪：单点绝对锚（谦应最高）在 V 下错位 ' + anc.offsetInV + '、在 max−V 下错位 ' + anc.offsetInAdv + '，反而更认可那张翻转表 ⇒ 绝对位置锚不是锚。要唯一确定 64 维序需 ' + (ANCV.combinatorics ? ANCV.combinatorics.anchorsNeededForUniqueOrder : 63) + ' 个独立点，现有 1 个。' : '') +
+        'score＝own，一分继承都不给',
       num: relDiff,
     },
     {
-      key: 'tong', zh: '通天', ord: 6, score: migrateN > 0 ? 7 : 0, own: 0,
-      band: migrateN > 0 ? 'part' : 'todo',
-      crit: '跨分布迁移：换一张真表还算不算数',
-      evid: '迁移实验 ' + migrateN + ' 次；只有错表对照（GB vs XB），现有序全是 vWei 与它的 max−V 对偶',
-      why: '标 0，不给安慰分。' + R.groups.length + ' 组里没有第二个独立序，异源真表还不存在（现在这张仍是 6 个位平均分）',
-      num: migrateN,
+      key: 'tong', zh: '通天', ord: 6, score: tongScore, own: tongScore,
+      band: bandOf(tongScore),
+      crit: '强度量跨表：先对齐控制参数 g，再看同类扰动最稳、异源与随机都明显偏离',
+      evid: nPass
+        ? '过三道门的序参量 ' + nPass + ' 个：' + intPass.join('、') + '（余量 ' +
+          intPass.map((k) => INTV.reportNormalized[k].margin + '×').join(' / ') + '）；迁移 ' + migrateN + ' 次'
+        : '没测过：_intensity_result.json 缺失，或 6 个候选一个都没过三道门',
+      why: migrateN === 0
+        ? '给 ' + tongScore + ' 分不到更高：序参量有了（' + nPass + '/' + intMetricN + ' 过门），但 θ 迁移仍是 0 次、第二张真表不存在。被挡下的 ' + intRej + ' 个' + (intRejNames ? '（' + intRejNames + '）' : '') + '才是重点 —— 挡下的比留下的重要'
+        : '迁移 ' + migrateN + ' 次',
+      num: nPass,
     },
   ];
 
@@ -269,10 +316,17 @@ function build(R, TOTAL) {
     gateAcc: S.GB.gateAcc,
     gateRej: S.GB.gateRej,
     nGroups: R.groups.length,
+    intPass: nPass,
+    intPassNames: intPass.join('、'),
+    intRej: intRej,
+    ancReady: !!anc,
+    ancR: anc ? anc.rankInV : 0,
+    ancA: anc ? anc.rankInAdv : 0,
   }));
 
   return { axes, total, own, max, keepX, rejRate, relDiff, maxDev, span, gKeep,
-    truthIn, auditScore: AUDIT_SCORE, plan, rejPct: f2(rejRate * 100) };
+    truthIn, auditScore: AUDIT_SCORE, plan, rejPct: f2(rejRate * 100),
+    nPass, intPass, intRej, intMetricN, tongScore, migrateN, anc, ancReady: !!anc };
 }
 
 module.exports = build;
