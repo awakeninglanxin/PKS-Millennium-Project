@@ -115,10 +115,14 @@ JS = r"""
   out.fold={open:hOpen,off:hOff,back:hBack};
   A(hOff<hOpen-40, '收起后高度塌成标题栏（'+hOpen.toFixed(0)+' → '+hOff.toFixed(0)+' px）');
   A(hBack>100&&hBack>hOff+50, '展开后可读（'+hBack.toFixed(0)+' px，收起 '+hOff.toFixed(0)+' px）');
-  /* 面板文字里必须出现的几项 */
+  /* 面板文字里必须出现的几项（v9.41 起换口径：永磁自持 / 4 K 运行） */
   var t=(document.getElementById('sout')||{}).textContent||'';
-  var need=['磁压比','磁帆力','安匝','焦耳热','临界温度','净侧推力','判据'];
+  var need=['磁压比','磁帆力','永磁','拾取线圈','运行温度','净侧推力','判据'];
   for(var i=0;i<need.length;i++) A(t.indexOf(need[i])>=0,'面板含「'+need[i]+'」');
+  /* v9.41 反向断言：旧的「励磁线圈 + 92 K 临界温度」口径必须已从面板撤掉，
+     只允许出现在「旧口径已作废」的说明句里 ⟹ 这里查的是**标题级**措辞。 */
+  var gone=['安匝是硬指标','临界温度与制冷','铜线总长','电流密度 J','卡诺 COP ⟹'];
+  for(var k2=0;k2<gone.length;k2++) A(t.indexOf(gone[k2])<0,'面板不再出现旧口径「'+gone[k2]+'」');
   return out;
 })()
 """

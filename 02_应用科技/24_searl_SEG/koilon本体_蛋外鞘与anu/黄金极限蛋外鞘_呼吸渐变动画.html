@@ -6213,7 +6213,11 @@ btnB.addEventListener('click',function(){warpUpd();});
  * ================================================================== */
 var SEG={rout:0.9,B0:2.0,e:0.02,m:0,mech:'C',cur:'doc',mship:19.5};
 var SEGK={RJET:0.1923,IDOC:4.6e5,TURN:200,LEN:0.30,WIRE:0.010,RHOCU:1.68e-8,
-          TC:92.0,TAMB:300.0,QLEAK:50.0,MS:[4.25,4.50,10.75],NS:[12,22,32],G0:9.80665};
+          TC:92.0,TAMB:300.0,QLEAK:50.0,MS:[4.25,4.50,10.75],NS:[12,22,32],G0:9.80665,
+          /* v9.41（老师 2026-11-02 21:44）：SEG 是永磁自持，无励磁线圈。
+             TOP = 运行温度（液氦常压，再低就「起飞」）；TC 只是 YBCO 材料上限。
+             MAG_RHO = NdFeB 密度 g/cm³；LIQ = 4 K 制冷机「每瓦冷量要多少瓦电功」实测区间。 */
+          TOP:4.0,MAG_RHO:7.5,LIQ:[300,1000]};
 /* ── v9.32：SEG 九种设计方案的几何求解器（移植自 scripts_补充/seg_orbit_spin.html
    computeGeometry() 的 SEG 3 环分支；单位 cm，质量 g，与那边逐个数字对得上）。
    mode=0 时**不参与计算**，segCalc 走原来的等分三层 ⟹ v9.31 的 50 条断言逐位不变。 */
@@ -6333,7 +6337,12 @@ function segCalc(){
   o.share=[MS[0]/o.Mring,MS[1]/o.Mring,MS[2]/o.Mring];
   o.grad1=(o.sig[1]-o.sig[0])/(r[1]-r[0]);
   o.grad2=(o.sig[2]-o.sig[1])/(r[2]-r[1]);
-  /* 线圈：安匝 N·I = B₀L/μ₀ 是硬指标（与绕几匝无关） */
+  /* ── ⚠ 下面 10 行是「励磁线圈」口径，**对 SEG 不适用**（v9.41，老师 2026-11-02 21:44）──
+     SEG 自持靠**永磁**（滚筒 + 定子环），正常运行不需要励磁电流、没有励磁焦耳热。
+     铜只出现在三处：① 滚筒表面的铜 ② 定子环上的铜 ③ 拾取（发电）线圈的铜线。
+     🔴 这些字段**保留在返回对象里**只为 segB 探针继续对拍「这段数学没退化」，
+        页面已不再显示 —— 曾经据此报出「I=2.4 kA / 焦耳热 1.4 MW / 铜线 796 kg」，
+        那是把 SEG 当成一只大螺线管算的，与 SEG 无关。 */
   o.NI=SEG.B0*K.LEN/MU0;
   o.Icoil=o.NI/K.TURN;
   o.I=(SEG.cur==='doc')?K.IDOC:o.Icoil;
@@ -6343,10 +6352,34 @@ function segCalc(){
   o.Pj=o.I*o.I*o.Rc;
   o.PjIdeal=o.Icoil*o.Icoil*o.Rc;
   o.J=o.I/o.Aw/1e6;                            /* A/mm² */
+  /* ── v9.41：永磁体估算（滚筒整体按永磁体算）──
+     V = 柱数 × π(D/2)²·h_r，D 与 h_r 取 ② 表几何（cm）；ρ = 7.5 g/cm³（NdFeB）。
+     滚筒是不是纯永磁体、定子环里有多少磁通回路，元宝没给 ⟹ 这里只给<b>量级</b>。 */
+  var gmC=G||segGeomManual();
+  o.Vmag=[];o.Mmag=[];o.MmagSum=0;
+  for(i=0;i<3;i++){
+    var Dm=(gmC&&gmC.D&&gmC.D[i]!==null)?gmC.D[i]:null;    /* cm */
+    var Hm=(gmC&&gmC.hR&&gmC.hR[i]!==null)?gmC.hR[i]:null; /* cm */
+    var Vm=(Dm&&Hm&&o.N[i])?(o.N[i]*Math.PI*Math.pow(Dm/2,2)*Hm):null;   /* cm³ */
+    o.Vmag.push(Vm);
+    o.Mmag.push(Vm===null?null:Vm*K.MAG_RHO/1000);         /* kg */
+    if(Vm!==null)o.MmagSum+=Vm*K.MAG_RHO/1000;
+  }
+  o.MmagFrac=o.Mring>0?o.MmagSum/o.Mring:0;
   /* 临界温度 / 制冷（真热力学）+ 示意项 */
   o.Tc=K.TC;o.dT=K.TAMB-K.TC;o.cop=o.Tc/o.dT;o.Pcool=K.QLEAK/o.cop;
   o.share3=o.share[2];
-  o.TcFake=K.TC+16*(o.share3/0.551);           /* 示意：占比 55.1% ⟹ +16 K */
+  o.TcFake=K.TC+16*(o.share3/0.551);           /* 示意：占比 55.1% ⟹ +16 K（已否证） */
+  /* ── v9.41：温度口径（老师 2026-11-02 21:44 纠错）──
+     🔴 4 K 才是 SEG 的运行温度（液氦常压），**再低就要「起飞」**；加负载会降温。
+     92 K 是 YBCO 的临界温度 = 材料上限，**不是工作温度**。
+     旧 o.Tc/o.dT/o.cop/o.Pcool 保留原值只为 segB 对拍，页面改用下面这组。 */
+  o.Top=K.TOP;                       /* K 运行温度 */
+  o.dT4=K.TAMB-o.Top;                /* K 300 → 4 */
+  o.cop4=o.Top/o.dT4;                /* 卡诺 COP */
+  o.PcoolIdeal=K.QLEAK/o.cop4;       /* W 理想电功 */
+  o.PcoolLo=K.QLEAK*K.LIQ[0];        /* W 实际下限 */
+  o.PcoolHi=K.QLEAK*K.LIQ[1];        /* W 实际上限 */
   /* 侧推力（model）：F₁ = 一个方向的整机推力 */
   o.F1=(SEG.mech==='C')?Fsum:0.5*SEG.B0*o.I*K.RJET;
   var m=Math.round(SEG.m),e=SEG.e;
@@ -6415,7 +6448,10 @@ function segRender(o){
   var el=document.getElementById('sout'); if(!el)return;
   var nm=['内','中','外'],h='',i;
   h+='<details class="segd"><summary class="wt">① 偏心 m 阶 ⟹ 净侧推力（model）</summary>';
-  h+='<div class="wr"><span class="k">F₁ 单口 / 整机</span><span class="v">'+segN(o.F1)+'</span></div>';
+  h+='<div class="wr"><span class="k">磁压载荷 F₁（≠ 推力）</span><span class="v">'+segN(o.F1)+'</span></div>';
+  h+='<div class="sub">🔴 F₁ = p·S 是<b>磁压载荷</b>，<b>不是推力</b>：闭合曲面上均匀磁压的净力恒为 0'
+    +'（半球面 p·2πr² 必被底面 p·πr² 抵掉一半，再被对称性抵消）。真正的净推力只有'
+    +'<b>偏心 e 或多极调制</b>贡献的那一份，就是下面的 F_side。</div>';
   h+='<div class="wr"><span class="k">m = '+Math.round(SEG.m)+' · e = '+segF(SEG.e,3)+'</span><span class="v">'+o.rule+'</span></div>';
   h+='<div class="wr"><span class="k">净侧推力 F_side</span><span class="v '+(o.Fs>0?'real':'')+'">'+segN(o.Fs)+'</span></div>';
   h+='<div class="wr"><span class="k">加速度 F/M（M='+segF(o.Mtot,1)+' kg 整机）</span><span class="v">'+segF(o.a,0)+' m/s² = '+segF(o.ag,1)+' g</span></div>';
@@ -6500,23 +6536,47 @@ function segRender(o){
   h+='<div class="sub">p∝r⁻⁴ 但 S∝r² ⟹ F∝r⁻²：越往里越出力，面积往外涨 9 倍仍追不回来。</div>';
   h+='</details>';
   h+='<hr>';
-  h+='<details class="segd"><summary class="wt">④ 线圈 · 安匝是硬指标（real）</summary>';
-  h+='<div class="wr"><span class="k">N·I = B₀L/μ₀</span><span class="v">'+segE(o.NI,1)+'A·匝</span></div>';
-  h+='<div class="wr"><span class="k">N=200 ⟹ I</span><span class="v">'+segA(o.Icoil)+'</span></div>';
-  h+='<div class="wr"><span class="k">铜线总长 / 电阻</span><span class="v">'+segL(o.llen)+' / '+segF(o.Rc,3)+' Ω</span></div>';
-  h+='<div class="wr"><span class="k">当前口径 I</span><span class="v">'+segA(o.I)+'</span></div>';
-  h+='<div class="wr"><span class="k">焦耳热 I²R</span><span class="v '+(o.Pj>1e4?'warn':'')+'">'+segW(o.Pj)+'</span></div>';
-  h+='<div class="wr"><span class="k">电流密度 J</span><span class="v '+(o.J>30?'warn':'')+'">'+segF(o.J,1)+' A/mm²</span></div>';
-  h+='<div class="sub">口径 = 元宝 4.6×10⁵ A 时同一只线圈的焦耳热 ≈ '+segW(SEGK.IDOC*SEGK.IDOC*o.Rc)
-    +' ⟹ 不可能；88.5 kN 是在「不计发热」下算的（02 §5 自己承认）。</div>';
+  h+='<details class="segd"><summary class="wt">④ 磁场来源 · 永磁（real · 无励磁功率）</summary>';
+  h+='<div class="wr"><span class="k">B₀ 由谁给</span><span class="v real">永磁体（滚筒 + 定子环）</span></div>';
+  h+='<div class="wr"><span class="k">励磁电流 / 励磁焦耳热</span><span class="v">—（不需要）</span></div>';
+  h+='<table class="tbl"><tr><th>层</th><th>柱数</th><th>磁体V/cm³</th><th>磁体kg</th></tr>';
+  for(i=0;i<3;i++){
+    h+='<tr><td>'+nm[i]+'</td><td>'+o.N[i]+'</td><td>'
+      +(o.Vmag[i]===null?'—':segF(o.Vmag[i],0))+'</td><td>'
+      +(o.Mmag[i]===null?'—':segF(o.Mmag[i],2))+'</td></tr>';
+  }
+  h+='</table>';
+  h+='<div class="wr"><span class="k">磁体合计（ρ='+segF(SEGK.MAG_RHO,1)+' g/cm³）</span><span class="v">'
+    +segF(o.MmagSum,2)+' kg</span></div>';
+  h+='<div class="wr"><span class="k">占三环机械质量</span><span class="v">'+segF(o.MmagFrac*100,1)+'%</span></div>';
+  h+='<div class="sub">按「<b>每个滚筒整体是永磁体</b>」估：V = 柱数 × π(D/2)²·h<sub>r</sub>，'
+    +'D 与 h<sub>r</sub> 取 ② 表几何，密度取 NdFeB 的 '+segF(SEGK.MAG_RHO,1)+' g/cm³。'
+    +'滚筒是否纯永磁、定子环里有多少磁通回路，元宝没给 ⟹ 此处只给量级。</div>';
+  h+='<div class="wr"><span class="k">铜只有三处</span><span class="v">滚筒 · 定子环 · 拾取线圈</span></div>';
+  h+='<div class="sub"><b>①</b> 滚筒表面的铜　<b>②</b> 定子环上的铜　<b>③</b> 汲取发电（拾取）线圈的铜线。'
+    +'前两处随结构走；第三处按输出功率定：I=P/U、铜损 I²R=P(1−η)/η。'
+    +'元宝原文没给输出 P ⟹ 此处不填数。</div>';
+  h+='<div class="sub warn">⚠ <b>旧口径已作废</b>：曾把整机当成一只大螺线管，按 N·I=B₀L/μ₀ 算出 '
+    +'I≈2.4 kA ⟹ 焦耳热 1.4 MW ⟹ 铜线 796 kg。那是<b>励磁线圈</b>的算法，而 SEG 是<b>永磁自持</b>、'
+    +'正常运行没有励磁电流 ⟹ 这套数字与 SEG 无关，「796 kg = 40.8 倍整机」也是伪问题。</div>';
   h+='</details>';
   h+='<hr>';
-  h+='<details class="segd"><summary class="wt">⑤ 临界温度与制冷</summary>';
-  h+='<div class="wr"><span class="k">Tc（YBCO）</span><span class="v real">'+segF(o.Tc,1)+' K</span></div>';
-  h+='<div class="wr"><span class="k">ΔT = T_amb − Tc</span><span class="v">'+segF(o.dT,1)+' K</span></div>';
-  h+='<div class="wr"><span class="k">卡诺 COP ⟹ 排 50 W 需电功</span><span class="v">'+segF(o.Pcool,0)+' W</span></div>';
-  h+='<div class="wr"><span class="k">示意：外环占比 '+segF(o.share3*100,1)+'% ⟹ +16 K</span><span class="v fake">'+segF(o.TcFake,1)+' K 已否决</span></div>';
+  h+='<details class="segd"><summary class="wt">⑤ 运行温度 4 K · 制冷（real）</summary>';
+  h+='<div class="wr"><span class="k">运行温度 T_op</span><span class="v real">'+segF(o.Top,1)+' K</span></div>';
+  h+='<div class="wr"><span class="k">材料 Tc（YBCO 上限）</span><span class="v">'+segF(o.Tc,0)+' K ≠ 工作温度</span></div>';
+  h+='<div class="wr"><span class="k">温跨 300 → '+segF(o.Top,0)+' K</span><span class="v">'+segF(o.dT4,0)+' K</span></div>';
+  h+='<div class="wr"><span class="k">卡诺 COP = T_op/ΔT</span><span class="v">'+o.cop4.toFixed(4)+'</span></div>';
+  h+='<div class="wr"><span class="k">理想电功（漏热 '+segF(SEGK.QLEAK,0)+' W）</span><span class="v">'
+    +segW(o.PcoolIdeal)+'</span></div>';
+  h+='<div class="wr"><span class="k">实际制冷机 '+segF(SEGK.LIQ[0],0)+'~'+segF(SEGK.LIQ[1],0)+' W/W</span>'
+    +'<span class="v warn">'+segW(o.PcoolLo)+' ~ '+segW(o.PcoolHi)+'</span></div>';
+  h+='<div class="sub">4 K 是液氦常压温区：卡诺 COP 只有 '+o.cop4.toFixed(4)+'，工程制冷机每瓦冷量要 '
+    +segF(SEGK.LIQ[0],0)+'~'+segF(SEGK.LIQ[1],0)+' W 电功（约卡诺的 2%~7%）⟹ 漏热 '
+    +segF(SEGK.QLEAK,0)+' W 就要十几到几十 kW 电功。这是 4 K 的<b>本能代价</b>，与磁路设计无关。</div>';
+  h+='<div class="sub warn">⚠ <b>4 K 是运行下限，不是可优化点</b>：再低就进非设计区（会「起飞」）。'
+    +'而<b>加负载会降温</b> ⟹ 负载越大越贴近 4 K 下限 ⟹ 存在<b>负载上限</b>，不是越冷越好。</div>';
   h+='<div class="sub">质量与 Tc 无关（03 §3）：Tc 由材料/晶格/掺杂定；越重热容越大、降温反而更难。</div>';
+  h+='</details>';
   h+='</details>';
   /* ===== ⑥ 三层速度律（v9.40 增）=====
      与 seg_orbit_spin.html 的 6 档同源；数据全部现算，跟 r_out / 设计方案联动。 */
@@ -6581,9 +6641,10 @@ function segRender(o){
     +'推力 / 磁场 / 焦耳热读数。它回答的是「三层若按某条 ω(ρ) 定则转，转速 / 线速度 / 自转'
     +'各是多少、中间层怎么区分两条律」。</div>';
   h+='</details>';
-  h+='<hr><div class="sub">固定值：r<sub>J</sub>='+String(SEGK.RJET)+' m（02 默认）· N='+SEGK.TURN
-    +' 匝 · L='+SEGK.LEN.toFixed(2)+' m · 铜线 φ'+(SEGK.WIRE*1000).toFixed(0)+' mm（ρ=1.68×10⁻⁸ Ω·m）· '
-    +'Tc='+SEGK.TC.toFixed(0)+' K（YBCO）· T<sub>amb</sub>='+SEGK.TAMB.toFixed(0)+' K · 漏热 '+SEGK.QLEAK.toFixed(0)+' W</div>';
+  h+='<hr><div class="sub">固定值：r<sub>J</sub>='+String(SEGK.RJET)+' m（02 默认）· T_op='
+    +segF(SEGK.TOP,0)+' K（液氦常压）· Tc='+SEGK.TC.toFixed(0)+' K（YBCO 材料上限，非工作温度）· '
+    +'T<sub>amb</sub>='+SEGK.TAMB.toFixed(0)+' K · 漏热 '+SEGK.QLEAK.toFixed(0)
+    +' W · 拾取线圈匝数/输出功率元宝未给 ⟹ 留空不编</div>';
   el.innerHTML=h;
 }
 function segUpd(){

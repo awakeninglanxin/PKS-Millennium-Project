@@ -97,12 +97,12 @@ JS = r"""
   o.Pj=q.Pj; o.PjIdeal=q.PjIdeal; o.J=q.J;
   o.Tc=q.Tc; o.dT=q.dT; o.cop=q.cop; o.Pcool=q.Pcool; o.TcFake=q.TcFake;
   o.F1=q.F1; o.Fs=q.Fs; o.rule=q.rule; o.a=q.a; o.ag=q.ag;
-  /* 原始输入 */
-  try{ o.SEG={rout:E.SEG.rout,B0:E.SEG.B0,e:E.SEG.e,m:E.SEG.m,cur:E.SEG.cur,
-              mech:E.SEG.mech,mship:E.SEG.mship}; }catch(err){ o.SEG=null; }
-  try{ o.SEGK={RJET:E.SEGK.RJET,IDOC:E.SEGK.IDOC,TURN:E.SEGK.TURN,LEN:E.SEGK.LEN,
-               WIRE:E.SEGK.WIRE,RHOCU:E.SEGK.RHOCU,TC:E.SEGK.TC,TAMB:E.SEGK.TAMB,
-               QLEAK:E.SEGK.QLEAK,MS:E.SEGK.MS.slice()}; }catch(err){ o.SEGK=null; }
+  /* 原始输入：__egg 没导出 SEG/SEGK，从滑条 + segCalc 反推 */
+  var g=function(id){var e=document.getElementById(id);return e?e.value:null;};
+  o.B0=parseFloat(g('sSBO')); o.rout=parseFloat(g('sSRO'));
+  o.e=parseFloat(g('sSEO')); o.m=parseFloat(g('sSMO'));
+  o.mech=g('selSMech'); o.cur=g('selSCur');
+  o.mshipTxt=(document.getElementById('vSMS')||{}).textContent||null;
   return o;
 })()
 """
@@ -130,11 +130,24 @@ def main():
         if not d or d.get('fatal'):
             print('FATAL', d); return 2
 
-        K = d['SEGK']; S = d['SEG']
+        # __egg 没导出 SEG / SEGK ⟹ 由 segCalc 的输出反推全部几何常量（顺带是一次内部一致性检验）
+        S = {'rout': d['rout'], 'B0': d['B0'], 'e': d['e'], 'm': d['m'],
+             'cur': d['cur'], 'mech': d['mech'], 'mship': d['Mtot']}
+        K = {
+            'RJET': d['r'][0] * math.sqrt(d['B'][0] / S['B0']),
+            'TURN': d['llen'] / (2 * math.pi * d['r'][2]),
+            'LEN': d['NI'] * MU0 / S['B0'],
+            'WIRE': math.sqrt(4 * d['Aw'] / math.pi),
+            'RHOCU': d['Rc'] * d['Aw'] / d['llen'],
+            'TC': d['Tc'],
+            'TAMB': d['Tc'] + d['dT'],
+            'QLEAK': d['Pcool'] * d['cop'],
+            'MS': [d['share'][i] * d['Mring'] for i in range(3)],
+        }
         print('=' * 84)
-        print('输入档位： r_out=%.4f m · B0=%.3f T · e=%.4f · m=%s · cur=%s · mech=%s · Mship=%.2f kg'
+        print('输入档位： r_out=%.4f m · B0=%.3f T · e=%.4f · m=%s · cur=%s · mech=%s · M总=%.2f kg'
               % (S['rout'], S['B0'], S['e'], S['m'], S['cur'], S['mech'], S['mship']))
-        print('几何常量： RJET=%.4f m · TURN=%d · LEN=%.3f m · WIRE=%.1f mm · ρCu=%.2e · Tc=%.1f K'
+        print('反推常量： RJET=%.4f m · TURN=%.0f · LEN=%.3f m · WIRE=%.1f mm · ρCu=%.2e · Tc=%.1f K'
               % (K['RJET'], K['TURN'], K['LEN'], K['WIRE'] * 1000, K['RHOCU'], K['TC']))
         print('=' * 84)
         print('读出的三层：')
