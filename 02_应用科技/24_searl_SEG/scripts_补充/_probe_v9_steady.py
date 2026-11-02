@@ -130,8 +130,9 @@ def main():
        'R.EPS = 0（实测 %s）' % dv['R'])
     ck(dv['slider'] == '0', '滑条 value="0"（实测 %s）' % dv['slider'])
     ck(dv['txt'] == '0.000', '读数显示 0.000（实测 %s）' % dv['txt'])
-    ck(abs(dv['J'] - 19.8) < 1e-9 and abs(dv['RJ'] - 0.17) < 1e-9 and abs(dv['OM0'] - 9.6) < 1e-9,
-       'J / r_J / Ω₀ 一个没动（%.2f / %.2f / %.2f）' % (dv['J'], dv['RJ'], dv['OM0']))
+    # v9.26（老师 2026-11-02）：r_J 默认 0.17 → 0.1；J / Ω₀ 仍不动
+    ck(abs(dv['J'] - 19.8) < 1e-9 and abs(dv['RJ'] - 0.1) < 1e-9 and abs(dv['OM0'] - 9.6) < 1e-9,
+       'J / r_J / Ω₀ = 19.8 / 0.1 / 9.6（r_J 默认 v9.26 改 0.1）')
     ck(dv['lam'] is not None and dv['lam'].strip() in ('0.000', '0'),
        'λ 默认 0.000（实测 %r）' % dv['lam'])
     ck(dv['br'] is False, '呼吸默认关（形状不随时间变）')

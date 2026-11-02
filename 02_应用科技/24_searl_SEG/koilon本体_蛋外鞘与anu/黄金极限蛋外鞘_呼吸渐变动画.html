@@ -813,12 +813,18 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
       </div>
       <div class="row">
         <div class="lab"><span>r<sub>c</sub> · 公转正则</span><span class="v" id="vRC">0.000</span></div>
-        <input type="range" id="sRC" min="0" max="0.6" step="0.001" value="0">
+        <input type="range" id="sRC" min="0" max="6" step="0.001" value="0">
+        <div class="hint">v9.26：上限 0.6 → <b>6</b>（老师 2026-11-02）。r<sub>c</sub> 是<b>长度</b>量纲
+          ⟹ 相似律锁定开时实际生效 = 本值 × s（s=R/4；R=0.04 时 s=0.01，拖到 6 实际只有 0.06）。
+          κ=r<sub>c</sub>/R 变大 ⟹ 环向 ω=Ω₀/(ρ+r<sub>c</sub>)<sup>3/2</sup> 整体变慢；
+          <b>子午剖面 (ρ,z) 完全不变</b>（r<sub>c</sub> 只进 ω，不进 v<sub>ρ</sub>/v<sub>z</sub>）。</div>
       </div>
       <div class="row">
-        <div class="lab"><span>r<sub>J</sub> · 喷口半径</span><span class="v" id="vRJ">0.170</span></div>
-        <input type="range" id="sRJ" min="0.05" max="0.5" step="0.001" value="0.17">
-        <div class="hint">喷口半径故意不随 R 放大 ⇒ 大外鞘里喷流「又细又急」</div>
+        <div class="lab"><span>r<sub>J</sub> · 喷口半径</span><span class="v" id="vRJ">0.100</span></div>
+        <input type="range" id="sRJ" min="0" max="0.5" step="0.001" value="0.1">
+        <div class="hint">v9.26：下限 0.05 → <b>0</b>、默认 0.17 → <b>0.1</b>（老师 2026-11-02）。
+          <b>拖到 0 = 关掉射流</b>：r<sub>J</sub>→0 时高斯只剩轴上一点，对任何 ρ&gt;0 的粒子贡献<b>恒为 0</b>
+          （等价 J=0；实测 3000 步轨迹逐位相同）。J 仍按 ×s 缩放，只有 r<sub>J</sub> 的最小档被放开。</div>
       </div>
       <div class="presets" id="chain">
         <button class="gh" data-ch="1,2.2,2.4">基线 R1/J2.2/Ω2.4</button>
@@ -1193,6 +1199,8 @@ var TZ=3.3;
 function f2(x){return x.toFixed(2)} function f3(x){return x.toFixed(3)}
 function f4(x){return x.toFixed(4)} function f5(x){return x.toFixed(5)}
 function f6(x){return x.toFixed(6)}
+/* v9.26：ρmin/r_J —— r_J 可拖到 0（关射流）⟹ 比值是 ∞，别印成 "Infinity" */
+function rjrel(v){return isFinite(v)?v.toFixed(2):'∞'}
 
 /* ==================================================================
  * 0b. 相似律（万能公式）—— R 变了，怎么让「形态」不变
@@ -1309,7 +1317,7 @@ var FREQ_E2 = 0.6;                     /* m=2 分量角频率 rad/s（文档 FRE
 var FREQ_GCD = 0.3;                    /* 公共角相速度 rad/s = gcd(0.9,0.6)；刀瓣 m=n 用 n·FREQ_GCD */
 var PER_TAU = 2 * Math.PI / FREQ_GCD;  /* T_ε = 20.944…：闭合判据里「T 是否整数倍」用 */
 
-var P={R:4,J:19.8,OM0:9.6,RC:0,RJ:0.17,EPS:0,
+var P={R:4,J:19.8,OM0:9.6,RC:0,RJ:0.10,EPS:0,
        SIG:2e-3,KR:200,KZ:200,EPSA:1e-6,DTANH:0.04,
        /* 角速度 w 的线性混合（避免热路径分支）：
           w = KDD·Ω₀/(ρ+r_c)^1.5 + KRR·W_R
@@ -1385,7 +1393,11 @@ function fieldAt(g,Pp,x,y,z,t,out){
   if(Pp.M1){var ph1=Pp.M1WR*t+Pp.M1PH;vr+=Pp.M1*(Math.sin(ph1)*x+Math.cos(ph1)*y);}
   var r2=x*x+y*y+z*z, dt2=Pp.DTANH*Pp.DTANH;
   var vz=2*z*(1-2*rho2*invF);
-  vz+=Pp.J*Math.exp(-r2/(Pp.RJ*Pp.RJ))*(z/Math.sqrt(z*z+dt2));
+  /* v9.26：r_J 允许为 0（滑条下限已放开）。RJ=0 时 r²/RJ² 是 0/0 ⟹ NaN，
+     而 1/RJ²=∞ 又会让 exp(−0·∞) 在 r=0 处也是 NaN。语义上 exp(−r²/r_J²) 随
+     r_J→0 只剩轴上一点非零（轴上注入的 δ），对任何 ρ>0 的采样点贡献恒为 0
+     ⟹ 等价「关掉射流」。所以显式跳过，而不是让它算成 NaN 或满幅。 */
+  if(Pp.RJ>0) vz+=Pp.J*Math.exp(-r2/(Pp.RJ*Pp.RJ))*(z/Math.sqrt(z*z+dt2));
   if(Pp.CN&&Pp.EPS!==0){
     var nbV=(Pp.NBL|0)||3,qzv=nCS(nbV,x,y,rho,Pp.KTZ||0,z,_cs),wv=FREQ_GCD*nbV*t;
     vz+=Pp.EPS*z*(qzv[0]*Math.cos(wv)-qzv[1]*Math.sin(wv));
@@ -1517,7 +1529,10 @@ var STALL_N=4000;                     /* 连续多少步凑不满 2% 阈值 ⇒ 
 function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget,spc){  var S=g.S,invS=g.invS,S2=g.S2,b=g.b,s=g.s,c2=g.c2;
   var D2=g.DELTA2,EV=g.EPSV,ZTOP=g.ZTOP,ZBOT=g.ZBOT;
   var R=Pp.R,J=Pp.J,OM0=Pp.OM0,RC=Pp.RC,EPS=Pp.EPS,M1=Pp.M1,MWR=Pp.M1WR,MPH=Pp.M1PH;
-  var invRJ2=1/(Pp.RJ*Pp.RJ),sig2=Pp.SIG*Pp.SIG;
+  /* v9.26：r_J=0 ⟹ 射流对 ρ>0 的粒子贡献恒 0（推导见 fieldAt 同一段）。
+     注意不能只把 invRJ2 置 0：exp(−r²·0)=1 ⟹ J 满幅加遍全场，正好相反。 */
+  if(!(Pp.RJ>0)) J=0;
+  var invRJ2=J!==0?1/(Pp.RJ*Pp.RJ):0,sig2=Pp.SIG*Pp.SIG;
   var KR=Pp.KR,KZ=Pp.KZ,ea2=Pp.EPSA*Pp.EPSA,dt2=Pp.DTANH*Pp.DTANH,RMv=0.005*R;
   /* v9.19 双线并绕：spc=1 的粒子走**反号 FLIP** —— σ=−1 那一族。
      ★ 用 XOR 而不是直接赋值：flowRev 开着时 spc=1 自动变成正流，两支永远互补。
@@ -1750,7 +1765,9 @@ var R={R:4,lmMax:1,tb:5,manualLam:0,manual:true,
           置 0 ⟹ 场严格定常，(ρ,z) 系统与方位角解耦，闭合判据只剩「圈数是否整数」。
           **其余三个参数 J / RJ / OM0 一个都没动**（它们本来就不含 t）。
           想回到「编织网 / 湍状奇怪吸引子」，把本滑条拖到 0.02~0.2 即可。 */
-       J:19.8,OM0:9.6,RC:0,RJ:0.17,EPS:0,
+       /* v9.26（老师 2026-11-02）：r_J 默认 0.17 → 0.1（滑条下限同时放开到 0 = 关射流）。
+          J / Ω₀ 仍然不动。 */
+       J:19.8,OM0:9.6,RC:0,RJ:0.10,EPS:0,
        /* m=1 偶极偏心：M1=幅度（默认 0=关）、M1WR=相位速率 rad/s（0.3 = 与 m=3/m=2 同相速度） */
        M1:0,M1WR:0,M1PH:0,
        /* 刀瓣场（可选，默认关 ⟹ 与加这个开关之前逐位相同）。
@@ -3871,7 +3888,7 @@ function orbitStats(g, Pp, x, y, dt, T) {
   return { turns: cum / (2 * Math.PI), I: I, L: L, rmin: rmin, rmax: rmax,
            rhoAvg: 0.5 * (rmin + rmax), steps: n,
            gapOutMin: gapMin, gapOutAvg: gapSum / Math.max(1, n),
-           zmin: zmin, zmax: zmax, rJetRel: rmin / Pp.RJ };
+           zmin: zmin, zmax: zmax, rJetRel: Pp.RJ>0 ? rmin/Pp.RJ : Infinity };
 }
 /* 把一个不动点展开成可供绘制的曲线（首尾相接），并附上 orbitStats 的实测统计。
  * gOpt/lamOpt：显式指定几何与 λ（呼吸跟随时要按「新的 λ」建曲线，不能用当前画的 GEO）；
@@ -4152,7 +4169,7 @@ function showOrbBox() {
       ? '<span class="ttl">③ 贴壁（实测）</span>　到外鞘最小间隙 = <b>'+(O.gapOutMin>=0?'+':'')+O.gapOutMin.toFixed(4)+'</b>'
         +(O.gapOutMin<0?' <b class="bad">顶在软壁上</b>':'')
         +'　平均间隙 = '+O.gapOutAvg.toFixed(4)+'<br>'
-        +'最近轴距离 ρ<sub>min</sub> = '+O.rmin.toFixed(4)+' = <b>'+O.rJetRel.toFixed(2)+' × r<sub>J</sub></b>'
+        +'最近轴距离 ρ<sub>min</sub> = '+O.rmin.toFixed(4)+' = <b>'+rjrel(O.rJetRel)+' × r<sub>J</sub></b>'
         +'（r<sub>J</sub>='+P.RJ.toFixed(3)+'，射流项 J·exp(−r²/r<sub>J</sub>²) 的特征半径）'
         +'　所在高度带 z ∈ ['+O.zmin.toFixed(2)+', '+O.zmax.toFixed(2)+']<br>' : '')
     + (P.EPS===0
@@ -5838,7 +5855,7 @@ function fillHug(){
       +'<td>'+o.rmin.toFixed(2)+'~'+o.rmax.toFixed(2)+'</td>'
       +'<td><b>'+(o.gapOutMin>=0?'+':'')+o.gapOutMin.toFixed(4)+'</b>'
       +(o.gapOutMin<0?' <span class="bad">顶壁</span>':'')+'</td>'
-      +'<td>'+o.rJetRel.toFixed(2)+'</td></tr>';
+      +'<td>'+rjrel(o.rJetRel)+'</td></tr>';
   }
   s+='</table><span class="k">「贴外壁 min」= min(ρe(z)−ρ) 实测（越接近 0 越贴外鞘；负=顶在软壁上）；'
     +'「ρmin/r<sub>J</sub>」= 最近轴距离 / 射流半径 r<sub>J</sub>='+P.RJ.toFixed(3)+'（越小越贴内射流）</span>';
@@ -5945,7 +5962,7 @@ if(btnDeep)btnDeep.onclick=function(){
       var r=hugRank();
       if(r.byWall)s+='<span class="k">最贴外壁：间隙 '+r.byWall.orb.gapOutMin.toFixed(4)
         +'（'+(r.byWall.zsec>0?'上':'下')+'环 N='+r.byWall.orb.N+' ρ*='+r.byWall.orb.rho.toFixed(4)+'）</span><br>';
-      if(r.byJet)s+='<span class="k">最贴射流：ρmin/r<sub>J</sub> = '+r.byJet.orb.rJetRel.toFixed(2)
+      if(r.byJet)s+='<span class="k">最贴射流：ρmin/r<sub>J</sub> = '+rjrel(r.byJet.orb.rJetRel)
         +'（'+(r.byJet.zsec>0?'上':'下')+'环 N='+r.byJet.orb.N+'）　点下面两个按钮可直接跳过去</span>';
       fillDeep(s);
       orbShow=true;btnOrbS.className='gh on';btnOrbS.textContent='高亮 开';
@@ -6154,7 +6171,7 @@ function boot(){
     integrateP:integrateP,PHI:PHI,KG:KG,KE:KE,
     searchClosure:searchClosure,crossMapJS:crossMapJS,newtonJS:newtonJS,
     crossMapAzJS:crossMapAzJS,mapTurnsJS:mapTurnsJS,crossMapNJ:crossMapNJ,
-    XL:XL,PER_TAU:PER_TAU,cfl:function(){return cflNow;},
+    XL:XL,PER_TAU:PER_TAU,cfl:function(){return cflNow;},rjrel:rjrel,
     /* v9.25 FREQ_LOCK：三个频率常量 + T_ε + 当前是否真的定常（EPS=0 且无 m=1 / 刀瓣谐波） */
     freq:function(){return {E1:FREQ_E1,E2:FREQ_E2,gcd:FREQ_GCD,TEPS:PER_TAU,
                             EPS:P.EPS,steady:(P.EPS===0)};},
