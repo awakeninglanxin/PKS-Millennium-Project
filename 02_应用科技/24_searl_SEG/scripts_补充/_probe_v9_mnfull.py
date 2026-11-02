@@ -23,6 +23,13 @@ JS = r"""
   function A(c,m){(c?out.ok:out.bad).push(m);}
   var E=window.__egg; if(!E) return {fatal:'__egg 未就绪'};
   var R=E.R; R.breathing=false; R.autoRot=false;
+  /* 🔴 与「初值分布」解耦（2026-11-02 20:2x）：
+       v9.38 起默认档改为 0 = 赤道薄盘。薄盘种子贴在 ρ=0（极轴）与 z=0（赤道面）
+       这两个**精确不变流形**上 ⟹ 粒子只能沿生成元走直线，方位向根本不绕 ⟹
+       实测绕圈 30.3（应 1）、T_ρ 0.044 s（无物理意义）、瓣尖 0。
+       m 芒要看的是方位向 m 重花纹，「能不能绕起来」是前提 ⟹ 探针自己钉死 2（双锥）。
+       实测：不钉死时 21 OK / 4 FAIL；钉死后 25 OK / 0 FAIL（HEAD 双锥默认时同样 25/0）。 */
+  if(E.seedMode()!==2) E.setSeedMode(2);
   var wait=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
   function $(id){return document.getElementById(id);}
   function setS(id,v){var e=$(id);if(!e)return;e.value=v;

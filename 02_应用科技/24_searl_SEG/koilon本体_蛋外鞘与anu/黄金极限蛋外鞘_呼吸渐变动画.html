@@ -971,17 +971,17 @@ body.theme-night .fxp-note::before{ color:#7ea6ff }
         <div class="hint" id="hQ"></div>
       </div>
       <div class="row">
-        <div class="lab"><span>初值分布</span><span class="v dim" id="vSeedF">双锥漏斗</span></div>
+        <div class="lab"><span>初值分布</span><span class="v dim" id="vSeedF">赤道薄盘</span></div>
         <div class="presets" id="seedSeg">
-          <button class="gh on" data-sm="2">双锥漏斗</button>
-          <button class="gh" data-sm="0">赤道薄盘</button>
+          <button class="gh on" data-sm="0">赤道薄盘</button>
+          <button class="gh" data-sm="2">双锥漏斗</button>
           <button class="gh" data-sm="1">泡内全空间</button>
         </div>
-        <div class="hint"><b>双锥漏斗</b>（默认）把种子排在「从赤道边缘收到南北极」的两张锥面上，
-          开「⇄ 反流」时看见的就是上下两个朝中心的漏斗。<br>
-          <b>赤道薄盘</b>是旧默认（只占泡高 6%，历史探针都用它），反流下会被压成
-          「中央竖柱 + 赤道水平盘」—— 因为极轴 ρ=0 与赤道面 z=0 是<b>精确不变流形</b>，
+        <div class="hint"><b>赤道薄盘</b>（默认）种子贴在赤道面上，只占泡高 6%。
+          反流下会被压成「中央竖柱 + 赤道水平盘」—— 因为极轴 ρ=0 与赤道面 z=0 是<b>精确不变流形</b>，
           落在上面的粒子只能走直线，不是渲染问题。<br>
+          <b>双锥漏斗</b>把种子排在「从赤道边缘收到南北极」的两张锥面上，
+          开「⇄ 反流」时看见的就是上下两个朝中心的漏斗。<br>
           <b>泡内全空间</b>按体积均匀铺满整颗蛋。切档会重撒种子、重算全部轨迹。</div>
       </div>
       <div class="row">
@@ -1617,7 +1617,8 @@ function seedStates(N,g0,seed){
   for(var i=0;i<N;i++){
     var rho0,ph0,z0v;
     if(R.seedMode===2){
-      /* ★ 默认档：双锥漏斗。种子铺在「从赤道边缘一路收到南北极」的两张锥面上。
+      /* ★ 双锥档：种子铺在「从赤道边缘一路收到南北极」的两张锥面上（v9.38 起不是默认档，
+         默认已改为 0 赤道薄盘；这一档仍可从按钮切入）。
          🔴 必须**每两颗一组**共用 (|z|,κ,φ)、只差 z 符号：symRatio 的配对统计
             （pf=1 把 z 取反再跑一遍）假设初值严格镜像。实测成对之前密度比
             0.68~0.78 且不随 Ω₀ 跨 1 ⟹ 「⇅ 上下等密」标定退化成写死 3.0。
@@ -1897,11 +1898,13 @@ function integrateP(g,Pp,i,st,nsteps,dt,stride,sTarget,spc){  var S=g.S,invS=g.i
 var R={R:4,lmMax:1,tb:5,manualLam:0,manual:true,
        rs:0.35,el:35.264,lw:1.1,al:0.5,
        np:18,span:20,dt:2.2e-3,stride:6,budget:22,
-       /* v9.15c 初值分布：0=赤道薄盘（旧默认/历史基线）1=泡内全空间 2=双锥漏斗
-          ★ 默认 2：种子排在「从赤道边缘收到南北极」的两张锥面上 ⟹ 反流时看见的是漏斗，
-            不是被压在赤道面上的一圈水平线（薄盘档必然压成「柱+盘」，因为极轴 ρ=0
-            与赤道面 z=0 是精确不变流形）。 */
-       seedMode:2,
+       /* v9.15c 初值分布：0=赤道薄盘 1=泡内全空间 2=双锥漏斗
+          ★ 默认 0（v9.38，老师 2026-11-02 20:10 指定）：种子贴在赤道面上、只占泡高 6%。
+            反流下会被压成「中央竖柱 + 赤道水平盘」—— 因为极轴 ρ=0 与赤道面 z=0 是
+            **精确不变流形**，落在上面的粒子只能走直线，不是渲染问题。
+            旧默认是 2（双锥漏斗：种子从赤道边缘收到南北极的两张锥面）；按钮里仍在，
+            切过去会重撒种子、重算全部轨迹。 */
+       seedMode:0,
        /* v9.16 泛光（1/3 缩小、≈3 px 锐光）：0 = 关；0.4~0.7 像参考图的「流光」。
           v9.18 光雾（1/10 缩小、≈10 px 弥散）单独一个开关，**默认 0 = 不打开**。 */
        bloom:0.55,haze:0,
@@ -6582,7 +6585,7 @@ bShell.onclick=function(){R.showShell=!R.showShell;
   var bs=box.getElementsByTagName('button');
   var NAME={0:'赤道薄盘',1:'全空间',2:'双锥漏斗'};
   window.__setSeedMode=function(m){
-    m=(m|0); if(!(m in NAME)) m=2;
+    m=(m|0); if(!(m in NAME)) m=0;      /* 非法值回落到默认档 0（赤道薄盘） */
     R.seedMode=m;
     for(var i=0;i<bs.length;i++)
       bs[i].className='gh'+(parseInt(bs[i].getAttribute('data-sm'),10)===m?' on':'');
@@ -7060,7 +7063,7 @@ function boot(){
     envStat:function(){return {on:!!ENV.on,n:(ENV.pairs||[]).length,
       mean:ENV.mean,maxd:ENV.maxd,dirty:!!ENV.dirty};},
     envForce:function(){buildEnv();return {n:(ENV.pairs||[]).length,mean:ENV.mean,maxd:ENV.maxd};},
-    /* 初值分布 0=薄盘 1=全泡 2=双锥漏斗（默认） */
+    /* 初值分布 0=薄盘（默认） 1=全泡 2=双锥漏斗 */
     setSeedMode:function(m){window.__setSeedMode(m);return R.seedMode;},
     seedMode:function(){return R.seedMode;},
     setTimeRev:setTimeRev,timeRevOn:function(){return !!R.timeRev;},
