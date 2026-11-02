@@ -21,6 +21,7 @@ import koilon_selflock         # Ⅵ 页第十一节：φ_n 改成动力学变�
 import koilon_cryo             # Ⅵ 页第十二节：耦合程度方程（越耦合越冷），见 koilon_cryo.py
 import koilon_wakeman          # Ⅷ 本体页的「Wakeman 1980 手稿 / Hill 球涡」块，见同目录 koilon_wakeman.py
 import koilon_energy           # Ⅷ 页第六节「能量账」+ 环流/净输出交互，见 koilon_energy.py
+import koilon_formula_map     # Ⅷ 页第七节「SEG 9 方案公式 ↔ 蛋外鞘 v9 场方程」对照，见 koilon_formula_map.py
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -566,7 +567,7 @@ BODY_1680 = r"""
 """
 
 BODIES = [
-    dict(view='v9', roman='Ⅷ', short='本体·蛋外鞘', html=BODY_EGG + koilon_wakeman.v9_html() + koilon_energy.ENERGY,
+    dict(view='v9', roman='Ⅷ', short='本体·蛋外鞘', html=BODY_EGG + koilon_wakeman.v9_html() + koilon_energy.ENERGY + koilon_formula_map.BODY,
          bar='黄金极限蛋外鞘 · 呼吸渐变动画',
          file='koilon本体_蛋外鞘与anu/黄金极限蛋外鞘_呼吸渐变动画.html',
          title='黄金极限蛋外鞘 · 呼吸渐变动画'),
