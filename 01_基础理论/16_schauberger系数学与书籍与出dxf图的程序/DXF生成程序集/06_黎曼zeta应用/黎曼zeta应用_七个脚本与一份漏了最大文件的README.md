@@ -69,7 +69,7 @@ README 说：
 
 代码：
 
-```text
+```python
 if real_parts[i - 1] * real_parts[i] <= 0:      # Re 变号
     ...plt.plot(0, y_cross, 'ro', markersize=8)
 ```
@@ -107,7 +107,7 @@ Poisson P(s) = exp(−s)                 ∫P=1  ⟨s⟩=1  ✓
 
 ### 3.3 `在流体力学.py`：FFT 的 `dt` 差 0.1%
 
-```text
+```python
 t = np.linspace(0, t_max, points)          # 30/999 = 0.03003003
 def compute_energy_spectrum(mode, dt=0.03)  # 硬编码 0.03
 ```
@@ -280,7 +280,7 @@ freq / n 恒等于 171.5（= 343/2）
 
 `t_n` 和 `density_factor` 算出来只是塞进字典当装饰：
 
-```text
+```python
 'harmonics.append({... 'zeta_density': density_factor, ...})
 ```
 
@@ -292,7 +292,7 @@ freq / n 恒等于 171.5（= 343/2）
 
 ## 六 · 方向2：把 `Re(ζ)=0` 当成 ζ=0，7 个交点里 3 个真
 
-```text
+```python
 # 找零点 — 这些是ζ=0的点，即真实ζ零点！
 for i in range(1, len(x)):
     if x[i-1] * x[i] <= 0:  # Re=0 crossing
@@ -360,7 +360,7 @@ if len(zero_crossings) >= 3:
 
 ## 八 · 方向3：三个常数被写成了同一个
 
-```text
+```python
 'phi_times_chi_over_zeta': (phi * chi) / abs(z_half),
 ```
 
@@ -372,7 +372,7 @@ if len(zero_crossings) >= 3:
 
 | 量 | 值 | 注释说 |
 |---|---|---|
-| `φ·χ/\|ζ(1/2)\|` | **2.674884** | 3.97 |
+| `φ·χ/|ζ(1/2)|` | **2.674884** | 3.97 |
 | `φ·χ` | 3.906280 | — |
 | `(1+√2)²/2` | **2.914214** | 与被除后的值相等 |
 
@@ -463,7 +463,7 @@ _, _, nodes, _ = vortex_phase_from_theta()
 
 ### 9.5 `compute_vortex_twist_profile` 用的是渐近式，反而是对的
 
-```text
+```python
 theta_approx = 0.5*t*log(t/(2π)) - 0.5*t - π/8
 ```
 
@@ -496,7 +496,7 @@ t=200  : 245.651435 vs 245.651331  差 1.04e-4
 | 9 | 市场 | `return reg[0]/2.0` 结构函数法多除 2 | `hurst(log(prices))` 得 **0.2528**，应为 0.5056 | **高** |
 | 10 | 市场 | 排序间距冒充能级间距（无 unfold） | 中位数 **0.4843** vs GUE 0.93；长尾到 42.5 | **高** |
 | 11 | 截面 | `x_te` 取 `x_section[len(x_upper)]` | `x_section[0]` 与 `[50]` **完全重合**（都是前缘）；真后缘在 index 49 | **高** |
-| 12 | 曲线 | 只查 `Re(ζ)=0` 就标「零点」 | 红点多数不是零点，需加 `\|Im\|<tol` | 中高 |
+| 12 | 曲线 | 只查 `Re(ζ)=0` 就标「零点」 | 红点多数不是零点，需加 `|Im|<tol` | 中高 |
 | 13 | 4方向 | `theta_numeric` 用 `arg` 主值丢 2πk | 与真值差 **0~358 rad**（k=0..57），符号都反 | 中高 |
 | 14 | 4方向 | `twist_rates` 因此有分支切割尖峰 | **23 个 −13.9** 的假值；真值应在 0.23~1.38 | 中高 |
 | 15 | 叶片 | `x`、`y` 各除各自 max | 各向异性拉伸，形状不再是 ζ 轨迹 | 中高 |

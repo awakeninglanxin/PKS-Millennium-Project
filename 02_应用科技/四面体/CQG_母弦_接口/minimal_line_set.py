@@ -42,13 +42,33 @@ if __name__ == "__main__":
     print("\n试图用最少线达到满秩（d=∞）……")
     keep2 = prune_greedy(ALL31, "inf")
 
+    # 极小性验证：从保 d 的极小集里再拿掉任意一条，d 是否必然掉下去
+    # 贪心退出条件本身就蕴含这一点，但「蕴含」不等于「验过」，这里逐条实测
+    print("\n极小性验证：从 %d 条里逐条再删一次……" % len(keep))
+    drop = {}
+    for i in keep:
+        trial = [j for j in keep if j != i]
+        dd, _, _ = min_distance([ALL31[j] for j in trial])
+        drop[i] = dd
+        print("   删 #%-2d → d = %s" % (i, dd))
+    all_smaller = all(v != d0 for v in drop.values())
+    print("   全部掉下 %s ? %s" % (d0, all_smaller))
+    if not all_smaller:
+        print("   !!! 极小集有误：存在可再删而 d 不变的线", file=sys.stderr)
+
     out = {
         "基准": {"线数": 31, "d": d0, "秩": r0},
         "保 d 不变的最少线数": len(keep),
+        "保 d 集合的秩": min_distance([ALL31[j] for j in keep])[2],
         "保留线编号": keep,
         "保留线内容": [[CELLS[c] for c in ALL31[j]] for j in keep],
         "满秩最少线数": len(keep2),
         "满秩保留编号": keep2,
+        "极小性": {
+            "说明": "从保 d 集中再删任意一条，d 都掉到基准以下 ⇒ 该集在贪心意义下极小（全局最小未证）",
+            "逐条再删后的 d": drop,
+            "全部小于基准 d": all_smaller,
+        },
     }
     with open("minimal_line_set.json", "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)

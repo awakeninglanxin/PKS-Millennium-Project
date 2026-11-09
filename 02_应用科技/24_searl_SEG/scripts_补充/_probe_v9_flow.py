@@ -169,7 +169,21 @@ def main():
         if ev('!!window.__egg'):
             break
         time.sleep(0.25)
-    time.sleep(10.0)     # 等密标定
+    # 🔴 v9.50 修：原来是写死的 time.sleep(10.0)「等密标定」。
+    #   symStart 是 setTimeout(900) 之后四档渐进算出来的，实测耗时从 8.1 s 到 10.4 s 都在变
+    #   —— 固定 10 s 在慢一档的文件/机器上必假红（v9.50 加了个开关就把它顶过界，
+    #   报了「⇅ 上下等密默认开」FAIL，页面本身 10.4 s 时 tab=4 标定完好）。
+    #   改成轮询 + 断言：超时要显式报出来，不能静默带着 false 往下跑。
+    t_sym = time.time()
+    sym_ok = False
+    for _ in range(180):                      # 最多 45 s
+        if ev("!!(window.__egg && window.__egg.R && window.__egg.R.symLock)"):
+            sym_ok = True
+            break
+        time.sleep(0.25)
+    print('  等密标定：%s（%.1f s）' % ('完成' if sym_ok else '超时！', time.time() - t_sym))
+    if not sym_ok:
+        print('  ! 标定超时 —— 后面「⇅ 上下等密默认开」那条会红，先看这一行')
 
     d = ev(EVAL) or {}
     print('=== 数值 ===')

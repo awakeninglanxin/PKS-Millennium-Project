@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>格点QCD束缚能场与夸克轨迹 · 重建页</title>
+<style>
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:#0a0e14;color:#e8eef5;
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif;}
+  .wrap{max-width:920px;margin:0 auto;padding:12px;}
+  h1{font-size:17px;margin:6px 0;color:#ffd479;}
+  .note{font-size:12px;line-height:1.5;color:#9fb0c3;background:#121822;
+    border-left:3px solid #3b82f6;padding:8px 10px;border-radius:4px;margin:8px 0;}
+  .stage{position:relative;width:100%;aspect-ratio:16/11;background:#06090f;
+    border:1px solid #1d2735;border-radius:8px;overflow:hidden;touch-action:none;}
+  #cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;}
+  #cv:active{cursor:grabbing;}
+  .hud{position:absolute;top:8px;right:8px;background:rgba(8,12,20,.72);
+    border:1px solid #2a3a52;border-radius:6px;
+    padding:7px 9px;font-size:12px;line-height:1.55;min-width:118px;}
+  .hud b{color:#7ee787;}
+  .hud .k{color:#9fb0c3;}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;}
+  .card{flex:1 1 280px;background:#0e141f;border:1px solid #1d2735;border-radius:8px;padding:10px;}
+  .card h2{font-size:13px;margin:0 0 6px;color:#8ec5ff;}
+  #cvV{width:100%;height:150px;display:block;background:#06090f;border-radius:6px;}
+  .bars{margin-top:6px;}
+  .bar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12px;}
+  .bar .lab{width:96px;color:#cdd9e8;flex:none;}
+  .bar .track{flex:1;background:#101826;border-radius:4px;height:16px;overflow:hidden;}
+  .bar .fill{height:100%;border-radius:4px;}
+  .bar .val{width:64px;text-align:right;color:#e8eef5;flex:none;}
+  .ctrl{margin-top:8px;font-size:12px;color:#9fb0c3;}
+  input[type=range]{width:100%;}
+  .tag{color:#ffb86c;}
+  a{color:#8ec5ff;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>格点QCD束缚能场与夸克轨迹 · 重建页</h1>
+  <div class="note">
+    ⚠️ 本页为<b>按元宝对话规格重建</b>的离线单文件，<b>非元宝原件</b>（分享链接为纯文本，无可下载源码）。
+    对照对话第 2 节：黄绿通量管 + σ·r 标注、可拖拽夸克、右上角实时「束缚能→质量」读数、V(r)=σ·r 曲线、质子质量 938 MeV 的 90%+ 分解。
+    <b>拖动红点 / 黄点</b>即可把弦拉长、读数上升。已 node --check 验证，移动端自适应。
+  </div>
+
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div class="hud">
+      <div><span class="k">间距 r =</span> <b id="rOut">0.90</b> fm</div>
+      <div><span class="k">V=σ·r =</span> <b id="eOut">810</b> MeV</div>
+      <div><span class="k">束缚能→质量</span></div>
+      <div><span class="k">占质子 </span><b id="pOut">86</b>%</div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="card">
+      <h2>V(r) = σ·r（弦张力曲线）</h2>
+      <canvas id="cvV"></canvas>
+      <div class="ctrl">绿线 = 质子电荷半径 0.84 fm。弦每长 1 fm 多装一份能量 → 管子越长越亮。</div>
+    </div>
+    <div class="card">
+      <h2>质子质量 938 MeV 分解（格点 QCD）</h2>
+      <div class="bars" id="bars"></div>
+      <div class="ctrl">三项（胶子场能 + 夸克动能 + 迹反常项）≈ 90%+ 来源。
+        <span class="tag">示意值</span>，取自质量分解文献（Yang et al. 2018 等），非对话原创。</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:10px;">
+    <h2>参数</h2>
+    <div class="ctrl">弦张力 σ = <span id="sigOut">0.90</span> GeV/fm
+      <input id="sig" type="range" min="0.5" max="1.2" step="0.01" value="0.9"></div>
+    <div class="ctrl">测试粒子数 = <span id="npOut">5</span>
+      <input id="np" type="range" min="0" max="12" step="1" value="5"></div>
+    <div class="ctrl">黄绿通量管即「质子质量 90% 在哪里」的示意图——不是 anu 涡环模型。</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var cvV = document.getElementById('cvV');
+  var ctxV = cvV.getContext('2d');
+  var DPR = 1, W = 0, H = 0, WV = 0, HV = 0;
+
+  // ---- 物理常量 ----
+  var SIGMA = 0.9;            // GeV/fm
+  var PROTON_R = 0.84;        // fm
+  var PROTON_M = 938;         // MeV
+  var MAXR = 2.4;             // 半视场 (fm)
+
+  // 夸克位置 (fm, 相对中心; +y 向上)
+  var q1 = {x:-0.45, y:-0.06};
+  var q2 = {x: 0.45, y: 0.06};
+  var drag = null;            // 正在拖的夸克
+  var parts = [];             // 测试粒子
+
+  function pxPerFm(){ return Math.min(W, H) / (2 * MAXR); }
+  function toPix(p){ return {x: W/2 + p.x*pxPerFm(), y: H/2 - p.y*pxPerFm()}; }
+  function toFm(px, py){ return {x:(px-W/2)/pxPerFm(), y:(H/2-py)/pxPerFm()}; }
+  function dist(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
+
+  function resize(){
+    DPR = window.devicePixelRatio || 1;
+    var r = cv.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height);
+    cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR); ctx.setTransform(DPR,0,0,DPR,0,0);
+    var rv = cvV.getBoundingClientRect(); WV = Math.max(1, rv.width); HV = Math.max(1, rv.height);
+    cvV.width = Math.round(WV*DPR); cvV.height = Math.round(HV*DPR); ctxV.setTransform(DPR,0,0,DPR,0,0);
+    drawV();
+  }
+
+  function spawnParticles(n){
+    parts = [];
+    for(var i=0;i<n;i++){
+      parts.push({x:Math.random()*W, y:Math.random()*H,
+        vx:(Math.random()-0.5)*0.6, vy:(Math.random()-0.5)*0.6,
+        trail:[]});
+    }
+  }
+
+  function drawMain(){
+    ctx.clearRect(0,0,W,H);
+    // 背景细网格
+    ctx.strokeStyle = "rgba(40,55,75,0.35)"; ctx.lineWidth = 1;
+    var step = pxPerFm()*0.5;
+    for(var gx=W/2%step; gx<W; gx+=step){ ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,H); ctx.stroke(); }
+    for(var gy=H/2%step; gy<H; gy+=step){ ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(W,gy); ctx.stroke(); }
+
+    var p1 = toPix(q1), p2 = toPix(q2);
+    var r = dist(q1, q2);
+    var E = SIGMA * r * 1000;          // MeV (解析式, 永不 0)
+    var frac = Math.min(1, E / PROTON_M);
+
+    // 测试粒子 (青色轨迹)
+    for(var i=0;i<parts.length;i++){
+      var pt = parts[i];
+      pt.x += pt.vx; pt.y += pt.vy;
+      if(pt.x<0||pt.x>W) pt.vx*=-1;
+      if(pt.y<0||pt.y>H) pt.vy*=-1;
+      pt.x=Math.max(0,Math.min(W,pt.x)); pt.y=Math.max(0,Math.min(H,pt.y));
+      pt.trail.push({x:pt.x,y:pt.y}); if(pt.trail.length>26) pt.trail.shift();
+      ctx.lineWidth = 1.4;
+      for(var t=1;t<pt.trail.length;t++){
+        ctx.strokeStyle = "rgba(80,200,230,"+(t/pt.trail.length*0.7)+")";
+        ctx.beginPath(); ctx.moveTo(pt.trail[t-1].x,pt.trail[t-1].y); ctx.lineTo(pt.trail[t].x,pt.trail[t].y); ctx.stroke();
+      }
+      ctx.fillStyle="#5fd0ec"; ctx.beginPath(); ctx.arc(pt.x,pt.y,2,0,7); ctx.fill();
+    }
+
+    // 黄绿通量管: 越粗越亮 = 能量越高
+    var lw = 3 + frac*16;
+    ctx.save();
+    ctx.shadowColor = "rgba(180,230,90,"+(0.4+frac*0.5)+")";
+    ctx.shadowBlur = 8 + frac*22;
+    var grad = ctx.createLinearGradient(p1.x,p1.y,p2.x,p2.y);
+    grad.addColorStop(0,"#ffd34d"); grad.addColorStop(0.5,"#b6e85a"); grad.addColorStop(1,"#ffd34d");
+    ctx.strokeStyle = grad; ctx.lineWidth = lw; ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.stroke();
+    ctx.restore();
+
+    // σ·r 标注
+    var mx=(p1.x+p2.x)/2, my=(p1.y+p2.y)/2;
+    ctx.fillStyle="#eaffc0"; ctx.font="bold 13px sans-serif"; ctx.textAlign="center";
+    ctx.fillText("σ·r = "+E.toFixed(0)+" MeV", mx, my - lw/2 - 8);
+
+    // 夸克 (红) 与反夸克 (黄)
+    function blob(p, col, lab){
+      ctx.save();
+      ctx.shadowColor=col; ctx.shadowBlur=14;
+      ctx.fillStyle=col; ctx.beginPath(); ctx.arc(p.x,p.y,12,0,7); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle="#0a0e14"; ctx.font="bold 11px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+      ctx.fillText(lab,p.x,p.y);
+    }
+    blob(p1,"#ff5a5a","q");
+    blob(p2,"#ffe14d","q̄");
+
+    // HUD 更新
+    document.getElementById('rOut').textContent = r.toFixed(2);
+    document.getElementById('eOut').textContent = E.toFixed(0);
+    document.getElementById('pOut').textContent = (frac*100).toFixed(0);
+  }
+
+  function drawV(){
+    ctxV.clearRect(0,0,WV,HV);
+    var pad=28, x0=pad, y0=HV-pad, x1=WV-8, y1=10;
+    var rMax=2.4, eMax=SIGMA*1.2*rMax*1000; // 与滑块上限一致
+    function X(r){ return x0+(r/rMax)*(x1-x0); }
+    function Y(e){ return y0-(e/eMax)*(y0-y1); }
+    // 轴
+    ctxV.strokeStyle="#39506e"; ctxV.lineWidth=1;
+    ctxV.beginPath(); ctxV.moveTo(x0,y1); ctxV.lineTo(x0,y0); ctxV.lineTo(x1,y0); ctxV.stroke();
+    ctxV.fillStyle="#9fb0c3"; ctxV.font="11px sans-serif"; ctxV.textAlign="center";
+    ctxV.fillText("r (fm)", (x0+x1)/2, HV-6);
+    ctxV.save(); ctxV.translate(10,(y0+y1)/2); ctxV.rotate(-Math.PI/2);
+    ctxV.fillText("V (MeV)",0,0); ctxV.restore();
+    // 曲线
+    ctxV.strokeStyle="#b6e85a"; ctxV.lineWidth=2.5; ctxV.beginPath();
+    for(var i=0;i<=120;i++){ var r=i/120*rMax; var e=SIGMA*r*1000;
+      var xx=X(r), yy=Y(e); if(i===0) ctxV.moveTo(xx,yy); else ctxV.lineTo(xx,yy); }
+    ctxV.stroke();
+    // 质子半径绿线
+    var gx=X(PROTON_R);
+    ctxV.strokeStyle="#39d98a"; ctxV.setLineDash([4,3]); ctxV.beginPath();
+    ctxV.moveTo(gx,y0); ctxV.lineTo(gx,y1); ctxV.stroke(); ctxV.setLineDash([]);
+    ctxV.fillStyle="#39d98a"; ctxV.textAlign="left";
+    ctxV.fillText("质子 r=0.84fm", gx+3, y1+12);
+    // 当前 r 标记
+    var r=dist(q1,q2), e=SIGMA*r*1000, cx=X(r), cy=Y(e);
+    ctxV.fillStyle="#ffd34d"; ctxV.beginPath(); ctxV.arc(cx,cy,4,0,7); ctxV.fill();
+  }
+
+  // ---- 拖拽 ----
+  function near(p){ var d1=dist(toFm(p.x,p.y),q1), d2=dist(toFm(p.x,p.y),q2);
+    return d1<d2? (d1<0.5?'q1':'q2') : (d2<0.5?'q2':'q1'); }
+  function getPos(ev){ var r=cv.getBoundingClientRect();
+    return {x:(ev.clientX-r.left), y:(ev.clientY-r.top)}; }
+  cv.addEventListener('pointerdown', function(ev){
+    var pp=getPos(ev); drag=near(pp); cv.setPointerCapture(ev.pointerId);
+  });
+  cv.addEventListener('pointermove', function(ev){
+    if(!drag) return; var pp=getPos(ev); var f=toFm(pp.x,pp.y);
+    if(drag==='q1'){ q1.x=f.x; q1.y=f.y; } else { q2.x=f.x; q2.y=f.y; }
+    drawV();
+  });
+  cv.addEventListener('pointerup', function(ev){ drag=null; });
+  cv.addEventListener('pointercancel', function(ev){ drag=null; });
+
+  // ---- 控件 ----
+  document.getElementById('sig').addEventListener('input', function(e){
+    SIGMA=parseFloat(e.target.value);
+    document.getElementById('sigOut').textContent=SIGMA.toFixed(2);
+    drawV();
+  });
+  document.getElementById('np').addEventListener('input', function(e){
+    var n=parseInt(e.target.value,10);
+    document.getElementById('npOut').textContent=n;
+    spawnParticles(n);
+  });
+
+  // ---- 质量分解条 ----
+  var decomp = [
+    {lab:"胶子场能", v:410, c:"#ff8c42"},
+    {lab:"夸克动能", v:330, c:"#4dd0e1"},
+    {lab:"迹反常项", v:190, c:"#b388ff"},
+    {lab:"夸克静质量", v:9, c:"#9aa7b5"}
+  ];
+  (function(){
+    var box=document.getElementById('bars');
+    decomp.forEach(function(d){
+      var row=document.createElement('div'); row.className='bar';
+      row.innerHTML='<span class="lab">'+d.lab+'</span>'+
+        '<span class="track"><span class="fill" style="width:'+(d.v/PROTON_M*100).toFixed(1)+'%;background:'+d.c+'"></span></span>'+
+        '<span class="val">'+d.v+' MeV</span>';
+      box.appendChild(row);
+    });
+  })();
+
+  // ---- 主循环 ----
+  function loop(){ drawMain(); requestAnimationFrame(loop); }
+  window.addEventListener('resize', resize);
+  resize();
+  spawnParticles(5);
+  loop();
+})();
+</script>
+</body>
+</html>

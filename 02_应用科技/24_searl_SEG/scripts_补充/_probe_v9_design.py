@@ -99,20 +99,12 @@ def main():
                 av = a[i][k]
                 bv = b[k][i] * (100.0 if k in ('Br', 'BR', 'orbit') else 1.0)
                 tol = 1e-9 * max(1.0, abs(av))
-                if si == 5 and k in ('Br', 'orbit'):
-                    tol = 0.6          # 见下：方案 5 的等间距与间隙约束互斥，左页也是软让步
                 if abs(av - bv) > tol:
                     bad.append('%s[%d] %.9f vs %.9f' % (k, i, av, bv))
-        if si == 5:
-            A(not bad, '方案5 三层几何与左页一致（容差 0.6 cm）%s'
-              % ('' if not bad else '（差：%s）' % '; '.join(bad[:3])))
-            print('  ⚠ 方案5 已知偏差：Br[2] 左页 28.50 / 本页 28.00（−0.5 cm，−1.8%）。'
-                  '左页该档的等间距软约束在本页复现不出同一让步量，'
-                  '根因未定位（gap=1.0、Yr=2、num=[13,21,34]、eF=2.4 均已核对一致）。'
-                  '对 B、p、F 的影响 <2%，不改变任何定性结论。')
-        else:
-            A(not bad, '方案%d 三层几何与 seg_orbit_spin 逐位一致%s'
-              % (si, '' if not bad else '（差：%s）' % '; '.join(bad[:3])))
+        # 2026-11-03：方案 5 的 0.5 cm 已修（蛋页把 BR[1] 写成 Br[1]，v9.42），
+        # 容差从 0.6 cm 收回 1e-9 —— 「放宽容差」等于把这块永久蒙上。
+        A(not bad, '方案%d 三层几何与 seg_orbit_spin 逐位一致%s'
+          % (si, '' if not bad else '（差：%s）' % '; '.join(bad[:3])))
         # 滚筒数
         A([a[i]['num'] for i in range(3)] == b['num'], '方案%d 滚筒数与左页一致 %s' % (si, b['num']))
         # 质量 = S·h·ρ（用页面给的几何独立复算）

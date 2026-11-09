@@ -36,12 +36,18 @@ def serve(root):
     return httpd, port
 
 
-def chrome(url, w, h, port_tag=0):
+def chrome(url, w, h, port_tag=0, user_agent=None):
+    """user_agent: 传入则覆盖默认 UA。
+    发布态 CDN 会按 HeadlessChrome UA 返回「Security Restriction」拦截页，
+    直连线上截图时必须伪装成普通 Chrome。"""
     profile = os.path.join(os.environ.get('TEMP', 'C:/tmp'), '_shotg_prof_%d_%d' % (os.getpid(), port_tag))
-    proc = subprocess.Popen([CHROME, '--headless=new', '--disable-gpu', '--no-first-run',
-                             '--hide-scrollbars', '--window-size=%d,%d' % (w, h),
-                             '--remote-debugging-port=0', '--user-data-dir=' + profile, url],
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    args = [CHROME, '--headless=new', '--disable-gpu', '--no-first-run',
+            '--hide-scrollbars', '--window-size=%d,%d' % (w, h),
+            '--remote-debugging-port=0', '--user-data-dir=' + profile]
+    if user_agent:
+        args.append('--user-agent=' + user_agent)
+    args.append(url)
+    proc = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     ws_url = None
     for _ in range(150):
         fp = os.path.join(profile, 'DevToolsActivePort')

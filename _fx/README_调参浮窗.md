@@ -57,7 +57,6 @@ python _tools/inject_float_ctl.py --list /tmp/list.txt
 
 | 页面 | 组 / 滑块 |
 | --- | --- |
-| `01_基础理论/AAA_蛋形与双锥_3D参数台.html` | 1 / 3 |
 | `01_基础理论/AAA_PKS代码族_3D参数台.html` | 1 / 5 |
 | `02_应用科技/25_keely/K1_标度律_Chladni到Lamb.html` | 2 / 2 |
 | `02_应用科技/25_keely/K2_层级频率链_八度罗盘与3的幂.html` | 1 / 1 |

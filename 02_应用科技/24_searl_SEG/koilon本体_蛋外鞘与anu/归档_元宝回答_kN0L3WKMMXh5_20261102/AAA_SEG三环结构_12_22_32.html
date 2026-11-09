@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEG 三环结构 · 12/22/32 与能量场（按元宝对话规格重建）</title>
+<style>
+  :root{ --bg:#fff; --fg:#1a1a1a; --line:#d9d9d9; --acc:#0a66c2; --warn:#b3261e; --ok:#1e7e34; --mut:#666; }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Microsoft YaHei","SimHei",sans-serif;background:var(--bg);color:var(--fg);line-height:1.6;}
+  header{padding:16px 20px;border-bottom:1px solid var(--line);}
+  header h1{font-size:19px;margin:0 0 4px;}
+  header p{margin:0;color:var(--mut);font-size:13px;}
+  .wrap{display:flex;flex-wrap:wrap;gap:18px;padding:18px 20px;}
+  .col{flex:1 1 360px;min-width:320px;}
+  .card{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px;}
+  .card h3{margin:0 0 8px;font-size:16px;}
+  .ctrl{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px;}
+  .ctrl label{width:160px;color:var(--mut);}
+  .ctrl input[type=range]{flex:1;}
+  .ctrl .val{width:90px;text-align:right;font-weight:700;color:var(--acc);}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:10px;}
+  .tab{padding:8px 14px;cursor:pointer;border:1px solid transparent;border-bottom:none;font-size:14px;}
+  .tab.on{background:#eef4fb;color:var(--acc);font-weight:700;border-radius:6px 6px 0 0;}
+  canvas{background:#fcfcfc;border:1px solid var(--line);border-radius:6px;width:100%;height:auto;display:block;}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;}
+  th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;}
+  th{background:#f2f2f2;}
+  .note{font-size:12.5px;color:var(--mut);background:#faf7e8;border-left:3px solid #e0c000;padding:7px 11px;border-radius:0 6px 6px 0;margin-top:8px;}
+  .rev{color:var(--warn);font-weight:700;}
+  .big{font-size:20px;font-weight:800;color:var(--acc);}
+</style>
+</head>
+<body>
+<header>
+  <h1>SEG 三环结构 · 12 / 22 / 32 与能量场</h1>
+  <p>按元宝对话 kN0L3WKMMXh5（三环质量差 / 场方向 / Tc 示意 / NaN 修复）规格重建 · 单文件离线</p>
+</header>
+
+<div class="wrap">
+  <div class="col">
+    <div class="card">
+      <h3>参数</h3>
+      <div class="ctrl"><label>内环半径 r₀ (m)</label><input id="r0" type="range" min="0.1" max="1" step="0.01" value="0.3"><span class="val" id="r0v">0.30</span></div>
+      <div class="ctrl"><label>环间距 dr₀ (m)</label><input id="dr" type="range" min="0.1" max="1" step="0.01" value="0.3"><span class="val" id="drv">0.30</span></div>
+      <div class="ctrl"><label>滚柱数 内/中/外</label><input id="cnt" type="text" value="12,22,32" style="flex:1;font-size:13px;padding:3px 6px;"></div>
+      <div class="ctrl"><label>每环基础质量 c (kg)</label><input id="cwt" type="range" min="1" max="6" step="0.05" value="3.95"><span class="val" id="cwtv">3.95</span></div>
+      <div class="ctrl"><label>每根滚柱 w (kg)</label><input id="w" type="range" min="0.005" max="0.3" step="0.005" value="0.025"><span class="val" id="wv">0.025</span></div>
+      <div class="ctrl"><label>外环负载 (kg)</label><input id="load" type="range" min="0" max="20" step="0.5" value="6"><span class="val" id="loadv">6.0</span></div>
+      <div class="ctrl"><label>外环处磁场 B₃ (T)</label><input id="B3" type="range" min="0.2" max="5" step="0.01" value="1.48"><span class="val" id="B3v">1.48</span></div>
+    </div>
+    <div class="card">
+      <h3>横评表</h3>
+      <table>
+        <thead><tr><th>环</th><th>半径(m)</th><th>滚柱</th><th>质量(kg)</th><th>占比</th><th>磁压(Pa)</th></tr></thead>
+        <tbody id="body"></tbody>
+      </table>
+      <div class="kv" style="margin-top:10px;font-size:13.5px">
+        <div>内/外质量比：<b id="ratio">—</b>（默认 ≈ 0.395）</div>
+        <div>内层磁压 / 外层：<b id="pratio">—</b>（默认 = 81×）</div>
+        <div>Tc 抬升（<span class="rev">示意</span>）：<b id="Tc">—</b> K，离室温 300 K 差 <b id="gap" class="rev">—</b> K</div>
+      </div>
+      <div class="note">质量模型按对话表中数值反推约定（c=3.95, w=0.025, 外环+6kg）复现：内 4.25 / 中 4.50 / 外 10.75 kg，占比 21.8/23.1/55.1%。
+      注意：对话原文写「每根滚柱 0.25 kg、基板 4 kg」与其自身表格不自洽（按 0.25/4kg 算不出 4.25/4.50/10.75），本页以能复现表格的约定为准。
+      <b>Tc 抬升、临界判据、绿色场层均为示意，不代表任何材料真实物性</b>——「加重→更容易超导→飞升」在物理上推不通。</div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card">
+      <h3>能量场流动示意图</h3>
+      <div class="tabs">
+        <div class="tab on" data-v="p">能量场 p(r)</div>
+        <div class="tab" data-v="m">质量梯度</div>
+        <div class="tab" data-v="tc">临界判据(示意)</div>
+      </div>
+      <canvas id="cv" width="520" height="520"></canvas>
+      <div class="note" id="vnote">能量场：磁压 p=B²/2μ₀，B∝1/r² ⇒ 内层磁压是外层的 <b>81 倍</b>。视觉上应「中心最亮、往外快速变暗」——方向与你原参考图（绿色居中圈）相反。</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const mu0=4*Math.PI*1e-7;
+const $=id=>document.getElementById(id);
+function parseCnt(){ const a=$('cnt').value.split(',').map(Number); return [a[0]||12,a[1]||22,a[2]||32]; }
+function calc(){
+  const r0=+r0.value, dr=+dr.value, [n1,n2,n3]=parseCnt();
+  const c=+cwt.value, w=+w.value, load=+load.value, B3=+B3.value;
+  const rs=[r0, r0+dr, r0+2*dr];
+  // mass per ring = c + n*w + (outer load on ring3)
+  const masses=[ c+n1*w, c+n2*w, c+n3*w + load ];
+  const total=masses.reduce((a,b)=>a+b,0);
+  const frac=masses.map(m=>m/total);
+  // magnetic field B(r)=B3*(r3/r)^2 ; pressure p=B^2/2mu0
+  const B=rs.map(r=> B3*(rs[2]/r)**2 );
+  const pm=B.map(b=> b*b/(2*mu0));
+  // table
+  const cols=['内','中','外'];
+  let html='';
+  for(let i=0;i<3;i++){
+    html+=`<tr><td>${cols[i]}</td><td>${rs[i].toFixed(2)}</td><td>${[n1,n2,n3][i]}</td><td>${masses[i].toFixed(2)}</td><td>${(frac[i]*100).toFixed(1)}%</td><td>${pm[i].toExponential(2)}</td></tr>`;
+  }
+  $('body').innerHTML=html;
+  $('ratio').textContent=(masses[0]/masses[2]).toFixed(3);
+  $('pratio').textContent=(pm[0]/pm[2]).toFixed(0)+'×';
+  const lift=16*(frac[2]/0.551); // default 16K at 55.1%
+  const Tc=77+lift, gap=300-Tc;
+  $('Tc').textContent=Tc.toFixed(1);
+  $('gap').textContent=gap.toFixed(1);
+  draw(rs,masses,pm,frac);
+}
+function draw(rs,masses,pm,frac){
+  const cv=$('cv'), ctx=cv.getContext('2d'); const W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const cx=W/2, cy=H/2;
+  const Rmax=rs[2]; const scale=(Math.min(W,H)/2-30)/Rmax;
+  const v=$('cv').dataset.v||'p';
+  const cols=['#00bcd4','#ffc107','#e91e63']; // 青 黄 品红
+  // jets (axial blue lines)
+  ctx.strokeStyle='#1565c0'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(cx,cy-10); ctx.lineTo(cx,cy-(Rmax*scale+24)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx,cy+10); ctx.lineTo(cx,cy+(Rmax*scale+24)); ctx.stroke();
+  for(let i=0;i<3;i++){
+    const R=rs[i]*scale;
+    if(v==='p'){
+      // brightness follows magnetic pressure (log scale, inner brightest)
+      const a=Math.max(0.15, Math.log10(pm[i]/pm[2])/Math.log10(pm[0]/pm[2]+1e-9));
+      ctx.strokeStyle=cols[i]; ctx.globalAlpha=0.35+0.6*a; ctx.lineWidth=4;
+    } else if(v==='m'){
+      // size/alpha by roller count
+      const a=masses[i]/(masses[2]+1e-9);
+      ctx.strokeStyle=cols[i]; ctx.globalAlpha=0.3+0.6*a; ctx.lineWidth=2+n1n(i,masses);
+    } else {
+      // critical (illustrative): outer ring highlighted red-ish
+      ctx.strokeStyle= i===2?'#b3261e':cols[i]; ctx.globalAlpha=0.7; ctx.lineWidth=4;
+    }
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  // central white ball
+  ctx.fillStyle='#fff'; ctx.strokeStyle='#999'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(cx,cy,10,0,7); ctx.fill(); ctx.stroke();
+  // outer wire cage hint
+  ctx.strokeStyle='rgba(120,120,120,0.5)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.arc(cx,cy,Rmax*scale,0,7); ctx.stroke();
+}
+function n1n(i,m){ return 1+(m[i]/m[2])*4; }
+['r0','dr','cwt','w','load','B3'].forEach(id=>$(id).addEventListener('input',()=>{
+  if(id==='r0')$('r0v').textContent=(+r0.value).toFixed(2);
+  if(id==='dr')$('drv').textContent=(+dr.value).toFixed(2);
+  if(id==='cwt')$('cwtv').textContent=(+cwt.value).toFixed(2);
+  if(id==='w')$('wv').textContent=(+w.value).toFixed(3);
+  if(id==='load')$('loadv').textContent=(+load.value).toFixed(1);
+  if(id==='B3')$('B3v').textContent=(+B3.value).toFixed(2);
+  calc();
+}));
+$('cnt').addEventListener('input',calc);
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');
+  $('cv').dataset.v=t.dataset.v;
+  const notes={p:'能量场：磁压 p=B²/2μ₀，B∝1/r² ⇒ 内层磁压是外层的 81 倍。视觉上应「中心最亮、往外快速变暗」——方向与你原参考图（绿色居中圈）相反。',
+    m:'质量梯度：按各环质量/滚柱数着色，仅反映机械质量分布，不含磁场。',
+    tc:'临界判据（示意）：外环以红色高亮，仅作「加重→Tc 抬升」的示意层；该说法无材料物性支持，红字 gap 表示距临界尚远。'};
+  $('vnote').innerHTML=notes[t.dataset.v];
+  calc();
+}));
+calc();
+</script>
+</body>
+</html>
