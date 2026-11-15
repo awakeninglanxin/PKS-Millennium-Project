@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>熵棒三层复合工艺规格书 · 按 N1 有效荷数与 N4 声子 Bose 占据两种读法推导</title>
+<style>
+:root{
+  --ink:#1a1a1a; --ink2:#3d4148; --ink3:#6b7280;
+  --line:#d9dde3; --line2:#eef1f5; --bg:#fff; --bg2:#f7f8fa;
+  --blue:#1f5fa8; --blue2:#e8f0fa; --green:#1a6b4a; --green2:#e6f4ee;
+  --red:#a02c2c; --red2:#fbeceb; --amber:#8a5a00; --amber2:#fdf3e0;
+  --violet:#5b3a8a; --violet2:#f0eaf9;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Source Han Serif SC","Songti SC","SimSun",Georgia,serif;
+  font-size:16px;line-height:1.78;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:48px 32px 96px}
+h1{font-size:26px;line-height:1.45;margin:0 0 6px;font-weight:700}
+.sub{color:var(--ink3);font-size:14px;margin-bottom:26px;font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+h2{font-size:20px;margin:50px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--ink);font-weight:700}
+h3{font-size:16.5px;margin:26px 0 8px;font-weight:700}
+h4{font-size:15px;margin:16px 0 6px;font-weight:700;color:var(--ink2)}
+p{margin:10px 0}
+small{font-size:13px;color:var(--ink3)}
+code,.mono{font-family:"Cascadia Mono",Consolas,"Courier New",monospace;font-size:14px}
+.eq{background:var(--bg2);border-left:3px solid var(--ink);padding:12px 16px;margin:14px 0;
+  overflow-x:auto;font-family:"Cascadia Mono",Consolas,monospace;font-size:14px;line-height:1.9}
+table{border-collapse:collapse;width:100%;margin:14px 0 6px;font-size:14px;table-layout:fixed}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;white-space:normal;word-break:break-word}
+th{background:var(--bg2);font-weight:700;font-size:13.5px}
+td.num{font-family:"Cascadia Mono",Consolas,monospace;font-size:13px}
+tr.hl td{background:var(--red2)}
+tr.ok td{background:var(--green2)}
+tr.warn td{background:var(--amber2)}
+.note{border:1px solid var(--line);background:var(--bg2);padding:14px 18px;margin:16px 0;font-size:14.5px}
+.verdict{border:2px solid var(--ink);padding:16px 20px;margin:20px 0}
+.verdict p{margin:6px 0}
+.tag{display:inline-block;padding:1px 7px;border-radius:3px;font-size:12.5px;font-family:-apple-system,"Microsoft YaHei",sans-serif}
+.t-b{background:var(--blue2);color:var(--blue)}
+.t-g{background:var(--green2);color:var(--green)}
+.t-r{background:var(--red2);color:var(--red)}
+.t-a{background:var(--amber2);color:var(--amber)}
+.t-v{background:var(--violet2);color:var(--violet)}
+ol,ul{margin:10px 0 10px 22px;padding:0}
+li{margin:6px 0}
+.src{font-size:12.5px;color:var(--ink3);margin-top:4px}
+hr{border:none;border-top:1px solid var(--line2);margin:30px 0}
+.cp{font-family:"Cascadia Mono",Consolas,monospace;font-weight:700;color:var(--red)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>熵棒三层复合工艺规格书</h1>
+<div class="sub">按两种读法推导：N1 有效荷数（kZ₁Z₂e²/R²，零冲突）＋ N4 声子 Bose 占据 · 层序已按"黑粉在最里层"修正 · 2026-11-09</div>
+
+<div class="note">
+<b>先说一句层序的修正。</b>我早前那份《技术总纲》写的是"第三层（外层）=超导层"——<b>那个"外层"是错的</b>。三层是敷在热载体内壁上的，从钢壁往管腔里数才是对的方向：<b>钝化层贴钢 → 过渡层居中 → 黑粉在最里层，直接面向真空腔与工质</b>。本页所有工序都按这个顺序排。
+</div>
+
+<h2>§0 两个读法各自锁死了哪几个工艺参数</h2>
+
+<p>上一轮量纲审计里，母式 <code>F = α(hc/γ)·δ·n₁n₂/R</code> 只有一条能<b>精确还原</b>到已知定律：取 α = α<sub>fs</sub>/(2π)、γ = R、δ = 1、n₁ = n₂ = 1，它<b>一字不差地等于库仑定律</b>。所以 N1（n 读作有效荷数 Z）是"零冲突、最自洽"的那个读法——这也是为什么值得从它往下推工艺。</p>
+
+<h3>N1：有效荷数 → 它管的是"间隙能不能站住"</h3>
+
+<p>两个表面靠近，范德华吸引压 <code>P = A/(6πd³)</code>（硅在真空中 A ≈ 2×10⁻¹⁹ J）。要靠同号表面电荷顶住，排斥压 <code>P = σ²/(2ε₀)</code>。反解出所需电荷密度：</p>
+
+<table>
+<colgroup><col style="width:16%"><col style="width:19%"><col style="width:21%"><col style="width:22%"><col style="width:22%"></colgroup>
+<tr><th>间隙 d</th><th>范德华压 P<sub>vdW</sub></th><th>所需 σ</th><th>折合电荷密度</th><th>工艺含义</th></tr>
+<tr class="ok"><td class="num">10 nm</td><td class="num">10.6 kPa</td><td class="num">0.43 mC/m²</td><td class="num">0.0027 e/nm²</td><td>门槛很低，一薄层接枝即可</td></tr>
+<tr><td class="num">20 nm</td><td class="num">1.33 kPa</td><td class="num">0.15 mC/m²</td><td class="num">0.0010 e/nm²</td><td>—</td></tr>
+<tr class="ok"><td class="num">30 nm</td><td class="num">393 Pa</td><td class="num">0.08 mC/m²</td><td class="num">0.0005 e/nm²</td><td><b>目标工作点</b></td></tr>
+<tr><td class="num">50 nm</td><td class="num">85 Pa</td><td class="num">0.04 mC/m²</td><td class="num">0.0002 e/nm²</td><td>近场已衰减到 1/3</td></tr>
+</table>
+
+<div class="verdict">
+<p><b>算出来才发现：N1 给的电气门槛极低。</b>30 nm 下范德华压只有 393 Pa，顶住它只要 0.08 mC/m²——折合 <b>5×10⁻⁴ 个电子/nm²，约 45 nm × 45 nm 才摊到一个电荷</b>，一层硅烷接枝绰绰有余。</p>
+<p><b>真正会把间隙压塌的不是范德华，是干燥时的毛细力。</b>水在 15 nm 半月面上的 Laplace 压：<code>2γ/r = 2×0.072/1.5×10⁻⁸ = 9.6 MPa</code>——<b>是范德华的 24 000 倍</b>。乙醇也要 2.9 MPa。所以这条工艺线上最硬的一条纪律是：<b>黑粉层绝对不能常规烘干</b>。</p>
+</div>
+
+<p>这直接定下 L3 的干燥工艺：<b>超临界 CO₂ 干燥</b>（表面张力为零，毛细力归零）或冷冻干燥。这是气凝胶行业的标配，也是本工艺唯一能保住 30 nm 间隙的路径。</p>
+
+<h3>N4：声子 Bose 占据 → 它管的是"哪条声子支在干活"</h3>
+
+<p>若 n 读作 <code>n<sub>B</sub> = 1/(e<sup>ħω/k<sub>B</sub>T</sup> − 1)</code>，则 n₁n₂ 是一个<b>双声子速率项</b>。这一读法立刻给出一条硬判决：<b>频率从 0.1 THz 抬到 47 THz，n<sub>B</sub> 从 83 掉到 0.0036，跨四个半数量级；而温度从 300 K 升到 400 K，同一频率上的 n<sub>B</sub> 只涨三成多。</b>所以 n₁n₂ 真正在筛的是频率，不是温度。</p>
+
+<table>
+<colgroup><col style="width:23%"><col style="width:15%"><col style="width:14%"><col style="width:48%"></colgroup>
+<tr><th>声子支</th><th>频率</th><th>n<sub>B</sub>（400 K）</th><th>判读</th></tr>
+<tr class="ok"><td>声学支（长波）</td><td class="num">0.1 THz</td><td class="num">82.9</td><td>占据极高，n₁n₂ ≈ 6 900 —— <b>主战场</b></td></tr>
+<tr class="ok"><td>声学支</td><td class="num">1 THz</td><td class="num">7.85</td><td>n₁n₂ ≈ 62</td></tr>
+<tr><td>声学支上限</td><td class="num">8.34 THz</td><td class="num">0.581</td><td>恰为 ħω = k<sub>B</sub>T，经典近似在此失效</td></tr>
+<tr><td>硅光学支（520 cm⁻¹）</td><td class="num">15.6 THz</td><td class="num">0.182</td><td>n₁n₂ ≈ 0.033，比 0.1 THz 低 <b>21 万倍</b></td></tr>
+<tr class="hl"><td>石墨烯 G 峰（1580 cm⁻¹）</td><td class="num">47 THz</td><td class="num">0.0036</td><td>n₁n₂ ≈ 1.3×10⁻⁵，<b>几乎零贡献</b></td></tr>
+</table>
+
+<div class="verdict">
+<p><b>这里必须指出渠老原文件里一个方向性错误。</b>他写"吸热产生<b>高声子频率</b>的导热材料（可以用石墨烯）"。按 N4 读法，<b>频率越高，占据越低，n₁n₂ 越小</b>——石墨烯的 47 THz 在 400 K 的占据只有 0.0036，是所有候选里最差的。真正有占据的是 <b>0.1–2 THz 的声学支</b>，n<sub>B</sub> 在 3.7–83 之间。</p>
+<p>所以 L2 层的定位要从"高声子源"改判为<b>"红外等离激元天线 + 热膨胀缓冲"</b>——它对近场辐射有用（石墨烯等离激元正好覆盖太赫兹到中红外），对双声子项没用。这不是否定石墨烯，是把它放到正确的岗位上。</p>
+</div>
+
+<h2>§1 三层剖面：从钢壁往里数</h2>
+
+<svg viewBox="0 0 900 310" width="100%" height="310" role="img" aria-label="熵棒三层剖面示意">
+<defs>
+<pattern id="pt" width="18" height="18" patternUnits="userSpaceOnUse">
+<circle cx="9" cy="9" r="5.2" fill="#e2e7ed" stroke="#a8b1bc" stroke-width="0.7"/>
+</pattern>
+</defs>
+<rect x="30" y="60" width="170" height="120" fill="#4a5058"/>
+<text x="115" y="112" font-size="14" fill="#ffffff" text-anchor="middle">钢管壁</text>
+<text x="115" y="132" font-size="11" fill="#c9ced6" text-anchor="middle">304 / 316L</text>
+<rect x="200" y="60" width="54" height="120" fill="#f7e2dc" stroke="#c98d7d" stroke-width="1"/>
+<text x="227" y="106" font-size="11" fill="#7a3b2c" text-anchor="middle" font-weight="700">L1</text>
+<text x="227" y="122" font-size="10" fill="#7a3b2c" text-anchor="middle">钝化</text>
+<rect x="254" y="60" width="86" height="120" fill="#e5eef8" stroke="#7ba0c9" stroke-width="1"/>
+<text x="297" y="106" font-size="11" fill="#1f4a78" text-anchor="middle" font-weight="700">L2</text>
+<text x="297" y="122" font-size="10" fill="#1f4a78" text-anchor="middle">过渡</text>
+<rect x="340" y="60" width="400" height="120" fill="url(#pt)" stroke="#7d8794" stroke-width="1"/>
+<rect x="356" y="74" width="368" height="60" fill="#ffffff" opacity="0.86" rx="3"/>
+<text x="540" y="94" font-size="13" fill="#2b3038" text-anchor="middle" font-weight="700">L3 黑粉层（最里层）</text>
+<text x="540" y="112" font-size="11.5" fill="#3d4148" text-anchor="middle">纳米晶硅 · 双尺度孔 · 未烧结</text>
+<text x="540" y="128" font-size="11.5" fill="#3d4148" text-anchor="middle">表面 1.5 nm SiO₂ + 接枝电荷</text>
+<rect x="740" y="60" width="130" height="120" fill="#fbfcfd" stroke="#c9ced6" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="805" y="112" font-size="13" fill="#6b7280" text-anchor="middle">真空腔</text>
+<text x="805" y="132" font-size="11" fill="#9aa4b0" text-anchor="middle">+ 工质蒸汽</text>
+<line x1="200" y1="192" x2="254" y2="192" stroke="#7a3b2c" stroke-width="1"/>
+<text x="227" y="210" font-size="11" fill="#7a3b2c" text-anchor="middle">1–2 μm</text>
+<line x1="254" y1="192" x2="340" y2="192" stroke="#1f4a78" stroke-width="1"/>
+<text x="297" y="210" font-size="11" fill="#1f4a78" text-anchor="middle">5–8 μm</text>
+<line x1="340" y1="192" x2="740" y2="192" stroke="#3d4148" stroke-width="1"/>
+<text x="540" y="210" font-size="11" fill="#3d4148" text-anchor="middle">25–35 μm</text>
+<rect x="340" y="232" width="530" height="62" fill="#ffffff" stroke="#9aa4b0" stroke-width="1" rx="3"/>
+<circle cx="382" cy="263" r="19" fill="#e2e7ed" stroke="#7d8794"/>
+<circle cx="452" cy="263" r="19" fill="#e2e7ed" stroke="#7d8794"/>
+<circle cx="522" cy="263" r="19" fill="#e2e7ed" stroke="#7d8794"/>
+<line x1="401" y1="263" x2="433" y2="263" stroke="#8a5a00" stroke-width="1.2" stroke-dasharray="3 3"/>
+<line x1="471" y1="263" x2="503" y2="263" stroke="#8a5a00" stroke-width="1.2" stroke-dasharray="3 3"/>
+<text x="417" y="256" font-size="10" fill="#8a5a00" text-anchor="middle">30 nm</text>
+<text x="487" y="256" font-size="10" fill="#8a5a00" text-anchor="middle">30 nm</text>
+<text x="566" y="256" font-size="11.5" fill="#3d4148">受控间隙：由 30 nm SiO₂ 间隔球锁死</text>
+<text x="566" y="274" font-size="11.5" fill="#3d4148">不烧结，用单分子层在接触点点粘</text>
+</svg>
+
+<p>三层各自的物理角色，一句话讲清：<b>L1 管化学（不产生 H₂/O₂），L2 管机械与光学（阻抗梯度 + 红外天线），L3 管界面物理（纳米间隙 + 表面电荷 + 低频声子）</b>。三者功能正交，可以分开优化，这是这套工艺唯一的好消息。</p>
+
+<div class="note">
+<b>关键反直觉：L3 的 KPI 不是导热系数。</b>按 N1+N4 两种读法，这一层要的是<b>孔径分布、表面电荷、晶粒尺寸</b>三个指标，不是 κ。它做出来实测大概就是 10–25 W/(m·K)——<b>这个数难看，但是对的</b>。谁要是指望它单独测出"银的 3 万倍"，方向就错了：3 万倍是<b>器件级等效</b>（热流 ÷ 温差 ÷ 长度），从来不是材料级 κ。
+</div>
+
+<h2>§2 总流程：两条线并行，一个交汇点</h2>
+
+<svg viewBox="0 0 900 360" width="100%" height="360" role="img" aria-label="两条工艺线">
+<defs>
+<marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7ba0c9"/></marker>
+<marker id="ag" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1a6b4a"/></marker>
+</defs>
+<text x="30" y="24" font-size="15" font-weight="700" fill="#1f4a78">线 A · 粉体线（独立于钢管，全部高温工序在这里）</text>
+<rect x="30" y="40" width="180" height="48" fill="#e8f0fa" stroke="#7ba0c9"/>
+<text x="120" y="58" font-size="12.5" fill="#1a1a1a" text-anchor="middle">A1 高纯多晶硅</text>
+<text x="120" y="75" font-size="11" fill="#6b7280" text-anchor="middle">6N 块料</text>
+<rect x="240" y="40" width="180" height="48" fill="#e8f0fa" stroke="#7ba0c9"/>
+<text x="330" y="58" font-size="12.5" fill="#1a1a1a" text-anchor="middle">A2 球化 + 分级</text>
+<text x="330" y="75" font-size="11" fill="#6b7280" text-anchor="middle">D50 = 300 nm</text>
+<rect x="450" y="40" width="180" height="48" fill="#e8f0fa" stroke="#7ba0c9"/>
+<text x="540" y="58" font-size="12.5" fill="#1a1a1a" text-anchor="middle">A3 晶化 950 ℃</text>
+<text x="540" y="75" font-size="11" fill="#6b7280" text-anchor="middle">Ar，2 h</text>
+<rect x="660" y="40" width="190" height="48" fill="#e8f0fa" stroke="#7ba0c9"/>
+<text x="755" y="58" font-size="12.5" fill="#1a1a1a" text-anchor="middle">A4 可控薄氧化</text>
+<text x="755" y="75" font-size="11" fill="#6b7280" text-anchor="middle">350 ℃ 干氧 10 min</text>
+<line x1="212" y1="64" x2="236" y2="64" stroke="#7ba0c9" stroke-width="1.5" marker-end="url(#ar)"/>
+<line x1="422" y1="64" x2="446" y2="64" stroke="#7ba0c9" stroke-width="1.5" marker-end="url(#ar)"/>
+<line x1="632" y1="64" x2="656" y2="64" stroke="#7ba0c9" stroke-width="1.5" marker-end="url(#ar)"/>
+<line x1="755" y1="90" x2="755" y2="108" stroke="#7ba0c9" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="660" y="112" width="190" height="48" fill="#e8f0fa" stroke="#7ba0c9"/>
+<text x="755" y="130" font-size="12.5" fill="#1a1a1a" text-anchor="middle">A5 表面电荷接枝</text>
+<text x="755" y="147" font-size="11" fill="#6b7280" text-anchor="middle">APTES 气相，zeta &gt; 40 mV</text>
+<rect x="450" y="112" width="180" height="48" fill="#e8f0fa" stroke="#7ba0c9"/>
+<text x="540" y="130" font-size="12.5" fill="#1a1a1a" text-anchor="middle">A6 配间隔球</text>
+<text x="540" y="147" font-size="11" fill="#6b7280" text-anchor="middle">+8 wt% 30 nm SiO₂</text>
+<rect x="240" y="112" width="180" height="48" fill="#e8f0fa" stroke="#7ba0c9"/>
+<text x="330" y="130" font-size="12.5" fill="#1a1a1a" text-anchor="middle">A7 浆料入库</text>
+<text x="330" y="147" font-size="11" fill="#6b7280" text-anchor="middle">无水乙醇，N₂ 封装</text>
+<line x1="656" y1="136" x2="636" y2="136" stroke="#7ba0c9" stroke-width="1.5" marker-end="url(#ar)"/>
+<line x1="446" y1="136" x2="426" y2="136" stroke="#7ba0c9" stroke-width="1.5" marker-end="url(#ar)"/>
+<polyline points="400,162 400,218 518,218 518,262" fill="none" stroke="#1a6b4a" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ag)"/>
+<text x="30" y="204" font-size="15" font-weight="700" fill="#7a3b2c">线 B · 管体线（全程不超过 250 ℃，不上烧结温度）</text>
+<rect x="28" y="270" width="122" height="52" fill="#fdf0ec" stroke="#c98d7d"/>
+<text x="89" y="289" font-size="11.5" fill="#1a1a1a" text-anchor="middle">B1 除油 / 酸洗</text>
+<text x="89" y="306" font-size="10" fill="#6b7280" text-anchor="middle">HNO₃+HF，Ra 1.6</text>
+<rect x="171" y="270" width="122" height="52" fill="#fdf0ec" stroke="#c98d7d"/>
+<text x="232" y="289" font-size="11.5" fill="#1a1a1a" text-anchor="middle">B2 L1 钝化</text>
+<text x="232" y="306" font-size="10" fill="#6b7280" text-anchor="middle">80 ℃ 固化 30 min</text>
+<rect x="314" y="270" width="122" height="52" fill="#fdf0ec" stroke="#c98d7d"/>
+<text x="375" y="289" font-size="11.5" fill="#1a1a1a" text-anchor="middle">B3 L2 过渡层</text>
+<text x="375" y="306" font-size="10" fill="#6b7280" text-anchor="middle">250 ℃ 固化 1 h</text>
+<rect x="457" y="270" width="122" height="52" fill="#e6f4ee" stroke="#1a6b4a" stroke-width="1.6"/>
+<text x="518" y="289" font-size="11.5" fill="#0f4a33" text-anchor="middle" font-weight="700">B4 L3 电泳沉积</text>
+<text x="518" y="306" font-size="10" fill="#1a6b4a" text-anchor="middle">EPD，同一份电荷</text>
+<rect x="600" y="270" width="122" height="52" fill="#fdf0ec" stroke="#c98d7d"/>
+<text x="661" y="289" font-size="11.5" fill="#1a1a1a" text-anchor="middle">B5 超临界干燥</text>
+<text x="661" y="306" font-size="10" fill="#a02c2c" text-anchor="middle">禁常规烘干</text>
+<rect x="743" y="270" width="122" height="52" fill="#fdf0ec" stroke="#c98d7d"/>
+<text x="804" y="289" font-size="11.5" fill="#1a1a1a" text-anchor="middle">B6–B8 后处理</text>
+<text x="804" y="306" font-size="10" fill="#6b7280" text-anchor="middle">脱气，充液，老化</text>
+<line x1="152" y1="296" x2="169" y2="296" stroke="#c98d7d" stroke-width="1.5" marker-end="url(#ar)"/>
+<line x1="295" y1="296" x2="312" y2="296" stroke="#c98d7d" stroke-width="1.5" marker-end="url(#ar)"/>
+<line x1="438" y1="296" x2="455" y2="296" stroke="#c98d7d" stroke-width="1.5" marker-end="url(#ar)"/>
+<line x1="581" y1="296" x2="598" y2="296" stroke="#c98d7d" stroke-width="1.5" marker-end="url(#ar)"/>
+<line x1="724" y1="296" x2="741" y2="296" stroke="#c98d7d" stroke-width="1.5" marker-end="url(#ar)"/>
+</svg>
+
+<p>整条工艺的枢纽是 <b>B4 电泳沉积</b>：颗粒必须先带同号电荷才能在电场里迁移沉积——而这份表面电荷，正好就是 §0 里 N1 要求的那份。一句工艺上的便宜话：<b>你为了 EPD 做的电荷工程，免费把纳米间隙的抗塌陷也做了。</b></p>
+
+<h2>§3 线 A 工序卡：粉体（全部高温在这里，与钢管无关）</h2>
+
+<table>
+<colgroup><col style="width:7%"><col style="width:16%"><col style="width:27%"><col style="width:50%"></colgroup>
+<tr><th>工步</th><th>工序</th><th>关键参数</th><th>判据与失控后果</th></tr>
+<tr><td class="mono">A1</td><td>原料</td><td>区熔多晶硅 6N；Fe &lt; 0.1 ppmw</td><td>金属杂质会在 L3 里做复合中心，把近场吸收峰抹平。ICP-MS 抽检。</td></tr>
+<tr><td class="mono">A2</td><td>球化 + 分级</td><td>射频等离子球化；气流分级；<b>D50 = 300 ± 40 nm，D90/D10 ≤ 2.0</b></td><td>单分散是 N1 的前提（范德华按粒径放大，混粒径会先塌大颗粒间隙）。激光粒度 + SEM 计数。</td></tr>
+<tr class="hl"><td class="mono">A3</td><td><b>晶化</b></td><td>950 ℃ / Ar / 2 h，或 RTA 1050 ℃ / 30 s</td><td>XRD 三强峰 (111)(220)(311) 出现、半高宽 ≤ 0.3°；Raman 520 cm⁻¹ 峰宽 ≤ 8 cm⁻¹，<b>480 cm⁻¹ 非晶肩消失</b>。不做这步，L3 就是 κ≈1.2 的隔热棉。</td></tr>
+<tr><td class="mono">A4</td><td>可控薄氧化</td><td>350 ℃ 干氧 5–15 min；椭偏定 1.2–1.8 nm</td><td>SiO₂ 在 9.7 μm 有表面声子极化激元，正对 400 K 维恩峰 7.25 μm——<b>这层是天线，不许酸洗到 0</b>。超过 5 nm 变热阻。XPS Si⁴⁺/Si⁰ = 0.8–1.2。</td></tr>
+<tr class="hl"><td class="mono">A5</td><td><b>表面电荷</b></td><td>APTES 气相接枝 120 ℃ / 2 h；或 O₃ 后 UV 处理</td><td>ζ 电位 |ζ| ≥ 40 mV（乙醇中）；KPFM 表面电位 |V<sub>CPD</sub>| 0.2–0.6 V。目标是 σ ≥ 0.1 mC/m²，<b>远低于 §0 的 0.08 门槛余量很大</b>——所以这步的宽容度高，主要目的是给 EPD 用。</td></tr>
+<tr><td class="mono">A6</td><td>配间隔球</td><td>单分散 SiO₂ 30 ± 3 nm，8 wt%</td><td>间隔球的目的不是抗范德华（那只要 393 Pa），是<b>锁孔径分布</b>、防止干燥与热循环中重排。超声 + 低速搅拌，禁止球磨（会打碎间隔球）。</td></tr>
+<tr><td class="mono">A7</td><td>浆料</td><td>无水乙醇，固含量 5–8 wt%，pH 调至 ζ 最大点</td><td>N₂ 封装，72 h 内用完。含水会同时毁掉电荷与氧化层厚度。</td></tr>
+</table>
+
+<h2>§4 线 B 工序卡：管体（全程 ≤250 ℃）</h2>
+
+<table>
+<colgroup><col style="width:7%"><col style="width:16%"><col style="width:27%"><col style="width:50%"></colgroup>
+<tr><th>工步</th><th>工序</th><th>关键参数</th><th>判据与失控后果</th></tr>
+<tr><td class="mono">B1</td><td>前处理</td><td>碱洗除油 → HNO₃+HF 酸洗 → 去离子水洗 → 110 ℃ 干燥；Ra ≤ 1.6 μm</td><td>GB/T 4334 蓝点试验无蓝点。粗糙度不够则 L1 覆盖不全，点蚀从这里起。</td></tr>
+<tr><td class="mono">B2</td><td>L1 钝化层</td><td>过氧化钠 2–5 + 重铬酸盐 0.3–2.0 + 氧化硼 1–3（重量份，余量水）；浸涂/滚涂；80 ℃ / 30 min</td><td>膜厚 1–2 μm；XPS Cr(VI)/Cr(III) = 0.3–0.5。<b>功能是抑制 H₂/O₂ 生成（热管 NCG 失效的头号原因），不是导热</b>。热限：长期 ≤150 ℃。</td></tr>
+<tr><td class="mono">B3</td><td>L2 过渡层</td><td>石墨烯 0.5–2 wt% + 纳米 SiC 5–10 wt% + 硅酸盐粘结剂；喷涂 5–8 μm；250 ℃ / 1 h / N₂</td><td>阻抗梯度：从钢 Z=4.6×10⁷ 到硅 Z=1.96×10⁷ Rayl，减少界面反射。<b>石墨烯在这里的角色是红外/太赫兹等离激元天线，不是声子源</b>（见 §0 N4）。附着力划格法 ≥ 4B。</td></tr>
+<tr class="hl"><td class="mono">B4</td><td><b>L3 沉积</b></td><td>EPD：电压 30–80 V，时间 3–8 min，对电极间距 15 mm；目标湿膜 25–35 μm</td><td>沉积速率由 A5 的 ζ 决定；膜厚用涡流/称重双控。<b>厚度按热渗透深度选</b>：1 Hz 热流在硅里扩散 1 mm，10 kHz 只有 10 μm——若目标是抑制高频热波，20 μm 就够；若要容纳工质，取 35 μm。</td></tr>
+<tr class="hl"><td class="mono">B5</td><td><b>超临界干燥</b></td><td>乙醇置换 → 液态 CO₂ 置换 → 超临界（31.1 ℃ / 7.38 MPa）→ 缓慢泄压 ≤ 0.5 MPa/min</td><td><b>这一条不可省</b>。常规烘干时水半月面产生 9.6 MPa 毛细压，是范德华的 24 000 倍，会把 30 nm 间隙全部压死，前功尽弃。验收：BET 比表面保持率 ≥ 90%，压汞法孔径中位数 20–40 nm。</td></tr>
+<tr><td class="mono">B6</td><td>界面间隔层</td><td>LB 法或浸涂单层 30 nm SiO₂ 球，覆盖度 30–50%</td><td>在 L3 与工质腔之间制造<b>唯一一个受控纳米间隙</b>——近场辐射真正能起作用的位置只有这里，不是 30 μm 体层内部（串联 100 个间隙会把 h 除以 100）。</td></tr>
+<tr><td class="mono">B7</td><td>真空烘烤</td><td>150 ℃ / 24 h，真空 &lt; 10 Pa</td><td>残溶剂与吸附水必须除净，否则运行初期放气把真空度毁掉，近场通道立刻退化。</td></tr>
+<tr><td class="mono">B8</td><td>封管 / 充液</td><td>充液率 15–25%（按 L3 孔隙体积算）；工质：水（38 ℃ 对应 p<sub>sat</sub> ≈ 6.6 kPa）或正戊烷（常压沸点 36.1 ℃）</td><td>38 ℃ 这个启动温度，与"水在 38 ℃ 的饱和压 6.6 kPa"或"正戊烷沸点 36.1 ℃"都对得上——<b>这个数不是随便定的</b>。</td></tr>
+<tr><td class="mono">B9</td><td>老化</td><td>功率循环 1 000 次（30%–100%），38 ℃ 启动、300 ℃ 上限</td><td>每 100 次测一次热阻漂移；漂移 &gt; 10% 判失效（多半是 NCG 积累）。</td></tr>
+</table>
+
+<h2>§5 热预算：为什么这套东西不能整体烧结</h2>
+
+<svg viewBox="0 0 900 320" width="100%" height="320" role="img" aria-label="热预算冲突">
+<rect x="626" y="46" width="183" height="180" fill="#a02c2c" opacity="0.07"/>
+<line x1="626" y1="46" x2="626" y2="226" stroke="#a02c2c" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="809" y1="46" x2="809" y2="226" stroke="#a02c2c" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="200" y="28" font-size="12.5" font-weight="700" fill="#a02c2c">冲突区 700–1000 ℃：L3 要晶化，而 L1 只能到 150 ℃、L2 只能到 400 ℃</text>
+<text x="190" y="68" font-size="12" fill="#3d4148" text-anchor="end">L1 铬酸盐钝化</text>
+<rect x="200" y="56" width="91" height="20" fill="#f3d9d2" stroke="#c98d7d"/>
+<rect x="291" y="56" width="153" height="20" fill="#f3d9d2" stroke="#c98d7d" opacity="0.45"/>
+<text x="300" y="71" font-size="10.5" fill="#7a3b2c">短时上限 400</text>
+<text x="196" y="71" font-size="10.5" fill="#7a3b2c" text-anchor="end"> </text>
+<text x="190" y="108" font-size="12" fill="#3d4148" text-anchor="end">L2 硅酸盐粘结剂</text>
+<rect x="200" y="96" width="244" height="20" fill="#dfeaf7" stroke="#7ba0c9"/>
+<text x="452" y="111" font-size="10.5" fill="#1f4a78">≤400（&gt;500 失水开裂）</text>
+<text x="190" y="148" font-size="12" fill="#3d4148" text-anchor="end">钢管本体</text>
+<rect x="200" y="136" width="426" height="20" fill="#e9ebee" stroke="#c9ced6"/>
+<line x1="565" y1="132" x2="565" y2="160" stroke="#6b7280" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="452" y="151" font-size="10.5" fill="#6b7280">回火区 600–700</text>
+<text x="190" y="188" font-size="12" fill="#3d4148" text-anchor="end">L3 硅晶化</text>
+<rect x="626" y="176" width="183" height="20" fill="#e6f4ee" stroke="#1a6b4a"/>
+<text x="718" y="191" font-size="10.5" fill="#0f4a33" text-anchor="middle">700–1000（只能在粉体线做）</text>
+<line x1="200" y1="226" x2="870" y2="226" stroke="#9aa4b0" stroke-width="1.5"/>
+<g font-size="10.5" fill="#6b7280" font-family="monospace">
+<text x="200" y="244" text-anchor="middle">0</text><text x="261" y="244" text-anchor="middle">100</text>
+<text x="322" y="244" text-anchor="middle">200</text><text x="383" y="244" text-anchor="middle">300</text>
+<text x="444" y="244" text-anchor="middle">400</text><text x="504" y="244" text-anchor="middle">500</text>
+<text x="565" y="244" text-anchor="middle">600</text><text x="626" y="244" text-anchor="middle">700</text>
+<text x="687" y="244" text-anchor="middle">800</text><text x="748" y="244" text-anchor="middle">900</text>
+<text x="809" y="244" text-anchor="middle">1000</text><text x="870" y="244" text-anchor="middle">1100</text>
+</g>
+<text x="866" y="258" font-size="10.5" fill="#6b7280">温度 ℃</text>
+<rect x="200" y="262" width="670" height="40" fill="#fbfcfd" stroke="#d9dde3" rx="3"/>
+<text x="212" y="279" font-size="12" fill="#1a1a1a">唯一解：把晶化整体挪到线 A（粉体先烧到 950 ℃ 成为晶体），</text>
+<text x="212" y="295" font-size="12" fill="#1a1a1a">线 B 只做「粘」不做「烧」，全程不超过 250 ℃ —— 这样 L1 与 L2 才活得下来。</text>
+</svg>
+
+<p>如果按"三层一次敷完、再整体进炉"的思路做，这堆东西永远做不出来：<b>硅要 700 ℃ 以上才晶化，而铬酸盐钝化 400 ℃ 就分解、硅酸盐粘结剂 500 ℃ 就开裂。</b>所以工艺架构上必须是两条线：</p>
+
+<div class="eq">线 A 做完 950 ℃ 晶化 → 粉体已是晶体 → 线 B 只需要"粘住"，不需要"烧成" → 全程 ≤250 ℃，L1/L2 存活</div>
+
+<p>这也顺带解决了一个我上一页写错的条款——见 §8。</p>
+
+<h2>§6 六个控制点</h2>
+
+<table>
+<colgroup><col style="width:9%"><col style="width:20%"><col style="width:22%"><col style="width:22%"><col style="width:27%"></colgroup>
+<tr><th>编号</th><th>控制量</th><th>规格窗口</th><th>测量方法</th><th>失控的样子</th></tr>
+<tr class="hl"><td class="cp">CP1</td><td>晶化度</td><td>Raman 520 峰宽 ≤ 8 cm⁻¹，无 480 肩</td><td>Raman / XRD</td><td>κ 掉到 1.2，整层变隔热棉</td></tr>
+<tr><td class="cp">CP2</td><td>氧化层厚度</td><td>1.2–1.8 nm</td><td>椭偏 + XPS</td><td>&lt;0.8 无 SPhP 天线；&gt;5 nm 变热阻</td></tr>
+<tr class="hl"><td class="cp">CP3</td><td>ζ 电位 / 表面电荷</td><td>|ζ| ≥ 40 mV；σ ≥ 0.1 mC/m²</td><td>Zeta 电位仪 / KPFM</td><td>EPD 沉积不上；或沉上了但间隙靠静电撑不住</td></tr>
+<tr class="hl"><td class="cp">CP4</td><td>孔径中位数</td><td>20–40 nm，IQR ≤ 15 nm</td><td>压汞法 + FIB-TEM 统计 500 个</td><td>塌陷成 &lt;10 nm 或团聚成 &gt;100 nm，近场窗口丢失</td></tr>
+<tr><td class="cp">CP5</td><td>比表面保持率</td><td>干燥后 ≥ 90% 湿态</td><td>BET</td><td>干燥工艺出问题，毛细力已把孔压塌</td></tr>
+<tr><td class="cp">CP6</td><td>三层界面结合</td><td>划格 ≥ 4B；热循环 100 次无剥离</td><td>划格法 + 超声 C 扫</td><td>L3 整片脱落，堵住流道</td></tr>
+</table>
+
+<h2>§7 验收：三个能定案的实验</h2>
+
+<ol>
+<li><b>变间隙实验（最值钱的一个）。</b>用 20 / 30 / 50 / 80 nm 四种间隔球各做一根样管，其余工艺全同。若热流随 d 增加按 <b>≈1/d²</b> 掉，近场辐射机制坐实；若几乎不随 d 变，那就是相变输运，跟"小黑洞"无关。四根管的成本远低于任何理论争论。</li>
+<li><b>掉头实验（零成本）。</b>同一根管水平放、竖直正放、竖直倒放各测一次。热管有抗重力极限，性能必变；"引力耦合"应当各向同性。</li>
+<li><b>ΔT 精度实验（决定 3 万倍真伪）。</b>两支同批 K 型热电偶换成一对<b>差分热电堆 + 冰点补偿</b>，稳态 30 min。上一轮反解出他给的三个数隐含 ΔT = 1.94 K；如果换成 0.01 K 分辨率的差分测量后 ΔT 变成 15 K，那"3 万倍"当场变成 4 000 倍。</li>
+</ol>
+
+<div class="note">
+<b>还有一条只能算"半个"验收</b>：激光闪射法（LFA）测出来的 L3 层 κ 会是 10–25 W/(m·K)，看着很难看。这是<b>对的</b>——L3 是造孔层不是导热层，它的 κ 本来就不该高。器件级指标（热流 ÷ 温差 ÷ 长度）和材料级 κ 是两个口径，混在一起谈就是上一页说的"把 W/m² 写成 W/m"那个错。
+</div>
+
+<h2>§8 我改了自己上一页的两条</h2>
+
+<table>
+<colgroup><col style="width:12%"><col style="width:26%"><col style="width:27%"><col style="width:35%"></colgroup>
+<tr><th>条款</th><th>上一页写的</th><th>本页改成</th><th>为什么改</th></tr>
+<tr class="hl"><td>D5</td><td>烧结度：颈面积分数 1–5%</td><td><b>取消烧结。改为"点接触粘接 + 保留间隙"</b></td><td>上一页是按"声子走颈"写的；换成近场辐射主导后，<b>烧结会直接杀死间隙</b>。而且烧结要 700 ℃ 以上，会烧掉 L1/L2——工艺上根本走不通。现在的机械强度靠间隔球 + 单分子层粘接，不靠颈。</td></tr>
+<tr class="hl"><td>D3</td><td>间隙 5–50 nm</td><td><b>30 ± 8 nm</b></td><td>下限：&lt;10 nm 时干燥毛细力（9.6 MPa）几乎必塌，且近场增强对 d 极敏感、工艺窗口太窄；上限：&gt;50 nm 倏逝波衰减到 1/3。30 nm 是"毛细塌陷风险"与"近场增益"的平衡点，且正好是商用单分散 SiO₂ 球的货架尺寸。</td></tr>
+<tr><td>D4</td><td>氧化层 1–2 nm 是天线</td><td><b>保留，且加定量</b></td><td>SiO₂ 的 SPhP 在 9.7 μm，400 K 维恩峰 7.25 μm 落在窗口内。1.2–1.8 nm 用椭偏定，XPS Si⁴⁺/Si⁰ 判 0.8–1.2。</td></tr>
+</table>
+
+<h2>§9 这份工艺最不确定的地方</h2>
+<ul>
+<li><b>L3 的体输运到底靠什么。</b>如果它真是热管的吸液芯，30 μm 层里真正的热流由蒸汽承担，L3 只需要"造毛细 + 回液"，那这一层的 κ 高低完全不影响器件性能。这种情况下上面 B4 的厚度选择要按<b>毛细压 vs 渗透率</b>重算，不能按热渗透深度算。</li>
+<li><b>N4 与"相变输运"不能同时当主通道。</b>双声子项是晶格里的过程，相变是分子尺度的过程，两者在 38–300 ℃ 谁主导，只能靠 §7 的变间隙实验判。我倾向于：<b>界面由 N1+N4 管，体输运由相变管</b>——这样两种读法各就各位，不打架。</li>
+<li><b>表面电荷在真空里的寿命。</b>没有离子补偿，电荷可以存很久，但也意味着粉末是静电危险源；同时若管内有微量水，电荷会被屏蔽掉，N1 的整条推理前提就没了。<b>干燥与真空保持是这条工艺线的命门。</b></li>
+</ul>
+
+<hr>
+<p class="src">数值均由脚本重算：P<sub>vdW</sub>=A/(6πd³)（A=2×10⁻¹⁹ J）、σ=√(2ε₀P)、Laplace 压 2γ/r（水 γ=0.072 N/m）、n<sub>B</sub>=1/(e<sup>hν/k<sub>B</sub>T</sup>−1)（T=400 K，k<sub>B</sub>T/h=8.335 THz）、热扩散长度 √(αt)（硅 α=9.2×10⁻⁵ m²/s）。常数取 CODATA 2018。</p>
+
+</div>
+
+<style>
+#qc-supp{max-width:1080px;margin:0 auto;padding:40px 32px 72px;background:#ffffff;color:#1a1a1a;
+ font-family:"Source Han Serif SC","Songti SC","SimSun",Georgia,serif;font-size:16px;line-height:1.78;
+ border-top:2px solid #1a1a1a}
+#qc-supp *{box-sizing:border-box}
+#qc-supp h2{font-size:20px;margin:8px 0 14px;padding-bottom:8px;border-bottom:2px solid #1a1a1a;font-weight:700;color:#1a1a1a}
+#qc-supp h3{font-size:16px;margin:22px 0 8px;font-weight:700;color:#1a1a1a}
+#qc-supp p{margin:10px 0}
+#qc-supp table{border-collapse:collapse;width:100%;margin:14px 0 6px;font-size:14.5px;table-layout:fixed}
+#qc-supp th,#qc-supp td{border:1px solid #d9dde3;padding:9px 11px;text-align:left;vertical-align:top;white-space:normal;word-break:break-word}
+#qc-supp th{background:#f7f8fa;font-weight:700;font-size:13.5px}
+#qc-supp td.mono,#qc-supp code{font-family:"Cascadia Mono",Consolas,monospace;font-size:13.5px}
+#qc-supp tr.hl td{background:#fbeceb}
+#qc-supp tr.ok td{background:#e6f4ee}
+#qc-supp tr.warn td{background:#fdf3e0}
+#qc-supp tr.key td{background:#e8f0fa}
+#qc-supp .eq{background:#f7f8fa;border-left:3px solid #1a1a1a;padding:12px 16px;margin:14px 0;
+ overflow-x:auto;font-family:"Cascadia Mono",Consolas,monospace;font-size:14px;line-height:1.9}
+#qc-supp .note{border:1px solid #d9dde3;background:#f7f8fa;padding:14px 18px;margin:16px 0;font-size:14.5px}
+#qc-supp .verdict{border:2px solid #1a1a1a;padding:16px 20px;margin:20px 0;background:#ffffff}
+#qc-supp .src{font-size:12.5px;color:#6b7280;margin-top:10px}
+#qc-supp .tag{display:inline-block;padding:1px 7px;border-radius:3px;font-size:12.5px;
+ font-family:-apple-system,"Microsoft YaHei",sans-serif}
+#qc-supp .t-b{background:#e8f0fa;color:#1f5fa8}
+#qc-supp .t-g{background:#e6f4ee;color:#1a6b4a}
+#qc-supp .t-r{background:#fbeceb;color:#a02c2c}
+#qc-supp .t-a{background:#fdf3e0;color:#8a5a00}
+#qc-supp .navbox{border:1px solid #d9dde3;background:#f7f8fa;padding:12px 16px;margin:22px 0 0;
+ font-size:14px;font-family:-apple-system,"Microsoft YaHei",sans-serif;line-height:2.1}
+#qc-supp .navbox a{color:#1f5fa8;text-decoration:none;border-bottom:1px solid #b9cde6;margin-right:14px;white-space:nowrap}
+#qc-supp .navbox a:hover{background:#e8f0fa}
+#qc-supp ul,#qc-supp ol{margin:10px 0 10px 22px;padding:0}
+#qc-supp li{margin:6px 0}
+</style>
+
+<div id="qc-supp">
+
+<h2>补录（2026-11-10）：200 MHz 谐振条款（新增控制点 D7）</h2>
+<p>《关于渠老科技.txt》第 22 行给出「分子震荡（频率 <b>2 亿次以上/秒</b>）摩擦反冲，以<b>正弦波</b>为传热形式」；笔记第 52 行又提「2³2⁶2⁹ 的<b>驻波节点聚焦</b>原理」。把这两个数放进硅的声速里算，得到一组<b>可直接做实验</b>的尺度。</p>
+<table>
+<colgroup><col style="width:34%"><col style="width:20%"><col style="width:46%"></colgroup>
+<tr><th>量</th><th>复算</th><th>对工艺的含义</th></tr>
+<tr class="key"><td>Si [100] 纵波声速</td><td class="mono">8 434.8 m/s</td><td>√(c₁₁/ρ)，c₁₁=165.7 GPa、ρ=2 329 kg/m³</td></tr>
+<tr class="key"><td>λ<sub>L</sub> @ 200 MHz</td><td class="mono">42.17 μm</td><td>横波 λ<sub>T</sub>=29.23 μm（v<sub>T</sub>=5 846.2 m/s）</td></tr>
+<tr class="key"><td>半波腔长 L=v/(2f)</td><td class="mono">21.09 μm</td><td><b>这才是「驻波节点」对应的结构尺度</b></td></tr>
+<tr class="warn"><td>30 nm 间隙对应频率</td><td class="mono">0.195 THz</td><td>与 200 MHz 差约 1 000 倍；<b>两者不是同一件事</b>，D3 的 30±8 nm 不变</td></tr>
+<tr><td>Si 光学声子</td><td class="mono">15.6 THz</td><td>比 200 MHz 高 <b>78 000 倍</b> → 「分子震荡」并非分子振动，是超声/热声频段</td></tr>
+<tr><td>1 m 管声学基频</td><td class="mono">4 217.4 Hz</td><td>200 MHz 相当于第 <b>47 422</b> 阶谐波</td></tr>
+</table>
+<div class="eq">驻波量子化： k<sub>n</sub> L = nπ　⇒　λ<sub>n</sub> = 2L/n　⇒　f<sub>n</sub> = n·v/(2L)</div>
+<div class="note"><b>D7（新增，只加不减）：</b>EPD 成膜并超临界 CO₂ 干燥后，用 200 MHz 超声换能器扫频（含 4 217 Hz 基频及其谐波），同步测等效热导；若 κ<sub>eff</sub> 在 <code>k<sub>n</sub>L=nπ</code> 的谐振阶出现可重复峰值，则「驻波节点／整数倍对齐」这一条<b>从笔记变成可验收的工艺参数</b>。<br>
+<b>边界：</b>D7 不改动 D1（先晶化）、D2（200–500 nm）、D3（30±8 nm）、D4（1.2–1.8 nm SiO₂）、D5（取消烧结）、D6（超临界干燥、禁常规烘干）；L1 贴钢 / L2 过渡 / <b>L3 黑粉面向工质</b> 的层序一律不变。200 MHz 属外场驱动，<b>不是粉体本征振动</b>，因此不构成新增热源。<br>
+八条实现路径与判决实验见 <a href="AAA_熵旋真正内核_相干手性熵流CCEF.html">真正内核页</a> §10、§11。</div>
+
+<div class="navbox"><b>本轮全站导航（2026-11-10 补强）：</b><br><a href="AAA_熵旋真正内核_相干手性熵流CCEF.html">本页·真正内核</a><a href="AAA_五个正统对应物_从渗流到声子视界.html">五个正统对应物</a><a href="AAA_公式规范版_量纲校准与最合理形式.html">公式规范版</a><a href="AAA_合盘文档判读_十二处纠正与六处补强.html">合盘文档判读</a><a href="AAA_熵棒三层复合工艺规格书_N1有效荷数与N4声子占据.html" style="font-weight:700;border-bottom:2px solid #1f5fa8">三层复合工艺</a><a href="AAA_母式作为设计公理_量子态编程熵棒.html">母式设计公理</a><a href="AAA_熵旋定律全面评估与手稿链式等号破译.html">全面评估与破译</a><a href="AAA_渠玉芝教授资料_公式全量整理与传统物理对照.html">公式全量台账</a><a href="AAA_从工程近似到严格理论_两本书的跨度.html">两本书的跨度</a></div>
+<p class="src">本补强块于 2026-11-10 追加，正文原有内容与脚本未作任何改动；数值见 <code>E:/Temp/_qu_yuanbao/qv4/calc_ccef.json</code>。</p>
+</div>
+
+
+<style>
+#qc-supp2{max-width:1080px;margin:0 auto;padding:40px 32px 72px;background:#ffffff;color:#1a1a1a;
+ font-family:"Source Han Serif SC","Songti SC","SimSun",Georgia,serif;font-size:16px;line-height:1.78;
+ border-top:2px solid #1a1a1a}
+#qc-supp2 *{box-sizing:border-box}
+#qc-supp2 h2{font-size:20px;margin:8px 0 14px;padding-bottom:8px;border-bottom:2px solid #1a1a1a;font-weight:700;color:#1a1a1a}
+#qc-supp2 h3{font-size:16px;margin:22px 0 8px;font-weight:700;color:#1a1a1a}
+#qc-supp2 p{margin:10px 0}
+#qc-supp2 table{border-collapse:collapse;width:100%;margin:14px 0 6px;font-size:14.5px;table-layout:fixed}
+#qc-supp2 th,#qc-supp2 td{border:1px solid #d9dde3;padding:9px 11px;text-align:left;vertical-align:top;white-space:normal;word-break:break-word}
+#qc-supp2 th{background:#f7f8fa;font-weight:700;font-size:13.5px}
+#qc-supp2 td.mono,#qc-supp2 code{font-family:"Cascadia Mono",Consolas,monospace;font-size:13.5px}
+#qc-supp2 tr.hl td{background:#fbeceb}
+#qc-supp2 tr.ok td{background:#e6f4ee}
+#qc-supp2 tr.warn td{background:#fdf3e0}
+#qc-supp2 tr.key td{background:#e8f0fa}
+#qc-supp2 .eq{background:#f7f8fa;border-left:3px solid #1a1a1a;padding:12px 16px;margin:14px 0;
+ overflow-x:auto;font-family:"Cascadia Mono",Consolas,monospace;font-size:14px;line-height:1.9}
+#qc-supp2 .note{border:1px solid #d9dde3;background:#f7f8fa;padding:14px 18px;margin:16px 0;font-size:14.5px}
+#qc-supp2 .verdict{border:2px solid #1a1a1a;padding:16px 20px;margin:20px 0;background:#ffffff}
+#qc-supp2 .src{font-size:12.5px;color:#6b7280;margin-top:10px}
+#qc-supp2 .tag{display:inline-block;padding:1px 7px;border-radius:3px;font-size:12.5px;
+ font-family:-apple-system,"Microsoft YaHei",sans-serif}
+#qc-supp2 .t-b{background:#e8f0fa;color:#1f5fa8}
+#qc-supp2 .t-g{background:#e6f4ee;color:#1a6b4a}
+#qc-supp2 .t-r{background:#fbeceb;color:#a02c2c}
+#qc-supp2 .t-a{background:#fdf3e0;color:#8a5a00}
+#qc-supp2 .navbox{border:1px solid #d9dde3;background:#f7f8fa;padding:12px 16px;margin:22px 0 0;
+ font-size:14px;font-family:-apple-system,"Microsoft YaHei",sans-serif;line-height:2.1}
+#qc-supp2 .navbox a{color:#1f5fa8;text-decoration:none;border-bottom:1px solid #b9cde6;margin-right:14px;white-space:nowrap}
+#qc-supp2 .navbox a:hover{background:#e8f0fa}
+#qc-supp2 ul,#qc-supp2 ol{margin:10px 0 10px 22px;padding:0}
+#qc-supp2 li{margin:6px 0}
+</style>
+
+<div id="qc-supp2">
+
+<h2>补录（2026-11-10 第三轮）：D8 / D9 / D10 三条实质修订</h2>
+<p>老师本轮重贴了「量子热超导介质物理特性」三大作用原文。逐句回看后，<b>本页有三个控制点真的要改</b>，不是只加索引。原正文（含上一轮 D7 补录）一字未动，以下为追加的修订条款。</p>
+<table>
+<colgroup><col style="width:8%"><col style="width:25%"><col style="width:33%"><col style="width:34%"></colgroup>
+<tr><th>条款</th><th>原规格</th><th>修订后</th><th>依据</th></tr>
+<tr class="hl"><td class="mono">D8</td><td>B2 只写「浸涂 80 ℃/30 min，功能是抑制 H₂/O₂」</td><td>补 <b>S2 开口水解 + S3 排氧验收</b>：配方里的 Na₂O₂ 是<b>产氧源</b>，重铬酸盐才是抑氢剂；开口状态 110 ℃ 保温至放气停止，残氧 &lt;66 Pa 才可封管</td><td><code>2Na₂O₂+2H₂O→4NaOH+O₂↑</code>；5 g 在 30 mL / 100 ℃ 造 <b>3.316 MPa</b> 氧分压，是 38 ℃ 工质压的 <b>418 倍</b></td></tr>
+<tr class="hl"><td class="mono">D9</td><td>B4 湿膜 25–35 μm，按<b>热渗透深度</b>选</td><td>改按 <code>λ(L)/2 = 21.08 μm</code> 选，取 <b>21±3 μm</b>；热渗透深度降为次要约束</td><td>原文「R 的震荡速率」＋200 MHz ⇒ <code>f·λ=v_s=8433.02 m/s</code>，λ=42.165 μm；旧值偏 +18.6% / +42.3% / +66.0%，<b>均不在驻波节点上</b></td></tr>
+<tr class="key"><td class="mono">D10</td><td>无此步；B8 直接封管</td><td>B8 之前插入 <b>S7.5 开口预跑合</b>：38 → 70 → 110 ℃ 各 2 h，同步 RGA，放气速率降到首轮 5% 以下才放行</td><td>超氧化物／水合体系首次升温会放气与脱水；若封管后才首跑，这批气永久成为 NCG，出厂标定与首次开机必然不符</td></tr>
+<tr class="ok"><td class="mono">不变</td><td colspan="3">D1 先晶化 / D2 200–500 nm / D3 30±8 nm / D4 1.2–1.8 nm SiO₂ / D5 取消烧结 / D6 超临界干燥、禁常规烘干 / D7 200 MHz 扫频 / <b>L1 贴钢 → L2 过渡 → L3 黑粉最里层</b>　全部保留</td></tr>
+</table>
+<div class="eq">新增路线乙（MIC 单线，推荐打样）：粉体掺 Al 0.5–2 at% → 上管后 <b>170–200 ℃ / 30–60 min / N₂</b> 一步晶化<br>
+文献（联网核实）：Al 诱导晶化 165–170 ℃、Au 130 ℃、Al₂Cu≈300 ℃、Ni 380 ℃、Cu 485 ℃；本征 a-Si 需 650–800 ℃<br>
+⇒ 全线 ≤200 ℃，本页「线 B 只粘不烧 ≤250 ℃」的热预算冲突被绕开，工序 9 步减到 6 步</div>
+<div class="note"><b>为什么 L1 不能省：</b>Schikorr 反应 <code>3Fe+4H₂O→Fe₃O₄+4H₂↑</code>，1 g Fe 产 0.023876 mol H₂，产生 1 mmol H₂ 只需腐蚀 <b>41.88 mg</b> 铁；而 1 mmol 不凝氢在 70 ℃、1 cm² 流道能堵 <b>0.918 m</b> 冷凝段。文献确认铬酸盐是传统有效缓蚀剂（pH 6–11、≤200 ℃）——<b>渠老这一条工程直觉与配方都是对的</b>，只是缺了排气工序。原文「使铁原子处于分解状态」应读作「铬酸盐阳极钝化使 Fe 失去催化析氢活性」。</div>
+<p>完整再判读、S0–S9 工序表与四个不可逆闸门见 <a href="AAA_三大作用再判读_次第生产熵棒.html">《三大作用再判读 · 次第生产熵棒》</a> §8–§11。</p>
+
+<div class="navbox"><b>全站导航（2026-11-10 三大作用再判读）：</b><br><a href="AAA_三大作用再判读_次第生产熵棒.html">本页·三大作用再判读</a><a href="AAA_熵棒三层复合工艺规格书_N1有效荷数与N4声子占据.html" style="font-weight:700;border-bottom:2px solid #1f5fa8">三层复合工艺</a><a href="AAA_熵旋真正内核_相干手性熵流CCEF.html">真正内核·CCEF</a><a href="AAA_五个正统对应物_从渗流到声子视界.html">五个正统对应物</a><a href="AAA_公式规范版_量纲校准与最合理形式.html">公式规范版</a><a href="AAA_合盘文档判读_十二处纠正与六处补强.html">合盘文档判读</a><a href="AAA_母式作为设计公理_量子态编程熵棒.html">母式设计公理</a><a href="AAA_熵旋定律全面评估与手稿链式等号破译.html">全面评估与破译</a><a href="AAA_渠玉芝教授资料_公式全量整理与传统物理对照.html">公式全量台账</a><a href="AAA_从工程近似到严格理论_两本书的跨度.html">两本书的跨度</a><a href="../33_龙旋一号除霾/AAA_龙旋一号_负离子发生器与微观水溶液喷雾_工程规格书.html">龙旋一号·负离子规格书</a></div>
+<p class="src">本补录块于 2026-11-10 追加；原有正文与上一轮 #qc-supp 块未作任何改动。数值见 <code>E:/Temp/_qu_yuanbao/qv5/calc_qv5.json</code>。</p>
+</div>
+</body>
+</html>

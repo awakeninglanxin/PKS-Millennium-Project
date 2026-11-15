@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>五个正统对应物：从渗流到声子视界 —— 渠氏"熵棒"直觉的合法落点</title>
+<style>
+:root{
+  --ink:#1a1a1a; --ink2:#3d4148; --ink3:#6b7280;
+  --line:#d9dde3; --line2:#eef1f5;
+  --bg:#ffffff; --bg2:#f7f8fa;
+  --blue:#1f5fa8; --blue2:#e8f0fa;
+  --green:#1a6b4a; --green2:#e6f4ee;
+  --red:#a02c2c; --red2:#fbeceb;
+  --amber:#8a5a00; --amber2:#fdf3e0;
+  --violet:#5b3a8a; --violet2:#f0eaf9;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Source Han Serif SC","Songti SC","SimSun",Georgia,serif;
+  font-size:16px; line-height:1.78; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px; margin:0 auto; padding:48px 32px 96px}
+h1{font-size:27px; line-height:1.45; margin:0 0 6px; font-weight:700; letter-spacing:.2px}
+.sub{color:var(--ink3); font-size:14px; margin-bottom:28px; font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+h2{font-size:20px; margin:52px 0 14px; padding-bottom:8px; border-bottom:2px solid var(--ink); font-weight:700}
+h3{font-size:16.5px; margin:28px 0 8px; font-weight:700; color:var(--ink)}
+h4{font-size:15px; margin:18px 0 6px; font-weight:700; color:var(--ink2)}
+p{margin:10px 0}
+small{font-size:13px; color:var(--ink3)}
+code,.mono{font-family:"Cascadia Mono",Consolas,"Courier New",monospace; font-size:14px}
+.eq{
+  background:var(--bg2); border-left:3px solid var(--ink);
+  padding:12px 16px; margin:14px 0; overflow-x:auto;
+  font-family:"Cascadia Mono",Consolas,monospace; font-size:14px; line-height:1.9;
+}
+table{border-collapse:collapse; width:100%; margin:14px 0 6px; font-size:14.5px; table-layout:fixed}
+th,td{border:1px solid var(--line); padding:9px 11px; text-align:left; vertical-align:top; white-space:normal; word-break:break-word}
+th{background:var(--bg2); font-weight:700; font-size:13.5px}
+td.num,.mono{font-family:"Cascadia Mono",Consolas,monospace; font-size:13.5px}
+tr.hl td{background:var(--red2)}
+tr.ok td{background:var(--green2)}
+tr.warn td{background:var(--amber2)}
+.note{border:1px solid var(--line); background:var(--bg2); padding:14px 18px; margin:16px 0; font-size:14.5px}
+.note b{color:var(--ink)}
+.tag{display:inline-block; padding:1px 7px; border-radius:3px; font-size:12.5px; font-family:-apple-system,"Microsoft YaHei",sans-serif; white-space:normal}
+.t-b{background:var(--blue2); color:var(--blue)}
+.t-g{background:var(--green2); color:var(--green)}
+.t-r{background:var(--red2); color:var(--red)}
+.t-a{background:var(--amber2); color:var(--amber)}
+.t-v{background:var(--violet2); color:var(--violet)}
+
+/* 能力图 */
+.chart{margin:18px 0 8px; font-family:-apple-system,"Microsoft YaHei",sans-serif}
+.crow{display:flex; align-items:center; height:30px; border-bottom:1px solid var(--line2)}
+.clab{width:190px; flex:none; font-size:13.5px; color:var(--ink2); text-align:right; padding-right:12px}
+.ctrack{position:relative; flex:1; height:30px; background:linear-gradient(to right,var(--line2) 1px,transparent 1px) 0 0/11.111% 100%}
+.cbar{position:absolute; top:9px; height:12px; border-radius:2px}
+.cval{width:118px; flex:none; font-size:12.5px; color:var(--ink3); padding-left:10px; font-family:"Cascadia Mono",monospace}
+.caxis{display:flex; margin-left:190px; margin-right:118px; border-top:1px solid var(--line); padding-top:4px}
+.caxis span{flex:1; text-align:left; font-size:11.5px; color:var(--ink3); font-family:"Cascadia Mono",monospace}
+.legend{font-size:13px; color:var(--ink3); margin:10px 0 0 190px; font-family:-apple-system,"Microsoft YaHei",sans-serif}
+.legend i{display:inline-block; width:12px; height:9px; margin:0 4px 0 14px; border-radius:2px; vertical-align:middle}
+ol,ul{margin:10px 0 10px 22px; padding:0}
+li{margin:6px 0}
+.src{font-size:12.5px; color:var(--ink3); margin-top:4px}
+.verdict{border:2px solid var(--ink); padding:16px 20px; margin:20px 0; background:#fff}
+.verdict p{margin:6px 0}
+hr{border:none; border-top:1px solid var(--line2); margin:32px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>五个正统对应物：从渗流到声子视界</h1>
+<div class="sub">渠氏"打开无数小黑洞让热量瞬间穿过"这句直觉的合法落点 · 2026-11-09 · 承接上一轮"黑粉＝无定形硅／整根棒≈热管"的判读</div>
+
+<div class="note">
+<b>老师起的那句话我完全接受，只加一句延展：</b>五个对应物里，<b>四个是"路由/增强"，一个是"陷阱"</b>——没有一个真正提供"无阻通道"。这不是它们不够强，而是"无阻"这件事在物理里只有一个正主：<b>弹道输运</b>，而弹道要求样品尺度小于平均自由程（硅在 300 K 只有 32 nm）。一粒 500 nm 的粉、一根 1 m 的管，永远进不了这个区间。
+</div>
+
+<h2>§0 先把他的三个数对齐，再谈机制</h2>
+
+<p>渠老的成品页上并排写着三个数：<b>传热系数 14 MW/(m·℃)</b>、<b>热密度 27.2 MW/㎡</b>、<b>是银的 3 万倍</b>。上一轮我把它们当成三个独立的吹牛，这一轮对了一下——<b>它们互相自洽到 1%</b>，说明不是随手写的。</p>
+
+<table>
+<colgroup><col style="width:22%"><col style="width:14%"><col style="width:64%"></colgroup>
+<tr><th>他给的数</th><th>单位身份</th><th>要让这个数成立，必须同时为真</th></tr>
+<tr><td class="mono">14 MW/(m·℃)</td><td>κ，导热系数</td><td>1 m 长样品 + 温差 1.94 K + 热流 27.2 MW/m²</td></tr>
+<tr><td class="mono">27.2 MW/㎡</td><td>q，热流密度</td><td>Φ10 mm×1 m 内壁面积 0.0314 m² → <b>总功率 0.854 MW</b></td></tr>
+<tr class="ok"><td class="mono">银的 3 万倍</td><td>比值</td><td>14×10⁶ ÷ 429 = <b>32 634</b> ✓ 自洽；若用 27.2e6÷429 = 63 403（即红笔的"6.2 万倍"）</td></tr>
+</table>
+
+<p>反过来解：<code>1.943 K × 14 MW/(m·℃) ÷ 1 m = 27.2 MW/m²</code>。<b>三个数锁死同一件事——他测到的温差是 1.94 K。</b></p>
+
+<div class="verdict">
+<p><b>全部"3 万倍"的重量，压在一个 1.94 K 的读数上。</b></p>
+<p>K 型热电偶单支误差 ±1.1 K（或 ±0.4% 读数取大）；两支配对做差，合成不确定度约 ±1.6 K。1.94 K 的信号配 ±1.6 K 的噪声，<b>信噪比约 1.2 : 1</b>。</p>
+<p>如果真实温差是 20 K 而不是 1.94 K，同一个装置立刻变成 <b>3 000 倍</b>；如果是 200 K，就是 <b>300 倍</b>。这就是红笔那句"<b>之前量程有限，最新实测最高 6.2 万倍</b>"的真实内容——<b>仪器越好，测到的 ΔT 越接近噪声地板，比值就越大</b>。这不是材料在进步，是分母在缩小。</p>
+</div>
+
+<p>所以下面五节的意义就明确了：<b>不是问"哪个机制能做到 3 万倍"，而是问"哪个机制能把 h 推到 1.40×10⁷ W/(m²·K)"</b>（因为 27.2e6 ÷ 1.943 = 1.40×10⁷，即 9.6×10⁵ 倍黑体）。这个数才是要打的靶。</p>
+
+<h2>§1 五张身份牌</h2>
+
+<table>
+<colgroup><col style="width:15%"><col style="width:23%"><col style="width:20%"><col style="width:21%"><col style="width:21%"></colgroup>
+<tr><th>对应物</th><th>数学骨架</th><th>它能给的量级</th><th>它给不了的</th><th>300–600 K 可观测?</th></tr>
+<tr>
+<td><b>渗流网络</b></td>
+<td>κ ∝ (φ−φ<sub>c</sub>)<sup>t</sup>，t≈1.6–2.0（3D 普适）</td>
+<td>松散粉床 0.2–2；压实 2–10；烧结颈 20–80 <b>W/(m·K)</b></td>
+<td>天花板由"颈"决定，不由填料本体决定</td>
+<td><span class="tag t-g">是，且有真突变</span></td>
+</tr>
+<tr>
+<td><b>变换热学</b></td>
+<td>稳态 Laplace 形式不变：κ′ = JκJᵀ/det J</td>
+<td>任意重排热流路径，cloak / concentrator / rotator</td>
+<td><b>不加速</b>。椭圆型方程没有"波速"可改</td>
+<td><span class="tag t-g">是，但只改路由</span></td>
+</tr>
+<tr class="hl">
+<td><b>近场辐射</b></td>
+<td>倏逝波隧穿，d ≪ λ<sub>T</sub>；q ∝ 1/d²</td>
+<td>h 可达 10⁵–10⁶ W/(m²K)，超黑体极限 10³–10⁴ 倍</td>
+<td>只在 nm 级间隙里成立，一微米外就退化成黑体</td>
+<td><span class="tag t-g">是，唯一能破黑体极限</span></td>
+</tr>
+<tr>
+<td><b>拓扑声子</b></td>
+<td>能带拓扑不变量 → 边界态，背散射免疫</td>
+<td>相位不被无序打散；κ 仍受非谐（Umklapp）限制</td>
+<td><b>保护的是相位，不是能流</b>。不保护非弹性散射</td>
+<td><span class="tag t-a">理论成立，工程无增益</span></td>
+</tr>
+<tr class="warn">
+<td><b>声学黑洞</b></td>
+<td>T<sub>H</sub> = ħκ<sub>s</sub>/(2πk<sub>B</sub>)，κ<sub>s</sub>=|dv/dx|</td>
+<td>BEC 声子视界，T<sub>H</sub> ~ nK，2016 已实测 Hawking 辐射</td>
+<td><b>视界是"只进不出"的汇，不是"无阻通过"的管</b></td>
+<td><span class="tag t-r">否，被 10⁹ 倍热噪声淹没</span></td>
+</tr>
+</table>
+
+<h2>§2 渗流：他的直觉在这里最准，但倍数量级差 5 个 0</h2>
+
+<p>"φ 越过 φ<sub>c</sub> 时 κ 突变，无数小通道一下子打通"——<b>这句话本身就是渗流理论的标准叙述</b>，一点没错。3D 连续渗流的临界指数 t 是普适的 1.6–2.0，指数确实是个"突跳"，不是渐变。</p>
+
+<p>问题出在跳多高。<b>粉末床的瓶颈不在颗粒内部，在颈。</b>两个半径 a 的球，接触半径 r<sub>c</sub> 的收缩热阻给的是单点热导 <code>G ≈ 2κ<sub>s</sub>r<sub>c</sub></code>；整床的等效 κ 由"单位长度上有多少个颈 × 每个颈多粗"决定，和颗粒本身是 150 还是 2200 关系不大。这就是为什么：</p>
+
+<ul>
+<li>松散硅粉床：<b>0.2–2 W/(m·K)</b>——比空气好一点，比木头差不多；</li>
+<li>压到 φ=0.6：<b>2–10</b>；</li>
+<li>烧结出真颈：<b>20–80</b>；</li>
+<li>单晶本体：<b>150</b>；金刚石：<b>2 200</b>；⁴⁰Si 同位素纯化：<b>5 000+</b>。</li>
+</ul>
+
+<div class="note">
+<b>顺带纠上一轮我自己的一个错。</b>我上次说"声子热导硬上限 κ≲C<sub>v</sub>v<sub>s</sub>a/3，量级 10³"。<b>这个公式带 a 算出来是"下限"不是"上限"</b>：C<sub>v</sub>·v·a/3 = 1.66e6 × 8 433 × 0.235e-9 / 3 = <b>1.10 W/(m·K)</b>——这是 Einstein 极小热导，正是无定形固体的量级，不是天花板。真天花板是实有材料：金刚石 2 200、同位素纯硅 5 000+。<br>
+结论不变（14 MW/(m·K) 仍是金刚石的 <b>6 364 倍</b>），但理由要换成"实有材料极限"，不能写成"理论硬上限"。<b>公式没错，是我把最小当成了最大。</b>
+</div>
+
+<h3>这里冒出一个更尖锐的事实：他选的是硅的最差形态</h3>
+
+<p>文件明写"<b>暗棕色无定型粉末</b>"。无定形硅的 κ 约 <b>1.0–1.5 W/(m·K)</b>，比单晶硅低 <b>100 倍</b>——因为它的声子平均自由程被压到原子间距，正好落在上面那个 Einstein 极小值上。</p>
+
+<div class="eq">a-Si κ ≈ 1.2 W/(m·K)   ←→   c-Si κ = 150 W/(m·K)   ←→   14 MW/(m·K) = 9.3×10⁶ × a-Si</div>
+
+<p>也就是说：<b>按他自己给的物性描述，"黑粉"是本文件里最不导热的那一层</b>。它不是超导层，它是保温棉。要让这堆粉有任何传热意义，第一道工序必须是<b>晶化</b>（>700 ℃ 退火或激光晶化），而文件里从头到尾没有这一步。</p>
+
+<h2>§3 变换热学：能改路径，改不了速度</h2>
+
+<p>热斗篷的标准解（二维圆柱，内外半径 R₁、R₂）：</p>
+
+<div class="eq">κ<sub>r</sub> = κ₀ · (r − R₁)/r ,    κ<sub>θ</sub> = κ₀ · r/(r − R₁)</div>
+
+<p>内边界处 κ<sub>r</sub>→0、κ<sub>θ</sub>→∞，热流绕着内腔走。热聚集器、旋转器同理。这套东西是真的，实验也做出来了（天然材料层状交替即可近似各向异性）。</p>
+
+<p><b>但它对"熵棒"帮不上忙，原因是一条结构性的事实：</b>变换热学建立在<b>稳态热传导方程</b>上，那是椭圆型方程，<b>没有波速这个参数</b>。你可以把热流从 A 处赶到 B 处，却不能让它提前到达。热斗篷做的是"改变流线形状"，不是"提高通过速率"。类比一下：它能设计水管走向，不能提高水速。</p>
+
+<p>真要提速，只有两条路：<b>提高 κ</b>（回到 §2 的天花板），或者<b>换载体</b>（声子→光子，见 §4；或显热→潜热，见上一轮的热管判读）。</p>
+
+<h2>§4 近场辐射：五个里唯一真正破了黑体极限的，也是唯一撑得起"小黑洞"字面意思的</h2>
+
+<p>远场（间距 d ≫ λ<sub>T</sub>）只能走传播模，热流被 Stefan–Boltzmann 钉死。间距压到 d ≪ λ<sub>T</sub> 时，<b>倏逝模可以隧穿</b>，通道数不再受真空态密度限制，这件事在实验上已经做到超黑体极限 10³–10⁴ 倍（SiC、SiO₂、hBN、石墨烯体系都有报道）。</p>
+
+<table>
+<colgroup><col style="width:26%"><col style="width:18%"><col style="width:18%"><col style="width:38%"></colgroup>
+<tr><th>量</th><th>T = 300 K</th><th>T = 400 K</th><th>说明</th></tr>
+<tr><td>维恩峰 λ<sub>T</sub></td><td class="num">9.66 μm</td><td class="num">7.25 μm</td><td>近场条件：d ≪ λ<sub>T</sub>，即 d &lt; 100 nm 起效</td></tr>
+<tr><td>黑体换热系数 h<sub>bb</sub>=4σT³</td><td class="num">6.12 W/(m²K)</td><td class="num">14.52 W/(m²K)</td><td>远场上限，小得可怜</td></tr>
+<tr><td>增强 10³ 倍</td><td colspan="2" class="num">h = 1.45×10⁴ W/(m²K)</td><td>d ≈ 50–100 nm 常见区间</td></tr>
+<tr class="ok"><td>增强 10⁴ 倍</td><td colspan="2" class="num">h = 1.45×10⁵ W/(m²K)</td><td>d ≈ 10 nm；ΔT=30 K 时 q = <b>4.35 MW/m²</b></td></tr>
+<tr><td>增强 10⁵ 倍</td><td colspan="2" class="num">h = 1.45×10⁶ W/(m²K)</td><td>d &lt; 5 nm，需 hBN/石墨烯等离激元助阵</td></tr>
+<tr class="hl"><td>要够 27.2 MW/m²</td><td colspan="2" class="num">需 6.25×10⁴ 倍 @ΔT=30 K</td><td>或 1.87×10⁴ 倍 @ΔT=100 K —— <b>极端，但不是超物理</b></td></tr>
+</table>
+
+<p><b>这就是"小黑洞"最像的物理解释，而且比我上一轮给的"热管"更贴字面：</b>他说的"洞"根本不是黑洞，是<b>颗粒之间的纳米间隙</b>；"瞬间穿过"不是超光速，是<b>光子隧穿</b>——光子穿隙不需要匹配声学阻抗，也不受 Umklapp 散射管辖，在 d ≪ λ 时几乎是弹道的。</p>
+
+<div class="note">
+<b>但必须把两个单位掰开，这是全部混乱的源头：</b><br>
+· <b>间隙</b>用 h（W/(m²·K)）衡量，10⁵–10⁶ 很了不起；<br>
+· <b>体材料</b>用 κ（W/(m·K)）衡量，二者差一个长度因子：<b>κ<sub>等效</sub> = h × L</b>。<br>
+把 h = 10⁶ 摊到 1 mm 厚的涂层上，κ<sub>等效</sub> 只有 10³ W/(m·K)；摊到 1 m 长的管子上，才是 10⁶。<b>渠老把 W/m² 写成 W/m，中间那个长度被他一起吃掉了</b>——这是 3 万倍这个数最可能的出处。
+</div>
+
+<h2>§5 拓扑声子：保护相位，不保护热量</h2>
+
+<p>声子拓扑绝缘体的边界态确实背散射免疫，这是好物理，实验也做出来了（力学/声学超晶格）。但"无背散射"这四个字被过度解读了：</p>
+
+<ul>
+<li>拓扑保护的是<b>弹性背散射</b>（对称性允许的微扰），<b>不保护非弹性散射</b>。300–600 K 下热阻的绝对主力是声子-声子 Umklapp，它破坏的是相位，拓扑管不着。</li>
+<li>量子化热导 G<sub>Q</sub> = π²k<sub>B</sub>²T/3h，300 K 时 <b>2.84×10⁻¹⁰ W/K 每通道</b>。通道数不是瓶颈，瓶颈是平均自由程。</li>
+<li>硅在 300 K 的声子平均自由程 l = 3κ/(C<sub>v</sub>v) = 3×150/(1.66e6×8433) = <b>32 nm</b>。要进入弹道区，样品必须薄于 32 nm；粉是 500 nm，管是 1 m，差 4–7 个量级。</li>
+</ul>
+
+<p>结论：<b>拓扑边界态能让声子"不回头"，但不能让声子"不撞车"。</b>在常温体材料里，它给不出可测的 κ 增益。</p>
+
+<h2>§6 声学黑洞：方向反了，而且温度低到看不见</h2>
+
+<p>这是五个里概念上最贴切、物理上最不成立的一个，值得单独说清。</p>
+
+<h3>(a) 它冷到不可观测</h3>
+<div class="eq">T<sub>H</sub> = ħκ<sub>s</sub> / (2πk<sub>B</sub>)  ,  κ<sub>s</sub> = |dv/dx|<sub>horizon</sub></div>
+<table>
+<colgroup><col style="width:40%"><col style="width:30%"><col style="width:30%"></colgroup>
+<tr><th>流速梯度 κ<sub>s</sub></th><th>Hawking 温度 T<sub>H</sub></th><th>对比</th></tr>
+<tr><td class="num">10⁴ s⁻¹</td><td class="num">1.22×10⁻⁸ K</td><td>12 nK</td></tr>
+<tr><td class="num">10⁶ s⁻¹</td><td class="num">1.22×10⁻⁶ K</td><td>1.2 μK</td></tr>
+<tr><td class="num">10⁸ s⁻¹</td><td class="num">1.22×10⁻⁴ K</td><td>0.12 mK</td></tr>
+<tr class="hl"><td class="num">工作温度</td><td class="num">300–600 K</td><td><b>比 T<sub>H</sub> 高 10⁷–10⁹ 倍</b></td></tr>
+</table>
+<p>Steinhauer 2016 在 BEC 里测到 Hawking 辐射，靠的是把整套系统冷到 nK 并把噪声压到极限。<b>在 300 K 的钢管里，这个信号被经典热噪声埋掉九个数量级</b>，不是"难测"，是"不存在"。</p>
+
+<h3>(b) 更根本的：视界是汇，不是管</h3>
+
+<p>视界的定义是"声子进得去、出不来"。它是一个<b>单向膜</b>，等效于一个<b>无穷大阻抗的吸收端</b>。把它当"让热量瞬间穿过的通道"用，方向恰好相反——你要的是<b>阻抗匹配 + 零反射</b>，视界给的是<b>全反射 + 全吸收</b>。</p>
+
+<p>用他自己的语言说：<b>黑洞不导热，黑洞吃掉热。</b>这个隐喻在修辞上很带感，在物理上正好把"超导"改成了"超吸"。</p>
+
+<h3>(c) 顺带说清阻力最大的一处</h3>
+<p>粉末床里声子过不去的真正原因，就一个：<b>间隙里没有晶格</b>。硅的声阻抗 Z = ρv = 2 330×8 433 = <b>1.96×10⁷ Rayl</b>，空气 411 Rayl，界面反射率 R = ((Z₁−Z₂)/(Z₁+Z₂))² = <b>0.99992</b>。每一个未烧结的间隙，对声子都是一面镜子。所以粉末床里只有三条通道：<b>颈、气体、辐射</b>。他自己的页面上红笔写着"热棒内保持真空负压"——<b>气体这条被他自己关掉了</b>。剩下颈和辐射，而颈是 10² 量级，辐射是 10⁵–10⁶ 量级。</p>
+
+<div class="verdict">
+<p><b>于是答案收敛得很干净：如果"小黑洞"真有一点物理，它只能是"纳米间隙里的光子隧穿"，不可能是"声子视界"。</b></p>
+</div>
+
+<h2>§7 判决矩阵：六条现象，谁能解释</h2>
+
+<table>
+<colgroup><col style="width:26%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:14%"><col style="width:15%"></colgroup>
+<tr><th>观测/声称</th><th>渗流</th><th>变换热学</th><th>近场辐射</th><th>拓扑声子</th><th>声子视界</th></tr>
+<tr><td>热流"一下子通了"（阈值行为）</td><td class="tag t-g">✓ 指数 t 突变</td><td>—</td><td>△ 需间隙先到位</td><td>—</td><td>—</td></tr>
+<tr><td>等效 κ 达 10⁷ W/(m·K)</td><td>✗ 差 5 个 0</td><td>✗</td><td class="tag t-a">△ 差 1 个 0</td><td>✗</td><td>✗</td></tr>
+<tr><td>27.2 MW/m² 热流密度</td><td>✗</td><td>✗</td><td class="tag t-g">✓ 同量级</td><td>✗</td><td>✗</td></tr>
+<tr><td>热阻随温度上升而降</td><td>—</td><td>✗</td><td class="tag t-g">✓ 辐射 ∝T³</td><td>✗</td><td>✗</td></tr>
+<tr><td>"两端几乎等温"（表观超光速）</td><td>—</td><td>△ 可设计等温面</td><td>✓</td><td>—</td><td>✗ 视界制造温差</td></tr>
+<tr><td>"越热越蒸发失重"</td><td>✗</td><td>✗</td><td>✗</td><td>✗</td><td>✗</td></tr>
+</table>
+
+<p>最后一行没人能解释——<b>这恰好是上一轮判"热管"的那条证据</b>。所以最完整的图景不是单选，而是<b>三段拼接</b>：</p>
+
+<div class="eq">注入端：近场辐射隧穿（纳米间隙，h~10⁵–10⁶）  →  体输运：微相变/两相流（工质，等效 κ~10⁴–10⁶）  →  平衡端：毛细回流</div>
+
+<h2>§8 能力谱：把八个候选放在一条对数轴上</h2>
+
+<div class="chart">
+<div class="crow"><div class="clab">松散硅粉床</div><div class="ctrack"><div class="cbar" style="left:3.3%;width:11.1%;background:#9aa4b0"></div></div><div class="cval">0.2–2</div></div>
+<div class="crow"><div class="clab">无定形硅（黑粉原态）</div><div class="ctrack"><div class="cbar" style="left:2.0%;width:1.2%;background:#a02c2c"></div></div><div class="cval">1.2</div></div>
+<div class="crow"><div class="clab">压实粉体 φ≈0.6</div><div class="ctrack"><div class="cbar" style="left:14.5%;width:7.8%;background:#9aa4b0"></div></div><div class="cval">2–10</div></div>
+<div class="crow"><div class="clab">烧结颈网络</div><div class="ctrack"><div class="cbar" style="left:25.6%;width:6.7%;background:#1f5fa8"></div></div><div class="cval">20–80</div></div>
+<div class="crow"><div class="clab">单晶硅</div><div class="ctrack"><div class="cbar" style="left:35.3%;width:1.0%;background:#1f5fa8"></div></div><div class="cval">150</div></div>
+<div class="crow"><div class="clab">金刚石</div><div class="ctrack"><div class="cbar" style="left:48.2%;width:1.0%;background:#1f5fa8"></div></div><div class="cval">2 200</div></div>
+<div class="crow"><div class="clab">⁴⁰Si 同位素纯化</div><div class="ctrack"><div class="cbar" style="left:52.2%;width:1.0%;background:#1f5fa8"></div></div><div class="cval">5 000+</div></div>
+<div class="crow"><div class="clab">热管等效 κ（口径依赖）</div><div class="ctrack"><div class="cbar" style="left:66.7%;width:22.2%;background:#1a6b4a"></div></div><div class="cval">10⁴–10⁶</div></div>
+<div class="crow"><div class="clab">渠氏声称</div><div class="ctrack"><div class="cbar" style="left:90.5%;width:1.4%;background:#a02c2c"></div></div><div class="cval">1.4×10⁷</div></div>
+<div class="caxis"><span>10⁻¹</span><span>10⁰</span><span>10¹</span><span>10²</span><span>10³</span><span>10⁴</span><span>10⁵</span><span>10⁶</span><span>10⁷</span><span>10⁸</span></div>
+</div>
+<div class="legend">单位 W/(m·K)，对数轴。<i style="background:#a02c2c"></i>渠氏口径与本页判读的关键点<i style="background:#1f5fa8"></i>实有固体<i style="background:#9aa4b0"></i>粉体<i style="background:#1a6b4a"></i>相变器件</div>
+
+<p>这张图上最扎眼的是左侧那个红点：<b>他给的材料描述（无定形硅，1.2）落在整条谱的最左端</b>，而他的声称（1.4×10⁷）落在最右端，中间隔着 <b>7 个数量级</b>。同一份文件里，材料与性能对不上——这比我上一轮说的"黑粉是保温棉"更硬：<b>不是"用错了材料"，是"材料与声称之间没有桥梁"</b>。</p>
+
+<h2>§9 两种通道：颈与隙（这是全部设计的分水岭）</h2>
+
+<svg viewBox="0 0 900 300" width="100%" height="300" role="img" aria-label="粉末床中的两种传热通道">
+<defs>
+<marker id="a1" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#1a6b4a"/></marker>
+<marker id="a2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#8a5a00"/></marker>
+</defs>
+<!-- 左panel -->
+<text x="40" y="34" font-size="15" font-weight="700" fill="#1a1a1a">通道一：烧结颈</text>
+<text x="40" y="56" font-size="12.5" fill="#6b7280">声子走得通，但瓶颈就是颈本身</text>
+<circle cx="120" cy="150" r="62" fill="#eef1f5" stroke="#9aa4b0" stroke-width="1.5"/>
+<circle cx="244" cy="150" r="62" fill="#eef1f5" stroke="#9aa4b0" stroke-width="1.5"/>
+<rect x="176" y="138" width="12" height="24" fill="#1a6b4a" opacity="0.85"/>
+<line x1="60" y1="150" x2="118" y2="150" stroke="#1a6b4a" stroke-width="2.5" marker-end="url(#a1)"/>
+<line x1="190" y1="150" x2="242" y2="150" stroke="#1a6b4a" stroke-width="2.5" marker-end="url(#a1)"/>
+<line x1="248" y1="150" x2="306" y2="150" stroke="#1a6b4a" stroke-width="2.5" marker-end="url(#a1)"/>
+<text x="150" y="258" font-size="12.5" fill="#3d4148">G ≈ 2κ<tspan font-size="9" dy="4">s</tspan><tspan dy="-4">r</tspan><tspan font-size="9" dy="4">c</tspan><tspan dy="-4">  ，κ</tspan><tspan font-size="9" dy="4">eff</tspan><tspan dy="-4"> 由颈密度决定</tspan></text>
+<text x="150" y="278" font-size="12.5" fill="#a02c2c">实测天花板：20–80 W/(m·K)</text>
+<!-- 分隔 -->
+<line x1="450" y1="60" x2="450" y2="270" stroke="#eef1f5" stroke-width="2" stroke-dasharray="5 5"/>
+<!-- 右panel -->
+<text x="500" y="34" font-size="15" font-weight="700" fill="#1a1a1a">通道二：纳米间隙（"小黑洞"）</text>
+<text x="500" y="56" font-size="12.5" fill="#6b7280">声子断头，光子隧穿；d &lt; 100 nm 才起效</text>
+<circle cx="580" cy="150" r="62" fill="#eef1f5" stroke="#9aa4b0" stroke-width="1.5"/>
+<circle cx="740" cy="150" r="62" fill="#eef1f5" stroke="#9aa4b0" stroke-width="1.5"/>
+<line x1="520" y1="150" x2="576" y2="150" stroke="#1a6b4a" stroke-width="2.5" marker-end="url(#a1)"/>
+<line x1="580" y1="150" x2="672" y2="150" stroke="#8a5a00" stroke-width="1.6" stroke-dasharray="4 4"/>
+<line x1="580" y1="150" x2="672" y2="150" stroke="#8a5a00" stroke-width="1.6" stroke-dasharray="4 4" transform="translate(0,-9)"/>
+<line x1="580" y1="150" x2="672" y2="150" stroke="#8a5a00" stroke-width="1.6" stroke-dasharray="4 4" transform="translate(0,9)"/>
+<line x1="676" y1="150" x2="734" y2="150" stroke="#1a6b4a" stroke-width="2.5" marker-end="url(#a1)"/>
+<text x="642" y="108" font-size="12" fill="#8a5a00" text-anchor="middle">d = 5–50 nm</text>
+<text x="642" y="126" font-size="11.5" fill="#8a5a00" text-anchor="middle">倏逝波隧穿</text>
+<text x="610" y="258" font-size="12.5" fill="#3d4148">h 可达 10⁵–10⁶ W/(m²·K)，超黑体 10³–10⁴ 倍</text>
+<text x="610" y="278" font-size="12.5" fill="#1a6b4a">这是五个机制里唯一能装下 27.2 MW/m² 的</text>
+</svg>
+
+<p class="src">右图那句"唯一能装下 27.2 MW/m²"，指的是<b>通量</b>能装下；它需付的温差代价见下面这一节，两者不是一回事。</p>
+
+<h2>§9.5 专项核算：通道二扛不动"银的 3 万倍"</h2>
+
+<p>这是老师直接追问的那个问题——<b>"声子断头、光子隧穿，是不是就是 32 000 倍的主要来源？"</b>答案：<b>不是，而且物理上不可能。</b>理由只有一条，但它是硬的：<b>间隙是串联电阻，不是旁路。</b></p>
+
+<h3>一、量纲：近场增强的是 h（W/m²·K），不是 κ（W/m·K）</h3>
+
+<p>跨一个间隙的等效导热率只有一个式子：</p>
+
+<div class="eq">κ_gap = h · d　　　h [W/(m²·K)] × d [m] = [W/(m·K)]</div>
+
+<p>注意 <b>d 在分子上</b>。所以"d &lt; 100 nm 才起效"这句话是对的，但它说的是<b>近场耦合开始变强</b>，不是<b>导热率变大</b>——把 d 从 100 nm 缩到 10 nm，耦合强 10 倍，κ_gap 却小 10 倍。这两个方向是相反的。</p>
+
+<table>
+<colgroup><col style="width:27%"><col style="width:17%"><col style="width:18%"><col style="width:19%"><col style="width:19%"></colgroup>
+<tr><th>增强倍数 E（相对黑体）</th><th>h = E·4σT³</th><th>κ_gap（d=10 nm）</th><th>κ_gap（d=30 nm）</th><th>κ_gap（d=50 nm）</th></tr>
+<tr><td>10³　30 nm 间隙的常见实测</td><td class="num">1.45×10⁴</td><td class="num">1.45×10⁻⁴</td><td class="num">4.36×10⁻⁴</td><td class="num">7.26×10⁻⁴</td></tr>
+<tr><td>10⁴　10 nm 间隙的世界纪录量级</td><td class="num">1.45×10⁵</td><td class="num">1.45×10⁻³</td><td class="num">4.36×10⁻³</td><td class="num">7.26×10⁻³</td></tr>
+<tr><td>10⁵</td><td class="num">1.45×10⁶</td><td class="num">1.45×10⁻²</td><td class="num">4.36×10⁻²</td><td class="num">7.26×10⁻²</td></tr>
+<tr class="warn"><td>10⁶　比世界纪录高 100 倍（纯假设）</td><td class="num">1.45×10⁷</td><td class="num">0.145</td><td class="num">0.436</td><td class="num">0.726</td></tr>
+<tr class="hl"><td>3.2×10¹³　要做到 14 MW/(m·K) 所需</td><td class="num">4.67×10¹⁴</td><td class="num">—</td><td class="num"><b>14 000 000</b></td><td class="num">—</td></tr>
+</table>
+<p class="src">单位一律 W/(m·K)。常数 h<sub>bb</sub> = 4σT³ = 14.52 W/(m²·K)（T = 400 K）。</p>
+
+<p>最后一行说的事很难被接受：<b>要让 30 nm 间隙自己成为一个"14 MW/(m·K) 的导热体"，需要 3.2×10¹³ 倍黑体增强。</b>把间隙缩到 1 nm，也还要 9.6×10¹⁴ 倍。近场辐射的物理是真的、纪录是真的，但纪录在 <b>10⁴</b> 这一档，与 10¹³ 之间没有桥。</p>
+
+<h3>二、拓扑：加了间隙，κ 只会往下走</h3>
+
+<p>他的层是 30 μm 厚、300 nm 颗粒、30 nm 间隙。沿热流方向，这等于 <b>91 个「硅 + 间隙」单元首尾相接</b>：</p>
+
+<div class="eq">R_cell = R_Si + R_gap = 300 nm / κ_Si + 1 / h<br>κ_eff  = 330 nm / R_cell  ≤  κ_Si × (330/300)</div>
+
+<p><b>右边那个不等式是全部问题的核心：无论 h 有多大，κ_eff 都超不过硅本身。</b>串联结构里插一段电阻，总电阻只能变大。这不是"没设计好"，是拓扑定死的。</p>
+
+<table>
+<colgroup><col style="width:21%"><col style="width:15%"><col style="width:21%"><col style="width:19%"><col style="width:24%"></colgroup>
+<tr><th>硅的形态</th><th>κ_Si</th><th>R_Si</th><th>κ_eff（E=10⁶）</th><th>硬天花板 330/300·κ_Si</th></tr>
+<tr><td>无定形 a-Si</td><td class="num">1.2</td><td class="num">2.5×10⁻⁷</td><td class="num">1.04</td><td class="num">1.32</td></tr>
+<tr class="warn"><td>纳米晶 nc-Si（300 nm 晶粒）</td><td class="num">30</td><td class="num">1.0×10⁻⁸</td><td class="num">4.18</td><td class="num"><b>33.0</b></td></tr>
+<tr><td>单晶 c-Si</td><td class="num">150</td><td class="num">2.0×10⁻⁹</td><td class="num">4.66</td><td class="num"><b>165</b></td></tr>
+</table>
+
+<p>即便把 E 抬到荒唐的 10¹⁰，nc-Si 也只回到 <b>32.98</b>——正好贴着天花板 33。这就是"上限"两个字的意思：<b>它由硅本身决定，与光子隧穿多强无关。</b>而 14 MW/(m·K) 比 165 还高 <b>4.9 个数量级</b>。</p>
+
+<svg viewBox="0 0 900 300" width="100%" height="300" role="img" aria-label="导热率对数轴：实有材料上限与声称值">
+<text x="170" y="22" font-size="13" font-weight="700" fill="#1a1a1a">导热率 κ，W/(m·K)，对数轴</text>
+
+<text x="158" y="80" font-size="12" fill="#3d4148" text-anchor="end">无定形硅 a-Si</text>
+<rect x="170" y="66" width="11" height="16" fill="#9aa4b0"/>
+<text x="189" y="79" font-size="11.5" fill="#3d4148" font-family="monospace">1.3</text>
+
+<text x="158" y="122" font-size="12" fill="#3d4148" text-anchor="end">纳米晶硅 nc-Si</text>
+<rect x="170" y="108" width="143" height="16" fill="#7ba0c9"/>
+<text x="321" y="121" font-size="11.5" fill="#1f4a78" font-family="monospace">33</text>
+
+<text x="158" y="164" font-size="12" fill="#3d4148" text-anchor="end">单晶硅 c-Si</text>
+<rect x="170" y="150" width="209" height="16" fill="#5b7fa6"/>
+<text x="387" y="163" font-size="11.5" fill="#1f4a78" font-family="monospace">165</text>
+
+<text x="158" y="206" font-size="12" fill="#3d4148" text-anchor="end">银 Ag</text>
+<rect x="170" y="192" width="248" height="16" fill="#4a5058"/>
+<text x="426" y="205" font-size="11.5" fill="#3d4148" font-family="monospace">429</text>
+
+<text x="158" y="248" font-size="11.5" font-weight="700" fill="#a02c2c" text-anchor="end">他声称 14 MW/(m·K)</text>
+<rect x="170" y="234" width="660" height="16" fill="#a02c2c" opacity="0.85"/>
+<path d="M830,242 L845,242" stroke="#a02c2c" stroke-width="1.6"/>
+<path d="M845,238 L853,242 L845,246 z" fill="#a02c2c"/>
+<text x="600" y="247" font-size="11.5" fill="#ffffff" font-family="monospace">1.4×10⁷（银的 32 634 倍，超出坐标）</text>
+
+<line x1="170" y1="262" x2="870" y2="262" stroke="#9aa4b0" stroke-width="1.2"/>
+<g font-size="10.5" fill="#6b7280" font-family="monospace" text-anchor="middle">
+<text x="170" y="278">10⁰</text><text x="264" y="278">10¹</text><text x="359" y="278">10²</text>
+<text x="453" y="278">10³</text><text x="547" y="278">10⁴</text><text x="641" y="278">10⁵</text>
+<text x="736" y="278">10⁶</text><text x="830" y="278">10⁷</text>
+</g>
+<text x="878" y="292" font-size="10.5" fill="#6b7280" text-anchor="end">单位 W/(m·K)</text>
+<text x="170" y="296" font-size="11.5" fill="#6b7280">造孔、留间隙、断声子，只能让柱状条从 nc-Si 往左缩，绝不会往右长。</text>
+<line x1="485" y1="56" x2="485" y2="252" stroke="#a02c2c" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.75"/>
+<text x="492" y="48" font-size="11" fill="#a02c2c">实有材料上限：金刚石 2 200</text>
+</svg>
+
+<h3>三、温差账：就算 E = 10⁶，也差 88 倍</h3>
+
+<p>要在 30 μm 层里通过 27.2 MW/m²，每个间隙要吃掉多少温差？</p>
+
+<div class="eq">每间隙 ΔT = q / h = 27.2×10⁶ / (E × 14.52)　[K]<br>总 ΔT = 91 × q / h</div>
+
+<table>
+<colgroup><col style="width:22%"><col style="width:26%"><col style="width:26%"><col style="width:26%"></colgroup>
+<tr><th>增强倍数 E</th><th>每间隙温差</th><th>91 层总温差</th><th>与实测 1.94 K 之比</th></tr>
+<tr><td>10⁴（世界纪录档）</td><td class="num">187 K</td><td class="num">17 034 K</td><td class="num">8 781 倍</td></tr>
+<tr><td>10⁵</td><td class="num">18.7 K</td><td class="num">1 703 K</td><td class="num">878 倍</td></tr>
+<tr class="hl"><td>10⁶（纪录 ×100）</td><td class="num">1.87 K</td><td class="num">170 K</td><td class="num">88 倍</td></tr>
+</table>
+
+<p>反过来读更直白：<b>总温差只有 1.94 K 时，E=10⁶ 的间隙层只能过 0.31 MW/m²</b>，是 27.2 的 <b>1/88</b>。如果这一层真的在热流主路上，整根棒会被它卡在 <b>372 倍银</b>——连 32 000 的零头都到不了。</p>
+
+<div class="note">
+<b>于是出现一个逻辑闭环：</b>要么间隙层不在主路上（热走蒸汽腔，它就是毛细芯，这与"整根棒是热管"的判读一致）；要么它在主路上，那 32 000 倍就不存在。<b>两者不能同时成立。</b>他给的 32 000 倍恰恰证明——热没有从这一层过。
+</div>
+
+<h3>四、那个 3 万倍，恰好等于"管长 ÷ 涂层厚"</h3>
+
+<p>同一组 q = 27.2 MW/m²、ΔT = 1.94 K，换一个长度代入，结果差 3.3 万倍：</p>
+
+<table>
+<colgroup><col style="width:26%"><col style="width:22%"><col style="width:20%"><col style="width:32%"></colgroup>
+<tr><th>κ = q·L / ΔT 里的 L 取</th><th>算出的 κ</th><th>相当于银的</th><th>它到底是什么</th></tr>
+<tr class="hl"><td>L = 1 m（管子长度）</td><td class="num">1.40×10⁷</td><td class="num">32 600 倍</td><td>器件等效导热（热管行业口径）</td></tr>
+<tr class="ok"><td>L = 30 μm（涂层厚度）</td><td class="num">421</td><td class="num">0.98 倍</td><td>这一层材料真实的本征 κ</td></tr>
+<tr><td>两者之比</td><td class="num">33 284</td><td class="num">—</td><td><b>= 1 m / 30 μm = 33 333</b></td></tr>
+</table>
+
+<p>两个比值只差 0.15%（来自 1.94 的四舍五入）。<b>"银的 3 万倍"与"和银一样"之间，只隔着一个长度选择。</b>这不是说他在造假——<b>热管的器件等效导热 10⁴–10⁶ W/(m·K) 是真实存在的行业指标</b>，靠的是相变潜热加蒸汽输运，不是光子隧穿。所以 32 000 倍可以有，但功劳不在黑粉层，而在工质。</p>
+
+<h3>五、连"相变"这条也顶不住 27.2 MW/m²</h3>
+
+<p>若真按热管读，还得过两道硬关卡：</p>
+
+<ul>
+<li><b>沸腾临界热流（CHF）</b>：水在常压的 Zuber 极限 0.131·ρ<sub>v</sub>h<sub>fg</sub>[σg(ρ<sub>l</sub>−ρ<sub>v</sub>)/ρ<sub>v</sub>²]<sup>1/4</sup> = <b>1.11 MW/m²</b>。27.2 是它的 <b>24.5 倍</b>。超过这个数不是"效率高"，是<b>膜态沸腾、干涸</b>。</li>
+<li><b>声速极限</b>：20 mm 内径、8.55 kW 时蒸汽速度 <b>262 m/s</b>，当地声速 437 m/s，<b>Mach 0.60</b>。热管的声速极限通常卡在 Mach 0.2–0.3。</li>
+</ul>
+
+<p>注意 8.55 kW 本身很合理（正是 20 mm 管、27.2 MW/m² 反算出来的功率），<b>不合理的是把它压进 1.94 K 里</b>。这正是 §0 算过的那件事：ΔT 读数贴着噪声地板，比值就被放大。</p>
+
+<div class="verdict">
+<p><b>结论一句话：</b>纳米间隙通道不是那 32 000 倍的来源，<b>它是那 32 000 倍的反证</b>——因为它只会降 κ，不会升 κ。</p>
+<p><b>它在器件里的正确岗位：</b>毛细芯（提供回液与蒸发表面），而不是导热通路。它做得越好，整根棒越像热管；它越"导"热，越说明热根本没走它。</p>
+<p><b>唯一能一锤定音的实验（成本最低）：</b>只换间隔球，做 20 / 30 / 50 / 80 nm 四根管，其余工艺全同。若 q 随 d 按 1/d² 掉 → 近场在主路上；若 q 与 d 无关 → 与本节结论一致，热走的是蒸汽。</p>
+</div>
+
+
+
+<h2>§10 落到设计：黑粉的六条正交条款</h2>
+
+<p>如果承认"小黑洞＝纳米间隙里的光子隧穿"，那设计目标就从"找一种神秘粉"变成<b>一组可测的几何与缺陷参数</b>。以下六条，每条都能用现成仪器验：</p>
+
+<table>
+<colgroup><col style="width:6%"><col style="width:22%"><col style="width:30%"><col style="width:42%"></colgroup>
+<tr><th>#</th><th>条款</th><th>目标值</th><th>为什么（力学根据）</th></tr>
+<tr class="hl"><td>D1</td><td><b>必须先晶化</b></td><td>退火 >700 ℃ 或激光晶化，XRD 见 (111)/(220)/(311)</td><td>a-Si 1.2 → c-Si 150。不晶化，这一层就是隔热棉，后面五条全部作废</td></tr>
+<tr><td>D2</td><td>粒径</td><td>200–500 nm</td><td>太小则比表面爆炸、接触热阻吃掉收益；太大则单位体积间隙数不够</td></tr>
+<tr class="hl"><td>D3</td><td><b>间隙工程</b></td><td>d = 5–50 nm</td><td>&lt;5 nm 范德华力致团聚塌陷；&gt;100 nm 倏逝波指数衰减，退回黑体</td></tr>
+<tr><td>D4</td><td>氧化层是天线不是敌人</td><td>自然氧化 1–2 nm，<b>不要酸洗到 0</b></td><td>SiO₂ 在 9.7 μm 有表面声子极化激元，400 K 维恩峰 7.25 μm，正好在窗口里；>5 nm 才变热阻</td></tr>
+<tr><td>D5</td><td>烧结度</td><td>颈面积分数 1–5%</td><td>够导声子（D1 的 150 才用得上），又不封死 D3 的间隙</td></tr>
+<tr><td>D6</td><td>真空度</td><td>&lt;10 Pa</td><td>关掉气体导热，近场通道才显形。他自己写的"保持真空负压"这条是对的</td></tr>
+</table>
+
+<div class="note">
+<b>D1 与 D4 是一对矛盾，这是整条路线真正的工艺难点</b>：晶化要 700 ℃ 以上，而 700 ℃ 下 2 nm 自然氧化层会长到 5–10 nm，把 D4 的窗口顶破。工业上的解法只有一个方向——<b>先晶化、后可控薄氧化、再低温装配</b>，也就是把"粉的制备"和"层的成型"彻底拆成两道工序。文件里三层涂料一次性敷上去的做法，物理上做不到这件事。
+</div>
+
+<p class="src"><b>后续修正（以《AAA_熵棒三层复合工艺规格书_N1有效荷数与N4声子占据.html》为准）：</b>D3 的 5–50 nm 已收窄为 <b>30 ± 8 nm</b>——下限受干燥毛细塌陷（水在 15 nm 半月面 9.6 MPa）限制，上限受倏逝波衰减限制；D5 的"烧结 1–5%"已<b>取消</b>——烧结会封死 D3 的间隙，且 700 ℃ 会烧掉 L1/L2，工艺上走不通，机械强度改由间隔球与接触点单分子层粘接承担。D1 与 D4 的矛盾按"先晶化、后可控薄氧化、再低温装配"两道工序解。</p>
+
+<p>顺带把"配方式"那部分也说清：过氧化钠 + 重铬酸盐 + 氧化硼那套（第一层）在冶金上确实是<b>钝化膏</b>的标准配方逻辑——碱性调 pH、铬酸盐做钝化膜、硼酸盐做缓冲。这一段是全文件里最"有出处"的部分，它对应的是<b>不锈钢酸洗钝化</b>的成熟工艺，不是新物理。它的作用是<b>让管子活到 11 万小时</b>（也就是热管的 NCG 抑制），不是让热量跑得更快。</p>
+
+<h2>§11 不判的</h2>
+<ul>
+<li><b>BEC 声子视界与 Hawking 辐射</b>：物理是真的（Steinhauer 2016），但与 300 K 工程件的关联是零，不做延展。</li>
+<li><b>"万有引力量子耦合"这个词本身</b>：在标准物理里没有对应物。量子引力是普朗克尺度（10⁻³⁵ m）的课题，与 10⁻⁸ m 的纳米间隙不共享任何能标。它更像是渠老对自己母式里"引力分支"的一次投射。</li>
+<li><b>六个机制能否"叠加"出 10⁷</b>：我算不出可信的叠加路径。颈（10²）+ 近场（10⁵ h）+ 相变（10⁵–10⁶ h）能把<b>界面</b>做到很好，但<b>体等效 κ</b> 仍受"最短那一段"限制。真要突破，缺的不是新机制，是<b>把 h 换算成 κ 时那个长度到底取多少</b>的诚实口径。</li>
+<li><b>他的实测数据本身</b>：我没有原始记录，只能说他给的三个数互相自洽，且共同指向 ΔT≈1.94 K。要定案，只需一次<b>两支同批热电偶 + 冰点补偿 + 稳态 30 分钟</b>的复测。</li>
+</ul>
+
+<hr>
+<p class="src">本页所有数值均由脚本重算（<code>step40_calc.py → calc_nf.json</code>）：h<sub>bb</sub>=4σT³、λ<sub>T</sub>=2898/T、κ<sub>min</sub>=C<sub>v</sub>va/3、l=3κ/(C<sub>v</sub>v)、G<sub>Q</sub>=π²k<sub>B</sub>²T/3h、T<sub>H</sub>=ħκ<sub>s</sub>/2πk<sub>B</sub>、Z=ρv。常数取 CODATA 2018 / SI 2019。</p>
+
+</div>
+
+<style>
+#qc-supp{max-width:1080px;margin:0 auto;padding:40px 32px 72px;background:#ffffff;color:#1a1a1a;
+ font-family:"Source Han Serif SC","Songti SC","SimSun",Georgia,serif;font-size:16px;line-height:1.78;
+ border-top:2px solid #1a1a1a}
+#qc-supp *{box-sizing:border-box}
+#qc-supp h2{font-size:20px;margin:8px 0 14px;padding-bottom:8px;border-bottom:2px solid #1a1a1a;font-weight:700;color:#1a1a1a}
+#qc-supp h3{font-size:16px;margin:22px 0 8px;font-weight:700;color:#1a1a1a}
+#qc-supp p{margin:10px 0}
+#qc-supp table{border-collapse:collapse;width:100%;margin:14px 0 6px;font-size:14.5px;table-layout:fixed}
+#qc-supp th,#qc-supp td{border:1px solid #d9dde3;padding:9px 11px;text-align:left;vertical-align:top;white-space:normal;word-break:break-word}
+#qc-supp th{background:#f7f8fa;font-weight:700;font-size:13.5px}
+#qc-supp td.mono,#qc-supp code{font-family:"Cascadia Mono",Consolas,monospace;font-size:13.5px}
+#qc-supp tr.hl td{background:#fbeceb}
+#qc-supp tr.ok td{background:#e6f4ee}
+#qc-supp tr.warn td{background:#fdf3e0}
+#qc-supp tr.key td{background:#e8f0fa}
+#qc-supp .eq{background:#f7f8fa;border-left:3px solid #1a1a1a;padding:12px 16px;margin:14px 0;
+ overflow-x:auto;font-family:"Cascadia Mono",Consolas,monospace;font-size:14px;line-height:1.9}
+#qc-supp .note{border:1px solid #d9dde3;background:#f7f8fa;padding:14px 18px;margin:16px 0;font-size:14.5px}
+#qc-supp .verdict{border:2px solid #1a1a1a;padding:16px 20px;margin:20px 0;background:#ffffff}
+#qc-supp .src{font-size:12.5px;color:#6b7280;margin-top:10px}
+#qc-supp .tag{display:inline-block;padding:1px 7px;border-radius:3px;font-size:12.5px;
+ font-family:-apple-system,"Microsoft YaHei",sans-serif}
+#qc-supp .t-b{background:#e8f0fa;color:#1f5fa8}
+#qc-supp .t-g{background:#e6f4ee;color:#1a6b4a}
+#qc-supp .t-r{background:#fbeceb;color:#a02c2c}
+#qc-supp .t-a{background:#fdf3e0;color:#8a5a00}
+#qc-supp .navbox{border:1px solid #d9dde3;background:#f7f8fa;padding:12px 16px;margin:22px 0 0;
+ font-size:14px;font-family:-apple-system,"Microsoft YaHei",sans-serif;line-height:2.1}
+#qc-supp .navbox a{color:#1f5fa8;text-decoration:none;border-bottom:1px solid #b9cde6;margin-right:14px;white-space:nowrap}
+#qc-supp .navbox a:hover{background:#e8f0fa}
+#qc-supp ul,#qc-supp ol{margin:10px 0 10px 22px;padding:0}
+#qc-supp li{margin:6px 0}
+</style>
+
+<div id="qc-supp">
+
+<h2>§12 补录（2026-11-10）：「6.2 万倍」口径终审</h2>
+<p>新拿到的《关于渠老科技.txt》第 2 行写「后来仪器升级后测得导热系数是银的 62000 倍」，第 25–26 行写「之前仪器量程有限，最新实测最高 6.2 万倍」。<b>本页 §0 早在上一轮就留了伏笔</b>：「若用 27.2e6÷429 = 63 403（即红笔的『6.2 万倍』）」。两条来源交叉，现在可以定案。</p>
+<table>
+<colgroup><col style="width:31%"><col style="width:17%"><col style="width:17%"><col style="width:35%"></colgroup>
+<tr><th>算式</th><th>结果</th><th>单位</th><th>判读</th></tr>
+<tr class="ok"><td class="mono">14e6 / 429</td><td class="mono">32 634</td><td>倍（无量纲）</td><td>「3 万倍」✓ 分子分母同为 κ，量纲闭合</td></tr>
+<tr class="hl"><td class="mono">27.2e6 / 429</td><td class="mono">63 403</td><td><b>K/m</b></td><td>「6.2 万倍」✗ 分子是热流密度 W/m²，除完是温度梯度，<b>根本不是倍数</b></td></tr>
+</table>
+<div class="eq">ΔT(3万倍) = 27.2e6×1 / 14e6 = 1.942 86 K<br>ΔT(6.2万倍) = 27.2e6×1 / (62000×429) = 1.022 63 K<br>差 = <b>0.920 22 K</b> ≪ K 型热电偶配对不确定度 ±1.6 K</div>
+<div class="verdict"><p><b>所谓「仪器升级」，实际内容是 ΔT 读数从 1.94 K 变成 1.02 K——两个都埋在噪声里（信噪比 1.21 → 0.64）。</b></p>
+<p>更要紧的是：这个 63 403 <b>不是第三次测量的新数据，而是同一张成品页上并排写着的另一个格子被读成了倍数</b>。所以本页 §0 的结论「全部 3 万倍的重量压在 1.94 K 的读数上」不变，反而升级为可核实的具体预测：<b>只要做 E1（两支同批热电偶 + 冰点补偿 + 稳态 30 min 复测），就能一次性判掉 3 万 / 6.2 万两套叙事。</b></p></div>
+<p>新的实现路径（热声热泵、可逆化学储能、负微分热阻、相干锁相、手性声子热霍尔）与「熵旋」的严格本构，见 <a href="AAA_熵旋真正内核_相干手性熵流CCEF.html">《「熵旋」真正内核：相干手性熵流与热声热泵》</a> §5、§10。<b>本页 §9.5「通道二扛不动 3 万倍」、κ<sub>gap</sub>=h·d、串联上限 ≤1.1κ<sub>Si</sub> 全部不变。</b></p>
+
+<div class="navbox"><b>本轮全站导航（2026-11-10 补强）：</b><br><a href="AAA_熵旋真正内核_相干手性熵流CCEF.html">本页·真正内核</a><a href="AAA_五个正统对应物_从渗流到声子视界.html" style="font-weight:700;border-bottom:2px solid #1f5fa8">五个正统对应物</a><a href="AAA_公式规范版_量纲校准与最合理形式.html">公式规范版</a><a href="AAA_合盘文档判读_十二处纠正与六处补强.html">合盘文档判读</a><a href="AAA_熵棒三层复合工艺规格书_N1有效荷数与N4声子占据.html">三层复合工艺</a><a href="AAA_母式作为设计公理_量子态编程熵棒.html">母式设计公理</a><a href="AAA_熵旋定律全面评估与手稿链式等号破译.html">全面评估与破译</a><a href="AAA_渠玉芝教授资料_公式全量整理与传统物理对照.html">公式全量台账</a><a href="AAA_从工程近似到严格理论_两本书的跨度.html">两本书的跨度</a></div>
+<p class="src">本补强块于 2026-11-10 追加，正文原有内容与脚本未作任何改动；数值见 <code>E:/Temp/_qu_yuanbao/qv4/calc_ccef.json</code>。</p>
+</div>
+
+
+<style>
+#qc-supp2{max-width:1080px;margin:0 auto;padding:40px 32px 72px;background:#ffffff;color:#1a1a1a;
+ font-family:"Source Han Serif SC","Songti SC","SimSun",Georgia,serif;font-size:16px;line-height:1.78;
+ border-top:2px solid #1a1a1a}
+#qc-supp2 *{box-sizing:border-box}
+#qc-supp2 h2{font-size:20px;margin:8px 0 14px;padding-bottom:8px;border-bottom:2px solid #1a1a1a;font-weight:700;color:#1a1a1a}
+#qc-supp2 h3{font-size:16px;margin:22px 0 8px;font-weight:700;color:#1a1a1a}
+#qc-supp2 p{margin:10px 0}
+#qc-supp2 table{border-collapse:collapse;width:100%;margin:14px 0 6px;font-size:14.5px;table-layout:fixed}
+#qc-supp2 th,#qc-supp2 td{border:1px solid #d9dde3;padding:9px 11px;text-align:left;vertical-align:top;white-space:normal;word-break:break-word}
+#qc-supp2 th{background:#f7f8fa;font-weight:700;font-size:13.5px}
+#qc-supp2 td.mono,#qc-supp2 code{font-family:"Cascadia Mono",Consolas,monospace;font-size:13.5px}
+#qc-supp2 tr.hl td{background:#fbeceb}
+#qc-supp2 tr.ok td{background:#e6f4ee}
+#qc-supp2 tr.warn td{background:#fdf3e0}
+#qc-supp2 tr.key td{background:#e8f0fa}
+#qc-supp2 .eq{background:#f7f8fa;border-left:3px solid #1a1a1a;padding:12px 16px;margin:14px 0;
+ overflow-x:auto;font-family:"Cascadia Mono",Consolas,monospace;font-size:14px;line-height:1.9}
+#qc-supp2 .note{border:1px solid #d9dde3;background:#f7f8fa;padding:14px 18px;margin:16px 0;font-size:14.5px}
+#qc-supp2 .verdict{border:2px solid #1a1a1a;padding:16px 20px;margin:20px 0;background:#ffffff}
+#qc-supp2 .src{font-size:12.5px;color:#6b7280;margin-top:10px}
+#qc-supp2 .tag{display:inline-block;padding:1px 7px;border-radius:3px;font-size:12.5px;
+ font-family:-apple-system,"Microsoft YaHei",sans-serif}
+#qc-supp2 .t-b{background:#e8f0fa;color:#1f5fa8}
+#qc-supp2 .t-g{background:#e6f4ee;color:#1a6b4a}
+#qc-supp2 .t-r{background:#fbeceb;color:#a02c2c}
+#qc-supp2 .t-a{background:#fdf3e0;color:#8a5a00}
+#qc-supp2 .navbox{border:1px solid #d9dde3;background:#f7f8fa;padding:12px 16px;margin:22px 0 0;
+ font-size:14px;font-family:-apple-system,"Microsoft YaHei",sans-serif;line-height:2.1}
+#qc-supp2 .navbox a{color:#1f5fa8;text-decoration:none;border-bottom:1px solid #b9cde6;margin-right:14px;white-space:nowrap}
+#qc-supp2 .navbox a:hover{background:#e8f0fa}
+#qc-supp2 ul,#qc-supp2 ol{margin:10px 0 10px 22px;padding:0}
+#qc-supp2 li{margin:6px 0}
+</style>
+
+<div id="qc-supp2">
+
+<h2>补录（2026-11-10）：第七项物性锁定 a-Si，而且它不是笔误</h2>
+<p>本页 §3 用六项物性把黑粉判为无定形硅。本轮联网核实后发现，原文里被我当成抄录误差的「<b>熔化热 3.96×10⁴ 焦/摩</b>」，其实是第七项、也是最硬的一项证据。</p>
+<div class="eq">ΔH_fus(c-Si) = 50.21 kJ/mol [NIOSH]　；　ΔH_cryst(a-Si) = 11.9±0.7 kJ/mol [Donovan 1983, APL 42, 698]<br>
+a-Si 焓高于 c-Si 11.9 kJ/mol　⇒　表观熔化热 = 50.21 − 11.9 = <b>38.31 kJ/mol</b><br>
+原文 <b>39.6 kJ/mol</b>：与 a-Si 只差 <b>+3.37%</b>，与单晶硅差 <b>−21.13%</b><br>
+Bell Labs：a-Si 一级熔化转变比晶体低约 250 ℃（≈1160 ℃；Donovan 给 1420 K = 1146.85 ℃）</div>
+<div class="verdict"><p><b>结论升级：</b>原文「<b>以单晶硅为主导元素</b>」与「<b>暗棕色无定型粉末</b>」不是文字含混，是把 <b>NIOSH 无定形硅粉条目</b>（暗棕粉末 / 2.33 / 1410 ℃ / 2355 ℃）与单晶硅名称拼在了一起。而熔化热这个数<b>精确得不像随手抄</b>，它独立否证了单晶硅。本页 §3「a-Si κ≈1.2 是最不导热的硅形态」、§10 六条正交条款、§9.5「间隙是串联电阻」<b>全部不变</b>。</p>
+<p>顺带：原文「分裂、聚合运动达到物理上的充分转变」正统读法就是 <b>a-Si → c-Si 结晶相变</b>，放热 11.9 kJ/mol、Raman 480 cm⁻¹ 非晶肩消失——即《三层复合工艺规格书》A3 的 950 ℃ 晶化工序。<b>原文其实描述了这道工序，只是没写温度。</b>金属诱导晶化（Al 165–170 ℃）还能把它压到 200 ℃ 以内，见 <a href="AAA_三大作用再判读_次第生产熵棒.html">再判读页</a> §2、§8。</p></div>
+
+<div class="navbox"><b>全站导航（2026-11-10 三大作用再判读）：</b><br><a href="AAA_三大作用再判读_次第生产熵棒.html">本页·三大作用再判读</a><a href="AAA_熵棒三层复合工艺规格书_N1有效荷数与N4声子占据.html">三层复合工艺</a><a href="AAA_熵旋真正内核_相干手性熵流CCEF.html">真正内核·CCEF</a><a href="AAA_五个正统对应物_从渗流到声子视界.html" style="font-weight:700;border-bottom:2px solid #1f5fa8">五个正统对应物</a><a href="AAA_公式规范版_量纲校准与最合理形式.html">公式规范版</a><a href="AAA_合盘文档判读_十二处纠正与六处补强.html">合盘文档判读</a><a href="AAA_母式作为设计公理_量子态编程熵棒.html">母式设计公理</a><a href="AAA_熵旋定律全面评估与手稿链式等号破译.html">全面评估与破译</a><a href="AAA_渠玉芝教授资料_公式全量整理与传统物理对照.html">公式全量台账</a><a href="AAA_从工程近似到严格理论_两本书的跨度.html">两本书的跨度</a><a href="../33_龙旋一号除霾/AAA_龙旋一号_负离子发生器与微观水溶液喷雾_工程规格书.html">龙旋一号·负离子规格书</a></div>
+<p class="src">本补录块于 2026-11-10 追加；原有正文与上一轮 #qc-supp 块未作任何改动。数值见 <code>E:/Temp/_qu_yuanbao/qv5/calc_qv5.json</code>。</p>
+</div>
+</body>
+</html>

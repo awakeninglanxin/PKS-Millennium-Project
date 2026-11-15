@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>「熵旋」真正内核：相干手性熵流与热声热泵 —— 两份新文本带来的理论融合</title>
+<style>
+:root{
+  --ink:#1a1a1a; --ink2:#3d4148; --ink3:#6b7280;
+  --line:#d9dde3; --line2:#eef1f5;
+  --bg:#ffffff; --bg2:#f7f8fa;
+  --blue:#1f5fa8; --blue2:#e8f0fa;
+  --green:#1a6b4a; --green2:#e6f4ee;
+  --red:#a02c2c; --red2:#fbeceb;
+  --amber:#8a5a00; --amber2:#fdf3e0;
+  --violet:#5b3a8a; --violet2:#f0eaf9;
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Source Han Serif SC","Songti SC","SimSun",Georgia,serif;
+  font-size:16px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{max-width:1080px; margin:0 auto; padding:48px 32px 96px}
+h1{font-size:27px; line-height:1.45; margin:0 0 6px; font-weight:700; letter-spacing:.2px}
+.sub{color:var(--ink3); font-size:14px; margin-bottom:24px; font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+h2{font-size:20px; margin:52px 0 14px; padding-bottom:8px; border-bottom:2px solid var(--ink); font-weight:700}
+h3{font-size:16.5px; margin:28px 0 8px; font-weight:700; color:var(--ink)}
+h4{font-size:15px; margin:18px 0 6px; font-weight:700; color:var(--ink2)}
+p{margin:10px 0}
+small{font-size:13px; color:var(--ink3)}
+code,.mono{font-family:"Cascadia Mono",Consolas,"Courier New",monospace; font-size:14px}
+.eq{background:var(--bg2); border-left:3px solid var(--ink); padding:12px 16px; margin:14px 0; overflow-x:auto;
+  font-family:"Cascadia Mono",Consolas,monospace; font-size:14px; line-height:1.9;}
+table{border-collapse:collapse; width:100%; margin:14px 0 6px; font-size:14.5px; table-layout:fixed}
+th,td{border:1px solid var(--line); padding:9px 11px; text-align:left; vertical-align:top; white-space:normal; word-break:break-word}
+th{background:var(--bg2); font-weight:700; font-size:13.5px}
+td.num{font-family:"Cascadia Mono",Consolas,monospace; font-size:13.5px}
+tr.hl td{background:var(--red2)}
+tr.ok td{background:var(--green2)}
+tr.warn td{background:var(--amber2)}
+tr.key td{background:var(--blue2)}
+.note{border:1px solid var(--line); background:var(--bg2); padding:14px 18px; margin:16px 0; font-size:14.5px}
+.note b{color:var(--ink)}
+.tag{display:inline-block; padding:1px 7px; border-radius:3px; font-size:12.5px; font-family:-apple-system,"Microsoft YaHei",sans-serif; white-space:normal}
+.t-b{background:var(--blue2); color:var(--blue)}
+.t-g{background:var(--green2); color:var(--green)}
+.t-r{background:var(--red2); color:var(--red)}
+.t-a{background:var(--amber2); color:var(--amber)}
+.t-v{background:var(--violet2); color:var(--violet)}
+.verdict{border:2px solid var(--ink); padding:16px 20px; margin:20px 0; background:#fff}
+.verdict p{margin:6px 0}
+hr{border:none; border-top:1px solid var(--line2); margin:32px 0}
+ol,ul{margin:10px 0 10px 22px; padding:0}
+li{margin:6px 0}
+.src{font-size:12.5px; color:var(--ink3); margin-top:4px}
+svg{display:block; max-width:100%; height:auto; margin:18px 0 6px; border:1px solid var(--line2); background:#fff}
+.cap{font-size:12.5px; color:var(--ink3); margin:2px 0 18px; font-family:-apple-system,"Microsoft YaHei",sans-serif}
+.navbox{border:1px solid var(--line); background:var(--bg2); padding:12px 16px; margin:18px 0; font-size:14px;
+  font-family:-apple-system,"Microsoft YaHei",sans-serif; line-height:2.1}
+.navbox a{color:var(--blue); text-decoration:none; border-bottom:1px solid #b9cde6; margin-right:14px; white-space:nowrap}
+.navbox a:hover{background:var(--blue2)}
+.btn{font-family:-apple-system,"Microsoft YaHei",sans-serif; font-size:13.5px; padding:6px 14px;
+  border:1px solid var(--ink); background:#fff; color:var(--ink); cursor:pointer; border-radius:3px}
+.btn:hover{background:var(--bg2)}
+#calcOut{font-family:"Cascadia Mono",Consolas,monospace; font-size:13px; white-space:pre-wrap;
+  background:var(--bg2); border:1px solid var(--line); padding:12px 16px; margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>「熵旋」真正内核：相干手性熵流与热声热泵</h1>
+<div class="sub">两份新文本（《熵旋定律.txt》《关于渠老科技.txt》）带来的硬证据、一条可写的本构、八条其它实现路径 · 2026-11-10 · 承接前七页「黑粉＝无定形硅／整根棒≈热管／母式量纲闭合」的判读</div>
+
+<div class="note">
+<b>先给结论，老师：</b>这两份文本没有推翻前面七页，反而<b>把三个悬着的钉子一次性钉死了</b>。<br>
+① 新写的「6.2 万倍」不是仪器升级测出来的，它正好等于 <code>27.2e6 ÷ 429 = 63 403</code>，<b>量纲是 K/m，不是倍数</b>；<br>
+② 正文的「热效率 1.3558」与上一轮 SGS 报告反算的 <b>135.575% 差 0.0037%</b>，两个独立文档写的是同一个数——它是<b>热泵 COP</b>，卡诺上限还有 4.66；<br>
+③ 渠老那句「从能量、速度、时间三个方面考虑」，加上「4 倍与康普顿波长」「正弦波 / 驻波 / 2 亿次每秒」，<b>第一次给出了「旋」字的合法落点</b>：熵流可以带一个轴矢量部分，其 Onsager 反对称项产生<b>不做熵产生的横向热流</b>。这才是「熵之可逆」在正统物理里能站住的版本。
+</div>
+
+<div class="verdict">
+<p><b>我这一轮改了判读，不是改结论：</b>前面七页把「旋」当成附会（河图数字、越转越有序、√2），把「熵」当标量处理。新文本让我承认——<b>「熵＋旋」确实有一个严格可写的物理内核</b>，只是它不在引力、不在超光速、不在热效率大于 1，而在<b>非平衡热力学的 Onsager 张量反对称部分</b>。</p>
+<p>但这个内核在室温的量级只有 <code>κ<sub>xy</sub>/κ<sub>xx</sub> ≈ 10⁻⁴</code>，<b>理论上最漂亮，工程上最弱</b>。真正撑起 3 万倍和 135% 的，仍是热管相变环流 ＋ 热泵/化学储能口径。两者必须分开写，混在一起就是范畴错误。</p>
+</div>
+
+<div class="navbox">
+<b>本轮全站导航：</b>
+<a href="AAA_熵旋真正内核_相干手性熵流CCEF.html">本页·真正内核</a>
+<a href="AAA_五个正统对应物_从渗流到声子视界.html">五个正统对应物</a>
+<a href="AAA_公式规范版_量纲校准与最合理形式.html">公式规范版</a>
+<a href="AAA_合盘文档判读_十二处纠正与六处补强.html">合盘文档判读</a>
+<a href="AAA_熵棒三层复合工艺规格书_N1有效荷数与N4声子占据.html">三层复合工艺</a>
+<a href="AAA_母式作为设计公理_量子态编程熵棒.html">母式设计公理</a>
+<a href="AAA_熵旋定律全面评估与手稿链式等号破译.html">全面评估与破译</a>
+<a href="AAA_渠玉芝教授资料_公式全量整理与传统物理对照.html">公式全量台账</a>
+<a href="AAA_从工程近似到严格理论_两本书的跨度.html">两本书的跨度</a>
+</div>
+
+<h2>§0 两份文本各是什么，先分清楚</h2>
+
+<table>
+<colgroup><col style="width:19%"><col style="width:24%"><col style="width:30%"><col style="width:27%"></colgroup>
+<tr><th>文件</th><th>性质</th><th>可信部分</th><th>不可信部分</th></tr>
+<tr class="ok">
+<td><b>关于渠老科技.txt</b>（284 行）</td>
+<td>老师本人的笔记 + 向渠老当面核实的口述 + 早期 GPT 问答存档</td>
+<td><b>一手事实</b>：6.2 万倍、135%、14 MW/(m·℃)、27.2 MW/m²、2 亿次/秒、11c、38/70/100 ℃ 三阈值、11 万小时、渠老「能量·速度·时间」三提示、a-Si 六项物性</td>
+<td>里面转录的 GPT 段落（超导 κ 排行、CuO₂ 六角、Wiedemann–Franz 方向、富勒烯、顶夸克频率）——上一轮已逐条纠正</td>
+</tr>
+<tr class="hl">
+<td><b>熵旋定律.txt</b>（91 行）</td>
+<td>开头明写「以下 GPT 生成」，是一段<b>望文生义的幻觉</b></td>
+<td><b>只有概念壳可用</b>：把「熵旋」拆成「内禀旋量 S ＋ 旋转角 α ∝ S·l ＋ α ∝ 1/λ ＋ 各向异性因子 g」——这个结构恰好可以改造成手性声子的本构</td>
+<td>把「熵旋定律」整个误配成<b>旋光效应</b>（optical rotation），并编造了 1848 费希奈尔、1874 德拜、1898 罗斯马尔、1913 古德曼等人物年表。详见 §4</td>
+</tr>
+</table>
+
+<div class="note">
+<b>最关键的一句在《关于渠老科技》第 28 行：「渠教授提示以上从能量，速度，时间三个方面考虑。」</b><br>
+这句话以前没进过任何一页。它不是玄话——它恰好对应非平衡热力学的三个独立账本：<b>能量守恒（第一定律账）、相位/群速度（不进能量账）、时间尺度与储能寿命（决定 135% 能不能长期成立）</b>。§6 会把它拆成三端口。
+</div>
+
+<h2>§1 九条增量证据：相对前七页，哪些是新的</h2>
+
+<table>
+<colgroup><col style="width:5%"><col style="width:29%"><col style="width:38%"><col style="width:28%"></colgroup>
+<tr><th>#</th><th>新文本原话</th><th>本轮判读</th><th>对既有页的作用</th></tr>
+<tr class="hl"><td>E1</td><td>「后来仪器升级后测得导热系数是银的 <b>62000 倍</b>」</td><td><code>27.2e6/429 = 63 403</code>，单位 <b>K/m</b>；与「3 万倍」出自同一组数，只是换了除法。<b>不是新测量</b></td><td>§0 页的伏笔被坐实；<span class="tag t-r">推翻「仪器升级」叙事</span></td></tr>
+<tr class="key"><td>E2</td><td>「热效率 <b>1.3558</b>」「传热 COP 效率：135% 左右」</td><td>与 SGS 反算 135.575% 差 0.0037%；文本自己就用了「<b>COP</b>」这个词</td><td><span class="tag t-b">把「效率&gt;1」直接归位成热泵 COP</span></td></tr>
+<tr><td>E3</td><td>「从<b>能量，速度，时间</b>三个方面考虑」</td><td>三端口：Q / v<sub>phase</sub> / τ<sub>store</sub></td><td>新增统一框架 §6</td></tr>
+<tr><td>E4</td><td>「万有引力（<b>4 倍与康普顿波长</b>）」「整数倍对齐（含 2ⁿ 与 4 倍关系）」</td><td><code>4hc/G ≡ 8πM<sub>P</sub>²</code> 精确恒等，<code>8π = 2³π</code>；<code>hc/λ<sub>C</sub> ≡ mc²</code></td><td><span class="tag t-g">与量纲审计独立闭合</span> §7</td></tr>
+<tr class="key"><td>E5</td><td>「分子震荡（频率 <b>2 亿次以上/秒</b>）」「以<b>正弦波</b>为传热形式」「速度光速的 <b>11 倍</b>」「无相变」</td><td>200 MHz 在硅里 λ<sub>L</sub>=42.17 μm、半波腔 21.09 μm；比光学声子 15.6 THz 低 <b>78 000 倍</b> → 落在<b>超声/热声</b>，不是分子振动。11c 是相速度，不携能</td><td><span class="tag t-b">开出热声热泵新路径 P2</span></td></tr>
+<tr><td>E6</td><td>「热阻将随温度上升逐步降低直至趋于零<b>或低于零</b>」</td><td>合法的对应物是<b>负微分热阻 NDTR</b>（非线性、需外部供能），不是新材料常数</td><td>新增路径 P4</td></tr>
+<tr><td>E7</td><td>「38 ℃ 激发、70 ℃ 全面展开、100 ℃ 充分转变」「超氧化合物化学键断裂」</td><td>三个明确阈值＝<b>内部化学储能/可逆水合</b>，直接给出 135% 的能量来源候选</td><td>新增路径 P3 + 判决实验 E2</td></tr>
+<tr><td>E8</td><td>「不同频率不同相位产生向量作用力」「<b>高维叉乘</b>」「越运动越有序、发电量越高」「三阶幻方动态平衡」</td><td>对应<b>锁相/同步相变</b>（Kuramoto）与<b>叉乘型 Onsager 反对称项</b>；开放系统有序化不违反第二定律</td><td><span class="tag t-v">「旋」的合法内核</span> §5、路径 P5</td></tr>
+<tr><td>E9</td><td>「理论最大值 1.414 即 √2」「八面金刚 a=1 到方体 a=√2」「1.618×1.414≈2.287852」</td><td>立方↔正八面体<b>对偶边长比 √2 数学正确</b>；但把几何比当热效率上限是范畴错误。φ√2 精确值 2.28824561，文中用的是截断值</td><td>§8 给对偶的严格版：实空间↔倒空间 k<sub>n</sub>=nπ/L</td></tr>
+</table>
+
+<h2>§2 头条：6.2 万倍不是新测量，是一次量纲错配</h2>
+
+<p>《关于渠老科技》第 2 行写：「那个时候测量仪器导热效率测量上限是银的 30000 倍，后来仪器升级后测得导热导系数是银的 62000 倍」。第 25–26 行又写：「热流密度 27.2 MW/m²。之前仪器量程有限，最新实测最高 6.2 万倍」。<b>把这两句和上一页 §0 的表并排看，答案自己就出来了。</b></p>
+
+<div class="eq">
+14×10⁶ W/(m·K) ÷ 429 W/(m·K) = <b>32 634</b>   → 「3 万倍」  ✓ 量纲闭合（同为 κ，得无量纲）<br>
+27.2×10⁶ W/m² ÷ 429 W/(m·K) = <b>63 403 K/m</b>  → 「6.2 万倍」 ✗ 量纲是 <b>K/m</b>，不是倍数
+</div>
+
+<table>
+<colgroup><col style="width:30%"><col style="width:18%"><col style="width:18%"><col style="width:34%"></colgroup>
+<tr><th>口径</th><th>κ<sub>eff</sub></th><th>对应 ΔT（L=1 m）</th><th>说明</th></tr>
+<tr class="ok"><td>「3 万倍」= 14 MW/(m·K)</td><td class="num">1.400×10⁷</td><td class="num">1.943 K</td><td>ΔT = qL/κ = 27.2e6×1/14e6</td></tr>
+<tr class="hl"><td>「6.2 万倍」= 62 000×429</td><td class="num">2.660×10⁷</td><td class="num">1.023 K</td><td>同一份 q，只是把 ΔT 读数从 1.943 K 压到 1.023 K</td></tr>
+<tr><td>差值</td><td class="num">1.26×10⁷</td><td class="num"><b>0.920 K</b></td><td>「升级」的全部内容就是这 0.92 K</td></tr>
+<tr class="warn"><td>K 型热电偶配对合成不确定度</td><td class="num">—</td><td class="num">±1.6 K</td><td>3 万倍时信噪比 1.21；6.2 万倍时 <b>0.64</b>——信号在噪声地板以下</td></tr>
+</table>
+
+<div class="verdict">
+<p><b>「仪器量程有限」这句话半对：</b>不是量程不够，是<b>差分测温分辨率不够</b>。测一个大导热系数，本质是测一个<b>极小的温差</b>；仪器越好，读到的 ΔT 越接近零，比值就越大，而且没有上界。</p>
+<p>更要紧的是：<b>6.2 万倍这个数，早在老师给我这两份文本之前，就已经躺在《五个正统对应物》§0 表里了</b>（当时写「若用 27.2e6÷429 = 63 403，即红笔的 6.2 万倍」）。新文本独立地把它称作「升级后的实测」——两条来源交叉印证，<b>说明它从来不是第三次测量，而是同一张数据表里的另一格被读成了倍数</b>。</p>
+<p><b>这一条不需要任何新物理，只需要一次量纲检查。</b>也是本轮最硬的一句话：只要分母是 ΔT，「3 万倍 / 6.2 万倍 / 乃至 62 万倍」都可以随仪器读出来。</p>
+</div>
+
+<h2>§3 1.3558 与 135.575% 是同一个数；135% 是 COP，不是效率</h2>
+
+<p>上一轮从 SGS 原图核准：<code>32 642.8 kcal ÷ 24 077.3 kcal = 135.575%</code>（报告印的分母 24 828.8 会给出 131.47%，是印错）。新文本第 278 行独立写出「热效率为 <b>1.3558</b>」。</p>
+
+<table>
+<colgroup><col style="width:34%"><col style="width:22%"><col style="width:44%"></colgroup>
+<tr><th>量</th><th>数值</th><th>判读</th></tr>
+<tr class="ok"><td>两来源之差</td><td class="num">4.998×10⁻⁵</td><td>相对偏差 <b>0.0037%</b>——不可能是巧合，两份文档抄的是同一个比值</td></tr>
+<tr><td>若 1.3558 精确，反解输入</td><td class="num">24 076.41 kcal</td><td>与 SGS 反算的 24 077.3 差 0.9 kcal（0.004%）</td></tr>
+<tr><td>文本自己的用词</td><td class="num">「传热 <b>COP</b> 效率：135%」</td><td><b>作者本人已经写对了名字</b>：COP（性能系数）本就可以 &gt; 1</td></tr>
+<tr class="key"><td>卡诺热泵上限（100 ℃ / 20 ℃）</td><td class="num">COP<sub>C</sub> = 4.664</td><td>1.3558 只占上限的 <b>29.1%</b>；400 K/300 K 时上限 4.000，占 33.9%</td></tr>
+<tr><td>多出来的能量</td><td class="num">8 565.5 kcal = 35.84 MJ</td><td>若全由 Si 氧化放热（ΔH≈911 kJ/mol）提供，只需 <b>39.34 mol ≈ 1.10 kg 硅</b></td></tr>
+</table>
+
+<div class="eq">
+COP<sub>heating</sub> = Q<sub>hot</sub> / W<sub>in</sub> = 1 + Q<sub>cold</sub> / W<sub>in</sub> ≥ 1<br>
+Q<sub>out</sub> = W<sub>in</sub> + Q<sub>ambient</sub> + Q<sub>chemical</sub>   ← 第一定律账从未被违反<br>
+COP<sub>Carnot</sub> = T<sub>h</sub> / (T<sub>h</sub> − T<sub>c</sub>) = 373.15 / 80 = 4.664
+</div>
+
+<div class="note">
+<b>把「135%」翻成 COP 之后，奇迹消失，但它反而更有价值了：</b>它说明这台装置<b>确实多拿了 35.84 MJ</b>。这 35.84 MJ 从哪来，才是真正该问的问题。三个候选按可检验性排序：<br>
+① <b>环境吸热</b>（热泵：蒸发器从空气/水取热）；② <b>内部化学储能</b>（38/70/100 ℃ 三阈值正好是活化/相变门槛，1.1 kg 硅的量级装得进 1 m 管）；③ <b>漏计项</b>（预热储能、钢辊 200 kg×0.46 kJ/(kg·K)×400 K = 36.8 MJ——<b>与 35.84 MJ 几乎相等</b>，上一轮合盘判读已列出「漏预热储能」）。<br>
+<b>第 ③ 项和第 ② 项数量级撞车，是必须靠实验分开的。</b>见 §11 的 E2/E3。
+</div>
+
+<p class="src">补充：文本写「1.618×1.414≈2.287852」，精确 φ√2 = 2.28824561；差 3.94×10⁻⁴，原因是用了 1.618 与 1.414 的截断值。文本写「熔化热 3.96×10 焦/摩」缺指数，硅真实熔化热约 5.021×10⁴ J/mol，建议回原件核对。</p>
+
+<h2>§4 《熵旋定律.txt》是一次 GPT 幻觉，但「旋」字救得回来</h2>
+
+<p>这份文件把「熵旋定律」整体解释成<b>旋光效应（optical rotation / optical activity）</b>，并给出一份年表。逐条对史：</p>
+
+<table>
+<colgroup><col style="width:26%"><col style="width:34%"><col style="width:40%"></colgroup>
+<tr><th>文件说法</th><th>史实</th><th>结论</th></tr>
+<tr class="hl"><td>1848 年「费希奈尔提出熵旋定律」</td><td>1848 年是 <b>巴斯德（L. Pasteur）</b>分离酒石酸/外消酒石酸铵晶体的左右旋晶形，确立分子手性；费希纳（G. Fechner）做的是心理物理学</td><td>张冠李戴</td></tr>
+<tr class="hl"><td>1874 年「德拜提出电偶极辐射」</td><td><b>德拜 1884 年才出生</b>。1874 年是范特霍夫与勒贝尔独立提出碳四面体与手性</td><td>硬伤，年代不可能</td></tr>
+<tr class="hl"><td>1898 年「罗斯马尔提出转动强度」、1913 年「古德曼公式」</td><td>转动强度（rotational strength）的量子力学表达出自 <b>Rosenfeld 1928</b>；Condon 1937 给出旋光强度公式</td><td>人名与年份均系拼凑</td></tr>
+<tr><td>1811 比奥 / 1815 安培 / 1817「拉波拉兹」</td><td>1811 阿拉果发现石英旋光，1812–1815 比奥系统研究；安培主业电磁；「拉波拉兹」查无此人（疑为 Biot 或 Laplace 混写）</td><td>部分近似、部分杜撰</td></tr>
+<tr class="warn"><td>「熵旋 S 受温度影响较小」「α ∝ S·l / λ」「各向异性因子 g」</td><td>这些其实是<b>比旋光度 [α]、Drude 旋光色散、圆二色各向异性因子 g</b> 的标准结构，物理骨架是对的</td><td><b>壳可用</b>，但和渠老的「熵」无关</td></tr>
+</table>
+
+<div class="note">
+<b>但请老师注意一件事：把「熵」和「旋」放在一起，在正统物理里不是禁区。</b><br>
+GPT 把「旋」误读成光的偏振面旋转；而把它读成<b>熵流的环量 / 声子角动量 / 手性</b>，就落到了真实存在的分支：<b>手性声子（chiral phonon）、声子热霍尔效应（phonon Hall effect）、拓扑声子边界态、超流体量子环量</b>。前七页把「拓扑声子」列为「保护相位、不保护热量」——这一轮要补一句：<b>它保护的正是「旋」这个自由度，而「旋」在 Onsager 张量里有一个不产生熵的位置</b>。这就是下一节。
+</div>
+
+<h2>§5 真正内核（一）：熵流的轴矢量部分，与「不做熵产生的横向热流」</h2>
+
+<p>把熵流从纯标量推广一步：设系统存在一个<b>时间反演破缺的轴矢量</b> <span class="mono">Ŝ</span>（单位矢量），它可以由外磁场 B、整体旋转 Ω、圆偏振/手性声子的角动量 J<sup>ph</sup>、或结构手性提供。<b>线性不可逆热力学允许的最一般二阶热导张量</b>是：</p>
+
+<div class="eq">
+κ<sub>ij</sub> = κ<sup>S</sup> δ<sub>ij</sub> + κ<sup>A</sup> ε<sub>ijk</sub> Ŝ<sub>k</sub><br>
+q<sub>i</sub> = − κ<sub>ij</sub> ∂<sub>j</sub>T = q<sub>∥</sub> + q<sub>⊥</sub> ,   q<sub>⊥</sub> = − κ<sup>A</sup> (Ŝ × ∇T)<br>
+Onsager–Casimir:  κ<sub>ij</sub>(Ŝ) = κ<sub>ji</sub>(−Ŝ)   ⇒ 反对称项合法，且必须由 Ŝ 驱动
+</div>
+
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Onsager 张量分解：纵向热流产生熵，横向环流不产生熵">
+  <rect x="0" y="0" width="680" height="300" fill="#ffffff"/>
+  <text x="24" y="26" font-family="Microsoft YaHei,sans-serif" font-size="15" font-weight="bold" fill="#1a1a1a">Onsager 分解：同一条 ∇T，两股热流，只有一个产生熵</text>
+  <!-- 温度条 -->
+  <rect x="38" y="52" width="96" height="188" fill="#fbeceb" stroke="#d9dde3"/>
+  <rect x="38" y="52" width="96" height="62" fill="#f6d7d4"/>
+  <rect x="38" y="177" width="96" height="63" fill="#e8f0fa"/>
+  <text x="48" y="76" font-family="Microsoft YaHei,sans-serif" font-size="13" fill="#a02c2c">T 高</text>
+  <text x="48" y="228" font-family="Microsoft YaHei,sans-serif" font-size="13" fill="#1f5fa8">T 低</text>
+  <!-- gradT arrow -->
+  <line x1="86" y1="62" x2="86" y2="228" stroke="#1a1a1a" stroke-width="2" marker-end="url(#arK)"/>
+  <text x="96" y="150" font-family="Consolas,monospace" font-size="14" fill="#1a1a1a">∇T</text>
+  <!-- q parallel -->
+  <line x1="212" y1="62" x2="212" y2="228" stroke="#1f5fa8" stroke-width="3" marker-end="url(#arB)"/>
+  <text x="222" y="140" font-family="Consolas,monospace" font-size="14" fill="#1f5fa8">q∥ = −κˢ∇T</text>
+  <text x="222" y="162" font-family="Microsoft YaHei,sans-serif" font-size="12.5" fill="#3d4148">沿梯度 · 耗散</text>
+  <!-- S out of page -->
+  <circle cx="360" cy="140" r="21" fill="#f0eaf9" stroke="#5b3a8a" stroke-width="1.5"/>
+  <circle cx="360" cy="140" r="5" fill="#5b3a8a"/>
+  <text x="336" y="182" font-family="Consolas,monospace" font-size="13" fill="#5b3a8a">Ŝ ⊙ 出纸面</text>
+  <!-- q perpendicular loop -->
+  <path d="M 470 96 A 44 44 0 0 1 470 184 A 44 44 0 0 1 470 96" fill="none" stroke="#5b3a8a" stroke-width="3" marker-end="url(#arV)"/>
+  <text x="470" y="146" font-family="Microsoft YaHei,sans-serif" font-size="13" fill="#5b3a8a" text-anchor="middle">q⊥</text>
+  <text x="470" y="166" font-family="Microsoft YaHei,sans-serif" font-size="12" fill="#3d4148" text-anchor="middle">环流</text>
+  <!-- entropy production box -->
+  <rect x="536" y="86" width="122" height="112" fill="#e6f4ee" stroke="#1a6b4a"/>
+  <text x="548" y="112" font-family="Consolas,monospace" font-size="12.5" fill="#1a6b4a">σ = q·∇(1/T)</text>
+  <text x="548" y="134" font-family="Consolas,monospace" font-size="12.5" fill="#1a6b4a">q⊥·∇T = 0</text>
+  <text x="548" y="162" font-family="Consolas,monospace" font-size="15" font-weight="bold" fill="#1a6b4a">σ⊥ ≡ 0</text>
+  <text x="548" y="184" font-family="Microsoft YaHei,sans-serif" font-size="11.5" fill="#3d4148">横向流不产熵</text>
+  <!-- bottom -->
+  <line x1="38" y1="258" x2="658" y2="258" stroke="#eef1f5"/>
+  <text x="38" y="280" font-family="Microsoft YaHei,sans-serif" font-size="12.5" fill="#3d4148">κˢ 与 κᴬ 同量纲 W/(m·K)；εijk 与 Ŝ 无量纲 ⇒ 张量量纲闭合。Ŝ 必须由时间反演破缺提供。</text>
+  <defs>
+    <marker id="arK" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1a1a1a"/></marker>
+    <marker id="arB" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1f5fa8"/></marker>
+    <marker id="arV" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#5b3a8a"/></marker>
+  </defs>
+</svg>
+<div class="cap">图 1　「熵之可逆」的合法版本：横向（旋转）热流对熵产生的贡献恒为零，不是第二定律被推翻，而是第二定律只约束纵向分量。</div>
+
+<p class="src"><b>图的严格读法：</b>无限大均匀样品里 q<sub>⊥</sub> 是一股<b>均匀横向流</b>，不是涡旋；画成圆环表示的是有界样品中边界回流形成的<b>环量 ∮q<sub>⊥</sub>·dl</b>，也就是「旋」这个字的数学内容。Ŝ 的方向由外场 B / 旋转 Ω / 手性声子角动量决定，翻转 Ŝ 时 κ<sup>A</sup> 变号、κ<sup>S</sup> 不变——这正是 Onsager–Casimir 关系的可检验形式。</p>
+
+<p><b>这一步给了「熵旋」一个可证伪的写法</b>，而且把老师笔记里几句话一次接上：</p>
+
+<table>
+<colgroup><col style="width:30%"><col style="width:34%"><col style="width:36%"></colgroup>
+<tr><th>原话</th><th>严格对应物</th><th>可检验的预言</th></tr>
+<tr class="key"><td>「熵之可逆」「负熵分子」</td><td>σ<sub>⊥</sub> ≡ 0；局部熵产生可为负，全局 ∫σ dV ≥ 0</td><td>加热流霍尔角 κ<sub>xy</sub>/κ<sub>xx</sub>，看它是否随 Ŝ 线性且奇偶性正确</td></tr>
+<tr><td>「不同频率不同相位产生向量作用力」「高维叉乘」</td><td><b>Ŝ × ∇T</b> 就是一个叉乘；多模相位差决定有效 Ŝ</td><td>两束不同相位超声注入，横向温差应随相位差 sin Δφ 变化</td></tr>
+<tr><td>「越运动越有序，发电量越高」</td><td>转速 Ω 提供 Ŝ；同时触发<b>锁相/同步相变</b>（Kuramoto），有效自由度下降</td><td>Ω 越过临界值后，谱线收窄、输出功率上升——开放系统的耗散结构，不违反第二定律</td></tr>
+<tr><td>「无背散射、瞬间穿过」</td><td>拓扑声子边界态保护的是<b>相位</b>；横向流绕开体散射路径</td><td>边界通道的热导对缺陷浓度不敏感，体通道敏感</td></tr>
+</table>
+
+<div class="verdict">
+<p><b>但要诚实标出它的量级：</b>已报道的声子热霍尔角典型为 <code>κ<sub>xy</sub>/κ<sub>xx</sub> ~ 10⁻⁴–10⁻³</code>，且多在低温、强磁场下；室温无外场时更弱 <span class="tag t-a">▲ 未联网复核</span>。<b>它能解释「旋」和「有序」，绝对解释不了 3 万倍。</b></p>
+<p>所以「真正内核」不是「一个机制解释全部」，而是<b>三本账各归各位</b>：κ<sub>eff</sub> 的大数归热管相变（§9）、135% 归 COP 与储能（§3）、「旋」归 Onsager 反对称项（本节）。<b>把三本账并成一条公式，正是原资料最根本的范畴错误。</b></p>
+</div>
+
+<h2>§6 渠老的「能量、速度、时间」＝ 三端口分解</h2>
+
+<svg viewBox="0 0 680 264" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CCEF 三端口能量速度时间分解框图">
+  <rect x="0" y="0" width="680" height="264" fill="#ffffff"/>
+  <text x="22" y="25" font-family="Microsoft YaHei,sans-serif" font-size="15" font-weight="bold" fill="#1a1a1a">同一台装置，三本互不混用的账</text>
+  <!-- energy port -->
+  <rect x="22" y="46" width="152" height="58" fill="#e8f0fa" stroke="#1f5fa8"/>
+  <text x="34" y="68" font-family="Microsoft YaHei,sans-serif" font-size="13" font-weight="bold" fill="#1f5fa8">① 能量 Q</text>
+  <text x="34" y="88" font-family="Consolas,monospace" font-size="11.5" fill="#3d4148">W + Q_chem + Q_amb</text>
+  <line x1="174" y1="75" x2="216" y2="75" stroke="#1f5fa8" stroke-width="2" marker-end="url(#aB2)"/>
+  <!-- velocity port -->
+  <rect x="22" y="116" width="152" height="58" fill="#f0eaf9" stroke="#5b3a8a"/>
+  <text x="34" y="138" font-family="Microsoft YaHei,sans-serif" font-size="13" font-weight="bold" fill="#5b3a8a">② 速度 v</text>
+  <text x="34" y="158" font-family="Consolas,monospace" font-size="11.5" fill="#3d4148">200 MHz / 11c 相速</text>
+  <line x1="174" y1="145" x2="216" y2="145" stroke="#5b3a8a" stroke-width="2" marker-end="url(#aV2)"/>
+  <!-- time port -->
+  <rect x="22" y="186" width="152" height="58" fill="#fdf3e0" stroke="#8a5a00"/>
+  <text x="34" y="208" font-family="Microsoft YaHei,sans-serif" font-size="13" font-weight="bold" fill="#8a5a00">③ 时间 t</text>
+  <text x="34" y="228" font-family="Consolas,monospace" font-size="11.5" fill="#3d4148">11 万 h / 储能寿命</text>
+  <line x1="174" y1="215" x2="216" y2="215" stroke="#8a5a00" stroke-width="2" marker-end="url(#aA2)"/>
+  <!-- central box -->
+  <rect x="218" y="46" width="238" height="198" fill="#f7f8fa" stroke="#1a1a1a" stroke-width="1.5"/>
+  <text x="232" y="70" font-family="Microsoft YaHei,sans-serif" font-size="13.5" font-weight="bold" fill="#1a1a1a">CCEF 器件（非材料常数）</text>
+  <rect x="232" y="82" width="210" height="42" fill="#e6f4ee" stroke="#1a6b4a"/>
+  <text x="242" y="100" font-family="Microsoft YaHei,sans-serif" font-size="12" fill="#1a6b4a">q_phase：潜热 + 工质环流</text>
+  <text x="242" y="117" font-family="Consolas,monospace" font-size="11.5" fill="#3d4148">→ 决定 κ_eff = qL/ΔT</text>
+  <rect x="232" y="132" width="210" height="42" fill="#e8f0fa" stroke="#1f5fa8"/>
+  <text x="242" y="150" font-family="Microsoft YaHei,sans-serif" font-size="12" fill="#1f5fa8">q∥：纵向耗散（σ &gt; 0）</text>
+  <text x="242" y="167" font-family="Consolas,monospace" font-size="11.5" fill="#3d4148">→ 决定真实热阻</text>
+  <rect x="232" y="182" width="210" height="42" fill="#f0eaf9" stroke="#5b3a8a"/>
+  <text x="242" y="200" font-family="Microsoft YaHei,sans-serif" font-size="12" fill="#5b3a8a">q⊥：横向环流（σ ≡ 0）</text>
+  <text x="242" y="217" font-family="Consolas,monospace" font-size="11.5" fill="#3d4148">→ 对应「熵旋」</text>
+  <!-- output -->
+  <line x1="456" y1="145" x2="500" y2="145" stroke="#1a1a1a" stroke-width="2" marker-end="url(#aK2)"/>
+  <rect x="502" y="106" width="156" height="78" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.5"/>
+  <text x="514" y="130" font-family="Consolas,monospace" font-size="12" fill="#1a1a1a">COP = 1.3558</text>
+  <text x="514" y="150" font-family="Consolas,monospace" font-size="12" fill="#1a1a1a">κ_eff = 1.4e7</text>
+  <text x="514" y="170" font-family="Microsoft YaHei,sans-serif" font-size="11.5" fill="#3d4148">均为器件口径</text>
+  <defs>
+    <marker id="aB2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1f5fa8"/></marker>
+    <marker id="aV2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#5b3a8a"/></marker>
+    <marker id="aA2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#8a5a00"/></marker>
+    <marker id="aK2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1a1a1a"/></marker>
+  </defs>
+</svg>
+<div class="cap">图 2　「能量／速度／时间」不是三个待统一的力，而是三本不能互相换算的账；把它们并成一个「统一公式」是全部矛盾的来源。</div>
+
+<table>
+<colgroup><col style="width:12%"><col style="width:25%"><col style="width:31%"><col style="width:32%"></colgroup>
+<tr><th>端口</th><th>文本原话</th><th>复算结果</th><th>该进哪本账</th></tr>
+<tr class="ok"><td><b>能量</b></td><td>14 MW/(m·℃)、27.2 MW/m²、135%、38/70/100 ℃</td><td>ΔT=1.943 K；多出 35.84 MJ；COP<sub>C</sub>=4.664</td><td>第一定律 + 热源清单（含预热储能、化学储能、环境取热）</td></tr>
+<tr class="warn"><td><b>速度</b></td><td>2 亿次/秒、11 倍光速、正弦波、无相变</td><td>λ<sub>L</sub>=42.17 μm、半波腔 21.09 μm；1 m 管基频 4 217 Hz，200 MHz 是第 <b>47 422</b> 阶；比光学声子低 78 000 倍</td><td><b>不进能量账</b>。相速度可 &gt; c（驻波/截止波导/反常色散），群速度与能量速度仍 ≤ c</td></tr>
+<tr class="key"><td><b>时间</b></td><td>11 万小时稳定运行＝ 12.56 年；200 MHz 累计 7.92×10¹⁶ 次</td><td>若 35.84 MJ 来自一次性化学储能，按 1.1 kg 硅计，<b>长期运行必然衰减</b></td><td>决定 135% 是稳态 COP 还是一次性增益 —— 判决实验 E2</td></tr>
+</table>
+
+<div class="note">
+<b>「11 倍光速」在这里可以彻底放下：</b>驻波节点、截止波导、反常色散区的相速度超过 c 是教科书内容，不传递能量也不传递信息。文本自己写了「以正弦波为传热形式」——<b>正弦波的速度本来就是相速度</b>。渠老把相速度当成了传热速度，这是一个口径错误，不是新物理，也不需要相对论来救。<br>
+顺带：200 MHz 落在<b>超声/热声频段</b>，这反而是好消息——它是<b>能用换能器直接做实验</b>的频段，比 THz 声子容易得多（见 §10 路径 P2、§11 实验 E4）。
+</div>
+
+<svg viewBox="0 0 680 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="频率对数轴：200MHz 与光学声子、康普顿频率的位置">
+  <rect x="0" y="0" width="680" height="236" fill="#ffffff"/>
+  <text x="22" y="24" font-family="Microsoft YaHei,sans-serif" font-size="15" font-weight="bold" fill="#1a1a1a">「分子震荡 2 亿次/秒」到底落在哪里（频率对数轴，Hz）</text>
+  <line x1="60" y1="132" x2="640" y2="132" stroke="#1a1a1a" stroke-width="1.5"/>
+  <!-- log scale 1e8..1e21, x = 60 + (log10(f)-8)/13*580 -->
+  <!-- ticks -->
+  <g font-family="Consolas,monospace" font-size="11" fill="#6b7280">
+    <line x1="60" y1="127" x2="60" y2="137" stroke="#6b7280"/><text x="48" y="152">10⁸</text>
+    <line x1="149" y1="127" x2="149" y2="137" stroke="#6b7280"/><text x="137" y="152">10¹⁰</text>
+    <line x1="238" y1="127" x2="238" y2="137" stroke="#6b7280"/><text x="226" y="152">10¹²</text>
+    <line x1="327" y1="127" x2="327" y2="137" stroke="#6b7280"/><text x="315" y="152">10¹⁴</text>
+    <line x1="416" y1="127" x2="416" y2="137" stroke="#6b7280"/><text x="404" y="152">10¹⁶</text>
+    <line x1="505" y1="127" x2="505" y2="137" stroke="#6b7280"/><text x="493" y="152">10¹⁸</text>
+    <line x1="594" y1="127" x2="594" y2="137" stroke="#6b7280"/><text x="582" y="152">10²⁰</text>
+  </g>
+  <!-- 200MHz: log10(2e8)=8.301 -> x=73.4 -->
+  <circle cx="73.4" cy="132" r="5" fill="#1f5fa8"/>
+  <line x1="73.4" y1="132" x2="73.4" y2="72" stroke="#1f5fa8" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <text x="66" y="66" font-family="Microsoft YaHei,sans-serif" font-size="12" fill="#1f5fa8">200 MHz</text>
+  <text x="66" y="82" font-family="Microsoft YaHei,sans-serif" font-size="11" fill="#3d4148">超声/热声</text>
+  <!-- 0.195THz: log10(1.95e11)=11.29 -> x=206.8 -->
+  <circle cx="206.8" cy="132" r="5" fill="#8a5a00"/>
+  <line x1="206.8" y1="132" x2="206.8" y2="72" stroke="#8a5a00" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <text x="176" y="66" font-family="Microsoft YaHei,sans-serif" font-size="12" fill="#8a5a00">0.195 THz</text>
+  <text x="176" y="82" font-family="Microsoft YaHei,sans-serif" font-size="11" fill="#3d4148">30 nm 间隙</text>
+  <!-- 15.6THz: log10(1.56e13)=13.193 -> x=291.6 -->
+  <circle cx="291.6" cy="132" r="5" fill="#a02c2c"/>
+  <line x1="291.6" y1="132" x2="291.6" y2="72" stroke="#a02c2c" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <text x="262" y="66" font-family="Microsoft YaHei,sans-serif" font-size="12" fill="#a02c2c">15.6 THz</text>
+  <text x="262" y="82" font-family="Microsoft YaHei,sans-serif" font-size="11" fill="#3d4148">Si 光学声子</text>
+  <!-- f_C: log10(1.2356e20)=20.092 -> x=599.2 -->
+  <circle cx="599.2" cy="132" r="5" fill="#5b3a8a"/>
+  <line x1="599.2" y1="132" x2="599.2" y2="72" stroke="#5b3a8a" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <text x="530" y="66" font-family="Microsoft YaHei,sans-serif" font-size="12" fill="#5b3a8a">1.236×10²⁰ Hz</text>
+  <text x="530" y="82" font-family="Microsoft YaHei,sans-serif" font-size="11" fill="#3d4148">电子康普顿频率</text>
+  <!-- gap bracket -->
+  <line x1="73.4" y1="180" x2="291.6" y2="180" stroke="#a02c2c" stroke-width="1.2"/>
+  <line x1="73.4" y1="175" x2="73.4" y2="185" stroke="#a02c2c"/>
+  <line x1="291.6" y1="175" x2="291.6" y2="185" stroke="#a02c2c"/>
+  <text x="128" y="200" font-family="Microsoft YaHei,sans-serif" font-size="12" fill="#a02c2c">相差 78 000 倍 —— 不是分子振动</text>
+  <text x="22" y="224" font-family="Microsoft YaHei,sans-serif" font-size="11.5" fill="#3d4148">硅 [100] 纵波声速 8 434.8 m/s；λ = v/f = 42.17 μm @200 MHz，半波腔 21.09 μm。</text>
+</svg>
+<div class="cap">图 3　新文本最有价值的一条线索：200 MHz 是<b>能拿超声换能器直接驱动</b>的频段，却比真正的分子振动低近五个数量级。</div>
+
+<h2>§7 真正内核（二）：「4 倍与康普顿波长」和量纲审计独立闭合</h2>
+
+<p>老师笔记第 47 行写：「从研究强弱力场（2ⁿ），电磁（注意量子数 n）与万有引力（<b>4 倍与康普顿波长</b>）……再研究热力学第二定律到气体熵到 zentropy 到熵旋定律到河图的关系」。这一句让我回去把母式的引力支重算了一遍，结果是<b>精确恒等</b>，不是巧合式相似：</p>
+
+<div class="eq">
+M<sub>0</sub> ≡ 4hc/G ≡ 8π M<sub>P</sub>² = 2³π M<sub>P</sub>²  （M<sub>P</sub>² = ħc/G = hc/2πG）<br>
+复算：4hc/G = 1.190 504 39×10⁻¹⁴ kg² ； 8πM<sub>P</sub>² = 1.190 504 39×10⁻¹⁴ kg² ；<b>比值 = 1.000 000 000</b><br>
+√(8π) M<sub>P</sub> = √(4hc/G) = 1.091 102 37×10⁻⁷ kg<br>
+hc/λ<sub>C</sub> = hc / [h/(m c)] ≡ m c²  ；复算：8.187 105 78×10⁻¹⁴ J ≡ m<sub>e</sub>c² ，<b>比值 = 1.000 000 000</b>
+</div>
+
+<table>
+<colgroup><col style="width:22%"><col style="width:26%"><col style="width:26%"><col style="width:26%"></colgroup>
+<tr><th>笔记里的说法</th><th>严格出处</th><th>数值</th><th>判读</th></tr>
+<tr class="ok"><td>「<b>4 倍</b>」</td><td>ħ = h/2π 换算时 8π/2π = 4；也正是前页量纲审计里 <code>𝒞<sub>grav</sub> = 4</code></td><td>1.000 000</td><td><b>成立</b>，且两条独立路径撞到同一个 4</td></tr>
+<tr class="ok"><td>「<b>2ⁿ</b>」</td><td>8π = 2³·π，n = 3；4 = 2²</td><td>8πM<sub>P</sub>²</td><td><b>成立</b>，但它来自 ħ↔h 的 2π，不是「宇宙用二进制」</td></tr>
+<tr class="key"><td>「<b>康普顿波长</b>」</td><td>母式 <code>hc/γ</code> 中 γ 取 λ<sub>C</sub> 时，<code>hc/γ = mc²</code>，即粒子静能</td><td>α·m<sub>e</sub>c² = 3 728.94 eV</td><td><b>给 γ 一个自然的物理身份候选</b></td></tr>
+<tr class="warn"><td>「漏写 <b>2π</b>」</td><td>ħ 与 h 的差别正是 2π，也是前页「11 条笔误」的主根因</td><td>—</td><td>与公式规范版的结论同源，<b>互相印证</b></td></tr>
+</table>
+
+<div class="note">
+<b>母式因此多了一个可读的层次（不改动老师已确认的 γ = R）：</b><br>
+<code>F = α·(hc/γ)·δ·n₁n₂/R</code>。量纲上 <code>hc/γ</code> 必须是<b>能量</b>。两种取法各自自洽：<br>
+① <b>γ = R</b>（原书影明写，老师已确认）→ <code>hc/R</code> 就是波长为 R 的光子能量，<code>F = α·E·δ·n₁n₂/R</code>，力 ✓；<br>
+② <b>γ = λ<sub>C</sub></b>（新文本「康普顿波长」给的物理候选）→ <code>hc/γ = mc²</code>，<code>F = α·mc²·δ·n₁n₂/R</code>；取 R = 1 m、δ = n₁ = n₂ = 1 时 <b>F = 5.974×10⁻¹⁶ N</b>。<br>
+第 ② 种不推翻第 ① 种，它只是说明：<b>母式里那个「长度常数 γ」若要从基本常数里挑一个普适值，康普顿波长是唯一让 hc/γ 变成静能、并同时接上引力支 4hc/G 的选择</b>。这也解释了老师为什么会把「4 倍」和「康普顿波长」写在同一句里——<b>这句笔记的直觉是对的</b>。
+</div>
+
+<h2>§8 √2、φ√2、河图 55：几何对偶是真的，范畴用错了</h2>
+
+<p>笔记第 280 行：「从八面金刚 a=1 到方体的 a 是 √2：大约 1.414 倍的变化……边长正比于空间（波长），空间变大，时间就要缩小」。<b>几何这一半是对的</b>：由立方体六个面心连成的正八面体，与立方体互为对偶；若正八面体边长取 1，则其对偶立方体边长恰为 √2。但由此推出「热效率理论上限 = √2」是<b>范畴错误</b>——对偶多面体的边长比是无量纲几何比，热效率是能量比，两者之间没有换算关系。</p>
+
+<div class="eq">
+立方 ↔ 正八面体互为对偶  ⇒  实空间 ↔ 倒空间（k 空间）互为傅里叶对偶<br>
+驻波量子化条件： k<sub>n</sub> L = nπ  ⇒  λ<sub>n</sub> = 2L/n  ⇒  f<sub>n</sub> = n·v/(2L)<br>
+1 m 管、v<sub>L</sub>=8 434.8 m/s ： f₁ = 4 217.4 Hz ，200 MHz ≈ 第 47 422 阶<br>
+½ 波腔 L = v/(2f) = 21.09 μm（200 MHz）；λ<sub>L</sub> = 42.17 μm
+</div>
+
+<div class="note">
+<b>这才是「整数倍对齐」值得保留的严格版本。</b>老师说「完美的热超导材料要考虑到……在量子数上整数倍对齐」——把它从「幻方数字」翻译过来，就是<b>腔长必须等于半波长的整数倍</b>：<code>k<sub>n</sub>L = nπ</code>。这里的 <b>n 是量子数，π 是那个 2π 的一半，整数 n 是驻波阶数</b>。它同时接上了：母式里的 n₁、n₂；笔记里「电磁（注意量子数 n）」；前页「漏写 2π」；以及本页 §6 的 200 MHz。<br>
+<b>换句话说：老师直觉里「整数倍对齐」这四个字是对的，只是被写成了河图洛书；它本来的名字叫边界条件。</b>
+</div>
+
+<table>
+<colgroup><col style="width:24%"><col style="width:20%"><col style="width:20%"><col style="width:36%"></colgroup>
+<tr><th>笔记数字</th><th>精确值</th><th>文中值</th><th>判读</th></tr>
+<tr><td>√2</td><td class="num">1.414 213 56</td><td class="num">1.414</td><td>对偶边长比，数学正确；<b>不是效率上限</b></td></tr>
+<tr><td>φ√2</td><td class="num">2.288 245 61</td><td class="num">2.287 852</td><td>文中用 1.618×1.414 截断，差 3.94×10⁻⁴</td></tr>
+<tr><td>(√2)²</td><td class="num">2.000 000 00</td><td class="num">2</td><td>恒等；与「融合 Q 值 2.287852」无可换算关系</td></tr>
+<tr><td>1.3558 / √2</td><td class="num">0.958 695 37</td><td>—</td><td>「实测小于理论值、有 4.1% 损耗」是自洽的数字拟合，但<b>不构成推导</b></td></tr>
+<tr class="warn"><td>河图 55 ↔ 铯 Z=55</td><td class="num">Σ(1..10)=55 ✓</td><td class="num">55</td><td>数字巧合；Cs 确为原子半径最大的非放射性元素，但与导热无因果关系</td></tr>
+<tr class="warn"><td>过渡金属 10 列 / 18−10=8 列</td><td class="num">—</td><td class="num">10 / 8</td><td>周期表分列是电子壳层填充的结果，与河图 10 数、洛书 8 数无关</td></tr>
+</table>
+
+<h2>§9 把内核写成一条：CCEF 三本账</h2>
+
+<div class="eq">
+<b>输运本构</b>　q = − κ<sup>S</sup>∇T − κ<sup>A</sup>(Ŝ × ∇T) + ρ u h<sub>fg</sub>  （第三项＝相变/工质环流的潜热流）<br>
+<b>熵产生</b>　σ = −(q·∇T)/T² = κ<sup>S</sup>|∇T|²/T² ≥ 0  ；q<sub>⊥</sub>·∇T = 0 ，σ<sub>⊥</sub> ≡ 0<br>
+<b>能量账</b>　Q<sub>out</sub> = W<sub>in</sub> + Q<sub>chem</sub> + Q<sub>amb</sub>  ⇒ COP = Q<sub>out</sub>/W<sub>in</sub> = 1.3558 （上限 4.664）<br>
+<b>器件口径</b>　κ<sub>eff</sub> ≡ q·L/ΔT  ← <b>不是材料常数</b>；L 与 ΔT 的取法决定「3 万 / 6.2 万倍」
+</div>
+
+<div class="verdict">
+<p><b>「熵旋定律」如果要有内核，我押这一条：</b>它不是一个统六场的新定律，而是<b>一台三端口开放器件</b>——用相变环流搬运能量（大 κ<sub>eff</sub>）、用时间反演破缺引入横向无熵产热流（「旋」）、用外部功或内部化学储能抬高 COP（「&gt;1」）。三件事各自都合法，各自都有量级天花板，合起来恰好覆盖渠老报告里的全部现象。</p>
+<p><b>它同时解释了为什么原资料看起来「什么都对上」：</b>因为每一条直觉都能在正统物理里找到对应物；错只错在把<b>不同账本的量塞进同一个等号</b>。前七页的 65 条台账、24 条量纲审计、12 处纠正，根因是同一个。</p>
+</div>
+
+<h2>§10 其它可能性实现：八条路径（前五条是本轮新开的）</h2>
+
+<table>
+<colgroup><col style="width:5%"><col style="width:17%"><col style="width:25%"><col style="width:12%"><col style="width:21%"><col style="width:20%"></colgroup>
+<tr><th>#</th><th>路径</th><th>能解释哪些原话</th><th>室温可行</th><th>诚实量级</th><th>判决实验</th></tr>
+<tr class="ok"><td>P1</td><td><b>回路热管 / 相变环流</b>（既有结论，仍是主力）</td><td>3 万倍、无相变（应改「无宏观相变」）、11 万小时、抑氢抑氧＝NCG 控制</td><td><span class="tag t-g">成熟</span></td><td>等效 κ 10⁴–10⁵ W/(m·K)，受毛细/声速/沸腾极限</td><td>测 ΔT 随倾角和 L 的标度</td></tr>
+<tr class="key"><td>P2</td><td><b>热声热泵 / 脉冲管</b> <span class="tag t-b">新</span></td><td>「正弦波传热」「2 亿次/秒」「驻波节点 2³2⁶2⁹」「不同相位产生向量作用力」</td><td><span class="tag t-g">可做</span></td><td>COP 1–4；200 MHz 对应 λ=42 μm、半波腔 21 μm</td><td>E4：外驱扫频，看 κ<sub>eff</sub> 是否在谐振阶出现峰</td></tr>
+<tr class="key"><td>P3</td><td><b>可逆化学 / 水合储能</b> <span class="tag t-b">新</span></td><td>38/70/100 ℃ 三阈值、「激发元素」「热增益」「超氧化合物键断裂」</td><td><span class="tag t-g">可做</span></td><td>35.84 MJ ≙ 1.10 kg Si 或 200 kg 钢预热 36.8 MJ</td><td>E2：1000 h 连续运行看增益衰减</td></tr>
+<tr class="key"><td>P4</td><td><b>负微分热阻 / 热晶体管</b> <span class="tag t-b">新</span></td><td>「热阻随温度上升趋于零<b>或低于零</b>」</td><td><span class="tag t-a">需外部供能</span></td><td>局部 dQ/d(ΔT) &lt; 0 合法，全局 σ ≥ 0 不变</td><td>测 Q–ΔT 曲线是否非单调、有无滞回</td></tr>
+<tr class="key"><td>P5</td><td><b>相干声子锁相 / Kuramoto 同步</b> <span class="tag t-b">新</span></td><td>「不同频率不同相位」「越转越有序、发电量越高」「三阶幻方动态平衡」</td><td><span class="tag t-a">需泵浦</span></td><td>开放系统自组织；序参量上升 ≠ 总熵下降</td><td>谱线宽度随驱动功率的变化、锁相阈值</td></tr>
+<tr class="key"><td>P6</td><td><b>手性声子 / 声子热霍尔</b> <span class="tag t-v">内核</span></td><td>「熵旋」「负熵」「高维叉乘」「无背散射」</td><td><span class="tag t-r">极弱</span></td><td>κ<sub>xy</sub>/κ<sub>xx</sub> ~ 10⁻⁴–10⁻³（多需低温强磁场）▲未联网复核</td><td>E5：加 B 或 Ω，测 κ<sub>xy</sub> 是否线性、是否满足 Onsager–Casimir</td></tr>
+<tr><td>P7</td><td>近场辐射 / 表面声子极化激元（既有）</td><td>「无数小黑洞」「纳米间隙」</td><td><span class="tag t-a">需 d&lt;100 nm</span></td><td>h ~ 10⁵–10⁶ W/(m²K)；间隙串联上限 ≤ 1.1 κ<sub>Si</sub></td><td>变间隙 d 的 h(d) 标度</td></tr>
+<tr><td>P8</td><td>第二声 / 弹道输运 / 超流 He-II（既有）</td><td>「无阻」「瞬间穿过」</td><td><span class="tag t-r">mK 级</span></td><td>唯一真「无阻」；量子环量 h/m<sub>He</sub> ≈ 9.969×10⁻⁸ m²/s</td><td>室温硅需 L &lt; 32 nm 平均自由程，工程不可达</td></tr>
+</table>
+
+<div class="note">
+<b>按「解释力 × 可做性」排，本轮新增的五条里最值得先做的是 P2 与 P3</b>：P2 因为 200 MHz 是现成超声频段、21 μm 半波腔是现成微加工尺度；P3 因为 35.84 MJ 有一个可称重的能量包（1.1 kg 硅 / 200 kg 钢），<b>一次量热就能定案</b>。P6 是本页理论内核，但坦白说它更像「给『旋』一个合法户口」，不是造出 3 万倍的路。
+</div>
+
+<h2>§11 五个判决性实验（按成本从零起排）</h2>
+
+<table>
+<colgroup><col style="width:6%"><col style="width:27%"><col style="width:23%"><col style="width:23%"><col style="width:21%"></colgroup>
+<tr><th>#</th><th>做法</th><th>若 CCEF 成立应看到</th><th>若为口径错应看到</th><th>成本 / 周期</th></tr>
+<tr class="hl"><td>E1</td><td>两支同批 K 型热电偶 + 冰点补偿 + 稳态 30 min 复测 ΔT；同时记录 L 与 q</td><td>ΔT 稳定在 1.9 K 附近、κ<sub>eff</sub> 随 L 线性</td><td>ΔT 随仪器分辨率漂移，比值随读数变小而发散 → <b>坐实 §2</b></td><td>最低 / 1 天</td></tr>
+<tr class="key"><td>E2</td><td>1000 h 连续运行，逐时记录 Q<sub>out</sub>/W<sub>in</sub>；开管前后称重</td><td>COP 恒定在 ~1.36（稳态热泵/环境取热）</td><td>增益单调衰减 → <b>35.84 MJ 是一次性化学/预热储能</b></td><td>中 / 6 周</td></tr>
+<tr><td>E3</td><td>全口径量热计：电功 + 钢体预热储能 + 环境换热 + 蒸发潜热 + 排气显热，全部入账</td><td>能量闭合到 ±1%，多出的 35.84 MJ 有明确来源</td><td>闭合后 COP → 1.00（上一轮 SGS 判读已指向此）</td><td>中 / 1 周</td></tr>
+<tr class="key"><td>E4</td><td>外驱 200 MHz 超声换能器扫频（含 4 217 Hz 基频及谐波），同步测 κ<sub>eff</sub> 与相位</td><td>在 k<sub>n</sub>L=nπ 的谐振阶出现可重复峰值，相位差 sin Δφ 调制横向温差</td><td>无任何频率选择 → 200 MHz 只是宣传数字</td><td>中高 / 2 周</td></tr>
+<tr><td>E5</td><td>施加 B 或整体旋转 Ω，测横向温差 → κ<sub>xy</sub>；检验 κ<sub>ij</sub>(Ω)=κ<sub>ji</sub>(−Ω)</td><td>κ<sub>xy</sub> 随 Ω 线性、奇偶性符合 Onsager–Casimir，量级 10⁻⁴</td><td>无信号（室温大概率）→ 「熵旋」只作形式类比</td><td>高 / 4 周</td></tr>
+</table>
+
+<div class="verdict">
+<p><b>E1 一条就能定掉一半争论。</b>如果 ΔT 复测落到 20 K 而不是 1.9 K，3 万倍立刻变 3 000 倍；如果落到 200 K，就是 300 倍。<b>整座「超导热」大厦压在一个 1.9 K 的差分读数上，而测量不确定度是 ±1.6 K。</b>这一句前页已写过，本轮因为「6.2 万倍」的出现，从推测升级为可核实的具体预测。</p>
+</div>
+
+<h2>§12 页内二次复算（点一下，浏览器自己算一遍）</h2>
+
+<p class="src">下列数值全部由 <code>E:/Temp/_qu_yuanbao/qv4/calc.py → calc_ccef.json</code> 独立生成（68 个键），此处用浏览器端 JS 再算一遍，不读取页面里的写死文本。常数采用 CODATA 2018 / SI 2019。</p>
+
+<button class="btn" id="recalc">重新计算 21 项关键数</button>
+<div id="calcOut">点击上方按钮开始。</div>
+
+<h2>§13 这一轮改了什么、没改什么</h2>
+
+<table>
+<colgroup><col style="width:20%"><col style="width:40%"><col style="width:40%"></colgroup>
+<tr><th>页</th><th>本轮补强</th><th>不变的结论</th></tr>
+<tr class="ok"><td><b>本页（新建）</b></td><td>CCEF 三本账、Onsager 反对称本构、八条实现路径、五个判决实验</td><td>—</td></tr>
+<tr><td>五个正统对应物</td><td>§12「6.2 万倍口径终审」：把 §0 的伏笔升级为定案</td><td>通道二扛不动 3 万倍；κ<sub>gap</sub>=h·d、串联上限 ≤1.1κ<sub>Si</sub></td></tr>
+<tr><td>公式规范版</td><td>新增「4 倍与康普顿波长」独立印证段</td><td>八行规范版、𝒞<sub>em</sub>=1 / 𝒞<sub>grav</sub>=4、γ=R、α=α<sub>fs</sub></td></tr>
+<tr><td>合盘文档判读</td><td>新增「1.3558 与 135.575% 交叉印证」段</td><td>SGS 原图自身否定 135.58%；Wiedemann–Franz 方向写反；超导 κ 数值幻觉</td></tr>
+<tr><td>三层复合工艺</td><td>新增「200 MHz ↔ 42 μm 腔长」谐振条款</td><td>L1 贴钢 / L2 过渡 / L3 黑粉面向工质；30±8 nm；取消烧结；超临界干燥</td></tr>
+<tr><td>母式设计公理</td><td>新增「γ 取康普顿波长」的第二读法与 n 的驻波阶解释</td><td>γ=R 仍以老师确认的为准；母式电场条 = 库仑（比值 1.000000）</td></tr>
+<tr><td>其余三页</td><td>加全站导航互链</td><td>正文一字未动</td></tr>
+</table>
+
+<hr>
+<p class="src"><b>来源与限制：</b>本页数值均由本轮脚本复算，两份文本按原文行号引用。标注 <span class="tag t-a">▲ 未联网复核</span> 的三项（声子霍尔角量级、He-II 第二声速度、超导材料室温 κ）因本轮外网不可达，沿用前页口径，不作定案依据。《熵旋定律.txt》全文为 GPT 生成，仅取其概念壳；其中年表人物已在 §4 逐条否定。所有「热效率 &gt; 1」「11 倍光速」「热阻低于零」均按口径/相速度/负微分热阻归位，<b>不涉及对热力学三定律的任何修改</b>。</p>
+
+<div class="navbox">
+<b>返回全站：</b>
+<a href="AAA_熵旋真正内核_相干手性熵流CCEF.html">本页</a>
+<a href="AAA_五个正统对应物_从渗流到声子视界.html">五个正统对应物</a>
+<a href="AAA_公式规范版_量纲校准与最合理形式.html">公式规范版</a>
+<a href="AAA_合盘文档判读_十二处纠正与六处补强.html">合盘文档判读</a>
+<a href="AAA_熵棒三层复合工艺规格书_N1有效荷数与N4声子占据.html">三层复合工艺</a>
+<a href="AAA_母式作为设计公理_量子态编程熵棒.html">母式设计公理</a>
+<a href="AAA_熵旋定律全面评估与手稿链式等号破译.html">全面评估与破译</a>
+<a href="AAA_渠玉芝教授资料_公式全量整理与传统物理对照.html">公式全量台账</a>
+<a href="AAA_从工程近似到严格理论_两本书的跨度.html">两本书的跨度</a>
+</div>
+
+</div>
+
+<script>
+document.getElementById('recalc').addEventListener('click', function(){
+  var h=6.62607015e-34, hbar=h/(2*Math.PI), c=299792458.0, kB=1.380649e-23;
+  var G=6.67430e-11, e=1.602176634e-19, me=9.1093837015e-31, a=7.2973525693e-3;
+  var sb=5.670374419e-8, sig=429.0, q=27.2e6, k14=14e6, L=1.0;
+  var o=[];
+  function p(k,v,u,n){o.push(k.padEnd(30)+' = '+v.toPrecision(9)+' '+u+'  '+n);}
+  p('kappa_14M / Ag', k14/sig, '倍', '3万倍口径(量纲闭合)');
+  p('q_27.2M / Ag', q/sig, 'K/m', '6.2万倍口径(量纲是K/m，不是倍数)');
+  p('dT @ 30000x', q*L/k14, 'K', 'qL/kappa');
+  p('dT @ 62000x', q*L/(62000*sig), 'K', '同一q，读数变小');
+  p('dT 差', q*L/k14-q*L/(62000*sig), 'K', '"仪器升级"的全部内容');
+  var rho=2329.0, c11=165.7e9, c44=79.6e9;
+  var vL=Math.sqrt(c11/rho), vT=Math.sqrt(c44/rho), f=2e8;
+  p('v_L(Si)', vL, 'm/s', 'sqrt(c11/rho)');
+  p('lambda @200MHz', vL/f*1e6, 'um', '纵波波长');
+  p('half-wave cavity', vL/(2*f)*1e6, 'um', 'L=v/(2f)');
+  p('opt/200MHz', 15.6e12/f, '倍', '15.6THz 光学声子 ÷ 200MHz');
+  var Qev=32642.8, Qin=24077.3;
+  p('SGS eta', Qev/Qin, '', '135.575%');
+  p('|SGS - 1.3558|', Math.abs(Qev/Qin-1.3558), '', '两来源之差');
+  p('COP_Carnot(100C/20C)', 373.15/(373.15-293.15), '', '热泵上限 4.664');
+  p('surplus', (Qev-Qin)*4.184e-3, 'MJ', '多出来的能量');
+  var MP=Math.sqrt(hbar*c/G);
+  p('4hc/G', 4*h*c/G, 'kg^2', 'M0');
+  p('8pi*MP^2', 8*Math.PI*MP*MP, 'kg^2', '应与上一行恒等');
+  p('4hc/G / (8pi MP^2)', (4*h*c/G)/(8*Math.PI*MP*MP), '', '应 = 1');
+  var lc=h/(me*c);
+  p('hc/lambda_C', h*c/lc, 'J', '= me c^2');
+  p('(hc/lambda_C)/(me c^2)', (h*c/lc)/(me*c*c), '', '应 = 1');
+  p('sqrt2', Math.sqrt(2), '', '对偶边长比');
+  p('phi*sqrt2', (1+Math.sqrt(5))/2*Math.sqrt(2), '', '精确值 vs 文中2.287852');
+  p('h_bb @400K', 4*sb*Math.pow(400,3), 'W/(m2K)', '黑体参照');
+  document.getElementById('calcOut').textContent = o.join('\n') + '\n\n合计 ' + o.length + ' 项，全部在浏览器端现算，未读取页面写死数值。';
+});
+</script>
+
+
+<style>
+#qc-supp2{max-width:1080px;margin:0 auto;padding:40px 32px 72px;background:#ffffff;color:#1a1a1a;
+ font-family:"Source Han Serif SC","Songti SC","SimSun",Georgia,serif;font-size:16px;line-height:1.78;
+ border-top:2px solid #1a1a1a}
+#qc-supp2 *{box-sizing:border-box}
+#qc-supp2 h2{font-size:20px;margin:8px 0 14px;padding-bottom:8px;border-bottom:2px solid #1a1a1a;font-weight:700;color:#1a1a1a}
+#qc-supp2 h3{font-size:16px;margin:22px 0 8px;font-weight:700;color:#1a1a1a}
+#qc-supp2 p{margin:10px 0}
+#qc-supp2 table{border-collapse:collapse;width:100%;margin:14px 0 6px;font-size:14.5px;table-layout:fixed}
+#qc-supp2 th,#qc-supp2 td{border:1px solid #d9dde3;padding:9px 11px;text-align:left;vertical-align:top;white-space:normal;word-break:break-word}
+#qc-supp2 th{background:#f7f8fa;font-weight:700;font-size:13.5px}
+#qc-supp2 td.mono,#qc-supp2 code{font-family:"Cascadia Mono",Consolas,monospace;font-size:13.5px}
+#qc-supp2 tr.hl td{background:#fbeceb}
+#qc-supp2 tr.ok td{background:#e6f4ee}
+#qc-supp2 tr.warn td{background:#fdf3e0}
+#qc-supp2 tr.key td{background:#e8f0fa}
+#qc-supp2 .eq{background:#f7f8fa;border-left:3px solid #1a1a1a;padding:12px 16px;margin:14px 0;
+ overflow-x:auto;font-family:"Cascadia Mono",Consolas,monospace;font-size:14px;line-height:1.9}
+#qc-supp2 .note{border:1px solid #d9dde3;background:#f7f8fa;padding:14px 18px;margin:16px 0;font-size:14.5px}
+#qc-supp2 .verdict{border:2px solid #1a1a1a;padding:16px 20px;margin:20px 0;background:#ffffff}
+#qc-supp2 .src{font-size:12.5px;color:#6b7280;margin-top:10px}
+#qc-supp2 .tag{display:inline-block;padding:1px 7px;border-radius:3px;font-size:12.5px;
+ font-family:-apple-system,"Microsoft YaHei",sans-serif}
+#qc-supp2 .t-b{background:#e8f0fa;color:#1f5fa8}
+#qc-supp2 .t-g{background:#e6f4ee;color:#1a6b4a}
+#qc-supp2 .t-r{background:#fbeceb;color:#a02c2c}
+#qc-supp2 .t-a{background:#fdf3e0;color:#8a5a00}
+#qc-supp2 .navbox{border:1px solid #d9dde3;background:#f7f8fa;padding:12px 16px;margin:22px 0 0;
+ font-size:14px;font-family:-apple-system,"Microsoft YaHei",sans-serif;line-height:2.1}
+#qc-supp2 .navbox a{color:#1f5fa8;text-decoration:none;border-bottom:1px solid #b9cde6;margin-right:14px;white-space:nowrap}
+#qc-supp2 .navbox a:hover{background:#e8f0fa}
+#qc-supp2 ul,#qc-supp2 ol{margin:10px 0 10px 22px;padding:0}
+#qc-supp2 li{margin:6px 0}
+</style>
+
+<div id="qc-supp2">
+
+<h2>补录（2026-11-10）：「旋」终于有了材料载体 —— O₂⁻ 超氧根的 S=1/2</h2>
+<p>本页 §5 给出 Onsager 反对称热导张量 <code>κ_ij = κˢδ_ij + κᴬε_ijkŜ_k</code>，但当时没回答「这根棒里谁提供轴矢量 Ŝ」。三大作用原文 b 段指定激发元素为<b>超氧化合物</b>，联网核实后有了答案：<b>超氧根 O₂⁻ 有 1 个未成对电子，S=1/2，键级 3/2，顺磁</b>（EPR g≈2.00）。</p>
+<div class="eq">Curie 常数　C = μ₀N_A g²μ_B²S(S+1)/(3k_B) = 4.714 25×10⁻⁶ SI m³·K/mol<br>
+换算 emu：÷(4π×10⁻⁶) = <b>0.375 148 emu·K/mol</b>　vs 文献理想值 <b>0.375</b>、18C6–KO₂ 实测 <b>0.37</b><br>
+χ(311 K) = C/T = 1.515 1×10⁻⁸ SI　；18C6–KO₂ 在 <b>41 ℃</b> 以上液化（与原文 38 ℃ 阈值量级吻合）</div>
+<table>
+<colgroup><col style="width:26%"><col style="width:25%"><col style="width:49%"></colgroup>
+<tr><th>原文说法</th><th>正统对应</th><th>对本页的影响</th></tr>
+<tr class="ok"><td>「超氧化合物…极高热敏度」</td><td>温度触发的自旋态／取向相变</td><td><b>「熵旋」第一次落到具体化学式</b>；RbO₂ 在 170 K / 100 K 有 O₂⁻ 哑铃取向转变</td></tr>
+<tr class="ok"><td>「越转越有序」「负熵」</td><td>自旋取向有序化 / 锁相</td><td>与本页 §5「横向热流零熵产」同构，<b>不是第二定律被推翻</b></td></tr>
+<tr class="hl"><td>「3 万倍」</td><td>κ_xy/κ_xx ~10⁻⁴ <span class="tag t-a">▲ 未复核</span></td><td><b>撑不起，三本账结论不变</b>。热霍尔只给横向分量，纵向主路仍是工质相变</td></tr>
+</table>
+<div class="note"><b>但化学上有个硬冲突：</b>超氧化物是强氧化剂且遇水放氧，而 a 段要求「抑氧」；L1 配方里的 Na₂O₂ 也放氧（5 g → 3.316 MPa）。因此 L2 必须<b>固相封装 / 隔离</b>，或换成<b>不放气的顺磁替代物</b>（Mn/Fe 尖晶石、Cr(III) 氧化物、自旋交叉配合物）。工艺解见 <a href="AAA_三大作用再判读_次第生产熵棒.html">再判读页</a> §3、§5、§9。</div>
+
+<div class="navbox"><b>全站导航（2026-11-10 三大作用再判读）：</b><br><a href="AAA_三大作用再判读_次第生产熵棒.html">本页·三大作用再判读</a><a href="AAA_熵棒三层复合工艺规格书_N1有效荷数与N4声子占据.html">三层复合工艺</a><a href="AAA_熵旋真正内核_相干手性熵流CCEF.html" style="font-weight:700;border-bottom:2px solid #1f5fa8">真正内核·CCEF</a><a href="AAA_五个正统对应物_从渗流到声子视界.html">五个正统对应物</a><a href="AAA_公式规范版_量纲校准与最合理形式.html">公式规范版</a><a href="AAA_合盘文档判读_十二处纠正与六处补强.html">合盘文档判读</a><a href="AAA_母式作为设计公理_量子态编程熵棒.html">母式设计公理</a><a href="AAA_熵旋定律全面评估与手稿链式等号破译.html">全面评估与破译</a><a href="AAA_渠玉芝教授资料_公式全量整理与传统物理对照.html">公式全量台账</a><a href="AAA_从工程近似到严格理论_两本书的跨度.html">两本书的跨度</a><a href="../33_龙旋一号除霾/AAA_龙旋一号_负离子发生器与微观水溶液喷雾_工程规格书.html">龙旋一号·负离子规格书</a></div>
+<p class="src">本补录块于 2026-11-10 追加；原有正文与上一轮 #qc-supp 块未作任何改动。数值见 <code>E:/Temp/_qu_yuanbao/qv5/calc_qv5.json</code>。</p>
+</div>
+</body>
+</html>

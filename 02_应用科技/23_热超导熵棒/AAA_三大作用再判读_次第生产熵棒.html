@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三大作用再判读 · 次第生产熵棒 —— 从「三层并列」到「一条时序链」</title>
+<style>
+:root{
+  --ink:#1a1a1a; --ink2:#3d4148; --ink3:#6b7280;
+  --line:#d9dde3; --line2:#eef1f5;
+  --bg:#ffffff; --bg2:#f7f8fa;
+  --blue:#1f5fa8; --blue2:#e8f0fa;
+  --green:#1a6b4a; --green2:#e6f4ee;
+  --red:#a02c2c; --red2:#fbeceb;
+  --amber:#8a5a00; --amber2:#fdf3e0;
+  --violet:#5b3a8a; --violet2:#f0eaf9;
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Source Han Serif SC","Songti SC","SimSun",Georgia,serif;
+  font-size:16px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{max-width:1080px; margin:0 auto; padding:48px 32px 96px}
+h1{font-size:27px; line-height:1.45; margin:0 0 6px; font-weight:700; letter-spacing:.2px}
+.sub{color:var(--ink3); font-size:14px; margin-bottom:24px; font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+h2{font-size:20px; margin:52px 0 14px; padding-bottom:8px; border-bottom:2px solid var(--ink); font-weight:700}
+h3{font-size:16.5px; margin:28px 0 8px; font-weight:700; color:var(--ink)}
+p{margin:10px 0}
+small{font-size:13px; color:var(--ink3)}
+code,.mono{font-family:"Cascadia Mono",Consolas,"Courier New",monospace; font-size:14px}
+.eq{background:var(--bg2); border-left:3px solid var(--ink); padding:12px 16px; margin:14px 0; overflow-x:auto;
+  font-family:"Cascadia Mono",Consolas,monospace; font-size:14px; line-height:1.9;}
+table{border-collapse:collapse; width:100%; margin:14px 0 6px; font-size:14.5px; table-layout:fixed}
+th,td{border:1px solid var(--line); padding:9px 11px; text-align:left; vertical-align:top; white-space:normal; word-break:break-word}
+th{background:var(--bg2); font-weight:700; font-size:13.5px}
+td.num{font-family:"Cascadia Mono",Consolas,monospace; font-size:13.5px}
+tr.hl td{background:var(--red2)}
+tr.ok td{background:var(--green2)}
+tr.warn td{background:var(--amber2)}
+tr.key td{background:var(--blue2)}
+.note{border:1px solid var(--line); background:var(--bg2); padding:14px 18px; margin:16px 0; font-size:14.5px}
+.tag{display:inline-block; padding:1px 7px; border-radius:3px; font-size:12.5px; font-family:-apple-system,"Microsoft YaHei",sans-serif; white-space:normal}
+.t-b{background:var(--blue2); color:var(--blue)}
+.t-g{background:var(--green2); color:var(--green)}
+.t-r{background:var(--red2); color:var(--red)}
+.t-a{background:var(--amber2); color:var(--amber)}
+.t-v{background:var(--violet2); color:var(--violet)}
+.verdict{border:2px solid var(--ink); padding:16px 20px; margin:20px 0; background:#fff}
+.verdict p{margin:6px 0}
+hr{border:none; border-top:1px solid var(--line2); margin:32px 0}
+ol,ul{margin:10px 0 10px 22px; padding:0}
+li{margin:6px 0}
+.src{font-size:12.5px; color:var(--ink3); margin-top:4px}
+svg{display:block; max-width:100%; height:auto; margin:18px 0 6px; border:1px solid var(--line2); background:#fff}
+.cap{font-size:12.5px; color:var(--ink3); margin:2px 0 18px; font-family:-apple-system,"Microsoft YaHei",sans-serif}
+.navbox{border:1px solid var(--line); background:var(--bg2); padding:12px 16px; margin:18px 0; font-size:14px;
+  font-family:-apple-system,"Microsoft YaHei",sans-serif; line-height:2.1}
+.navbox a{color:var(--blue); text-decoration:none; border-bottom:1px solid #b9cde6; margin-right:14px; white-space:nowrap}
+.navbox a:hover{background:var(--blue2)}
+.btn{font-family:-apple-system,"Microsoft YaHei",sans-serif; font-size:13.5px; padding:6px 14px;
+  border:1px solid var(--ink); background:#fff; color:var(--ink); cursor:pointer; border-radius:3px}
+.btn:hover{background:var(--bg2)}
+pre#calcOut{background:var(--bg2); border:1px solid var(--line); padding:14px 18px; margin:12px 0 0;
+  font-family:"Cascadia Mono",Consolas,monospace; font-size:13px; line-height:1.7; overflow-x:auto; white-space:pre; display:none}
+.step{font-family:"Cascadia Mono",Consolas,monospace; font-size:13.5px; font-weight:700; color:var(--blue)}
+.gate{font-family:"Cascadia Mono",Consolas,monospace; font-size:13.5px; font-weight:700; color:var(--red)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>三大作用再判读 · 次第生产熵棒</h1>
+<div class="sub">原文逐句回看 · 六条全新认知 · 一条化学上互斥的因果链 · S0–S9 工序与四个不可逆闸门 · 2026-11-10<br>
+承接前八页「黑粉＝无定形硅／整根棒≈热管／母式量纲闭合／CCEF 相干手性熵流」的判读</div>
+
+<div class="navbox"><b>本页导航：</b>
+<a href="#s0">§0 结论</a><a href="#s1">§1 回头望去</a><a href="#s2">§2 熔化热指纹</a><a href="#s3">§3 a/b 互斥</a>
+<a href="#s4">§4 抑氢为何成立</a><a href="#s5">§5 顺磁与「旋」</a><a href="#s6">§6 三阈值启动曲线</a>
+<a href="#s7">§7 R 同名异义</a><a href="#s8">§8 次第总纲</a><a href="#s9">§9 工序表</a>
+<a href="#s10">§10 顺序不可换</a><a href="#s11">§11 对既有页修订</a><a href="#s12">§12 验收与判决</a><a href="#s13">§13 现场复算</a>
+</div>
+
+<h2 id="s0">§0 一句话结论</h2>
+<div class="verdict">
+<p><b>回头望去，最该改的不是「黑粉是什么」，而是「三大作用被当成了三个并列的材料层」。</b>按原文自己的化学，缓蚀段要求「抑氧」，激发段指定的超氧化合物<b>遇水必定放氧</b>，两者直接对消；而超导热段给的熔化热数值，恰好把「单晶硅为主导」这句话证伪。把这三条摆平之后，<b>三大作用其实是一条时序链上的三种角色</b>：缓蚀是<b>边界条件</b>（全程），激发是<b>启动开关</b>（升温段），超导热是<b>稳态输运</b>（工作段）。</p>
+<p>因此「次第」不是把工序排个序而已，而是被四个不可逆闸门逼出来的：<b>脱水 → 开口排氧 → 晶化 → 封管</b>。其中「<b>开口预跑合</b>」是原文完全没写、但不做就必然失败的一步。</p>
+</div>
+
+<div class="note"><b>取证边界（本轮与上轮不同）：</b>本轮外网可达，下列四组事实均已联网核实，不再标 ▲：<br>
+① <b>Donovan 等, Appl. Phys. Lett. 42, 698 (1983)</b>：a-Si 结晶焓 <code>11.9±0.7 kJ/mol</code>，a-Si 熔点新估计 <code>1420 K</code>；<b>Bell Labs 综述</b>：a-Si 一级熔化转变比晶体低约 <code>250 ℃</code>。<br>
+② <b>NIOSH / 硅条目</b>：c-Si 熔化热 <code>50.21 kJ/mol</code>、声速 <code>8433 m/s</code>、无定形硅为<b>暗棕色粉末</b>、密度 2.33、熔点 1410 ℃、沸点 2355 ℃。<br>
+③ <b>科普中国 / 中国无机盐工业协会</b>：<code>2Na₂O₂+2H₂O→4NaOH+O₂↑</code>、<code>4MO₂+2CO₂→2M₂CO₃+3O₂</code>、超氧离子键级 3/2 且<b>有顺磁性</b>；<b>USC 学位论文</b>：Schikorr 反应析氢、H₂ 轻且不凝、在冷凝端积聚，铬酸盐是传统有效缓蚀剂。<br>
+④ <b>IOP / JPSJ / J. Crystal Growth (2024)</b>：O₂⁻ 为 <code>S=1/2</code>、Curie 常数理想值 <code>0.375 emu·K/mol</code>（实测 0.37）；18C6–KO₂ 在 <code>41 ℃</code> 以上液化；金属诱导晶化（MIC）温度 Au 130 ℃、Al 165–170 ℃、Al₂Cu≈300 ℃、Ni 380 ℃、Cu 485 ℃，本征 a-Si 需 650–800 ℃。<br>
+<b>仍标 ▲ 的只有一项</b>：声子热霍尔角 <code>κxy/κxx ~ 10⁻⁴</code> 沿用上轮量级，本轮未专门复核，不作定案依据。</div>
+
+<h2 id="s1">§1 回头望去：前八页写过什么，本轮动了什么</h2>
+<p>先把账摆清楚，避免把「新认知」说成「推翻旧结论」。下表中 <span class="tag t-g">不变</span> 占多数，<span class="tag t-b">升级</span> 是既有判读拿到硬证据，<span class="tag t-r">改判</span> 才是真正要动的地方。</p>
+<table>
+<colgroup><col style="width:24%"><col style="width:34%"><col style="width:14%"><col style="width:28%"></colgroup>
+<tr><th>原判读（既有网页）</th><th>本轮新证据</th><th>状态</th><th>后果</th></tr>
+<tr class="ok"><td>黑粉＝无定形硅 a-Si，六项物性锁定；整根棒≈热管</td><td>第七项物性（熔化热）独立锁定，且 NIOSH 原文条目逐字对应</td><td><span class="tag t-g">不变·加固</span></td><td>置信度升到接近定案</td></tr>
+<tr class="ok"><td>a-Si 的 κ≈1.2 W/(m·K)，是最不导热的硅形态；<b>必须晶化</b></td><td>MIC 可把晶化温度从 950 ℃ 降到 170 ℃</td><td><span class="tag t-g">不变</span></td><td>新增单线路线乙，工序由 9 步减到 6 步</td></tr>
+<tr class="key"><td>L1 铬酸盐钝化＝抑制 H₂/O₂ 生成（NCG 控制）</td><td>Schikorr 反应与「铬酸盐抑制析氢」被文献直接证实</td><td><span class="tag t-b">升级</span></td><td>渠老这一条工程直觉<b>是对的</b>，且配方选对了</td></tr>
+<tr class="hl"><td>L1 配方「整体抑制氧」</td><td>配方里的 <b>Na₂O₂ 本身遇水产 O₂</b>；5 g 可造 2.76–3.32 MPa 氧分压</td><td><span class="tag t-r">改判</span></td><td>必须开口预反应排氧，再抽真空封管</td></tr>
+<tr class="hl"><td>L2＝石墨烯/纳米 SiC 红外天线 + 阻抗过渡</td><td>原文 b 段把 L2 定义为<b>激发层（超氧化合物）</b>，且它放氧</td><td><span class="tag t-r">改判</span></td><td>改「固相封装的顺磁开关层」，与 L1 之间加隔离</td></tr>
+<tr class="hl"><td>L3 湿膜 25–35 μm，按<b>热渗透深度</b>选</td><td>「R 的震荡速率」＋200 MHz ⇒ λ/2＝<b>21.08 μm</b></td><td><span class="tag t-r">改判</span></td><td>膜厚依据改按驻波半波腔，取 21±3 μm</td></tr>
+<tr class="key"><td>38/70/100 ℃ 归入「可逆化学储能 P3」</td><td>水饱和压 6.609→101.336 kPa，等效热阻降 <b>15.33 倍</b></td><td><span class="tag t-b">升级</span></td><td>更精确：这是<b>热管启动曲线</b>，不是材料负热阻</td></tr>
+<tr class="warn"><td>「热阻趋于零或低于零」违反第二定律</td><td>合法版是器件级 <code>R(T)∝1/p_sat(T)</code> 的单调下降</td><td><span class="tag t-b">补充</span></td><td>原判不推翻：稳态材料负阻仍不成立</td></tr>
+<tr class="key"><td>「旋」＝Onsager 反对称热霍尔 κᴬε_ijkŜ_k（抽象本构）</td><td>O₂⁻ 超氧根 <code>S=1/2</code> 顺磁，是体系里真实存在的自旋载体</td><td><span class="tag t-b">升级</span></td><td>「熵旋」第一次有了<b>材料落点</b>，但量级仍撑不起 3 万倍</td></tr>
+<tr class="hl"><td>「3.96×10⁴ 焦/摩」未单独处理（疑为笔误）</td><td><code>50.21−11.9 = 38.31 kJ/mol</code>，与 39.6 只差 <b>3.37%</b></td><td><span class="tag t-r">改判</span></td><td><b>不是笔误，是无定形硅的指纹</b>（见 §2）</td></tr>
+</table>
+<p class="src">「不变」的结论仍然有效：整根棒≈热管、3 万倍是器件级等效口径、κ<sub>gap</sub>=h·d 串联上限、CCEF 三本账、SGS 135.575% 为 COP 口径——本页一字不改。</p>
+
+<h2 id="s2">§2 全新认知一：那个「3.96×10 焦/摩」不是笔误，是整套资料里最硬的一条物证</h2>
+<p>原文 c 段写「<b>主要以单晶硅为主导元素</b>」，却又写「选用的是一种性质活泼的<b>暗棕色无定型粉末</b>」——单晶与无定形不可能同时成立。我前几轮判为 a-Si，靠的是六项物性（28.086、化合价 4、三同位素、2.33、1410 ℃、暗棕无定形），把这句当成文字含混放过去了。<b>回头看，真正定案的是被我忽略的第七项：熔化热。</b></p>
+<div class="eq">c-Si 熔化热　　　ΔH_fus(c-Si) = 50.21 kJ/mol　　　　[NIOSH]<br>
+a-Si 结晶放热　　ΔH_cryst(a-Si) = 11.9 ± 0.7 kJ/mol　[Donovan 1983, 量热实测]<br>
+∵ a-Si 焓高于 c-Si 11.9 kJ/mol　∴ a-Si 表观熔化热 = 50.21 − 11.9 = <b>38.31 kJ/mol</b><br>
+原文 3.96×10⁴ J/mol = <b>39.6 kJ/mol</b>　→　相对偏差仅 <b>+3.37%</b><br>
+若硬当作单晶硅 50.21　→　偏低 <b>−21.13%</b>　（差得太远，不可能是抄录误差）</div>
+<table>
+<colgroup><col style="width:28%"><col style="width:18%"><col style="width:18%"><col style="width:36%"></colgroup>
+<tr><th>检验</th><th>数值</th><th>偏差</th><th>判读</th></tr>
+<tr class="ok"><td>39.6 vs a-Si 表观熔化热 38.31</td><td class="num">kJ/mol</td><td class="num">+3.37%</td><td>落在 Donovan ±0.7 与 Al₂Cu-MIC 12.3±0.5 的合成不确定度内</td></tr>
+<tr class="ok"><td>39.6 vs 50.21−12.3（MIC 结晶焓）</td><td class="num">kJ/mol</td><td class="num">+4.46%</td><td>换一条独立测法，仍吻合</td></tr>
+<tr class="hl"><td>39.6 vs c-Si 50.21</td><td class="num">kJ/mol</td><td class="num">−21.13%</td><td><b>否证「单晶硅为主导」</b></td></tr>
+<tr class="key"><td>Bell Labs：a-Si 熔点比晶体低 250 ℃</td><td class="num">1160 ℃</td><td class="num">—</td><td>Donovan 给 1420 K＝1146.85 ℃；原文仍写 1410 ℃／2355 ℃，说明<b>物性表是从 c-Si 条目抄来再拼上「无定形粉末」的外观描述</b></td></tr>
+</table>
+<div class="verdict"><p><b>结论：这行数字把「投料形态」和「元素名称」拼错了，但它本身是对的，而且精确得不像随手写。</b>它同时说明一件更重要的事——<b>原文所谓「分裂、聚合运动达到物理上的充分转变」，正统读法就是 a-Si → c-Si 的结晶相变</b>：无定形有序化，放热 11.9 kJ/mol，Raman 480 cm⁻¹ 非晶肩消失。这正是我在《三层复合工艺规格书》A3 写的「950 ℃ / Ar / 2 h 晶化」，<b>原文其实自己描述了这个工序，只是没写温度</b>。</p>
+<p>顺带把「热功得到补偿」量化掉：结晶放热 <code>11.9 kJ/mol ÷ 28.0855 = 0.4237 kJ/g</code>，200 g 粉全晶化只有 <code>84.74 kJ = 0.0847 MJ</code>。而 SGS 要拉回 100% 缺 <b>35.84 MJ</b>，是它的 <b>423 倍</b>（相当于 84.6 kg a-Si）。<b>结晶热补不了热增益</b>，增益只能来自 COP／预热储能／器件口径——这与《真正内核》§3 的 P3 判据一致。</p></div>
+
+<h2 id="s3">§3 全新认知二：a 段与 b 段在化学上直接互斥，「次第」由此被迫产生</h2>
+<p>a 段要求「控制热载体内<b>不能产生</b>氢、氧分子」，b 段却指定激发元素为「<b>超氧化合物</b>」。而同一份资料的 L1 配方里明写「<b>过氧化钠 2.0–5.0 重量份</b>」。查反应式：</p>
+<div class="eq">过氧化物（L1 配方）　2Na₂O₂ + 2H₂O → 4NaOH + O₂↑　　　（放热，H₂O₂ 中间体再分解）<br>
+超氧化物（b 段激发）　2MO₂ + 2H₂O → 2MOH + H₂O₂ + O₂↑　；4MO₂ + 2CO₂ → 2M₂CO₃ + 3O₂<br>
+每克产氧：Na₂O₂ <b>6.412 mmol/g</b>　KO₂(CO₂ 路) <b>10.549 mmol/g</b>　KO₂(水解路) <b>14.065 mmol/g</b></div>
+<svg viewBox="0 0 660 268" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="缓蚀段与激发段的产氧冲突示意">
+ <rect x="0" y="0" width="660" height="268" fill="#ffffff"/>
+ <text x="18" y="24" font-family="Microsoft YaHei,sans-serif" font-size="14" font-weight="700" fill="#1a1a1a">图 1　同一个氧：a 段要「抑」，L1 配方与 b 段在「放」</text>
+ <rect x="20" y="44" width="180" height="86" fill="#fdf3e0" stroke="#8a5a00"/>
+ <text x="32" y="65" font-family="Microsoft YaHei,sans-serif" font-size="12.5" font-weight="700" fill="#8a5a00">L1 缓蚀层配方</text>
+ <text x="32" y="86" font-family="Consolas,monospace" font-size="11.5" fill="#3d4148">100 份 H₂O</text>
+ <text x="32" y="103" font-family="Consolas,monospace" font-size="11.5" fill="#3d4148">2–5 份 Na₂O₂</text>
+ <text x="32" y="120" font-family="Consolas,monospace" font-size="11.5" fill="#3d4148">0.3–2 份重铬酸盐</text>
+ <rect x="242" y="44" width="172" height="86" fill="#fbeceb" stroke="#a02c2c"/>
+ <text x="254" y="65" font-family="Microsoft YaHei,sans-serif" font-size="12.5" font-weight="700" fill="#a02c2c">遇水必定放 O₂</text>
+ <text x="254" y="86" font-family="Consolas,monospace" font-size="11.5" fill="#3d4148">5 g → 32.06 mmol O₂</text>
+ <text x="254" y="103" font-family="Consolas,monospace" font-size="11.5" fill="#3d4148">30 mL 腔 / 100 ℃</text>
+ <text x="254" y="120" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#a02c2c">p = 3.316 MPa</text>
+ <rect x="456" y="44" width="184" height="86" fill="#e6f4ee" stroke="#1a6b4a"/>
+ <text x="468" y="65" font-family="Microsoft YaHei,sans-serif" font-size="12.5" font-weight="700" fill="#1a6b4a">a 段的硬要求</text>
+ <text x="468" y="86" font-family="Microsoft YaHei,sans-serif" font-size="11.5" fill="#3d4148">「不能产生氢、氧分子」</text>
+ <text x="468" y="103" font-family="Consolas,monospace" font-size="11.5" fill="#3d4148">38 ℃ 工质压 6.609 kPa</text>
+ <text x="468" y="120" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#a02c2c">氧压高出 418 倍</text>
+ <line x1="202" y1="87" x2="238" y2="87" stroke="#a02c2c" stroke-width="2" marker-end="url(#arR)"/>
+ <line x1="416" y1="87" x2="452" y2="87" stroke="#a02c2c" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arR)"/>
+ <defs><marker id="arR" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#a02c2c"/></marker></defs>
+ <rect x="20" y="152" width="620" height="42" fill="#e8f0fa" stroke="#1f5fa8"/>
+ <text x="32" y="170" font-family="Microsoft YaHei,sans-serif" font-size="12.5" font-weight="700" fill="#1f5fa8">唯一解法 G2：在「开口」状态让 Na₂O₂ / KO₂ 完全水解、把 O₂ 排净，只留下 NaOH + 铬酸盐钝化膜</text>
+ <text x="32" y="188" font-family="Microsoft YaHei,sans-serif" font-size="11.5" fill="#3d4148">判据：残氧分压 &lt; 工质饱和压的 1%（38 ℃ 即 &lt; 66 Pa），RGA 合格后才允许抽真空封管</text>
+ <text x="20" y="222" font-family="Microsoft YaHei,sans-serif" font-size="12" fill="#1a1a1a">b 段的超氧化物不能面向工质腔，必须固相封装在 L2，并由 L1 的 getter / 隔离层挡住钢壁</text>
+ <text x="20" y="244" font-family="Microsoft YaHei,sans-serif" font-size="12" font-weight="700" fill="#a02c2c">一旦先封管再产氧，O₂ 永久成为不凝气（NCG），任何后续热处理都救不回来 —— 这一步不可逆</text>
+</svg>
+<div class="cap">图 1　原文把「产氧的因」写成了「抑氧的果」。但配方选重铬酸盐是对的（见 §4），错的只是没安排排气工序。</div>
+<p><b>这不是修辞。</b>5 g Na₂O₂ 全水解在 30 mL 腔、100 ℃ 下就是 <code>3.316 MPa</code> 氧分压，是 38 ℃ 工质饱和压 <code>6.609 kPa</code> 的 <b>418 倍</b>；按 §4 的气塞公式，这点气足以堵死整根冷凝段。所以工序顺序被化学逼死：<b>涂 L1 → 开口水解排氧 → 残气验收 → 才能封管</b>。原文从头到尾没有这一步，这正是「11 万小时寿命」最可能被打破的地方。</p>
+
+<h2 id="s4">§4 全新认知三：「抑氢」这一条渠老是对的，而且配方选对了</h2>
+<p>不能只挑错。a 段「控制热载体内不能产生氢」是<b>准确的工程直觉</b>，因为碳钢热载体在热水中确有一条经典的析氢腐蚀链——<b>Schikorr 反应</b>：</p>
+<div class="eq">3Fe + 4H₂O → Fe₃O₄ + 4H₂↑　　（无氧、升温条件；200 ℃ 以上基本不经过 Fe(OH)₂ 中间体）<br>
+1 g Fe → <b>0.023876 mol H₂</b>　⇒　产生 1 mmol H₂ 只需腐蚀 <b>41.88 mg</b> 铁<br>
+铬酸盐：阳极钝化型缓蚀剂，pH 6–11、≤200 ℃ 有效，文献明确「low volume generation of hydrogen gas」</div>
+<p>而 H₂ 轻且不凝，会<b>在冷凝端积聚成气塞</b>（USC 学位论文原文：「accumulated and trapped at the condenser and absorber surfaces」，并导致系统运行在更高温压）。把它量化：</p>
+<div class="eq">不凝气占据的冷凝段长度　L<sub>gas</sub> = n·R·T / (p<sub>sat</sub>(T) · A)<br>
+1 mmol H₂、A=1 cm²、70 ℃（p<sub>sat</sub>=31.087 kPa）→ <b>0.918 m</b>；100 ℃ → <b>0.306 m</b></div>
+<table>
+<colgroup><col style="width:34%"><col style="width:20%"><col style="width:46%"></colgroup>
+<tr><th>量</th><th>复算</th><th>含义</th></tr>
+<tr class="hl"><td>1 mmol H₂ 堵住的冷凝段 @70 ℃</td><td class="num">0.918 m</td><td>对 1 m 级熵棒，<b>等于整段冷凝失效</b></td></tr>
+<tr class="warn"><td>产生这 1 mmol H₂ 所需的铁</td><td class="num">41.88 mg</td><td>肉眼看不出的微量腐蚀，足以毁掉器件</td></tr>
+<tr class="ok"><td>原文「使铁原子处于分解状态」</td><td class="num">钝化 / 去活化</td><td>铁原子不会「分解」；正统对应是<b>铬酸盐阳极钝化膜让 Fe 失去催化析氢活性</b></td></tr>
+<tr class="key"><td>原文「吸收空气中的水分子」</td><td class="num">H₂O 是唯一氢源</td><td>水来自封口残留／潮湿空气／配方本身；<b>所以脱水必须排在所有涂覆之前</b>（闸门 G1）</td></tr>
+</table>
+<div class="note"><b>本轮最值得替渠老说的一句话：</b>a 段把「水 → 析氢 → 内壁压强升高 → 热原子反冲受阻」串成一条因果链，<b>方向完全正确</b>。「热原子反冲受阻」的正统译法＝<b>不凝气使蒸汽平均自由程被压缩、冷凝端有效面积下降</b>；「内壁压强力提高」＝气塞分压叠加。他只是没有 NCG / Schikorr 这些名词。<b>所以本页不否定缓蚀层，只给它补一道排气工序和一条脱水前置条件。</b></div>
+
+<h2 id="s5">§5 全新认知四：O₂⁻ 顺磁 —— 「旋」字第一次有了材料载体（但撑不起 3 万倍）</h2>
+<p>上一轮我把「熵旋」落到 Onsager 反对称热导张量 <code>κ_ij = κˢδ_ij + κᴬε_ijk Ŝ_k</code>，横向热流 <code>q⊥ = −κᴬ(Ŝ×∇T)</code> 满足 <code>q⊥·∇T = 0</code>，故 <code>σ⊥ ≡ 0</code>。当时缺一个回答：<b>这根棒里谁提供 Ŝ？</b>现在有了——超氧根 O₂⁻。</p>
+<div class="eq">O₂⁻：17 个价电子，π* 反键轨道单占 ⇒ <b>1 个未成对电子，S = 1/2，键级 3/2，顺磁</b><br>
+Curie 常数　C = μ₀N_A g²μ_B²S(S+1)/(3k_B) = 4.714 25×10⁻⁶ SI m³·K/mol<br>
+换算 emu：4.71425e−6 /(4π×10⁻⁶) = <b>0.375 148 emu·K/mol</b>　vs 文献理想值 <b>0.375</b>、实测 <b>0.37</b><br>
+χ(311 K) = C/T = 1.515 1×10⁻⁸ SI（摩尔磁化率）</div>
+<table>
+<colgroup><col style="width:26%"><col style="width:22%"><col style="width:52%"></colgroup>
+<tr><th>原文说法</th><th>正统对应</th><th>判读</th></tr>
+<tr class="ok"><td>「超氧化合物…极高热敏度」</td><td class="num">41 ℃ 液化 / 230 K、200 K 结构相变</td><td>18C6–KO₂ 在 <b>41 ℃ 以上呈液态</b>；RbO₂ 在 170 K / 100 K 有 O₂⁻ 哑铃取向转变。超氧化物确有<b>温度触发的相变／自旋态开关</b>，38 ℃ 这个量级不是凭空给的</td></tr>
+<tr class="key"><td>「38 ℃ 键断裂 / 70 ℃ 全面展开」</td><td>O–O 键活化 + 歧化放氧</td><td>可做，但<b>放出的 O₂ 必须与 a 段的抑氧要求隔离</b>（§3）</td></tr>
+<tr class="ok"><td>「越转越有序」「负熵」</td><td>自旋取向有序化 / 锁相</td><td>与《真正内核》§5 CCEF 的「横向零熵产」同构，<b>不是第二定律被推翻</b></td></tr>
+<tr class="hl"><td>「热增益」「3 万倍」</td><td>κ_xy/κ_xx ~ 10⁻⁴ <span class="tag t-a">▲ 未复核</span></td><td><b>撑不起。</b>热霍尔只给横向分量，纵向主路仍是相变输运。三本账各归各位</td></tr>
+</table>
+<div class="note"><b>给工艺的硬约束：</b>超氧化物是<b>强氧化剂</b>，直接接触碳钢会把 Fe 氧化（甚至生成 FeO₄²⁻ 铁酸盐），正好制造 a 段要抑制的氧。所以 L2 不能是「裸露的超氧化物涂层」，必须二选一：<b>(甲) 微胶囊／溶胶-凝胶固相封装 + 内置 getter 舱，与 L1 之间加 Al₂O₃ 隔离；</b> 或 <b>(乙) 换成不放气的顺磁替代物</b>（Mn/Fe 尖晶石、Cr(III) 氧化物、自旋交叉配合物），保留「温度触发的自旋态开关」而删掉产氧通道。<b>我建议走乙</b>，理由见 §9 的 S5。</div>
+
+<h2 id="s6">§6 全新认知五：38 / 70 / 100 ℃ 是热管启动曲线 R(T)∝1/p_sat，不是材料负热阻</h2>
+<p>b 段最刺眼的一句是「<b>热阻将随温度上升逐步降低直至趋于零（或低于零）</b>」。上一轮判为违反第二定律，这个判读不推翻，但当时少给了一个<b>完全合法、且真的会发生的替代解释</b>：热管在启动段，蒸汽输运能力随饱和压上升，器件等效热阻本来就是单调下降的。</p>
+<div class="eq">水饱和压（Antoine，A=8.07131 B=1730.63 C=233.426，mmHg）：<br>
+38 ℃ → <b>6.609 kPa</b>，ρ_v=0.0460 kg/m³　　70 ℃ → <b>31.087 kPa</b>，ρ_v=0.1963 kg/m³<br>
+100 ℃ → <b>101.336 kPa</b>，ρ_v=0.5884 kg/m³<br>
+器件等效热阻 R(T) ≈ ΔT/Q ∝ 1/p_sat(T)　⇒　<b>R(38)/R(100) = 15.33 倍</b>；R(38)/R(70) = 4.70 倍</div>
+<svg viewBox="0 0 660 288" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="等效热阻随温度下降的启动曲线">
+ <rect x="0" y="0" width="660" height="288" fill="#ffffff"/>
+ <text x="18" y="22" font-family="Microsoft YaHei,sans-serif" font-size="14" font-weight="700" fill="#1a1a1a">图 2　器件等效热阻 R/R(38℃) 随温度下降（纵轴线性，非材料 κ）</text>
+ <line x1="70" y1="240" x2="628" y2="240" stroke="#3d4148" stroke-width="1.6"/>
+ <line x1="70" y1="40" x2="70" y2="240" stroke="#3d4148" stroke-width="1.6"/>
+ <text x="20" y="46" font-family="Consolas,monospace" font-size="11" fill="#6b7280">3.0</text>
+ <text x="20" y="113" font-family="Consolas,monospace" font-size="11" fill="#6b7280">2.0</text>
+ <text x="20" y="177" font-family="Consolas,monospace" font-size="11" fill="#6b7280">1.0</text>
+ <text x="20" y="242" font-family="Consolas,monospace" font-size="11" fill="#6b7280">0</text>
+ <line x1="70" y1="176.7" x2="628" y2="176.7" stroke="#eef1f5" stroke-width="1"/>
+ <line x1="70" y1="113.3" x2="628" y2="113.3" stroke="#eef1f5" stroke-width="1"/>
+ <line x1="70" y1="50" x2="628" y2="50" stroke="#eef1f5" stroke-width="1"/>
+ <line x1="180" y1="40" x2="180" y2="240" stroke="#8a5a00" stroke-width="1" stroke-dasharray="4 4"/>
+ <line x1="376" y1="40" x2="376" y2="240" stroke="#8a5a00" stroke-width="1" stroke-dasharray="4 4"/>
+ <line x1="559" y1="40" x2="559" y2="240" stroke="#8a5a00" stroke-width="1" stroke-dasharray="4 4"/>
+ <polyline points="70,60.3 180,176.7 375.6,226.5 558.9,235.9" fill="none" stroke="#1f5fa8" stroke-width="3"/>
+ <circle cx="70" cy="60.3" r="4.5" fill="#a02c2c"/>
+ <circle cx="180" cy="176.7" r="4.5" fill="#8a5a00"/>
+ <circle cx="376" cy="226.5" r="4.5" fill="#8a5a00"/>
+ <circle cx="559" cy="235.9" r="4.5" fill="#1a6b4a"/>
+ <text x="80" y="52" font-family="Consolas,monospace" font-size="11" fill="#a02c2c">20℃: 2.837</text>
+ <text x="188" y="170" font-family="Consolas,monospace" font-size="11" fill="#8a5a00">38℃: 1.000  p=6.609 kPa</text>
+ <text x="384" y="220" font-family="Consolas,monospace" font-size="11" fill="#8a5a00">70℃: 0.213  p=31.087 kPa</text>
+ <line x1="557" y1="232" x2="536" y2="178" stroke="#1a6b4a" stroke-width="1" stroke-dasharray="3 3"/>
+ <text x="400" y="150" font-family="Consolas,monospace" font-size="11" fill="#1a6b4a">100 ℃：R = 0.0652</text>
+ <text x="400" y="170" font-family="Consolas,monospace" font-size="11" fill="#1a6b4a">p_sat = 101.336 kPa</text>
+ <text x="180" y="34" font-family="Microsoft YaHei,sans-serif" font-size="11.5" fill="#8a5a00" text-anchor="middle">38℃ 激发</text>
+ <text x="376" y="34" font-family="Microsoft YaHei,sans-serif" font-size="11.5" fill="#8a5a00" text-anchor="middle">70℃ 全面</text>
+ <text x="559" y="34" font-family="Microsoft YaHei,sans-serif" font-size="11.5" fill="#8a5a00" text-anchor="middle">100℃ 充分</text>
+ <rect x="392" y="62" width="232" height="52" fill="#e8f0fa" stroke="#1f5fa8"/>
+ <text x="402" y="81" font-family="Microsoft YaHei,sans-serif" font-size="12" fill="#1f5fa8">38→100℃ 热阻降 15.33 倍</text>
+ <text x="402" y="101" font-family="Microsoft YaHei,sans-serif" font-size="11.5" fill="#3d4148">真实、合法、可测；不是 κ→∞</text>
+ <text x="76" y="258" font-family="Microsoft YaHei,sans-serif" font-size="11.5" fill="#6b7280">20℃</text>
+ <text x="600" y="258" font-family="Microsoft YaHei,sans-serif" font-size="11.5" fill="#6b7280">110℃</text>
+ <text x="240" y="278" font-family="Microsoft YaHei,sans-serif" font-size="12" fill="#3d4148">温度 T →　（20–110 ℃ 线性映射；曲线仅绘至 100 ℃，Antoine 适用上限）</text>
+</svg>
+<div class="cap">图 2　三个阈值一一对应蒸汽密度的台阶。曲线用 <code>R/R38 = p_sat(38)/p_sat(T)</code> 逐点算出的精确折线，不是手绘。</div>
+<div class="verdict"><p><b>「热阻趋于零」的工程译法：</b>不是材料 κ 变无穷，而是 <code>R(T)∝1/p_sat</code> 在启动段下降 15 倍后<b>趋于一个非零平台</b>；曲线末端接近横轴只是归一化画法。<b>「低于零」只能是量测口径</b>——把内部化学放热／预热储能算进 Q<sub>out</sub> 时，表观 ΔT/Q 会出现负值，或者有源反馈系统。稳态被动材料的负热阻仍不成立，上一页判读保留。</p></div>
+
+<h2 id="s7">§7 全新认知六：「R 的震荡速率」是同名异义，接上母式的是 f·λ = v<sub>s</sub></h2>
+<p>老师此前已确认<b>母式里 γ = R 是长度常数</b>。但本段 b 明写「<b>『R』的震荡速率相继提高</b>」——这里 R 显然是<b>速率／频率</b>。同一符号在两处是不同物理量，不能混着用。而《关于渠老科技.txt》正好给了「分子震荡 2 亿次以上/秒、以正弦波传热」，把两者接起来只需一个恒等式：</p>
+<div class="eq">R_f ≡ f = 200 MHz（频率，本段「震荡速率」）　；　R_L ≡ γ = R（长度，母式）<br>
+桥： <b>f · λ = v_s</b>　⇒　λ_L = 8433.02 / 2×10⁸ = <b>42.165 μm</b>　；　半波腔 L = λ/2 = <b>21.083 μm</b><br>
+v_L = √(c₁₁/ρ) = √(165.7 GPa / 2330) = <b>8433.02 m/s</b>（与 NIOSH 细棒声速 8433 一致）<br>
+v_T = √(c₄₄/ρ) = √(79.6 GPa / 2330) = <b>5844.92 m/s</b>　⇒　λ_T = 29.225 μm、λ_T/2 = 14.612 μm</div>
+<svg viewBox="0 0 660 246" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="200 MHz 驻波半波腔与 L3 膜厚修订">
+ <rect x="0" y="0" width="660" height="246" fill="#ffffff"/>
+ <text x="18" y="22" font-family="Microsoft YaHei,sans-serif" font-size="14" font-weight="700" fill="#1a1a1a">图 3　驻波边界条件 k₁L = π ⇒ L = λ/2 = 21.08 μm，把 L3 膜厚钉死</text>
+ <line x1="60" y1="96" x2="620" y2="96" stroke="#d9dde3" stroke-width="1"/>
+ <path d="M 60 96 C 105 30 175 30 220 96 C 265 162 335 162 380 96 C 425 30 495 30 540 96 C 570 140 600 140 620 96"
+       fill="none" stroke="#1f5fa8" stroke-width="2.6"/>
+ <line x1="60" y1="58" x2="60" y2="134" stroke="#a02c2c" stroke-width="2"/>
+ <line x1="220" y1="58" x2="220" y2="134" stroke="#a02c2c" stroke-width="2"/>
+ <line x1="380" y1="58" x2="380" y2="134" stroke="#a02c2c" stroke-width="2"/>
+ <line x1="540" y1="58" x2="540" y2="134" stroke="#a02c2c" stroke-width="2"/>
+ <text x="60" y="150" font-family="Consolas,monospace" font-size="11" fill="#a02c2c" text-anchor="middle">0</text>
+ <text x="220" y="150" font-family="Consolas,monospace" font-size="11" fill="#a02c2c" text-anchor="middle">λ/2</text>
+ <text x="380" y="150" font-family="Consolas,monospace" font-size="11" fill="#a02c2c" text-anchor="middle">λ</text>
+ <text x="540" y="150" font-family="Consolas,monospace" font-size="11" fill="#a02c2c" text-anchor="middle">3λ/2</text>
+ <rect x="62" y="164" width="158" height="30" fill="#e6f4ee" stroke="#1a6b4a"/>
+ <text x="141" y="184" font-family="Microsoft YaHei,sans-serif" font-size="12" fill="#1a6b4a" text-anchor="middle">L3 膜厚 21±3 μm（新）</text>
+ <rect x="62" y="200" width="206" height="30" fill="#fbeceb" stroke="#a02c2c"/>
+ <text x="165" y="220" font-family="Microsoft YaHei,sans-serif" font-size="12" fill="#a02c2c" text-anchor="middle">旧规格 25–35 μm（偏 18.6%–66.0%）</text>
+ <text x="300" y="180" font-family="Consolas,monospace" font-size="11.5" fill="#3d4148">纵波 λ = 42.165 μm　　横波 λ = 29.225 μm</text>
+ <text x="300" y="202" font-family="Consolas,monospace" font-size="11.5" fill="#3d4148">f · λ = 8433.02 m/s ≡ v_s</text>
+ <text x="300" y="224" font-family="Consolas,monospace" font-size="11.5" fill="#3d4148">驻波条件 k·L = nπ，n 才是量子数</text>
+</svg>
+<div class="cap">图 3　红色竖线是驻波节点；「整数倍对齐／2ⁿ」的严格版是 <code>λ_n = 2L/n</code>。200 MHz 属超声/热声频段，比 Si 光学声子 15.6 THz 低 7.8 万倍。</div>
+<table>
+<colgroup><col style="width:30%"><col style="width:22%"><col style="width:48%"></colgroup>
+<tr><th>量</th><th>复算</th><th>对工艺的后果</th></tr>
+<tr class="key"><td>λ(L)/2 @200 MHz</td><td class="num">21.083 μm</td><td><b>D9 修订</b>：B4 湿膜目标由「按热渗透深度选 25–35 μm」改为「按半波腔选 21±3 μm」</td></tr>
+<tr class="hl"><td>旧规格 25 / 30 / 35 μm 偏差</td><td class="num">+18.6 / +42.3 / +66.0 %</td><td>若真要驻波谐振，旧膜厚<b>三个都不在节点上</b></td></tr>
+<tr class="ok"><td>30 nm 间隙对应频率</td><td class="num">0.195 THz</td><td>与 200 MHz 差约 1000 倍，<b>D3 的 30±8 nm 不动</b>，两者不是一回事</td></tr>
+<tr class="ok"><td>恒等式校验 <code>4hc/G ÷ 8πM_P²</code></td><td class="num">1.000 000 000</td><td>母式「4 倍」与 γ=R 的规范版一个字不改；本页只新增 R_f 这条<b>平行读法</b></td></tr>
+</table>
+
+<h2 id="s8">§8 次第总纲：四个不可逆闸门，和两条可选路线</h2>
+<div class="verdict">
+<p><b>我把「次第」定义为：过了就回不去的那几步，以及它们之间的强制先后。</b>三大作用不是并列三层，而是<b>边界条件（缓蚀，全程）→ 启动开关（激发，升温段）→ 稳态输运（超导热，工作段）</b>；层序 L1 贴钢 / L2 居中 / <b>L3 黑粉面向工质</b> 不变（老师上一轮已纠正）。真正决定成败的是下面四个闸门：</p>
+</div>
+<table>
+<colgroup><col style="width:8%"><col style="width:19%"><col style="width:30%"><col style="width:43%"></colgroup>
+<tr><th>闸门</th><th>位置</th><th>不可逆原因</th><th>放行判据</th></tr>
+<tr class="hl"><td class="gate">G1</td><td><b>脱水</b>：所有涂覆之前</td><td>一旦涂上含水配方，水被封在膜下，Schikorr 反应立刻启动，此后无法彻底除水</td><td>真空烘烤 150 ℃/2 h，露点 ≤ −60 ℃，RGA H₂O &lt; 10 ppm</td></tr>
+<tr class="hl"><td class="gate">G2</td><td><b>开口排氧</b>：L1/L2 涂完、封管前</td><td>Na₂O₂/KO₂ 水解产 O₂；封管后氧无处可去，永久成为 NCG 气塞</td><td>开口状态 110 ℃ 保温至不再放气；残氧分压 &lt; 66 Pa（38 ℃ 工质压的 1%）</td></tr>
+<tr class="key"><td class="gate">G3</td><td><b>晶化</b>：粉体上管之前（甲）／上管之后 170 ℃（乙）</td><td>一旦 a-Si 涂到管上，晶化温度上限就被 L1≤150 ℃、L2≤400 ℃ 锁死</td><td>XRD (111)(220)(311)；Raman 520 cm⁻¹ 且 <b>480 cm⁻¹ 非晶肩消失</b></td></tr>
+<tr class="hl"><td class="gate">G4</td><td><b>封管</b>：充液夹断焊</td><td>之后内部化学状态不可再调，任何产气都不可逆；且热处理上限永久锁在 150 ℃</td><td>真空 ≤1×10⁻³ Pa；工质三次 freeze-pump-thaw 除气；充液率 15–25%</td></tr>
+</table>
+<p><b>新增的、原文没有的一步：S7.5「开口预跑合」。</b>超氧化物／水合体系的<b>首次</b>升温会放气、会脱水、会完成第一次相变，第二次以后曲线才稳定。若直接封管再首跑，这批气永久留在腔内；若生产时不做，出厂标定的 κ(T) 与用户第一次开机必然不一致。<b>所以必须在开口状态按 38 → 70 → 110 ℃ 各跑一遍，把首次产气排净，再抽真空封管。</b>这是「次第」里最容易被漏掉、却最影响复现性的一环。</p>
+<table>
+<colgroup><col style="width:14%"><col style="width:43%"><col style="width:43%"></colgroup>
+<tr><th>路线</th><th>甲：双线保守（沿用既有工艺页）</th><th>乙：单线 MIC（本轮新方案，推荐打样）</th></tr>
+<tr><td>晶化方式</td><td>粉体线单独 950 ℃ / Ar / 2 h 先晶化，管体线只「粘」不「烧」，≤250 ℃</td><td>粉体掺 Al 0.5–2 at% 作诱导层，上管后 <b>170–200 ℃ / 30–60 min / N₂</b> 一步晶化</td></tr>
+<tr><td>依据</td><td>《三层复合工艺规格书》A3、热预算图</td><td>联网核实：Al 诱导晶化 165–170 ℃、Au 130 ℃、Al₂Cu≈300 ℃；ΔH=12.3±0.5 kJ/mol</td></tr>
+<tr><td>工序数</td><td>9 步 + 粉体转运</td><td><b>6 步</b>，无转运污染，三层共固化</td></tr>
+<tr><td>温度上限</td><td>管体 ≤250 ℃</td><td><b>全线 ≤200 ℃</b>，L1 铬酸盐钝化膜（≤200 ℃ 有效）刚好活着</td></tr>
+<tr><td>风险</td><td>晶化粉体转运中重新吸潮、表面氧化；双线界面结合弱</td><td>Al 残留会做复合中心；须 XRD/Raman 双验收，且 Al 与 Na₂O₂ 残留强碱需隔离</td></tr>
+</table>
+
+<svg viewBox="0 0 660 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="S0 到 S9 次第工序与四个闸门时间轴">
+ <rect x="0" y="0" width="660" height="236" fill="#ffffff"/>
+ <text x="18" y="22" font-family="Microsoft YaHei,sans-serif" font-size="14" font-weight="700" fill="#1a1a1a">图 4　次第生产时序：红菱形为不可逆闸门，越过之前必须放行</text>
+ <line x1="40" y1="86" x2="620" y2="86" stroke="#3d4148" stroke-width="2"/>
+ <line x1="40" y1="176" x2="620" y2="176" stroke="#3d4148" stroke-width="2"/>
+ <g font-family="Microsoft YaHei,sans-serif" font-size="11.5" fill="#1a1a1a" text-anchor="middle">
+  <text x="40" y="72">S0 冻结判据</text><text x="135" y="72">S1 前处理</text><text x="230" y="72">S2 L1 开口</text>
+  <text x="325" y="72">S3 排氧验收</text><text x="420" y="72">S4 粉体</text><text x="515" y="72">S5 L2 封装</text><text x="610" y="72">S6 L3 沉积</text>
+  <text x="40" y="162">S7 MIC 晶化</text><text x="150" y="162">S7.5 预跑合</text><text x="270" y="162">S8 封管</text>
+  <text x="390" y="162">S9 三阈值验收</text><text x="520" y="162">1000 h 耐久</text>
+ </g>
+ <g fill="#1f5fa8"><circle cx="40" cy="86" r="6"/><circle cx="135" cy="86" r="6"/><circle cx="230" cy="86" r="6"/>
+ <circle cx="325" cy="86" r="6"/><circle cx="420" cy="86" r="6"/><circle cx="515" cy="86" r="6"/><circle cx="610" cy="86" r="6"/></g>
+ <g fill="#1f5fa8"><circle cx="40" cy="176" r="6"/><circle cx="150" cy="176" r="6"/><circle cx="270" cy="176" r="6"/>
+ <circle cx="390" cy="176" r="6"/><circle cx="520" cy="176" r="6"/></g>
+ <path d="M610 86 L610 130 L40 130 L40 176" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="5 4"/>
+ <g fill="#a02c2c"><path d="M 88 86 l 9 -9 l 9 9 l -9 9 z"/><path d="M 278 86 l 9 -9 l 9 9 l -9 9 z"/>
+ <path d="M 95 176 l 9 -9 l 9 9 l -9 9 z"/><path d="M 330 176 l 9 -9 l 9 9 l -9 9 z"/></g>
+ <g font-family="Consolas,monospace" font-size="11" fill="#a02c2c" text-anchor="middle">
+  <text x="97" y="110">G1</text><text x="287" y="110">G2</text><text x="104" y="200">G3</text><text x="339" y="200">G4</text>
+ </g>
+ <rect x="40" y="210" width="570" height="22" fill="#fbeceb" stroke="#a02c2c"/>
+ <text x="50" y="226" font-family="Microsoft YaHei,sans-serif" font-size="11.5" fill="#a02c2c">顺序铁律：脱水在涂覆前 · 排氧在封管前 · 晶化在封管前 · 预跑合在封管前 · 封管后禁止 &gt;150 ℃ 处理</text>
+</svg>
+<div class="cap">图 4　G3 在路线甲里位于 S4（粉体线），在路线乙里位于 S7（上管后 170 ℃）；图中按路线乙绘制。</div>
+
+<h2 id="s9">§9 S0–S9 逐工序规格（可直接下车间）</h2>
+<table>
+<colgroup><col style="width:6%"><col style="width:15%"><col style="width:41%"><col style="width:38%"></colgroup>
+<tr><th>步</th><th>名称</th><th>条件 / 配方 / 设备</th><th>放行判据与副作用</th></tr>
+<tr class="key"><td class="step">S0</td><td><b>冻结验收口径</b></td><td>先写死：κ_eff 为器件级 Q·L/(ΔT·A)，非材料 κ；ΔT 用同批配对热电偶 + 冰点补偿；COP 与 η 分列；物料平衡表</td><td>不做这步，后面所有「3 万倍 / 135%」都无法判。<b>ΔT 不确定度须 ≤0.1 K</b>（旧报告 ±1.6 K 使 1.94 K 读数不可判）</td></tr>
+<tr class="hl"><td class="step">S1</td><td><b>管体前处理 + G1 脱水</b></td><td>碱洗除油 → HNO₃+HF 酸洗 → 去离子水洗 → 110 ℃ 表干 → <b>真空烘烤 150 ℃ / 2 h</b>；碳钢 Ra ≤1.6 μm</td><td>露点 ≤ −60 ℃、RGA H₂O &lt; 10 ppm；GB/T 4334 蓝点试验无蓝点。<b>副作用：真空烘烤后不得再暴露大气 &gt;10 min</b></td></tr>
+<tr class="hl"><td class="step">S2</td><td><b>L1 缓蚀层（开口）</b></td><td>100 份蒸馏水 / Na₂O₂ 2–5 / 重铬酸盐 0.3–2.0 / B₂O₃ 1–3；浸涂或滚涂，<b>80 ℃ / 30 min</b>；膜厚 1–2 μm</td><td>保持开口让 Na₂O₂ 完全水解；XPS Cr(VI)/Cr(III)=0.3–0.5。<b>此步必然产 O₂，属正常，不得密闭</b></td></tr>
+<tr class="hl"><td class="step">S3</td><td><b>G2 开口排氧</b></td><td>110 ℃ / N₂ 吹扫保温至放气停止；RGA 在线测 O₂、H₂、H₂O 分压</td><td>残氧 &lt; 66 Pa、H₂ 低于检出限；<b>未达标退回 S2</b>。排净后膜上留的是 NaOH + 铬酸盐钝化膜，pH 8–10 正好在铬酸盐有效区</td></tr>
+<tr class="key"><td class="step">S4</td><td><b>粉体线</b></td><td>a-Si 粉 6N（Fe&lt;0.1 ppmw）→ 甲：950 ℃/Ar/2 h 晶化；乙：掺 Al 0.5–2 at% 留到 S7 → 1.2–1.8 nm 可控 SiO₂ → APTES 硅烷化 ζ&gt;40 mV → 30±8 nm SiO₂ 间隔球 → 无水乙醇分散</td><td><b>禁用 NaCl 调电导</b>（蒸干留新盐核）；禁常规烘干；粉体线所有高温只在这里发生。ICP-MS 抽检金属杂质</td></tr>
+<tr class="warn"><td class="step">S5</td><td><b>L2 激发层（固相封装）</b></td><td><b>推荐乙案</b>：Mn/Fe 尖晶石或 Cr(III) 氧化物顺磁粉 + 硅酸盐粘结剂，喷涂 5–8 μm，≤200 ℃ / 1 h / N₂；与 L1 之间加 0.5 μm Al₂O₃ 隔离层。<b>甲案</b>（若坚持 KO₂）：微胶囊化 + 内置 getter 舱，绝不允许裸露接触钢壁或工质</td><td>划格 ≥4B；DSC/TGA 核实 38/70/100 ℃ 确有可逆转变；<b>残氧增量须 &lt; S3 判据</b>。副作用：KO₂ 强氧化，会腐蚀 Fe 并放氧，甲案寿命风险高</td></tr>
+<tr class="key"><td class="step">S6</td><td><b>L3 黑粉层（最里层）</b></td><td>EPD 30–80 V / 3–8 min / 极间距 15 mm；<b>湿膜 21±3 μm（D9 修订，按 λ/2）</b>；随后 <b>超临界 CO₂ 干燥</b> 31.1 ℃ / 7.38 MPa</td><td>膜厚涡流+称重双控；<b>绝对禁止常规烘干</b>（水在 15 nm 半月面给 9.6 MPa 毛细力，会压塌 30 nm 间隙）。D90&lt;3 μm；Kn=66.9，间隙内气相导热可忽略</td></tr>
+<tr class="key"><td class="step">S7</td><td><b>G3 晶化（仅路线乙）</b></td><td>170–200 ℃ / 30–60 min / N₂；Al 诱导晶化，三层共固化</td><td>XRD 三强峰出现、Raman 520 cm⁻¹ 且 <b>480 cm⁻¹ 非晶肩消失</b>；全线 ≤200 ℃，L1 钝化膜存活。<b>路线甲跳过此步</b></td></tr>
+<tr class="hl"><td class="step">S7.5</td><td><b>开口预跑合（新增）</b></td><td>开口状态按 <b>38 ℃ → 70 ℃ → 110 ℃</b> 各 2 h 跑一遍，同步 RGA；每轮结束抽走产气</td><td>第三轮放气速率 &lt; 第一轮的 5% 才放行。<b>把「首次相变」留在封管之前</b>，否则出厂标定与首次开机必然不符</td></tr>
+<tr class="hl"><td class="step">S8</td><td><b>G4 灌装封管</b></td><td>工质（水 38 ℃ p_sat=6.609 kPa，或正戊烷常压沸点 36.1 ℃）三次 freeze-pump-thaw 除气；充液率 15–25%；真空 ≤1×10⁻³ Pa；夹断焊</td><td>封管后<b>禁止任何 &gt;150 ℃ 热处理</b>；残气总压复测。此步之后器件内部不可再调</td></tr>
+<tr class="ok"><td class="step">S9</td><td><b>三阈值验收 + 耐久</b></td><td>38/70/100 ℃ 各稳态 30 min，同步测 ΔT、Q、κ_eff(T)、RGA、耗电、灰分；再 1000 h 连续运行</td><td>R(T) 应单调下降并在 100 ℃ 后趋平（预测降 15.33 倍）；<b>κ_eff 若在 200 MHz 谐振阶出现可重复峰值，D7 才算验收</b>；1000 h 增益不得单调衰减</td></tr>
+</table>
+
+<h2 id="s10">§10 为什么这个顺序不能换：六条强制依赖</h2>
+<table>
+<colgroup><col style="width:22%"><col style="width:39%"><col style="width:39%"></colgroup>
+<tr><th>依赖</th><th>若颠倒会发生什么</th><th>物理／化学依据</th></tr>
+<tr class="hl"><td>S1 → S2<br>（先脱水再涂湿配方）</td><td>水被封在 L1 膜下，升温即走 Schikorr 析氢；42 mg Fe 就能造 1 mmol H₂，堵 0.918 m 冷凝段</td><td>水是腔内 H₂/O₂ 的唯一外源；铬酸盐钝化膜在含水膜下无法自修复</td></tr>
+<tr class="hl"><td>S2 → S3 → S8<br>（排氧在封管前）</td><td>5 g Na₂O₂ 造 3.316 MPa 氧分压，永久 NCG；器件一开机就热阻飙升</td><td><code>2Na₂O₂+2H₂O→4NaOH+O₂↑</code>，产物气体不可凝、无出口</td></tr>
+<tr class="key"><td>S4 → S6<br>（晶化在粉体上管前，甲案）</td><td>若先上管再 950 ℃，L1 铬酸盐（≤150 ℃）与 L2 粘结剂（≤400 ℃）直接烧毁</td><td>《三层复合工艺规格书》热预算冲突图；乙案用 MIC 把温度压到 170 ℃ 才绕开</td></tr>
+<tr class="warn"><td>S5 夹在 L1 / L3 之间</td><td>激发层若放最里会直面工质持续水解放氧；若贴钢会氧化 Fe</td><td>超氧化物是强氧化剂，可把 Fe 氧化成 FeO₄²⁻；功能上它只需「被加热」，不需「接触工质」</td></tr>
+<tr class="key"><td>S6 → S7.5 → S8<br>（干燥后立即预跑合，再封管）</td><td>超临界干燥后的 a-Si 表面极易重新吸水；跳过预跑合则首次放气封在腔内</td><td>高比表面 a-Si 硅醇吸湿；水合／歧化首次相变不可逆部分</td></tr>
+<tr class="ok"><td>S9 全程最后</td><td>若在灌装前测 κ(T)，测的是开口自然对流，不是热管相变输运</td><td>器件等效 κ 依赖封闭两相回路，必须有蒸汽腔与冷凝端</td></tr>
+</table>
+
+<h2 id="s11">§11 对既有网页的实质修订（D8 / D9 / D10）</h2>
+<p>本轮不是只加补录，有三条<b>真的改判</b>了《三层复合工艺规格书》的控制点。以纯追加方式写成修订条款，原正文一字不动：</p>
+<table>
+<colgroup><col style="width:8%"><col style="width:26%"><col style="width:33%"><col style="width:33%"></colgroup>
+<tr><th>条款</th><th>原规格</th><th>修订后</th><th>依据</th></tr>
+<tr class="hl"><td class="step">D8</td><td>B2 只写「浸涂 80 ℃/30 min，功能是抑制 H₂/O₂」</td><td>补 <b>S2 开口水解 + S3 排氧验收</b>；明确 Na₂O₂ 是产氧源、重铬酸盐才是抑氢剂；封管前残氧 &lt;66 Pa</td><td>§3、§4；过氧化物水解反应式与 Schikorr 气塞计算</td></tr>
+<tr class="hl"><td class="step">D9</td><td>B4 湿膜 25–35 μm，按<b>热渗透深度</b>选</td><td>改按 <code>λ(L)/2 = 21.08 μm</code> 选，取 <b>21±3 μm</b>；热渗透深度降为次要约束</td><td>§7；f·λ=v_s，200 MHz 驻波边界条件；旧值偏 18.6%–66.0%</td></tr>
+<tr class="key"><td class="step">D10</td><td>无此步；B8 直接封管</td><td>B8 之前插入 <b>S7.5 开口预跑合</b>（38/70/110 ℃ 各 2 h + RGA）</td><td>§8；首次相变放气必须留在封管之前</td></tr>
+<tr class="ok"><td class="step">不变</td><td colspan="3">D1 先晶化 / D2 200–500 nm / D3 30±8 nm / D4 1.2–1.8 nm SiO₂ / D5 取消烧结 / D6 超临界干燥、禁常规烘干 / D7 200 MHz 扫频 / L1–L2–L3 层序（<b>黑粉最里层</b>）——<b>全部保留</b></td></tr>
+</table>
+
+<h2 id="s12">§12 验收、三本账与判决实验</h2>
+<table>
+<colgroup><col style="width:8%"><col style="width:29%"><col style="width:30%"><col style="width:33%"></colgroup>
+<tr><th>编号</th><th>测什么</th><th>仪表 / 方法</th><th>判定</th></tr>
+<tr class="hl"><td class="step">E-A</td><td><b>ΔT 复测</b>（同批配对热电偶 + 冰点补偿 + 稳态 30 min）</td><td>ΔT 不确定度 ≤0.1 K</td><td>若 ΔT 不是 ~1.94 K 而是 20 K，3 万倍立刻变 3 000 倍。<b>一条定掉一半争论</b></td></tr>
+<tr class="key"><td class="step">E-B</td><td>残气与寿命：封管前 / 100 h / 1000 h 的 O₂、H₂ 分压</td><td>RGA 质谱 + 露点仪</td><td>若 O₂ 随运行上升 → 激发层仍在放氧，D8/S7.5 未做够；若 H₂ 上升 → Schikorr 未抑住</td></tr>
+<tr class="key"><td class="step">E-C</td><td>R(T) 曲线：38/70/100 ℃ 的 ΔT/Q</td><td>全口径量热计 + 功率计</td><td>应降约 <b>15.33 倍</b>后趋平；若出现表观 R&lt;0，先查是否把化学放热算进 Q_out</td></tr>
+<tr class="warn"><td class="step">E-D</td><td>晶化度与膜厚：Raman 480 cm⁻¹ 肩、XRD、膜厚</td><td>Raman / XRD / 涡流测厚</td><td>480 cm⁻¹ 不消失＝粉体仍是 a-Si（κ≈1.2）；膜厚偏离 21±3 μm 则 D7 谐振扫频无意义</td></tr>
+<tr class="ok"><td class="step">E-E</td><td>物料平衡与增益来源：Q_out/W_in 连续 1000 h</td><td>功率计 + 称重 + 灰分 ICP-MS</td><td>增益单调衰减 → 一次性化学／预热储能；恒定 1.36 → 须在全口径量热计里找出环境取热项（COP 口径）</td></tr>
+</table>
+<div class="eq">三本账各归各位：<br>
+① <b>κ_eff 的 3 万倍</b> → 器件级等效，来自工质相变与蒸汽输运（热管），<b>不是材料 κ</b>；银 429 × 32 000 = 13.728 MW/(m·K)<br>
+② <b>135.575% / 1.3558</b> → 热泵 COP，卡诺上限 4.664（100 ℃ / 20 ℃），只占 <b>29.07%</b>；不是 η&gt;1<br>
+③ <b>「旋」</b> → Onsager 反对称项 κᴬ（O₂⁻ 的 S=1/2 提供自旋），横向零熵产，κ_xy/κ_xx ~10⁻⁴ <span class="tag t-a">▲</span>，<b>不解释 ①</b></div>
+<p class="src">口径交叉校验：「6.2 万倍」<code>27.2e6/429 = 63 403 K/m</code> 单位是温度梯度不是倍数；<code>4hc/G ÷ 8πM_P² = 1.000 000 000</code>；三条与前八页一致，本页未改。</p>
+
+<h2 id="s13">§13 现场复算（34 项，浏览器端现算）</h2>
+<p class="src">下列数值不读取页面写死文本，由本页 JS 用 SI 2019 常数与文献值现算；与 <code>E:/Temp/_qu_yuanbao/qv5/calc_qv5.json</code> 同源。</p>
+<button class="btn" id="recalc">重新计算 34 项关键数</button>
+<pre id="calcOut"></pre>
+<script>
+(function(){
+ var Rg=8.314462618,kB=1.380649e-23,NA=6.02214076e23,mu0=4*Math.PI*1e-7,muB=9.2740100783e-24;
+ var h=6.62607015e-34,c0=299792458.0,G=6.67430e-11,e=1.602176634e-19;
+ var HfusC=50.21e3,Hcryst=11.9e3,Hdoc=39.6e3,Msi=28.0855;
+ var MNa=2*22.989769+2*15.999,MK=39.0983+2*15.999,MFe=55.845;
+ function psat(Tc){return Math.pow(10,8.07131-1730.63/(233.426+Tc))*133.322;}
+ var vL=Math.sqrt(165.7e9/2330),vT=Math.sqrt(79.6e9/2330),f=200e6;
+ var p38=psat(38),p70=psat(70),p100=psat(100);
+ var lam=kB*311.15/(Math.sqrt(2)*Math.PI*Math.pow(0.27e-9,2)*p38);
+ var CS=mu0*NA*Math.pow(2*muB,2)*0.5*1.5/(3*kB);
+ var MP2=(h/(2*Math.PI))*c0/G;
+ var COP=373.15/(373.15-293.15);
+ var out=[];
+ function P(k,v,u,n){out.push((k+'                              ').slice(0,34)+String(v).padStart(16)+'  '+(u+'          ').slice(0,11)+n);}
+ function F(x,n){return Number(x.toPrecision(n)).toString();}
+ P('c-Si 熔化热',F(HfusC/1000,6),'kJ/mol','NIOSH');
+ P('a-Si 结晶焓',F(Hcryst/1000,4),'kJ/mol','Donovan 1983');
+ P('a-Si 表观熔化热',F((HfusC-Hcryst)/1000,6),'kJ/mol','50.21 - 11.9');
+ P('原文 39.6 的偏差',F((Hdoc-(HfusC-Hcryst))/(HfusC-Hcryst)*100,5),'%','仅 +3.37%');
+ P('若当单晶的偏差',F((Hdoc-HfusC)/HfusC*100,5),'%','-21.13% 否证单晶');
+ P('a-Si 熔点(低250C)',F(1410-250,5),'C','Bell Labs');
+ P('Na2O2 产氧',F(0.5/MNa*1000,6),'mmol/g','2Na2O2+2H2O');
+ P('KO2 产氧(CO2)',F(0.75/MK*1000,6),'mmol/g','4KO2+2CO2');
+ P('KO2 产氧(水解)',F(1.0/MK*1000,6),'mmol/g','含 H2O2 再分解');
+ var nO2=0.5*5.0/MNa,V=30e-6;
+ P('L1 产氧分压@38C',F(nO2*Rg*311.15/V/1000,6),'kPa','5g / 30mL');
+ P('L1 产氧分压@100C',F(nO2*Rg*373.15/V/1000,6),'kPa','5g / 30mL');
+ P('氧压/工质压',F(nO2*Rg*311.15/V/p38,6),'x','418 倍');
+ P('1g Fe 析氢',F((4/3)/MFe,7),'mol/g','Schikorr');
+ P('1mmol H2 需铁',F((1e-3/((4/3)/MFe))*1000,5),'mg','41.88 mg');
+ P('NCG 气塞@70C',F(1e-3*Rg*343.15/(p70*1e-4),6),'m','A=1cm2');
+ P('NCG 气塞@100C',F(1e-3*Rg*373.15/(p100*1e-4),6),'m','A=1cm2');
+ P('p_sat(38C)',F(p38/1000,6),'kPa','Antoine');
+ P('p_sat(70C)',F(p70/1000,6),'kPa','Antoine');
+ P('p_sat(100C)',F(p100/1000,6),'kPa','Antoine');
+ P('R(38)/R(100)',F(p100/p38,6),'x','启动段热阻下降');
+ P('Si 纵波声速',F(vL,7),'m/s','sqrt(c11/rho)');
+ P('Si 横波声速',F(vT,7),'m/s','sqrt(c44/rho)');
+ P('lambda_L @200MHz',F(vL/f*1e6,6),'um','f*lambda=v');
+ P('半波腔 L3 膜厚',F(vL/f*1e6/2,6),'um','21.083 um');
+ P('结晶放热',F(Hcryst/Msi/1000,6),'kJ/g','0.4237');
+ P('200g 结晶放热',F(Hcryst/Msi*200/1e6,6),'MJ','0.0847 MJ');
+ P('SGS缺口/结晶热',F(35.84/(Hcryst/Msi*200/1e6),6),'x','423 倍');
+ P('Kn(30nm,38C)',F(lam/30e-9,6),'','自由分子流');
+ P('Curie C -> emu',F(CS/(4*Math.PI*1e-6),6),'emu K/mol','vs 文献 0.375');
+ P('卡诺 COP',F(COP,6),'','100C/20C');
+ P('135.575%/卡诺',F(1.355758/COP*100,5),'%','29.07%');
+ P('4hc/G / 8pi Mp2',F((4*h*c0/G)/(8*Math.PI*MP2),10),'','恒等式=1');
+ P('3万倍等效kappa',F(429*32000/1e6,6),'MW/(mK)','器件口径');
+ P('6.2万倍真单位',F(27.2e6/429,7),'K/m','不是倍数');
+ P('合计',out.length+1,'项','本行计入');
+ var el=document.getElementById('calcOut');
+ document.getElementById('recalc').addEventListener('click',function(){
+   el.textContent=out.join('\n');el.style.display='block';
+ });
+ el.textContent=out.join('\n');el.style.display='block';
+})();
+</script>
+
+<div class="navbox"><b>全站互链（2026-11-10 本轮补强）：</b><br>
+<a href="AAA_熵旋真正内核_相干手性熵流CCEF.html">真正内核·CCEF</a>
+<a href="AAA_熵棒三层复合工艺规格书_N1有效荷数与N4声子占据.html">三层复合工艺（本页修订 D8/D9/D10）</a>
+<a href="AAA_五个正统对应物_从渗流到声子视界.html">五个正统对应物</a>
+<a href="AAA_公式规范版_量纲校准与最合理形式.html">公式规范版·量纲审计</a>
+<a href="AAA_合盘文档判读_十二处纠正与六处补强.html">合盘文档判读</a>
+<a href="AAA_母式作为设计公理_量子态编程熵棒.html">母式作为设计公理</a>
+<a href="AAA_熵旋定律全面评估与手稿链式等号破译.html">全面评估与链式等号破译</a>
+<a href="AAA_渠玉芝教授资料_公式全量整理与传统物理对照.html">公式全量台账</a>
+<a href="AAA_从工程近似到严格理论_两本书的跨度.html">两本书的跨度</a>
+<a href="../33_龙旋一号除霾/AAA_龙旋一号_负离子发生器与微观水溶液喷雾_工程规格书.html">龙旋一号·负离子工程规格书</a>
+</div>
+<p class="src">本页 2026-11-10 新建。原文来源：《渠老第一层材料作用与优化方向.docx》「量子热超导介质物理特性」段（老师本轮重贴）。数值脚本 <code>E:/Temp/_qu_yuanbao/qv5/calc.py</code>、结果 <code>calc_qv5.json</code>（62 项）。<b>边界：</b>声子热霍尔角 10⁻⁴ 标 ▲ 未复核；MIC 温度为文献薄膜体系数据，移到本棒体粉体需以 DSC/XRD 实测确认，不直接当工艺定案。</p>
+
+</div>
+</body>
+</html>

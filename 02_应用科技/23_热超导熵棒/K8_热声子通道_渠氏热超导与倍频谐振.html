@@ -1,0 +1,3752 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K8 · 热声子通道：渠氏热超导材料 × Keely 声学 × 二倍频谐振</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23a8541c' stroke-width='2'/%3E%3Cpath d='M7 18c3-6 6 6 9 0s6 6 9 0' fill='none' stroke='%231b4f9c' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+  /* ---- 本页专用 ---- */
+  .viz{background:#fff;border:1px solid var(--line-2);border-radius:12px;
+    box-shadow:var(--shadow);padding:14px 16px 10px;margin:18px 0}
+  .viz .vt{font-family:var(--serif);font-size:16px;font-weight:700;margin-bottom:3px}
+  .viz .vc{font-size:13.2px;color:var(--ink-3);margin-bottom:10px;line-height:1.6}
+  .viz canvas{width:100%;display:block;border-radius:8px;background:#fcfdff;border:1px solid var(--line)}
+  .eq{margin:14px 0}
+  .warnbox{background:#fdf6f6;border:1px solid rgba(179,38,30,.28);border-left:3px solid var(--bad);
+    border-radius:8px;padding:12px 15px;margin:16px 0;font-size:14px}
+  .goodbox{background:#f4faf6;border:1px solid rgba(23,114,69,.28);border-left:3px solid var(--good);
+    border-radius:8px;padding:12px 15px;margin:16px 0;font-size:14px}
+  .midbox{background:#fdfaf2;border:1px solid rgba(154,103,0,.28);border-left:3px solid var(--warn);
+    border-radius:8px;padding:12px 15px;margin:16px 0;font-size:14px}
+  .quote{border-left:3px solid var(--line-2);padding:2px 0 2px 14px;margin:13px 0;color:var(--ink-2);font-size:14.4px}
+  .quote .src{display:block;font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-top:4px}
+  .cnt{font-family:var(--mono);font-size:12.6px;color:var(--ink-3)}
+  /* 表格里的 .cnt 小注必须独占一行：否则会紧贴前面的数字 */
+  td .cnt{display:block;margin-top:2px;line-height:1.4}
+  .rd{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px;margin-top:12px}
+  .rd .r{background:var(--bg-soft);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+  .rd .r .n{font-family:var(--serif);font-size:19px;color:var(--accent-2);line-height:1.2}
+  .rd .r .l{font-size:11.8px;color:var(--ink-3);margin-top:2px}
+  .rd .r .x{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-top:3px}
+  /* 三档判定行（铁律 206：类不同 ⇒ 渲染不同，且就地写图例与计数） */
+  tr.same td{background:rgba(23,114,69,.06)}
+  tr.homo td{background:rgba(154,103,0,.07)}
+  tr.diff td{background:rgba(179,38,30,.055)}
+  tr.same td:first-child{border-left:3px solid var(--good)}
+  tr.homo td:first-child{border-left:3px solid var(--warn)}
+  tr.diff td:first-child{border-left:3px solid var(--bad)}
+  .lg{list-style:none;padding:0;margin:8px 0 12px}
+  .lg li{display:flex;gap:9px;align-items:flex-start;font-size:13.6px;line-height:1.65;margin:7px 0}
+  .lg .sw{flex:0 0 15px;height:11px;border-radius:2px;margin-top:6px}
+  .lg .sw.s{background:rgba(23,114,69,.10);border:1px solid rgba(23,114,69,.38);border-left:3px solid var(--good)}
+  .lg .sw.h{background:rgba(154,103,0,.10);border:1px solid rgba(154,103,0,.38);border-left:3px solid var(--warn)}
+  .lg .sw.d{background:rgba(179,38,30,.09);border:1px solid rgba(179,38,30,.32);border-left:3px solid var(--bad)}
+  .lg b.s{color:var(--good)} .lg b.h{color:var(--warn)} .lg b.d{color:var(--bad)}
+  .step{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:start;
+    border:1px solid var(--line);border-radius:10px;padding:12px 15px;margin:11px 0;background:#fff}
+  .step .id{font-family:var(--mono);font-size:12.4px;font-weight:700;color:var(--accent);padding-top:3px}
+  .step .bd b{font-family:var(--serif);font-size:15.2px}
+  .step .bd p{margin:5px 0 0;font-size:13.9px;color:var(--ink-2)}
+  .step.miss{border-left:3px solid var(--bad);background:#fffdfd}
+  .step.have{border-left:3px solid var(--good);background:#fcfefd}
+  .step.mid{border-left:3px solid var(--warn);background:#fffdf9}
+  /* 三条路径卡 */
+  .paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(262px,1fr));gap:12px;margin:15px 0}
+  .paths .p{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}
+  .paths .p .t{font-family:var(--serif);font-size:14.6px;font-weight:700;margin-bottom:2px}
+  .paths .p .m{font-family:var(--mono);font-size:11.2px;color:var(--ink-3);margin-bottom:7px}
+  .paths .p .d{font-size:13.2px;color:var(--ink-2);line-height:1.62}
+  .paths .p .k{margin-top:8px;font-size:12.4px;color:var(--ink-3);border-top:1px dashed var(--line-2);padding-top:7px}
+  .paths .p .k b{color:var(--accent-2)}
+  .paths .p.p1{border-top:3px solid #1b4f9c}
+  .paths .p.p2{border-top:3px solid #177245}
+  .paths .p.p3{border-top:3px solid #b4531f}
+  /* 专利三层结构图 */
+  .layers{display:grid;grid-template-columns:1fr;gap:0;margin:14px 0;border-radius:10px;overflow:hidden;
+    border:1px solid var(--line)}
+  .layers .ly{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:10px 14px;font-size:13.2px;
+    border-bottom:1px solid var(--line);background:#fff}
+  .layers .ly:last-child{border-bottom:0}
+  .layers .ly .n{font-family:var(--mono);font-size:11.6px;color:var(--ink-3);padding-top:2px}
+  .layers .ly .c{line-height:1.6;color:var(--ink-2)}
+  .layers .ly .c b{color:var(--ink)}
+  .layers .ly.l1{background:#fdf8f4}
+  .layers .ly.l2{background:#fbfaf6}
+  .layers .ly.l3{background:#f6f8fc}
+  .layers .ly.sub{background:var(--bg-soft);font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+  /* 本页导航 12 项 ⇒ 允许换行（只覆盖本页，不动共享 site.css） */
+  @media(min-width:761px){
+    .topnav .inner{flex-wrap:wrap;height:auto;min-height:56px;
+      padding-top:5px;padding-bottom:5px;row-gap:2px}
+  }
+  @media(max-width:760px){
+    .step{grid-template-columns:1fr}
+    .layers .ly{grid-template-columns:1fr}
+    /* 宽表在窄屏改为横向滚动，避免列被裁掉（只覆盖本页，不动 site.css） */
+    .wrap table{display:block;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .wrap table::-webkit-scrollbar{height:6px}
+    .wrap table::-webkit-scrollbar-thumb{background:#cfd6e0;border-radius:3px}
+  }
+  /* 宽 SVG 图：窄屏保底宽度 + 横向滚动，避免缩到看不清 */
+  .svgw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 2px}
+  .svgw svg{min-width:560px}
+  .svgw::-webkit-scrollbar{height:6px}
+  .svgw::-webkit-scrollbar-thumb{background:#cfd6e0;border-radius:3px}
+</style>
+</head>
+<body>
+
+<nav class="topnav"><div class="inner">
+  <a class="brand" href="keely核心技术与现代声子物理技术对比.html">Keely × 现代声子物理 <span>/</span> K8</a>
+  <a class="nv" href="keely核心技术与现代声子物理技术对比.html" title="总入口：四条改写 · 术语对照 · 全部页面">← 总入口</a>
+  <a class="nv on" href="#s1">① 渠氏专利</a>
+  <a class="nv" href="#s2">② 32000×银</a>
+  <a class="nv" href="#s3">③ 频率阶梯</a>
+  <a class="nv" href="#s3b">③-bis 波数坐标</a>
+  <a class="nv" href="#s3c">③-ter 公式核查</a>
+  <a class="nv" href="#s4">④ 热→高频三路</a>
+  <a class="nv" href="#s5">⑤ 不能直接倍频</a>
+  <a class="nv" href="#s6">⑥ 声子激光</a>
+  <a class="nv" href="#s7">⑦ 倍频机制</a>
+  <a class="nv" href="#s7b">⑦-bis 三族锁频</a>
+  <a class="nv" href="#s8">⑧ 与 Keely 对照</a>
+  <a class="nv" href="#s9">⑨ 三步设计</a>
+  <a class="nv" href="#s9b">⑨-bis 海水淡化</a>
+  <a class="nv" href="#s9c">⑨-ter 空泡与起电</a>
+  <a class="nv" href="#s9d">⑨-quater 舒伯格冷路</a>
+  <a class="nv" href="#s9e">⑨-quin 配方与安全</a>
+  <a class="nv" href="#s10">⑩ 判决实验</a>
+  <a class="nv" href="#s10b">⑩-bis 数字体检</a>
+  <a class="nv" href="#s11">⑪ 结论</a>
+  <a class="nv" href="#s13">⑬ 补充 · 可证伪边界</a>
+  <a class="nv" href="K7_声子梳_器件机理与Keely逐项对照.html" title="K7：声子梳的器件机理与逐项对照">← K7 声子梳</a>
+  <a class="nv" href="K9_Dynasphere24管与Anu十丝_赤道环与七内管对照.html" title="K9：24 管、7 内管与 Anu 十丝的尺寸与音程对照">K9 24管×10丝 →</a>
+</div></nav>
+
+<div class="hero"><div class="wrap">
+  <div class="kicker">K8 · Thermal–Phonon Channel</div>
+  <h1>热声子通道：渠氏热超导材料、<br class="brk">Keely 声学，与「二倍频谐振」的接法</h1>
+  <p class="sub">老师提出把渠玉芝的热超导材料与 Keely 的声学系统叠加，用<b>热声子激发高频、再做二倍频</b>。
+  这一页把这个想法拆成可检验的三段，并指出其中<b>哪一段物理上成立、哪一段缺一个环节</b>。</p>
+  <div class="rd">
+    <div class="r"><div class="n">5.1 个量级</div><div class="l">32000×银 反推的声子自由程缺口</div><div class="x">需 ℓ = 5.15 mm vs 硅 40 nm</div></div>
+    <div class="r"><div class="n">10.5 个量级</div><div class="l">热声子线宽要压掉的量</div><div class="x">6.25 THz → 200 Hz 才 Q=10⁶</div></div>
+    <div class="r"><div class="n">68.8 Hz</div><div class="l">声子激光实测线宽</div><div class="x">10.4 GHz 载频，阈值 8.28 mW</div></div>
+    <div class="r"><div class="n">80 dB</div><div class="l">2:1 内共振参量增益</div><div class="x">MoS₂ NEMS 实测，10⁴ 倍</div></div>
+    <div class="r"><div class="n">α / 2π</div><div class="l">渠氏 ⟨11⟩ 里那个 1−β 的真身</div><div class="x">1.161×10⁻³，与 1.16×10⁻³ 差 0.12%</div></div>
+  </div>
+</div></div>
+
+<div class="wrap">
+
+<!-- ============ ① ============ -->
+<h2 id="s1">① 先把东西摆清：渠玉芝与 US 6,132,823</h2>
+
+<p>老师描述的「复合多层材料涂附在金属刚性管材上」，在专利原文里能逐字对上。
+<b>不是流传说法，是有号可查的授权专利。</b>先把文本层面的东西固定下来，再谈性能。</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:22%">项</th><th>内容</th></tr></thead>
+  <tbody>
+    <tr><td>专利号</td><td><b>US 6,132,823</b>　《Superconducting heat transfer medium》　<span class="cnt">[web_401]</span></td></tr>
+    <tr><td>发明人</td><td>Qu, Yuzhi（渠玉芝），San Jose, CA</td></tr>
+    <tr><td>申请 / 授权</td><td>1997-10-24 申请（临时申请可追到 1996-10-25）／ <b>2000-10-17 授权</b></td></tr>
+    <tr><td>国际申请</td><td>PCT/US1997/019554；同族进入 EP、CN、JP、KR、AU、CA、BR、IL、RU</td></tr>
+    <tr><td>权利要求</td><td>37 项，2 项独立</td></tr>
+    <tr><td>专利分类</td><td>F24V30/00、B32B33/00、F28F21/08（<b>传热介质 / 层状产品 / 管件</b>）</td></tr>
+    <tr><td>权利要求首句</td><td>“A superconducting heat transfer medium <b>disposed on a substrate</b> …”
+      <span class="cnt">—— 专利保护的是「涂在基材上的三层介质」，不是「管子里封的气体」</span></td></tr>
+  </tbody>
+</table>
+
+<h3>1.1 三层配方（专利原文的成分清单，按层序）</h3>
+
+<div class="layers">
+  <div class="ly sub"><div class="n">SUBSTRATE</div><div class="c">金属管 / 板（conduit 或 plate pair）—— 专利称 substrate，即老师说的「刚性管材」</div></div>
+  <div class="ly l1"><div class="n">Layer 1</div><div class="c">
+    <b>钠的过氧化物 / 氧化物</b>（sodium peroxide、sodium oxide）、<b>氧化铍</b> BeO、
+    <b>三氧化二锰</b> Mn₂O₃、<b>重铬酸铝</b>、<b>重铬酸钙</b>、<b>氧化硼</b> B₂O₃、重铬酸根</div></div>
+  <div class="ly l2"><div class="n">Layer 2</div><div class="c">
+    <b>氧化钴</b> CoO、Mn₂O₃、BeO、<b>铬酸锶</b>、<b>碳酸锶</b>、<b>氧化铑</b> Rh₂O₃、
+    <b>氧化铜</b> CuO、<b>β-钛</b>、<b>重铬酸钾</b>、B₂O₃、重铬酸钙 / 锰 / 铝</div></div>
+  <div class="ly l3"><div class="n">Layer 3</div><div class="c">
+    <b>氧化铑</b> Rh₂O₃、<b>重铬酸钾</b>、<b>氧化镭</b>、<b>重铬酸钠</b>、<b>重铬酸银</b>、
+    <b>单晶硅</b>、BeO、<b>铬酸锶</b>、B₂O₃、β-钛、金属重铬酸盐（Mn / Al）</div></div>
+  <div class="ly sub"><div class="n">工艺</div><div class="c">
+    三层依次涂覆后做 <b>“heat polarized”（热极化）</b>，才成为「超导传热器件」</div></div>
+</div>
+
+<div class="midbox">
+  <b>「heat polarized」这个词值得单独拎出来。</b>
+  专利把它写成「涂覆之后、成器件之前」的必要工序。在材料学里，<i>polarized</i>（极化）通常指
+  <b>电偶极或缺陷偶极的有序取向</b> —— 即把涂层做成<b>驻极体（electret）</b>式的极化态。
+  若真是这样，这三层金属氧化物夹在金属之间，就是一个
+  <b>MIM（金属–绝缘体–金属）叠层 + 永久极化</b>结构。这一点在专利里没有展开机理，但它是后面
+  第 ④ 节「界面极化能否参与传热」这条路径的文本依据。
+</div>
+
+<h3>1.2 对外公布的性能数字（以及它们的证据强度）</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:30%">指标</th><th style="width:24%">公布值</th><th style="width:12%">等级</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>三层配方与「热极化」工序</td><td>如 1.1</td><td><span class="tag ok">A</span></td>
+      <td>专利文本本身，可逐字核对</td></tr>
+    <tr class="same"><td>授权范围</td><td>美 / 欧共体等 26 国</td><td><span class="tag ok">A</span></td>
+      <td>专利族可查（Google Patents 同族列表）</td></tr>
+    <tr class="homo"><td>工业应用</td><td>炼油厂空预器、钢铁余热、CPU 散热、青藏冻土路基</td><td><span class="tag mid">C</span></td>
+      <td>2004 年《人民日报》报道 + 现场考察，<b>非同行评议</b></td></tr>
+    <tr class="diff"><td>导热系数</td><td><b>银的 3 万 – 32,000 倍</b></td><td><span class="tag no">D</span></td>
+      <td>仅见科普转述与厂商材料；<b>2004 年 SRI P16269 委托评估记录同为「银的 30 000 倍」</b>，
+        但那是<b>出资方（NERL）委托的测试</b>，非独立复现 <span class="cnt">[web_403]</span></td></tr>
+    <tr class="diff"><td>适用温区</td><td>−70 ℃ ~ 1700 ℃</td><td><span class="tag no">D</span></td>
+      <td>同上</td></tr>
+    <tr class="diff"><td>连续运行</td><td>1400 天无衰减 / 11 万小时</td><td><span class="tag no">D</span></td>
+      <td>归于斯坦福研究院（SRI）测试。<b>2004 年 SRI P16269 委托评估报告内确有测试参数记录</b>，
+        但编制方由出资方 NERL 委托 ⇒ <b>来源从「无」变成「有，仍是同一方出资」，分级不升</b>。
+        详见 <a href="../23_热超导熵棒/SRI_P16269_渠氏定律管市场评估.html">SRI P16269 要点</a></td></tr>
+    <tr class="diff"><td>热流密度</td><td>&gt; 8000 kW/m²，「测不出极限」
+        <br><span style="font-size:12.5px;color:#a32d2d">SRI P16269 记 <b>2.5 MW/m²</b>（＝2 500 kW/m²），差 3.2 倍</span></td>
+      <td><span class="tag no">D</span></td>
+      <td><b>「同上」在这里不成立</b>：两份来源给出不同的数，且方向相反 ——
+        一个是「还没探到顶」，一个是「给出了具体值」。可能源于测试条件不同（热源功率 / 接触热阻 / 面积口径），
+        也可能其中一处是转述误记。<b>回查原件前，这两个数都不能当已知量代入计算。</b></td></tr>
+    <tr class="diff"><td>「微粒子振动」</td><td><b>每秒 2 亿次以上</b>（200 MHz）</td><td><span class="tag no">D</span></td>
+      <td>西北工大翟平教授转述，见《人民日报》2004-09-15 第 15 版 <span class="cnt">[web_402]</span></td></tr>
+    <tr class="diff"><td>轴向温度</td><td>远端比近端<b>高 3–5 ℃</b></td><td><span class="tag no">D</span></td>
+      <td>同上；<b>另有 SRI P16269 记为「远端温度可高于热源端温度」</b>（第二个来源，但同为转述/委托，
+        仍无原始测试曲线）。这条涉及第二定律，见 ② 与 ⑩</td></tr>
+  </tbody>
+</table>
+
+<p class="cnt" style="margin-top:8px">分级口径：<b>A</b> = 原始文本可查；<b>C</b> = 有现场报道但无同行评议；
+<b>D</b> = 仅见转述，无原始测试报告。<b>本页后续所有讨论，凡用 D 级数字处都会标出 —— 不是不信，
+是这些数不能当已知量代入计算，只能当「待测目标」。</b></p>
+
+<div class="warnbox">
+  <b>先立一条纪律，比数据本身更重要。</b><br>
+  「32000 倍银」这个数字，如果当真，是一个<b>可拿诺贝尔奖</b>的结果 —— 它比金刚石高 6864 倍。
+  这种量级的反常通常只有两种命运：要么被独立复现并改写教科书，要么被证明是<b>等效量被当成了本征量</b>。
+  所以本页的处理方式是：<b>不否定它的工程效果，但把它严格划到「等效传热」这一栏，再问「等效意味着什么」。</b>
+  这个区分不是抠字眼，它直接决定后面能不能接 Keely。
+</div>
+
+<!-- ============ ② ============ -->
+<h2 id="s2">② 32000× 银 到底是多少：三条硬判据</h2>
+
+<p>银的导热系数取 429 W/(m·K)，32000 倍即 <b>1.373 × 10⁷ W/(m·K)</b>。
+参照系：金刚石 ~2000、铜 400、硅 148、水 0.6、<b>最好的热管等效值 10⁵ – 10⁶</b>。</p>
+
+<h3>2.1 判据一：用动力学理论反推声子平均自由程</h3>
+
+<p>晶格导热的标度关系是三件事的乘积：热容、声速、平均自由程。</p>
+
+<div class="eq">
+  k = ⅓ · C<sub>V</sub> · v · ℓ
+</div>
+
+<p>把 k = 1.373 × 10⁷ 代进去，反解 ℓ：</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:34%">假设的热容与声速</th><th style="width:22%">反推 ℓ</th><th>与实测对照</th></tr></thead>
+  <tbody>
+    <tr><td>C = 1.6×10⁶ J/(m³·K)（硅量级），v = 5000 m/s</td><td><b>5.15 mm</b></td>
+      <td rowspan="4" style="vertical-align:middle">
+        硅 300 K 实测 <span class="cnt">[web_405]</span>：<br>
+        · Umklapp 非弹性自由程 <b>Λ<sub>U</sub> ≈ 300 nm</b><br>
+        · 主要载热声子 ℓ 分布 <b>100 nm – 10 μm</b>（承载 70% 热量）<br>
+        · 动力学反推 <b>ℓ ≈ 40 nm</b><br><br>
+        ⇒ 5.15 mm 比 40 nm 大 <b>12.9 万倍</b><br>
+        = <b>5.1 个数量级</b>
+      </td></tr>
+    <tr><td>C = 1.6×10⁶，v = 3000 m/s</td><td>8.58 mm</td></tr>
+    <tr><td>C = 3.4×10⁶（金属量级），v = 5000 m/s</td><td>2.42 mm</td></tr>
+    <tr><td>C = 3.4×10⁶，v = 3000 m/s</td><td>4.04 mm</td></tr>
+  </tbody>
+</table>
+
+<div class="warnbox">
+  <b>这条判据的力度在于：它不依赖任何关于「机理」的假设。</b><br>
+  只要热量由<b>声子</b>在<b>晶格</b>里输运，k 就被 ⅓·C·v·ℓ 锁死，而 ℓ 的物理上限是
+  「声子在被 Umklapp 散射前能走多远」。室温下这个上限是<b>微米量级</b>，不是毫米。
+  <br><br>
+  所以：<b>如果 32000× 是真的，那它一定不是「晶格声子传导」。</b>
+  这句话不是否定，而是把问题<b>逼到一个岔路口</b> —— 见下一条。
+</div>
+
+<h3>2.2 判据二：本征 k 与等效 k 是两种东西</h3>
+
+<p>热管就是最好的例子。一根水热管的<b>本征</b>材料导热只有铜的几倍，
+但它的<b>等效</b>导热系数可以到 10⁵ – 10⁶ W/(m·K) —— 因为它不是「传导」，是
+<b>蒸发–输运–冷凝</b>的循环。<b>等效值高，不代表材料导热好，代表有工质在动。</b></p>
+
+<div class="paths">
+  <div class="p p1">
+    <div class="t">若「本征」</div>
+    <div class="m">晶格声子直接传导</div>
+    <div class="d">需要 ℓ = mm 量级 ⇒ <b>与 5.1 个数量级的事实冲突</b>。
+      要成立，必须是某种室温下不被 Umklapp 散射的元激发（如声子流体、激子、等离激元）。</div>
+    <div class="k"><b>代价：</b>必须指名是哪种元激发，并给出它的色散与寿命</div>
+  </div>
+  <div class="p p2">
+    <div class="t">若「等效」</div>
+    <div class="m">有工质在循环</div>
+    <div class="d">那就必然有<b>物质迁移</b> —— 微对流、毛细回流、吸附/解吸、固–气循环。
+      这一栏在工程上完全合理，热管就是这样做的。</div>
+    <div class="k"><b>代价：</b>与「无相变、光速传热、热阻为零」<b>不能同时成立</b></div>
+  </div>
+  <div class="p p3">
+    <div class="t">若「界面」</div>
+    <div class="m">极化/缺陷辅助</div>
+    <div class="d">三层金属氧化物 + 金属基底 + 「热极化」= 多个异质界面。
+      界面极化（Maxwell–Wagner）、氧空位、热释电都能产生异常电/热响应。</div>
+    <div class="k"><b>代价：</b>能解释「异常」，但解释不了「超过金刚石 6864 倍」</div>
+  </div>
+</div>
+
+<p>专利原文写的是 “transfers heat <b>without any net heat loss</b>” —— 注意这是
+<b>「无净热损」</b>，不是「效率 100%」。这两个说法在中文转述里常被混为一谈。
+无净热损 = 热阻趋零（<b>等效量</b>）；效率 100% = 输出功等于输入热（<b>违反第二定律</b>）。
+前者是工程目标，后者不可能。<b>渠氏的表述落在前者，是被转述者推到了后者。</b></p>
+
+<h3>2.3 判据三：「远端比近端高 3–5 ℃」必须指定属于哪一种</h3>
+
+<p>这一条最容易被当成「铁证」。但在热力学上，它<b>不是不可能，而是必须指明前提</b>。
+无外功、单一热源、稳态条件下，热流方向由温度梯度决定；要让远端更热，必须满足下面之一：</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:22%">可能的机制</th><th style="width:40%">物理上怎么实现</th><th>对技术定性的影响</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>(a) 有外功输入</td><td>泵、电场、化学势差 —— 相当于热泵</td>
+      <td>则它是<b>热泵</b>，不是「超导传热」。能效按 COP 评价，不按 k 评价</td></tr>
+    <tr class="homo"><td>(b) 测温误差</td><td>近端热电偶被热源「遮挡」或受冷端效应，读的是接触温度而非流体温度</td>
+      <td>则现象消失，<b>k 的数值也要重测</b></td></tr>
+    <tr class="homo"><td>(c) 非平衡态</td><td>吸附/解吸、微相变、毛细回流 —— 局部有熵产生</td>
+      <td>则它是<b>两相循环器件</b>，与「无相变」矛盾，但工程上可行</td></tr>
+  </tbody>
+</table>
+
+<div class="midbox">
+  <b>这一条的正确用法：不是拿来否定，是拿来当「实验设计清单」。</b><br>
+  只要做一次<b>对称双向测温</b>（把热源换到另一端，其余不变），三种机制会给出完全不同的结果：
+  (a) 反向也偏热；(b) 反向读数对称恢复；(c) 反向有滞后与记忆。
+  <b>一次实验就能定性</b>，成本极低。见 ⑩-E2。
+</div>
+
+<!-- ============ ③ ============ -->
+<h2 id="s3">③ 频率阶梯：200 MHz 到底站在哪儿（本节已按 Keely 原文重写）</h2>
+
+<div class="warnbox">
+  <b>先认一条错，是老师指出来的。</b><br>
+  本节旧版把 Keely 的「432–3456 Hz」和渠氏的「200 MHz」并排相减，得出「<b>200 MHz 比 Keely 高 5.67 个数量级</b>」。
+  <b>这个比法是错的</b>，错在三处：<br><br>
+  ① <b>432 Hz 不是 Keely 体系的上限</b>，它只是 dynasphere 里一根空气柱的音高；<br>
+  ② <b>Keely 自己写过一条明确的频率阶梯</b>，起点是 <b>20,000 Hz</b>，不是 432 Hz —— 我原来根本没找它；<br>
+  ③ 拿「一根管的音高」去减「微粒子振动」，<b>混了两个不同的物理对象</b>（乐器音高 vs 物质内部运动）。<br><br>
+  重算之后结论<b>整个反过来了</b>：200 MHz <b>不是</b>「高 5.67 个量级」，它<b>正好落在 Keely 阶梯之内</b>，
+  在第 8.4 级上 —— 按 Keely 自己的分类，那已经是<b>刚进原子级</b>的位置。
+</div>
+
+<h3>3.1 Keely 自己给的两条级数（SVP 原文，逐字）</h3>
+
+<div class="quote">
+  “In this list the forms of matter are arranged in the mathematical sequence of the <b>rapidity of the oscillations</b>
+  of their constituent members; the proportion being proved by experiment to be as follows:
+  for the molecular orders: <b>1 : 3 : 9 : 27 : 81 : 243</b>.
+  This arithmetical progression changes in the atomic orders to a geometrical progression as follows:
+  <b>3 : 9 : 81 : 6561 : 43046721</b>, etc.”
+  <span class="src">Keely, via SVP — Keely's Physical Philosophy / PoL Ch.3　[web_411]</span>
+</div>
+
+<div class="quote">
+  “When in that state of neutral aggregation which we know as matter, each molecule is in perpetual oscillation,
+  the range of the oscillation being <b>one-third of the molecule</b>, and its rapidity
+  <b>20,000 oscillations in a second</b>.”
+  <span class="src">同上　[web_411]</span>
+</div>
+
+<p>这两段合起来，给出一个完整的、<b>有起点、有级差</b>的阶梯：</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:22%">级数</th><th style="width:34%">原文</th><th style="width:20%">写成幂</th><th>适用域</th></tr></thead>
+  <tbody>
+    <tr class="same"><td><b>分子级</b></td><td>1 : 3 : 9 : 27 : 81 : 243</td><td>3<sup>n</sup>（n = 0…5）</td>
+      <td>六个「阶」（order）：分子 / 分子间 / 原子 / 原子间 / 以太 / 以太间</td></tr>
+    <tr class="same"><td><b>原子级起</b></td><td>3 : 9 : 81 : 6561 : 43046721</td><td><b>3<sup>(2ⁿ)</sup></b>（n = 0…4）</td>
+      <td>每进一级，<b>把上一级平方</b> ⇒ 级差自己也在翻倍</td></tr>
+    <tr class="same"><td><b>基准频率</b></td><td>每秒 20,000 次振荡</td><td>f<sub>0</sub> = 20 kHz</td><td>分子级第一阶（I Molecular）</td></tr>
+  </tbody>
+</table>
+
+<div class="goodbox">
+  <b>这才是应该拿来比的「Keely 频率」。</b>它不是一个数，是一条<b>从 20 kHz 起、级差按 3 与 3<sup>(2ⁿ)</sup> 递增</b>的序列。
+  旧版拿 432 Hz 当「Keely 的频率」，相当于拿钢琴的 A 音去代表整个乐器的音域 —— <b>层次搞错了</b>。
+</div>
+
+<h3>3.2 接力重建：从 20 kHz 一路到 12.4 MeV</h3>
+
+<p>把两条级数接起来（分子六级 ×3 到顶，再按 3<sup>(2ⁿ)</sup> 逐级平方），得到下表。
+<b>11 行，每一行都可以用计算器复核：</b></p>
+
+<table class="tbl">
+  <thead><tr><th style="width:8%">级</th><th style="width:26%">频率</th><th style="width:14%">倍数</th>
+    <th style="width:16%">波数 ν̃ (cm⁻¹)</th><th>落在哪个物理域</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>0</td><td><b>20 kHz</b></td><td>×1</td><td>6.7×10⁻⁷</td><td>Keely 基准：分子级 I</td></tr>
+    <tr class="same"><td>1</td><td>60 kHz</td><td>×3</td><td>2.0×10⁻⁶</td><td>II 分子间</td></tr>
+    <tr class="same"><td>2</td><td>180 kHz</td><td>×9</td><td>6.0×10⁻⁶</td><td>III 原子</td></tr>
+    <tr class="same"><td>3</td><td>540 kHz</td><td>×27</td><td>1.8×10⁻⁵</td><td>IV 原子间</td></tr>
+    <tr class="same"><td>4</td><td><b>1.62 MHz</b></td><td>×81</td><td>5.4×10⁻⁵</td><td>V 以太 ← <b>老师记的 1.62 MHz 在这里</b></td></tr>
+    <tr class="same"><td>5</td><td>4.86 MHz</td><td>×243</td><td>1.6×10⁻⁴</td><td>VI 以太间（分子级到顶）</td></tr>
+    <tr class="homo"><td>6</td><td><b>14.58 MHz</b></td><td>×3</td><td>4.9×10⁻⁴</td><td><b>原子级第 1 细分</b>（换成平方递进）</td></tr>
+    <tr class="diff"><td><b>8.38</b></td><td><b>200 MHz</b></td><td>—</td><td><b>6.7×10⁻³</b></td>
+      <td><b>渠氏「微粒子振动」落在这里</b>，紧贴第 8 级（131 MHz）</td></tr>
+    <tr class="homo"><td>8</td><td><b>131.2 MHz</b></td><td>×9</td><td>4.4×10⁻³</td><td>原子级第 2 细分</td></tr>
+    <tr class="homo"><td>12</td><td><b>10.63 GHz</b></td><td>×81</td><td>0.355</td><td>原子级第 3 细分</td></tr>
+    <tr class="homo"><td>20</td><td><b>69.7 THz</b></td><td>×6561</td><td><b>2326</b></td>
+      <td><b>分子/晶格振动的真实频段</b>（中红外）</td></tr>
+    <tr class="homo"><td>36</td><td><b>3.0×10²¹ Hz</b></td><td>×4.30×10⁷</td><td>1.0×10¹¹</td>
+      <td><b>12.4 MeV</b> —— 核结合能尺度</td></tr>
+  </tbody>
+</table>
+
+<p class="cnt" style="margin-top:8px">累计倍数到第 36 级 = 3<sup>31</sup> = 6.1767×10¹⁴；
+20,000 × 243 × 3<sup>31</sup> = 3.002×10²¹ Hz；×h = <b>12.41 MeV</b>。
+波数 ν̃ = f / c，单位 cm⁻¹（c 以 cm/s 计）。</p>
+
+<div class="viz">
+  <div class="vt">图 8-1（重画）　Keely 的频率阶梯：从 20 kHz 到 12.4 MeV</div>
+  <div class="vc">横轴是<b>阶梯级数 n</b>（不是频率本身）—— 因为每上一级乘 3，所以 n 是频率的对数。
+  橙色是<b>分子六级</b>（级差 1），蓝色起是<b>原子级细分</b>（级差 2、4、8、16，越往上越稀）。
+  红色是<b>渠氏 200 MHz</b>，绿色是<b>声子激光实测 10.4 GHz</b>，紫色是<b>室温热声子 kT/h</b>。<br>
+  <span class="cnt">⚠ 看这张图要抓的重点：200 MHz 与 10.4 GHz 都<b>几乎正好落在蓝点上</b>（第 8、12 级）。</span></div>
+  <canvas id="cvLadder" width="1120" height="520"></canvas>
+</div>
+
+<h3>3.3 200 MHz 落在第 8.38 级：不是「高 5.67 个量级」，是「几乎贴着第 8 级」</h3>
+
+<div class="eq">
+  n = log<sub>3</sub>(200 MHz ÷ 20 kHz) = log<sub>3</sub>(10⁴) = <b>8.384</b>
+  <span class="lbl">级差 = 3 倍 ⇒ n 就是 3 的对数</span>
+</div>
+
+<table class="tbl">
+  <thead><tr><th style="width:24%">量</th><th style="width:20%">数值</th><th>含义</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>200 MHz 的级数</td><td><b>8.384</b></td><td>—</td></tr>
+    <tr class="same"><td>最近的下方级（n = 8）</td><td>131.2 MHz</td><td>相差 <b>1.52 倍</b>（半个级差之内）</td></tr>
+    <tr class="same"><td>最近的上方级（n = 9）</td><td>393.7 MHz</td><td>相差 1.97 倍</td></tr>
+    <tr class="good"><td colspan="3"><b>⇒ 200 MHz 是 Keely 阶梯内一个「正常位置」，不是阶梯外的远点。</b>
+      按 Keely 的分级，它落在<b>分子级已到顶（4.86 MHz）、刚进原子级第 1–2 细分</b>之间 ——
+      用他的话说，正是<b>「往原子里去」的入口</b>。</td></tr>
+  </tbody>
+</table>
+
+<div class="midbox">
+  <b>老师那句「Keely 用 trexar 线导出能打进原子核的高频」在这条阶梯上是自洽的</b>：
+  20 kHz → MHz → GHz → THz → MeV，第 36 级就是 12.4 MeV。
+  而渠氏的 200 MHz 在第 8.4 级 —— <b>是这条路的起步段，不是终点</b>。
+  <b>旧版把 200 MHz 说成「比 Keely 高 5.67 个量级」，等于把起点说成了终点，方向完全反了。</b>
+</div>
+
+<h3>3.4 但阶梯的<b>绝对标定</b>低了一大截 —— 这才是真问题</h3>
+
+<p>上面的「位置对上了」只是一半。另一半要问：<b>Keely 给这几级起的名字，和现代物理在该频率上的现象，对得上吗？</b></p>
+
+<table class="tbl">
+  <thead><tr><th style="width:26%">检验</th><th style="width:26%">算式</th><th style="width:18%">结果</th><th>判定</th></tr></thead>
+  <tbody>
+    <tr class="diff"><td>20 kHz 在钢里的波长</td><td>5000 ÷ 20,000</td><td><b>0.25 m = 25 cm</b></td>
+      <td>分子尺度 0.3 nm ⇒ 波长是分子的 <b>8.3×10⁸ 倍</b></td></tr>
+    <tr class="diff"><td>所以「每个分子每秒振荡 2 万次」只能是</td><td>—</td><td>—</td>
+      <td><b>宏观声波（整块材料在动）</b>，不可能是分子内部的振动</td></tr>
+    <tr class="diff"><td>真实分子振动在哪一级</td><td>~1000 cm⁻¹ = 3×10¹³ Hz</td><td><b>n ≈ 19.2</b></td>
+      <td>而 Keely 把「原子级」放在 <b>n = 2</b>（180 kHz）或 <b>n = 6</b>（14.6 MHz）</td></tr>
+    <tr class="diff"><td>缺口</td><td>3×10¹³ ÷ 1.8×10⁵（或 1.46×10⁷）</td><td><b>13–17 级</b></td>
+      <td><b>= 21–27 个八度 = 6.3–8.2 个数量级</b></td></tr>
+  </tbody>
+</table>
+
+<div class="warnbox">
+  <b>这条是本节真正的结论，而且它比旧版那个「5.67」严重得多。</b><br>
+  Keely 的阶梯是一条<b>比例模板</b>（每级 ×3，原子级起每级平方），<b>不是一张频率表</b>。
+  它的形状可用，但<b>绝对位置低了 13–17 级（6–8 个数量级）</b>：
+  他叫「原子级」的地方（180 kHz – 14.6 MHz），离真实原子/分子振动（10¹³–10¹⁴ Hz）还差 <b>6 到 8 个量级</b>。<br><br>
+  <b>为什么？</b>因为基准选的是 <b>20,000 次/秒</b>这个<b>声学</b>量。
+  用它当起点，整条梯子就必然落在声学–射频段；要让它够到原子，起点本身得是 10¹²–10¹³ Hz。
+  <b>换言之：「分子每秒振荡两万次」这句话，如果按字面读成分子内部振动，就已经错了 8 个量级。</b>
+</div>
+
+<div class="goodbox">
+  <b>反过来，阶梯的上半段（n ≥ 18）与现代物理是对得上的 —— 这不是巧合，是可核对的：</b><br>
+  n = 17.8 → 6.25 THz = 300 K 的 kT/h（<b>热</b>）；n = 18.6–19.3 → 500–1080 cm⁻¹（<b>晶格振动</b>）；
+  n = 22.0 → 500 nm（<b>可见光</b>，红到绿）；n = 33.7 → 1 MeV（<b>核</b>）。<br>
+  这四个锚点都落在该在的位置上，说明<b>级差 ×3 这条规则本身是能用的</b>；
+  坏的只是「哪一级该叫什么名字」这个标定。<br>
+  <b>这条区分很重要：模板可用 ≠ 命名正确。</b>
+</div>
+
+<h3>3.5 顺手记一处「太像真的」的巧合，并当场否掉</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:30%">现象</th><th style="width:18%">实测</th><th style="width:18%">阶梯上最近级</th><th>偏差</th></tr></thead>
+  <tbody>
+    <tr class="homo"><td>声子激光载频（中科院 PRX 2024）</td><td><b>10.4 GHz</b></td><td>第 12 级 = 10.63 GHz</td><td><b>1.4 %</b></td></tr>
+    <tr class="homo"><td>渠氏「微粒子振动」</td><td>200 MHz</td><td>第 8 级 = 131.2 MHz</td><td>52 %</td></tr>
+  </tbody>
+</table>
+
+<div class="warnbox">
+  <b>10.4 GHz 对上 10.63 GHz，只差 1.4%，看起来像铁证。但它不是。</b><br>
+  级差是 <b>3 倍</b>，所以任何一个任意频率，落在某一级 ±1.4% 之内的概率约为
+  <b>2×0.014 / ln3 = 2.5 %</b>；落在 ±10% 之内约 <b>18 %</b>。<br>
+  只做了两次试验，命中一次 1.4% —— <b>P ≈ 5 %，够不上证据</b>，只能说「不排除」。
+  要它算证据，必须先<b>预测</b>某台器件该落在第几级，再去测。<b>我们是先看见 10.4 GHz，再去找级数的，顺序反了。</b>
+</div>
+
+<!-- ============ ③-bis ============ -->
+<h2 id="s3b">③-bis 波数：唯一能把「Keely 的台阶」和「渠氏的涂层」接起来的坐标</h2>
+
+<p>老师在这一点上指得很准：<b>每个分子、每种晶体的红外振动谱带都不一样，而这张表是查得到的。</b>
+Keely 说的「chord of mass」（物质的和弦质量），现代对应的就是这个<b>特征谱带集合</b>。
+接的时候必须换一个坐标 —— <b>波数 ν̃（cm⁻¹）</b>，因为材料谱表都是以 cm⁻¹ 记的。</p>
+
+<div class="eq">
+  ν̃ = f / c = 1 / λ　　（c = 2.9979×10¹⁰ cm/s）　⇒　<b>1 cm⁻¹ = 29.979 GHz</b>
+  <span class="lbl">波数与频率成正比 ⇒ 阶梯的级数在波数轴上不变</span>
+</div>
+
+<h3>3bis.1 把阶梯的关键点搬到波数轴上</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:26%">锚点</th><th style="width:20%">频率</th><th style="width:18%">波数 cm⁻¹</th>
+    <th style="width:12%">级数 n</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>Keely 基准</td><td>20 kHz</td><td>6.7×10⁻⁷</td><td>0</td><td>宏观声波</td></tr>
+    <tr class="diff"><td><b>渠氏「微粒子振动」</b></td><td><b>200 MHz</b></td><td><b>6.7×10⁻³</b></td><td><b>8.4</b></td>
+      <td>超声段，<b>比任何分子振动低 10 级</b></td></tr>
+    <tr class="same"><td>声子激光</td><td>10.4 GHz</td><td>0.347</td><td>12.0</td><td>微波–太赫兹交界</td></tr>
+    <tr class="same"><td>室温热声子 kT/h</td><td>6.25 THz</td><td><b>208</b></td><td>17.8</td><td><b>「热」的门槛</b></td></tr>
+    <tr class="same"><td>氧化物晶格带（见 3bis.2）</td><td>1.5–3.2×10¹³ Hz</td><td><b>500–1080</b></td><td>18.6–19.3</td>
+      <td><b>Keely 的「chord of mass」在这里</b></td></tr>
+    <tr class="same"><td>可见光 500 nm</td><td>6.0×10¹⁴ Hz</td><td>2.0×10⁴</td><td>22.0</td><td>—</td></tr>
+    <tr class="same"><td>1 MeV（核）</td><td>2.42×10²⁰ Hz</td><td>8.1×10⁹</td><td>33.7</td><td>—</td></tr>
+  </tbody>
+</table>
+
+<div class="warnbox">
+  <b>一条算出来的硬结论：200 MHz（6.7×10⁻³ cm⁻¹）与晶格带（500–1080 cm⁻¹，几何中值 735 cm⁻¹）差 10.6 级 = 16.7 个八度 = 5.04 个数量级。</b><br>
+  注意：<b>这个「5 个量级」和旧版那个「5.67」数字接近，但依据完全不同</b> ——
+  旧版比的是 432 Hz（一根管的音高，错），新版比的是<b>材料自己的晶格谱带</b>（对）。<br>
+  <b>数字碰巧差不多，正是这类错误最难自查的地方：结论看着没变，所以没人去查依据。</b>
+</div>
+
+<h3>3bis.2 渠氏专利里那些氧化物的红外/Raman 谱带（查表值）</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:20%">氧化物（专利层序）</th><th style="width:26%">特征谱带 cm⁻¹</th>
+    <th style="width:20%">对应频率</th><th style="width:12%">级数 n</th><th>归属</th></tr></thead>
+  <tbody>
+    <tr class="same"><td><b>CuO</b> 氧化铜（层2）</td><td><b>146 / 164 / 355 / 480 / 542 / 603</b>（IR）<br>296 / 346 / 636（Raman）</td>
+      <td>4.4–18.1 THz</td><td>17.5–18.8</td><td>Cu–O 伸缩 / 弯曲（单斜 C2/c）<span class="cnt">[web_412]</span></td></tr>
+    <tr class="same"><td><b>Mn₂O₃</b> 三氧化二锰（层1/2）</td><td><b>~645</b>（Mn–O 对称伸缩）、120（外模）</td>
+      <td>19.3 THz / 3.6 THz</td><td>18.8 / 17.3</td><td>MnO₆ 八面体<span class="cnt">[web_413]</span></td></tr>
+    <tr class="same"><td><b>BeO</b> 氧化铍（三层都有）</td><td><b>~700</b>（TO）/ ~1050（LO）</td>
+      <td>21.0 / 31.5 THz</td><td>18.9–19.3</td><td>Be–O 晶格（强极性，Reststrahlen）</td></tr>
+    <tr class="same"><td><b>B₂O₃</b> 氧化硼（层1/2/3）</td><td><b>1260 / 720 / 560</b></td>
+      <td>16.8–37.8 THz</td><td>18.7–19.4</td><td>B–O 伸缩（1200–1450）/ 弯曲（700）</td></tr>
+    <tr class="same"><td><b>SiO₂</b> 单晶硅/石英（层3）</td><td><b>1080 / 800 / 470</b></td>
+      <td>14.1–32.4 THz</td><td>18.5–19.3</td><td>Si–O–Si 反对称伸缩</td></tr>
+    <tr class="homo"><td>SrCrO₄ / K₂Cr₂O₇（铬酸盐）</td><td>~890 / 940 / 760</td>
+      <td>22.8–28.2 THz</td><td>19.0–19.2</td><td>CrO₄²⁻ / Cr₂O₇²⁻ 内模</td></tr>
+  </tbody>
+</table>
+
+<p class="cnt" style="margin-top:8px">谱带为文献典型值（Raman/FTIR，室温，±5–10%）；不同晶型、粒径、掺杂会有位移。
+<b>关键不是某一条的精确值，而是主带全部挤在 n = 18.5–19.4 这一小段里</b> —— 跨度不到 1 级。
+（Mn₂O₃ 的 120、CuO 的 146 / 164 三个<b>远红外外模</b>是例外，它们落到 n = 17.3–17.5。）</p>
+
+<div class="goodbox">
+  <b>这张表本身就是回答老师那句「每一个分子、原子的红外振动波长图谱不同」：</b><br>
+  六种氧化物、十二个晶格模，<b>除三个远红外外模外，其余全部落在 470–1260 cm⁻¹，即 n = 18.5–19.4</b>。
+  它们之间的差别（几十到几百 cm⁻¹）在阶梯上只有 <b>0.1–0.5 级</b> —— <b>细到无法用「三级一跳」的阶梯去分辨</b>。<br>
+  所以 Keely 的阶梯<b>能定位「物质的和弦在哪一段」，但不能区分「是哪种物质的和弦」</b>。
+  要区分 CuO 和 Mn₂O₃，必须用 cm⁻¹ 精度，也就是要用光谱仪，不是用级数。
+</div>
+
+<h3>3bis.3 那 200 MHz 到底能不能碰到晶格带？有一条合法通道</h3>
+
+<p>不是完全碰不到 —— <b>布里渊（Brillouin）散射</b>就是干这个的：
+一束光被 200 MHz 的声波散射后，频率偏移正好等于声频。</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:28%">量</th><th style="width:24%">数值</th><th>含义</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>声频</td><td>200 MHz</td><td>边带间隔</td></tr>
+    <tr class="same"><td>载频（取 1000 cm⁻¹ 晶格带）</td><td>3.0×10¹³ Hz</td><td>—</td></tr>
+    <tr class="same"><td>相对频移</td><td><b>6.7×10⁻⁶</b></td><td>= 0.0067 cm⁻¹</td></tr>
+    <tr class="diff"><td>要分开这个边带需要的分辨率领</td><td><b>1.5×10⁵</b></td><td>FTIR 常规 0.5 cm⁻¹ ⇒ 差 <b>75 倍</b>，测不出来</td></tr>
+    <tr class="same"><td>可行手段</td><td>布里渊光谱 / 外差拉曼</td><td>能到 MHz 分辨率</td></tr>
+  </tbody>
+</table>
+
+<div class="midbox">
+  <b>结论：200 MHz 与晶格带之间<b>有</b>合法耦合，但那是「给一条 1000 cm⁻¹ 的谱线加一个 0.0067 cm⁻¹ 的边带」，
+  不是「把 200 MHz 倍频到 10¹³ Hz」。</b><br>
+  这两件事的区别，就是本页 ⑤ 要讲的：<b>边带（线性/参量微扰）与倍频（必须 2:1 内共振）不是一回事。</b>
+  前者只要声场存在就能发生，后者需要 Q、相位、失谐三者同时满足。
+</div>
+
+
+<!-- ============ ③-ter ============ -->
+<h2 id="s3c">③-ter 渠公式逐条核查：n₁n₂ 到底是什么</h2>
+
+<p>上一节把「台阶」和「涂层」接在同一个<b>波数坐标</b>上。但还有第二个坐标没试过 ——
+<b>渠氏自己那套公式的符号体系</b>。这一节把它拆开逐条核查，因为这里有一个流传很广的猜想必须先判掉：
+<b>「渠公式的 n₁、n₂ 是不是勾股数？Keely 的 3:6:9 和勾股的 3:4:5，谁更符合渠氏的结构？」</b></p>
+
+<p>结论先给，理由在下面：<b>渠公式里根本没有勾股结构。</b>n₁、n₂ 在整个公式汇编里只以<b>乘积</b>形式出现，
+一次也没有以平方和的形式出现。而顺着 ⟨25⟩→⟨26⟩ 的换元往下走，会落到一个所有人都认识的地方 ——
+<b>安培力公式</b>。</p>
+
+<h3>3c.1 五处出现，无一例外是乘积</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:12%">式号</th><th style="width:46%">原文形态</th><th>n₁、n₂ 的位置</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>⟨5⟩</td><td>f = (hC/R²) · n₁n₂</td><td><b>纯乘积</b>：基频 × n₁ × n₂</td></tr>
+    <tr class="same"><td>⟨8⟩</td><td>f = (1−β)(hC/R<sub>i</sub>²) · n₁n₂</td><td>纯乘积，多一个材料系数</td></tr>
+    <tr class="same"><td>⟨20⟩</td><td>f = (ΔT₁/ΔT₂) · (D/R) · n₁n₂ · N</td><td>纯乘积，再串一级整数 N</td></tr>
+    <tr class="homo"><td>⟨25⟩</td><td>f = (ΔT₀)²D/(4.86×10⁻¹²·Q₀²) · (n₁Q₀/ΔT₀) · (n₂Q₀/ΔT₀) · (L/R)</td><td>被<b>打包成两个括号</b></td></tr>
+    <tr class="diff"><td>⟨26⟩</td><td>f = <b>K · I₁I₂ · (L/R)</b>，K = 2×10⁻⁷ N/A²</td><td>括号改名为 I₁、I₂，<b>n₁、n₂ 消失</b></td></tr>
+  </tbody>
+</table>
+
+<p class="cnt">五条式子（⟨5⟩⟨8⟩⟨20⟩⟨25⟩⟨26⟩）逐字核对。全篇<b>「n₁² + n₂²」出现 0 次</b>，
+没有任何一处把 n₁、n₂ 当作直角边。所以「渠公式藏着勾股约束」这个猜想，<b>在文本层面直接不成立</b>——
+不是"证据不足"，是<b>文本里没有这个东西</b>。</p>
+
+<h3>3c.2 顺着 ⟨25⟩→⟨26⟩ 往下走：落到安培力</h3>
+
+<p>这一处换元是整条推导链的枢纽。⟨25⟩ 里那两个括号，被直接替换成 I₁、I₂：</p>
+
+<div class="eq">
+  n₁Q₀/ΔT₀ → I₁　　　n₂Q₀/ΔT₀ → I₂　　　⇒　　f = K · I₁ · I₂ · (L/R)
+</div>
+
+<p>而 ⟨22⟩ 给出 <b>K = 2×10⁻⁷ 牛顿/安培²</b>。这个数不是随便来的 ——
+它是真空磁导率除以 2π：</p>
+
+<div class="eq">
+  μ₀/2π = 4π×10⁻⁷ / 2π = <b>2.000×10⁻⁷ N/A²</b>　　✓ 与 ⟨22⟩ 完全一致
+</div>
+
+<p>所以 ⟨26⟩ 就是<b>两根平行载流导线之间的安培力</b>：</p>
+
+<div class="eq">
+  F/L = K · I₁I₂ / R　　（国际单位制中「安培」的定义式）
+</div>
+
+<div class="midbox">
+  <b>这一步的物理含义，比它看上去严重得多。</b><br>
+  ① n₁、n₂ 的真实身份被确定了：它们是<b>电流的整数倍数</b>（n₁I₀ = I₁），不是几何量、不是勾股边。<br>
+  ② 两个 n 的作用方式是<b>相乘</b> —— 对应"两个振动互相调制"，而勾股是"两个矢量能量相加"。<b>这是两种不同的数学结构，渠文本选的是前者。</b><br>
+  ③ 更麻烦的是：⟨26⟩ 一旦是安培力，<b>整条公式链就在这里滑出了热学领域</b>，变成电磁力学。
+  一个自称描述"热超导"的体系，其核心式子最后落在 F = 2×10⁻⁷·I₁I₂/R 上
+  <span class="cnt">（注意：原文等式<b>左侧标的是 f</b>，右侧却是力的形式 —— 这与 ⟨11⟩ 是同一个病）</span> ——
+  <b>它对温度、对材料、对晶格，一个变量都不剩。</b>
+</div>
+
+<p>补一句公道话：这条结构<b>与 Keely 的乘法级联是同物种</b>。若把 n₁=3、n₂=6 代入，
+得到的正是"三度→六度"那一级；n₁=3、n₂=9 对应 1:3 的拍频对。所以两边确实可以互译 ——
+<b>只是译过去之后，勾股就不在场了。</b></p>
+
+<h3>3c.3 文本里真正藏着的那个"定理"：几何中项</h3>
+
+<p>勾股虽然不在，但公式汇编里确实有一处<b>定理形状</b>的约束，只是它长得不一样 ——
+它管的是<b>尺度</b>，不是频率：</p>
+
+<div class="eq">
+  R<sub>y</sub> · R<sub>z</sub> = R<sub>x</sub>²　　⇒　　R<sub>x</sub> = √(R<sub>y</sub>R<sub>z</sub>)　（比例中项）
+</div>
+
+<p>配合文本给的四个尺度，可以当场验证它是不是真的成立：</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:16%">符号</th><th style="width:22%">数值（m）</th><th style="width:20%">相邻比值</th><th>文本标注</th></tr></thead>
+  <tbody>
+    <tr><td>R″</td><td>2.21 × 10⁻²⁰</td><td>—</td><td>弱力量子场（下端）</td></tr>
+    <tr class="same"><td><b>R′</b></td><td><b>1.32 × 10⁻¹⁵</b></td><td><b>5.973 × 10⁴</b></td><td>强力量子场（中项）</td></tr>
+    <tr><td>R‴</td><td>0.788 × 10⁻¹⁰</td><td><b>5.970 × 10⁴</b></td><td>弱力量子场（上端）</td></tr>
+  </tbody>
+</table>
+
+<p>核验：√(2.21×10⁻²⁰ × 0.788×10⁻¹⁰) = <b>1.3197 × 10⁻¹⁵</b>，与文本的 1.32×10⁻¹⁵
+相对偏差 <b>−0.026 %</b>。<b>成立，而且精度很高。</b></p>
+
+<div class="goodbox">
+  <b>但这里有一个比"几何中项"更强的读数，值得单独指出。</b><br>
+  两个相邻比值是 <b>5.973×10⁴</b> 与 <b>5.970×10⁴</b>，彼此只差 <b>0.05%</b>。<br>
+  这意味着它<b>不只是「中项」</b>，而是一条<b>公比 r ≈ 5.97×10⁴ 的等比数列</b>：<br>
+  <span class="cnt">R<sub>n</sub> = 2.21×10⁻²⁰ × (5.97×10⁴)<sup>n</sup>，n = 0, 1, 2</span><br><br>
+  <b>等比数列当然满足"中项性质"——后者只是前者的一个推论。</b>
+  所以文本标注的「弱—强—弱三明治」是<b>解读</b>，数据本身是<b>一条刻度尺</b>。<br><br>
+  <b>那这把尺子是怎么定出来的？</b>看中项：R′ = 1.32×10⁻¹⁵ m = <b>1.32 fm</b> ——
+  正好是<b>核力量级</b>（核子电荷半径 0.84 fm，核力作用程 ≈ 1.4 fm）。
+  也就是说：<b>先把中项钉在核尺度上，再向两边各走 4.78 个数量级</b>。
+  这解释了为什么两个比值如此接近 —— 因为它们本来就是"对称地走"出来的，不是三个独立测量。
+</div>
+
+<h3>3c.4 那个"数值彩蛋"：它其实是恒等式，而且量纲不闭合</h3>
+
+<p>公式汇编里 ⟨11⟩ 这条最抓眼球：</p>
+
+<div class="eq">
+  ⟨11⟩　f = (1−β) · hC / Q₀² = 9.0 × 10⁹
+</div>
+
+<p>它和库仑常数 k<sub>e</sub> = 8.9876×10⁹ N·m²/C² 在四位有效数字内重合。
+流传的解读是"渠老刻意对齐电磁基准，或纯属巧合"。这一节把它算到底 —— <b>两种解读都不对</b>。</p>
+
+<p><b>第一步，反解 Q₀。</b>取 1−β = 1.16×10⁻³，代入 h、C、f = 9.0×10⁹：</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:34%">反解项</th><th style="width:24%">算得</th><th>对照值</th></tr></thead>
+  <tbody>
+    <tr><td>Q₀² = (1−β)hC/f</td><td>2.5603 × 10⁻³⁸</td><td>—</td></tr>
+    <tr class="same"><td>Q₀</td><td><b>1.6001 × 10⁻¹⁹ C</b></td><td><b>元电荷 e = 1.602177×10⁻¹⁹ C</b>（差 0.13%）</td></tr>
+    <tr><td>β = 1 − 1.16×10⁻³</td><td>0.99884</td><td>—</td></tr>
+  </tbody>
+</table>
+
+<p><b>第二步，看 1−β 到底是什么。</b>流传的说法是"1.16×10⁻³ 与 1/137 ≈ 7.3×10⁻³ 不可通约，别往那边想"。
+这一步<b>漏了一个 2π</b>：</p>
+
+<div class="eq">
+  α = 1/137.035999 = 7.29735 × 10⁻³　⇒　α/2π = <b>1.16141 × 10⁻³</b>　　vs　文本 1.16×10⁻³
+</div>
+
+<p>吻合到 <b>0.12%</b>。所以 1−β <b>不是</b>与精细结构常数无关 —— 它恰好等于 <b>α/2π</b>。
+把 Q₀ = e、1−β = α/2π 一起代回 ⟨11⟩：</p>
+
+<div class="eq">
+  f = (α/2π) · hC/e² = α · (h/2π) · C / e² = α · <b>ħ</b>C / e² = <b>k<sub>e</sub></b>
+</div>
+
+<p>这不是"在四位有效数字内重合"，而是<b>代数恒等</b>：库仑常数的定义就是 k<sub>e</sub> = αħc/e²。
+⟨11⟩ 只是把同一个常数换了一种写法。</p>
+
+<div class="warnbox">
+  <b>所以这一条的正确判决是三条，而不是一条：</b><br><br>
+  <b>① 不是巧合，但也<b>不是</b>三重印证。</b>给定 f = 9.0×10⁹ 与 1−β = 1.16×10⁻³，Q₀ 就被<b>锁死</b>在
+  1.6001×10⁻¹⁹；反过来给定 Q₀ = e 与 1−β = α/2π，f 必然是 9.0×10⁹。<br>
+  <span class="cnt">这三个数与 k<sub>e</sub> 互相咬合成一个式子，<b>任取其二必得其三</b> ——
+  所以它们是同一个恒等式的三种写法，不能当成"三个独立证据相加"。</span><br><br>
+  <b>② 量纲根本不闭合。</b>左边的 f 是频率（s⁻¹）；右边的 hC/Q₀² 单位是
+  J·m/C² = <b>N·m²/C²</b> —— 那是库仑常数的单位。展开成基本量纲：<br>
+  <span class="cnt">右边 = kg·m³·s⁻⁴·A⁻²　　左边 = s⁻¹　　比值 = kg·m³·s⁻³·A⁻²</span><br>
+  <b>差 kg、m³、s⁻³、A⁻² 四个因子，不是一个无量纲系数能补上的。</b><br><br>
+  <b>③ 更要紧的后果：它对材料没有区分能力。</b>一条号称能算"任意介质振动频率"的式子，
+  在 Q₀ 取元电荷时退化成一个<b>与介质无关的普适常数</b>。也就是说 ⟨11⟩ 里没有 R、没有 ΔT、
+  没有任何一个描述"管子是什么做的"的量。<b>它不可能预测任何一种材料的行为。</b><br><br>
+  <b>所以真正值得记住的不是"它等于库仑常数"，而是：</b>
+  恒等式右边是<b>电磁学常数</b>，左边却挂着<b>"频率 f"</b> 的牌子 ——
+  <b>这是一次量纲挪用，不是一次物理发现。</b>
+</div>
+
+<div class="midbox">
+  <b>这一节核查完，渠公式体系的定位就比较清楚了：</b><br>
+  · 结构上，它是<b>乘法级联</b>（n₁n₂·N），<b>不是</b>勾股式的平方和 —— 与 Keely 的 3ⁿ 同物种；<br>
+  · 文本里唯一的"定理"是<b>等比尺度阶梯</b>，与勾股、与 φ 都无关；<br>
+  · 核心式子 ⟨11⟩ 是一条<b>伪装成物理定律的标定恒等式</b>，⟨26⟩ 则滑到安培力去了。<br><br>
+  所以：<b>拿渠公式去论证「3:4:5 比 3:6:9 更对」，论据链是断的</b> ——
+  这个比较只能靠实验做，不能靠文本做。而实验怎么做，见 ⑦-bis。
+</div>
+
+<!-- ============ ④ ============ -->
+<h2 id="s4">④ 热 → 高频：三条正规路径（都有文献，不是猜想）</h2>
+
+<p>把「热」变成「有序的、高频的」能量，物理上有三条成熟路径。
+<b>它们的效率上限、所需条件、能不能接 Keely，三者完全不同</b>，必须分开算。</p>
+
+<div class="paths">
+  <div class="p p1">
+    <div class="t">A · 反斯托克斯上转换</div>
+    <div class="m">phonon-assisted anti-Stokes</div>
+    <div class="d">吸收一个低能光子 + <b>吸收一个声子</b>，放出更高能的光子。
+      本质是「用声子补能量差」。已做成<b>激光制冷固体</b>（optical refrigeration）与
+      Yb³⁺/Er³⁺ 上转换测温。</div>
+    <div class="k"><b>硬条件：</b>必须有<b>电子能级台阶</b>（稀土离子 f-f 跃迁）。<br>
+      <b>效率：</b>∝ exp(−E<sub>声子</sub>/kT) <span class="cnt">[web_414]</span></div>
+  </div>
+  <div class="p p2">
+    <div class="t">B · 瞬态热吸收 → 相干声子</div>
+    <div class="m">coherent LA wave packet</div>
+    <div class="d">金属薄膜吸收超快脉冲，瞬时热膨胀在界面处<b>直接激发一个相干纵声波包</b>，
+      以声速传入衬底。GaP 肖特基二极管上已实测（APL 82, 1781）。</div>
+    <div class="k"><b>硬条件：</b>皮秒级热梯度 + 金属薄膜 + 单晶衬底。<br>
+      <b>这是「热 → 相干声子」唯一的直接实验证据</b>（见 ⑥）</div>
+  </div>
+  <div class="p p3">
+    <div class="t">C · 热声发动机</div>
+    <div class="m">thermoacoustic</div>
+    <div class="d">温度梯度在谐振管内维持声振荡，把热直接变成声功。
+      <b>已是成熟商品</b>（无运动部件、无稀有材料）。</div>
+    <div class="k"><b>效率基线：</b>驻波 &lt;20% Carnot，行波 ~40% Carnot。<br>
+      <b>它给的是「声功」，不是「相干高频」</b></div>
+  </div>
+</div>
+
+<h3>4.1 三条路径的效率与代价（这条表是全页的骨架）</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:15%">路径</th><th style="width:20%">输出是什么</th><th style="width:20%">效率上限</th>
+    <th style="width:22%">所需条件</th><th>能不能接 Keely</th></tr></thead>
+  <tbody>
+    <tr class="diff"><td><b>A</b> 反斯托克斯</td><td>光子（高频）</td>
+      <td>MHz 段 ≈ 1（免费）<br>eV 段 10<sup>−17</sup></td>
+      <td>稀土离子能级台阶</td>
+      <td><b>不能</b>：它输出<b>光</b>，不是声。且 Keely 无发光中心</td></tr>
+    <tr class="same"><td><b>B</b> 瞬态热吸收</td><td><b>相干声波包</b></td>
+      <td>受热膨胀系数与脉冲能量限</td>
+      <td>皮秒脉冲 + 金属膜 + 单晶 <span class="cnt">[web_406]</span></td>
+      <td><b>可以</b>：这是三条里唯一<b>输出声</b>的。
+        但需要「脉冲式」热源，不是稳态温差</td></tr>
+    <tr class="homo"><td><b>C</b> 热声</td><td>声功（非相干也可）</td>
+      <td>驻波 &lt;20% / 行波 ~40%<br>Carnot（实测 9%）</td>
+      <td>温度梯度 + 谐振管 + 回热器</td>
+      <td><b>可以</b>：与 Keely 的「管」形制最接近。
+        但它给的是<b>声功</b>，要变成「相干单频」还差一节（⑤⑥）</td></tr>
+  </tbody>
+</table>
+
+<p class="cnt">路径 A 的数字：exp(−hf/kT) 在 200 MHz 处为 1.0000，在 1 THz 处为 0.9998，
+在 1 eV 处为 1.6×10⁻¹⁷。这说明<b>「用声子换能量」在声频段几乎免费，在光频段完全不可能</b> ——
+这正是为什么「热声子 → 高频声子」有路，「热声子 → 光」没路。</p>
+
+<h3>4.2 热声发动机的实测基线：拿它当及格线</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:30%">指标</th><th style="width:22%">数值</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>驻波型效率</td><td>&lt; 20% Carnot <span class="cnt">[web_411]</span></td><td>固有热不可逆（压–速有 90° 相差）</td></tr>
+    <tr><td>行波型效率（实验最好）</td><td>~40% Carnot</td><td>接近 Stirling 循环，但孔隙小 ⇒ 黏性损失大</td></tr>
+    <tr><td>辐射驱动（仅理论）</td><td>~90% Carnot</td><td>2024 年理论分析，未实现</td></tr>
+    <tr><td><b>LANL 1990s 实测</b></td><td><b>7 kW 热 → 630 W 声功 = 9.0%</b> <span class="cnt">[web_412]</span></td><td>驻波原型机，可查的硬数据</td></tr>
+    <tr><td>Carnot 换算（373 K / 293 K）</td><td>21.4%</td><td>20% Carnot ⇒ 实际 4.3%；40% ⇒ 8.6%</td></tr>
+  </tbody>
+</table>
+
+<div class="warnbox">
+  <b>这条基线很重要：任何声称「热 → 声」的方案，先跟 9%–40% 这个区间对表。</b><br>
+  如果某个方案报出的热–声效率落在 10% – 40%，它<b>不需要新物理</b>，热声发动机就能解释；
+  如果报出 80% 以上，那它要么是<b>两个热源之间的热机</b>（正常，但要报冷端），
+  要么是<b>测量口径把「传热」算成了「换能」</b> —— 这是最常见的混淆。
+  <br><br>
+  <b>渠氏的技术属于「传热」不属于「换能」</b>，所以它的正确评价指标是 k（或热流密度），
+  <b>不是效率</b>。这一点必须先分清，否则一谈「效率 100%」就掉进陷阱。
+</div>
+
+<!-- ============ ⑤ ============ -->
+<h2 id="s5">⑤ 为什么热声子不能「直接」倍频</h2>
+
+<p>这是老师设想里最关键、也最容易漏掉的一环。直觉上：既然管子里有 200 MHz 的振动，
+那取它的二倍频 400 MHz 不就行了？<b>不行，而且不是「难」，是「不成立」。</b>
+原因只有一句话：<b>倍频要相位，热声子没有相位。</b></p>
+
+<h3>5.1 热声子的两个致命属性</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:20%">属性</th><th style="width:26%">热声子</th><th style="width:26%">倍频所需</th><th>冲突</th></tr></thead>
+  <tbody>
+    <tr class="diff"><td>频谱</td><td><b>宽谱</b>，带宽 ~ kT/h = 6.25 THz</td><td><b>单色</b>，线宽 ≪ ω</td>
+      <td>差 10 个数量级以上</td></tr>
+    <tr class="diff"><td>相位</td><td><b>随机</b>（各模独立热激发，无固定相位关系）</td><td><b>确定</b>（2ω 需与 ω 锁定）</td>
+      <td>相位不锁定 ⇒ 二次项时间平均后归零</td></tr>
+    <tr class="diff"><td>统计</td><td>Bose 分布，⟨n⟩ 由温度定</td><td>需<b>布居反转</b>或强泵浦</td>
+      <td>热平衡态下不能有增益</td></tr>
+  </tbody>
+</table>
+
+<h3>5.2 定量：需要多大的 Q，实际差多远</h3>
+
+<p>要用一个模做倍频，该模的品质因数至少要 Q ≳ ω/Δω。把热声子的带宽 6.25 THz
+当作 Δω 代入，得到的 Q 需求是<b>远小于 1</b>：</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:30%">目标频率 f<sub>0</sub></th><th style="width:24%">所需 Q ≥ f<sub>0</sub>/Δf</th><th>判读</th></tr></thead>
+  <tbody>
+    <tr class="diff"><td>432 Hz（Keely 基频）</td><td>6.9 × 10<sup>−11</sup></td><td rowspan="3" style="vertical-align:middle">
+      <b>三个都远小于 1</b> ⇒ 物理上不成立。<br>
+      不是器件做不好，是<b>前提矛盾</b>：<br>
+      宽谱的东西本来就不能当单模用。</td></tr>
+    <tr class="diff"><td>200 MHz（渠氏口径）</td><td>3.2 × 10<sup>−5</sup></td></tr>
+    <tr class="diff"><td>24 MHz（MoS₂ 基频）</td><td>3.8 × 10<sup>−6</sup></td></tr>
+  </tbody>
+</table>
+
+<p>反过来算：要让 200 MHz 的模达到 Q = 10⁶（这是声子梳的常规量级），
+线宽必须压到 <b>200 Hz</b>。而热声子的天然带宽是 6.25 THz ——</p>
+
+<div class="warnbox">
+  <b>需要压掉 10.5 个数量级（3.1 × 10¹⁰ 倍）。</b><br>
+  这个数字说明：<b>「热声子 → 倍频」中间必须先插一台「选模 + 放大」的机器。</b>
+  这台机器不是可选项，是<b>必需环节</b>。它的名字叫<b>声子激光</b>。
+  <br><br>
+  <b>这就是老师这个设想里缺的那一环。</b>不是想法错，是<b>链条少了一节</b> ——
+  补上这一节，整个设想就成立了。见 ⑥。
+</div>
+
+<h3>5.3 三种「相干化」的做法</h3>
+
+<div class="step have">
+  <div class="id">C1</div>
+  <div class="bd"><b>高 Q 选模（被动）</b>
+    <p>把热声子的宽谱塞进一个高 Q 腔，腔只让 ±Δω/2Q 内的成分存活，其余全部耗散掉。
+    <b>代价：能量利用率极低</b>（相当于从宽谱里筛出一根线，其余废掉）。
+    典型 Q：空气中 10²，钢 10³–10⁴，真空硅 10⁵–10⁶，石英 10⁶–10⁷。</p></div>
+</div>
+<div class="step have">
+  <div class="id">C2</div>
+  <div class="bd"><b>受激放大（主动）</b>
+    <p>提供布居反转或参量增益，让目标模<b>指数增长</b>到压倒热噪声。
+    这就是声子激光（saser）与参量放大。增益一旦超过损耗，相位由<b>泵浦</b>给定，
+    自发辐射的随机相位被压制。<b>这是唯一能把「热」变成「相干」的实用路径。</b></p></div>
+</div>
+<div class="step mid">
+  <div class="id">C3</div>
+  <div class="bd"><b>凝聚（集体）</b>
+    <p>玻色–爱因斯坦凝聚式的宏观占据（polariton condensate 路线）。
+    相位自发选定但全局一致。<b>代价：通常需低温</b>（激子束缚能限制）。</p></div>
+</div>
+
+<!-- ============ ⑥ ============ -->
+<h2 id="s6">⑥ 声子激光：把热声子相干化的现成技术</h2>
+
+<p>这一节是本页最有价值的部分 —— 因为<b>它证明老师设想的「热 → 高频相干」不是空想，而是已有器件</b>。
+只是已有的器件走的是「光泵浦 + 布里渊」路线，不是「热源直接激发」。</p>
+
+<h3>6.1 中科院物理所 2024：线宽 68.8 Hz 的声子激光</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:24%">项</th><th>数值</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>器件</td><td>二氧化硅超模光学微腔，半径 <b>20 μm</b>，边缘周期调制 <b>12 nm</b></td></tr>
+    <tr class="same"><td>机制</td><td>边缘周期调制使顺时针/逆时针模强耦合 ⇒ 模式劈裂；劈裂量调到<b>正好等于布里渊频移</b></td></tr>
+    <tr class="same"><td>光学 Q</td><td>&gt; 2 × 10⁶</td></tr>
+    <tr class="same"><td>模式劈裂</td><td>10.4 GHz（匹配石英布里渊频移）</td></tr>
+    <tr class="same"><td><b>声子激光阈值</b></td><td><b>8.28 mW</b></td></tr>
+    <tr class="same"><td><b>声子激光线宽</b></td><td><b>68.8 Hz</b></td></tr>
+    <tr class="same"><td>单光子耦合强度</td><td>12.52 kHz（比此前同类工作高 30 倍）</td></tr>
+    <tr class="same"><td>声子频率处布居数</td><td>室温约 <b>600</b>（接近量子基态）</td></tr>
+    <tr class="same"><td>出处</td><td>Wang M, Hu Z, … Li B, Yang Q. <i>Taming Brillouin Optomechanics Using Supermode Microresonators</i>. <b>Phys. Rev. X</b> (2024-03-26) <span class="cnt">[web_409]</span></td></tr>
+  </tbody>
+</table>
+
+<div class="goodbox">
+  <b>这组数字为什么关键，值得单独说三遍：</b><br>
+  ① <b>68.8 Hz 的线宽，比 Keely 的 432 Hz 基频还窄</b>。也就是说，「Hz 级线宽的高频相干声子源」
+  不是理论愿望，是实验室里已经有的东西 —— 只是它的载频在 <b>10.4 GHz</b>，不在 432 Hz。<br>
+  ② <b>阈值 8.28 mW</b>。这是一个普通激光二极管就能达到的量级，不需要千瓦级驱动。<br>
+  ③ 它<b>跨过了 ⑤ 里那道 10.5 个数量级的坎</b>：光腔 Q &gt; 2×10⁶ + 受激布里渊，把宽谱热噪声压成了一根 68.8 Hz 的线。
+  <b>这就是「热声子 → 相干高频」的工程解法：不靠加热，靠选模 + 受激放大。</b>
+</div>
+
+<h3>6.2 另一条路线：极化激元级联声子激光（多模、20/60/100 GHz）</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:24%">项</th><th>内容</th></tr></thead>
+  <tbody>
+    <tr><td>频率</td><td><b>20 / 60 / 100 GHz</b> 三阶同时起振</td></tr>
+    <tr><td>机制</td><td>极化激元凝聚体沿「楔形条」的等间距能级级联下落，每落一级放一个声子；
+      能级间距被设计成等于受限声模频率 ν<sub>m</sub><sup>(0)</sup> ≈ 20 GHz 及其奇次倍频 (2n+1)ν<sup>(0)</sup></td></tr>
+    <tr><td>量子效率</td><td>约 <b>1 声子 / 1 泵浦光子</b>（玻色级联的优势，远高于费米子级联器件）</td></tr>
+    <tr><td>阈值</td><td>60 / 100 GHz 在<b>极化激元凝聚阈值</b>起振；20 GHz 基频需约 <b>2 倍</b>该功率</td></tr>
+    <tr><td>温度</td><td><b>必须 T &lt; 100 K</b>（GaAs 激子束缚能小）</td></tr>
+    <tr><td>出处</td><td>Polariton cascade phonon laser（2025）；评述见 phonons2025 <span class="cnt">[web_410]</span></td></tr>
+  </tbody>
+</table>
+
+<p class="cnt">⚠ 这条要标一个保留：有专业评述指出，该工作<b>所有报出的特征都是光学测量，没有直接测声子位移</b>。
+所以「声子激光」这个判定在严格意义上仍<b>待直接验证</b>（例如用时间分辨泵浦–探测测条的机械位移）。
+本页引用它，只用它的<b>设计思想</b>（能级阶梯 ↔ 声模共振），不用它作为「已证实」的证据。</p>
+
+<h3>6.3 SASER 的普遍限制：为什么它不是万能钥匙</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:24%">限制</th><th>实情</th></tr></thead>
+  <tbody>
+    <tr class="diff"><td>量子效率 <span class="cnt">[web_415]</span></td><td>通常 <b>1–10%</b>：自发辐射与受激辐射竞争，布居反转被提前耗尽</td></tr>
+    <tr class="diff"><td>温度</td><td>超晶格类器件常需 <b>&lt; 10 K</b>（液氦，约 2 K）；石墨烯膜可室温但增益小</td></tr>
+    <tr class="diff"><td>输出功率</td><td>到 2024 年仍在<b>微瓦级</b>，比光子激光低若干量级</td></tr>
+    <tr class="diff"><td>相干长度</td><td>受声子–声子散射限制，室温下短</td></tr>
+    <tr class="homo"><td>例外</td><td>光机微腔路线（6.1）在室温做到了 68.8 Hz 线宽，说明「选模」比「材料」更关键</td></tr>
+  </tbody>
+</table>
+
+<div class="midbox">
+  <b>这一节给老师的直接回答：</b><br>
+  「热声子 → 激发高频 → 2 倍频」这条链，<b>第一段（热→相干）不需要发明，借现成的声子激光即可</b>；
+  但借的时候要看清一件事 —— <b>声子激光的「泵」是光，不是热</b>。
+  若坚持「用热当泵」，就回到 ④ 的路径 C（热声发动机），效率 9%–40% Carnot，
+  而且它输出的是<b>声功</b>而非相干单频，还要再接一级选模。
+  <b>两条路的代价不同，见 ⑨ 的三步设计。</b>
+</div>
+
+<!-- ============ ⑦ ============ -->
+<h2 id="s7">⑦ 二倍频到底怎么来：三条机制与一道硬门槛</h2>
+
+<p>老师说的「高频 2 的倍频谐振」，在物理文献里有一个精确得多的表述。
+先引一段 2026 年综述原文，它把「声子倍频」与「光学克尔梳」区分得很干净：</p>
+
+<div class="quote">
+  “it requires <b>two modes in an approximate 2:1 internal resonance</b> and a
+  <b>quadratic anharmonic coupling</b> between them, so that the driven mode
+  <b>modulates the effective spring constant of the subharmonic mode at twice its own
+  resonance frequency</b>.”
+  <span class="src">Arora N, Ganesan A. arXiv:2610.13825（预印本，D 级）　[web_413]</span>
+</div>
+
+<p>把这句话翻成一句人话：<b>倍频不是「同一个东西振得更快」，是「一个模把另一个模的弹簧变软变硬，而且每秒变两次」。</b></p>
+
+<h3>7.1 三种能产生 2ω 的机制（都不是「共振放大」）</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:18%">机制</th><th style="width:30%">物理过程</th><th style="width:22%">已观测实例</th><th>对 Keely 是否可用</th></tr></thead>
+  <tbody>
+    <tr class="same"><td><b>M1 材料非谐性</b></td>
+      <td>晶格势不是完美抛物线，位移 Q 的二次项 Q² 直接生出 2Ω 分量</td>
+      <td>Bi₂Te₃ 薄膜：A<sub>1g</sub> 1.84 THz 的 <b>3.68 THz 二次谐波</b>，<b>室温</b>观测到（APL 92, 011108）<span class="cnt">[web_407]</span></td>
+      <td><b>可用</b>：只要振幅够大。但要求单晶 + 大振幅，钢板做不到</td></tr>
+    <tr class="same"><td><b>M2 参量调制</b></td>
+      <td>驱动模以 2ω 周期调制子谐模的等效刚度（= 参数激励，像荡秋千时蹲起）</td>
+      <td>MoS₂ NEMS 2:1 内共振：泵 <b>48 MHz</b>(=2×24)，齿距 45 kHz，<b>参量增益 80 dB</b>，线宽窄化 5000 倍（JMEMS 32, 335）<span class="cnt">[web_408]</span></td>
+      <td><b>可用</b>：这是最实用的一条。需要两个模 + 二次耦合</td></tr>
+    <tr class="homo"><td><b>M3 χ⁽²⁾ 调制</b></td>
+      <td>振动周期调制材料的二阶极化率，使倍频效率随振动而变（Floquet 式）</td>
+      <td>WTe₂ 滑动模；Bi₂Te₃ 部分归因（同上）</td>
+      <td><b>需非中心对称</b>材料。钢/黄铜是中心对称的 ⇒ 不适用</td></tr>
+  </tbody>
+</table>
+
+<div class="warnbox">
+  <b>三道门槛，缺一不产生 2ω：</b><br>
+  ① <b>振幅门槛</b>：二次项 ∝ A²，小振幅下 2ω 幅度按平方衰减 —— 振幅降一半，倍频降 6 dB。<br>
+  ② <b>频率匹配门槛</b>：必须有第二个模，且 ω<sub>1</sub> ≈ 2ω<sub>2</sub>（<b>2:1 内共振</b>）。差得远，耦合效率断崖式下降。<br>
+  ③ <b>相位门槛</b>：2ω 分量的相位必须与 ω 锁定，否则时间平均后归零 —— <b>这一条直接把热声子排除在外</b>（见 ⑤）。
+</div>
+
+<h3>7.2 关键发现：Keely 装置里唯一天然的 2:1 关系，在「气柱」里，不在「管壁」里</h3>
+
+<p>这是算这一页时冒出来的一个东西，可能比预想的更有用。</p>
+
+<p>Keely 的 432 Hz 要产生 864 Hz，需要一个与它成 2:1 的模。那么他装置里到底有没有这样的模？
+答案取决于<b>管子的边界条件</b>：</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:20%">管型</th><th style="width:26%">气柱模态</th><th style="width:22%">有无精确 2:1</th><th>长度（对应 432 Hz）</th></tr></thead>
+  <tbody>
+    <tr class="same"><td><b>开管</b>（两端开口，管风琴式）</td>
+      <td>f<sub>n</sub> = n · v/(2L)，<b>全部整数倍</b></td>
+      <td><b>有，且精确</b><br>f₂ = 2f₁</td>
+      <td>L = v/(2f) = 343/(2×432)<br>= <b>39.7 cm</b></td></tr>
+    <tr class="diff"><td><b>闭管</b>（一端或两端封闭）</td>
+      <td>f<sub>n</sub> = (2n−1) · v/(4L)，<b>只有奇次</b></td>
+      <td><b>没有</b><br>第二阶是 3f₁，不是 2f₁</td>
+      <td>L = v/(4f) = <b>19.8 cm</b></td></tr>
+    <tr class="diff"><td><b>金属管壁本身</b>（弯曲模态）</td>
+      <td>悬臂梁 f₂/f₁ ≈ 6.27；两端固定 ≈ 2.76（均非整数）</td>
+      <td><b>没有</b></td>
+      <td>—</td></tr>
+  </tbody>
+</table>
+
+<div class="goodbox">
+  <b>这条判据的价值：它把「Keely 能不能倍频」变成一个可以直接观察的问题。</b><br>
+  ① 如果他的管子是<b>开管</b>（两端通气），那气柱天然有 f₂ = 2f₁，<b>倍频在几何上是被允许的</b>，
+  只差振幅与非线性能不能启动。<br>
+  ② 如果是<b>闭管</b>，第二阶是 3f₁ —— <b>物理上生不出 2f₁</b>，无论加多大振幅。<br>
+  ③ 而这两者<b>肉眼一看就知道</b>：管子两端开不开。<b>不需要任何仪器</b>。
+  <br><br>
+  同理，管风琴的「过吹（overblowing）」正是气柱非线性被大振幅启动的现象 ——
+  它跳到的往往是<b>第二阶</b>（开管是 2f₁，闭管是 3f₁）。<b>这给了一个现成的判读对照。</b>
+</div>
+
+<p class="cnt">⚠ 两点说明：<br>
+① 39.7 cm 是「若该管发 432 Hz 且为开管」反推的<b>理想气柱长度</b>，<b>不是实测值</b>。
+本页不知道 Keely 各管的真实长度与边界条件，所以这里只给判据，不给结论。
+若老师有 09 页的管长数据，代入上式即可判断。<br>
+② 真实管子还有<b>端修正（end correction）</b>：开口端等效要延长约 0.6 r（r = 管半径）。
+若管径 1 英寸（r = 1.27 cm），开管两端各修正 0.76 cm，合计 1.5 cm ⇒ 实际管长约 <b>38.2 cm</b>。
+修正量约 4%，<b>不影响「开管有 2:1 / 闭管没有」这个判据</b>，但会影响「管长是否对得上」的核对。</p>
+
+<h3>7.3 为什么「三个八度」这件事本身就说明问题</h3>
+
+<p>432 Hz 到 3456 Hz 是 ×8。而 8 = 2³。<b>所以「三个八度」在数学上就等于「连续三次倍频」。</b>
+这句话反过来推出一个很不客气的判断：</p>
+
+<div class="warnbox">
+  <b>如果装置真的能做倍频，那么三个八度是「自然结果」，一根管就够了 —— 不需要 24 根。</b><br>
+  反过来说：<b>需要 24 根各自调音的管，才能凑出三个八度</b>，恰恰证明它是<b>手工给出的音高</b>，
+  不是<b>动力学长出来的谐波</b>。<br><br>
+  这与 K7 ⑧ 的结论是同一条，只是从另一个方向切进来：
+  <b>齿距（或音程）由设计给定，还是由失谐给定</b> —— 这是区分「梳」与「音阶」、
+  「倍频」与「调音」的唯一判据。
+</div>
+
+<!-- ============ ⑦-bis ============ -->
+<h2 id="s7b">⑦-bis 三族锁频的定量裁决：Arnold 舌与「公因子降阶」</h2>
+
+<p>前面几节都在讲"能不能倍频"。这一节换一个问法，而且这个问法<b>可以用算术回答</b>：</p>
+
+<div class="goodbox">
+  <b>如果搭三个谐振腔，分别内嵌 3:4:5（勾股族）、3:6:9（Keely 族）、3:3φ:3φ²（黄金比族），
+  同一泵浦、同一噪声下，谁的锁频最强？</b><br>
+  这个问题不需要等实验 —— <b>它的答案主要由「共振阶数」决定，而阶数是纯算术。</b>
+</div>
+
+<h3>7b.1 判据引擎：为什么阶数就是价格</h3>
+
+<p>每个谐振模式当一个相位振子处理（Kuramoto / Adler 框架）：</p>
+
+<div class="eq">
+  θ̇<sub>i</sub> = ω<sub>i</sub> + Σ<sub>j</sub> R · sin(qθ<sub>j</sub> − pθ<sub>i</sub>) + F·sin(Ωt − θ<sub>i</sub>) + ξ<sub>i</sub>
+</div>
+
+<p>其中 <b>p:q 锁频</b>要求 ω<sub>j</sub>/ω<sub>i</sub> ≈ q/p。
+锁频舌（Arnold 舌）的半宽给的是：</p>
+
+<div class="eq">
+  Δω ∝ R · (p² + q²) / (p + q)<sup>s</sup>　　　共振阶数 = <b>p + q</b>
+</div>
+
+<p><b>R 是同一个量级（三族同泵浦、同噪声）</b>，所以三族的强弱差别<b>全部</b>落在后面那个纯数上。
+这就把物理问题压成了一个算术问题 —— 而算术可以当场算完。</p>
+
+<h3>7b.2 三族逐对配平</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:16%">族</th><th style="width:14%">原始比</th><th style="width:14%">约简 p:q</th>
+    <th style="width:10%">阶 p+q</th><th style="width:13%">s = 1.0</th><th style="width:13%">s = 1.5</th><th>s = 2.0</th></tr></thead>
+  <tbody>
+    <tr class="same"><td rowspan="3" style="vertical-align:middle"><b>Keely</b><br><span class="cnt">3:6:9</span></td>
+      <td>3 : 6</td><td><b>1 : 2</b></td><td><b>3</b></td><td>1.667</td><td><b>0.962</b></td><td>0.556</td></tr>
+    <tr class="same"><td>3 : 9</td><td><b>1 : 3</b></td><td><b>4</b></td><td>2.500</td><td>1.250</td><td>0.625</td></tr>
+    <tr class="same"><td>6 : 9</td><td><b>2 : 3</b></td><td><b>5</b></td><td>2.600</td><td>1.163</td><td>0.520</td></tr>
+    <tr class="homo"><td rowspan="3" style="vertical-align:middle"><b>勾股</b><br><span class="cnt">3:4:5</span></td>
+      <td>3 : 4</td><td>3 : 4</td><td>7</td><td>3.571</td><td>1.350</td><td>0.510</td></tr>
+    <tr class="homo"><td>3 : 5</td><td>3 : 5</td><td>8</td><td>4.250</td><td>1.503</td><td>0.531</td></tr>
+    <tr class="homo"><td>4 : 5</td><td>4 : 5</td><td>9</td><td>4.556</td><td>1.519</td><td>0.506</td></tr>
+    <tr class="diff"><td rowspan="2" style="vertical-align:middle"><b>φ 对照</b><br><span class="cnt">3:3φ:3φ²</span></td>
+      <td colspan="2">1 : φ　最佳 8/5</td><td>13</td><td colspan="3">误差 0.01803 &gt; 容差 0.005　<b>配不上</b></td></tr>
+    <tr class="diff"><td colspan="2">1 : φ²　最佳 8/3</td><td>11</td><td colspan="3">误差 0.04863 &gt; 容差 0.005　<b>差得更远</b></td></tr>
+  </tbody>
+</table>
+
+<p class="cnt">阶数栏是硬数字；三列权重按 (p²+q²)/(p+q)<sup>s</sup> 算，s 为衰减指数。
+三种指数下都算了，因为<b>s 本身是建模假设，不是物理常数</b>。</p>
+
+<h3>7b.3 先说实话：结论对指数敏感，一半的预言不成立</h3>
+
+<div class="svgw">
+<svg viewBox="0 0 680 240" style="width:100%;height:auto;display:block" role="img"
+     aria-label="三族共振阶数阶梯图">
+  <rect x="0" y="0" width="680" height="240" fill="#fcfdff"/>
+
+  <!-- 低阶区底纹：0 – 5.5 阶 -->
+  <rect x="96" y="14" width="179" height="172" fill="rgba(27,79,156,.055)"/>
+  <line x1="275" y1="14" x2="275" y2="186" stroke="#1b4f9c" stroke-width="1.1"
+        stroke-dasharray="4 3" opacity=".55"/>
+  <text x="107" y="118" font-family="system-ui,sans-serif" font-size="9.5"
+        fill="#1b4f9c" text-anchor="middle" transform="rotate(-90 107 118)">低阶区 · 便宜</text>
+
+  <!-- 轴线 -->
+  <line x1="96" y1="186" x2="616" y2="186" stroke="#c9d2de" stroke-width="1"/>
+  <g stroke="#c9d2de" stroke-width="1">
+    <line x1="96"  y1="186" x2="96"  y2="190"/>
+    <line x1="226" y1="186" x2="226" y2="190"/>
+    <line x1="356" y1="186" x2="356" y2="190"/>
+    <line x1="486" y1="186" x2="486" y2="190"/>
+    <line x1="616" y1="186" x2="616" y2="190"/>
+  </g>
+  <g font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#7b8492" text-anchor="middle">
+    <text x="96" y="202">0</text><text x="226" y="202">4</text><text x="356" y="202">8</text>
+    <text x="486" y="202">12</text><text x="616" y="202">16</text>
+  </g>
+  <text x="368" y="224" font-family="ui-monospace,Consolas,monospace" font-size="10.5"
+        fill="#7b8492" text-anchor="middle">共振阶数 p + q</text>
+
+  <!-- 行标签 -->
+  <g font-family="system-ui,sans-serif" font-size="11.5" fill="#3d4652" text-anchor="end">
+    <text x="88" y="52">Keely 3:6:9</text>
+    <text x="88" y="106">勾股 3:4:5</text>
+    <text x="88" y="154">φ 对照</text>
+  </g>
+
+  <!-- Keely 行 y=48：阶 3,4,5 -> x=193.5,226,258.5 -->
+  <line x1="194" y1="48" x2="258" y2="48" stroke="#1b4f9c" stroke-width="1" opacity=".3"/>
+  <circle cx="194" cy="48" r="6" fill="#1b4f9c"/>
+  <text x="194" y="36" font-family="ui-monospace,Consolas,monospace" font-size="10"
+        fill="#1b4f9c" text-anchor="middle" font-weight="700">1:2</text>
+  <circle cx="226" cy="48" r="6" fill="#1b4f9c"/>
+  <text x="226" y="36" font-family="ui-monospace,Consolas,monospace" font-size="10"
+        fill="#1b4f9c" text-anchor="middle" font-weight="700">1:3</text>
+  <circle cx="258" cy="48" r="6" fill="#1b4f9c"/>
+  <text x="258" y="36" font-family="ui-monospace,Consolas,monospace" font-size="10"
+        fill="#1b4f9c" text-anchor="middle" font-weight="700">2:3</text>
+
+  <!-- 勾股行 y=102：阶 7,8,9 -> x=323.5,356,388.5 -->
+  <line x1="324" y1="102" x2="388" y2="102" stroke="#b4531f" stroke-width="1" opacity=".3"/>
+  <circle cx="324" cy="102" r="6" fill="#b4531f"/>
+  <text x="324" y="90" font-family="ui-monospace,Consolas,monospace" font-size="10"
+        fill="#b4531f" text-anchor="middle" font-weight="700">3:4</text>
+  <circle cx="356" cy="102" r="6" fill="#b4531f"/>
+  <text x="356" y="90" font-family="ui-monospace,Consolas,monospace" font-size="10"
+        fill="#b4531f" text-anchor="middle" font-weight="700">3:5</text>
+  <circle cx="388" cy="102" r="6" fill="#b4531f"/>
+  <text x="388" y="90" font-family="ui-monospace,Consolas,monospace" font-size="10"
+        fill="#b4531f" text-anchor="middle" font-weight="700">4:5</text>
+
+  <!-- φ 行 y=150：阶 11,13 -> x=453.5,518.5 -->
+  <circle cx="454" cy="150" r="5.5" fill="none" stroke="#8a8f98" stroke-width="1.6" stroke-dasharray="3 2"/>
+  <text x="454" y="132" font-family="ui-monospace,Consolas,monospace" font-size="9.5"
+        fill="#8a8f98" text-anchor="middle">8/3 阶11</text>
+  <circle cx="518" cy="150" r="5.5" fill="none" stroke="#8a8f98" stroke-width="1.6" stroke-dasharray="3 2"/>
+  <text x="518" y="132" font-family="ui-monospace,Consolas,monospace" font-size="9.5"
+        fill="#8a8f98" text-anchor="middle">8/5 阶13</text>
+
+  <!-- 区域提示 -->
+  <text x="334" y="175" font-family="system-ui,sans-serif" font-size="9.5"
+        fill="#b4531f" text-anchor="middle">7–9 阶：贵一个数量级</text>
+  <text x="490" y="175" font-family="system-ui,sans-serif" font-size="9.5"
+        fill="#8a8f98" text-anchor="middle">≥11 阶：配不上</text>
+</svg>
+</div>
+
+<p class="cnt">横轴是共振阶数 p+q，<b>越小越便宜</b>（锁频舌越宽、所需泵浦越低）。
+图为实算结果，数字与上表逐格对应。</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:24%">衰减指数 s</th><th style="width:22%">Keely 族合计</th>
+    <th style="width:22%">勾股族合计</th><th>判定</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>1.0</td><td>6.767</td><td>12.377</td><td>Keely 便宜，差 <b>1.8×</b></td></tr>
+    <tr class="homo"><td>1.5（笔记原设）</td><td>3.375</td><td>4.371</td><td>Keely 便宜，但只差 <b>1.3×</b></td></tr>
+    <tr class="diff"><td>2.0</td><td>1.701</td><td>1.548</td><td><b>翻转</b>：勾股反而便宜 1.1×</td></tr>
+  </tbody>
+</table>
+
+<div class="warnbox">
+  <b>这是一个必须承认的坏消息：</b>「Keely 族总锁频强度更大」这个结论，<b>在 s = 2 时翻转</b>。<br>
+  也就是说 —— <b>它不是一个稳健的预言，它依赖于你对衰减指数的选择。</b><br>
+  按"结论若对指数敏感，则判据未定型"这条标准，<b>原版预言的后半句（Keely 赢）应当撤回</b>。
+</div>
+
+<h3>7b.4 但有一半是稳的：最低阶不依赖任何指数</h3>
+
+<p>再看一列<b>不受 s 影响</b>的东西 —— 每族能拿到的最便宜那条通道：</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:22%">族</th><th style="width:30%">三条通道的阶</th><th style="width:18%">最低阶</th><th>结构原因</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>Keely 3:6:9</td><td><b>3, 4, 5</b></td><td><b>3</b></td>
+      <td>有公因子 3，可约成 1:2 / 1:3 / 2:3</td></tr>
+    <tr class="homo"><td>勾股 3:4:5</td><td>7, 8, 9</td><td>7</td>
+      <td>两两互质，<b>一条也约不掉</b></td></tr>
+    <tr class="diff"><td>φ 族</td><td>11, 13, …</td><td>≥11</td>
+      <td>本身无理，只能靠高阶有理逼近</td></tr>
+  </tbody>
+</table>
+
+<div class="goodbox">
+  <b>这个结论是硬的：Keely 族的最低阶比勾股族低 4 阶，比 φ 族低 8 阶以上。</b><br>
+  而且它<b>与 s 无关</b>、与耦合强度无关、与噪声无关 —— 它只是 gcd 的一个推论。<br><br>
+  <b>所以正确的表述应该改成：</b><br>
+  <b>「3:6:9 赢不是因为 3、6、9 神圣，而是因为它可约 —— 公因子 3 把三条通道全部压进 5 阶以内。
+  勾股 3:4:5 两两互质，在同样的介质里要用 7 阶以上的通道，代价高一个数量级。」</b><br>
+  <b>这是工程解，不是神谕。</b>
+</div>
+
+<h3>7b.5 φ 为什么是"最强对照"：它是数学上最难逼近的数</h3>
+
+<p>φ 作为对照组，不是因为它神秘，恰恰相反 —— <b>它特殊在"特殊得难"</b>：</p>
+
+<div class="eq">
+  φ = [1; 1, 1, 1, …]　连分数<b>全是 1</b>　⇒　收敛速度在所有无理数里<b>垫底</b>
+</div>
+
+<p>数论里的 Hurwitz 定理说：任何无理数 x 都能被 p/q 逼近到 1/(√5·q²) 以内，
+而 <b>φ 是这个界的最坏情形</b> —— 它是"最无理的无理数"。落到本实验就是：
+<b>它连一条像样的共振通道都配不上。</b></p>
+
+<table class="tbl">
+  <thead><tr><th style="width:18%">频率比</th><th style="width:16%">目标值</th>
+    <th style="width:18%">p,q≤12 最优</th><th style="width:14%">误差</th><th>判定（容差 0.005）</th></tr></thead>
+  <tbody>
+    <tr class="diff"><td>1 : φ</td><td>1.618034</td><td>8/5 = 1.600000</td><td>0.01803</td><td>超容差 <b>3.6 倍</b></td></tr>
+    <tr class="diff"><td>1 : φ²</td><td>2.618034</td><td>8/3 = 2.666667</td><td>0.04863</td><td>超容差 <b>9.7 倍</b>（差得更远）</td></tr>
+    <tr class="diff"><td>φ : φ²</td><td>= φ</td><td>同 1 : φ</td><td>0.01803</td><td>同上</td></tr>
+  </tbody>
+</table>
+
+<p>三种结果各有明确解读，事先写死，避免事后找补：</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:40%">实验结果</th><th>解读</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>Keely 锁、勾股弱、φ 不锁</td>
+      <td><b>「公因子降阶」成立。</b>但注意：<b>这只证明了"低阶便宜"，没有证明"乘法倍频"</b> —— 两件事要分开记。</td></tr>
+    <tr class="diff"><td><b>φ 也锁上了</b></td>
+      <td>共振判据失效（背景耦合 R 太大、或噪声 ξ 太低）。<b>先修实验台，结论无效。</b></td></tr>
+    <tr class="homo"><td>三族都锁不上</td>
+      <td>R 或泵浦 F 不足。加大重跑；<b>若持续为 0，则整条倍频叙事存疑</b>。</td></tr>
+  </tbody>
+</table>
+
+<h3>7b.6 这个实验设计的两个瑕疵（自己先说出来）</h3>
+
+<div class="midbox">
+  <b>瑕疵一：频跨不一致，是混杂变量。</b><br>
+  三族占的频带宽度不同 —— 勾股跨 3→5（1.67×）、Keely 跨 3→9（3×）、φ 跨 3→7.85（2.6×）。
+  <b>带宽效应没被隔离。</b>严格版应再加一族<b>等跨度随机无理数</b>（如 3 : 3+e/3 : 3+2π/5）作第二对照。<br><br>
+  <b>瑕疵二：容差 0.005 是拍出来的经验值。</b><br>
+  实算：把容差放宽到 <b>0.02</b>，1:φ 会放进 <b>8/5（阶 13）</b>一条通道 ——
+  而阶 13 比勾股族最贵的 9 阶还高 4 阶，<b>φ 族依然是最差的那个</b>。
+  也就是说：<b>这个容差选择不改变结论方向，只改变"φ 差多少"。</b>这一条经得起放宽检验。
+</div>
+
+<div class="midbox">
+  <b>最后一句必须写清楚：</b>这一节裁决的是<b>「频率可通约性叙事」</b>，
+  <b>不是</b>渠氏材料的物性主张。15000 m/s、38℃ 阈值、质能衰减那三条，一个都没碰 ——
+  它们需要实体判据，见 ⑩-bis 与 ⑩。
+</div>
+
+<!-- ============ ⑧ ============ -->
+<h2 id="s8">⑧ 与 Keely 的三层对照</h2>
+
+<p>把两者放在一起，会发现一件很奇怪的事：<b>它们在「说法」上高度相似，在「做法」上几乎不重叠。</b>
+所以这一节按三层切开：<b>形态层</b>（看得见的）、<b>机制层</b>（讲得出口的）、<b>目标层</b>（要拿它干什么）。
+三层的结论完全不同，混在一起谈就必然吵不清。</p>
+
+<ul class="lg">
+  <li><span class="sw s"></span><div><b class="s">绿 · 同一物</b>：物理对象或说法在本体上相同，可以直接互相翻译。</div></li>
+  <li><span class="sw h"></span><div><b class="h">黄 · 同构但不相同</b>：功能位置类似，实现方式不同；或<b>两者同样缺失</b>某样东西。</div></li>
+  <li><span class="sw d"></span><div><b class="d">红 · 本质不同</b>：不是程度差别，是类别差别 —— 换参数也补不上。</div></li>
+</ul>
+
+<p class="cnt">下表共 <b>14</b> 行：绿 <b>2</b> / 黄 <b>3</b> / 红 <b>9</b>。计数与表体逐行核对过（见 ⑫ 核验说明）。</p>
+
+<table class="tbl" id="cmpTbl">
+  <thead><tr><th style="width:18%">对照项</th><th style="width:30%">渠氏热超导</th><th style="width:30%">Keely 声学装置</th><th>判定依据</th></tr></thead>
+  <tbody>
+    <tr class="grp"><td colspan="4">层 1 · 形态层（看得见摸得着的）</td></tr>
+    <tr class="same"><td>主体结构</td><td>刚性金属管作基底（专利 substrate）</td><td>金属管 + 黄铜件 + 球腔</td>
+      <td><b>同一物</b>：都是「刚性管 + 金属构件」</td></tr>
+    <tr class="diff"><td>复合涂层</td><td><b>三层</b>金属氧化物 / 重铬酸盐涂覆</td><td><b>无涂层</b>，裸露金属</td>
+      <td>Keely 完全缺这一层，换管材也补不上</td></tr>
+    <tr class="diff"><td>异质界面数</td><td>≥ 3（三层 + 基底 + 表层）</td><td>0（同质金属）</td>
+      <td>界面是界面极化/热释电的载体，0 就是 0</td></tr>
+    <tr class="homo"><td>封闭腔体</td><td>专利以「涂在基材上」保护，<b>不必然密封</b></td><td>Dynasphere 半球腔 + 多管束</td>
+      <td>都有「把东西围起来」的意图，形式不同</td></tr>
+    <tr class="diff"><td>材料体系</td><td>Na / Be / Mn / Cr / Co / Rh / Cu / Ti / B / Si 的氧化物与重铬酸盐</td>
+      <td>黄铜、钢、玻璃（可能含银焊料）</td>
+      <td>元素表几乎不重叠</td></tr>
+
+    <tr class="grp"><td colspan="4">层 2 · 机制层（讲得出口的）</td></tr>
+    <tr class="same"><td>能量载体的说法</td><td>「微粒子高频振动传热」</td><td>「声波振动带动微粒子」</td>
+      <td><b>同一说法</b>：都用「微粒子 + 高频振动」解释</td></tr>
+    <tr class="diff"><td>频率量级</td><td>200 MHz（D 级转述）</td><td>432 – 3456 Hz</td>
+      <td>差 <b>5.67 个数量级</b>；且 200 MHz 是波长 25 μm 的超声，不是音频</td></tr>
+    <tr class="homo"><td>相位 / 锁相</td><td><b>未提及</b></td><td><b>未提及</b></td>
+      <td>两者<b>同样空白</b>：都没有「各振子之间相位锁定」的机制</td></tr>
+    <tr class="diff"><td>温度场的角色</td><td>热是<b>输入</b>（要把它传走）</td><td>热是<b>副产物</b>（要避免它）</td>
+      <td><b>方向相反</b>：一个靠热工作，一个怕热干扰</td></tr>
+    <tr class="diff"><td>极化处理</td><td>有 <b>“heat polarized”</b> 工序（驻极体式）</td><td>无</td>
+      <td>K8 才引入的维度，Keely 体系里没有对应物</td></tr>
+
+    <tr class="grp"><td colspan="4">层 3 · 目标层（要拿它干什么）</td></tr>
+    <tr class="diff"><td>目标输出</td><td><b>热流</b>（把热从 A 搬到 B）</td><td><b>机械功 / 反重力</b>（声称）</td>
+      <td>一个是输运，一个是换能</td></tr>
+    <tr class="diff"><td><b>对相干性的要求</b></td><td><b>不需要</b>：传热允许非相干，热本身就是非相干</td><td><b>必须</b>：要做功、要倍频、要成梳，都要相位</td>
+      <td><b>本页最重要的一行</b>，见 8.1</td></tr>
+    <tr class="diff"><td>效率评价指标</td><td>k（W/m·K）或热流密度</td><td>输出功 ÷ 输入能量</td>
+      <td>指标不同 ⇒ 数字不可互换比较</td></tr>
+    <tr class="homo"><td>实现程度</td><td>有工业应用（C 级报道）、有专利</td><td>无独立复现记录</td>
+      <td>都有「实物」，但证据等级不同</td></tr>
+  </tbody>
+</table>
+
+<h3>8.1 最重要的一行：传热可以非相干，做功必须相干</h3>
+
+<p>这一行值得单独展开，因为它把整个「能不能叠加」的问题一刀切开。</p>
+
+<div class="paths">
+  <div class="p p1">
+    <div class="t">传热（渠氏要的）</div>
+    <div class="m">只需要能量传递</div>
+    <div class="d">热 = <b>非相干声子的统计集合</b>。它<b>不需要任何相位关系</b>就能传递能量 ——
+      这正是「热」的定义。所以渠氏的路线上，相位是<b>无关变量</b>，可以完全不管。</div>
+    <div class="k"><b>结果：</b>技术门槛低得多。也解释了为什么它能做成工业产品</div>
+  </div>
+  <div class="p p3">
+    <div class="t">做功 / 倍频 / 成梳（Keely 要的）</div>
+    <div class="m">必须有相位</div>
+    <div class="d">有序输出 = 低熵 = 必须有<b>相位锁定</b>作前提。
+      倍频要 2ω 分量相干叠加，梳要各齿相位关联，反重力（若可能）要宏观相干。
+      <b>没有相位，这三样一样都拿不到。</b></div>
+    <div class="k"><b>结果：</b>必须额外购置「相干化」这一环 —— 见 ⑨-S1</div>
+  </div>
+</div>
+
+<div class="warnbox">
+  <b>所以「把渠氏涂层加到 Keely 管上」这件事，本身并不能让他得到倍频。</b><br>
+  因为渠氏的涂层解决的是<b>传热</b>问题（非相干），Keely 缺的是<b>相干</b>问题。
+  <b>两件事不在同一根轴上</b> —— 这就像「把水管做得更粗」不能解决「水压不够」。<br>
+  <br>
+  <b>但这不等于叠加无意义。</b>它有意义的地方在另一个位置：<b>热管理</b>。
+  如果 Keely 装置真要上大振幅（09 页 160 dB 那条线），管体发热是硬约束；
+  高效传热涂层在这里是<b>真的有用</b>的。<b>只是它管的是「散热」，不是「倍频」。</b>
+</div>
+
+<!-- ============ ⑨ ============ -->
+<h2 id="s9">⑨ 如果真要把两者接起来：三步设计</h2>
+
+<p>把老师的设想拆成三段，每段给出「用现成什么」「能到多少」「卡在哪」。
+<b>三段串起来才是完整的「热声子 → 激发高频 → 二倍频」。</b></p>
+
+<div class="step have">
+  <div class="id">S1</div>
+  <div class="bd"><b>热 → 相干声子：这一步不能省，且有三条路可选</b>
+    <p><b>路径 1（最快落地）</b>：借光机布里渊声子激光。中科院 2024 的器件：
+    10.4 GHz 载频、<b>线宽 68.8 Hz</b>、阈值 <b>8.28 mW</b>、室温、半径 20 μm。
+    代价：泵是<b>激光</b>不是热。</p>
+    <p><b>路径 2（真用热）</b>：热声发动机 + 高 Q 谐振管。热 → 声功，效率 9%–40% Carnot。
+    代价：输出是<b>声功</b>不是单频，还要再接一级选模；且<b>必须有冷端</b>（这是硬约束，不是工程难度）。</p>
+    <p><b>路径 3（脉冲热）</b>：GaP 式瞬态热吸收 —— 金属薄膜 + 皮秒脉冲 → 相干 LA 波包。
+    代价：需要<b>调制</b>热源（脉冲），稳态加热不行。</p>
+    <p class="cnt" style="margin-top:6px">三条路的共同点：<b>都不是「加热一根管子」能实现的</b>。
+    这是本页对「热声子直接激发」这个想法最重要的修正。</p>
+  </div>
+</div>
+
+<div class="step have">
+  <div class="id">S2</div>
+  <div class="bd"><b>相干声子 → 2ω：用 2:1 内共振，不要指望材料非线性</b>
+    <p>照 ⑦ 的 M2 机制做：<b>两个模、二次耦合、泵浦超阈值</b>。
+    MoS₂ NEMS 的实测参数可以直接当设计目标：泵浦频率 = 2× 子谐模频率（48 / 24 MHz），
+    齿距 45 kHz，<b>参量增益 80 dB</b>，线宽窄化 5000 倍，泵浦电压只要 60 mV。</p>
+    <p><b>Keely 侧的落点</b>：如果坚持用他的管，那 2:1 只能来自<b>开管气柱</b>（⑦ 7.2），
+    且必须用非线性（过吹）启动。这要求在管口做<b>可控过吹</b>，不是温和小振幅。</p>
+    <p class="cnt" style="margin-top:6px">工程上更稳的做法：<b>不要用 Keely 的管</b>，
+    用 K7 里 Wu 2024 的<b>两根耦合梁 + 一个压电片</b>。齿距 25–200 Hz 可调，桌上就能做，
+    而且齿距落在 <b>Keely 的音频段</b>（432–3456 Hz）附近 —— 这是两者唯一真正能对接的频率窗口。</p>
+  </div>
+</div>
+
+<div class="step mid">
+  <div class="id">S3</div>
+  <div class="bd"><b>单对 2ω → 多齿：接回 K7 的梳机制</b>
+    <p>2:1 内共振给出的是「一根基频 + 一根二倍频」，<b>两根线还不是梳</b>。
+    要成梳，需要慢流拍频（残余失谐）把两模耦合出一串边带。这一步直接复用 K7 ③ 的方程，
+    不需要新的物理。</p>
+    <p class="cnt" style="margin-top:6px">所以完整链条是：<b>热（或光）→ [S1 相干化] → 单频相干声子 → [S2 2:1 内共振] → 2ω → [S3 慢流拍频] → 齿列</b>。
+    三段都有现成器件，没有一段需要新物理。但<b>也没有一段可以跳过</b>。</p>
+  </div>
+</div>
+
+<table class="tbl">
+  <thead><tr><th style="width:14%">段</th><th style="width:24%">现成器件</th><th style="width:20%">能到多少</th><th>卡在哪</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>S1</td><td>布里渊声子激光（SiO₂ 超模腔）</td><td>10.4 GHz / 68.8 Hz 线宽 / 8.28 mW 阈值</td>
+      <td>泵是激光；片上器件，不能直接放大到管子尺度</td></tr>
+    <tr class="homo"><td>S1′</td><td>热声发动机 + 谐振管</td><td>9%–40% Carnot，百瓦级声功</td>
+      <td><b>必须有冷端</b>；输出非相干，需再选模</td></tr>
+    <tr class="same"><td>S2</td><td>2:1 内共振（MoS₂ NEMS / 耦合梁）</td><td>80 dB 参量增益 / 5000 倍线宽窄化</td>
+      <td>需要两个模精确 2:1；振幅不足则 M² 衰减</td></tr>
+    <tr class="same"><td>S3</td><td>声子梳（慢流拍频）</td><td>齿距 25 Hz – 数 MHz 可调</td>
+      <td>需要 Q₁Q₂ 足够高（阈值 ∝ 1/Q₁Q₂）</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ ⑨-bis ============ -->
+<h2 id="s9b">⑨-bis 落到水：热超导 + 声振动的海水淡化，能站在哪一格</h2>
+
+<p>这一节回答老师的新问题：<b>把渠氏热超导和「声音振动」一起用，能不能把海水淡化的成本压下来。</b>
+处理办法与前面各节一致 —— <b>不拿宣传数字外推，先把不能动的热力学线算清楚，再看每项技术到底能改哪一个变量。</b>
+标记约定：<span class="cnt">⌈算⌋</span> = 本页复算，可由 <span class="cnt">_build/verify_desal.py</span> 独立重跑；
+<span class="cnt">⌈转述⌋</span> = 来自对话稿或厂商材料，未核到原始测试报告。</p>
+
+<div class="midbox">
+  <b>三档结论，先说清：</b><br>
+  ① <b>0.7 元/吨不成立。</b>即便把热和电都记成 0，折旧 1.8–3.0 + 运维 0.5–1.4 + 取排水 0.2–0.6，
+  地板也在 <b>2.5–5.0 元/吨</b>。这个数不是技术问题，是「有设备就要折旧」的问题。<br>
+  ② <b>有免费废热、装置 500 m³/d 量级：3.6–6.3 元/吨</b>（中性 5 元上下）。与大型 RO 的 2.5–4.0 部分重叠，
+  真正能赢的场合是<b>海岛 / 远洋船 / 沿海厂区</b> —— 没电网、有废热、对含盐量要求严。<br>
+  ③ <b>热要花钱（买蒸汽、电加热）：≥ 8 元/吨，直接出局。</b>
+  这条路的前提从来不是「传得更快」，是「热不要钱」。<b>谁把前提搞反，谁就算出玄学数字。</b>
+</div>
+
+<h3>9b.1 三条不能动的线：先把钱花在哪算清楚</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:20%">量</th><th style="width:25%">本页复算值</th><th style="width:31%">怎么来的</th><th>它锁住什么</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>可逆分离功 W<sub>min</sub></td>
+      <td><b>2.40 kJ/kg</b>（零回收）<br><b>3.33 kJ/kg</b>（50 % 回收）</td>
+      <td>W = ∫π dV ÷ V<sub>产水</sub> = π₀·ln(1/(1−r))/r；<br>取 π₀ = 2.4 MPa（35 g/kg、25 ℃ 海水）</td>
+      <td>所有路线（含 RO）的<b>能耗地板</b>，绕不过去</td></tr>
+    <tr class="same"><td>40 ℃ 汽化潜热 λ</td><td><b>2407 kJ/kg</b></td>
+      <td>水蒸汽表；100 ℃ 为 2257 —— <b>真空降温反而让潜热升 6.6 %</b></td>
+      <td>热法每蒸 1 kg 必须搬走的热</td></tr>
+    <tr class="diff"><td><b>λ / W<sub>min</sub></b></td><td><b>723 – 1003 倍</b></td>
+      <td>2407 ÷ 3.33 ~ 2407 ÷ 2.40</td>
+      <td><b>热法天生比「不蒸」的路线贵约三个数量级</b></td></tr>
+  </tbody>
+</table>
+
+<p>这张表已经把话说死了一半：<b>热法唯一可能的翻盘方式，是把同一份潜热反复用 N 次</b>（这就是多效、就是造水比 GOR 的全部意义）；
+<b>RO 则是把「相变」换成「加压」</b>，所以它的能耗地板只有 W<sub>min</sub> 的 3–4 倍（含浓差极化、泵效、预处理）。
+两条路的地板差 700 倍，这不是靠一种导热更好的材料能抹平的。</p>
+
+<div class="warnbox">
+  <b>先纠一个数。</b>对话稿里写「最低分离功约 2.09 J/g，折 0.58 kWh/m³」。
+  本页按 π₀ = 2.4 MPa 复算得 <b>2.40 kJ/kg = 0.667 kWh/m³</b>，差 13 %。
+  差异不在对错，在<b>基准</b>：π₀ 取多少、回收率取多少，这个数就跟着动（50 % 回收就是 0.924）。
+  <b>所以下面所有计算，凡用到它，都写明取的是哪一个基准</b> —— 一个「最低能耗」如果不注明回收率，等于没写。
+</div>
+
+<h3>9b.2 多效只省「热」，不省「面积」 —— 一个最容易漏掉的恒等式</h3>
+
+<p>多效的热收益是清楚的：<b>GOR ≈ 0.85 N</b>（N 为效数，0.85 是含散热与不凝气损失的工程系数），
+单位产水热耗 q = λ / GOR。</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:14%">效数 N</th><th style="width:16%">GOR ⌈算⌋</th><th style="width:20%">q（kJ/kg）</th>
+    <th style="width:22%">q（kWh<sub>热</sub>/m³）</th><th>相对 6 效</th></tr></thead>
+  <tbody>
+    <tr><td>6</td><td>5.10</td><td>472</td><td>131</td><td>1.00</td></tr>
+    <tr><td>8</td><td>6.80</td><td>354</td><td>98</td><td>0.75</td></tr>
+    <tr class="same"><td>10</td><td>8.50</td><td>283</td><td>79</td><td>0.60</td></tr>
+    <tr class="same"><td>12</td><td>10.20</td><td>236</td><td>66</td><td>0.50</td></tr>
+    <tr class="same"><td>15</td><td>12.75</td><td>189</td><td>52</td><td>0.40</td></tr>
+  </tbody>
+</table>
+
+<p class="cnt" style="margin-top:6px">对照：同行评议文献给热法淡化的常见区间是
+<b>1.5–3.5 kWh 电 + 42.7–62.6 kWh 热 / m³</b> <span class="cnt">[web_417]</span>，
+后一段折 GOR ≈ 10–15，正好落在本表 12–15 效那一行 —— 说明这张表没算飞。</p>
+
+<p>真正容易漏的是<b>面积</b>。把「总传热量」和「总温差」同时缩放，会得到一个反直觉的结论：</p>
+
+<div class="eq">
+  A<sub>总</sub> = Q<sub>总</sub> / (U · ΔT<sub>总</sub>)<span style="color:var(--ink-3)">，</span>
+  Q<sub>总</sub> = 产水量 × λ
+  &nbsp;&nbsp;⇒&nbsp;&nbsp;
+  <b>A / 单位产水 = λ / (U · ΔT<sub>总</sub>)　—— 与 N 无关</b>
+</div>
+
+<p>也就是说：<b>效数翻倍，热耗减半，但换热面积一平方米都不省。</b>
+因为 ΔT 被切成 N 份，面积按 1/ΔT 涨，正好把份数抵消掉。<b>多出来的只有壳体、泵、阀、真空腔和除雾器。</b></p>
+
+<table class="tbl">
+  <thead><tr><th style="width:20%">U（W/m²K）</th><th style="width:20%">ΔT<sub>总</sub>（℃）</th>
+    <th style="width:30%">比面积（m² per m³·d⁻¹）</th><th>判读</th></tr></thead>
+  <tbody>
+    <tr><td>1500</td><td>25</td><td>0.743</td><td rowspan="4">与公开 MED 工程的
+      <b>0.5–1.2 m²/(m³·d⁻¹)</b> 同量级。<br>
+      <span class="cnt">注意：U 与 ΔT 是本页设定的算例，不是实测值；<br>这条只用来验证「恒等式没写错」，不用来报价。</span></td></tr>
+    <tr><td>2000</td><td>25</td><td>0.557</td></tr>
+    <tr><td>2000</td><td>35</td><td>0.398</td></tr>
+    <tr><td>2500</td><td>25</td><td>0.446</td></tr>
+  </tbody>
+</table>
+
+<div class="goodbox">
+  <b>这个恒等式直接给出本节的判据：先问废热是「量受限」还是「温受限」。</b><br>
+  · <b>温受限</b>（一大池 55 ℃ 温水，热量用不完）：<b>少效、大温差最经济</b> —— 省壳体省泵。
+  此时「把效间温差压到 2 ℃」没有溢价，因为省下来的是不花钱的热。<br>
+  · <b>量受限</b>（一台柴油机的缸套水就那么多 kW）：q 减半 = <b>同样功率产水翻倍</b>，这才是真金白银。
+  <b>渠氏的低 ΔT 只在这一栏里值钱。</b>
+</div>
+
+<p><b>而且真实工程已经替我们投过票了。</b>珠海桂山岛那套柴油机余热海水淡化示范系统
+（广州中国科学院先进技术研究所 × 南方海上风电，2016）：
+缸套冷却水废热驱动、<b>4 效塔式</b>低温多效、60 t/d、配套一台 1000 kW 柴油机、
+316L 筒体 + 钛合金换热管、寿命 15 年、30 %–100 % 负荷自适应、除盐率 &gt; 99 % <span class="cnt">[web_416]</span>。</p>
+
+<div class="warnbox">
+  <b>请把「4 效」这个数字记住 —— 它是本节最硬的一条实证。</b><br>
+  缸套水只有 80–85 ℃，末效冷凝 35–40 ℃，总温差 40–45 ℃。4 效意味着 <b>ΔT<sub>每效</sub> ≈ 10 ℃</b>。
+  按本页公式，压到 2 ℃ 理论上能做 20 效 —— 但工程选了 4 效、大温差、小面积。<br><br>
+  <b>为什么？因为热是免费的。</b>省下的热不值钱，省下的钛管和壳体才值钱。
+  <b>这条实证把「多效 = 先进」这个直觉直接推翻了</b> —— 多效只在热值钱或缺热时才先进。
+</div>
+
+<h3>9b.3 热管该站的位置 —— 顺带纠正一个放错位置的推论</h3>
+
+<p>对话稿里有一句：「华渠热管极小的轴向温差，意味着效间温差可以压到 2 ℃，效数可以从 8–10 提到 12–15。」
+<b>这句话把热管放错了位置。</b></p>
+
+<p>常规 MED 的效间传热路径是：<b>第 i 效的二次蒸汽 → 第 i+1 效管外冷凝 → 管壁 → 降液膜</b>，
+<b>中间根本没有热管</b>。效间温差由「蒸汽冷凝温度 − 下一效沸点」决定，跟热管没关系。
+热管只出现在一个地方：<b>把外部废热搬到第一效</b>。</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:26%">效间温差里被吃掉的项</th><th style="width:16%">典型值（40–70 ℃）</th>
+    <th style="width:26%">谁造成的</th><th>热管能不能压</th></tr></thead>
+  <tbody>
+    <tr><td>BPE 沸点升高（7 % 卤水）</td><td>1.0 – 1.5 ℃</td><td>溶质本身（0.512 × 1.198 × 1.8 ≈ 1.1 K）</td>
+      <td><span class="tag no">不能</span></td></tr>
+    <tr><td>不凝气分压</td><td>0.5 – 1.5 ℃</td><td>真空系统漏气 / 溶入气体析出</td>
+      <td><span class="tag no">不能</span></td></tr>
+    <tr><td>除雾器压降折算</td><td>0.3 – 0.8 ℃</td><td>汽流通道</td><td><span class="tag no">不能</span></td></tr>
+    <tr><td>管壁 + 垢层</td><td>0.3 – 1.0 ℃</td><td>材质 + 结垢</td><td><span class="tag mid">部分</span><span class="cnt">超声可减缓结垢</span></td></tr>
+    <tr class="same"><td>热管自身轴向温降</td><td><b>5 – 10 ℃</b><br><span class="cnt">普通水热管，对话稿口径</span></td><td><b>热管</b></td>
+      <td><span class="tag ok">能，压到 2–3 ℃</span></td></tr>
+  </tbody>
+</table>
+
+<p>所以「2 ℃ 效间温差」这句话的真实含义是：<b>它只是热管那一段的温降，不是整个效间的温差。</b>
+扣掉 BPE、不凝气、除雾器，剩下的才是驱动温差。把 2 ℃ 当成总温差去做效数计算，会高估一倍以上。</p>
+
+<p><b>那渠氏在这套系统里唯一不可替代的位置在哪？</b>答案是<b>低品位余热 → 第一效</b>这一段。算一下：</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:22%">供热方案</th><th style="width:18%">热源 → 一效沸点</th>
+    <th style="width:18%">热管自身吃掉</th><th style="width:18%">剩下驱动温差</th><th>结论</th></tr></thead>
+  <tbody>
+    <tr class="diff"><td>55 ℃ 热水直接进（无热管）</td><td>55 → 50 ℃</td><td>0</td><td>5 ℃</td>
+      <td>跑得动，但要泵、要管路、要防腐</td></tr>
+    <tr class="diff"><td>55 ℃ 经<b>普通水热管</b></td><td>55 → 50 ℃</td><td><b>5 – 8 ℃</b></td><td><b>−3 – 0 ℃</b></td>
+      <td><b>负收益，跑不起来</b></td></tr>
+    <tr class="same"><td>55 ℃ 经<b>渠氏热管</b></td><td>55 → 50 ℃</td><td><b>2 – 3 ℃</b></td><td><b>2 – 3 ℃</b></td>
+      <td><b>正好落在可用区</b></td></tr>
+  </tbody>
+</table>
+
+<div class="goodbox">
+  <b>这就是渠氏在海水淡化里的真实定位，一句话：</b>
+  <b>它不是「让传热变快」的升级件，它是「让 55 ℃ 的水还能用」的入场券。</b><br>
+  普通水热管在 55 ℃ 温位上是<b>负收益</b>（温降比驱动温差还大），所以这个温位过去根本不用热管 ——
+  要么直接泵热水，要么放弃这段废热。渠氏把温降压到 2–3 ℃，<b>这一段才第一次变得可做</b>。
+  <b>价值不在「3 万倍银」，在「5 ℃ 里还能剩下 2.5 ℃」。</b>
+</div>
+
+<div class="midbox">
+  <b>但这一整条论证，只靠一个数撑着：普通水热管到底差多少。</b><br>
+  上表第二行的"5–10 ℃"是<b>对话稿给的口径</b>，属于<b>长距离、高流密、水工质</b>热管的量级。
+  如果实测下来，<b>短距离普通水热管在 55 ℃ 只要 1–2 ℃</b>，那渠氏在这一栏<b>也没有优势</b>，
+  它剩下的就只有「无泵、抗冻、无工质失效」这几条纯工程属性 —— 值钱，但值不了几个钱。<br><br>
+  <b>所以 D3 那个实验的关键问法不是「渠氏比普通好多少」，而是「普通到底差多少」。</b>
+  差得多 ⇒ 渠氏有位置；差不多 ⇒ 这个位置当场消失。
+  <b>本页把话说在这里，是为了让结论可以被一次实验推翻</b> —— 推不翻的结论，不值钱。
+</div>
+
+<p>代价也要写在旁边：按 9b.2 的恒等式，第一效的驱动温差从 5 ℃ 掉到 2.5 ℃，
+<b>这一效的换热面积要涨 2 倍</b>。由于它只占全厂面积的 1/N，<b>总面积代价约 8–17 %</b>（N = 12 / 6）。
+<b>用 10 % 左右的钛材换 25 % 的产水 —— 这笔账是成立的</b>，但成立的前提是「废热按 kW 计费」，不是按吨水收费。</p>
+
+<h3>9b.4 声音振动：五个站得住的位置，一个必须否掉的</h3>
+
+<p>「加声音」这件事，在海水淡化里最容易犯的错是<b>把「扰动」当成「分离」</b>。
+先把物理边界说死：<b>溶解的 Na⁺、Cl⁻ 是离子，不是颗粒</b>，离心、声辐射力、涡流对它们<b>无效</b>；
+分离只能走<b>相变</b>（蒸馏/冷冻）或<b>选择性透过</b>（膜）。声音能做的，全是给这两条路<b>打辅助</b>。</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:19%">声音放在哪</th><th style="width:24%">机理</th><th style="width:17%">参数</th>
+    <th style="width:14%">代价</th><th style="width:9%">证据</th><th>值不值</th></tr></thead>
+  <tbody>
+    <tr class="same"><td><b>① 超声防垢</b><br>（换能器贴管壁）</td>
+      <td>空化泡溃灭的微射流剪切垢层；同时打散晶核、抑制长大</td>
+      <td>20–40 kHz<br>声强 0.5–3 W/cm²</td>
+      <td>0.05–0.3<br>kWh/m³</td><td><span class="tag ok">B</span></td>
+      <td><b>最值</b>。一效结垢是 MED 可用率的头号杀手，比任何「提高 k」都值钱</td></tr>
+    <tr class="same"><td><b>② 声流强化降膜传热</b></td>
+      <td>声流扰动液膜、减薄边界层、抑制液膜干涸与破裂</td>
+      <td>20–100 kHz<br>声强 1–5 W/cm²</td>
+      <td>0.1–0.5<br>kWh/m³</td><td><span class="tag ok">B</span></td>
+      <td>换热器实验报 1.5–3 倍 h。<b>值，但要按「每平方米管壁的声功率」算电耗</b></td></tr>
+    <tr class="homo"><td>③ 声聚并除雾</td>
+      <td>雾滴在声辐射力下聚并变大，被除雾器截住，减少盐分夹带</td>
+      <td>18–30 kHz<br>驻波，声压级 &gt; 150 dB</td>
+      <td>0.02–0.1<br>kWh/m³</td><td><span class="tag mid">C</span></td>
+      <td>探索。除尘除雾有工程应用，MED 里未见 —— <b>但它盯的是产水含盐量，值得试</b></td></tr>
+    <tr class="homo"><td>④ 超声清洗膜</td>
+      <td>低频空化剥离滤饼层，恢复通量</td>
+      <td>20–40 kHz，间歇</td>
+      <td>0.1–0.3<br>kWh/m³</td><td><span class="tag ok">B</span></td>
+      <td>只在走膜蒸馏（方案 B）时才用得上</td></tr>
+    <tr class="homo"><td>⑤ 冷冻法振动强化排盐</td>
+      <td>冰–水界面受迫振动，提高离子被冰晶排斥的概率</td>
+      <td>实验 <b>0.5–2.0 mm / 10–100 Hz</b><br>模拟 <b>6 Å / 10 MHz</b></td>
+      <td>相对压缩机<br>可忽略</td><td><span class="tag ok">B</span></td>
+      <td>真实文献：两次冻融循环后离子排斥率 <b>&gt; 98.2 %</b>，达 WHO 标准 <span class="cnt">[web_418]</span></td></tr>
+    <tr class="diff"><td><b>✗ 超声雾化</b><br>（把海水打成雾增大蒸发面）</td>
+      <td>1.6–2.4 MHz 雾化片把水打成 20–50 μm 雾滴</td>
+      <td>1.6–2.4 MHz</td>
+      <td><b>83 kWh/m³</b><br>（25 W / 0.3 L·h⁻¹）</td><td><span class="tag ok">B</span></td>
+      <td><b>必须否掉</b>：比整厂电耗（1.5–3.5）大 <b>30–50 倍</b>。声功率换蒸发面积，在 m³ 量级是电耗黑洞</td></tr>
+  </tbody>
+</table>
+
+<p class="cnt" style="margin-top:6px">⑤ 的两个参数差 5 个数量级，<b>不是矛盾，是两个尺度</b>：
+模拟给的是冰–水界面处<b>分子尺度</b>的等效振幅；实验给的是<b>宏观容器</b>的机械振动。
+<b>拿 10 MHz 去设计振动台，是读错了单位。</b>这一点对话稿自己已经指出，本页确认它是对的。</p>
+
+<div class="warnbox">
+  <b>声音的三个「不能」，写在这里省得以后返工：</b><br>
+  ① <b>不能降低沸点。</b>沸点由压力决定（50 ℃ 对应 12.3 kPa），声压扰动改变不了相平衡；<br>
+  ② <b>不能把热效率推过卡诺。</b>声功来自电，最多是个「搅拌器」，COP 永远是负贡献；<br>
+  ③ <b>不能直接分离溶解离子。</b>声辐射力对 nm 尺度的水合离子无效 —— 只有相变和膜能分离。
+</div>
+
+<h3>9b.5 三套方案：从最能落地到最不靠谱</h3>
+
+<div class="viz">
+  <div class="vt">图 9b-1　方案 A 流程：负压低温多效 + 渠氏热管供热 + 超声辅助</div>
+  <div class="vc">红线框内是本方案<b>唯一</b>用到渠氏的位置：外部废热 → 一效。
+  效与效之间的热靠<b>二次蒸汽直接冷凝</b>传递，<b>没有热管</b>（9b.3）。</div>
+  <svg viewBox="0 0 1080 400" width="100%" style="display:block;border-radius:8px;background:#fcfdff;border:1px solid #e2e6ec" role="img" aria-label="负压低温多效海水淡化流程图">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="#6b7683"/>
+      </marker>
+      <marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="#1b4f9c"/>
+      </marker>
+    </defs>
+
+    <!-- 主链 -->
+    <rect x="14" y="86" width="130" height="84" rx="7" fill="#fdf8f4" stroke="#cfd6e0"/>
+    <text x="79" y="112" text-anchor="middle" font-size="13" font-weight="700" fill="#12161c">废热源</text>
+    <text x="79" y="132" text-anchor="middle" font-size="11.5" fill="#3b4552">缸套水 / 工业余热</text>
+    <text x="79" y="150" text-anchor="middle" font-size="11.5" fill="#b4531f">80–95 ℃（或 55 ℃）</text>
+
+    <rect x="168" y="86" width="152" height="84" rx="7" fill="#f4faf6" stroke="#177245" stroke-width="1.6" stroke-dasharray="5 3"/>
+    <text x="244" y="112" text-anchor="middle" font-size="13" font-weight="700" fill="#12161c">渠氏热管束</text>
+    <text x="244" y="132" text-anchor="middle" font-size="11.5" fill="#3b4552">轴向温降 2–3 ℃</text>
+    <text x="244" y="150" text-anchor="middle" font-size="11.2" fill="#177245">无泵 · 免维护 · 抗冻</text>
+
+    <rect x="344" y="86" width="132" height="84" rx="7" fill="#f6f8fc" stroke="#cfd6e0"/>
+    <text x="410" y="112" text-anchor="middle" font-size="13" font-weight="700" fill="#12161c">一效</text>
+    <text x="410" y="132" text-anchor="middle" font-size="11.5" fill="#3b4552">60 ℃ / 20 kPa</text>
+    <text x="410" y="150" text-anchor="middle" font-size="11.5" fill="#6b7683">降膜蒸发</text>
+
+    <rect x="500" y="86" width="132" height="84" rx="7" fill="#f6f8fc" stroke="#cfd6e0"/>
+    <text x="566" y="112" text-anchor="middle" font-size="13" font-weight="700" fill="#12161c">二效</text>
+    <text x="566" y="132" text-anchor="middle" font-size="11.5" fill="#3b4552">52 ℃ / 14 kPa</text>
+    <text x="566" y="150" text-anchor="middle" font-size="11.5" fill="#6b7683">二次蒸汽供热</text>
+
+    <rect x="656" y="86" width="132" height="84" rx="7" fill="#f6f8fc" stroke="#cfd6e0" stroke-dasharray="4 3"/>
+    <text x="722" y="112" text-anchor="middle" font-size="13" font-weight="700" fill="#12161c">… N 效</text>
+    <text x="722" y="132" text-anchor="middle" font-size="11.5" fill="#3b4552">逐级降溫降壓</text>
+    <text x="722" y="150" text-anchor="middle" font-size="11.5" fill="#6b7683">N = 4 … 12</text>
+
+    <rect x="812" y="86" width="132" height="84" rx="7" fill="#f6f8fc" stroke="#cfd6e0"/>
+    <text x="878" y="112" text-anchor="middle" font-size="13" font-weight="700" fill="#12161c">末效 + 冷凝器</text>
+    <text x="878" y="132" text-anchor="middle" font-size="11.5" fill="#3b4552">40 ℃ / 7.5 kPa</text>
+    <text x="878" y="150" text-anchor="middle" font-size="11.5" fill="#6b7683">海水做冷端</text>
+
+    <rect x="968" y="86" width="98" height="84" rx="7" fill="#f4faf6" stroke="#177245"/>
+    <text x="1017" y="112" text-anchor="middle" font-size="13" font-weight="700" fill="#177245">淡水</text>
+    <text x="1017" y="132" text-anchor="middle" font-size="11" fill="#3b4552">TDS</text>
+    <text x="1017" y="148" text-anchor="middle" font-size="11" fill="#3b4552">&lt; 500 ppm</text>
+
+    <!-- 箭头 -->
+    <path d="M144 128 H166" stroke="#6b7683" stroke-width="1.6" marker-end="url(#ah)"/>
+    <path d="M320 128 H342" stroke="#6b7683" stroke-width="1.6" marker-end="url(#ah)"/>
+    <path d="M476 128 H498" stroke="#1b4f9c" stroke-width="1.8" marker-end="url(#ahb)"/>
+    <path d="M632 128 H654" stroke="#1b4f9c" stroke-width="1.8" marker-end="url(#ahb)"/>
+    <path d="M788 128 H810" stroke="#1b4f9c" stroke-width="1.8" marker-end="url(#ahb)"/>
+    <path d="M944 128 H966" stroke="#177245" stroke-width="1.8" marker-end="url(#ah)"/>
+    <text x="487" y="118" text-anchor="middle" font-size="10" fill="#1b4f9c">蒸汽</text>
+    <text x="643" y="118" text-anchor="middle" font-size="10" fill="#1b4f9c">蒸汽</text>
+    <text x="799" y="118" text-anchor="middle" font-size="10" fill="#1b4f9c">蒸汽</text>
+
+    <!-- 辅机 -->
+    <rect x="344" y="222" width="200" height="66" rx="7" fill="#fff" stroke="#cfd6e0"/>
+    <text x="444" y="246" text-anchor="middle" font-size="12.5" font-weight="700" fill="#12161c">真空系统</text>
+    <text x="444" y="264" text-anchor="middle" font-size="11.3" fill="#3b4552">维持 7.5–20 kPa</text>
+    <text x="444" y="280" text-anchor="middle" font-size="11.3" fill="#b3261e">0.5–1.5 kWh/m³（电）</text>
+
+    <rect x="572" y="222" width="200" height="66" rx="7" fill="#fdfaf2" stroke="#9a6700" stroke-width="1.4" stroke-dasharray="5 3"/>
+    <text x="672" y="246" text-anchor="middle" font-size="12.5" font-weight="700" fill="#12161c">超声换能器阵列</text>
+    <text x="672" y="264" text-anchor="middle" font-size="11.3" fill="#3b4552">20–40 kHz · 防垢 + 声流</text>
+    <text x="672" y="280" text-anchor="middle" font-size="11.3" fill="#9a6700">0.1–0.3 kWh/m³（电）</text>
+
+    <rect x="800" y="222" width="200" height="66" rx="7" fill="#fff" stroke="#cfd6e0"/>
+    <text x="900" y="246" text-anchor="middle" font-size="12.5" font-weight="700" fill="#12161c">浓盐水</text>
+    <text x="900" y="264" text-anchor="middle" font-size="11.3" fill="#3b4552">稀释排放 / 提溴提镁</text>
+    <text x="900" y="280" text-anchor="middle" font-size="11.3" fill="#6b7683">占进料 50–70 %</text>
+
+    <!-- 虚线连接 -->
+    <path d="M444 154 V220" stroke="#b3261e" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <path d="M672 154 V220" stroke="#9a6700" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <path d="M900 154 V220" stroke="#6b7683" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+    <!-- 图例 -->
+    <rect x="14" y="222" width="300" height="66" rx="7" fill="#fbfaf6" stroke="#e2e6ec"/>
+    <text x="30" y="246" font-size="11.6" font-weight="700" fill="#12161c">热回收：一效 → N 效</text>
+    <text x="30" y="264" font-size="11.2" fill="#3b4552">每一效的二次蒸汽在下一效管外</text>
+    <text x="30" y="280" font-size="11.2" fill="#3b4552">冷凝即供热 —— <tspan font-weight="700">这一段没有热管</tspan></text>
+
+    <text x="14" y="330" font-size="11.4" fill="#6b7683">注：温度/压力为 55 ℃ 档废热的算例，非某台实机实测；4 效实机见桂山岛示范（80–85 ℃ 缸套水）。</text>
+    <text x="14" y="352" font-size="11.4" fill="#6b7683">图中电耗区间来自本页 9b.6 的成本表，可独立重算。</text>
+  </svg>
+</div>
+
+<div class="paths">
+  <div class="p p2">
+    <div class="t">方案 A · 负压 LT-MED + 热管供热 + 超声防垢</div>
+    <div class="m">TRL 6–7（有同型实机）</div>
+    <div class="d">桂山岛那套就是这一型的骨架。渠氏换掉「缸套水—一效」的换热段，
+      末效接超声防垢，一效接声流强化。<b>不需要任何新物理，全部是已有部件的重组。</b></div>
+    <div class="k">关键参数：<b>4–8 效 / GOR 3.4–6.8 / q 354–708 kJ·kg⁻¹</b><br>
+      卡点：<b>钛材面积</b>占投资 40–50 %</div>
+  </div>
+  <div class="p p1">
+    <div class="t">方案 B · 膜蒸馏 MD + 热管供热 + 声流</div>
+    <div class="m">TRL 5（中试规模）</div>
+    <div class="d">膜两侧都是液态，<b>60 ℃ 以下就能出水</b>，正好吃渠氏能吃的低品位热。
+      超声声流压浓差极化，低频超声洗膜。<b>省掉真空系统，但换来膜面积与膜寿命。</b></div>
+    <div class="k">关键参数：<b>比电耗 1.5–3 kWh/m³</b>，无 GOR 概念<br>
+      卡点：<b>膜浸润（wetting）与寿命</b>，不是热</div>
+  </div>
+  <div class="p p3">
+    <div class="t">方案 C · 冷冻 + 压电振动 + 热管做冷热端</div>
+    <div class="m">TRL 3（实验室）</div>
+    <div class="d">借冰晶排盐，理论能耗最低（无相变潜热，只有显热 + 凝固潜热 334 kJ/kg，且可用冷能）。
+      振动强化排盐已有同行评议数据 <span class="cnt">[web_418]</span>。</div>
+    <div class="k">关键参数：<b>0.5–2.0 mm / 10–100 Hz</b>（宏观尺度）<br>
+      卡点：<b>要有廉价冷源</b>（LNG 冷能、工业废冷），否则压缩机电耗抹掉全部优势</div>
+  </div>
+</div>
+
+<h3>9b.6 成本账：为什么 0.7 元/吨不可能，3.6–6.3 有可能</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:24%">成本项</th><th style="width:22%">有免费废热（元/吨）</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>电（真空泵 + 泵 + 超声）</td><td>1.2 – 2.1</td>
+      <td>2.0–3.5 kWh/m³ × 0.6 元/kWh。<b>超声只占其中 0.06–0.18</b></td></tr>
+    <tr><td>折旧</td><td><b>1.83 / 2.44 / 3.04</b></td>
+      <td>投资 6000 / 8000 / 10000 元 per (m³·d⁻¹)，10 年、利用率 0.9 ⌈算⌋</td></tr>
+    <tr><td>化学品 / 阻垢剂</td><td>0.10 – 0.40</td>
+      <td>超声防垢若真的有效，这一项可省 30–50 %</td></tr>
+    <tr><td>人工 + 维护 + 备件</td><td>0.30 – 0.80</td><td>小规模装置这项摊不薄，是它的死穴</td></tr>
+    <tr><td>取排水 + 浓盐水处置</td><td>0.20 – 0.60</td><td>排海需稀释到盐度增量合规</td></tr>
+    <tr class="same"><td><b>合计</b></td><td><b>3.6 – 6.3</b>（中性 ≈ 5.3）<br><span class="cnt">投资若按 10000 则 4.8 – 6.9</span></td>
+      <td><b>这是「热免费」下的地板，不含任何热费</b>；上下限分别对应「最省配置」与「最贵投资 + 最保守运维」</td></tr>
+  </tbody>
+</table>
+
+<p><b>0.7 元/吨这一档，卡在哪一步？</b>把热和电全部记成 0，剩下的折旧 + 运维 + 取排水就是
+<b>2.33 – 4.44 元/吨</b>。要压到 0.7，等于要求「设备不要钱、不要人管、浓盐水自己消失」 ——
+<b>这不是工程优化，这是把成本表删掉两行。</b></p>
+
+<table class="tbl">
+  <thead><tr><th style="width:30%">路线</th><th style="width:22%">吨水成本（元）</th><th>前提</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>大型 RO（≥ 10 万 m³/d）</td><td>2.5 – 4.0</td><td>电价 0.5–0.7、有电网、有预处理场地</td></tr>
+    <tr class="homo"><td>小型 RO（海岛/船用）</td><td>4.0 – 8.0</td><td>规模小、维护难、发电成本高</td></tr>
+    <tr class="same"><td><b>MED + 免费废热（本页方案 A）</b></td><td><b>3.6 – 6.3</b></td><td>废热按 kW 免费给、装置 ≥ 500 m³/d</td></tr>
+    <tr class="diff"><td>MED + 买蒸汽 / 电加热</td><td><b>8 – 15</b></td><td>热一收费，多效优势立刻归零</td></tr>
+  </tbody>
+</table>
+
+<div class="midbox">
+  <b>所以渠氏 + 超声这套组合的真实市场，是「小型 RO」那一行，不是「大型 RO」那一行。</b><br>
+  它替代的是<b>海岛上那台又贵又难修的 RO</b>，不是阿联酋那个 90 万 m³/d 的膜法厂。
+  在这条赛道上，它的对手不是 RO 的能耗，是 RO 的<b>膜更换和停机</b> ——
+  而「钛管 15 年 + 热管无工质失效 + 超声防垢」正好打在这三处。<b>这才是有说服力的卖点，不是「3 万倍银」。</b>
+</div>
+
+<h3>9b.7 判决实验：四个，头两个一台泵就能做</h3>
+
+<div class="step have">
+  <div class="id">D1</div>
+  <div class="bd"><b>超声开 / 关 A/B：产水速率与总传热系数</b>
+    <p>同一台小型多效（哪怕只有 1 效），同进水温度、同真空度、同流量，超声开 2 h / 关 2 h 交替，
+    记录产水量与管壁—液膜温差。算总传热系数 U 的提升倍数。</p>
+    <p class="cnt">判读：<b>若 U 提升 &lt; 20 %，②号位置（声流）在本装置上不成立</b>，只剩防垢价值。
+    成本：一支流量计 + 一台超声电源 + 两天。</p>
+  </div>
+</div>
+
+<div class="step have">
+  <div class="id">D2</div>
+  <div class="bd"><b>结垢 200 h 拆检：超声防垢到底有没有用</b>
+    <p>两组同材质钛管，一组超声、一组不超声，同工况连续跑 200 h（不加减阻垢剂），
+    拆开测垢层厚度与主要成分（CaCO₃ / Mg(OH)₂）。</p>
+    <p class="cnt"><b>这是本页最想看到的一个实验</b>：它决定成本表里「化学品 −30~50 %」那一行是真的还是编的。
+    成本：两组钛管 + 200 小时。<b>不需要任何精密仪器。</b></p>
+  </div>
+</div>
+
+<div class="step mid">
+  <div class="id">D3</div>
+  <div class="bd"><b>渠氏热管 vs 普通水热管：同一效、同一工况对拖</b>
+    <p>这是全页唯一能直接兑现「2–3 ℃ 温降」的实验。两支管，一支普通水热管、一支渠氏涂层管，
+    同热源温度、同冷端、同倾角，测<b>两端温差</b>与<b>传输功率上限</b>（逐步加负载直到温差飞起来 = 达到热管极限）。</p>
+    <p class="cnt">判读：普通水热管在 55 ℃ 温位若测出 5–8 ℃ 温降，而渠氏 2–3 ℃，<b>9b.3 那张表就成立</b>；
+    若两者都测不出差别，则「低品位余热入场券」这个定位<b>当场作废</b>。见 ⑩-E1/E2。</p>
+  </div>
+</div>
+
+<div class="step mid">
+  <div class="id">D4</div>
+  <div class="bd"><b>盲测：把「期待效应」关在门外</b>
+    <p>把两支管做<b>外观完全一致</b>的外壳，编号 A/B 由第三方保管，操作者不知哪支是渠氏。
+    每支测 3 次，每次随机顺序。</p>
+    <p class="cnt">理由很直接：<b>凡是「材料有点玄」的场合，非盲测都会系统性高估 10–20 %</b>。
+    这条不做，前面三个实验的结论都要打折。</p>
+  </div>
+</div>
+
+<h3>9b.8 本节口径（哪些能引用，哪些只能当假设）</h3>
+
+<div class="warnbox">
+  <b>① 热力学量全部是本页复算，基准写死在 9b.1：</b>π₀ = 2.4 MPa、λ<sub>40℃</sub> = 2407 kJ/kg、GOR = 0.85 N。
+  <b>换基准就换数，别把这里的数当普适常数。</b><br>
+  <b>② 桂山岛 4 效 60 t/d 是真实的示范工程</b>（2016，广州先进所 × 南方海上风电），
+  但它的<b>吨水成本没有公开</b>，报道只说「比常规低三分之一」。<b>本页没拿它当成本依据，只当「4 效」这个事实依据。</b><br>
+  <b>③ 渠氏的所有性能数字仍是 D 级</b>（见 1.2）。本节<b>没有把「3 万倍银」代入任何计算</b>，
+  用的只是「轴向温降 2–3 ℃」这一条<b>待测目标</b> —— 而它恰好是 D3 要测的东西。<br>
+  <b>④ 超声强化传热的 1.5–3 倍</b>是换热器实验的常见区间，<b>不是海水淡化降膜蒸发的实测值</b>；
+  在含盐、易结垢、真空的工况下只会更差。<b>本页按「取 1.5 倍」做保守估计。</b><br>
+  <b>⑤ 冷冻法的 98.2 %</b> 是两次冻融循环后的结果 <span class="cnt">[web_418]</span>，
+  <b>单次循环达不到</b>，而多一轮循环就多一轮能耗 —— 这一点原文自己写明了，别只看 98.2。
+</div>
+
+<!-- ============ ⑨-ter ============ -->
+<h2 id="s9c">⑨-ter 再往前一步：空泡、模态盘、多桥起电，各自的能量账</h2>
+
+<p>老师的下一问是：<b>把 Keely 的声学功底、Schauberger 双波纹盘夹水旋出产生的空泡效应、再加多桥起电接进来，
+能不能比 ⑨-bis 更省。</b></p>
+
+<p>这三条线有一个共同点：<b>它们都声称「从水里多拿一点东西出来」</b>。
+所以本节只用一种办法处理 —— <b>把每一条都换算成「它在这一格上能挪动多少瓦」</b>，
+再去和这一格真正需要的瓦数比。凡是挪不动的，写得再玄也不会变成钱。</p>
+
+<div class="midbox">
+  <b>四条结论，先摆在这里：</b><br>
+  ① <b>空泡做不出淡水。</b>500 m³/d 的 4 效 MED 需要 <b>4.1 MW</b> 的热；
+  RO 浓水线上「本来要扔掉」的压差折成电只有 <b>1.74 kW</b>。差 <b>2360 倍</b>。
+  空化能做的是<b>守界面</b>（杀菌、防垢、洗膜），不是<b>产水</b>。<br>
+  ② <b>双波纹盘靠转速做空化 = 能量上自杀。</b>1450 rpm 只能激出 580 Hz，
+  对应 <b>5.6 mm</b> 的气泡 —— 那是搅拌，不是空化。要 30 kHz 需 4 万转，
+  而圆盘摩擦按 n³ 涨到 <b>28 MW</b>。<b>正确的用法是让盘去「共振」，不是去「挤压」。</b><br>
+  ③ <b>n = 24 的圆周模态正好落在 28.5 kHz</b>，对应 Minnaert 半径 <b>115 μm</b> ——
+  这恰好是空化核的尺度。<b>波纹数 = 模态数，盘本身就是换能器</b>，
+  成本从「24 个换能器」降到「一个环 + 一片压电」。这是三条线里唯一能真的省钱的接法。<br>
+  ④ <b>多桥起电的电压够，功率差 2–4 个数量级。</b>10–20 mW 带不动除雾电极的 2–60 W·m⁻²。
+  它只能给传感器和偏置供电。<b>而「三桥级联 ⇒ 电压 ×3」这一条在静电学上不成立</b>（见 9c.5）。
+</div>
+
+<div class="viz">
+  <div class="vt">图 9c-1　三条线该插在流程的哪一格：一张站位图</div>
+  <div class="vc">上排是 RO 主链，下排是三个候选接口。<b>绿框 = 站得住；黄框 = 有条件成立；红字 = 不成立的理由。</b>
+  注意最右那个红色虚线框：它是热法对照，<b>不是本流程的一部分</b>，放进来只为让 4.10 MW 与 1.74 kW 并排。</div>
+  <svg viewBox="0 0 1080 440" width="100%" style="display:block;border-radius:8px;background:#fcfdff;border:1px solid #e2e6ec" role="img" aria-label="海水淡化流程中空化、波纹盘、多桥起电三条线的站位图">
+    <defs>
+      <marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="#6b7683"/>
+      </marker>
+    </defs>
+
+    <!-- 上排：主链 -->
+    <rect x="14" y="40" width="132" height="50" rx="7" fill="#fbfaf6" stroke="#cfd6e0"/>
+    <text x="80" y="62" text-anchor="middle" font-size="12.6" font-weight="700" fill="#12161c">取水 + 预处理</text>
+    <text x="80" y="79" text-anchor="middle" font-size="11.2" fill="#6b7683">1000 m³/d</text>
+
+    <rect x="170" y="40" width="140" height="50" rx="7" fill="#fbfaf6" stroke="#cfd6e0"/>
+    <text x="240" y="62" text-anchor="middle" font-size="12.6" font-weight="700" fill="#12161c">高压泵 60 bar</text>
+    <text x="240" y="79" text-anchor="middle" font-size="11.2" fill="#6b7683">唯一花钱的加压段</text>
+
+    <rect x="334" y="40" width="130" height="50" rx="7" fill="#f6f8fc" stroke="#cfd6e0"/>
+    <text x="399" y="62" text-anchor="middle" font-size="12.6" font-weight="700" fill="#12161c">RO 膜</text>
+    <text x="399" y="79" text-anchor="middle" font-size="11.2" fill="#6b7683">回收 50 %</text>
+
+    <rect x="488" y="40" width="110" height="50" rx="7" fill="#f4faf6" stroke="#177245" stroke-width="1.5"/>
+    <text x="543" y="62" text-anchor="middle" font-size="12.6" font-weight="700" fill="#12161c">产水</text>
+    <text x="543" y="79" text-anchor="middle" font-size="11.2" fill="#177245">500 m³/d</text>
+
+    <rect x="636" y="40" width="200" height="50" rx="7" fill="#fdf6f6" stroke="#b3261e" stroke-dasharray="5 3"/>
+    <text x="736" y="61" text-anchor="middle" font-size="12.2" font-weight="700" fill="#b3261e">热法对照：4 效 MED</text>
+    <text x="736" y="78" text-anchor="middle" font-size="11.2" fill="#b3261e">需 4.10 MW 热（GOR 3.4）</text>
+
+    <path d="M146 65 H166" stroke="#6b7683" stroke-width="1.3" marker-end="url(#ac)"/>
+    <path d="M310 65 H330" stroke="#6b7683" stroke-width="1.3" marker-end="url(#ac)"/>
+    <path d="M464 65 H484" stroke="#6b7683" stroke-width="1.3" marker-end="url(#ac)"/>
+    <path d="M600 65 H632" stroke="#b3261e" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <text x="616" y="58" text-anchor="middle" font-size="11" fill="#b3261e">vs</text>
+
+    <!-- 上下连接 -->
+    <path d="M399 92 V142" stroke="#6b7683" stroke-width="1.3" marker-end="url(#ac)"/>
+
+    <!-- 下排：浓水链 -->
+    <rect x="334" y="146" width="130" height="50" rx="7" fill="#fbfaf6" stroke="#cfd6e0"/>
+    <text x="399" y="168" text-anchor="middle" font-size="12.6" font-weight="700" fill="#12161c">浓水 58 bar</text>
+    <text x="399" y="185" text-anchor="middle" font-size="11.2" fill="#6b7683">同产水量</text>
+
+    <rect x="488" y="146" width="120" height="50" rx="7" fill="#fbfaf6" stroke="#cfd6e0"/>
+    <text x="548" y="168" text-anchor="middle" font-size="12.6" font-weight="700" fill="#12161c">ERD η = 95 %</text>
+    <text x="548" y="185" text-anchor="middle" font-size="11.2" fill="#6b7683">回收 55 bar</text>
+
+    <rect x="632" y="146" width="110" height="50" rx="7" fill="#fdfaf2" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="687" y="168" text-anchor="middle" font-size="12.6" font-weight="700" fill="#9a6700">剩 3 bar</text>
+    <text x="687" y="185" text-anchor="middle" font-size="11.2" fill="#9a6700">= 1.74 kW</text>
+
+    <rect x="766" y="146" width="126" height="50" rx="7" fill="#f4faf6" stroke="#177245" stroke-width="1.8"/>
+    <text x="829" y="168" text-anchor="middle" font-size="12.6" font-weight="700" fill="#12161c">文丘里空化</text>
+    <text x="829" y="185" text-anchor="middle" font-size="11.2" fill="#177245">无转动件 · 吃光 3 bar</text>
+
+    <rect x="916" y="146" width="140" height="50" rx="7" fill="#fbfaf6" stroke="#cfd6e0"/>
+    <text x="986" y="168" text-anchor="middle" font-size="12.6" font-weight="700" fill="#12161c">排放 0.3 bar 以下</text>
+    <text x="986" y="185" text-anchor="middle" font-size="11.2" fill="#6b7683">前提：不要余压</text>
+
+    <path d="M464 171 H484" stroke="#6b7683" stroke-width="1.3" marker-end="url(#ac)"/>
+    <path d="M608 171 H628" stroke="#6b7683" stroke-width="1.3" marker-end="url(#ac)"/>
+    <path d="M742 171 H762" stroke="#177245" stroke-width="1.5" marker-end="url(#ac)"/>
+    <path d="M892 171 H912" stroke="#177245" stroke-width="1.5" marker-end="url(#ac)"/>
+
+    <text x="687" y="214" text-anchor="middle" font-size="11.2" fill="#9a6700">这笔钱/功，原来是打节流阀白扔的</text>
+
+    <!-- 三张卡 -->
+    <rect x="14" y="240" width="336" height="136" rx="8" fill="#f4faf6" stroke="#177245" stroke-width="1.4"/>
+    <text x="30" y="264" font-size="13" font-weight="700" fill="#12161c">① 文丘里空化 · 浓水线</text>
+    <text x="30" y="288" font-size="11.6" fill="#177245">✓ 压差本来废弃，边际电费近 0</text>
+    <text x="30" y="306" font-size="11.6" fill="#3b4552">0.08 – 0.13 kWh·m⁻³（泵功当量）</text>
+    <text x="30" y="324" font-size="11.6" fill="#3b4552">只做界面维护：杀菌 · 防垢 · 洗膜</text>
+    <text x="30" y="342" font-size="11.6" fill="#b3261e">改不了 2407 kJ·kg⁻¹ 的潜热</text>
+    <text x="30" y="362" font-size="11.2" fill="#6b7683">判据 D5：200 h 通量衰减率</text>
+
+    <rect x="362" y="240" width="336" height="136" rx="8" fill="#fdfaf2" stroke="#9a6700" stroke-width="1.4"/>
+    <text x="378" y="264" font-size="13" font-weight="700" fill="#12161c">② 双波纹盘 · 看怎么用</text>
+    <text x="378" y="288" font-size="11.6" fill="#b3261e">✗ 1450 rpm → 580 Hz → 5.6 mm</text>
+    <text x="378" y="306" font-size="11.6" fill="#b3261e">　 那是搅拌，不是空化</text>
+    <text x="378" y="324" font-size="11.6" fill="#177245">✓ n = 24 圆周模态 28.5 kHz</text>
+    <text x="378" y="342" font-size="11.6" fill="#177245">　 对应 115 μm 空化核</text>
+    <text x="378" y="362" font-size="11.2" fill="#6b7683">判据 D6：扫频 + 高速摄影</text>
+
+    <rect x="710" y="240" width="356" height="136" rx="8" fill="#fdf6f6" stroke="#b3261e" stroke-width="1.4"/>
+    <text x="726" y="264" font-size="13" font-weight="700" fill="#12161c">③ 多桥起电 · 电压够、功率不够</text>
+    <text x="726" y="288" font-size="11.6" fill="#b3261e">✗ 10–20 mW vs 除雾 2–60 W·m⁻²</text>
+    <text x="726" y="306" font-size="11.6" fill="#b3261e">　 差 200 – 6000 倍，卡在电流</text>
+    <text x="726" y="324" font-size="11.6" fill="#177245">✓ 传感 / 驻极体偏置 / 电荷放大</text>
+    <text x="726" y="342" font-size="11.6" fill="#3b4552">功率 ×3 可以，电压 ×3 不成立</text>
+    <text x="726" y="362" font-size="11.2" fill="#6b7683">判据 D7：V–I 曲线 vs 级数</text>
+
+    <text x="14" y="400" font-size="11.3" fill="#6b7683">注：按 500 m³/d、回收 50 %、ERD η = 95 % 算；频率、功率、压差均可由 _build/verify_cav.py 独立重算。</text>
+    <text x="14" y="418" font-size="11.3" fill="#6b7683">「免费」的准确含义见 9c.5：三个前提缺一条，1.74 kW 就要按 0.08–0.13 kWh·m⁻³ 重新计价。</text>
+  </svg>
+</div>
+
+<h3>9c.1 三条线各自是什么：先分清「能量工」与「界面工」</h3>
+
+<p>一条技术线能不能省钱，先看它改的是<b>能量</b>还是<b>界面</b>。
+能量工改的是「搬一公斤水要多少焦耳」；界面工改的是「设备能干净多久、能浓缩到几倍」。
+<b>能量工的天花板由热力学锁死，界面工的天花板由药剂和检修费锁死 —— 后者的钱少得多，但也不用跟 2360 倍较劲。</b></p>
+
+<table class="tbl">
+  <thead><tr><th style="width:15%">线</th><th style="width:19%">物理身份</th><th style="width:30%">它真正能改的量</th><th>它改不了什么</th></tr></thead>
+  <tbody>
+    <tr class="homo"><td><b>空泡</b><br><span class="cnt">水力 / 声空化</span></td>
+      <td><b>界面工</b><br><span class="cnt">泡壁溃灭产生 ·OH 与微射流</span></td>
+      <td>杀菌率、垢层附着力、膜面浓差极化、雾滴粒径</td>
+      <td>相变潜热。空化不改变 2407 kJ/kg</td></tr>
+    <tr class="homo"><td><b>双波纹盘</b><br><span class="cnt">Schauberger</span></td>
+      <td><b>分离工</b>（低速）<br><b>换能器</b>（模态）</td>
+      <td>脱气率、气液分离、微气泡播种；模态激励下的声压场</td>
+      <td>直接汽化。转速换不来 30 kHz</td></tr>
+    <tr class="diff"><td><b>多桥起电</b><br><span class="cnt">开尔文滴水机</span></td>
+      <td><b>高压源</b><br><span class="cnt">不是电源</span></td>
+      <td>给传感器、驻极体、除雾电极<b>提供偏置电压</b></td>
+      <td>提供电流。功率在 10 mW 级</td></tr>
+  </tbody>
+</table>
+
+<p class="cnt">这张表已经把三条线的位置定死了：两条界面工 + 一个高压源。下面逐个算它们能挪动多少瓦。</p>
+
+<h3>9c.2 为什么空泡造不出淡水：一个 2360 倍的对比</h3>
+
+<p>先把「空化能不能直接产水」这句话彻底否掉，因为它是这一类叙事里最常见的跳步。</p>
+
+<div class="warnbox">
+  <b>算一遍就清楚了。</b>500 m³/d 的产水，走 4 效 MED（GOR = 0.85 × 4 = 3.4），
+  单位热耗 q = 2407 / 3.4 = <b>708 kJ/kg</b>。<br>
+  总热功率 = 708 kJ/kg × 500 000 kg/d ÷ 86 400 s = <b>4.10 MW</b>。<br>
+  而 RO 浓水线上「本来要白白泄掉」的那 3 bar，按 500 m³/d 浓水算是 <b>1.74 kW</b>。<br>
+  <b>4.10 MW ÷ 1.74 kW ≈ 2360 倍。</b>
+</div>
+
+<p><b>空化泡溃灭时确实有 5000 K 量级的热点，但那是「局部、瞬时、总体积占比极小」的能量。</b>
+而且这份能量来自驱动它的那份机械功 —— <b>它不能凭空多出来</b>。
+空化把机械功变成「·OH + 微射流 + 局部热」，其中化学能那一份最终也是从同一份功里扣的。
+所以问题不是「能不能产生热」，而是<b>「总共只有 1.7 kW，怎么去顶 4.1 MW」</b>。
+顶不了。<b>凡是把空化说成产水手段的方案，都可以在这里停住。</b></p>
+
+<div class="goodbox">
+  <b>那它值什么？值「壳子不容易脏」。</b>膜污染与换热面结垢，是这两个行业里
+  <b>停机、清洗、换膜</b>的来源。空化在这三件事上有真实作用：<br>
+  ① 泡溃灭的微射流（速度可达 100 m/s 量级）冲刷膜面，破坏浓差极化层；<br>
+  ② 局部高温高压把微生物的细胞壁打穿 —— 这是<b>物理消毒</b>，不产生消毒副产物；<br>
+  ③ 空化提高局部过饱和度、促进成核，把垢「长在晶种上」而不是长在换热面上。<br>
+  <b>这三条都不是省热，是省药、省停机、省更换。</b>它们对应的钱在 9c.6 里，量级是「分角」，不是「元」。
+</div>
+
+<h3>9c.3 一把尺：Minnaert 频率，所有「共振」叙事都得先过它</h3>
+
+<p>气泡有自己的本征频率。小气泡唱高音，大气泡唱低音，关系是反比的：</p>
+
+<div class="eq">
+  f<sub>0</sub> = (1 / 2πR) · √(3γp / ρ)　⇒　f<sub>0</sub> · R = 常数
+</div>
+
+<p>取水（ρ = 998 kg·m⁻³）、空气（γ = 1.4）、常压（p = 1.013×10⁵ Pa），这个常数是
+<b>3.29 m·s⁻¹</b>，换成工程上好记的形式：</p>
+
+<div class="eq">
+  <b>f<sub>0</sub>[kHz] × R[mm] ≈ 3.29</b>
+</div>
+
+<p class="cnt">Minnaert 1933 年的经典结果 <span class="cnt">[web_419]</span>；本页复算的常数是 3.286。
+阻尼会把这个值压低几个百分点（水的黏性与热传导），量级不变。</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:22%">气泡半径 R</th><th style="width:22%">本征频率 f<sub>0</sub> ⌈算⌋</th><th>它出现在什么场合</th></tr></thead>
+  <tbody>
+    <tr class="diff"><td>10 μm</td><td><b>329 kHz</b></td><td>超声清洗机的高频档；空化核的极小端</td></tr>
+    <tr class="homo"><td>50 μm</td><td><b>65.7 kHz</b></td><td>超声清洗常用档；膜面微射流的主力尺度</td></tr>
+    <tr class="same"><td><b>100 μm</b></td><td><b>32.9 kHz</b></td><td><b>空化核的工程甜点</b>：足够小、又能被低压差驱动</td></tr>
+    <tr class="same"><td><b>200 μm</b></td><td><b>16.4 kHz</b></td><td>同样甜点，功率超声换能器的常见工作频率</td></tr>
+    <tr class="homo"><td>500 μm</td><td><b>6.57 kHz</b></td><td>开始进入「可听」范围，能听见嘶嘶声</td></tr>
+    <tr class="diff"><td>1 mm</td><td><b>3.29 kHz</b></td><td>搅动出来的大气泡团 —— 不是空化核</td></tr>
+    <tr class="diff"><td>5 mm</td><td><b>657 Hz</b></td><td>螺旋桨带进来的气泡；<b>这个尺度共振了也没用</b></td></tr>
+  </tbody>
+</table>
+
+<div class="midbox">
+  <b>这把尺的用处：</b>任何人说「用振动把水打开」，先问一句<b>「振多少赫兹」</b>。
+  如果答案是 kHz 级，那他谈的是空化核；如果是百赫兹级，他谈的是<b>搅拌</b> ——
+  两者差的不只是频率，是<b>每立方米要投多少瓦</b>（见 9c.4 的表）。
+</div>
+
+<h3>9c.4 双波纹盘：靠转速做空化是自杀，靠模态做空化才是解</h3>
+
+<p>先把「夹水旋出产生空泡」这句话拆成两个可算的量。</p>
+
+<h4>（一）转速能给多高的频率？</h4>
+
+<p>两块波纹盘相对转动，水被波峰反复挤压。若每盘有 N 个波纹、转速 n（rpm），
+则<b>单个盘扫过某点的频率</b>是 f = (n/60)·N；两盘反向转、波峰波谷交替咬合，频率再翻一倍。</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:16%">转速 n</th><th style="width:22%">单盘 580 Hz 类<br>f = (n/60)·24</th>
+    <th style="width:22%">双盘反旋 2f</th><th>能被「共振」的气泡半径 ⌈算⌋</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>600 rpm</td><td>240 Hz</td><td>480 Hz</td><td>13.6 mm / 6.8 mm</td></tr>
+    <tr class="diff"><td><b>1450 rpm</b><br><span class="cnt">普通四级电机</span></td><td><b>580 Hz</b></td><td><b>1160 Hz</b></td>
+      <td><b>5.6 mm / 2.8 mm</b> — 搅拌尺度</td></tr>
+    <tr class="diff"><td>3000 rpm</td><td>1200 Hz</td><td>2400 Hz</td><td>2.7 mm / 1.4 mm</td></tr>
+    <tr class="homo"><td>6000 rpm</td><td>2400 Hz</td><td>4800 Hz</td><td>1.4 mm / 0.68 mm</td></tr>
+    <tr class="homo"><td>12 000 rpm</td><td>4800 Hz</td><td>9600 Hz</td><td>0.68 mm / 0.34 mm</td></tr>
+    <tr class="same"><td><b>40 000 rpm</b></td><td>16.0 kHz</td><td><b>32.0 kHz</b></td><td><b>0.20 mm / 0.10 mm</b> — 终于到了</td></tr>
+  </tbody>
+</table>
+
+<p><b>结论很硬：要让挤压频率落进 30 kHz，双盘反旋需要 4 万转。</b>这不是「调一调」能解决的事，
+因为频率与转速是<b>线性</b>关系，而摩擦损耗与转速是<b>三次方</b>关系。</p>
+
+<h4>（二）4 万转要付多少摩擦功？</h4>
+
+<p>圆盘在液体里转，摩擦功率按 P = C<sub>M</sub>·ρ·ω³·R⁵ 走（C<sub>M</sub> ≈ 0.005，湍流区），
+两面各算一次。取盘半径 150 mm、水：</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:18%">转速</th><th style="width:20%">角速度 ω</th><th style="width:22%">双面摩擦功率 ⌈算⌋</th><th>相对 1450 rpm</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>600 rpm</td><td>62.8 rad/s</td><td><b>94 W</b></td><td>0.07×</td></tr>
+    <tr class="same"><td>1450 rpm</td><td>151.8 rad/s</td><td><b>1.33 kW</b></td><td>1×</td></tr>
+    <tr class="homo"><td>3000 rpm</td><td>314.2 rad/s</td><td><b>11.7 kW</b></td><td>8.9×</td></tr>
+    <tr class="diff"><td>6000 rpm</td><td>628 rad/s</td><td><b>94 kW</b></td><td>71×</td></tr>
+    <tr class="diff"><td>12 000 rpm</td><td>1257 rad/s</td><td><b>752 kW</b></td><td>567×</td></tr>
+    <tr class="diff"><td><b>40 000 rpm</b></td><td>4189 rad/s</td><td><b>28 MW</b><span class="cnt">外推已失效，只看方向</span></td><td>21 000×</td></tr>
+  </tbody>
+</table>
+
+<p><b>这张表是本节最有说服力的一张。</b>为了把频率从 580 Hz 提到 32 kHz（55 倍），
+摩擦功要涨 55³ ≈ <b>17 万倍</b>。而整座 500 m³/d 的厂总电耗才 60 kW 量级
+（按 3 kWh/m³、20.8 m³/h 算）。<b>靠转速换频率，在能量上从第一步就输了。</b></p>
+
+<div class="warnbox">
+  <b>顺便纠正一个流传很广的说法：</b>「Schauberger 的机器转速极高，所以能产生内爆」。
+  高转速是真的（他的 Repulsine 据称上万转），<b>但高转速的直接后果是摩擦损耗按 n³ 爆炸</b>。
+  如果一台机器真的在 4 万转下持续工作，它首先得解决 <b>28 MW 量级的摩擦热</b>（哪怕实际值低两个量级，
+  也是兆瓦级）—— 这个量级的热不可能「无源」消失。<b>所以高转速那条路，物理上要求你先把摩擦问题解掉，
+  而不是先谈内爆。</b>
+</div>
+
+<h4>（三）正确的用法：让盘去共振，而不是去挤压</h4>
+
+<p>波纹盘真正的物理身份是<b>一块开了波纹的薄圆板</b>。薄板的弯曲波有自己的一套模态，
+其中「沿圆周走 n 个波」的模态，频率是：</p>
+
+<div class="eq">
+  f<sub>n</sub> = (α² / 2π) · √(D / ρ<sub>s</sub>h) / R²，　D = Eh³ / 12(1 − ν²)
+</div>
+
+<p>取铝盘（E = 70 GPa、ν = 0.33、ρ<sub>s</sub> = 2700 kg·m⁻³）、厚 h = 2 mm、半径 R = 100 mm，
+算 n = 24 那一阶：</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:34%">量</th><th style="width:22%">值 ⌈算⌋</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>抗弯刚度 D</td><td>52.4 N·m</td><td>D = Eh³/12(1−ν²)</td></tr>
+    <tr class="same"><td>相速因子 √(D/ρ<sub>s</sub>h)</td><td>3.114 m²·s⁻¹</td><td>弯曲波是<b>色散</b>的，频率随 k² 涨</td></tr>
+    <tr class="same"><td>圆周波数 k = n/R</td><td>240 m⁻¹</td><td>n = 24、R = 0.1 m</td></tr>
+    <tr class="same"><td><b>n = 24 模态频率</b></td><td><b>28.5 kHz</b></td><td>ω = k²·√(D/ρ<sub>s</sub>h)</td></tr>
+    <tr class="homo"><td>对应 Minnaert 半径</td><td><b>115 μm</b></td><td>3.29 ÷ 28.5 kHz</td></tr>
+    <tr class="homo"><td>实测会低多少</td><td>−20 ~ −40 %</td><td>夹支边界、加筋、水的附加质量 ⇒ <b>17–29 kHz</b>，仍落在 100–200 μm</td></tr>
+  </tbody>
+</table>
+
+<div class="goodbox">
+  <b>这就是「波纹 = 模态」的真身。</b>24 个波纹不是装饰，它是 n = 24 圆周模态的<b>位移形状</b>。
+  当盘被激励在这一阶上时，<b>每个波峰都是一个声压极大点</b>，盘面整体成了
+  <b>分布式换能器</b> —— 不需要 24 个压电片，只需要一片贴在节圆上、一个频率跟得上的驱动源。<br>
+  <b>成本差异是结构性的：</b>24 个换能器 = 24 套封装、24 条线、24 个失效点；
+  一个模态盘 = 一块板 + 一片 PZT + 一个驱动。<b>这条才是「Keely 的几何」真正能换成钱的地方</b> ——
+  不是因为他讲了频率，而是因为<b>他讲的频率刚好和你需要的气泡尺度对上了</b>。
+</div>
+
+<h4>（四）模态盘的电费：0.04–0.14 kWh·m⁻³</h4>
+
+<p>空化阈声强取 0.3 W·cm⁻²（水中 20–30 kHz 的常见量级；含气核时更低）。
+盘面积 πR² = 314 cm²，则所需<b>声</b>功率 94 W；若取 1 W·cm⁻² 则是 314 W。
+把这些声功率投在盘间 2 mm 的薄层里、停留 0.1 s，处理流量 2.3 m³/h：</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:24%">声强</th><th style="width:18%">声功率</th><th style="width:20%">流量（2 mm 层 / 0.1 s）</th><th>电耗 ⌈算⌋</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>0.3 W·cm⁻²</td><td>94 W</td><td>2.3 m³/h</td><td><b>0.042 kWh·m⁻³</b></td></tr>
+    <tr class="homo"><td>1.0 W·cm⁻²</td><td>314 W</td><td>2.3 m³/h</td><td><b>0.139 kWh·m⁻³</b></td></tr>
+    <tr class="same"><td>0.3 W·cm⁻²</td><td>94 W</td><td>5.7 m³/h（5 mm 层）</td><td><b>0.017 kWh·m⁻³</b></td></tr>
+  </tbody>
+</table>
+
+<p>取 <b>0.04–0.14 kWh·m⁻³</b> 作为模态盘的能耗量级。对照一下：</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:38%">空化方式</th><th style="width:22%">电耗量级</th><th>为什么差这么多</th></tr></thead>
+  <tbody>
+    <tr class="same"><td><b>模态盘（本页估）</b></td><td><b>0.04 – 0.14 kWh·m⁻³</b></td><td>薄层、高声强、停留时间短</td></tr>
+    <tr class="same"><td>文丘里 / 孔板（压差 3 bar）</td><td><b>0.08 – 0.13 kWh·m⁻³</b></td><td>无转动件，泵功 = ΔP/η</td></tr>
+    <tr class="diff"><td>超声换能器阵列</td><td><b>20 – 50 kWh·m⁻³</b></td><td>要覆盖整个体积，不是覆盖一层</td></tr>
+    <tr class="diff"><td>超声雾化（⑨-bis 已否）</td><td><b>83 kWh·m⁻³</b></td><td>把水打成雾，等于替蒸发做了一半的功</td></tr>
+  </tbody>
+</table>
+
+<div class="midbox">
+  <b>三档差 1000 倍，原因只有一个：你要空化的是「一层」还是「一整池」。</b><br>
+  超声阵列贵，不是因为它效率低，是因为它必须把声能灌满整个反应器体积。
+  模态盘只处理盘间 2 mm 的薄层 —— <b>它便宜的全部秘密在这里，也它的全部局限在这里</b>：
+  薄层意味着<b>只能处理一小股水</b>（2–6 m³/h 一台），
+  一座 500 m³/d 的厂要靠它处理全部进水，需要<b>并联 4–9 台</b>。
+  <b>这不是缺点，是「按需并联」的模块化 —— 但也别把它说成「一台解决全厂」。</b>
+</div>
+
+<h3>9c.5 压力预算：那 1.74 kW 到底是不是免费的</h3>
+
+<p>⑨-bis 里已经指出：热法的钱在「热从哪来」。这里补另一半 ——
+<b>空化的电从哪来</b>。答案在 RO 浓水的压力里，但必须算清「哪一段是白扔的」。</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:26%">节点</th><th style="width:16%">压力</th><th style="width:26%">功率 / 说明</th><th>性质</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>高压泵出口</td><td>60 bar</td><td>—</td><td>要花钱的部分</td></tr>
+    <tr class="same"><td>膜后浓水（回收 50 %）</td><td>58 bar</td><td>流量 = 产水量 = 500 m³/d</td><td>还不能扔</td></tr>
+    <tr class="same"><td>能量回收装置 ERD（η ≈ 95 %）</td><td>58 → <b>3 bar</b></td><td>回收 55 bar</td><td>这 55 bar 已经变现</td></tr>
+    <tr class="same"><td><b>ERD 之后的 3 bar</b></td><td><b>3 bar</b></td><td><b>1.74 kW</b> ⌈算⌋<br><span class="cnt">3×10⁵ Pa × 5.79×10⁻³ m³·s⁻¹</span></td>
+      <td><b>本来要打节流阀白扔的</b></td></tr>
+    <tr class="homo"><td>文丘里（吃 3 bar）</td><td>3 → 0.3 bar</td><td>等效泵功 0.08 kWh·m⁻³</td><td>若改用泵补这部分压，要花 0.13 kWh·m⁻³</td></tr>
+  </tbody>
+</table>
+
+<div class="goodbox">
+  <b>所以「免费」的准确含义是：</b>这 1.74 kW 在原来的流程里<b>以节流阀发热的形式被浪费掉了</b>，
+  现在把它接到文丘里上，<b>边际电费 ≈ 0</b>，代价只是「排放压力从 3 bar 降到 0.3 bar」。<br>
+  <b>三个前提必须同时成立，缺一条就不免费：</b><br>
+  ① 空化器必须站在 <b>ERD 之后</b>（站 ERD 之前会气蚀毁泵，也毁 ERD）；<br>
+  ② 排放口<b>不需要</b>这 3 bar 的余压（不需要打到高位池、不需要顶背压管网）；<br>
+  ③ 3 bar <b>全部吃光</b>。因为文丘里要空化，必须让喉部压力降到蒸气压附近，
+  对 4 bar 绝对压的管线，这要求喉部流速约 <b>7.3 m·s⁻¹</b>（β = 0.5）—— <b>半分钱都剩不下</b>。
+  <b>「只取 1 bar 用一用」是不成立的：那样 σ 远大于 1，根本不空化。</b>
+</div>
+
+<h3>9c.6 多桥起电：电压够了，功率差两个数量级</h3>
+
+<p>⑨-ter 的第三条线来自老师整理的<b>「三桥开尔文滴水起电机」</b>
+（<span class="cnt">生机农业/点我_三桥开尔文滴水起电机_统一拓扑与级联增益.md</span>，
+该文自述「整理自 IMA 知识库，AI 生成仅供参考」，<b>属立论层，不是文献</b>）。
+它讲的是：滴水感应起电 → 交叉反馈 → 级联放大。先算它到底能出多少瓦。</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:26%">装置</th><th style="width:26%">电压</th><th style="width:22%">电流量级</th><th>功率 ⌈算⌋</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>单组开尔文滴水机</td><td>10 kV</td><td>1 μA</td><td><b>10 mW</b></td></tr>
+    <tr class="same"><td>加大流量 / 多喷嘴</td><td>20 kV</td><td>1 μA</td><td><b>20 mW</b></td></tr>
+    <tr class="same"><td>乐观上限（10 μA）</td><td>10 kV</td><td>10 μA</td><td><b>100 mW</b></td></tr>
+    <tr class="diff"><td><b>湿式静电除雾电极的需求</b></td><td>20–60 kV</td><td><b>0.1–1 mA·m⁻²</b></td><td><b>2 – 60 W·m⁻²</b></td></tr>
+  </tbody>
+</table>
+
+<p><b>差 200–6000 倍。</b>这个差距不是「优化一下」能补的 —— 它卡在<b>电流</b>上：
+滴水机的电荷来自每滴水的感应电荷（10⁻¹² C 量级），流量有限，电流就在 μA 级。
+而除雾电极要的是 mA 级。</p>
+
+<div class="goodbox">
+  <b>那它能干什么？三件真事：</b><br>
+  ① <b>给传感器供电</b>：盐雾环境里，一个 10 mW 的 pH / 电导 / 压力节点，它带得动，而且<b>没有电刷、没有磨损</b>；<br>
+  ② <b>给驻极体 / 电极做偏置</b>：需要的是电压不是电流，20 kV 偏置在这里刚好；<br>
+  ③ <b>本身就是一台「电荷转移放大器」</b>：把微量电荷变化变成可观测的电压跳变 ——
+  这就是它最本分的用法：<b>不是发电，是测量</b>。
+</div>
+
+<div class="warnbox">
+  <b>必须纠一处：原文的「三桥 ⇒ 电压 ×3、功率 ×9」在静电学上不成立。</b><br>
+  静电机不是放大器。放大器的增益来自外部电源，晶体管才有 η³ 那种级联乘法；
+  <b>静电机没有「电源」可借，它的饱和电压由「击穿场强 × 电极间距」决定</b> ——
+  这和级数<b>无关</b>。三级串联不会把 60 kV 变成 180 kV，除非你把间距也做 3 倍（那仍然是同一个场强）。<br>
+  <b>级联真正能给的是电流：</b>三组独立的水滴源并联，电流 ×3，<b>功率 ×3</b>，电压不变。
+  <b>所以正确的说法是「功率 ×3，不是 ×9；电压不变，不是 ×3」。</b>
+  <b>这条改动不影响那篇的整体思路</b>（它本来就把三桥当「拓扑原型」而不是「发电指标」），
+  但一旦有人拿「×9」去估功率，就会把 10 mW 说成 90 mW，再往上滚就是玄学。
+</div>
+
+<h3>9c.7 Keely 的「技术功底」翻成工程语言：五行对照</h3>
+
+<p>把上面所有东西收成一张表。左边是 Keely 体系里的说法（<span class="tag v">立论</span>），
+右边是它在本节这个装置里<b>对应的那个工程量</b>，最后一列是判定。</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:22%">Keely 的说法</th><th style="width:26%">工程等价物</th><th style="width:20%">本节哪一格</th><th>判定</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>同情振动<br><span class="cnt">sympathetic vibration</span></td>
+      <td><b>共振 + 阻抗匹配</b></td><td>模态盘 ↔ 水层</td>
+      <td><span class="tag ok">成立</span><span class="cnt">但金属→水的声阻抗比约 30:1，透射率 ~10 %，这是天花板</span></td></tr>
+    <tr class="same"><td>频率阶梯<br><span class="cnt">八度、3 的幂</span></td>
+      <td><b>谐波选择 / 模态分离</b></td><td>避开驻波节点、抑制倍频</td>
+      <td><span class="tag mid">部分</span><span class="cnt">谐波关系确实能选模态，但「3 的幂」没有独立证据</span></td></tr>
+    <tr class="same"><td>24 对阴阳管</td>
+      <td><b>轴对称高阶模态（n = 24）</b></td><td>波纹盘 = 分布式换能器</td>
+      <td><span class="tag ok">成立</span><span class="cnt">这是 24 这个数<b>最有用的解释</b>：它消掉低阶摇摆模态</span></td></tr>
+    <tr class="same"><td>向心内爆<br><span class="cnt">implosion</span></td>
+      <td><b>空化泡溃灭</b></td><td>文丘里 / 模态盘</td>
+      <td><span class="tag ok">现象成立</span><span class="cnt">但能量方向是<b>耗散</b>，不是增益</span></td></tr>
+    <tr class="diff"><td>三桥级联增益 η³</td>
+      <td><b>电荷泵 / 级联放大</b></td><td>除雾电极偏置</td>
+      <td><span class="tag no">不成立</span><span class="cnt">功率 ×3 可以，电压 ×3 不行（9c.6）</span></td></tr>
+  </tbody>
+</table>
+
+<p class="cnt">五行里 3 条成立、1 条部分、1 条不成立。这个比例本身就是有用的信息：
+<b>Keely 体系里能被工程接住的部分，集中在「几何与模态」，不在「增益」。</b></p>
+
+<h3>9c.8 成本合成：只有「浓水减量」是元级杠杆</h3>
+
+<p>把 9c.1–9c.6 的所有可省项列成一张表。注意单位一律是<b>元 / 吨产水</b>。</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:30%">项</th><th style="width:18%">可省（元/吨）</th><th style="width:26%">依据</th><th>证据级</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>空化替代部分阻垢剂（40–50 %）</td><td><b>0.02 – 0.05</b></td>
+      <td>药剂本身 0.05–0.12 元/m³</td><td><span class="tag no">D</span></td></tr>
+    <tr class="same"><td>清洗周期延长 30 %</td><td><b>0.03 – 0.08</b></td>
+      <td>清洗 + 停机 + 膜衰减合计 0.1–0.3</td><td><span class="tag no">D</span></td></tr>
+    <tr class="homo"><td>声聚并除雾提高 GOR</td><td><b>0</b>（热免费）<br><b>0.1 – 0.2</b>（热 40 元/GJ）</td>
+      <td>热不要钱时，省热一分不值</td><td><span class="tag mid">C</span></td></tr>
+    <tr class="diff"><td>模态盘 / 文丘里的电费</td><td><b>−0.14 – −0.04</b><span class="cnt">这是成本，不是节省</span></td>
+      <td>9c.4 / 9c.5</td><td><span class="tag ok">A</span><span class="cnt">可复算</span></td></tr>
+    <tr class="same"><td><b>浓水减量</b>（回收 45 % → 55 %）</td><td><b>1.21 – 3.23</b></td>
+      <td rowspan="2">省 = Δ(浓水/产水) × 处置费<br>Δ = 0.40（45→55 %）/ 0.67（50→75 %）</td>
+      <td rowspan="2"><span class="tag mid">C</span><span class="cnt">处置费按 3–8 元/m³ 浓水</span></td></tr>
+    <tr class="same"><td><b>浓水减量</b>（苦咸水 50 % → 75 %）</td><td><b>2.00 – 5.33</b></td></tr>
+  </tbody>
+</table>
+
+<div class="midbox">
+  <b>读法：前四项加起来是「分角」，第五项是「元」。</b>差 20–50 倍。<br>
+  也就是说，<b>空化 / 模态盘 / 多桥起电这三条线，无论怎么组合，都不可能把 5.3 元/吨压到 3 元。</b>
+  它们能做的最大的事，是<b>帮回收率往上顶</b> —— 而回收率一旦上去，省下来的是<b>浓水处置费</b>，不是能耗。<br>
+  <b>这是一个方向性的结论：这三条线不要在「产水」上找位置，要去「浓水」上找位置。</b>
+</div>
+
+<p>回收率的天花板由渗透压和结垢共同决定，两者都要算：</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:22%">进水</th><th style="width:18%">π₀</th><th style="width:20%">回收 50 %</th><th style="width:20%">回收 75 %</th><th>卡在哪</th></tr></thead>
+  <tbody>
+    <tr class="homo"><td>海水 35 g/kg</td><td>2.4 MPa</td><td>4.8 MPa（CF = 2）</td><td><b>9.6 MPa</b>（CF = 4）</td>
+      <td>要 120 bar 级泵；CaSO₄ 已过饱和 ⇒ <b>海水实际只到 50–55 %</b></td></tr>
+    <tr class="same"><td>苦咸水 3 g/kg</td><td>≈ 0.21 MPa</td><td>0.42 MPa</td><td><b>0.84 MPa</b></td>
+      <td>压力完全不是问题 ⇒ <b>这里才是浓水减量的战场</b></td></tr>
+  </tbody>
+</table>
+
+<p class="cnt">所以本节的建议落点很具体：<b>把「空化防垢 + 模态盘」对准苦咸水（或中水回用）的高回收率段，
+而不是对准海水。</b>海水那一侧，回收率被渗透压和石膏卡死，空化帮不上。</p>
+
+<h3>9c.9 三个判决实验：D5–D7</h3>
+
+<p>接 9b.7 的 D1–D4，再补三个。判据都写成「什么结果就否掉」，不许事后圆。</p>
+
+<div class="step have">
+  <div class="id">D5</div>
+  <div class="bd"><b>免费压差验证：ERD 后的文丘里，跑 200 h 看膜通量衰减</b>
+    <p>在 ERD 出口装可调文丘里（β 可换），控制 σ 在 0.2–0.8。测：<b>喉部压降</b>、
+    <b>空化发光/噪声</b>、<b>·OH 产率</b>（亚甲基蓝褪色法）、以及下游膜在恒定通量下的<b>压差上升速率</b>。</p>
+    <p class="cnt">判读：<b>若 200 h 内压差上升速率下降不到 30 %，则「空化做膜前预处理」在本装置上不成立</b>，
+    9c.8 表里前两行划掉。<b>成本：一台可调文丘里 + 一台压差记录仪 + 200 h</b>，不需要精密仪器。</p>
+  </div>
+</div>
+
+<div class="step mid">
+  <div class="id">D6</div>
+  <div class="bd"><b>波纹盘到底是「挤压」还是「模态」：扫频 + 高速摄影</b>
+    <p>加速度计贴盘面，20 Hz–40 kHz 扫频，找共振峰，核对 n = 24 模态是否落在 <b>17–29 kHz</b>。
+    同时在盘间用高速摄影 + 激光衍射测气泡谱。</p>
+    <p class="cnt">判读：<b>模态峰若出现在 &lt;5 kHz，或气泡谱峰值半径不在 100–200 μm 的 ±30 % 内，
+    则「波纹数 = 模态数」只是形状巧合，9c.4 第三节作废</b>，
+    回到「低速挤压 + 脱气」这个更朴素但成立的用法。</p>
+  </div>
+</div>
+
+<div class="step mid">
+  <div class="id">D7</div>
+  <div class="bd"><b>三桥起电的 V–I 曲线：量饱和电压与级数的关系</b>
+    <p>做 1 / 2 / 3 组桥，各自独立、几何一致。变水滴流量与电极间隙，测<b>饱和电压</b>与<b>短路电流</b>。
+    同时逐级记录击穿发生的位置。</p>
+    <p class="cnt">判读：<b>预期 V<sub>sat</sub> 不随级数上升（只随间隙上升），I 随级数线性上升。</b>
+    若实测 V<sub>sat</sub> 真的 ×3，那说明我这里的静电学推理错了 —— <b>那将是一个值得写进论文的结果，
+    比省几毛钱重要得多</b>。反之，9c.6 的纠正成立，「×9」从此不要再出现在估算里。</p>
+  </div>
+</div>
+
+<h3>9c.10 本节口径</h3>
+
+<div class="warnbox">
+  <b>① 所有数字分三类，不许混：</b><br>
+  <span class="tag ok">A</span> <b>可复算</b>：Minnaert 常数、模态频率、摩擦功率、压力预算、起电功率、浓水杠杆
+  —— 全部由 <span class="cnt">_build/verify_cav.py</span> 独立重跑，与页面 JS 无关。<br>
+  <span class="tag mid">C</span> <b>有工程依据的区间</b>：ERD 95 %、空化阈 0.3 W·cm⁻²、损耗系数 C<sub>M</sub> = 0.005、
+  浓水处置 3–8 元/m³ —— <b>只用区间，不做单点结论</b>。<br>
+  <span class="tag no">D</span> <b>转述/待测</b>：「三桥 ×9 增益」（原文自述 AI 生成，本页已按静电学否定）、
+  「空化降低药耗 40–50 %」（D 级，D5/D2 要测的就是它）。<br>
+  <b>② 「免费压差 1.74 kW」有三个前提</b>（9c.5 的 ①②③），
+  任何一个不成立，这个数就要按 0.08–0.13 kWh·m⁻³ 重新计价。<b>别把「有条件免费」说成「免费」。</b><br>
+  <b>③ 模态盘的 0.04–0.14 kWh·m⁻³ 是「声功率 ÷ 处理流量」的理想薄层值</b>，
+  <b>没有计入电声转换效率（压电 ~80 %）、阻抗失配（~10 % 透射）、以及只有局部达到阈值的损失</b>。
+  按最坏情况（透射 10 %、转换 80 % ⇒ 总效率 8 %）反推，<b>实际电耗要放大 12 倍，即 0.5–1.7 kWh·m⁻³</b> —— 
+  这个数仍然远低于超声阵列的 20–50，<b>但已经不是「可以忽略」的量级了。这一条必须写在结论旁边。</b><br>
+  <b>④ 与 ⑨-bis 的关系：</b>本节不推翻 ⑨-bis 的 3.6–6.3 元/吨，
+  <b>而是在它上面加了两条「省不了多少、但能帮上忙」的支线</b>，
+  以及一条「真正的杠杆在浓水」的改向建议。
+</div>
+
+<h2 id="s9d">⑨-quater 舒伯格那条路：冷却型淡化，四条装置与它真正该站的那一格</h2>
+
+<p>
+  这一节来自另一批材料：舒伯格（Viktor Schauberger）关于「海水变淡水」的原始工艺。
+  他给了<b>四条装置</b>和一条自然原理，而且和 ⑨-bis / ⑨-ter 走的完全是<b>反方向</b> ——
+  我们前两节一路在算「加热、多效、声振动」，他一路在说「<b>不许加热，只能冷</b>」。
+</p>
+
+<div class="midbox">
+  <b>先把结论摆在前面，免得读成「又一条秘传技术」：</b><br>
+  他的<b>方向是对的</b>（冷比热省，火用成本差 <b>5.96 倍</b>，下面复算），
+  但他的<b>理由是错的</b>（不是什么「合成型 / 分析型温度梯度」，是<b>相变潜热差 7 倍 + 卡诺因子</b>）；<br>
+  而这条路真正的天花板<b>不在能耗，在分离精度</b> —— 冷冻法在海水上<b>做不到单程达标</b>（下面算给你看）。<br>
+  所以它不该站在「造淡水」那一格，该站在 <b>⑨-ter 已经指出的那一格：浓水</b>。
+</div>
+
+<h3>9d.1 先把四条装置摊开：谁的参数够判，谁的一眼不可判</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:20%">装置</th><th style="width:19%">出处性质</th><th style="width:28%">他给的机制</th><th style="width:9%">参数</th><th>能不能判</th></tr></thead>
+  <tbody>
+    <tr class="same"><td><b>Repulsator 蛋形容器</b></td>
+      <td>《能源演变》操作细则（笔记整理）</td>
+      <td>第一步「冷循环流冷凝」（合金吸入螺纹管）→ 第二步「熟化」（密封蛋形、避光绝气、锥形双孔隔膜造「生物真空」、异种金属催化）</td>
+      <td><span class="tag ok">★★★</span></td>
+      <td><b>能</b>，而且<b>唯一参数给全</b>（给了温度、容器、配方）。一个对照实验、几百元、一周</td></tr>
+    <tr class="diff"><td><b>蛋形截面涡旋管绕锥芯</b></td>
+      <td><b>奥地利专利原文</b>，应用清单里明写「海水→淡水」</td>
+      <td>蛋形（尖端带凹痕）截面管绕在旋转圆锥上；靠转速「控制分子转变的速度」；横截面朝锥尖收（图 5b）用于海水</td>
+      <td><span class="tag mid">★★</span></td>
+      <td><b>能</b>。旋转 vs 不旋转、锥尖朝上 vs 朝下，两个因子</td></tr>
+    <tr class="same"><td><b>Repulsine 波纹盘机</b><br><span class="cnt">专利 146141</span></td>
+      <td>专利文本：「用合成树脂板 + 海水，经抽吸室推过，<b>获得无味淡水</b>」</td>
+      <td>两片波纹板作多级离心机，「主要组合将分裂」</td>
+      <td><span class="tag mid">★</span></td>
+      <td><b>能判，但与 ⑨-ter 冲突</b> —— 见 9d.7</td></tr>
+    <tr class="homo"><td><b>吸力涡轮机</b><br><span class="cnt">内爆机</span></td>
+      <td>Coats 传记转述，「后续专利原件已佚」</td>
+      <td>「把海水重新转化为山泉品质的饮用水」，「促进发展的反应堆」</td>
+      <td><span class="tag no">☆</span></td>
+      <td><b>不能</b>。无尺寸、无转速、无流量 —— 只能记为「声称」，不进任何计算</td></tr>
+    <tr class="diff"><td><b>深海取水</b><br><span class="cnt">严格说不是淡化</span></td>
+      <td>笔记转述他本人的说法</td>
+      <td>双螺旋管降到某深度，缺氧的 +4 ℃ 淡水自动上涌；管壁单向滤器只让氧进</td>
+      <td><span class="tag mid">★★</span></td>
+      <td><b>半能</b>：自然现象真实，<b>但机制是错的</b> —— 见 9d.5</td></tr>
+  </tbody>
+</table>
+
+<div class="warnbox">
+  <b>这张表最要紧的一列是最后一列。</b><br>
+  五条路线里，<b>两条能判、一条能判但自相矛盾、一条不可判、一条机制错</b>。
+  真正值得动手的只有第一条（Repulsator）—— 不是因为它最神，是因为<b>只有它把温度、容器、配方全给了</b>，
+  全给了才叫可复现，可复现才配叫技术。
+</div>
+
+<h3>9d.2 他猜对了一半：冷确实比热省 —— 但省的理由不是他说的那个</h3>
+
+<p>
+  舒伯格的原话是「科学没有看到温度梯度有两种根本不同的形式：一种是水的<b>合成</b>，另一种是水的
+  <b>分析</b>」。这句话作为<b>现象学描述</b>是清楚的：加热蒸馏 = 把水拆成蒸汽再合回去；
+  冷却结晶 = 让水自己排掉盐、直接长成冰。但作为<b>物理量</b>，它必须落到一个数上才成立。
+  落到数上，就是下面这张表。
+</p>
+
+<div class="eq">
+  火用成本　Ex = λ · (1 − T₀/T)　（T &gt; T₀，放热侧）　∣　Ex = λ · (T₀/T − 1)　（T &lt; T₀，吸热侧）
+</div>
+
+<table class="tbl">
+  <thead><tr><th style="width:16%">路径</th><th style="width:15%">相变潜热 λ</th><th style="width:14%">温位 T</th><th style="width:14%">卡诺因子</th><th style="width:15%">火用成本 Ex</th><th>相对可逆分离功 W<sub>min</sub></th></tr></thead>
+  <tbody>
+    <tr class="diff"><td><b>蒸馏</b>（4 效 MED 一效）</td><td>2358 kJ·kg⁻¹</td><td>333.15 K（60 ℃）</td>
+      <td>0.1051</td><td><b>247.7 kJ·kg⁻¹</b></td><td><b>74 倍</b></td></tr>
+    <tr class="same"><td><b>冷冻</b></td><td><b>334 kJ·kg⁻¹</b></td><td>265.15 K（−8 ℃）</td>
+      <td>0.1245</td><td><b>41.6 kJ·kg⁻¹</b></td><td><b>12.5 倍</b></td></tr>
+  </tbody>
+</table>
+
+<p class="note">
+  　W<sub>min</sub> 取 50 % 回收率下的 3.33 kJ·kg⁻¹（⑨-bis 已复算）。
+  　比值 <b>247.7 / 41.6 = 5.96</b>。
+</p>
+
+<div class="goodbox">
+  <b>所以「冷比热省」是真的，省在哪也说得清：</b>潜热 2358 对 334 —— <b>7.06 倍</b>；
+  但冷端的卡诺因子反而更大（0.1245 对 0.1051，因为 265 K 离 298 K 更远），
+  把 7.06 倍吃回到 <b>5.96 倍</b>。<br>
+  <b>一句话：省的是「不把水汽化」，赔的是「温度离环境更远」。</b>
+  这两个数一乘，就是舒伯格那套话的全部物理内容 —— <b>他的直觉对，命名错</b>。
+</div>
+
+<p>
+  顺带把一句常被引用来支持「冷路线」的话判掉：
+  <b>「水的凝固潜热（335 J·g⁻¹）比汽化热（2260 J·g⁻¹）低六倍以上」</b> ——
+  这句本身是<b>教科书级的正确</b>，但它<b>只说明冷端的热量少，不说明冷端的功少</b>。
+  功要看温度。所以拿这句当「冷冻法必然省电」的证据，是<b>跳过了一步</b>。
+</p>
+
+<h3>9d.3 真正的天花板：不是能耗，是<b>它分不干净</b></h3>
+
+<p>
+  这是这一节最该记住的一段，也是所有推崇冷冻法的文章都不愿意正面写的一段。
+</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:26%">情形</th><th style="width:22%">脱盐率</th><th style="width:20%">产水含盐</th><th>对照：饮用水上限 0.5 g·kg⁻¹</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>原料海水</td><td>—</td><td>35.0 g·kg⁻¹</td><td><span class="tag no">完全不合格</span></td></tr>
+    <tr class="diff"><td><b>单级冷冻</b>（文献实测口径）</td><td>50 %</td><td><b>17.50 g·kg⁻¹</b></td><td><span class="tag no">差 35 倍</span></td></tr>
+    <tr class="homo"><td><b>三效串联 MEFD</b>（2026 年最好的之一）</td><td>92.3 %</td><td><b>2.69 g·kg⁻¹</b></td><td><span class="tag no">仍差 5.4 倍</span></td></tr>
+    <tr class="same"><td><b>反渗透</b>单程</td><td>99.3 – 99.7 %</td><td>0.10 – 0.25 g·kg⁻¹</td><td><span class="tag ok">合格</span></td></tr>
+  </tbody>
+</table>
+
+<div class="warnbox">
+  <b>要把 35 降到 0.5，需要总去除率 98.57 %。</b><br>
+  单级 50 % 的话，得串 <b>7 级</b>（35 → 17.5 → 8.75 → 4.38 → 2.19 → 1.09 → 0.55 → 0.27）。
+  三效 92.3 % 的那套系统，本身就把「可作为其他淡化方法的<b>预处理</b>」写在结论里 ——
+  <b>写的人比转述的人诚实</b>。
+  <br><br>
+  这就是为什么冷冻法在工业上一直没替代 RO：<b>不是不知道它省，是它分不干净。</b>
+  能耗算得再漂亮，产水不能喝，就没有比较的资格。
+</div>
+
+<h3>9d.4 于是它该站的那一格：<b>浓水</b>，不是产水</h3>
+
+<p>
+  ⑨-ter 的结论是「钱在浓水不在产水」。把舒伯格的冷路线放到这一格里，它突然就活了 ——
+  因为<b>浓水本来就不需要达标</b>，只需要减量、成固体、好运输。
+</p>
+
+<p>
+  而且这里有一个真实的、被工业界公认的免费冷源：<b>LNG 气化冷能</b>。
+  液化天然气在使用前必须从 113 K 气化回常温，这一步释放 <b>830 kJ·kg⁻¹<sub>LNG</sub></b> 的冷量，
+  绝大多数接收站直接<b>用海水或空气把它扔掉</b>。
+</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:32%">口径</th><th style="width:24%">每 kg LNG 产水</th><th style="width:22%">折冷量</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>理论最大值（文献）</td><td>6.5 – 6.7 kg</td><td><b>128 kJ·kg⁻¹<sub>水</sub></b></td><td>忽略夹带、忽略换热温差</td></tr>
+    <tr class="diff"><td>实验台实测</td><td>2.0 kg</td><td><b>415 kJ·kg⁻¹<sub>水</sub></b></td><td>中间冷媒回路 R410A</td></tr>
+    <tr class="homo"><td><b>三效 MEFD 实测电耗</b></td><td>—</td><td><b>1.83 kWh·m⁻³</b></td><td>折 <b>6.59 kJ·kg⁻¹</b>，<b>比 RO 的 3.5 kWh·m⁻³ 还低一半</b></td></tr>
+  </tbody>
+</table>
+
+<div class="midbox">
+  <b>但这条账有一个残酷的前提：地理锁定。</b><br>
+  1.83 kWh·m⁻³ 这个数，<b>只在你旁边有 LNG 接收站 / 加注船 / 气化站时成立</b> ——
+  因为便宜的不是「冷冻」，是<b>那 830 kJ/kg 本来要扔掉的冷量</b>。<br>
+  没有免费冷能，就得自己开制冷机：COP 取 2.5，移走 334 kJ·kg⁻¹ 要 <b>37.1 kWh·m⁻³</b>，
+  是 RO 的十倍。<br><br>
+  <b>同一个技术，在 LNG 站边上是甜的，离开它立刻变苦。</b>
+  这不是技术问题，是<b>热力学记账方式</b>问题 —— 谁把「本来要扔掉的冷」算成零成本，谁就得出漂亮的数。
+</div>
+
+<h3>9d.5 三条他说对了，三条他说错了（逐条判）</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:32%">他的说法</th><th style="width:14%">判定</th><th>依据</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>① 淡化必须走冷却，不许加热</td><td><span class="tag ok">成立</span></td>
+      <td>火用成本 41.6 对 247.7 kJ·kg⁻¹，冷端省 <b>5.96 倍</b>。9d.2 复算。</td></tr>
+    <tr class="same"><td>② 海底确实存在淡水源</td><td><span class="tag ok">成立</span></td>
+      <td><b>但机制不同。</b>2026 年 IODP³ 第 501 航次首次直接取样证实：海底<b>近 200 m 厚</b>的淡化水层；波罗的海 Puck Bay 也实测到淡水排泄。但那是<b>陆源地下水</b>在古低海平面时期灌进去的，不是「深海海水自己把盐析出」。</td></tr>
+    <tr class="same"><td>③ 异种金属对（Ag/Zn/Cu）能改变水</td><td><span class="tag mid">部分成立</span></td>
+      <td>两种极性不同的金属同浸在水中，确实构成<b>电偶对</b>（galvanic couple）：产生微安级电流、局部 pH 漂移、微量溶出离子。这在电化学上是<b>确定存在的</b>。但量级是<b>微安</b>，不是他说的「生物磁性」——那个词没有定义、没有单位、不可测。</td></tr>
+    <tr class="diff"><td>④ 「深海 +4 ℃ 中心层通常是新鲜的」</td><td><span class="tag no">不成立</span></td>
+      <td>与大洋环流的基本事实冲突：深海盐度 34.7 g·kg⁻¹，比表层还稳。真正的「深海淡水」是<b>海底含水层里的陆源淡水</b>，不是海水本身变淡。他把两个不同的东西并成了一个。</td></tr>
+    <tr class="diff"><td>⑤ 「波罗的海几乎含可饮用水」是琥珀的功劳</td><td><span class="tag no">不成立</span></td>
+      <td>波罗的海盐度 <b>7 – 8 g·kg⁻¹</b>，是外海 35 的 <b>21 %</b> —— 它确实是「半淡水」，但原因是<b>地形封闭 + 大量河流注入 + 降水大于蒸发</b>，与琥珀无关。这属于<b>把相关性读成因果</b>。</td></tr>
+    <tr class="homo"><td>⑥ 「蒸馏水长期会起毒药的作用」</td><td><span class="tag no">不成立</span></td>
+      <td>蒸馏水缺矿物质、口感平淡、长期单一饮用不利于电解质平衡 —— 这是<b>营养学层面的不足</b>，不是「毒」。这句话在中文转述里被放大了，本页不采信。</td></tr>
+  </tbody>
+</table>
+
+<div class="warnbox">
+  <b>这张表说明的不是「舒伯格全错」，恰恰相反：</b>六条里三条半站得住，而站得住的那几条
+  <b>恰恰是最不神秘的那几条</b>（冷比热省、海底有淡水、电偶对真实）。<br>
+  站不住的，全是<b>他给现象配的那个解释</b>（琥珀、+4 ℃、毒）。
+  <b>这条规律在 ⑨-ter 的 Keely 对照里出现过一次：能被工程接住的是「几何与模态」，不是「增益」。</b>
+</div>
+
+<h3>9d.6 唯一值得花钱的那个实验：Repulsator 对照</h3>
+
+<p>
+  整套材料里，参数给得最全、最可能低成本复现的，就是第一个蛋形容器。把他给的参数抄成一张作业单：
+</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:22%">项</th><th>他给的值</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>容器</td><td><b>无釉陶器，尽可能蛋形</b>（不是金属、不是玻璃）</td></tr>
+    <tr class="diff"><td>原料</td><td>日晒良好的海水（或充分日晒 / 酸化的雨水）；<b>成败取决于太阳辐射与酸化程度</b></td></tr>
+    <tr class="same"><td>起始水温</td><td><b>+12 ℃ 至 +17 ℃</b></td></tr>
+    <tr class="diff"><td>添加物</td><td>极少量<b>银、锌、铜</b>屑（两种极性相反金属，比例凭经验）；少量立方褐煤、磷酸盐、镁；硫化水与少量硝酸钾可提高成品性能</td></tr>
+    <tr class="same"><td>工艺</td><td>密封、与光/热/外部空气绝缘；锥形双孔吸入隔膜造「生物真空」；静置至「幼年水」上浮</td></tr>
+  </tbody>
+</table>
+
+<div class="goodbox">
+  <b>判据只有三个数，而且必须有一个空白对照：</b><br>
+  ① 产水电导率（μS·cm⁻¹）　② 钠离子浓度（mg·L⁻¹）　③ 产水量（mL·d⁻¹）<br>
+  <b>对照必须同体积、同温、同光照、同静置时间，只换容器：</b>普通陶罐 / 玻璃瓶 / 塑料桶，各一只。<br><br>
+  <b>三种结果，三种含义：</b><br>
+  · 蛋形 <b>远优于</b> 对照 ⇒ 形状或有真贡献，下一步逐个换参数找是哪一个；<br>
+  · 蛋形 <b>约等于</b> 对照 ⇒ 那就是<b>太阳能蒸馏</b>（日晒 + 密闭 + 昼夜温差 ⇒ 蒸发–冷凝），
+    和蛋形无关。这在物理上是最可能的结果，也是最有价值的结果 —— <b>它一次性解释了全部「无味淡水」的传说</b>；<br>
+  · 蛋形 <b>明显更差</b> ⇒ 密封或回流有问题，先修装置再谈原理。
+</div>
+
+<p>
+  成本：几只陶罐 + 一堆海水 + 一支电导率笔，<b>几百元</b>；一周出结果。
+  <b>这是整套舒伯格体系里唯一一条你能自己判的命题</b> —— 其余四条要么没有参数，
+  要么要先建一台机器，才有资格被判。
+</p>
+
+<h3>9d.7 蛋形真正值钱的地方，不是「让水多走一点路」</h3>
+
+<p>
+  直觉上大家会说「蛋形让水流路径更长、更曲折」。这个说法经不起算：
+  取长短轴比 0.72 的蛋形截面，与它<b>等面积</b>的圆相比，周长只长 <b>2.02 %</b>。
+  2 % 解释不了任何事。
+</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:20%">长短轴比 b/a</th><th style="width:20%">面积</th><th style="width:20%">周长</th><th style="width:20%">等面积圆周长</th><th>周长比</th></tr></thead>
+  <tbody>
+    <tr class="same"><td>0.80</td><td>2.5133</td><td>5.6723</td><td>5.6199</td><td>1.0093</td></tr>
+    <tr class="diff"><td><b>0.72</b></td><td>2.2619</td><td>5.4394</td><td>5.3317</td><td><b>1.0202</b></td></tr>
+    <tr class="same"><td>0.70</td><td>2.1991</td><td>5.3824</td><td>5.2566</td><td>1.0239</td></tr>
+  </tbody>
+</table>
+
+<p>
+  <b>真正的差别是曲率，不是长度。</b>圆截面各点曲率相同；蛋形截面<b>尖端曲率大、钝端曲率小</b>，
+  沿周向是一个<b>连续变化的曲率场</b>。流体在曲率沿程变化的通道里，除了主流还会有<b>横向二次流</b>
+  —— 弯管里的 Dean 涡就是这个机制，蛋形只是把它变成「不对称的一对」。
+  二次流带来两件事：<b>横向输运</b>（把近壁的高盐浓度带进主流）和<b>局部高剪切</b>（打散浓度边界层）。
+  这两件事恰好是结晶/析盐过程最需要的。
+</p>
+
+<div class="midbox">
+  <b>这条和 ⑨-ter 是同一套语言。</b><br>
+  ⑨-ter 算出：<b>非圆截面 = 有确定的周向模态谱</b>，n = 24 的圆周模态对应 28.5 kHz、115 μm 空化核，
+  <b>波纹数 = 模态数 ⇒ 盘本身就是分布式换能器</b>。<br>
+  蛋形截面同理：<b>它的「波纹数」就是那一个凹痕</b> —— 一个确定的不对称扰动，把圆对称破成 m = 1，锁定的就是<b>最低阶周向模态</b>。
+  <b>舒伯格的蛋形是几何直觉对、机制命名错</b>：他说的是「冷搅拌」，算出来的是「曲率梯度 + 二次流」。
+</div>
+
+<div class="warnbox">
+  <b>最后一句必须写死，不然这一节会被读成背书：</b><br>
+  以上四条路线、六条判定、一个实验，<b>没有任何一条有第三方实测数据</b>。
+  「无味淡水」「山泉品质」都是他的<b>声称</b>，不是观测。
+  本节能站住的部分，全部是<b>热力学复算</b>（9d.2 / 9d.3 / 9d.4 / 9d.7）与
+  <b>现代文献的间接支持</b>（LNG 冷能、三效 MEFD、海底含水层）—— 那些都不需要舒伯格是对的。
+  <b>他要对，得靠 9d.6 那张对照表自己说话。</b>
+</div>
+
+<div class="midbox">
+  <b>与 anu 那一侧的接口</b>：本节只算「水的账」，没碰「力从哪来」。
+  若要看这套热声子通道放到 Leadbeater 的七层结构里站在哪一层、
+  以及「与 E4–E1 谐振 ⇒ 光速传热」这个说法为什么只能成立一半，
+  见 →
+  <a href="../../../anu与milnor7维流形/AAA_Leadbeater证据链.html#s8">Leadbeater 证据链 · ⑧ 与渠氏热超导的对位表</a>。
+  那边给的判据与本页同一条：<b>先量出来，再谈机制。</b>
+</div>
+
+
+<!-- ============ ⑨-quinquies ============ -->
+<h2 id="s9e">⑨-quinquies 三层配方：19 种物质、三颗雷，与四层设计语法</h2>
+
+<p>① 节只列了专利的层序大意。这一节把权利要求与实施例里的<b>化学物种</b>全部数清，
+然后做两件事：<b>把设计逻辑完整拆开</b>（这部分可以给），<b>把可操作细节扣住</b>（这部分不能给）。
+界线画在哪里，下面明说。</p>
+
+<h3>9e.1 严格口径：氧化物 9 种；宽口径：全部物质 19 种</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:16%">类别</th><th style="width:9%">种数</th><th>具体物质（按专利原文名）</th></tr></thead>
+  <tbody>
+    <tr class="same"><td><b>氧化物</b></td><td><b>9</b></td>
+      <td>过氧化钠 Na₂O₂ ／ 氧化钠 Na₂O ／ <b>氧化铍 BeO</b> ／ 氧化硼 B₂O₃ ／ 氧化钴 CoO ／
+        倍半氧化锰 Mn₂O₃ ／ 氧化铑 Rh₂O₃ ／ 氧化铜 CuO ／ <b>氧化镭 RaO₂</b></td></tr>
+    <tr class="homo"><td>重铬酸盐</td><td>6</td>
+      <td>重铬酸铝 ／ 重铬酸镁 ／ 重铬酸钙（三层通用）／ 重铬酸钾（二、三层）／
+        重铬酸钠（三层）／ 重铬酸银（三层）</td></tr>
+    <tr class="homo"><td>铬酸盐</td><td>1</td><td>铬酸锶（二、三层）</td></tr>
+    <tr class="homo"><td>碳酸盐</td><td>1</td><td>碳酸锶（二层）</td></tr>
+    <tr class="homo"><td>单质</td><td>2</td><td>经磁渗透处理的单晶硅粉末（三层）／ β-钛（二、三层）</td></tr>
+    <tr class="grp"><td colspan="3">合计 <b>19 种化学物质</b>；其中<b>真正的氧化物 9 种</b></td></tr>
+  </tbody>
+</table>
+
+<p><b>分层统计</b>（同一物质可跨层复现，所以三数之和大于 19）：</p>
+
+<div class="layers">
+  <div class="ly l1"><div class="n">第一层</div><div class="c">约 <b>6 种</b> —— 过氧化钠、氧化钠、氧化铍、氧化硼 + 重铬酸盐家族。<b>功能：表面重构 / 防腐</b></div></div>
+  <div class="ly l2"><div class="n">第二层</div><div class="c">约 <b>13 种</b> —— 最复杂的一层：钴 / 锰 / 铜的氧化物 + 变性氧化铑、氧化镭 + 锶的铬酸盐与碳酸盐 + β-钛，再叠加 BeO、B₂O₃ 与重铬酸盐家族。<b>功能：传输本体</b></div></div>
+  <div class="ly l3"><div class="n">第三层</div><div class="c">约 <b>12 种</b> —— 「黑粉」激发层：过氧化钠 + 变性氧化铑 / 氧化镭 + BeO、B₂O₃ + 磁渗透单晶硅，再加重铬酸盐家族。<b>功能：泵浦源</b></div></div>
+  <div class="ly sub"><div class="n">口径注</div><div class="c">各实施例是这套清单的<b>子集</b>；实施例 6 三层实际约用到 15 种。
+    「9 种」按去重化学物种计；若按字面条目数（变性氧化铑与氧化铑分列、两种重铬酸铝镁合并等），数字在 <b>17–21</b> 之间浮动。</div></div>
+</div>
+
+<div class="midbox">
+  <b>读这批文本时必须先修两处 OCR 讹误，否则会抄错东西：</b><br>
+  ① 某工序写「0.0–0.5 克<b>氧化铵</b>」—— 对照权利要求，应为「<b>氧化铍</b>」。铵与铍，一字之差，一个是化肥一个是 I 类致癌物。<br>
+  ② 变性工序里「形成<b>铑</b>的氧化物」出现在<b>碳酸镭</b>的段落 —— 应为「<b>镭</b>的氧化物」。<br>
+  <span class="cnt">这类错在 OCR 版专利里很常见，逐条按权利要求校正才敢引用。本页所有化学式均已按权利要求书口径写。</span>
+</div>
+
+<h3>9e.2 三颗雷：为什么配比、炉温曲线、装填顺序不能给</h3>
+
+<p>这不是"知识边界"，是<b>人身安全边界</b>。19 种物质里有三种的危险性不是玄学：</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:20%">物质</th><th style="width:30%">危害</th><th>在专利里的位置</th></tr></thead>
+  <tbody>
+    <tr class="diff"><td><b>氧化镭 RaO₂</b></td>
+      <td>强放射性。持续释放 α/γ 与<b>氡气</b>；氡是气体，会扩散、会累积。
+        「碳酸镭 + 纯铅粉焙烧变性」本质上是<b>敞口处理放射性物质并使其晶格转变</b></td>
+      <td>第二层（权利要求 5）、第三层（变性氧化镭）</td></tr>
+    <tr class="diff"><td><b>氧化铍 BeO</b></td>
+      <td><b>I 类致癌物</b>。粉尘引发铍肺（慢性铍病），<b>微克级吸入即可致敏</b>，且无特效解毒。
+        研磨、焙烧、装填，任何一步都会扬尘</td>
+      <td>第一、二、三层<b>反复使用</b></td></tr>
+    <tr class="diff"><td><b>过氧化钠 Na₂O₂</b></td>
+      <td>遇水<b>剧烈放热放氧</b>；与有机物摩擦可起火。是强氧化剂</td>
+      <td>第一层（防腐/重排）、第三层</td></tr>
+  </tbody>
+</table>
+
+<div class="warnbox">
+  <b>所以本页的原则是：设计语法全给，可操作细节一个不给。</b><br><br>
+  <b>不给的：</b>各组分克数配比、炉温曲线（升温速率/保温时长/气氛）、研磨粒度与顺序、装填顺序与压实密度、
+  变性工序的具体操作参数。<br>
+  <b>理由：</b>给出这些，等于教人在非受控环境里复现一个含放射性材料与 I 类致癌物的化工流程。
+  这不是知识分享，是制造事故。<br><br>
+  <b>给的：</b>四层功能结构、每层在物理上要解决什么问题、失效判据怎么读、
+  以及<b>如何用不含 Be/Ra 的替代体系去打同样的判据</b>。后者才是真正有用的东西。
+</div>
+
+<h3>9e.3 设计语法：这不是"散热涂层"，这是一个腔体</h3>
+
+<p>把三层 + 封管工序翻成波导语言，结构立刻清楚 ——
+<b>它要解决的是"怎么把振动关在腔里并让它自我维持"，不是"怎么把热导快"</b>：</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:14%">层</th><th style="width:24%">波导语言</th><th style="width:26%">专利原话</th><th>要解决的问题</th></tr></thead>
+  <tbody>
+    <tr class="same"><td><b>第一层</b></td><td><b>界面阻抗匹配</b></td><td>「让导管表面原子结构重新排列」</td>
+      <td>入射振动若在管壁被反射/散射掉，腔体就建不起来。这一层是<b>匹配层</b></td></tr>
+    <tr class="same"><td><b>第二层</b></td><td><b>谐振波导本体</b></td><td>「传递热量可与沿电线导电相比拟」</td>
+      <td>宽频通道。多组分盐 + 重金属 = 多种特征频率互相嵌套</td></tr>
+    <tr class="same"><td><b>第三层</b></td><td><b>泵浦源</b></td><td>「38℃ 以上被激发，介质本身变成发热器」</td>
+      <td>温差做泵浦。<b>阈值型</b>而非线性型 —— 这是最该被检验的一条</td></tr>
+    <tr class="homo"><td><b>封管 / 热极化</b></td><td><b>相位定标</b></td><td>「拔塞排蓝气；若逸出蓝光则粉末散失、必须重做」</td>
+      <td>腔体建成后要确认<b>单一相干态</b>，否则多模相位锁定失败</td></tr>
+  </tbody>
+</table>
+
+<p>这个对照还顺带解释了一件很妙的事：<b>为什么「无相变、无传质」的机制天然不依赖重力</b> ——
+因为谐振接力不需要回流，所以垂直与 20° 倾斜的温度分布趋势不变。这与专利自己的观察一致。</p>
+
+<p><b>关于蓝光，必须说清这是"重述"，不是"证明"：</b></p>
+
+<div class="midbox">
+  <b>可给出的解释：</b>若腔内已达单一相干态，则无杂气可排；若排塞时逸出<b>蓝气/蓝光</b>，
+  说明<b>粉末已部分散失</b>或<b>腔内仍是多模</b>，整个腔的相位基准失效 ⇒ 判废重做。
+  这套"以光学现象作失效指示"的做法，在工程上是成立的（相当于用等离子体发光判断真空度/杂质）。<br><br>
+  <b>不能给出的解释：</b>"蓝光 = 能量态到达更高阶的标志物"。这句话没有可测内容 ——
+  <b>它不能预言蓝光的波长、强度、出现阈值</b>。Keely 侧的"声致变色""蓝色场需上百次试验"同理。<br><br>
+  <b>判据：</b>可测的是<b>光谱</b>（峰位与强度随温度/压强的变化），不可测的是"阶"。
+  凡不能被光谱仪分辨的说法，都不该进实验记录。
+</div>
+
+<h3>9e.4 如果真要验证：三条安全的替代路径</h3>
+
+<p>验证型做法不是"复现这根管子"，而是<b>去打它的可分离预言</b>。而且全部可以用<b>不含 Be / Ra</b> 的体系做
+（专利本身就允许部分组分省略）：</p>
+
+<div class="steps">
+  <div class="step have"><div class="id">V1</div><div class="bd">
+    <b>38℃ 阈值：找"点燃"行为</b>
+    <p>用铬酸盐体系（无 Be、无 Ra）做<b>温度扫描</b>，测 dT/dt 或等效热导随温度的变化。
+    若存在<b>非线性跃变</b>（在某温度处斜率突增），机制主张成立一半；
+    若只是平滑的阿伦尼乌斯曲线，则"激发阈值"不成立。<b>成本：一个热台 + 两支热电偶。</b></p>
+  </div></div>
+  <div class="step have"><div class="id">V2</div><div class="bd">
+    <b>倾角无关性：45° 正是空白</b>
+    <p>专利与第三方测试只做了<b>垂直</b>与 <b>20°</b>。热虹吸模型在 ±90° 范围内会给出<b>明确的余弦依赖</b>；
+    谐振模型应<b>与倾角无关</b>。<b>加热端朝上 / 朝下 / 水平 / 45° 各测一遍，两条曲线的分叉点就是判决。</b>
+    <span class="cnt">这是最便宜、最有信息量的一次测量 —— 几乎零耗材。</span></p>
+  </div></div>
+  <div class="step have"><div class="id">V3</div><div class="bd">
+    <b>质能损耗：1000 小时称重</b>
+    <p>专利断言「12 万小时后，质量以每 32 小时约 0.5% 衰减、频率降 6%」。
+    这个数<b>太好测了</b>，而且算出来很吓人 —— 见 ⑩-bis 的复算。<b>成本：一台 0.1 mg 天平 + 1000 小时。</b></p>
+  </div></div>
+</div>
+
+<div class="goodbox">
+  <b>这三条的共同点：都不需要碰危险材料，都不需要相信任何机制，都只测"输入-输出"。</b><br>
+  这才是把一套"可以相信（it is believed）"式的文本，变成可判定命题的唯一路径。
+</div>
+
+<!-- ============ ⑩ ============ -->
+<h2 id="s10">⑩ 判决实验：六个，前三个不用买设备</h2>
+
+<h3>10.1 针对渠氏材料（判定 32000× 与「远端更热」）</h3>
+
+<div class="step mid">
+  <div class="id">E1</div>
+  <div class="bd"><b>测 k，并且必须报「本征」还是「等效」</b>
+    <p>方法：激光闪射法（ASTM E1461）测热扩散率 α，再乘 ρ·c<sub>p</sub> 得 k。
+    <b>关键不是测出多少，而是同时报出试样的「有效厚度」与「是否含工质」</b> ——
+    如果试样是空管 + 涂层，测出的必然是<b>等效 k</b>，那就不能与银的本征 429 直接比。</p>
+    <p class="cnt">判读：若报「本征 k」，则需与 ⅓·C·v·ℓ 的 ℓ 上限自洽（即 ℓ ≲ μm），否则数据不成立。</p>
+  </div>
+</div>
+
+<div class="step mid">
+  <div class="id">E2</div>
+  <div class="bd"><b>对称双向测温：一次实验定性「远端更热」</b>
+    <p>同一根管，热源先装 A 端、再装 B 端，其余条件不变，记录两端温差。<br>
+    <b>(a) 热泵/外功</b> ⇒ 反向也偏热；<b>(b) 测温误差</b> ⇒ 反向读数对称恢复；
+    <b>(c) 非平衡循环</b> ⇒ 反向有滞后与记忆。</p>
+    <p class="cnt">这个实验只需两个温度传感器 + 一个可换端的热源。<b>不需要任何专业设备。</b></p>
+  </div>
+</div>
+
+<div class="step mid">
+  <div class="id">E3</div>
+  <div class="bd"><b>200 MHz 到底有没有「相干振动」</b>
+    <p>方法：激光多普勒测振（LDV）带宽通常到 MHz 级不够；需用<b>压电薄膜传感器</b>或
+    <b>布里渊散射</b>。判据：<b>谱线是「一根线」还是「一片包络」</b> ——
+    前者是相干振动，后者是热噪声。<b>这一条直接决定 ⑤ 那道坎存不存在。</b></p>
+    <p class="cnt">若测到的是一片宽包络（宽度 ~MHz 以上），则「微粒子振动传热」= 热声子，不产生倍频。</p>
+  </div>
+</div>
+
+<div class="step mid">
+  <div class="id">E4</div>
+  <div class="bd"><b>热流密度上限 8000 kW/m² 需要多大的源</b>
+    <p>8000 kW/m² 是 8 MW/m²。若管子外表面积 0.1 m²，则需 <b>800 kW</b> 热源。
+    这个量级的源在实验室不难，但要<b>同时测准管壁温度</b>就很难（热电偶会被烧）。
+    <b>先问「用什么源」，再问「怎么测」。</b></p>
+  </div>
+</div>
+
+<h3>10.2 针对 Keely 侧的「倍频 / 热声子」假设（零成本）</h3>
+
+<div class="step have">
+  <div class="id">E5</div>
+  <div class="bd"><b>开管还是闭管 —— 肉眼判别能不能倍频</b>
+    <p>看管子两端是否通气。<b>开管</b>：气柱有 f₂ = 2f₁，倍频在几何上允许；
+    <b>闭管</b>：第二阶是 3f₁，<b>2f₁ 生不出来</b>。这一条不需要仪器，只需要一张照片。</p>
+    <p class="cnt">进一步：用扫频激励单根管，看第二个峰在 2f 还是 3f —— 一支麦克风 + 一个信号发生器即可。</p>
+  </div>
+</div>
+
+<div class="step have">
+  <div class="id">E6</div>
+  <div class="bd"><b>2ω 是否随 ω 锁定</b>
+    <p>激励频率从 f 扫到 1.05f，看 2ω 分量（以及它相对 ω 的相位）怎么变。<br>
+    <b>真倍频</b>：2ω 严格跟着 ω 走，相位差恒定。<br>
+    <b>两根独立管</b>：2ω 不动（因为它是另一根管的固有频率），相位漂移。</p>
+    <p class="cnt"><b>这是区分「倍频」与「两个音源」最直接的一个实验</b>，一支麦克风 + FFT 软件就够。</p>
+  </div>
+</div>
+
+<!-- ============ ⑩-bis ============ -->
+<h2 id="s10b">⑩-bis 专利数字体检：六个能当场算掉的断言</h2>
+
+<p>专利里有六个数字最常被引用。这一节不讨论"可不可能"，只做一件更基础的事：
+<b>把每个数字代进物理关系里，看它跟别的数字打不打架。</b>
+体检的好处是它不需要新实验 —— <b>只需要算。</b></p>
+
+<h3>10b.1 第一刀：2.3×10⁸ Hz 不是"分子振动"，差 5 个量级</h3>
+
+<p>专利原文写：「热源温度上升，振动频率也升高 —— 200℃ 时约 <b>2.3×10⁸ 次/秒</b>，
+350℃ 以上可达 <b>2.8×10⁸ 次/秒</b>」，并把这件事称为<b>分子振动</b>。这一句要分开验。</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:30%">假设的波速</th><th style="width:22%">对应波长 λ = v/f</th><th>相当于多少个晶格常数（0.543 nm）</th></tr></thead>
+  <tbody>
+    <tr><td>5000 m/s（钢中纵波）</td><td><b>21.7 μm</b></td><td>4.0 × 10⁴ 倍</td></tr>
+    <tr><td>15000 m/s（专利宣称传导速度）</td><td><b>65.2 μm</b></td><td>1.2 × 10⁵ 倍</td></tr>
+    <tr><td>343 m/s（空气）</td><td>1.49 μm</td><td>2.7 × 10³ 倍</td></tr>
+  </tbody>
+</table>
+
+<div class="warnbox">
+  <b>波长是晶格常数的四万倍 —— 这不可能是"分子振动"。</b><br><br>
+  · 真正的<b>分子振动</b>（红外活性）在波数 1000 cm⁻¹ 量级 ⇒ <b>3×10¹³ Hz</b>；<br>
+  · 晶体<b>光学支声子</b>（如 Si）在 <b>10¹²–10¹³ Hz</b> 量级；<br>
+  · <b>2.3×10⁸ Hz 比它们低 5.1 个数量级</b>，而它正好落在<b>声学显微镜</b>的工作频段（100 MHz–2 GHz）。<br><br>
+  <b>结论：这个数字描述的是介观/宏观的弹性振动（超声波），不是分子尺度振动。</b>
+  这不必然是造假 —— 它更可能是<b>术语用错</b>：作者把"介质的机械振动"写成了"分子振动"。
+  但后果很实在：<b>整套"分子振动频率倍增"的叙事，建立在一个用错的词上。</b><br>
+  <span class="cnt">顺带一句：如果真实频率是 2.3×10⁸ Hz 的声波，那它与 Keely 的 432 Hz 之间差 5.7 个数量级，
+  与"晶格带"之间差 5 个数量级 —— 它两头都不靠。这个"悬空"位置，正是本页 ③ 与 ③-bis 反复绕不开的结。</span>
+</div>
+
+<h3>10b.2 第二刀：频率随温度升高，但三个一阶效应全是负的</h3>
+
+<p>从专利给的两个点可以反解斜率：</p>
+
+<div class="eq">
+  df/dT = (2.8 − 2.3)×10⁸ / (350 − 200) = <b>3.33 × 10⁵ Hz/K</b>
+  　⇒　相对系数 (1/f)·df/dT = <b>1.45 × 10⁻³ /K</b>
+</div>
+
+<table class="tbl">
+  <thead><tr><th style="width:34%">对照物</th><th style="width:22%">频率/模量温度系数</th><th>方向</th></tr></thead>
+  <tbody>
+    <tr class="diff"><td><b>渠氏专利</b></td><td><b>+1.45 × 10⁻³ /K</b></td><td><b>升</b></td></tr>
+    <tr><td>金属弹性模量</td><td>约 −2 × 10⁻⁴ /K</td><td>降</td></tr>
+    <tr><td>石英晶振</td><td>约 −3 × 10⁻⁵ /K（拐点处可为零）</td><td>降</td></tr>
+  </tbody>
+</table>
+
+<p><b>为什么"降"是常态？</b>三个一阶效应全部指向同一个方向：热膨胀使<b>晶格常数变大</b>（频率降）、
+模量随温度<b>软化</b>（声速降、频率降）、原子的热振动幅度增大使<b>有效回复力减弱</b>（频率降）。
+<b>要得到"频率随温度升高"，必须有一个反常机制把它推翻</b> —— 唯一合法的候选是
+"激发态粒子数随温度增加，等效模式数增加"。<b>但专利没有给出这个机制。</b></p>
+
+<div class="midbox">
+  <b>这条不是判决，是一条"待补"：</b>专利描述的是<b>现象</b>（频率升高），缺的是<b>为什么</b>。
+  一个可做的实验是<b>超声扫频 vs 温度</b>：如果 2.3×10⁸ Hz 真是管内介质的共振峰，
+  它应该能被外部超声探头测到，并且峰位随温度<b>可逆移动</b>。这个测量一台阻抗分析仪就够。
+</div>
+
+<h3>10b.3 第三刀：0.5% / 32 小时 —— 这条算出来最吓人</h3>
+
+<p>专利原文：「使用 <b>12 万小时</b>后，介质质量开始以<b>每 32 小时约 0.5%</b> 的速度衰减，
+分子振动频率降低约 <b>6%</b>」。这句话有两种读法，结果差 <b>75 倍</b>：</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:26%">读法</th><th style="width:16%">1 年后剩余</th><th style="width:16%">2 年后</th>
+    <th style="width:16%">5 年后</th><th>与"工业应用"是否相容</th></tr></thead>
+  <tbody>
+    <tr class="diff"><td><b>A</b>　从投用起就算</td><td><b>25.4 %</b></td><td>6.43 %</td><td><b>0.10 %</b></td>
+      <td><b>完全不相容</b> —— 一年掉四分之三，五年基本没了</td></tr>
+    <tr class="same"><td><b>B</b>　12 万小时后起算<br><span class="cnt">= 先完好 13.7 年，之后快速失效</span></td>
+      <td>100 %</td><td>100 %</td><td>100 %</td>
+      <td><b>相容</b>，但给出一个明确寿命上限：<b>13.7 年</b></td></tr>
+  </tbody>
+</table>
+
+<div class="eq">
+  0.995<sup>8760/32</sup> = 0.995<sup>274</sup> = <b>0.2536</b>　　⇒　一年剩 25.4%
+</div>
+
+<div class="warnbox">
+  <b>读法 A 必须排除 —— 否则任何用过一年的产品都会报废，这与"有工业应用"直接矛盾。</b><br>
+  所以只能读 B：<b>标称寿命 12 万小时（13.7 年），之后以每 32 小时 0.5% 的速度快速衰亡。</b><br><br>
+  <b>而这个读法给出一个极其好测的预言：</b><br>
+  <span class="cnt">连续运行 <b>960 小时（40 天）</b> → 质量应剩 <b>86.0%</b>；<br>
+  若 12 万小时内不衰减，则 960 小时应<b>几乎不变（漂移 &lt; 0.1%）</b>。</span><br>
+  <b>两种答案差 140 倍，一台 0.1 mg 天平就能分辨。</b>这是全套材料里<b>最便宜、最有杀伤力的一个判决</b>。
+</div>
+
+<h3>10b.4 第四刀：0.1 mm/年 —— 这一条反而是自洽的</h3>
+
+<p>专利说管壁因分子振动<b>每年被磨掉约 0.1 mm</b>。把它和上一条放在一起：</p>
+
+<div class="eq">
+  12 万小时 = 13.70 年　⇒　累计减薄 0.1 × 13.70 = <b>1.37 mm</b>
+</div>
+
+<p>关键在于拿它跟<b>壁厚</b>比，而不是跟外径比 —— 常见管径的壁厚远小于外径：</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:24%">管规格（外径 × 壁厚）</th><th style="width:22%">13.7 年减薄</th>
+    <th style="width:22%">占壁厚</th><th>含义</th></tr></thead>
+  <tbody>
+    <tr class="diff"><td>φ 10 × 1.0 mm</td><td>1.37 mm</td><td><b>137 %</b></td><td>早已磨穿</td></tr>
+    <tr class="diff"><td>φ 16 × 1.5 mm</td><td>1.37 mm</td><td><b>91 %</b></td><td>接近磨穿</td></tr>
+    <tr class="homo"><td>φ 20 × 2.0 mm</td><td>1.37 mm</td><td>69 %</td><td>严重减薄</td></tr>
+    <tr class="same"><td>φ 25 × 3.0 mm</td><td>1.37 mm</td><td>46 %</td><td>明显减薄，尚可用</td></tr>
+  </tbody>
+</table>
+
+<p class="cnt">假设 0.1 mm/年 是<b>壁厚单向减薄</b>（若理解为直径缩小，数字减半，结论方向不变）。
+专利未给具体管径与壁厚，故此表按常见规格列示，<b>只用于判断量级</b>。</p>
+
+<div class="goodbox">
+  <b>这是本节唯一的正面结论，值得单独说：</b><br>
+  「每年磨 0.1 mm」与「12 万小时（13.7 年）寿命」<b>两个独立数字指向同一个终点</b> ——
+  按 1.37 mm 的累计减薄，<b>薄壁管（φ10×1.0、φ16×1.5）正好在 13–14 年磨穿</b>，
+  而厚壁管（φ25×3.0）只磨掉 46%、还没到临界。<b>换句话说：这套材料的寿命不是由"衰减"决定，而是由"壁厚"决定</b> ——
+  换更厚的管就能延长寿命，这与"质能转化导致的本征衰减"是两种完全不同的失效机制。<br>
+  <b>两个不同来源的数字落在同一量级，通常是真实长期观察的痕迹，而不是随手编的。</b><br><br>
+  所以这一条应当判为<b>「可信」</b>，并反过来支持读法 B：
+  这套材料的寿命确实在 <b>10 年量级</b>，不是"永久"。
+</div>
+
+<h3>10b.5 第五、六刀：15000 m/s 与 38℃</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:26%">断言</th><th style="width:26%">换算</th><th>状态</th></tr></thead>
+  <tbody>
+    <tr class="homo"><td><b>导热速度 15 000 m/s</b></td>
+      <td>= 钢中纵波声速的 <b>3.0 倍</b><br>= 光速的 <b>1/19 986</b></td>
+      <td><b>可测不可判。</b>它不是热扩散（那是抛物型，无"速度"），只能理解为<b>某种波前</b>。
+        要测就得用<b>时域脉冲 + 两端同时采样</b>，而不是稳态温差。见 ⑩</td></tr>
+    <tr class="homo"><td><b>38℃ 激发阈值</b></td>
+      <td>比人体体温高 1 K 左右</td>
+      <td><b>最该测的一条。</b>阈值型（有/无跃变）与线性型（平滑变化）在数据上<b>一眼可分</b>，
+        且不需要碰危险材料 —— 用铬酸盐替代体系即可。见 9e.4 的 V1</td></tr>
+  </tbody>
+</table>
+
+<h3>10b.6 体检小结：六条断言，三种命运</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:5%">#</th><th style="width:23%">断言</th><th style="width:18%">体检结果</th>
+    <th style="width:26%">判据</th><th>成本</th></tr></thead>
+  <tbody>
+    <tr class="diff"><td>1</td><td>2.3×10⁸ Hz 是"分子振动"</td><td><b>术语错</b>（差 5 个量级）</td>
+      <td>波长 vs 晶格常数、红外/Raman 谱带</td><td>零（已有数据）</td></tr>
+    <tr class="diff"><td>2</td><td>频率随温度升高</td><td><b>与三个一阶效应反号</b></td>
+      <td>超声扫频 vs 温度，看峰位可逆移动</td><td>阻抗分析仪</td></tr>
+    <tr class="same"><td>3</td><td>每 32 h 衰减 0.5%</td><td><b>须读作 B</b>（13.7 年寿命）</td>
+      <td>1000 h 称重：应剩 86% 或几乎不变</td><td>0.1 mg 天平</td></tr>
+    <tr class="same"><td>4</td><td>管壁每年磨 0.1 mm</td><td><b>自洽</b>（与 13.7 年同终点）</td>
+      <td>千分尺，定期量壁厚</td><td>几乎零</td></tr>
+    <tr class="homo"><td>5</td><td>导热速度 15 000 m/s</td><td><b>可测不可判</b></td>
+      <td>时域脉冲 + 双端同步采样</td><td>示波器 + 脉冲源</td></tr>
+    <tr class="homo"><td>6</td><td>38℃ 激发阈值</td><td><b>最该测</b></td>
+      <td>温度扫描找非线性跃变</td><td>热台 + 热电偶</td></tr>
+  </tbody>
+</table>
+
+<p class="cnt">六条里：<b>1 条判错（术语）</b>、<b>1 条反号（待补机制）</b>、<b>2 条自洽（可信）</b>、
+<b>2 条可测待测</b>。<b>没有一条是"明显造假"</b> —— 这个分布本身就是信息：
+它更像<b>一份真实观察被错误术语包了起来</b>，而不是凭空编造。</p>
+
+<!-- ============ ⑪ ============ -->
+<h2 id="s11">⑪ 结论</h2>
+
+<div class="warnbox">
+  <b>三句话总结这一页：</b><br>
+  ① <b>渠氏的东西是真的（有专利、有工业应用），但「32000×银」是等效量，不是本征量</b> ——
+  反推的声子自由程比物理上限大 <b>5.1 个数量级</b>。<br>
+  ② <b>「热声子 → 倍频」这条链少了一节</b>：热声子是宽谱随机相位的，<b>不能直接倍频</b>；
+  中间必须插一台「选模 + 受激放大」的机器（声子激光），否则要压 <b>10.5 个数量级</b> 的线宽。<br>
+  ③ <b>叠加涂层解决不了倍频问题</b>，因为一个是「传热」（允许非相干）、一个是「做功」（必须相干）——
+  <b>两件事不在同一根轴上</b>。但涂层在<b>热管理</b>上真有用。
+</div>
+
+<h3>那这个方向还值不值得走？—— 值，但要换一个落点</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:26%">原先的设想</th><th style="width:30%">物理上卡在哪</th><th>改成什么就通了</th></tr></thead>
+  <tbody>
+    <tr class="diff"><td>涂层提高 Keely 装置的「声子增益」</td><td>涂层改的是<b>传热</b>，不是声学增益</td>
+      <td>涂层用来<b>散热</b>（大振幅下的热管理）；增益用 2:1 内共振给</td></tr>
+    <tr class="diff"><td>热声子直接激发 200 MHz 并倍频</td><td>热声子宽谱（6.25 THz），无相位</td>
+      <td>先用<b>声子激光</b>选模相干化，再倍频</td></tr>
+    <tr class="homo"><td>用「三个八度」当倍频证据</td><td>三个八度 = 2³，需要 24 根管调出来</td>
+      <td>改看<b>开管/闭管</b>与 <b>2ω 是否随 ω 锁定</b>（E5/E6）</td></tr>
+    <tr class="same"><td>找「声音超导材料」</td><td>「超导」在声学里没有对应物</td>
+      <td>找<b>高 Q 声学腔</b>：Q = 10⁶ 就是「声学上的零电阻」的可用替身</td></tr>
+  </tbody>
+</table>
+
+<div class="goodbox">
+  <b>一句话给老师：这个设想里真正新、真正可做的东西，是「用热当泵去驱动一个 2:1 内共振」。</b><br>
+  它不是「给 Keely 加涂层」，而是<b>把 Keely 的管子换成「热声发动机 + 耦合梁」</b>：
+  热进 → 声功出 → 驱动 2:1 内共振 → 2ω → 慢流拍频成齿。
+  <b>这条路径上每一段都有现成器件，而且频率段正好落在他的音频区。</b>
+  它可能不叫「声音超导」，但它是一台<b>能用热驱动、能自己长出频率的机器</b>。
+</div>
+
+<!-- ============ ⑫ ============ -->
+<h2 id="s12">⑫ 出处、分级与核验</h2>
+
+<table class="tbl">
+  <thead><tr><th style="width:9%">编号</th><th style="width:55%">文献 / 来源</th><th style="width:11%">等级</th><th>用于本页</th></tr></thead>
+  <tbody>
+    <tr><td>[web_401]</td><td>Qu Yuzhi. <i>Superconducting heat transfer medium</i>. <b>US 6,132,823</b>，1997-10-24 申请，2000-10-17 授权。PCT/US1997/019554</td>
+      <td><span class="tag ok">A</span></td><td>① 三层配方原文、heat polarized、substrate 权利要求</td></tr>
+    <tr><td>[web_402]</td><td>《渠氏热超导管期待关注》，《人民日报》2004-09-15 第 15 版（杜京）；新浪转载</td>
+      <td><span class="tag mid">C</span></td><td>① 200 MHz 微粒子振动、远端高 3–5 ℃、3 万倍银、广州石化案例</td></tr>
+    <tr><td>[web_403]</td><td>「超导热管」词条，科普中国 / 百度百科（同一底稿）</td>
+      <td><span class="tag no">D</span></td><td>① 32000 倍银、−70~1700 ℃、8000 kW/m²、1400 天</td></tr>
+    <tr><td>[web_404]</td><td>山东华渠集团技术介绍（企业材料，2020s）</td>
+      <td><span class="tag no">D</span></td><td>① 「热增益」「分子震荡摩擦」、11 万小时、26 国授权</td></tr>
+    <tr><td>[web_405]</td><td>Lee J, et al. <i>Investigation of phonon coherence and backscattering using silicon nanomeshes</i>. Nat. Commun. <b>8</b>, 14054 (2017)</td>
+      <td><span class="tag ok">B</span></td><td>② Si 300 K：Λ<sub>U</sub> ≈ 300 nm；载热声子 ℓ 分布 100 nm–10 μm</td></tr>
+    <tr><td>[web_406]</td><td>Y.-M. Chang. <i>Coherent phonon spectroscopy of GaP Schottky diode</i>. Appl. Phys. Lett. <b>82</b>, 1781 (2003)</td>
+      <td><span class="tag ok">B</span></td><td>④ 路径 B：金属薄膜瞬态热吸收 → 相干 LA 波包</td></tr>
+    <tr><td>[web_407]</td><td>Wu X, et al. <i>Ultrafast dynamics of photoexcited coherent phonons in Bi₂Te₃ thin films</i>. Appl. Phys. Lett. <b>92</b>, 011108 (2008)</td>
+      <td><span class="tag ok">B</span></td><td>⑦ M1：1.84 THz → 3.68 THz 二次谐波，室温</td></tr>
+    <tr><td>[web_408]</td><td>Yousuf S M E H, Lee J, Shaw S W, Feng P X-L. <i>Phononic Frequency Combs in Atomically Thin NEMS via 1:1 and 2:1 Internal Resonances</i>. J. Microelectromech. Syst. <b>32</b>, 335 (2023)</td>
+      <td><span class="tag ok">B</span></td><td>⑦ M2：泵 48 MHz、齿距 45 kHz、<b>增益 80 dB</b>、线宽窄化 5000×、60 mV</td></tr>
+    <tr><td>[web_409]</td><td>Wang M, Hu Z, … Li B, Yang Q. <i>Taming Brillouin Optomechanics Using Supermode Microresonators</i>. Phys. Rev. X (2024-03-26)</td>
+      <td><span class="tag ok">B</span></td><td>⑥ 声子激光：10.4 GHz、<b>线宽 68.8 Hz</b>、阈值 <b>8.28 mW</b>、20 μm 腔</td></tr>
+    <tr><td>[web_410]</td><td>Polariton cascade phonon laser（2025），评述见 phonons2025.com</td>
+      <td><span class="tag no">D 预印本</span></td><td>⑥ 20/60/100 GHz 多模级联；量子效率 ~1；<b>T &lt; 100 K</b>；<b>缺直接声子测量</b></td></tr>
+    <tr><td>[web_411]</td><td>Blanc N, Ramon G Z. <i>Radiation-driven thermoacoustic energy conversion</i>. Appl. Therm. Eng. <b>246</b>, 122915 (2024)</td>
+      <td><span class="tag ok">B</span></td><td>④ 驻波 &lt;20% Carnot；行波 ~40%；理论 90%</td></tr>
+    <tr><td>[web_412]</td><td>LANL 驻波热声原型：7 kW 热 → 630 W 声功（1990s）</td>
+      <td><span class="tag mid">C</span></td><td>④ 实测基线 9.0%</td></tr>
+    <tr><td>[web_413]</td><td>Arora N, Ganesan A. <i>Phononic Frequency Combs in Twisted Bilayer TMD Heterostructures</i>. arXiv:2610.13825</td>
+      <td><span class="tag no">D 预印本</span></td><td>⑦ 倍频的正规表述：2:1 内共振 + 二次非谐 + 刚度调制</td></tr>
+    <tr><td>[web_414]</td><td>Mi C, Zhou J, Wang F, Jin D. <i>Thermally enhanced NIR–NIR anti-Stokes emission</i>. Nanoscale (2019)</td>
+      <td><span class="tag ok">B</span></td><td>④ 路径 A：声子辅助反斯托克斯、exp(−E/kT) 依赖</td></tr>
+    <tr><td>[web_415]</td><td>Grokipedia「Sound amplification by stimulated emission of radiation」综述条目</td>
+      <td><span class="tag no">D</span></td><td>⑥ SASER 普遍限制：效率 1–10%、低温需求、微瓦输出</td></tr>
+    <tr><td>[web_416]</td><td>广州中国科学院先进技术研究所 × 南方海上风电联合开发有限公司：珠海桂山岛柴油机缸套冷却水废热驱动海水淡化示范系统（2016）</td>
+      <td><span class="tag mid">C</span></td><td>⑨-bis：<b>4 效塔式 LT-MED / 60 t·d⁻¹ / 1000 kW 柴油机 / 除盐率 &gt; 99 % / 负荷 30–100 % / 寿命 15 年</b>；无同行评议、<b>无公开吨水成本</b></td></tr>
+    <tr><td>[web_417]</td><td>Sun Y, Shi D, Li W, Zhuo S, Wang Y, … Li Z. <i>Enhancing ion rejection rate in freeze desalination through vibrations</i>. <b>Desalination</b> 619, 119583 (2026, online 2025)</td>
+      <td><span class="tag ok">B</span></td><td>⑨-bis 热法能耗基准（1.5–3.5 kWh 电 + 42.7–62.6 kWh 热 / m³）；振动助冷冻脱盐：实验 0.5–2.0 mm / 10–100 Hz，两次循环后离子排斥率 &gt; 98.2 %</td></tr>
+    <tr><td>[web_418]</td><td>Wang Y, Shi D, Huang B, Li Z. <i>Effects of Mechanical Vibration on the Ice Growth Rate</i>. <b>J. Phys. Chem. B</b> 130(11), 3187–3192 (2026)</td>
+      <td><span class="tag ok">B</span></td><td>⑨-bis：冰生长速率对振动频率非单调，在接近氢键本征频率时最小 ⇒「振动不是越强越好」</td></tr>
+    <tr><td>[web_419]</td><td>Minnaert M. <i>On musical air-bubbles and the sounds of running water</i>. <b>Philosophical Magazine</b> Ser. 7, 16(104), 235–248 (1933)</td>
+      <td><span class="tag ok">A</span></td><td>⑨-ter 9c.3：气泡本征频率 f₀ = (1/2πR)·√(3γp/ρ) ⇒ 本页复算常数 3.286 m·s⁻¹</td></tr>
+    <tr><td>[web_420]</td><td>Jyoti K.K., Pandit A.B. <i>Water disinfection by acoustic and hydrodynamic cavitation</i>. <b>Biochemical Engineering Journal</b> 7(3), 201–212 (2001)</td>
+      <td><span class="tag ok">B</span></td><td>⑨-ter 9c.1 / 9c.4：水力空化与声空化的能量效率差异；空化作为<b>物理消毒</b>（无消毒副产物）</td></tr>
+    <tr><td>[web_421]</td><td>Leissa A.W. <i>Vibration of Plates</i>. NASA SP-160 (1969)</td>
+      <td><span class="tag ok">A</span></td><td>⑨-ter 9c.4：圆板弯曲模态频率 f<sub>n</sub> = (α²/2π)·√(D/ρ<sub>s</sub>h)/R² 与 n 阶圆周模态</td></tr>
+    <tr><td>[web_422]</td><td>Baccioli A. 等（LNG 冷能利用综述，含冷冻淡化章节）；<i>Environmental Sciences Proceedings</i> 6(3), 43 (2023)</td>
+      <td><span class="tag ok">B</span></td><td>⑨-quater 9d.4：凝固潜热 335 J·g⁻¹ 比汽化热 2260 J·g⁻¹ 低六倍以上；LNG 气化可提供 <b>830 J·g⁻¹</b> 冷量；中间冷媒产水实测 2.0 kg/kg<sub>LNG</sub>；瓶颈在<b>冰晶与卤水的机械分离</b></td></tr>
+    <tr><td>[web_423]</td><td>LNG 冷能驱动多效冷冻淡化（MEFD）三效串联实验与优化研究，2026</td>
+      <td><span class="tag mid">C</span></td><td>⑨-quater 9d.3 / 9d.4：三效串联总脱盐率 <b>92.3 %</b>、电耗 <b>1.83 kWh<sub>e</sub>·m⁻³</b>；<b>注意：92.3 % 后产水仍含 2.69 g·kg⁻¹，高于饮用水 0.5</b></td></tr>
+    <tr><td>[web_424]</td><td>IODP³-NSF 第 501 航次（2025 海上 / 2026 岸上分析），GEOMAR 新闻稿 2026-02-04</td>
+      <td><span class="tag ok">A</span></td><td>⑨-quater 9d.5②：首次直接取样证实海底<b>近 200 m 厚</b>的淡化水层 ⇒「海底有淡水」成立，但成因是<b>陆源地下水</b></td></tr>
+    <tr><td>[web_425]</td><td>Matciak M. 等. <i>Pockmarks and associated fresh submarine groundwater discharge in Puck Bay, southern Baltic Sea</i>. <b>Sci. Total Environ.</b> 942, 173617 (2024)</td>
+      <td><span class="tag ok">B</span></td><td>⑨-quater 9d.5⑤：波罗的海实测海底地下水排泄 0.0153–0.18 L·m⁻²·h⁻¹、盐度降 0.12 PSU ⇒ 低盐是<b>地形+河流+降水</b>所致，与琥珀无关</td></tr>
+  </tbody>
+</table>
+
+<p class="cnt" style="margin-top:10px">分级口径：<b>A</b> = 原始文本可查；<b>B</b> = 同行评议已发表；
+<b>C</b> = 报道/现场考察，无同行评议；<b>D</b> = 转述或预印本，只作参考。</p>
+
+<div class="midbox">
+  <b>本页的自我限制（请老师核这几条）</b><br>
+  ① <b>渠氏的所有性能数字都是 D 级</b>。本页没有把它们当已知量代入任何计算；
+  凡是反推（ℓ = 5.15 mm、5.1 个数量级），用的都是「假设这个数是真」的<b>条件推理</b>，结论是「若真则必然等效」。<br>
+  ② <b>「200 MHz」的物理身份未确认</b>。它可能指「涂层中某种振动的频率」，也可能只是「每秒 2 亿次」这一句话的字面换算。
+  本页按字面处理，并明确它与热声子差 4.49 个数量级。<br>
+  ③ <b>「heat polarized」的工艺细节未见公开</b>。本页推测它是驻极体式极化，属推测，已在 1.1 的框内标明。<br>
+  ④ <b>Keely 的管长与开闭条件本页不知道</b>。⑦ 7.2 给的是判据（开管 39.7 cm / 闭管 19.8 cm），不是实测。
+  若老师有 09 页的原始管长数据，代入即可得结论。<br>
+  ⑤ 极化激元级联声子激光（[web_410]）<b>只有光学测量、无直接声子测量</b>，本页只用其设计思想，不作已证实引用。
+</div>
+
+<div class="foot">
+  <p>本页为 K 系列第 8 篇，接在 <a href="K7_声子梳_器件机理与Keely逐项对照.html">K7 声子梳</a> 之后；
+  频率梳总论见 <a href="K5_频率梳前沿_从锁模激光到声子梳.html">K5</a>，
+  术语对照见 <a href="K6_术语对照_Keely与现代科学.html">K6</a>。</p>
+  <p>数字以各文献原文为准；标 C 的复算由 <span class="cnt">_build/verify.py</span> 独立核验。</p>
+  <p>⑨-bis 的热力学与成本复算由 <span class="cnt">_build/verify_desal.py</span> 独立重跑；⑨-ter 的频率、摩擦功率、压力预算与起电功率由 <span class="cnt">_build/verify_cav.py</span> 独立重跑。两个脚本都不读页面 JS，只重算数字。⑨-quater 的火用成本、脱盐级数、LNG 冷量账与蛋形几何由 <span class="cnt">_build/verify_schau.py</span> 独立重跑。</p>
+  <p><a href="keely核心技术与现代声子物理技术对比.html">← 返回总入口</a> ·
+     <a href="09_Dynasphere振动几何_康普顿波长与超导交互详解.html">09 Dynasphere</a></p>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+(function(){
+  var cv = document.getElementById('cvLadder');
+  if(!cv) return;
+  var ctx = cv.getContext('2d');
+
+  /* 图 8-1（重画）——Keely 的频率阶梯。
+     ⚠ 旧版横轴是"频率"，柱高只用来错开标签，结果是"看不出阶梯感"。
+       新版横轴改成【阶梯级数 n】：因为每上一级乘 3，n 本身就是 log3(f/20kHz)，
+       于是"级差 1 / 2 / 4 / 8 / 16"这件事在图上直接可见，不用解释。
+     ⚠ canvas 没有 <sub>，下标一律写普通字符或中文。 */
+
+  var W = cv.width, H = cv.height;
+  var L = 82, R = W - 66;
+  var NMAX = 37;
+  var AX = 300;                       /* 轴线的 y */
+  var sc = (R - L) / NMAX;
+
+  function X(n){ return L + n * sc; }
+
+  function draw(){
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#fcfdff';
+    ctx.fillRect(0, 0, W, H);
+
+    cv.dataset.geom = JSON.stringify({ L:L, R:R, AX:AX, W:W, H:H, NMAX:NMAX, sc:sc });
+
+    /* ---- 分子级区域（n = 0..5）---- */
+    ctx.fillStyle = 'rgba(180,83,31,.07)';
+    ctx.fillRect(X(0) - 14, 120, X(5) - X(0) + 28, AX - 120);
+    ctx.strokeStyle = 'rgba(180,83,31,.35)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4,3]);
+    ctx.strokeRect(X(0) - 14, 120, X(5) - X(0) + 28, AX - 120);
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#a8541c';
+    ctx.font = 'bold 11.6px "Segoe UI",system-ui,sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText('分子六级：级差 ×3', X(0) - 10, 126);
+    ctx.font = '10.6px Consolas,monospace';
+    ctx.fillStyle = 'rgba(168,84,28,.85)';
+    ctx.fillText('1 : 3 : 9 : 27 : 81 : 243', X(0) - 10, 143);
+
+    /* ---- 氧化物晶格带（n 18.5–19.3）---- */
+    ctx.fillStyle = 'rgba(23,114,69,.10)';
+    ctx.fillRect(X(18.5), 120, X(19.4) - X(18.5), AX - 120);
+
+    /* ---- 绝对标定缺口（n = 6 → 18.5）---- */
+    ctx.fillStyle = 'rgba(179,38,30,.055)';
+    ctx.fillRect(X(6), 120, X(18.5) - X(6), AX - 120);
+
+    /* ---- 轴线 ---- */
+    ctx.beginPath();
+    ctx.moveTo(L - 18, AX);
+    ctx.lineTo(R + 10, AX);
+    ctx.strokeStyle = '#3b4552';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    /* ---- 刻度：每级一短齿，每 5 级标数 ---- */
+    for (var n = 0; n <= NMAX; n++) {
+      var xx = X(n);
+      var big = (n % 5 === 0);
+      ctx.beginPath();
+      ctx.moveTo(xx, AX);
+      ctx.lineTo(xx, AX + (big ? 9 : 5));
+      ctx.strokeStyle = big ? '#6b7683' : '#cfd6e0';
+      ctx.lineWidth = big ? 1.4 : 1;
+      ctx.stroke();
+      if (big && n <= 35) {
+        ctx.fillStyle = '#8a97a6';
+        ctx.font = '10.8px Consolas,monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(String(n), xx, AX + 13);
+      }
+    }
+
+    /* ---- 原子级的级差标注（2 / 4 / 8 / 16）---- */
+    var atomRungs = [6, 8, 12, 20, 36];
+    for (var a = 0; a < atomRungs.length; a++) {
+      ctx.beginPath();
+      ctx.arc(X(atomRungs[a]), AX, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#1b4f9c';
+      ctx.fill();
+      if (a < atomRungs.length - 1) {
+        var na = atomRungs[a], nb = atomRungs[a + 1];
+        var mx = (X(na) + X(nb)) / 2, half = (X(nb) - X(na)) / 2 - 10;
+        ctx.beginPath();
+        ctx.moveTo(mx - half, AX - 10);
+        ctx.lineTo(mx + half, AX - 10);
+        ctx.strokeStyle = 'rgba(27,79,156,.45)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(27,79,156,.85)';
+        ctx.font = '10px Consolas,monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('+' + (nb - na), mx, AX - 12);
+      }
+    }
+
+    /* ---- 锚点表 ----
+       side = +1 画在轴线【下方】，-1 画在轴线【上方】（canvas 的 y 向下长，别记反）。
+       row 不再手写：先量字宽，再贪心选一行 —— 上一版把 n=5 与 n=6 硬排成 row1/row2，
+       行距 24 px 装不下「主标 14 + 副标 11」两层，两个标签就粘成了一行。 */
+    var marks = [
+      { n: 0,    lab: '20 kHz',        sub: 'Keely 基准 I',   col: '#a8541c', side: 1 },
+      { n: 5,    lab: '4.86 MHz',      sub: '分子六级顶 VI',  col: '#a8541c', side: 1 },
+      { n: 6,    lab: '14.6 MHz',      sub: '原子第 1 细分',  col: '#1b4f9c', side: 1 },
+      { n: 8,    lab: '131 MHz',       sub: '第 2 细分',      col: '#1b4f9c', side: 1 },
+      { n: 12,   lab: '10.4 GHz',      sub: '声子激光实测',   col: '#177245', side: 1 },
+      { n: 36,   lab: '12.4 MeV',      sub: '阶梯顶 3.0e21',  col: '#a8541c', side: 1, dx: -26 },
+      { n: 8.38, lab: '200 MHz',       sub: '渠氏「微粒子」', col: '#b3261e', side: -1, big: true },
+      { n: 17.8, lab: '6.25 THz',      sub: 'kT/h · 热',      col: '#6b3fa0', side: -1 },
+      { n: 18.9, lab: '500–1080 cm⁻¹', sub: '氧化物晶格带',   col: '#177245', side: -1, dx: 16 },
+      { n: 22,   lab: '500 nm',        sub: '可见光',         col: '#6b7683', side: -1 },
+      { n: 33.7, lab: '1 MeV',         sub: '核尺度',         col: '#6b7683', side: -1 }
+    ];
+
+    var ROW0 = 46, ROWH = 34, GAPX = 10;
+    var layout = [];
+    marks.forEach(function(m){
+      ctx.font = (m.big ? 'bold 13px' : 'bold 11.6px') + ' "Segoe UI",system-ui,sans-serif';
+      var w = ctx.measureText(m.lab).width;
+      ctx.font = '10.4px Consolas,monospace';
+      var sw = ctx.measureText(m.sub).width;
+      m._w = Math.max(w, sw);
+      m._xc = X(m.n) + (m.dx || 0);
+    });
+    /* 每侧独立贪心分行：左右不会互撞才可共用一行 */
+    [1, -1].forEach(function(sd){
+      var rowEnd = [];                 /* 每行已占到的最右 x */
+      marks.filter(function(m){ return m.side === sd; })
+           .sort(function(a, b){ return a._xc - b._xc; })
+           .forEach(function(m){
+             var left = m._xc - m._w / 2;
+             for (var r = 0; r < 4; r++) {
+               if (rowEnd[r] === undefined || left > rowEnd[r] + GAPX) {
+                 m.row = r;
+                 rowEnd[r] = m._xc + m._w / 2;
+                 break;
+               }
+             }
+             if (m.row === undefined) { m.row = 3; }
+           });
+    });
+
+    marks.forEach(function(m){
+      var xx = m._xc;
+      var yy = AX + m.side * (ROW0 + m.row * ROWH);
+      /* 主标与副标各 14/12 px 高，副标一律朝【背离轴线】的一侧，给刻度数字让出 AX+13 那条带 */
+      var labBox = m.side > 0 ? [yy - 13, yy] : [yy, yy + 13];
+      var subBox = m.side > 0 ? [yy + 4, yy + 15] : [yy - 15, yy - 4];
+
+      /* 引线 */
+      ctx.beginPath();
+      ctx.moveTo(X(m.n), AX + m.side * 5);
+      ctx.lineTo(X(m.n), labBox[m.side > 0 ? 0 : 1] + m.side * 4);
+      ctx.strokeStyle = 'rgba(107,118,131,.45)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      /* 点 */
+      ctx.beginPath();
+      ctx.arc(X(m.n), AX, m.big ? 5.6 : 4.4, 0, Math.PI * 2);
+      ctx.fillStyle = m.col;
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      /* 文字 */
+      ctx.fillStyle = m.col;
+      ctx.font = (m.big ? 'bold 13px' : 'bold 11.6px') + ' "Segoe UI",system-ui,sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = m.side > 0 ? 'bottom' : 'top';
+      ctx.fillText(m.lab, xx, yy);
+      ctx.fillStyle = '#8a97a6';
+      ctx.font = '10.4px Consolas,monospace';
+      ctx.fillText(m.sub, xx, yy + m.side * 15);
+
+      layout.push({ n: m.n, lab: m.lab, sub: m.sub, side: m.side, row: m.row,
+                    x: xx, w: m._w, labBox: labBox, subBox: subBox });
+    });
+
+    /* 版面导出：检查脚本据此做【真实包围盒】互撞检测，不再靠"同行间距"猜 */
+    cv.dataset.layout = JSON.stringify({ AX: AX, layout: layout });
+    var maxRow = Math.max.apply(null, marks.map(function(m){ return m.row; }));
+    var gy = AX + ROW0 + (maxRow + 1) * ROWH + 6;
+    ctx.beginPath();
+    ctx.moveTo(X(6), gy);
+    ctx.lineTo(X(18.5), gy);
+    ctx.strokeStyle = '#b3261e';
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([5,4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    [[X(6), 1], [X(18.5), -1]].forEach(function(q){
+      ctx.beginPath();
+      ctx.moveTo(q[0], gy);
+      ctx.lineTo(q[0] + 6 * q[1], gy - 4.5);
+      ctx.lineTo(q[0] + 6 * q[1], gy + 4.5);
+      ctx.closePath();
+      ctx.fillStyle = '#b3261e';
+      ctx.fill();
+    });
+    ctx.fillStyle = '#b3261e';
+    ctx.font = 'bold 11.6px "Segoe UI",system-ui,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText('绝对标定缺口 12.5 级 = 6.0 个数量级（Keely 的「原子级」比真实原子振动低这么多）',
+                 (X(6) + X(18.5)) / 2, gy + 9);
+
+    /* ---- 底部说明 ---- */
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#6b7683';
+    ctx.font = '12px "Segoe UI",system-ui,sans-serif';
+    ctx.fillText('横轴 = 阶梯级数 n；频率 = 20 kHz × 3ⁿ（原子级起每级把上一级的跨度平方，所以级差越往上越大）。', L - 18, H - 30);
+    ctx.fillStyle = '#8a97a6';
+    ctx.fillText('蓝点 = 原子级五档 n = 6, 8, 12, 20, 36（其中 12、36 已被绿/橙锚点盖住）；红字 200 MHz 落在 n = 8.38，紧贴第 8 级。', L - 18, H - 12);
+  }
+
+  draw();
+})();
+</script>
+
+<section style="max-width:1060px;margin:0 auto;padding:10px 24px 80px;
+  font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;
+  color:#12161c;line-height:1.78;font-size:15px">
+
+  <h2 style="font-size:20px;margin:36px 0 10px;padding-top:20px;border-top:1px solid #dde3ec">
+    ⑥ 补记（2026-10-19）：渠玉芝资料库带来的三块新材料
+  </h2>
+  <p style="margin:8px 0">
+    这一节是后补的。前面几节只处理了 <b>US 6,132,823</b> 一件专利与"32000× 银"的数值问题；
+    查了《渠玉芝教授资料》资料库之后，有三块内容原来没有，补在这里，并各标一条判据。
+  </p>
+
+  <div style="margin:16px 0;padding:12px 16px;border:1px solid #d0e3d8;border-left:4px solid #17724a;
+    border-radius:10px;background:#f6fbf8">
+    <b style="color:#17724a">三块的证据等级不一样，先分开：</b><br>
+    <b>① 中国同族专利 CN1141213C</b> —— <b style="color:#17724a">可查（官方文本）</b><br>
+    <b>② 山东华渠集团的产业化</b> —— <b style="color:#17724a">可查（企业与项目材料）</b>，且是这批材料里<b>唯一有工程场合的</b><br>
+    <b>③「熵旋定律」理论</b> —— <b style="color:#9a6b12">待核（手稿公式，量纲未闭合）</b>
+  </div>
+
+  <h3 style="font-size:16.5px;margin:24px 0 8px">6.1　中国同族专利 CN1141213C（= ZL 97180042.1）</h3>
+  <table style="width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0">
+    <thead><tr style="background:#f7f9fd">
+      <th style="border:1px solid #dde3ec;padding:7px 10px;text-align:left;width:150px">项</th>
+      <th style="border:1px solid #dde3ec;padding:7px 10px;text-align:left">内容</th>
+    </tr></thead>
+    <tbody>
+      <tr><td style="border:1px solid #dde3ec;padding:7px 10px">授权公告号</td>
+        <td style="border:1px solid #dde3ec;padding:7px 10px"><b>CN 1141213C</b>　（发明专利说明书）</td></tr>
+      <tr><td style="border:1px solid #dde3ec;padding:7px 10px">专利号</td>
+        <td style="border:1px solid #dde3ec;padding:7px 10px;font-family:Consolas,monospace">ZL 97180042.1</td></tr>
+      <tr><td style="border:1px solid #dde3ec;padding:7px 10px">申请日</td>
+        <td style="border:1px solid #dde3ec;padding:7px 10px;font-family:Consolas,monospace">1997-10-24</td></tr>
+      <tr><td style="border:1px solid #dde3ec;padding:7px 10px">授权公告日</td>
+        <td style="border:1px solid #dde3ec;padding:7px 10px;font-family:Consolas,monospace">2004-03-10</td></tr>
+      <tr><td style="border:1px solid #dde3ec;padding:7px 10px">优先权</td>
+        <td style="border:1px solid #dde3ec;padding:7px 10px"><b>US 60/029,266</b>（1996-10-25）</td></tr>
+      <tr><td style="border:1px solid #dde3ec;padding:7px 10px">国际申请</td>
+        <td style="border:1px solid #dde3ec;padding:7px 10px"><b>PCT/US97/18876</b>（1997-10-24）</td></tr>
+    </tbody>
+  </table>
+  <div style="margin:12px 0;padding:11px 14px;border:1px solid #dde3ec;border-left:3px solid #2f6fb5;
+    border-radius:8px;background:#fbfaff;font-size:13.5px">
+    <b style="color:#2f6fb5">这条为什么值得单列</b><br>
+    优先权日 1996-10-25、PCT 申请 1997-10-24 —— 与本页前面只用到的 <b>US 6,132,823</b> 属于<b>同一族</b>。
+    也就是说：<b>它有中国同族授权，不是只在美国注册的一个孤立申请</b>。
+    这一点对"技术是否有实体"很重要，但对"32000× 是否成立"<b>毫无帮助</b>——
+    专利审查只看新颖性与权利要求，<b>不检验性能数字</b>。这两件事必须分开读。
+  </div>
+
+  <h3 style="font-size:16.5px;margin:26px 0 8px">6.2　产业化侧：山东华渠能源集团（这批材料里唯一有工程场合的部分）</h3>
+  <p style="margin:8px 0">
+    资料库里那份 33 MB 的《华渠集团传热项目介绍》给的是一家<b>真实存在的企业</b>，不是实验室口径：
+  </p>
+  <table style="width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0">
+    <thead><tr style="background:#f7f9fd">
+      <th style="border:1px solid #dde3ec;padding:7px 10px;text-align:left;width:130px">项</th>
+      <th style="border:1px solid #dde3ec;padding:7px 10px;text-align:left">内容</th>
+    </tr></thead>
+    <tbody>
+      <tr><td style="border:1px solid #dde3ec;padding:7px 10px">主体</td>
+        <td style="border:1px solid #dde3ec;padding:7px 10px"><b>山东华渠能源集团股份有限公司</b>
+          （全资：山东鹏耀能源、山东嘉豪恒泰、<b>山东熵恒传热科技</b>、德州传茂热能、山东庆云传热新材料工业园）</td></tr>
+      <tr><td style="border:1px solid #dde3ec;padding:7px 10px">技术</td>
+        <td style="border:1px solid #dde3ec;padding:7px 10px"><b>无机传热技术</b> + <b>相变热管技术</b>；
+          应用口径是<b>均温 / 散热 / 热交换</b></td></tr>
+      <tr><td style="border:1px solid #dde3ec;padding:7px 10px">应用领域</td>
+        <td style="border:1px solid #dde3ec;padding:7px 10px">石油、化工、冶金、电力、电子、军工、航空、<b>冻土防护</b></td></tr>
+    </tbody>
+  </table>
+  <div style="margin:12px 0;padding:11px 14px;border:1px solid #d0e3d8;border-left:3px solid #17724a;
+    border-radius:8px;background:#f6fbf8;font-size:13.5px">
+    <b style="color:#17724a">这一段的判据（重要）</b><br>
+    企业能供货、有项目案例，只证明<b>"这类器件在工程上能用"</b>，<b>不证明</b>它超过了导热物理的上限。
+    <b>无机传热 / 相变热管</b>本身是成熟的工程门类（热管早就在航天与电子散热里大量使用），
+    其等效导热系数做得很高是<b>正常的</b>——因为它是"两相工质搬运潜热"，不是"晶格传导"。
+    <br><br>
+    所以：<b>华渠的项目材料，恰恰把"32000×"这件事从"物理突破"拉回到"高效热管"。</b>
+    要主张突破，必须给出<b>与同尺寸常规热管的对照实验</b>（同温差、同工质、同几何），
+    而不是与"纯银"比。这一条，资料库里没有。
+  </div>
+
+  <h3 style="font-size:16.5px;margin:26px 0 8px">6.3　「熵旋定律」（ENTROPY ROTATION LAW）—— 先说结论：这是命名体系，还不是定量理论</h3>
+  <p style="margin:8px 0">
+    资料库中《熵旋定律.jpg》《渠公式汇总.pdf》给出渠教授自己的一套符号体系，主题写作
+    <b>「熵旋"S"微量方程式 Y₇」</b>。可辨认的形式大致是这几条（<b>下标因手稿/OCR 失真，待核</b>）：
+  </p>
+  <div style="margin:12px 0;padding:14px 16px;border:1px solid #dde3ec;border-radius:8px;
+    background:#f7f9fd;font-family:Consolas,monospace;font-size:14px;line-height:2">
+    S<sub>r</sub> = Q · N<sub>r</sub> / S<sub>r</sub><br>
+    H · (u₁ − u₂) / (Q · W<sub>r</sub>) = <b>W</b>　（"加强度量熵 S"）<br>
+    (H₁ − H₂) / (Q<sub>r</sub> · Q₂) = Q<br>
+    (C<sub>V</sub> − C<sub>P</sub>) / (C<sub>v</sub> · U<sub>r</sub>) = Q<br>
+    V₁P₂ / (S₁ · N<sub>r</sub>) = S − 0
+  </div>
+  <div style="margin:12px 0;padding:12px 16px;border:1px solid #efe0cf;border-left:4px solid #9a6b12;
+    border-radius:10px;background:#fffdf6;font-size:13.6px">
+    <b style="color:#9a6b12">量纲检查（这一节唯一能硬说的话）</b><br>
+    ① <code>S<sub>r</sub> = Q·N<sub>r</sub>/S<sub>r</sub></code> —— 左边是 S、右边分母也是 S，
+      <b>除非 S 是无量纲数，否则不闭合</b>；若 S 真是"熵"（J/K），这条式子自相矛盾。<br>
+    ② <code>H·Δu/(Q·W) = W</code> —— 左边量纲是 [H·Δu]/([Q][W])，右边是 [W]，
+      <b>只有给这些字母指定特定的无量纲化约定才能配平</b>，而约定没有在资料里写明。<br>
+    ③ <code>(C<sub>V</sub>−C<sub>P</sub>)/(C<sub>v</sub>·U<sub>r</sub>) = Q</code> —— 定压/定容热容之差是 <b>−R</b>（理想气体），
+      这里被写成等于一个"Q"，<b>Q 就不再是热量</b>，而是某个无量纲比值。<br><br>
+    <b>结论</b>：这套式子目前<b>不是可计算的物理方程</b>，而是<b>把若干热力学量按一种自定义的比值关系排在一起</b>。
+    它<b>没有给出任何可检验的新预言</b>（例如"某材料的 λ 应等于多少"），
+    也没有与标准热力学（Fourier 定律、Onsager 关系、熵产生率）做对接。
+    <br><br>
+    <b>但它不是"胡说"</b>：它试图表达的东西是清楚的——<b>热量传递里存在"旋"的分量</b>（非梯度驱动的部分）。
+    这个念头在正规文献里有对应物：<b>非平衡态热力学的"熵产生率"、以及热流中的涡旋分量（vorticity）</b>。
+    渠氏的贡献是把这件事<b>命名</b>了；缺的是<b>把名字写成方程</b>。
+  </div>
+
+  <h3 style="font-size:16.5px;margin:26px 0 8px">6.4　雾霾治理手稿：只有文稿，没有实测</h3>
+  <p style="margin:8px 0">
+    资料库另有《渠老手稿用于治理北京雾霾技术.jpg》一份手写稿。到目前为至，<b>只有这一张手稿</b>：
+    没有装置图、没有现场测试数据、没有第三方检测报告。
+  </p>
+  <div style="margin:12px 0;padding:11px 14px;border:1px solid #f0d6d2;border-left:3px solid #b3261e;
+    border-radius:8px;background:#fdf6f5;font-size:13.5px">
+    <b style="color:#b3261e">口径</b>：手稿属于"主张"，不属于"证据"。
+    若要把它写成可用结论，最低门槛是：<b>装置照片 + 进出风口 PM2.5 实测 + 风量 + 第三方复测</b>。
+    在这四样出现之前，本节只记录"存在这样一份手稿"，<b>不给效果评价</b>。
+  </div>
+
+  <h3 style="font-size:16.5px;margin:26px 0 8px">6.5　补完之后，这个人的材料应该怎么读</h3>
+  <table style="width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0">
+    <thead><tr style="background:#f7f9fd">
+      <th style="border:1px solid #dde3ec;padding:7px 10px;text-align:left;width:210px">材料</th>
+      <th style="border:1px solid #dde3ec;padding:7px 10px;text-align:left;width:110px">等级</th>
+      <th style="border:1px solid #dde3ec;padding:7px 10px;text-align:left">怎么用</th>
+    </tr></thead>
+    <tbody>
+      <tr><td style="border:1px solid #dde3ec;padding:7px 10px">US 6,132,823 / CN1141213C（同族）</td>
+        <td style="border:1px solid #dde3ec;padding:7px 10px"><b style="color:#17724a">可查</b></td>
+        <td style="border:1px solid #dde3ec;padding:7px 10px">证明"确有配方与申请"，<b>不证明性能</b></td></tr>
+      <tr><td style="border:1px solid #dde3ec;padding:7px 10px">华渠集团项目介绍</td>
+        <td style="border:1px solid #dde3ec;padding:7px 10px"><b style="color:#17724a">可查</b></td>
+        <td style="border:1px solid #dde3ec;padding:7px 10px">证明"器件能工程化"，<b>且暗示它属热管一族，不是晶格传导</b></td></tr>
+      <tr><td style="border:1px solid #dde3ec;padding:7px 10px">32000× 银</td>
+        <td style="border:1px solid #dde3ec;padding:7px 10px"><b style="color:#b3261e">未复现</b></td>
+        <td style="border:1px solid #dde3ec;padding:7px 10px">本页 §② 已用三条判据处理，结论不变</td></tr>
+      <tr><td style="border:1px solid #dde3ec;padding:7px 10px">熵旋定律</td>
+        <td style="border:1px solid #dde3ec;padding:7px 10px"><b style="color:#9a6b12">待核</b></td>
+        <td style="border:1px solid #dde3ec;padding:7px 10px">当"命名"看可以；当"方程"用不行（量纲未闭合）</td></tr>
+      <tr><td style="border:1px solid #dde3ec;padding:7px 10px">雾霾手稿</td>
+        <td style="border:1px solid #dde3ec;padding:7px 10px"><b style="color:#b3261e">仅主张</b></td>
+        <td style="border:1px solid #dde3ec;padding:7px 10px">四项最低门槛没过，不评价效果</td></tr>
+    </tbody>
+  </table>
+  <p style="margin:10px 0;font-size:13.6px;color:#46506a">
+    <b>一句话</b>：这个人手里<b>确实有东西</b>（两项同族专利、一家能做项目的公司），
+    <b>"32000×"和"熵旋定律"是两件还没过关的东西</b>——
+    前者缺对照实验，后者缺量纲。把这两件分开，剩下的部分反而站得住。
+  </p>
+
+  <h3 style="font-size:16.5px;margin:26px 0 8px">6.6　2026-10-23 增补：渠公式与三族实验台的来源与复算</h3>
+
+  <p style="margin:10px 0;font-size:13.6px;color:#46506a">
+    本节 ③-ter、⑦-bis、⑨-quinquies、⑩-bis 四节的原料来自知识库
+    <b>「keely 与渠公式」</b>的 6 条笔记（笔记体，2026-10 建立）。但这批笔记是<b>对话记录</b>，
+    不是出版物，因此<b>全部结论都重新算过一遍</b>。下表是逐项核对结果 ——
+    <b>其中有一条被复算否定，已就地更正，不以原说法为准。</b>
+  </p>
+
+  <table style="width:100%;border-collapse:collapse;font-size:13.2px;margin:12px 0">
+    <thead><tr style="background:#f7f9fd">
+      <th style="border:1px solid #dde3ec;padding:7px 9px;text-align:left;width:30px">#</th>
+      <th style="border:1px solid #dde3ec;padding:7px 9px;text-align:left;width:200px">笔记的说法</th>
+      <th style="border:1px solid #dde3ec;padding:7px 9px;text-align:left;width:120px">复算结果</th>
+      <th style="border:1px solid #dde3ec;padding:7px 9px;text-align:left">处置</th>
+    </tr></thead>
+    <tbody>
+      <tr><td style="border:1px solid #dde3ec;padding:7px 9px">1</td>
+        <td style="border:1px solid #dde3ec;padding:7px 9px">渠公式里 n₁、n₂ 只以乘积出现，全篇无 n₁²+n₂²</td>
+        <td style="border:1px solid #dde3ec;padding:7px 9px"><b style="color:#17724a">核实</b></td>
+        <td style="border:1px solid #dde3ec;padding:7px 9px">⟨5⟩⟨8⟩⟨20⟩⟨25⟩⟨26⟩ 五处逐字核对，<b>0 处平方和</b>。采信，见 3c.1</td></tr>
+      <tr style="background:#fff8f8"><td style="border:1px solid #dde3ec;padding:7px 9px">2</td>
+        <td style="border:1px solid #dde3ec;padding:7px 9px">1.16×10⁻³ 与 1/137 ≈ 7.3×10⁻³
+          <b>「不可通约，别往那边想」</b></td>
+        <td style="border:1px solid #dde3ec;padding:7px 9px"><b style="color:#b3261e">否定</b></td>
+        <td style="border:1px solid #dde3ec;padding:7px 9px"><b>漏了一个 2π：α/2π = 1.16141×10⁻³，与 1.16×10⁻³ 吻合 0.12%。</b>
+          故 ⟨11⟩ 在 Q₀ = e 时代数恒等于库仑常数 k<sub>e</sub>。原判断作废，见 3c.4</td></tr>
+      <tr><td style="border:1px solid #dde3ec;padding:7px 9px">3</td>
+        <td style="border:1px solid #dde3ec;padding:7px 9px">R<sub>y</sub>R<sub>z</sub> = R<sub>x</sub>²（几何中项）</td>
+        <td style="border:1px solid #dde3ec;padding:7px 9px"><b style="color:#17724a">核实并加强</b></td>
+        <td style="border:1px solid #dde3ec;padding:7px 9px">偏差 −0.026%；两个相邻比 5.973e4 与 5.970e4 只差 0.05%
+          ⇒ <b>实为公比 5.97×10⁴ 的等比数列</b>，"三明治"只是其推论。见 3c.3</td></tr>
+      <tr style="background:#fffdf5"><td style="border:1px solid #dde3ec;padding:7px 9px">4</td>
+        <td style="border:1px solid #dde3ec;padding:7px 9px">三族锁定实验：<b>「Keely 族会赢」</b></td>
+        <td style="border:1px solid #dde3ec;padding:7px 9px"><b style="color:#9a6b12">部分撤回</b></td>
+        <td style="border:1px solid #dde3ec;padding:7px 9px">总权重在 s=2 时<b>翻转</b>，原预言不稳健。
+          保留并强化"最低阶 3 vs 7"这一与指数无关的部分。见 7b.3–7b.4</td></tr>
+      <tr><td style="border:1px solid #dde3ec;padding:7px 9px">5</td>
+        <td style="border:1px solid #dde3ec;padding:7px 9px">φ 族最优逼近 8/5 = 1.600，误差 0.018 &gt; 容差 0.005</td>
+        <td style="border:1px solid #dde3ec;padding:7px 9px"><b style="color:#17724a">核实</b></td>
+        <td style="border:1px solid #dde3ec;padding:7px 9px">p,q≤12 全枚举确认；另补 1:φ² 最优仅 8/3（误差 0.049，更差）。见 7b.5</td></tr>
+      <tr><td style="border:1px solid #dde3ec;padding:7px 9px">6</td>
+        <td style="border:1px solid #dde3ec;padding:7px 9px">三层共 19 种化学物质（氧化物 9 种）</td>
+        <td style="border:1px solid #dde3ec;padding:7px 9px"><b style="color:#17724a">采信</b></td>
+        <td style="border:1px solid #dde3ec;padding:7px 9px">按权利要求书校正两处 OCR 讹误后录入，见 9e.1</td></tr>
+      <tr><td style="border:1px solid #dde3ec;padding:7px 9px">7</td>
+        <td style="border:1px solid #dde3ec;padding:7px 9px">「每 32 小时衰减 0.5%」（未做复利折算）</td>
+        <td style="border:1px solid #dde3ec;padding:7px 9px"><b style="color:#9a6b12">补充计算</b></td>
+        <td style="border:1px solid #dde3ec;padding:7px 9px">复利一年剩 <b>25.4%</b>，故只能读作"13.7 年寿命 + 之后快速失效"。
+          并由此得出 1000 h 称重判据。见 10b.3</td></tr>
+    </tbody>
+  </table>
+
+  <div style="background:#f4faf6;border:1px solid rgba(23,114,69,.28);border-left:3px solid #177245;
+       border-radius:8px;padding:11px 14px;margin:14px 0;font-size:13.4px;color:#46506a">
+    <b style="color:#177245">口径</b>：这批笔记<b>只作为"待核材料"使用，不作为引用来源</b>。
+    上表 7 项里 <b>4 项核实</b>、<b>1 项否定</b>、<b>1 项部分撤回</b>、<b>1 项补充计算</b>。
+    凡标"否定/撤回"之处，本页一律以<b>复算结果</b>为准，并保留原说法的痕迹以便回溯 ——
+    <b>这比悄悄改掉更有用：错在哪一步，本身就是信息。</b>
+  </div>
+
+<!-- ============ 13 · 2026-11-09 补充：从工程近似到严格理论 ============ -->
+<h2 id="s13">⑬ 补充（2026-11-09）：从工程近似到严格理论 —— 给本页加一层「可证伪边界」</h2>
+
+<div class="midbox">
+  <b>这一节的来历与性质。</b> 老师给的 ima 笔记／元宝分享《从工程近似到严格理论：两本书的跨度》
+  （格拉斯登 &amp; 爱德仑 1952 ／ 戴维森 &amp; Sykes 1957；15 屏、38 幅程序化 Canvas、S01–S35 来源索引）
+  已<b>字节原样全量归档</b>：<a href="AAA_从工程近似到严格理论_两本书的跨度.html">从工程近似到严格理论 · 两本书的跨度</a>
+  （193,900 B，md5 前 12 位 <code>cab1646c73cb</code>，零外部依赖单文件，白底）。
+  本节只把它<b>与渠氏材料直接相关</b>的结论压成一页速查，<b>不改 ①–⑫ 与「⑥ 补记」的任何既有判定</b>。
+  笔记里的公式绝大多数是 <b>④ 教学化重述</b>、工艺路线是 <b>⑤ 假设性工程推演</b>，
+  <b>不是新证据，不进入本页 [web_…] 来源链</b>。以下沿用笔记自己的五档角标：
+  ① 书目／原文／机构一手　② 后世评价·工具书·讲义　③ 口述转述与回忆　④ 教学化重述　⑤ 待核／出入／示意。
+</div>
+
+<h3>13.1 三档边界：把「像」与「是」分开 <span class="cnt">（笔记第 11 / 13 / 15 屏口径）</span></h3>
+<p>判据只有一条：<b>能不能写出守恒方程、给出权重，并预言「改一个点，结果怎么变」</b>。写得出的进物理，写不出的停在 ⑤ 图式相似。</p>
+<table>
+<thead><tr><th style="width:13%">档位</th><th style="width:27%">说法</th><th>判读依据／断在哪一步</th><th style="width:8%">确信度</th></tr></thead>
+<tbody>
+<tr class="same"><td><b>有公开依据</b></td><td>三层介质依次涂覆、热极化成型</td><td>US 6,132,823（2000-10-17）及同族 CN-1238721-A 权利要求书；K8 ① 与 ⑨-quinquies 已录：氧化物 9 种／全部物质 19 种</td><td>①</td></tr>
+<tr class="same"><td><b>有公开依据</b></td><td>第三层含多种金属氧化物＋重铬酸盐＋单晶硅</td><td>同一专利原文。「金属氧化物组合」这半个判断有依据；但专利只给介质分层，<b>未给「芯层／表层」的功能分工</b></td><td>①</td></tr>
+<tr class="homo"><td><b>可讨论类比</b></td><td>多层界面散射热声子；界面热阻按 AMM／DMM 算</td><td>凝聚态标准语言，多层界面确实散射声子；但「熵棒表面」的声子谱<b>未见实测公开</b>，且渠氏自己叫「熵旋同频共振」，不是声子／非谐性那套语言</td><td>④</td></tr>
+<tr class="homo"><td><b>可讨论类比</b></td><td>若有入射中子，可与晶格非弹性散射、慢化调制</td><td>这是两本书能提供的概念接口（散射核、能量相关项）；<b>不等于棒内真的有中子</b>，企业页标「无毒无放射」</td><td>④</td></tr>
+<tr class="homo"><td><b>可讨论类比</b></td><td>第二声／C–V 热波／弹道声子</td><td>有真实原型（超流氦 II 第二声 ≈20 m/s）；但银在 τ<sub>q</sub>≈10<sup>−11</sup> s 下有效尺度仅 x≈0.42 μm、时间窗 ≈100 ps，<b>宏观棒上修正早已退回傅里叶</b></td><td>④</td></tr>
+<tr class="diff"><td><b>无依据／冲突</b></td><td>芯层收束中子传输</td><td>中子不带电、穿透力强，常规多层介质不构成中子波导；与「无放射」在字面上张力很大。市面真有的<b>超镜中子导管</b>要接研究堆或散裂源、配真空准直屏蔽，是另一类装置</td><td>⑤</td></tr>
+<tr class="diff"><td><b>无依据／冲突</b></td><td>等温 ⇒ A 端瞬时到 B 端</td><td>稳态 ΔT = Q·R<sub>th</sub> → 0 说的是<b>温差</b>，「建立稳态所需时间」是另一件事；1 m 的因果下限 L/c = 3.34 ns 不可消除，热波示意 0.24 ms</td><td>⑤</td></tr>
+<tr class="diff"><td><b>无依据／冲突</b></td><td>整棒相干成单中子／单中子有「两极温度」</td><td>温度是系综量 1/T = ∂S/∂E；中子的自旋轴与磁矩是<b>电荷／磁矩的轴向结构</b>，不是温度梯度</td><td>⑤</td></tr>
+<tr class="diff"><td><b>无依据／冲突</b></td><td>「熵旋定律」那串链式等号</td><td>私定符号且无定义表、无量纲说明；K8 6.3 已判「命名体系，还不是定量理论」，这里细到量纲断口（见 13.2）</td><td>⑤</td></tr>
+</tbody>
+</table>
+
+<h3>13.2 对 K8 既有四节的补强 <span class="cnt">（只收紧口径，不推翻结论）</span></h3>
+<table>
+<thead><tr><th style="width:16%">原节</th><th style="width:24%">K8 既有判定</th><th>笔记补上的一条</th></tr></thead>
+<tbody>
+<tr><td><a href="#s2">② 32000× 银</a></td><td>三条硬判据：ℓ 反推 5.15 mm 比实测大 5.1 个量级；本征 k ≠ 等效 k；「远端更热」要指定机制</td><td><b>④</b> 稳态下 C–V 方程在 ∂q/∂t = 0 退回傅里叶定律，热导率与扩散率<b>完全不变</b>——换模型不会让稳态多导一点热，k<sub>eff</sub> 倍数就是 <b>1.00×</b>（银／银）。常被拿来当「倍数」的 t<sub>F</sub>/t<sub>CV</sub> = 2.4×10<sup>7</sup>（L=1 m）是<b>扩散特征时间与波前到达两个不同物理量相除</b>，且随 L 线性变化，不能当材料常数报。</td></tr>
+<tr><td><a href="#s9e">⑨-quinquies 三层配方</a></td><td>19 种物质、三颗雷（配比／炉温曲线／装填顺序不能给）</td><td><b>④</b> 界面越多热阻项越多：R<sub>total</sub> = ΣL<sub>i</sub>/k<sub>i</sub>A + ΣR<sub>K,j</sub>/A + R<sub>contact</sub>；而渠氏宣称 R<sub>th</sub>→0。<b>这是公开材料里最值得拿去做可复现实验的一处自相矛盾</b>。要让 R→0 只有几条路：晶格共格／外延、同位素纯化、单层压到 ℓ 以下进弹道区、或载流子相干跨界面。</td></tr>
+<tr><td>⑥ 补记 6.3 熵旋定律</td><td>这是命名体系，还不是定量理论</td><td><b>⑤</b> 三处具体断口：N<sub>r</sub>/S<sub>r</sub> = Q·N<sub>r</sub>/S<sub>r</sub> 直接要求 Q 无量纲且等于 1；理想气体 C<sub>V</sub>−C<sub>P</sub> = −R 恒为负，手稿里却等于正的 Q；(H₁−H₂)/(Q₁Q₂) 量纲是 1/能量，被同一条等号串成无量纲的 Q。<b>从「不可核验」细化到「量纲层面就不成立」</b>——但不说它是错的，只说无法还原成任何已知定律。</td></tr>
+<tr><td><a href="#s10">⑩ 判决实验 E1–E6</a></td><td>六个，前三个不用买设备</td><td><b>④</b> 再补两条更便宜、且能一次分开三档的：① 同一材质同截面、<b>只改棒长 L</b> 测阶跃延迟 Δt(L)：线性＝波动／弹道，平方＝傅里叶，Δt &lt; L/c＝先查时间同步、触发抖动与接触热阻伪影；② <b>交换冷热端</b> 测 γ = |Q<sub>A→B</sub>|/|Q<sub>B→A</sub>|，线性＋被动＋两端口＋无外场时 Onsager 倒易给出 γ ≡ 1.00，锥形／渐变几何做不出单向棒。</td></tr>
+</tbody>
+</table>
+
+<h3>13.3 六条可证伪判据速查 <span class="cnt">（都能写进规格书首页的「必报项」）</span></h3>
+<table>
+<thead><tr><th style="width:7%">#</th><th style="width:29%">判据</th><th style="width:32%">成立／判读条件</th><th>否证什么</th></tr></thead>
+<tbody>
+<tr><td>P1</td><td>Δt ∝ L 还是 ∝ L²</td><td>同材质、同截面、只改 L，阶跃加热后报<b>完整 ΔT(t) 曲线</b>；同步精度须优于 L/c（1 m ⇒ 3.34 ns）</td><td>有限波速／弹道 vs 傅里叶扩散；任何「无温差」单点报告都不可判</td></tr>
+<tr><td>P2</td><td>γ(ΔT, T<sub>mean</sub>) 全曲线</td><td>相同 |ΔT|、相同平均温度、同夹具与接触热阻，<b>只交换冷热端</b>；a=0 时必须 γ=1.00（笔记示范 a=0.004/K、ΔT=100 K、L₁=L₂=0.5 ⇒ γ=1.22）</td><td>要 γ≠1 必须破掉至少一条：k(T) 非线性／材料几何不对称并与非线性耦合／相变工质单向循环／有源泵外场</td></tr>
+<tr><td>P3</td><td>宏观相干态四条件</td><td>① 温度脉冲传播后<b>形状保持</b>而非扩散展宽；② Δt ∝ L；③ 共振腔出现离散第二声模式、低温 c₂→c₁/√3；④ 无任何 Δt &lt; L/c 报告且同步／接触热阻已单独标定</td><td>四条给不出，就停在 ⑤ 假设性示意，不写成器件机制图</td></tr>
+<tr><td>P4</td><td>Kn = ℓ/L 决定方程层级</td><td>ℓ = 3k/(C·v)；Kn ≪ 1 → 傅里叶；t ≲ 10τ<sub>q</sub> → C–V；更细才轮到 DPL／BDE／Guyer–Krumhansl，最终回到玻尔兹曼／蒙特卡洛</td><td>在宏观棒上直接套热波模型；τ<sub>q</sub> 不能当拟合参数随便调</td></tr>
+<tr><td>P5</td><td>接触热阻单独标定</td><td>四线法／防护热板分离 R<sub>contact</sub>；TDTR、3ω 覆盖皮秒—纳秒窗</td><td>接触热阻会<b>伪装成「样品热阻」</b>，也会伪装成「单向」</td></tr>
+<tr><td>P6</td><td>界面热阻逐项串联</td><td>R<sub>total</sub> = ΣL<sub>i</sub>/k<sub>i</sub>A + ΣR<sub>K,j</sub>/A + R<sub>contact</sub>，R<sub>K</sub> 按 AMM（Z=ρv）或 DMM（Debye 态密度）算并实测标定</td><td>「多层 ⇒ 热阻趋零」；层数 N 要做权衡（N↑ 界面数↑ 但单层厚度↓，存在最优 N）</td></tr>
+</tbody>
+</table>
+<div class="goodbox">
+  <b>最省钱的两条是 P1 与 P2。</b> 一条只改长度、一条只翻冷热端，都不需要买新设备，
+  却能一次把「波动／弹道／傅里叶」和「真整流／姿态虹吸／测量伪影」分开。
+  公开材料里<b>未见</b>渠氏熵棒的 Δt(L)、γ(ΔT, T<sub>mean</sub>) 曲线或翻转 180° 实验 ⑤；
+  若其宣称「单向」，最可能的经典解释是<b>热虹吸／工质单向循环</b>，而不是非互易材料或超光速。
+</div>
+
+<h3>13.4 一处书名勘误：别把两本书合并 <span class="cnt">（与渠氏材料无关，但与「中子输运」这个类比有关）</span></h3>
+<div class="warnbox">
+  杜祥琬口述转述里出现「格拉斯登的《中子输运理论》」，这是一个<b>合并过的书名</b> ③⑤：
+  《中子输运理论》(<i>Neutron Transport Theory</i>) 的作者是 <b>B. Davison</b>（with J. B. Sykes，Clarendon Press 1957，26 章／四部分）①；
+  格拉斯登（S. Glasstone）与爱德仑（M. C. Edlund）合著的是 <b>《原子核反应堆理论纲要》</b>
+  (<i>The Elements of Nuclear Reactor Theory</i>，Van Nostrand 1952；中译本和平译，科学出版社 1958，313 页) ①。
+  前者把输运方程当起点展开成解法谱系，后者把它压成能算的近似、输运理论只占第 14 章 ①②。
+  <b>两本书共享的是守恒方程与可核验截面数据，不是「熵旋」那套私定符号 → 只作层级对照，不作归并。</b>
+  顺带：笔记明确不列任何武器设计参数、临界质量或核材料数值；本页同样不列。
+</div>
+
+<h3>13.5 本节口径与互链</h3>
+<ul>
+  <li>归档页：<a href="AAA_从工程近似到严格理论_两本书的跨度.html">从工程近似到严格理论 · 两本书的跨度</a>（15 屏／38 Canvas／S01–S35，原样未改一字，含第 11 屏「渠氏热超导·熵棒遇上中子输运」、辨图 V1–V13、附「熵旋定律手稿辨读」与图版索引）。</li>
+  <li>市场侧：<a href="../23_热超导熵棒/SRI_P16269_渠氏定律管市场评估.html">SRI P16269 页</a>的落点不变——<b>市场评估不能回答物理问题</b>，它只回答「如果成立值多少钱」。</li>
+  <li>本节出现的数（3.34 ns、0.24 ms、2.4×10<sup>7</sup>、1.00×、γ=1.22、a=0.004/K、ΔT=100 K、x≈0.42 μm、100 ps、20 m/s、α<sub>银</sub>=1.74×10<sup>−4</sup> m²/s）均为笔记的 <b>④ 示意量级</b>，
+      取银 k=429 W/(m·K)、ρ=10490 kg/m³、c<sub>p</sub>=235 J/(kg·K)、v<sub>s</sub>=3650 m/s 复算，<b>不是渠氏器件的实测定值</b>，不进入 K8 证据链。</li>
+  <li>一句话：<b>本节不新增任何「渠氏材料成立」的证据，只把「要成立必须交出哪些曲线」写清楚。</b>
+      这与本页 ⑩「判决实验」、⑩-bis「数字体检」是同一条纪律 —— 错在哪一步，本身就是信息。</li>
+</ul>
+</section>
+
+</body>
+</html>

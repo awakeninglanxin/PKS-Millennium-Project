@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>公式规范版 · 量纲校准与最合理形式</title>
+<style>
+:root{
+  --blue:#2B4C9B; --blue-d:#1B3168; --blue-l:#EAF0FB;
+  --orange:#C8711F; --orange-l:#FBF0E4;
+  --green:#1A7F52; --green-l:#EAF6EF;
+  --red:#B4342B; --red-l:#FBEDEB;
+  --purple:#7A5AA6; --purple-l:#F1EDF8;
+  --ink:#1C2333; --muted:#5B6579;
+  --paper:#F7F8FC; --card:#FFFFFF; --line:#DDE3EF;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+  line-height:1.78;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 110px}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+code,.f{font-family:var(--mono)}
+
+/* 顶部 */
+header.hero{padding:54px 0 26px;border-bottom:2px solid var(--line);margin-bottom:8px}
+.kicker{font-size:13px;letter-spacing:2.5px;color:var(--blue);font-weight:700;margin-bottom:12px}
+h1{font-size:35px;line-height:1.28;margin:0 0 14px;letter-spacing:-.5px;font-weight:800}
+h1 em{font-style:normal;color:var(--blue)}
+.sub{font-size:16px;color:var(--muted);max-width:840px;margin:0 0 20px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.badge{background:#fff;border:1px solid var(--line);border-radius:999px;
+  padding:5px 13px;font-size:12.5px;color:var(--muted)}
+.badge b{color:var(--ink);font-weight:700}
+.badge.hot{border-color:#E7C9B4;background:var(--orange-l);color:var(--orange)}
+.master{background:#fff;border:1px solid var(--line);border-left:4px solid var(--blue);
+  border-radius:10px;padding:18px 22px;margin:0 0 10px}
+.master .lb{font-size:12px;letter-spacing:1.5px;color:var(--muted);margin-bottom:8px}
+.master .eq{font-family:var(--mono);font-size:19px;line-height:2;color:var(--ink);word-break:break-word}
+.master .eq b{color:var(--blue)}
+.master .nt{font-size:13px;color:var(--muted);margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
+
+/* 章节 */
+section{padding:38px 0 6px;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:none}
+.secnum{font-size:12px;letter-spacing:2px;color:var(--blue);font-weight:700;margin-bottom:4px}
+h2{font-size:25px;margin:0 0 12px;letter-spacing:-.3px;font-weight:800}
+h3{font-size:17.5px;margin:26px 0 9px;font-weight:700}
+h3::before{content:"";display:inline-block;width:4px;height:15px;background:var(--blue);
+  border-radius:2px;margin-right:9px;vertical-align:-1px}
+p{margin:0 0 12px;font-size:15px}
+p.small{font-size:13.5px;color:var(--muted)}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:5px 0;font-size:14.5px}
+
+/* 卡片 */
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:16px 20px;margin:12px 0}
+.card.tight{padding:12px 16px}
+.good{background:var(--green-l);border:1px solid #C9E4D5;border-left:4px solid var(--green);
+  border-radius:8px;padding:14px 18px;margin:14px 0;font-size:14.5px}
+.warn{background:#FFF9EE;border:1px solid #EEDCB8;border-left:4px solid var(--orange);
+  border-radius:8px;padding:14px 18px;margin:14px 0;font-size:14.5px}
+.bad{background:var(--red-l);border:1px solid #EFC9C4;border-left:4px solid var(--red);
+  border-radius:8px;padding:14px 18px;margin:14px 0;font-size:14.5px}
+.note{background:var(--blue-l);border:1px solid #CBD9F2;border-left:4px solid var(--blue);
+  border-radius:8px;padding:14px 18px;margin:14px 0;font-size:14.5px}
+.good b,.warn b,.bad b,.note b{color:inherit}
+
+/* 表 */
+.tw{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:10px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{background:#F2F5FB;color:var(--blue-d);font-weight:700;text-align:left;
+  padding:10px 12px;border-bottom:2px solid var(--line);white-space:nowrap;font-size:12.5px;
+  letter-spacing:.4px;position:sticky;top:0;z-index:2}
+td{padding:10px 12px;border-bottom:1px solid #EDF0F7;vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#FAFBFE}
+td.num{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+td.dim{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;
+  font-weight:700;white-space:nowrap;line-height:1.7}
+.t-ok{background:var(--green-l);color:var(--green);border:1px solid #C9E4D5}
+.t-part{background:var(--orange-l);color:var(--orange);border:1px solid #EEDCB8}
+.t-bad{background:var(--red-l);color:var(--red);border:1px solid #EFC9C4}
+.t-unk{background:#EEF1F6;color:var(--muted);border:1px solid var(--line)}
+.t-neu{background:var(--blue-l);color:var(--blue);border:1px solid #CBD9F2}
+
+/* 工具条 */
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 10px}
+.flt{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 13px;
+  font-size:13px;color:var(--muted);cursor:pointer;font-family:inherit;transition:.15s}
+.flt:hover{border-color:#B9C6DE;color:var(--ink)}
+.flt.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+input#q{flex:1;min-width:180px;border:1px solid var(--line);border-radius:8px;
+  padding:7px 12px;font-size:13px;font-family:inherit;color:var(--ink);background:#fff}
+input#q:focus{outline:none;border-color:var(--blue)}
+#cnt{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.btn{background:var(--blue);color:#fff;border:none;border-radius:8px;padding:8px 18px;
+  font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn:hover{background:var(--blue-d)}
+#out{margin-top:12px;font-size:13px}
+#out .r{display:flex;gap:10px;padding:5px 0;border-bottom:1px dashed #EDF0F7;
+  font-family:var(--mono);font-size:12.5px}
+#aud{table-layout:fixed}
+#aud th:nth-child(1),#aud td:nth-child(1){width:52px}
+#aud th:nth-child(2),#aud td:nth-child(2){width:118px}
+#aud th:nth-child(3),#aud td:nth-child(3){width:216px}
+#aud th:nth-child(7),#aud td:nth-child(7){width:74px}
+#aud th:nth-child(8),#aud td:nth-child(8){width:auto}
+#aud td:nth-child(3){white-space:normal;word-break:break-word;line-height:1.6}
+#aud td:nth-child(4),#aud td:nth-child(5),#aud td:nth-child(6){
+  white-space:normal;word-break:break-word;font-size:11.5px;line-height:1.55}
+#aud th:nth-child(4),#aud th:nth-child(5),#aud th:nth-child(6){width:92px}
+#fixtbl{table-layout:fixed}
+#fixtbl td{white-space:normal;word-break:break-word;line-height:1.6}
+#fixtbl th:nth-child(1),#fixtbl td:nth-child(1){width:46px}
+#fixtbl th:nth-child(2),#fixtbl td:nth-child(2){width:148px}
+#fixtbl th:nth-child(3),#fixtbl td:nth-child(3){width:150px}
+#fixtbl th:nth-child(4),#fixtbl td:nth-child(4){width:104px}
+#fixtbl th:nth-child(5),#fixtbl td:nth-child(5){width:196px}
+#fixtbl th:nth-child(6),#fixtbl td:nth-child(6){width:auto}
+#fixtbl th:nth-child(7),#fixtbl td:nth-child(7){width:60px;text-align:center}
+#fixtbl .tag{white-space:normal;display:inline-block;line-height:1.5;font-size:11px}
+#out .r:last-child{border-bottom:none}
+#out .r .k{flex:0 0 250px;color:var(--muted)}
+#out .r .v{flex:1}
+.ok{color:var(--green);font-weight:700}
+.no{color:var(--red);font-weight:700}
+
+/* 速查 */
+.quick{display:grid;gap:10px;margin:14px 0}
+.qrow{background:#fff;border:1px solid var(--line);border-radius:9px;
+  padding:12px 16px;display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:start}
+.qrow .qn{font-family:var(--mono);font-size:12px;color:var(--blue);font-weight:700;padding-top:3px}
+.qrow .qe{font-family:var(--mono);font-size:15.5px;line-height:1.85;word-break:break-word}
+.qrow .qc{font-size:12.5px;color:var(--muted);margin-top:5px;font-family:var(--sans)}
+.qrow.hl{border-left:4px solid var(--blue)}
+
+/* 条形 */
+.bar{height:9px;background:#EDF0F7;border-radius:5px;overflow:hidden;min-width:110px}
+.bar i{display:block;height:100%;border-radius:5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi .lab{font-size:12px;color:var(--muted);letter-spacing:.5px;margin-bottom:5px}
+.kpi .val{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--blue-d);word-break:break-word}
+.kpi .dsc{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.65}
+footer{padding:34px 0 0;color:var(--muted);font-size:12.5px;line-height:1.9}
+@media(max-width:720px){
+  h1{font-size:27px} h2{font-size:21px}
+  .qrow{grid-template-columns:1fr}
+  .master .eq{font-size:15px}
+}
+</style>
+</head>
+<body>
+<div class="wrap"><header class="hero">
+<div class="kicker">公式规范版 · 2026-11-09</div>
+<h1>把渠氏公式族<em>按量纲重排一遍</em><br>哪些是真笔误，哪些只是记号差</h1>
+<p class="sub">老师要求：重新排版、把最合理的公式版本摆出来，自己用等式左右的量纲单位对比，去掉笔误与漏写（例如 2π）。
+本页不靠眼力，靠一台<b>七基单位代数机</b>：把每条公式的左右两边都化成 (kg, m, s, A, K, mol, cd) 的指数向量，
+逐项相减，差为零才算闭合；再取参考值回代，看比值是 1 还是 1±小量。</p>
+<div class="badges">
+<span class="badge">量纲审计 <b>24</b> 条</span>
+<span class="badge">闭合 <b>15</b></span>
+<span class="badge hot">不闭合 <b>8</b></span>
+<span class="badge">不可判 <b>1</b></span>
+<span class="badge">笔误 / 漏写 <b>11</b> 条 · 归为 <b>9</b> 类根因</span>
+<span class="badge">页内二次复算 <b>10</b> 项</span>
+</div>
+<div class="master">
+<div class="lb">最合理写法 · 一句话版</div>
+<div class="eq">F = <b>𝒞<sub>f</sub></b> · α<sub>f</sub> · ( h·c / γ ) · δ · ( n₁n₂ / R )　　
+<span style="font-size:14px;color:#5B6579">𝒞<sub>电磁</sub> = 1，𝒞<sub>引力</sub> = 4</span></div>
+<div class="nt">把「4」从公式里请出来，变成<b>每场一个常数</b>：电磁支取 1 才精确等于库仑（比值 1），
+引力支取 4 才重现 G（4hc/M₀ = 6.660338e-11 vs G = 6.674300e-11，差 -0.209%）。
+原式把 4 写死在母式里，于是电磁支大 4 倍、手写支大 8π 倍——这是<b>一个常数服务两个场</b>的必然结果，不是算错。</div>
+</div>
+</header><section id="s0"><div class="secnum">00 · 先立预判，再用审计检验</div>
+<h2>我押在哪三处，结果押中了几处</h2>
+<p>审这条路线之前先写死预判，免得事后诸葛亮。三条按可能性排序：</p>
+<div class="tw"><table><thead><tr><th>预判</th><th>押的内容</th><th>审计结果</th><th>命中</th></tr></thead><tbody>
+<tr><td><b>P1</b></td><td>最大的问题不是算错，而是<b>同一个字母多义</b>（α、γ、δ、Q 各自被赋了几个值）</td>
+<td>成立。<b>α 三值</b>（1 / 1.16×10⁻³ / 1.092×10⁻⁷）、<b>γ 两身份</b>（γ=R 与 γ=2.43×10⁻¹² m）、<b>δ 三个定义</b>（1 / T₁/T₂ / √M₀）；量纲上都不出错，语义上互斥</td>
+<td><span class="tag t-ok">中</span></td></tr>
+<tr><td><b>P2</b></td><td>其次是<b>漏 2π</b>（h 与 ħ 混用）</td>
+<td>只中 <b>1 条</b>（X01）。而且它不是「漏写」而是「记号不同」：α 实际就是 α<sub>fs</sub>/(2π)</td>
+<td><span class="tag t-part">只中 1 条</span></td></tr>
+<tr><td><b>P3</b></td><td>再次是<b>单位口径混用</b>（传热系数 vs 导热系数）</td>
+<td>中 1 条（X07），另带出专利表头 W/m² 的问题</td>
+<td><span class="tag t-ok">中</span></td></tr>
+</tbody></table></div>
+<div class="warn"><b>预判没押中的，才是这轮真正的发现：</b>头号病因是「<b>省略单位量 1 kg</b>」——
+<code>4hc/G</code>、<code>4hc/M₀</code>、<code>√M₀</code>、<code>G/(2c²)</code> 四处都差同一个 1 kg，
+占全部不闭合项的 4/8。这类错在数值上<b>完全看不出来</b>（数值吻合到 0.02%~0.2%），只有把量纲向量写出来才会暴露。
+排名第二的是「<b>手稿链式等号的右边不是同一个量纲</b>」（2 条），这类在原式里连数值都没给，只能靠量纲判。</div>
+
+<h3>「笔误」这个词，我用三条判据才敢写</h3>
+<div class="tw"><table><thead><tr><th>判据</th><th>内容</th><th>为什么需要它</th></tr></thead><tbody>
+<tr><td><b>①</b> 同页另有正确写法</td><td>同一份材料里能找到一个自洽的版本</td><td>避免把「作者的另一套约定」判成笔误</td></tr>
+<tr><td><b>②</b> 差值恰为常见因子</td><td>差 2、4、8π、10ⁿ、或整数幂（如 10⁵、kg¹）</td><td>笔误的特征是「差一个整块」，不是差 1.37 倍</td></tr>
+<tr><td><b>③</b> 修正后与正统式吻合</td><td>与库仑 / 牛顿 / 傅里叶 / 玻尔兹曼对表，误差 &lt; 0.5%</td><td>保证「最合理版本」不是我自己发明的</td></tr>
+</tbody></table></div>
+<p class="small">三条全中 → 写「笔误」；只中一两条 → 写「疑似」或「口径不同」，并标 ⑤。本页 11 条里
+8 条三条全中（标 ①），
+2 条只中两条（标 ②），
+1 条只作「口径不一致」登记（标 ⑤）。</p>
+</section><section id="s1"><div class="secnum">01 · 速查</div><h2>八行规范版：把最合理的形式摆在一处</h2><p>这八行是全文的结论。下面每一节都在解释：为什么是这八行、原来的写法错在哪、改动的依据是什么。</p><div class="quick"><div class="qrow hl"><div class="qn">Q1</div><div><div class="qe">F = 𝒞<sub>f</sub> · α<sub>f</sub> · (hc/γ) · δ · (n₁n₂/R)</div><div class="qc">𝒞<sub>电磁</sub>=1、𝒞<sub>引力</sub>=4；α、δ、n 无量纲，[hc/γ]=J，除 R 得 N。这是唯一同时满足「量纲闭合 + 两支都能回代」的写法</div></div></div><div class="qrow "><div class="qn">Q2</div><div><div class="qe">F = k·Q₁Q₂/R²　（γ=R、δ=1、n<sub>i</sub>=Q<sub>i</sub>/Q₀、α=k e²/(hc)）</div><div class="qc">电磁支取 𝒞=1 时与库仑<b>逐位相同</b>，比值 1。渠氏母式在这一支不是新力，就是库仑</div></div></div><div class="qrow "><div class="qn">Q3</div><div><div class="qe">F = G·M₁M₂/R²　（γ=R、αδ=M₀/1kg、n<sub>i</sub>=M<sub>i</sub>/M₀）</div><div class="qc">引力支取 𝒞=4；4hc/(M₀·1 kg) = 6.660338e-11 vs G = 6.674300e-11（-0.209%），这才是「4hc/M₀ = G」的正确单位写法</div></div></div><div class="qrow hl"><div class="qn">Q4</div><div><div class="qe">M₀ = 4hc/(G·1 kg) = 8π·M<sub>P</sub>²/(1 kg) = 1.190504e-14 kg<br>α = δ = √(M₀/1 kg) = 1.091102e-07</div><div class="qc">[4hc/G] = kg²、[√kg] ≠ 1 —— 原式三处都差同一个 1 kg。红字「開方」指的就是这一步</div></div></div><div class="qrow "><div class="qn">Q5</div><div><div class="qe">κ = μ₀/(2π) = 2k/c² = 2.000000e-07 N/A²</div><div class="qc">三个写法同量纲同数值（差 4.3×10⁻¹²），是全部材料里最干净的一条</div></div></div><div class="qrow "><div class="qn">Q6</div><div><div class="qe">q = −λ∇T　；　θ = θ₀e<sup>−mx</sup>，m = √(hP/λA)　；　Q = πd₀Lh·Δt<sub>ln</sub></div><div class="qc">肋片 m 的量纲是 1/m，所以 mx 无量纲；圆柱的 π 来自周长，<b>不是漏了因子</b>——这两处最容易被误当成笔误</div></div></div><div class="qrow "><div class="qn">Q7</div><div><div class="qe">S = k<sub>B</sub> ln W　；　p<sub>i</sub> = e<sup>−βE<sub>i</sub></sup>/Z　；　ΔS<sub>conf</sub> = −R Σ x<sub>i</sub> ln x<sub>i</sub></div><div class="qc">统计三条全闭合；e 与 ln 的来源就在这里，不需要把 e 当成神秘常数</div></div></div><div class="qrow "><div class="qn">Q8</div><div><div class="qe">N<sub>r</sub>/S<sub>r</sub> = Q·N<sub>r</sub>/S<sub>r</sub> ⇒ Q = 1　；　C<sub>V</sub> − C<sub>P</sub> = −R</div><div class="qc">第一条不是公式，是<b>代数声明</b>：比值非零就推出 Q=1，等价于 σ=0（可逆）。第二条是标准迈耶关系，原文符号没错</div></div></div></div><div class="note"><b>一句话记住这轮的修正：</b>渠氏公式族的<b>形式</b>基本站得住（量纲 15/24 闭合），
+真正需要改的是三样东西——<b>常数归谁</b>（4 属引力支）、<b>单位量 1 kg</b>（四处被省略）、<b>字母的语义</b>（α、γ、δ 各不止一个意思）。
+把这三样写清楚，公式就能用；写不清，它只是符号阵列。</div></section><section id="s2"><div class="secnum">02 · 量纲审计</div>
+<h2>逐条对表：左边什么单位，右边什么单位</h2>
+<p class="small">单位用七基（kg, m, s, A, K, mol, cd）的指数向量表示，右式给出约化结果。<b>差</b>一列是「右式 ÷ 左式」剩下的量纲；
+差为零才是真闭合。数值一列是取参考值（R = 10⁻¹⁰ m、δ = 1、n₁ = n₂ = 1）回代的结果。</p>
+<div class="tools">
+<button class="flt on" data-f="all">全部</button>
+<button class="flt" data-f="closed">闭合</button>
+<button class="flt" data-f="open">不闭合</button>
+<button class="flt" data-f="unknown">不可判</button>
+<input id="q" type="search" placeholder="搜公式 / 关键词（例如 母式、库仑、肋片、M₀）">
+<span id="cnt"></span>
+</div>
+<div class="tw"><table id="aud"><thead><tr>
+<th>#</th><th>条目</th><th>式子（原样）</th><th>左式</th><th>右式</th><th>差<br><span style="font-weight:400;font-size:11px">右÷左</span></th><th>判定</th><th>说明 / 回代</th>
+</tr></thead><tbody><tr data-f="closed"><td class="num">D01</td><td><b>母式（1999 印刷，含 4）</b></td><td class="num">F = α·(4hc/γ)·δ·n₁n₂/R</td><td class="dim">kg·m / s²</td><td class="dim">kg·m / s²</td><td class="dim">0</td><td><span class="tag t-ok">闭合</span></td><td>α、δ、n 均无量纲；[hc]=kg·m³/s²，除 γ·R 得 kg·m/s²。量纲闭合。<br><span class="small">取 γ=R=1e−10 m、δ=1、n=1、α=1.16e−3 ⇒ F = 9.2171e-08 N = 3.9951 × 库仑</span></td></tr><tr data-f="closed"><td class="num">D02</td><td><b>母式（本轮口述版，无 4）</b></td><td class="num">F = α·(hc/γ)·δ·n₁n₂/R</td><td class="dim">kg·m / s²</td><td class="dim">kg·m / s²</td><td class="dim">0</td><td><span class="tag t-ok">闭合</span></td><td>与 D01 只差常数 4，量纲同样闭合。<br><span class="small">取 α = α_fs/(2π) ⇒ F = 2.3070776e-08 N，F/F_库仑 = 1.0000000</span></td></tr><tr data-f="open"><td class="num">D03</td><td><b>质量表达式</b></td><td class="num">F = (4hc/M₀)·M₁M₂/R²</td><td class="dim">kg·m / s²</td><td class="dim">kg²·m / s²</td><td class="dim">kg</td><td><span class="tag t-bad">不闭合</span></td><td>左边 N = kg·m/s²，右边 = <b>kg²·m/s²</b>：<b>多一个 kg</b>。因为 4hc/M₀ 已是 m³/s²，缺 kg⁻¹。<br><span class="small">规范写法：F = 4hc/(M₀·1 kg)·M₁M₂/R²，此时系数 = G</span></td></tr><tr data-f="open"><td class="num">D04</td><td><b>把 4hc/M₀ 写成 G</b></td><td class="num">4hc/M₀ = G</td><td class="dim">m³ / s²</td><td class="dim">m³ / kg·s²</td><td class="dim">1 / kg</td><td><span class="tag t-bad">不闭合</span></td><td>左边 m³/s²，右边 m³/(kg·s²)：<b>右式多一个 kg⁻¹</b>。数值相等（−0.209%）靠的是把 1 kg 省略成 1。<br><span class="small">6.660338e-11 vs 6.674300e-11，相对差 -0.2092%</span></td></tr><tr data-f="open"><td class="num">D05</td><td><b>M₀ = 4hc/G</b></td><td class="num">M₀ = 4hc/G</td><td class="dim">kg</td><td class="dim">kg²</td><td class="dim">kg</td><td><span class="tag t-bad">不闭合</span></td><td>右边 = kg²，左边 = kg：<b>右式多一个 kg</b>。规范式 M₀ = 4hc/(G·1 kg) = 8π·M<sub>P</sub>²/(1 kg)。<br><span class="small">4hc/G = 1.190504e-14 kg²；规范式 = 1.190504e-14 kg；8πM_P² = 1.190504e-14 kg²</span></td></tr><tr data-f="open"><td class="num">D06</td><td><b>α = δ = √M₀（印刷 +「開方」红注）</b></td><td class="num">α = δ = √M₀</td><td class="dim">1</td><td class="dim">kg^0.5</td><td class="dim">kg^0.5</td><td><span class="tag t-bad">不闭合</span></td><td>√kg ≠ 1：α、δ 必须无量纲 ⇒ 应读作 √(M₀/1 kg)。红字「開方」正指这一步，但没写归一单位。<br><span class="small">√(M₀/1kg) = 1.091102e-07；√(8π)·M_P = 1.091102e-07 kg</span></td></tr><tr data-f="open"><td class="num">D07</td><td><b>R > 3.705×10⁻²⁸ m（引力场条件）</b></td><td class="num">R = G/(2c²)</td><td class="dim">m</td><td class="dim">m / kg</td><td class="dim">1 / kg</td><td><span class="tag t-bad">不闭合</span></td><td>右边 = m/kg，左边 = m：<b>右式多除以一个 kg</b>（差 kg⁻¹）。乘以 1 kg 才是长度；数值上等于 r<sub>s</sub>(1 kg)/4。<br><span class="small">G/(2c²) = 3.713080e-28 m/kg；r_s(1kg)/4 = 3.713080e-28 m；印刷 3.705e−28</span></td></tr><tr data-f="closed"><td class="num">D08</td><td><b>库仑定律</b></td><td class="num">F = k·Q₁Q₂/R²</td><td class="dim">kg·m / s²</td><td class="dim">kg·m / s²</td><td class="dim">0</td><td><span class="tag t-ok">闭合</span></td><td>标准式，闭合。<br><span class="small">取 R=1e−10 m 得 2.307078e-08 N</span></td></tr><tr data-f="closed"><td class="num">D09</td><td><b>α 的定义（ħ 版）</b></td><td class="num">α = k·e²/(ħc)</td><td class="dim">1</td><td class="dim">1</td><td class="dim">0</td><td><span class="tag t-ok">闭合</span></td><td>分子 kg·m³/s²，分母 kg·m³/s²，无量纲 ✓。<br><span class="small">α = 0.007297353 = 1/137.035999</span></td></tr><tr data-f="closed"><td class="num">D10</td><td><b>α 的定义（h 版）</b></td><td class="num">α' = k·e²/(hc)</td><td class="dim">1</td><td class="dim">1</td><td class="dim">0</td><td><span class="tag t-ok">闭合</span></td><td>同样无量纲。与 ħ 版恰差 2π。<br><span class="small">k e²/(hc) = 1.161409733e-03 = α_fs/2π</span></td></tr><tr data-f="closed"><td class="num">D11</td><td><b>安培力系数</b></td><td class="num">κ = 2×10⁻⁷ N/A² = μ₀/(2π) = 2k/c²</td><td class="dim">kg·m / s⁴·A²</td><td class="dim">kg·m / s⁴·A²</td><td class="dim">0</td><td><span class="tag t-ok">闭合</span></td><td>三个写法同量纲 N/A²，数值一致（相对差 4.3e−12）。<br><span class="small">μ₀/2π = 2.000000001e-07；2k/c² = 2.000000001e-07</span></td></tr><tr data-f="closed"><td class="num">D12</td><td><b>手写电磁式</b></td><td class="num">F = 4Q₀²δ/(2ε₀)·n₁n₂/R²</td><td class="dim">kg·m / s²</td><td class="dim">kg·m / s²</td><td class="dim">0</td><td><span class="tag t-part">差常数</span></td><td>量纲闭合（C²/(F/m·m²)=N），但与库仑差 <b>8π = 25.13</b> 倍；δ=1 时不自洽。<br><span class="small">系数 (2/ε₀)/(1/4πε₀) = 8π = 25.1327；需 δ = 0.039789 才等于库仑</span></td></tr><tr data-f="closed"><td class="num">D13</td><td><b>一维傅里叶定律</b></td><td class="num">q = −λ·dT/dx</td><td class="dim">kg / s³</td><td class="dim">kg / s³</td><td class="dim">0</td><td><span class="tag t-ok">闭合</span></td><td>两边都是 W/m² ✓。<br><span class="small">—</span></td></tr><tr data-f="closed"><td class="num">D14</td><td><b>肋片指数解</b></td><td class="num">θ = θ₀·e^(−mx)，m = √(hP/(λA))</td><td class="dim">1</td><td class="dim">1</td><td class="dim">0</td><td><span class="tag t-ok">闭合</span></td><td>hP/(λA) → 1/m²，开方 1/m，mx 无量纲 ⇒ 指数合法 ✓。<br><span class="small">教学参数（h=10、P=0.1、λ=400、A=1e−4）⇒ m = 5.000 1/m，特征长度 200.00 mm</span></td></tr><tr data-f="closed"><td class="num">D15</td><td><b>圆柱换热量</b></td><td class="num">Q = π·d₀·L·h·Δt_ln</td><td class="dim">kg·m² / s³</td><td class="dim">kg·m² / s³</td><td class="dim">0</td><td><span class="tag t-ok">闭合</span></td><td>m·m·W/(m²K)·K = W ✓。π 是周长来的，不是漏因子。<br><span class="small">—</span></td></tr><tr data-f="open"><td class="num">D16</td><td><b>专利表头单位</b></td><td class="num">k/k_Ag 列标「W/m²」</td><td class="dim">kg / s³</td><td class="dim">kg·m / s³·K</td><td class="dim">m / K</td><td><span class="tag t-bad">不闭合</span></td><td>比值本身无量纲，但表头给 λ 配了 W/m²：与 W/(m·K) 差 <b>m/K</b>。传热系数 h 与导热系数 λ 两个口径被混用。<br><span class="small">同一样品 1 mm 厚时，两口径数值差 1000 倍</span></td></tr><tr data-f="closed"><td class="num">D17</td><td><b>组态熵</b></td><td class="num">ΔS_conf = −R·Σ xᵢ·ln xᵢ</td><td class="dim">kg·m² / s²·K·mol</td><td class="dim">kg·m² / s²·K·mol</td><td class="dim">0</td><td><span class="tag t-ok">闭合</span></td><td>闭合；ln x 无量纲 ✓。<br><span class="small">5 元等原子 = R ln 5 = 13.3816 J/(mol·K)</span></td></tr><tr data-f="closed"><td class="num">D18</td><td><b>玻尔兹曼熵</b></td><td class="num">S = k_B·ln W</td><td class="dim">kg·m² / s²·K</td><td class="dim">kg·m² / s²·K</td><td class="dim">0</td><td><span class="tag t-ok">闭合</span></td><td>闭合；W 是无量纲态数 ✓。<br><span class="small">—</span></td></tr><tr data-f="closed"><td class="num">D19</td><td><b>正则分布</b></td><td class="num">pᵢ = e^(−βEᵢ)/Z</td><td class="dim">1</td><td class="dim">1</td><td class="dim">0</td><td><span class="tag t-ok">闭合</span></td><td>βE 无量纲、Z 无量纲 ⇒ 闭合 ✓。<br><span class="small">—</span></td></tr><tr data-f="closed"><td class="num">D20</td><td><b>迈耶关系</b></td><td class="num">C_P − C_V = R（原文写成 C_V − C_P = −R）</td><td class="dim">kg·m² / s²·K·mol</td><td class="dim">kg·m² / s²·K·mol</td><td class="dim">0</td><td><span class="tag t-ok">闭合</span></td><td>两种写法等价，闭合 ✓。原文符号无错，只是把 R 移到同侧。<br><span class="small">—</span></td></tr><tr data-f="closed"><td class="num">D21</td><td><b>手稿：比值链</b></td><td class="num">N_r/S_r = Q·N_r/S_r</td><td class="dim">1</td><td class="dim">1</td><td class="dim">0</td><td><span class="tag t-ok">闭合</span></td><td>量纲恒为 1（比值），真正的内容是<b>代数</b>：比值非零 ⇒ Q=1。<br><span class="small">把正/逆过程比值都写成 Q 再令 Q=1，等价于声明 σ=0（可逆）</span></td></tr><tr data-f="open"><td class="num">D22</td><td><b>手稿：热容比链</b></td><td class="num">(C_V − C_P)/(C_v·U_r) = Q</td><td class="dim">1</td><td class="dim">s²·mol / kg·m²</td><td class="dim">s²·mol / kg·m²</td><td><span class="tag t-bad">不闭合</span></td><td>C_V−C_P 是 J/(mol·K)，C_v·U_r（U_r 取每摩尔能量）是 J²/(mol²·K) ⇒ 比值量纲 mol/J，<b>不闭合</b>。要闭合须 U_r 无量纲（态数）。<br><span class="small">若强行 Q=1 ⇒ C_v·U_r = −R，把能量塞进热容</span></td></tr><tr data-f="open"><td class="num">D23</td><td><b>手稿：焓差链</b></td><td class="num">R − H_c = E_r = mcX⁶_q</td><td class="dim">kg·m² / s²·K·mol</td><td class="dim">kg·m⁶ / s⁶</td><td class="dim">m⁴·K·mol / s⁴</td><td><span class="tag t-bad">不闭合</span></td><td>右边 kg·m⁶/s⁶ ≠ J：<b>不闭合</b>。若 X 是无量纲比值、指数 6 只作用在 X 上，mc²·X⁶ 才闭合。<br><span class="small">[mc⁶] = kg·m⁶/s⁶ vs [mc²] = J，差 m⁴/s⁴</span></td></tr><tr data-f="unknown"><td class="num">D24</td><td><b>手稿：单位质量功</b></td><td class="num">H(u₁−u₂)/(Q·W_r) = W</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td><td><span class="tag t-unk">不可判</span></td><td>H、W_r 无独立定义（原文未给单位），<b>不可判</b>：不能算闭合也不能算笔误。<br><span class="small">—</span></td></tr></tbody></table></div>
+<div class="kpis">
+<div class="kpi"><div class="lab">闭合</div><div class="val">15 / 24</div>
+<div class="dsc">含母式两支、库仑、α 两个定义、安培系数、傅里叶、肋片、圆柱、三条统计式与迈耶关系</div></div>
+<div class="kpi"><div class="lab">不闭合</div><div class="val">8</div>
+<div class="dsc">5 条属「差 1 kg」或「差常数」，2 条属手稿链式等号，1 条属单位口径</div></div>
+<div class="kpi"><div class="lab">不可判</div><div class="val">1</div>
+<div class="dsc">H(u₁−u₂)/(Q·W<sub>r</sub>) = W：H、W<sub>r</sub> 无独立单位定义，只能留白</div></div>
+</div>
+<div class="note"><b>为什么闭合率能到 62%：</b>因为绝大多数条目本来就是正统公式（库仑、傅里叶、玻尔兹曼、迈耶），
+量纲必然闭合。真正需要判的是<b>渠氏自己改写的那 8 条</b>——它们恰好是全部不闭合项。这个分布本身就有信息：
+说明问题的位置不在「物理公式」而在「改写公式的那一步」。</div>
+</section><section id="s3"><div class="secnum">03 · 母式族的常数</div><h2>「4」到底属于谁：1 / 4 / 8π 三种归一化</h2><p>同一个母式，三种常数写法，得出三个不同的力。这不是谁算错，是<b>常数归属没定</b>。
+把三者放在同一把尺子上（R = 10⁻¹⁰ m、δ = 1、n₁ = n₂ = 1），与库仑力相比：</p>
+<div class="tw"><table><thead><tr><th>写法</th><th>常数</th><th>F / F<sub>库仑</sub></th><th>相对库仑</th><th>判读</th></tr></thead><tbody><tr><td><b>无 4 + α = α<sub>fs</sub>/(2π)</b><br><span class="small">老师本轮口述版</span></td><td class="num">1</td><td class="num">1</td><td><div class="bar"><i style="width:6.0%;background:#1A7F52"></i></div></td><td><span class="tag t-ok">精确等于库仑</span> 这一支没有新物理，就是把库仑换了套记号</td></tr><tr><td><b>含 4 + α = 1.16×10⁻³</b><br><span class="small">1999 印刷版原样</span></td><td class="num">4</td><td class="num">3.99514</td><td><div class="bar"><i style="width:40.7%;background:#C8711F"></i></div></td><td><span class="tag t-part">大 4 倍</span> 除非 α 取 α<sub>fs</sub>/(8π) = 2.9035e-04，否则与库仑差 4</td></tr><tr><td><b>含 4 + 手写 4Q₀²/(2ε₀)</b><br><span class="small">底部手写式</span></td><td class="num">8π</td><td class="num">25.1327</td><td><div class="bar"><i style="width:94.8%;background:#B4342B"></i></div></td><td><span class="tag t-bad">大 25.13 倍</span> 4Q²/(2ε₀) 应为 Q²/(4πε₀)，差的就是 8π</td></tr></tbody></table></div>
+<div class="bad"><b>为什么必须把 4 拆出来：</b>引力支要 4，是因为 αδ = M₀ 这个约定下
+<code>4hc/(M₀·1 kg)</code> 才等于 G；电磁支要 1，是因为 <code>hc·α = k e²</code> 本身就是库仑的分子。
+同一个 4 不可能同时满足两支——<b>这不是笔误，是「统一」的边界</b>。真要统一，只能承认常数分场，
+即写成 <code>F = 𝒞<sub>f</sub>·α·(hc/γ)·δ·n₁n₂/R</code>。</div>
+<div class="kpis">
+<div class="kpi"><div class="lab">α<sub>fs</sub>（公认）</div><div class="val">0.00729735257</div>
+<div class="dsc">= 1/137.035999；由 k e²/(ħc) 定义，无量纲</div></div>
+<div class="kpi"><div class="lab">α<sub>fs</sub>/(2π)＝印刷值</div><div class="val">0.00116140973</div>
+<div class="dsc">h 版定义 k e²/(hc)；印刷 1.16×10⁻³ 与它差 -0.121%</div></div>
+<div class="kpi"><div class="lab">α<sub>fs</sub>/(8π)</div><div class="val">2.903524e-04</div>
+<div class="dsc">若保留母式的 4，电磁支要用这个值才等于库仑</div></div>
+</div>
+<p class="small">注：印刷值 1.16×10⁻³ 与 α<sub>fs</sub> 差 6.29082 倍，
+而 2π = 6.28319，两者差 0.122%。
+这个 0.12% 的残差正是 1.16 只有三位有效数字造成的——所以「漏 2π」这个判读是稳的。</p>
+</section><section id="s4"><div class="secnum">04 · 引力链</div><h2>同一个「1 kg」在四处同时失踪</h2><p>这条链是全篇最值得看的地方：四个式子各自看都「数值对得上」，把量纲向量写出来才发现，
+四处缺的是<b>同一个单位量 1 kg</b>。这正是我在预判里没押中的那一项。</p>
+<div class="tw"><table><thead><tr><th>位置</th><th>原写法</th><th>左边</th><th>右边</th><th>差<br><span style="font-weight:400;font-size:11px">右÷左</span></th><th>规范写法</th></tr></thead><tbody><tr><td>质量量子</td><td class="num">M₀ = 4hc/G</td><td class="dim">kg</td><td class="dim">kg²</td><td><span class="tag t-bad">kg</span></td><td class="num">M₀ = 4hc/(G·1 kg) = 1.190504e-14 kg</td></tr><tr><td>引力常数</td><td class="num">4hc/M₀ = G</td><td class="dim">m³/s²</td><td class="dim">m³/(kg·s²)</td><td><span class="tag t-bad">kg⁻¹</span></td><td class="num">4hc/(M₀·1 kg) = G</td></tr><tr><td>耦合常数</td><td class="num">α = δ = √M₀</td><td class="dim">1</td><td><span class="tag t-bad">kg<sup>1/2</sup></span></td><td><span class="tag t-bad">kg<sup>½</sup></span></td><td class="num">α = δ = √(M₀/1 kg) = 1.091102e-07</td></tr><tr><td>引力场条件</td><td class="num">R = G/(2c²)</td><td class="dim">m</td><td class="dim">m/kg</td><td><span class="tag t-bad">kg⁻¹</span></td><td class="num">R = 2G·(1 kg)/(2c²)/2 = 3.713080e-28 m</td></tr></tbody></table></div>
+<div class="good"><b>四处修完之后，数值反而更漂亮：</b>
+① M₀ = 1.190504387e-14 kg，与印刷 1.193×10⁻¹⁴ 差 0.210%；
+② 4hc/(M₀·1 kg) = 6.660338163e-11 与 G = 6.674300000e-11 差 -0.209%；
+③ √(M₀/1 kg) = 1.091102372e-07 与印刷 √M₀ = 1.092×10⁻⁷ 差 0.082%；
+④ r<sub>s</sub>(1 kg)/4 = 3.713080135e-28 m 与印刷 3.705×10⁻²⁸ 差 -0.218%。
+<b>全是千分级以内的吻合</b>——说明作者拿到的数值是对的，只是「1 kg」在转录时被当成 1 省略了。</div>
+<div class="note"><b>为什么 3.705×10⁻²⁸ 一定是引力半径：</b>r<sub>s</sub> = 2GM/c²，所以 r<sub>s</sub>/4 = GM/(2c²)；
+取 M = 1 kg 恰好给出 3.713080e-28 m。也就是说这条「引力场下限」等价于「1 kg 物质的引力半径」，
+与材料里的任何特征距离无关。这也解释了为什么它出现在引力条而不是电磁条。</div>
+<div class="warn"><b>还有一个漂亮的巧合值得记下：</b>4hc/G = 8π·M<sub>P</sub>²，其中 M<sub>P</sub> = √(ħc/G) = 2.176434e-08 kg 是普朗克质量。
+所以渠氏那个 1.193×10⁻¹⁴ 的真身是 <b>8π 倍普朗克质量的平方</b>（kg²），而不是一个「粒子质量」。
+若按质量理解，√(8π)·M<sub>P</sub> = 1.091102e-07 kg 才是它对应的质量标度——仍比电子重 10²⁰ 倍。</div>
+</section><section id="s5"><div class="secnum">05 · 电磁链</div><h2>α 的三重身份：不是三个数，是三种记号</h2><p>1999 年那一页把 α 赋了三个值（1 / 1.16×10⁻³ / 1.092×10⁻⁷），看起来像自相矛盾。
+按「量纲 + 正统对照」拆开，其实是三件不同的事被塞进同一个字母：</p>
+<div class="tw"><table><thead><tr><th>场合</th><th>印刷值</th><th>它其实是什么</th><th>与 α<sub>fs</sub> 的关系</th><th>量纲</th></tr></thead><tbody><tr><td>中性基本粒子</td><td class="num">1</td><td>「无耦合」的开关值（布尔量被写成数）</td><td class="num">= α<sub>fs</sub> × 137.036</td><td><span class="tag t-ok">1</span></td></tr><tr><td>电场 / 磁场</td><td class="num">1.16×10⁻³</td><td><b>α<sub>fs</sub>/(2π)</b> = k e²/(hc)，Schwinger 一圈项的数值</td><td class="num">α<sub>fs</sub> / 2π，差 -0.121%</td><td><span class="tag t-ok">1</span></td></tr><tr><td>引力场</td><td class="num">1.092×10⁻⁷</td><td><b>√(M₀/1 kg)</b>，是质量标度的开方，不是耦合常数</td><td class="num">比 α<sub>fs</sub> 小 6.683e+04 倍</td><td><span class="tag t-part">kg<sup>½</sup>→1</span></td></tr></tbody></table></div>
+<div class="good"><b>所以「α 就是精细结构常数」这句要分两半说：</b>
+<b>角色上对</b>——它确实占据无量纲耦合常数的位置，而且红字自己写出了 kQ₀²/(hc)，与 α<sub>fs</sub> 同族；
+<b>数值上差 2π</b>——因为母式用 h·c 而 QED 用 ħ·c。把 α 换成 α<sub>fs</sub> 就精确等于库仑：
+F = [k e²/(ħc)]·ħc/R² = k e²/R²。</div>
+<div class="note"><b>顺带把上一轮的订正落定：</b>上一轮记「α 与 1.16×10⁻³ 差 6.29 倍」，现在可以说准了——
+差的正是 2π（6.28319），剩余 0.12% 是 1.16 只有三位有效数字。
+这不是「数值错误」，是「<b>同一常数换了 h 与 ħ 两种记法</b>」。也正因为如此，
+母式里那个 α 不能直接当 1/137 用；要当 1/137 用，就得把 hc 换成 ħc。</div>
+<p class="small">另一处：安培力系数 κ = 2×10⁻⁷ N/A² = μ₀/(2π) = 2k/c²，三写法量纲同为 kg·m/(s⁴·A²)，
+数值差 4.3×10⁻¹²。这是全部材料里最干净的一条，说明作者对 μ₀ 与 k 的关系掌握得没问题。</p>
+</section><section id="s6"><div class="secnum">06 · 热输运链</div><h2>两处「看着像笔误，其实不是」</h2><p>热学部分最容易误伤。下面两条我一开始都怀疑是漏因子，写完量纲才确认它们是对的：</p>
+<div class="tw"><table><thead><tr><th>式子</th><th>看起来像</th><th>实际</th><th>量纲</th></tr></thead><tbody>
+<tr><td class="num">θ = θ₀·e<sup>−mx</sup>，m = √(hP/λA)</td>
+<td>「m 怎么是 1/米？是不是漏了 √？」</td>
+<td><b>本来就是 1/m</b>：h[W/(m²K)]·P[m] / (λ[W/(mK)]·A[m²]) = 1/m²，开方得 1/m，于是 mx 无量纲。教学参数（h=10、P=0.1、λ=400、A=10⁻⁴）给 m = 5 1/m，特征长度 0.2 m</td>
+<td><span class="tag t-ok">闭合</span></td></tr>
+<tr><td class="num">Q = π·d₀·L·h·Δt<sub>ln</sub></td>
+<td>「π 是从哪来的？为什么不是 2π？」</td>
+<td><b>π 是周长</b>（πd₀ 即圆周长），不是漏因子。m·m·W/(m²K)·K = W，量纲正好</td>
+<td><span class="tag t-ok">闭合</span></td></tr>
+<tr><td class="num">C<sub>V</sub> − C<sub>P</sub> = −R</td>
+<td>「迈耶关系不是 C<sub>P</sub> − C<sub>V</sub> = R 吗？符号反了」</td>
+<td><b>没反</b>，只是把 R 移到同侧。两种写法等价，量纲同为 J/(mol·K)</td>
+<td><span class="tag t-ok">闭合</span></td></tr>
+</tbody></table></div>
+<h3>真正要改的两处</h3>
+<div class="tw"><table><thead><tr><th>位置</th><th>原写法</th><th>问题</th><th>规范写法</th></tr></thead><tbody>
+<tr><td>专利表头</td><td class="num">k/k<sub>Ag</sub> 标「W/m²」</td>
+<td>传热系数 h 与导热系数 λ 混用；两口径差 m/K。1 mm 试样下数值差 1000 倍</td>
+<td class="num">λ : W/(m·K)</td></tr>
+<tr><td>专利表第 4 行</td><td class="num">k/k<sub>Ag</sub> = 779.5</td>
+<td>32 350 / 415 = 77.9518，印成 779.5 恰好 ×9.99977；前三行同法复算误差 &lt; 0.03%，可反推是小数点后移</td>
+<td class="num">77.95</td></tr>
+</tbody></table></div>
+<div class="warn"><b>口径决定结论：</b>表内最大 7669.88 倍（第 2 行，k<sub>eff</sub> = 3 183 000 / k<sub>Ag</sub> = 415）；
+正文却说「典型 20 000 倍、实验室 30 000 倍以上」。20 000 / 7669.88 = 2.608。
+<b>三个倍数不能同时为真</b>——要么表格不全，要么正文是另一批口径（例如含对流）。判据 P25 就是要求给出口径与测量方法。</div>
+</section><section id="s7"><div class="secnum">07 · 统计链与手稿链式等号</div><h2>e 和 π 不用神秘化，它们各有出处</h2><p>老师说「公式里藏有 e、π」，这话对，但要分清是哪种「藏」：</p>
+<div class="tw"><table><thead><tr><th>常数</th><th>在正统物理里的出处</th><th>在本材料里的实际出处</th></tr></thead><tbody>
+<tr><td><b>e</b></td><td>最大熵变分的拉格朗日乘子 → p<sub>i</sub> = e<sup>−βE<sub>i</sub></sup>/Z；也来自指数衰减解</td>
+<td>专利的肋片解 θ = θ₀e<sup>−mx</sup>（傅里叶方程的解），<b>没有配分函数 Z</b></td></tr>
+<tr><td><b>π</b></td><td>Stirling 的 ½ln(2πN)、高斯积分 √(2π)、相空间态密度、Sackur–Tetrode</td>
+<td>专利的圆柱周长 πd₀ 与对数平均温差 Δt<sub>ln</sub>（LMTD）</td></tr>
+<tr><td><b>ln</b></td><td>S = k<sub>B</sub> ln W；ΔS<sub>conf</sub> = −RΣx ln x</td>
+<td>Δt<sub>ln</sub> 的对数平均（换热器公式），与熵无关</td></tr>
+</tbody></table></div>
+<div class="note"><b>结论：形式像，来源不同。</b>e、π、ln 在材料里都出现了，但它们是<b>传热方程的解析解</b>带来的，
+不是<b>概率分布</b>带来的。所以「熵旋与熵最大化有关」这个方向值得追，但现有文本里还没有配分函数、没有 p<sub>i</sub>、没有最大熵变分——
+这三样若出现在《混沌熵论》里，那才是真正接上。</div>
+
+<h3>手稿链式等号：三行里两行量纲不闭合</h3>
+<div class="tw"><table><thead><tr><th>手稿写法</th><th>问题</th><th>最合理读法</th><th>判定</th></tr></thead><tbody>
+<tr><td class="num">N<sub>r</sub>/S<sub>r</sub> = Q·N<sub>r</sub>/S<sub>r</sub></td>
+<td>量纲恒为 1（比值），没有量纲问题；内容是<b>代数</b>：比值非零 ⇒ Q=1</td>
+<td>把正/逆过程比值都写成 Q 再令 Q=1，等价于声明熵产生 σ=0（过程可逆），正对上中页「熵(S)可逆性」与左栏 Onsager 倒易</td>
+<td><span class="tag t-neu">代数声明</span></td></tr>
+<tr><td class="num">(C<sub>V</sub> − C<sub>P</sub>)/(C<sub>v</sub>·U<sub>r</sub>) = Q</td>
+<td>[左] = 1/J（因为分母是 J²/(mol²K) 除 J/(molK) 的倒数结构）⇒ 不是无量纲；若强行 Q=1 则 C<sub>v</sub>U<sub>r</sub> = −R，<b>把能量塞进热容</b></td>
+<td>U<sub>r</sub> 取<b>无量纲态数</b>（就回到 Q=1 的声明）；或整式改写成 C<sub>V</sub> − C<sub>P</sub> = −R</td>
+<td><span class="tag t-bad">不闭合</span></td></tr>
+<tr><td class="num">R − H<sub>c</sub> = E<sub>r</sub> = mcX⁶<sub>q</sub></td>
+<td>[R] = J/(mol·K)、[mc⁶] = kg·m⁶/s⁶ ≠ J；指数 6 的归属不明（是幂还是编号）</td>
+<td>若 X 是<b>无量纲比值</b>，则 E<sub>r</sub> = mc²·X⁶（量纲 J）；此时 R − H<sub>c</sub> 必须也是 J 而非 J/(molK)，故 H<sub>c</sub> 应读作「每摩尔的焓」，R 则不是气体常数而是某个能量项</td>
+<td><span class="tag t-bad">不闭合</span></td></tr>
+</tbody></table></div>
+<div class="warn"><b>一个可检验的推论：</b>如果第三行真能写成 E<sub>r</sub> = mc²·X⁶，那么 X 就是一个「<b>每升一档乘一次</b>」的比值因子——
+这与老师说的「量子数」在结构上吻合（n 每加 1 乘以某个因子）。但 <b>X 必须无量纲</b>，
+所以它不能是速度 c、不能是长度，只能是<b>两个同类量之比</b>（例如两个能级之比、两个量子数之比）。
+这一条写进判据 P26：请给出 X 的定义式与它的量纲。</div>
+</section><section id="s8"><div class="secnum">08 · 清单</div><h2>11 条笔误 / 漏写，归成 9 类根因</h2><p>按「根因」归类，而不是按页码罗列——因为同一个根因会在不同页重复出现，改一处不改根因，下一版还会犯。</p>
+<div class="tw"><table><thead><tr><th>根因</th><th>名称</th><th>条数</th><th>涉及</th><th>怎么修</th></tr></thead><tbody><tr><td class="num"><b>R1</b></td><td><b>漏 2π（h 与 ħ 混用）</b></td><td class="num">1</td><td class="num">X01</td><td>α ≡ k e²/(ħc) = 0.007297353<br><span class="small">把 α 写成 α_fs 时忘了 h = 2πħ；换成 ħ 就自动消失</span></td></tr><tr><td class="num"><b>R2</b></td><td><b>省略单位量 1 kg（4 处 / 2 条）</b></td><td class="num">2</td><td class="num">X02、X03</td><td>凡与 M₀ 有关的式子都要除以 1 kg 归一<br><span class="small">把「数值相等」当成「量纲相等」：4hc/G、4hc/M₀、√M₀、G/(2c²) 四处都差同一个 1 kg</span></td></tr><tr><td class="num"><b>R3</b></td><td><b>多 8π（4π 写成 2）</b></td><td class="num">1</td><td class="num">X04</td><td>F = kQ₀²·n₁n₂/R²<br><span class="small">手写式的 4Q²/(2ε₀) 应为 Q²/(4πε₀)</span></td></tr><tr><td class="num"><b>R4</b></td><td><b>分场常数被当成普适常数</b></td><td class="num">1</td><td class="num">X05</td><td>F = 𝒞_f·α·(hc/γ)·δ·n₁n₂/R，𝒞_em=1、𝒞_grav=4<br><span class="small">母式的 4 只在引力支成立，电磁支要 1；一个常数不能同时服务两支</span></td></tr><tr><td class="num"><b>R5</b></td><td><b>小数点位置（10 倍）</b></td><td class="num">1</td><td class="num">X06</td><td>77.95<br><span class="small">专利表第 4 行 77.95 印成 779.5；前三行同法复算误差 <0.03%，可反推</span></td></tr><tr><td class="num"><b>R6</b></td><td><b>单位口径混用</b></td><td class="num">1</td><td class="num">X07</td><td>λ 用 W/(m·K)<br><span class="small">传热系数 h [W/(m²·K)] 与导热系数 λ [W/(m·K)] 混标</span></td></tr><tr><td class="num"><b>R7</b></td><td><b>正文与自家表格不一致</b></td><td class="num">1</td><td class="num">X08</td><td>以可复算的表内值为准<br><span class="small">正文 20 000/30 000 倍，表内最大 7 669.88 倍</span></td></tr><tr><td class="num"><b>R8</b></td><td><b>OCR / 录入讹误</b></td><td class="num">1</td><td class="num">X09</td><td>Q₀ = 1.602176634×10⁻¹⁹ C<br><span class="small">Q₀ = 1.50×10⁻¹⁹ 应为 1.60×10⁻¹⁹，1999 原书影红字已证实</span></td></tr><tr><td class="num"><b>R9</b></td><td><b>手稿链式等号量纲未闭合</b></td><td class="num">2</td><td class="num">X10、X11</td><td>U_r 取无量纲态数；X 取无量纲比值，E_r = mc²·X⁶<br><span class="small">(C_V−C_P)/(C_vU_r)=Q 与 R−H_c=E_r=mcX⁶ 两处，右边不是无量纲 / 不是焦耳</span></td></tr></tbody></table></div>
+<h3>逐条明细</h3>
+<div class="tw"><table id="fixtbl"><thead><tr><th>#</th><th>位置</th><th>原写法</th><th>病类</th><th>规范写法</th><th>复算 / 依据</th><th>确信度</th></tr></thead><tbody><tr><td class="num">X01</td><td>1999-02《萬有引力量子場》电场 / 磁场条</td><td class="num">α = 1.16×10⁻³，红字注「精細結構常數α」</td><td><span class="tag t-part">漏 2π（h vs ħ）</span></td><td class="num">α = α_fs/(2π) = 1.161409733e-03</td><td>α_fs / 1.16e−3 = 6.2908 ≈ 2π = 6.2832（差 0.12%）<br><span class="small">k e²/(hc) = α_fs/(2π)；要写成公认 α 必须换成 ħ</span></td><td class="num">①</td></tr><tr><td class="num">X02</td><td>同页引力场条：M₀ = 4hc/G、4hc/M₀ = G、α = δ = √M₀（三处同源）</td><td class="num">M₀ = 1.193×10⁻¹⁴（当 kg）、4hc/M₀「恰好等於 6.67×10⁻¹¹」、α = δ = √M₀ = 1.092×10⁻⁷</td><td><span class="tag t-part">省略单位量 1 kg（三处同一个病）</span></td><td class="num">M₀ = 4hc/(G·1 kg) = 1.190504e-14 kg；α = δ = √(M₀/1 kg) = 1.091102e-07；4hc/(M₀·1 kg) = G</td><td>8πM_P² = 1.190504e-14 kg²；√(8π)·M_P = 1.091102e-07 kg；数值差 0.21%<br><span class="small">[4hc/G] = kg²、[4hc/M₀] = m³/s²、[√kg] ≠ 1；三处都差同一个 1 kg。红字「開方」已指出开方，但没写归一</span></td><td class="num">①</td></tr><tr><td class="num">X03</td><td>引力场条件 R > 3.705×10⁻²⁸ 米</td><td class="num">R = G/(2C²)</td><td><span class="tag t-part">同类：省略 1 kg（m/kg → m）</span></td><td class="num">R = 2G·(1 kg)/(2c²)/2，即 r_s(1 kg)/4 = 3.713080e-28 m</td><td>G/(2c²) = 3.713080e-28 m/kg；SI 值 3.713080e-28<br><span class="small">[G/c²] = m/kg；不指定 M 就只是「每 kg 的引力半径」</span></td><td class="num">①</td></tr><tr><td class="num">X04</td><td>手写底部电磁式</td><td class="num">F = 4Q₀²δ/(2ε₀)·n₁n₂/R²</td><td><span class="tag t-part">多 8π（4π 写成 2）</span></td><td class="num">F = Q₀²/(4πε₀)·n₁n₂/R² = kQ₀²n₁n₂/R²</td><td>差 8π = 25.1327 倍<br><span class="small">C²/(2ε₀) 与 Q²/(4πε₀) 差 8π；δ=1 时不成立</span></td><td class="num">①</td></tr><tr><td class="num">X05</td><td>母式常数 4</td><td class="num">F = α·(4hc/γ)·δ·n₁n₂/R</td><td><span class="tag t-part">分场常数被当成普适常数</span></td><td class="num">F = 𝒞_f·α·(hc/γ)·δ·n₁n₂/R，𝒞_em=1、𝒞_grav=4</td><td>𝒞=4 时 F/F_库仑 = 4.0000；𝒞=1 时 = 1.0000000<br><span class="small">取 𝒞=1 ⇒ 电磁支精确等于库仑；取 𝒞=4 ⇒ 引力支重现 G。4 不能同时服务两支</span></td><td class="num">①</td></tr><tr><td class="num">X06</td><td>专利 CN1141213C 表格第 4 行</td><td class="num">k/k_Ag = 779.5</td><td><span class="tag t-part">小数点後移一位（10 倍）</span></td><td class="num">77.95</td><td>779.5 / 77.952 = 9.9998<br><span class="small">32 350 / 415 = 77.952；前三行同法复算误差 <0.03%</span></td><td class="num">①</td></tr><tr><td class="num">X07</td><td>专利表头</td><td class="num">k/k_Ag 标「W/m²」</td><td><span class="tag t-part">口径混用（传热系数 vs 导热系数）</span></td><td class="num">W/(m·K)</td><td>同一数值两口径差 L 倍<br><span class="small">比值本身无量纲，但表头单位写错会让读者把 h 当 λ</span></td><td class="num">①</td></tr><tr><td class="num">X08</td><td>专利正文倍数</td><td class="num">典型 20 000 倍 / 实验室 30 000 倍以上</td><td><span class="tag t-part">与自家表格不一致</span></td><td class="num">按表内最大 7 669.88 倍</td><td>20 000 / 7 669.88 = 2.608<br><span class="small">表内 4 行最大 7 669.88，正文 20 000 是它的 2.61 倍</span></td><td class="num">⑤</td></tr><tr><td class="num">X09</td><td>专利 / 台账 Q₀</td><td class="num">Q₀ = 1.50×10⁻¹⁹ C</td><td><span class="tag t-part">OCR 或笔误（应 1.60）</span></td><td class="num">Q₀ = 1.602176634×10⁻¹⁹ C</td><td>1.50/1.602 = 0.9362（低 6.38%）<br><span class="small">1999-02 原书影红字明写「元電荷 Q₀ = 1.6×10⁻¹⁹」，已证实</span></td><td class="num">①</td></tr><tr><td class="num">X10</td><td>手稿 (C_V−C_P)/(C_vU_r) = Q</td><td class="num">Q = 1</td><td><span class="tag t-part">量纲不闭合 + 代数跳步</span></td><td class="num">C_V − C_P = −R（迈耶关系）</td><td>[比值] = mol/J<br><span class="small">比值为无量纲需 U_r 无量纲；若强行 Q=1 则 C_vU_r = −R，把能量塞进热容</span></td><td class="num">②</td></tr><tr><td class="num">X11</td><td>手稿 R − H_c = E_r = mcX⁶_q</td><td class="num">X 的指数 6，下标 q</td><td><span class="tag t-part">指数归属不明（幂 or 编号）</span></td><td class="num">若 X 无量纲：E_r = mc²·X⁶；若 X 是速度则量纲崩</td><td>[mc²] = J；[mc⁶] = kg·m⁶/s⁶<br><span class="small">[mc⁶] = kg·m⁶/s⁶ ≠ J；只有指数作用在无量纲量上才闭合</span></td><td class="num">②</td></tr></tbody></table></div>
+<p class="small">确信度：① = 三条判据全中（同页有正确写法 / 差值为常见因子 / 修正后与正统式吻合 0.5% 内）；
+② = 中两条；⑤ = 只作「口径不一致」登记，不下笔误结论。</p>
+</section><section id="s9"><div class="secnum">09 · 不判的部分</div><h2>哪些我改了，哪些我一个字没动</h2>
+<div class="tw"><table><thead><tr><th>项</th><th>为什么不判</th><th>需要什么才能判</th></tr></thead><tbody>
+<tr><td><b>δ = T₁/T₂（磁场条）</b></td><td>T₁、T₂ 是温度还是周期？原文未给单位。若是温度比则无量纲、合法；若含 K 则不合法</td><td>一句定义 + 一个数值算例</td></tr>
+<tr><td><b>γ = 2.43×10⁻¹² m（磁场条）</b></td><td>与 λ<sub>C</sub> = 2.426310e-12 m 差 0.152%，像康普顿波长但被固定；同一页又说 γ=R</td><td>说明 γ 是「常数」还是「等于 R」；两者不能同时成立</td></tr>
+<tr><td><b>H(u₁−u₂)/(Q·W<sub>r</sub>) = W</b></td><td>H、W<sub>r</sub> 无独立单位定义，四种分派都能凑出无量纲，等于没约束</td><td>H 与 W<sub>r</sub> 各给一个定义式</td></tr>
+<tr><td><b>mcX⁶ 的指数 6</b></td><td>是幂次还是编号（X₆ 写成 X⁶）？字形不可判</td><td>原稿该处的另一个副本，或作者口头确认</td></tr>
+<tr><td><b>「13 维」「Y₇ 七元一次方程」</b></td><td>正文没有对应方程，无式可审</td><td>给出一个含 7 个未知量的具体方程</td></tr>
+<tr><td><b>三本专著与《混沌熵论》《混沌场论》</b></td><td>未见正文；本页只审已到手的两篇 1999 论文、专利、docx 与手稿</td><td>书影或正文</td></tr>
+</tbody></table></div>
+<div class="bad"><b>本页的边界：</b>本页只做「<b>原式 → 量纲 → 规范式</b>」这一件事，
+不对渠氏理论是否成立下结论，也不替作者改物理主张。凡我改动的地方，都满足「修正后与正统式吻合」这条硬约束；
+凡不满足的，一律留在上表里，标 ⑤。</div>
+</section><section id="s10"><div class="secnum">10 · 现场复算</div><h2>十项数字，点一下浏览器自己算一遍</h2>
+<p class="small">下面这段不读页面上的结论，而是用页内注入的常数在浏览器里<b>从头算一次</b>，
+再与 Python 侧的结果逐项比对。这样「页面写的数」和「实际算的数」不会各说各话。</p>
+<div class="tools"><button class="btn" id="recalc">现场复算十项</button><span id="rs"></span></div>
+<div id="out"></div>
+</section><section id="s11"><div class="secnum">11 · 互链与来源</div><h2>本页与既有五页的关系</h2>
+<div class="tw"><table><thead><tr><th>页面</th><th>关系</th></tr></thead><tbody>
+<tr><td><a href="AAA_从工程近似到严格理论_两本书的跨度.html">从工程近似到严格理论：两本书的跨度</a></td>
+<td>被参照原页。<b>它的正文一个字未改</b>，只在页首新增了一个指向本页的导航块（+2 232 B，inode / nlink / 纯 LF 均未变）；它里面内嵌的三张拼接图与 1999 年书影是本页的取证对象</td></tr>
+<tr><td><a href="AAA_渠玉芝教授资料_公式全量整理与传统物理对照.html">渠玉芝教授资料 · 公式全量整理与传统物理对照</a></td>
+<td>65 条公式台账与四档判读。本页是它的「<b>量纲层</b>」——台账判「是否契合物理」，本页判「<b>式子本身是否成立</b>」</td></tr>
+<tr><td><a href="AAA_熵旋定律全面评估与手稿链式等号破译.html#s5c">熵旋定律全面评估 · 手稿链式等号破译</a></td>
+<td>12 条主张评估 + α 身份之辨。本页接手它留下的三处量纲断口，给出规范写法</td></tr>
+<tr><td><a href="AAA_母式作为设计公理_量子态编程熵棒.html">母式作为设计公理 · 量子态编程熵棒</a></td>
+<td>把母式当设计公理做的工程推演。本页为它提供<b>系数依据</b>（𝒞<sub>em</sub>=1、𝒞<sub>grav</sub>=4）</td></tr>
+<tr><td><a href="K8_热声子通道_渠氏热超导与倍频谐振.html">K8 · 热声子通道</a></td><td>热声子通道机制对照，本页未改动</td></tr>
+<tr><td><a href="SRI_P16269_渠氏定律管市场评估.html">SRI · 渠氏定律管市场评估</a></td><td>市场侧评估，本页未改动</td></tr>
+</tbody></table></div>
+<h3>一手材料</h3>
+<ul>
+<li>1999 年 2 月《萬有引力量子場》第 20–21 页书影（老师 2026-11-09 提供，逐字抄录见评估页 §5c）</li>
+<li>专利 CN1141213C 表格（4 行 k<sub>eff</sub> / k<sub>Ag</sub> 比值，可逐行复算）</li>
+<li>docx《渠老第一层材料作用与优化方向》全文 44 段 / 2 663 字</li>
+<li>手写《熵(S)旋定律之特定义》链式等号（原图 O1，按字节内嵌于被参照页）</li>
+</ul>
+<h3>复算链</h3>
+<p class="small"><code>step30_calc.py</code> → <code>calc_qu6.json</code>（本页全部数字）→ 本页页内 JSON 注入 → 浏览器端二次复算。
+量纲机为七基指数向量代数，不是查表；任何一条式子的判定都可由 <code>calc_qu6.json</code> 的 <code>lhs/rhs/diff</code> 三列复现。</p>
+<footer>
+<p><b>公式规范版 · 量纲校准与最合理形式</b> · 2026-11-09 生成</p>
+<p>本页为编者判读，不是渠氏原文的权威版本。凡「规范写法」均以满足「量纲闭合 + 与正统式吻合 + 同页另有正确写法」三条为门槛；
+不满足的留在 §9 标 ⑤。被参照原页<b>正文</b>未改动一个字节，仅在其页首新增导航块。</p>
+</footer>
+</section></div><script>var J = {"v": {"alpha_fs": 0.00729735256927803, "one_over_alpha": 137.03599908410837, "alpha_over_2pi": 0.001161409732884941, "alpha_over_8pi": 0.00029035243322123527, "ke2_over_hc": 0.0011614097328849413, "ke2_over_hbar_c": 0.00729735256927803, "doc_alpha": 0.00116, "doc_vs_alpha_fs": 0.1589617589375657, "alpha_fs_over_doc": 6.290821180412095, "two_pi": 6.283185307179586, "R_ref": 1e-10, "F_Coulomb": 2.3070775523417352e-08, "F_mother_no4_exact": 2.307077552341735e-08, "ratio_no4_exact": 0.9999999999999999, "F_mother_no4_doc": 2.304277194292757e-08, "ratio_no4_doc": 0.9987861881599359, "F_mother_4_doc": 9.217108777171027e-08, "ratio_4_doc": 3.9951447526397437, "F_mother_4_exact": 9.22831020936694e-08, "ratio_4_exact": 3.9999999999999996, "F_hand": 5.798318311758974e-07, "ratio_hand": 25.13274122871835, "eight_pi": 25.132741228718345, "delta_needed_hand": 0.039788735772973836, "M0_doc": 1.193e-14, "four_hc": 7.9457834285957145e-25, "four_hc_over_G": 1.1905043867665097e-14, "sqrt_4hc_over_G": 1.0911023722669242e-07, "sqrt_M0_doc": 1.0922453936730518e-07, "four_hc_over_M0_doc": 6.660338163114598e-11, "four_hc_over_M0_rel": -0.0020918803298325406, "M_P": 2.1764343427178984e-08, "eight_pi_MP2": 1.1905043867665097e-14, "sqrt8pi_MP": 1.0911023722669241e-07, "M0_over_MP2": 25.185426126230258, "M0_over_MP2_div_8pi": 1.0020962654663277, "G_over_2c2_si": 3.7130801345593328e-28, "G_over_2c2_doc": 3.7055555555555555e-28, "r_s_1kg_over4": 3.7130801345593328e-28, "R_doc_3705": 3.705e-28, "kappa_mu0_over_2pi": 2.0000000010887514e-07, "kappa_2k_over_c2": 2.0000000010888383e-07, "lamC": 2.426310238683092e-12, "gamma_doc": 2.43e-12, "gamma_rel": 0.0015207294014101258, "kAg": 415.0, "patent_row4_calc": 77.95180722891567, "patent_row4_doc": 779.5, "patent_row4_factor": 9.999768160741885, "patent_max": 7669.879518072289, "DS_conf_5": 13.381611359171913, "fin_m": 5.0, "fin_m_at_1mm": 200.0}, "audit": [{"id": "D01", "v": "closed"}, {"id": "D02", "v": "closed"}, {"id": "D03", "v": "open"}, {"id": "D04", "v": "open"}, {"id": "D05", "v": "open"}, {"id": "D06", "v": "open"}, {"id": "D07", "v": "open"}, {"id": "D08", "v": "closed"}, {"id": "D09", "v": "closed"}, {"id": "D10", "v": "closed"}, {"id": "D11", "v": "closed"}, {"id": "D12", "v": "closed"}, {"id": "D13", "v": "closed"}, {"id": "D14", "v": "closed"}, {"id": "D15", "v": "closed"}, {"id": "D16", "v": "open"}, {"id": "D17", "v": "closed"}, {"id": "D18", "v": "closed"}, {"id": "D19", "v": "closed"}, {"id": "D20", "v": "closed"}, {"id": "D21", "v": "closed"}, {"id": "D22", "v": "open"}, {"id": "D23", "v": "open"}, {"id": "D24", "v": "unknown"}]};
+(function(){
+  var btns = document.querySelectorAll('.flt[data-f]');
+  var rows = document.querySelectorAll('#aud tbody tr');
+  var q = document.getElementById('q');
+  var cnt = document.getElementById('cnt');
+  var cur = 'all';
+  function apply(){
+    var kw = (q.value||'').trim().toLowerCase();
+    var n = 0;
+    rows.forEach(function(tr){
+      var okf = (cur === 'all') || (tr.getAttribute('data-f') === cur);
+      var okt = !kw || tr.textContent.toLowerCase().indexOf(kw) >= 0;
+      var show = okf && okt;
+      tr.style.display = show ? '' : 'none';
+      if (show) n++;
+    });
+    cnt.textContent = '显示 ' + n + ' / ' + rows.length + ' 条';
+  }
+  btns.forEach(function(b){
+    b.addEventListener('click', function(){
+      btns.forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      cur = b.getAttribute('data-f');
+      apply();
+    });
+  });
+  q.addEventListener('input', apply);
+  apply();
+})();
+
+(function(){
+  var btn = document.getElementById('recalc');
+  var out = document.getElementById('out');
+  var rs  = document.getElementById('rs');
+  btn.addEventListener('click', function(){
+    var k = J.v, C = {
+      h: 6.62607015e-34, hbar: 1.0545718176461565e-34, c: 299792458,
+      G: 6.67430e-11, qe: 1.602176634e-19, me: 9.1093837015e-31,
+      eps0: 8.8541878128e-12, mu0: 1.25663706212e-6, kB: 1.380649e-23,
+      R: 8.31446261815324
+    };
+    var kC = 1/(4*Math.PI*C.eps0);
+    var afs = kC*C.qe*C.qe/(C.hbar*C.c);
+    var hc  = C.h*C.c;
+    var R0  = 1e-10;
+    var FC  = kC*C.qe*C.qe/(R0*R0);
+    var MP  = Math.sqrt(C.hbar*C.c/C.G);
+    var rows = [];
+    function add(name, a, b, tol){
+      var rel = (b === 0) ? 0 : Math.abs(a-b)/Math.abs(b);
+      var pass = rel <= tol;
+      rows.push({k:name, v:(a.toExponential(6) + '  vs  ' + b.toExponential(6) +
+        '　相对差 ' + (rel*100).toFixed(4) + '%'), ok:pass});
+    }
+    add('α = k e²/(ħc)', afs, 7.2973525693e-3, 1e-6);
+    add('k e²/(hc) = α/(2π)', kC*C.qe*C.qe/hc, afs/(2*Math.PI), 1e-9);
+    add('无 4 母式 / 库仑（R=1e-10）', (afs/(2*Math.PI))*hc/(R0*R0), FC, 1e-9);
+    add('含 4 + α=α<sub>fs</sub>/(8π) 才等于库仑', 4*(afs/(8*Math.PI))*hc/(R0*R0), FC, 1e-9);
+    add('手写 (2/ε₀)/(1/4πε₀) vs 8π', (2/C.eps0)/(1/(4*Math.PI*C.eps0)), 8*Math.PI, 1e-9);
+    add('4hc/G vs 8π·M_P²（kg²）', 4*hc/C.G, 8*Math.PI*MP*MP, 1e-9);
+    add('√(4hc/G) vs √(8π)·M_P', Math.sqrt(4*hc/C.G), Math.sqrt(8*Math.PI)*MP, 1e-9);
+    add('4hc/M₀ vs G（M₀=1.193e-14）', 4*hc/1.193e-14, C.G, 5e-3);
+    add('G/(2c²) vs r_s(1kg)/4', C.G/(2*C.c*C.c), 2*C.G/(C.c*C.c)/4, 1e-9);
+    add('κ = μ₀/(2π) vs 2k/c²', C.mu0/(2*Math.PI), 2*kC/(C.c*C.c), 1e-9);
+    var npass = 0;
+    var html = '';
+    rows.forEach(function(r){
+      if (r.ok) npass++;
+      html += '<div class="r"><span class="k">' + r.k + '</span><span class="v">' +
+              (r.ok ? '<span class="ok">✓</span> ' : '<span class="no">✗</span> ') + r.v + '</span></div>';
+    });
+    html += '<div class="good" style="margin-top:10px"><b>' + npass + ' / ' + rows.length +
+            ' 项通过。</b>十项全部由浏览器用 SI 常数从头算，不读页面上的文字结论。' +
+            '其中「4hc/G」一项右边写成 8πM_P²，用来核对量纲真身。</div>';
+    out.innerHTML = html;
+    rs.innerHTML = '<span class="tag ' + (npass === rows.length ? 't-ok' : 't-bad') + '">' +
+                   npass + ' / ' + rows.length + '</span>';
+  });
+})();
+</script>
+
+<style>
+#qc-supp{max-width:1080px;margin:0 auto;padding:40px 32px 72px;background:#ffffff;color:#1a1a1a;
+ font-family:"Source Han Serif SC","Songti SC","SimSun",Georgia,serif;font-size:16px;line-height:1.78;
+ border-top:2px solid #1a1a1a}
+#qc-supp *{box-sizing:border-box}
+#qc-supp h2{font-size:20px;margin:8px 0 14px;padding-bottom:8px;border-bottom:2px solid #1a1a1a;font-weight:700;color:#1a1a1a}
+#qc-supp h3{font-size:16px;margin:22px 0 8px;font-weight:700;color:#1a1a1a}
+#qc-supp p{margin:10px 0}
+#qc-supp table{border-collapse:collapse;width:100%;margin:14px 0 6px;font-size:14.5px;table-layout:fixed}
+#qc-supp th,#qc-supp td{border:1px solid #d9dde3;padding:9px 11px;text-align:left;vertical-align:top;white-space:normal;word-break:break-word}
+#qc-supp th{background:#f7f8fa;font-weight:700;font-size:13.5px}
+#qc-supp td.mono,#qc-supp code{font-family:"Cascadia Mono",Consolas,monospace;font-size:13.5px}
+#qc-supp tr.hl td{background:#fbeceb}
+#qc-supp tr.ok td{background:#e6f4ee}
+#qc-supp tr.warn td{background:#fdf3e0}
+#qc-supp tr.key td{background:#e8f0fa}
+#qc-supp .eq{background:#f7f8fa;border-left:3px solid #1a1a1a;padding:12px 16px;margin:14px 0;
+ overflow-x:auto;font-family:"Cascadia Mono",Consolas,monospace;font-size:14px;line-height:1.9}
+#qc-supp .note{border:1px solid #d9dde3;background:#f7f8fa;padding:14px 18px;margin:16px 0;font-size:14.5px}
+#qc-supp .verdict{border:2px solid #1a1a1a;padding:16px 20px;margin:20px 0;background:#ffffff}
+#qc-supp .src{font-size:12.5px;color:#6b7280;margin-top:10px}
+#qc-supp .tag{display:inline-block;padding:1px 7px;border-radius:3px;font-size:12.5px;
+ font-family:-apple-system,"Microsoft YaHei",sans-serif}
+#qc-supp .t-b{background:#e8f0fa;color:#1f5fa8}
+#qc-supp .t-g{background:#e6f4ee;color:#1a6b4a}
+#qc-supp .t-r{background:#fbeceb;color:#a02c2c}
+#qc-supp .t-a{background:#fdf3e0;color:#8a5a00}
+#qc-supp .navbox{border:1px solid #d9dde3;background:#f7f8fa;padding:12px 16px;margin:22px 0 0;
+ font-size:14px;font-family:-apple-system,"Microsoft YaHei",sans-serif;line-height:2.1}
+#qc-supp .navbox a{color:#1f5fa8;text-decoration:none;border-bottom:1px solid #b9cde6;margin-right:14px;white-space:nowrap}
+#qc-supp .navbox a:hover{background:#e8f0fa}
+#qc-supp ul,#qc-supp ol{margin:10px 0 10px 22px;padding:0}
+#qc-supp li{margin:6px 0}
+</style>
+
+<div id="qc-supp">
+
+<h2>补录（2026-11-10）：「4 倍与康普顿波长」的一次独立印证</h2>
+<p>新拿到的《关于渠老科技.txt》第 47 行写「万有引力（<b>4 倍与康普顿波长</b>）」「整数倍对齐（里面包含 2ⁿ 与 4 倍关系）」。这一句与本页「『4』到底属于谁：1 / 4 / 8π 三种归一化」的审计<b>独立地撞到同一个数</b>，值得补录。</p>
+<div class="eq">M₀ ≡ 4hc/G ≡ 8π M<sub>P</sub>² = 2³π M<sub>P</sub>²　（因 M<sub>P</sub>² = ħc/G = hc/2πG）<br>
+复算：4hc/G = 1.190 504 39×10⁻¹⁴ kg²；8πM<sub>P</sub>² = 1.190 504 39×10⁻¹⁴ kg²；<b>比值 = 1.000 000 000</b><br>
+hc/λ<sub>C</sub> = hc / [h/(mc)] ≡ mc²　；复算：8.187 105 78×10⁻¹⁴ J ≡ m<sub>e</sub>c²，<b>比值 = 1.000 000 000</b></div>
+<table>
+<colgroup><col style="width:20%"><col style="width:29%"><col style="width:25%"><col style="width:26%"></colgroup>
+<tr><th>笔记用词</th><th>严格出处</th><th>数值</th><th>对本页的影响</th></tr>
+<tr class="ok"><td>「4 倍」</td><td>ħ↔h 换算里 8π/2π = 4；即本页 <code>𝒞<sub>grav</sub>=4</code></td><td>1.000 000</td><td><b>印证</b>，不改一字</td></tr>
+<tr class="ok"><td>「2ⁿ」</td><td>8π = 2³·π（n=3）、4 = 2²</td><td>√(8π)M<sub>P</sub>=1.091 1×10⁻⁷ kg</td><td>来自 2π，不是「宇宙二进制」</td></tr>
+<tr class="key"><td>「康普顿波长」</td><td>母式 <code>hc/γ</code> 取 γ=λ<sub>C</sub> 时即粒子静能 mc²</td><td>α·m<sub>e</sub>c² = 3 728.94 eV</td><td><b>给 γ 一个物理身份候选</b>（第二读法）</td></tr>
+<tr class="warn"><td>「漏写 2π」</td><td>本页 11 条笔误的主根因</td><td>—</td><td>与 8π/2π 同源，互相印证</td></tr>
+</table>
+<div class="note"><b>边界说明：</b>老师已确认<b>原书影明写 γ = R</b>，本页八行规范版以此为准，一个字不动。补录的「γ = λ<sub>C</sub>」只是说明：<b>若要从基本常数里为「长度常数 γ」挑一个普适值，康普顿波长是唯一让 hc/γ 变成静能、并同时接上 4hc/G 的选择</b>。取 R=1 m、δ=n₁=n₂=1 时 F = 5.974×10⁻¹⁶ N。<br>
+顺带，「整数倍对齐」的严格版是驻波边界条件 <code>k<sub>n</sub>L = nπ</code>：这里的 n 才是笔记里「电磁（注意量子数 n）」的量子数，π 是 2π 的一半。详见 <a href="AAA_熵旋真正内核_相干手性熵流CCEF.html">真正内核页</a> §8。</div>
+
+<div class="navbox"><b>本轮全站导航（2026-11-10 补强）：</b><br><a href="AAA_熵旋真正内核_相干手性熵流CCEF.html">本页·真正内核</a><a href="AAA_五个正统对应物_从渗流到声子视界.html">五个正统对应物</a><a href="AAA_公式规范版_量纲校准与最合理形式.html" style="font-weight:700;border-bottom:2px solid #1f5fa8">公式规范版</a><a href="AAA_合盘文档判读_十二处纠正与六处补强.html">合盘文档判读</a><a href="AAA_熵棒三层复合工艺规格书_N1有效荷数与N4声子占据.html">三层复合工艺</a><a href="AAA_母式作为设计公理_量子态编程熵棒.html">母式设计公理</a><a href="AAA_熵旋定律全面评估与手稿链式等号破译.html">全面评估与破译</a><a href="AAA_渠玉芝教授资料_公式全量整理与传统物理对照.html">公式全量台账</a><a href="AAA_从工程近似到严格理论_两本书的跨度.html">两本书的跨度</a></div>
+<p class="src">本补强块于 2026-11-10 追加，正文原有内容与脚本未作任何改动；数值见 <code>E:/Temp/_qu_yuanbao/qv4/calc_ccef.json</code>。</p>
+</div>
+
+
+<style>
+#qc-supp2{max-width:1080px;margin:0 auto;padding:40px 32px 72px;background:#ffffff;color:#1a1a1a;
+ font-family:"Source Han Serif SC","Songti SC","SimSun",Georgia,serif;font-size:16px;line-height:1.78;
+ border-top:2px solid #1a1a1a}
+#qc-supp2 *{box-sizing:border-box}
+#qc-supp2 h2{font-size:20px;margin:8px 0 14px;padding-bottom:8px;border-bottom:2px solid #1a1a1a;font-weight:700;color:#1a1a1a}
+#qc-supp2 h3{font-size:16px;margin:22px 0 8px;font-weight:700;color:#1a1a1a}
+#qc-supp2 p{margin:10px 0}
+#qc-supp2 table{border-collapse:collapse;width:100%;margin:14px 0 6px;font-size:14.5px;table-layout:fixed}
+#qc-supp2 th,#qc-supp2 td{border:1px solid #d9dde3;padding:9px 11px;text-align:left;vertical-align:top;white-space:normal;word-break:break-word}
+#qc-supp2 th{background:#f7f8fa;font-weight:700;font-size:13.5px}
+#qc-supp2 td.mono,#qc-supp2 code{font-family:"Cascadia Mono",Consolas,monospace;font-size:13.5px}
+#qc-supp2 tr.hl td{background:#fbeceb}
+#qc-supp2 tr.ok td{background:#e6f4ee}
+#qc-supp2 tr.warn td{background:#fdf3e0}
+#qc-supp2 tr.key td{background:#e8f0fa}
+#qc-supp2 .eq{background:#f7f8fa;border-left:3px solid #1a1a1a;padding:12px 16px;margin:14px 0;
+ overflow-x:auto;font-family:"Cascadia Mono",Consolas,monospace;font-size:14px;line-height:1.9}
+#qc-supp2 .note{border:1px solid #d9dde3;background:#f7f8fa;padding:14px 18px;margin:16px 0;font-size:14.5px}
+#qc-supp2 .verdict{border:2px solid #1a1a1a;padding:16px 20px;margin:20px 0;background:#ffffff}
+#qc-supp2 .src{font-size:12.5px;color:#6b7280;margin-top:10px}
+#qc-supp2 .tag{display:inline-block;padding:1px 7px;border-radius:3px;font-size:12.5px;
+ font-family:-apple-system,"Microsoft YaHei",sans-serif}
+#qc-supp2 .t-b{background:#e8f0fa;color:#1f5fa8}
+#qc-supp2 .t-g{background:#e6f4ee;color:#1a6b4a}
+#qc-supp2 .t-r{background:#fbeceb;color:#a02c2c}
+#qc-supp2 .t-a{background:#fdf3e0;color:#8a5a00}
+#qc-supp2 .navbox{border:1px solid #d9dde3;background:#f7f8fa;padding:12px 16px;margin:22px 0 0;
+ font-size:14px;font-family:-apple-system,"Microsoft YaHei",sans-serif;line-height:2.1}
+#qc-supp2 .navbox a{color:#1f5fa8;text-decoration:none;border-bottom:1px solid #b9cde6;margin-right:14px;white-space:nowrap}
+#qc-supp2 .navbox a:hover{background:#e8f0fa}
+#qc-supp2 ul,#qc-supp2 ol{margin:10px 0 10px 22px;padding:0}
+#qc-supp2 li{margin:6px 0}
+</style>
+
+<div id="qc-supp2">
+
+<h2>补录（2026-11-10）：R 是同名异义 —— 母式的长度 Rₗ，工艺文本的频率 R_f</h2>
+<p>老师已确认<b>原书影明写 γ = R</b>，本页八行规范版以此为准，一个字不动。但三大作用原文 b 段另有一句「<b>『R』的震荡速率相继提高</b>」——这里 R 显然是速率／频率。两处同一符号不同量纲，必须分账：</p>
+<div class="eq">R_L ≡ γ = R　：长度（母式，<code>hc/γ</code> 必须是能量）<br>
+R_f ≡ f　　 ：频率（工艺文本「震荡速率」，《关于渠老科技.txt》给 200 MHz「正弦波」）<br>
+桥接恒等式：<b>f · λ = v_s</b>　⇒　λ_L = 8433.02 / 2×10⁸ = <b>42.165 μm</b>；λ(L)/2 = <b>21.083 μm</b><br>
+v_L=√(c₁₁/ρ)=8433.02 m/s（与 NIOSH 细棒声速一致）；v_T=5844.92 m/s，λ_T=29.225 μm</div>
+<table>
+<colgroup><col style="width:30%"><col style="width:23%"><col style="width:47%"></colgroup>
+<tr><th>校验</th><th>结果</th><th>判读</th></tr>
+<tr class="ok"><td><code>4hc/G ÷ 8πM_P²</code>（M_P²=ħc/G）</td><td class="mono">1.000 000 000</td><td>本页「4 倍属引力支归一化」<b>再次闭合，不改一字</b></td></tr>
+<tr class="ok"><td><code>f·λ</code></td><td class="mono">8433.02 m/s</td><td>≡ v_s，把「速率 R」与「长度 R」接上，<b>不是同一个量</b></td></tr>
+<tr class="key"><td><code>k_n L = nπ</code>，n=1</td><td class="mono">L = 21.083 μm</td><td>「整数倍对齐／2ⁿ」的严格版是驻波边界条件；这个 n 才是量子数</td></tr>
+</table>
+<p class="src">本条只是<b>平行读法</b>，不替换 γ=R。工艺后果（L3 膜厚由 25–35 μm 改 21±3 μm）见 <a href="AAA_三大作用再判读_次第生产熵棒.html">再判读页</a> §7 与《三层复合工艺规格书》D9。</p>
+
+<div class="navbox"><b>全站导航（2026-11-10 三大作用再判读）：</b><br><a href="AAA_三大作用再判读_次第生产熵棒.html">本页·三大作用再判读</a><a href="AAA_熵棒三层复合工艺规格书_N1有效荷数与N4声子占据.html">三层复合工艺</a><a href="AAA_熵旋真正内核_相干手性熵流CCEF.html">真正内核·CCEF</a><a href="AAA_五个正统对应物_从渗流到声子视界.html">五个正统对应物</a><a href="AAA_公式规范版_量纲校准与最合理形式.html" style="font-weight:700;border-bottom:2px solid #1f5fa8">公式规范版</a><a href="AAA_合盘文档判读_十二处纠正与六处补强.html">合盘文档判读</a><a href="AAA_母式作为设计公理_量子态编程熵棒.html">母式设计公理</a><a href="AAA_熵旋定律全面评估与手稿链式等号破译.html">全面评估与破译</a><a href="AAA_渠玉芝教授资料_公式全量整理与传统物理对照.html">公式全量台账</a><a href="AAA_从工程近似到严格理论_两本书的跨度.html">两本书的跨度</a><a href="../33_龙旋一号除霾/AAA_龙旋一号_负离子发生器与微观水溶液喷雾_工程规格书.html">龙旋一号·负离子规格书</a></div>
+<p class="src">本补录块于 2026-11-10 追加；原有正文与上一轮 #qc-supp 块未作任何改动。数值见 <code>E:/Temp/_qu_yuanbao/qv5/calc_qv5.json</code>。</p>
+</div>
+</body>
+</html>

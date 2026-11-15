@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>母式作为设计公理 · 量子态编程熵棒</title>
+<style>
+:root{--bg:#f7f8fc;--card:#fff;--ink:#1b2333;--muted:#5d6b82;--line:#e3e8f0;
+--blue:#1e56c8;--bluebg:#edf3ff;--green:#1a7f52;--greenbg:#e9f6ef;
+--amber:#a86a00;--amberbg:#fff4e2;--red:#b4342b;--redbg:#fdeceb;--greybg:#f1f3f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+font-size:15px;line-height:1.75}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px 80px}
+header{padding:46px 0 26px;border-bottom:2px solid var(--ink)}
+h1{font-size:32px;letter-spacing:.5px;margin:0 0 10px;line-height:1.35}
+.sub{color:var(--muted);font-size:15px;margin:0 0 18px;max-width:920px}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:20px;
+padding:5px 13px;font-size:12.5px;color:var(--muted)}
+.badge b{color:var(--ink);font-size:14px}
+section{padding-top:38px}
+.secnum{font-size:12px;letter-spacing:2px;color:var(--blue);font-weight:700;margin-bottom:6px}
+h2{font-size:23px;margin:0 0 14px;line-height:1.4}
+h3{font-size:17px;margin:24px 0 8px}
+p{margin:9px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;
+padding:18px 20px;margin:14px 0}
+.note{background:var(--bluebg);border-left:4px solid var(--blue);padding:12px 16px;
+border-radius:0 8px 8px 0;margin:14px 0;font-size:14px}
+.warn{background:var(--amberbg);border-left:4px solid var(--amber);padding:12px 16px;
+border-radius:0 8px 8px 0;margin:14px 0;font-size:14px}
+.good{background:var(--greenbg);border-left:4px solid var(--green);padding:12px 16px;
+border-radius:0 8px 8px 0;margin:14px 0;font-size:14px}
+.bad{background:var(--redbg);border-left:4px solid var(--red);padding:12px 16px;
+border-radius:0 8px 8px 0;margin:14px 0;font-size:14px}
+table{width:100%;border-collapse:collapse;background:var(--card);
+border:1px solid var(--line);font-size:13.5px;margin:12px 0}
+th,td{border-bottom:1px solid var(--line);padding:10px 11px;text-align:left;vertical-align:top}
+th{background:var(--greybg);font-weight:700;font-size:12.5px;color:var(--muted);
+letter-spacing:.3px;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+.tw{overflow-x:auto;border-radius:8px}
+code,.f{font-family:"Cascadia Mono",Consolas,"Courier New",monospace;
+font-size:13px;background:var(--greybg);padding:1px 5px;border-radius:4px}
+.f{background:none;padding:0;color:var(--blue);font-weight:600}
+.tag{display:inline-block;border-radius:5px;padding:1px 7px;font-size:11.5px;
+font-weight:700;white-space:nowrap}
+.t-ok{background:var(--greenbg);color:var(--green)}
+.t-part{background:var(--amberbg);color:var(--amber)}
+.t-no{background:var(--redbg);color:var(--red)}
+.t-priv{background:var(--greybg);color:var(--muted)}
+.t-new{background:var(--bluebg);color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:14px 16px}
+.kpi .lab{font-size:12px;color:var(--muted)}
+.kpi .val{font-size:20px;font-weight:700;letter-spacing:.2px;margin:3px 0;word-break:break-all}
+.kpi .dsc{font-size:12px;color:var(--muted);line-height:1.55}
+a{color:var(--blue);text-decoration:none;border-bottom:1px solid rgba(30,86,200,.32)}
+a:hover{border-bottom-color:var(--blue)}
+ul,ol{margin:8px 0;padding-left:22px}
+li{margin:5px 0}
+.eq{font-family:"Cascadia Mono",Consolas,monospace;font-size:13.5px;
+color:var(--ink);background:var(--greybg);border-radius:6px;
+padding:9px 12px;margin:7px 0;overflow-x:auto;white-space:nowrap}
+.small{font-size:12.5px;color:var(--muted)}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:7px;
+padding:9px 16px;font-size:13.5px;cursor:pointer;font-weight:600}
+.btn:hover{background:#1645a8}
+#out{margin-top:12px}
+footer{margin-top:46px;padding-top:20px;border-top:1px solid var(--line);
+font-size:12.5px;color:var(--muted)}
+.svgbox{background:var(--card);border:1px solid var(--line);border-radius:9px;
+padding:10px;text-align:center;overflow-x:auto}
+.svgbox svg{max-width:100%;height:auto}
+#s3 table td:first-child,#s6 table td:first-child{white-space:nowrap;min-width:96px}
+.hero-eq{font-family:"Cascadia Mono",Consolas,monospace;font-size:17px;
+background:var(--greybg);border-radius:8px;padding:14px 18px;margin:14px 0;
+display:inline-block;letter-spacing:.3px}
+</style></head><body><div class="wrap"><header>
+<h1>把母式当设计公理：量子态编程熵棒</h1>
+<p class="sub">老师给定 <b>F = α·(hC/γ)·δ·n₁n₂/R</b>（C = c，γ 为长度常数，R 为作用距离），
+并指出 n₁、n₂ 可能与微观粒子的角量子数、主量子数有关。本页不再证伪，而是回答：
+<b>若它成立，材料学要改哪几条、热超导熵棒该怎么设计、用什么实验一次判决。</b></p>
+<div class="badges">
+<span class="badge">工作公理 <b>F = α(hc/γ)δn₁n₂/R</b></span>
+<span class="badge">头条 <b>F_渠/F_库仑 = 1</b></span>
+<span class="badge">设计判据 <b>P19–P24</b></span>
+<span class="badge">复算链 <b>step26_calc.py → calc_qu5.json</b></span>
+<span class="badge">页内二次复算 <b>21 项</b></span>
+<span class="badge">互链 <b>5 页</b></span>
+</div>
+<div class="hero-eq">F = α·(h·c / γ)·δ·n₁n₂ / R　　γ = R ⇒ F = α·h·c·δ·n₁n₂ / R²</div>
+<p class="small">本页为 2026-11-09 第四轮之后的设计推演。前三页（公式台账、归档 Q5 订正、全面评估与 α 身份之辨）
+的结论全部沿用，其中「α 数值不成立」在本页<b>精化为「h / ħ 记号不同，数值自洽」</b>。</p>
+</header><section id="s0"><div class="secnum">00 · 先立边界</div>
+<h2>设计公理 ≠ 已验证定律；本页只做条件推演</h2>
+<div class="card">
+<p><b>写法约定：</b>本页所有结论都带一个隐含前提「<b>若母式成立</b>」。老师已确认它是对的，
+本页的工作是把这句话翻译成可施工、可测量、可证伪的工程语言，而不是再辩一次。</p>
+<p><b>沿用前三页已坐实的四条：</b></p>
+<ol>
+<li>1999-02 原书影印刷体明写 <span class="f">γ = R</span> ⇒ 上一轮「F∝1/R 与 1/R² 幂次冲突」已撤回；本页把 γ 独立与 γ=R 两种情形<b>分开建模</b>。</li>
+<li><span class="f">α = α_fs/(2π) = k e²/(hc)</span>：本轮证明这不是数值错误，而是<b>用 h 而非 ħ 的记号约定</b>（见 §1）。</li>
+<li><span class="f">M₀ = 4hc/G</span> 仍是用 G 反定 M₀ 再回代得到 G 的循环定标（4hc/M₀ 与 G 差 -0.2092%）。</li>
+<li>同一页 α 被赋了三个互斥值（1 / 1.16×10⁻³ / 1.092×10⁻⁷）——本页把它当作「<b>六场参数化</b>」的记号代价，建议写成 α<sub>场</sub> 区分。</li>
+</ol>
+</div>
+<div class="warn"><b>要落地必须先补齐的四个定义（本页给候选，不替渠老定稿）：</b>
+① α、δ 随场变化的函数形式；② n₁、n₂ 的<b>可测量</b>定义；
+③ γ 与 R 是否独立（决定 1/R 还是 1/R²）；④ <b>F 与 κ 的响应关系</b>——母式给的是力，熵棒要的是热导率，这中间缺一座桥。</div>
+<div class="note">不采信的三件事（沿用）：负热阻 / 热阻低于零、超光速传热、字面意义的微型黑洞。
+「颠覆」若成立，也必须落在被动材料、Onsager 互易与因果律之内。</div>
+</section><section id="s1"><div class="secnum">01 · 头条新发现</div>
+<h2>母式在电场条下<b>恒等于库仑定律</b>——「α 是精细结构常数」要重新讲</h2>
+<div class="card">
+<p>把书影给定的电场条参数整条代回：<span class="f">α = 1.16×10⁻³，δ = 1，γ = R，n₁ = n₂ = 1</span>。</p>
+<div class="eq">F = α·(hc/γ)·δ·n₁n₂/R = α·h·c/R²</div>
+<div class="eq">α := k·e²/(h·c) = α_fs/(2π) = 0.001161409733　　〔α_fs = k·e²/(ħ·c) = 0.007297352569〕</div>
+<div class="eq">⇒ F = [k·e²/(h·c)]·h·c/R² = k·e²/R² ≡ F_C　　<b>逐项抵消，精确恒等</b></div>
+<p>所以渠氏 α 与 QED 的 α_fs 是<b>同一个无量纲耦合常数、两种 h / ħ 记法</b>：因为母式用了 <span class="f">h·c</span> 而不是 <span class="f">ħ·c</span>，
+2π 必须被吸收进 α。<b>老师说的「α 就是精细结构常数」是对的</b>；书里把 1.16×10⁻³ 直接标「精細結構常數α」,
+是这个约定的简写，不是算错。</p>
+</div>
+<div class="grid">
+<div class="kpi"><div class="lab">F_渠 / F_库仑（α 精确值）</div><div class="val">1</div><div class="dsc">R = 1e-10 m 处 F_渠 = 2.30708e-08 N，F_C = 2.30708e-08 N</div></div>
+<div class="kpi"><div class="lab">F_渠 / F_库仑（印刷 1.16×10⁻³）</div><div class="val">0.9987862</div><div class="dsc">偏差 -0.1214%，纯三位有效数字舍入</div></div>
+<div class="kpi"><div class="lab">h / ħ</div><div class="val">6.2831853</div><div class="dsc">≡ 2π = 6.2831853，就是旧判读「6.29 倍」的全部来历</div></div>
+<div class="kpi"><div class="lab">4hc/M₀(doc) 相对 G</div><div class="val">-0.2092%</div><div class="dsc">M₀ = 1.193e-14 kg；由 G 反定再回代，循环定标</div></div>
+</div>
+<div class="good"><b>这条改变了什么：</b>母式不是一条「新力」，而是一个<b>把不同「荷」统一记号化的参数化模板</b>。
+同一个 <span class="f">α·hc/R²</span> 骨架，只要给 n₁n₂ 换一种物理内容，就分别落到库仑、牛顿与三声子散射——
+这恰恰是「六场统一」最站得住的解释，也是它<b>能被用作设计框架</b>的理由。</div>
+<div class="note"><b>对上一轮的自我订正（第二次）：</b>§5c 写过「α 是精细结构常数：结构上有一半道理，数值上不成立」。
+现在应精化为「<b>记号不同，数值自洽；但同一页给 α 赋三值，属记号歧义而非数值错误</b>」。
+归档页 Q5、台账页、评估页的原文判定本页<b>不改</b>，只在互链处标注本页为新口径。</div>
+</section><section id="s2"><div class="secnum">02 · 最关键的一问</div>
+<h2>n₁、n₂ 到底可以是什么：四种可检验解释</h2>
+<p>老师说 n₁、n₂ 可能与<b>主量子数 n、角量子数 l</b> 有关。这个方向值得认真对待：
+在正统物理里，「量子态决定相互作用强度」是<b>真的</b>，只是标度与母式的线性 n₁n₂ 不一样。
+下面把四种读法并列，每种都给出正统公式、可测量与冲突点。</p>
+<div class="tw"><table>
+<tr><th>读法</th><th>正统对应式</th><th>母式里 n₁n₂ 的含义</th><th>可测量</th><th>标度 / 冲突</th><th>判读</th></tr>
+<tr><td><b>N1 有效荷数 / 价电子数</b></td><td>F = k·Z₁Z₂e²/R²；VEC = ΣxᵢZᵢ</td><td>电荷量子数、离子价态、VEC</td><td>XPS / EELS / Hall</td><td>与 §1 恒等，<b>零冲突</b></td><td><span class="tag t-ok">最自洽</span></td></tr>
+<tr><td><b>N2 质量量子数</b></td><td>F = G·M₁M₂/R²</td><td>nᵢ = Mᵢ/M₀（1 kg 对应 n ≈ 8.38223e+13）</td><td>微量天平</td><td>M₀ 由 G 反定，循环定标 -0.2092%</td><td><span class="tag t-part">形式对</span></td></tr>
+<tr><td><b>N3 主量子数 n / 角量子数 l</b></td><td>V_vdW = C₆/R⁶，C₆ ∝ n¹¹；极化率 ∝ n⁷；τ ∝ n³</td><td>束缚的类氢激发态标签</td><td>吸收光谱 / ARPES</td><td>母式 ∝ n²，真实 ∝ n¹¹；n=25 差 3.8147e+12 倍</td><td><span class="tag t-no">标度不合</span></td></tr>
+<tr><td><b>N4 声子 Bose 占据数</b></td><td>n(ω,T)=1/(e^{ħω/kT}−1)；三声子 Γ ∝ n₁n₂</td><td>两个模式的占据数乘积</td><td>Raman / 中子散射 / κ(T)</td><td>角色分岔：是<b>通道</b>还是<b>散射</b>，方向相反</td><td><span class="tag t-part">最可判</span></td></tr>
+</table></div>
+<div class="note"><b>一个漂亮的结构对应：</b>角量子数 l 主要管<b>选择定则与通道开关</b>（Δl = ±1；碱金属量子亏损
+δ_s=1.35、δ_p=0.86、δ_d=0.01，使 n* = n − δ_l 且低 l 态穿透芯区）；
+主量子数 n 管<b>尺度与强度</b>（r ∝ n²、C₆ ∝ n¹¹）。
+这恰好对应母式里「<b>α、δ 是开关，n₁n₂ 是强度</b>」的分工——若渠老的 n₁n₂ 真指量子数，
+最可能的语义是「<b>两粒子的态标签决定耦合强度</b>」，而不必是严格的 n·n 相乘。</div>
+<h3>里德堡标度：定性对，定量差 12.6 个数量级</h3>
+<div class="grid">
+<div class="kpi"><div class="lab">r(n=25) = n²a₀</div><div class="val">33.0736 nm</div><div class="dsc">氢原子；Cu₂O 激子 n=25 实测约 2 μm</div></div>
+<div class="kpi"><div class="lab">n¹¹ / n²（n=25）</div><div class="val">3.8147e+12</div><div class="dsc">C₆∝n¹¹ vs 母式 n₁n₂∝n²</div></div>
+<div class="kpi"><div class="lab">Cu₂O n=25 结合能</div><div class="val">0.144 meV</div><div class="dsc">Ry*≈90 meV / n²</div></div>
+<div class="kpi"><div class="lab">kT(300K) / E_bind</div><div class="val">179.53 倍</div><div class="dsc">kT = 25.852 meV ⇒ 室温直接热电离</div></div>
+<div class="kpi"><div class="lab">室温可分辨的最大 n</div><div class="val">1.866</div><div class="dsc">Cu₂O；实验需 mK 才做到 n=25–28</div></div>
+<div class="kpi"><div class="lab">TMD 单层激子（0.5 eV）</div><div class="val">19.341 kT</div><div class="dsc">n_max≈4.4，室温稳定</div></div>
+</div>
+<div class="warn"><b>设计含义（硬约束）：</b>室温做不了高 n 里德堡激子通道——结合能比 kT 小 179.5 倍。
+所以「量子数旋钮」在室温<b>只能</b>用强束缚体系：TMD 单层 1s/2s 激子（结合能 ≈ 0.5 eV）、
+稀土 4f 壳层（l = 3 的局域矩与晶体场劈裂）、或价电子浓度 VEC。高 n 路线需低温，不是工程器件路线。</div>
+</section><section id="s3"><div class="secnum">03 · 什么才算颠覆</div>
+<h2>现行材料学范式 → 母式范式：六条对照</h2>
+<div class="tw"><table>
+<tr><th>维度</th><th>现行范式</th><th>若母式成立</th><th>验收条件</th></tr>
+<tr><td><b>描述符</b></td><td>成分 / 晶体结构 / 工艺，<b>静态态函数</b></td><td>量子态占据 (n, l, m, s)，<b>可外部编程</b></td><td>同一块样品，κ 随外部旋钮可逆变化</td></tr>
+<tr><td><b>性能观</b></td><td>κ 是材料常数</td><td>κ = f(T, B, 光泵, 门压)</td><td>开关比 &gt; 1 且可重复、无滞后</td></tr>
+<tr><td><b>输运机制</b></td><td>傅里叶扩散；κ=(1/3)CvΛ</td><td>弹道 / 通道，要求 Λ ≥ L</td><td>κ 随 L 变化（非扩散尺寸效应）</td></tr>
+<tr><td><b>力律</b></td><td>点源 1/R²（库仑、牛顿）</td><td>γ 独立时 <b>1/R</b> ⇒ 势 ∝ ln R</td><td>测 F(R) 幂次；1/R 对应位错 / 向错 / KT 相变</td></tr>
+<tr><td><b>优化方法</b></td><td>试错、CALPHAD、DFT、ML 势</td><td>六场参数化 (α, δ, γ, n) + 可证伪旋钮</td><td>六场各一行数值表 + 独立复现算例</td></tr>
+<tr><td><b>守恒边界</b></td><td>被动材料，Onsager κᵢⱼ = κⱼᵢ</td><td>若出现负热阻 / 热整流，必须说明外部功</td><td>双向互易盲测 + 能量收支闭合</td></tr>
+</table></div>
+<div class="good"><b>最值钱的一条是「1/R」。</b>γ 固定、R 独立时 F∝1/R ⇒ 势能 V(R) = −∫F dR ∝ ln(R/R₀)。
+这正是<b>二维位错 / 向错的 Peach–Köhler 力</b>、二维库仑核与 Kosterlitz–Thouless 拓扑相变的标准形式：
+应力场 ∝ 1/r，积分得对数势。它不是点源，而是<b>线状 / 管道状拓扑缺陷</b>之间的长程作用。
+老师说「熵棒内打开无数小黑洞、黑洞之间连接打通」，在正统物理里最接近的对应物就是
+<b>连通的位错网络 / 畴壁 / 一维弹道波导</b>——这是本页认为最值得保留的直觉。</div>
+<div class="warn"><b>但 1/R 不是白拿的：</b>从 1 Å 到 1 cm，1/R² 的力降到起始值的 1e-16，
+1/R 只降到 1e-08；也就是说在 R = 1 cm 处，1/R 的力比 1/R² 大
+<b>1e+08 倍</b>——这正是「长程通道」的威力。
+代价是 γ 必须在整个区间保持定值，而书影磁场条又把 γ 固定成 2.43×10⁻¹² m ≈ λ_C。
+<b>同一符号两种身份</b>仍是参数化必须先解决的歧义。</div>
+</section><section id="s4"><div class="secnum">04 · 六场 → 六个设计自由度</div>
+<h2>哪几场在室温凝聚态里真能当旋钮</h2>
+<p>强弱力的作用距离比晶格常数小 3.33e-06 / 3.33e-09 倍，
+电子对引力 / 电力比 2.4e-43。所以在材料设计里，
+「六场耦合」更可操作的理解是<b>六个参数层级</b>，而非六种基本力同时进屋。</p>
+<div class="tw"><table>
+<tr><th>渠氏场</th><th>凝聚态真实载体</th><th>母式参数</th><th>室温可用？</th><th>设计动作</th></tr>
+<tr><td>电场</td><td>电子、极化、声子</td><td>α = α_fs/(2π)，δ = 1，n = Z 或 VEC</td><td><span class="tag t-ok">主力</span></td><td>门压 / 掺杂调 VEC；共价键合降 Kapitza</td></tr>
+<tr><td>磁场</td><td>自旋、磁振子、稀土 4f (l=3)</td><td>δ = T₁/T₂，γ = 2.43×10⁻¹² m</td><td><span class="tag t-no">室温被压制</span></td><td>见下方能标；改用交换场或低温</td></tr>
+<tr><td>光 / 激子场</td><td>TMD 单层 1s/2s、Cu₂O 里德堡激子</td><td>n = 激子主量子数，l = 选择定则</td><td><span class="tag t-ok">强束缚体系可</span></td><td>光泵开关；室温 19.34 kT 稳定</td></tr>
+<tr><td>弹性 / 拓扑场</td><td>位错、向错、畴壁、一维波导</td><td>γ 独立 ⇒ 1/R，V ∝ ln R</td><td><span class="tag t-ok">通道载体</span></td><td>连通位错网络 / 连续单晶，替代「小黑洞」</td></tr>
+<tr><td>引力 / 强弱</td><td>核尺度，凝聚态可忽略</td><td>αδ = M₀，nᵢ = Mᵢ/M₀</td><td><span class="tag t-priv">不作自由度</span></td><td>只作记号类比，需力程与能标说明</td></tr>
+<tr><td>界面场</td><td>Kapitza 热阻、声子态密度失配</td><td>δ = 透过率 / T₁:T₂</td><td><span class="tag t-part">主导瓶颈</span></td><td>共价键合界面；弱范德华键 TBR 高约 7 倍</td></tr>
+</table></div>
+<h3>四个外部旋钮的能量尺度（实时复算）</h3>
+<div class="grid">
+<div class="kpi"><div class="lab">温度 T：kT(300K)</div><div class="val">25.852 meV</div><div class="dsc">改声子 Bose 占据 n；是 P19 的核心自变量</div></div>
+<div class="kpi"><div class="lab">磁场 B：gμ_B·(1 T)</div><div class="val">0.11577 meV</div><div class="dsc">只有 kT 的 0.448%</div></div>
+<div class="kpi"><div class="lab">等效磁场（Zeeman = kT）</div><div class="val">223.31 T</div><div class="dsc">常规磁体做不到 ⇒ 室温磁旋钮基本无效</div></div>
+<div class="kpi"><div class="lab">门压 / VEC 相变窗口</div><div class="val">1.13</div><div class="dsc">VEC 6.87–8.0 之间 FCC+BCC 双相</div></div>
+</div>
+<div class="note"><b>可行性排序：</b>光泵（强束缚激子，可行）＞ VEC / 门压（可行但慢、有滞后）＞
+温度（可行，且本身就是判决实验）＞ <b>磁场（室温不可行，除非低温或利用稀土交换场）</b>。
+另外，高熵合金 Cantor 五元等原子 VEC = 8 恰落在 FCC 阈值上，
+ΔS_conf = R ln 5 = 13.3816 J/(mol·K)；质量起伏参数
+Cantor 0.002099 vs NbMoTaW 0.1011（差 48.17 倍）——
+<b>组元质量差越大，声子散射越强、κ 越低</b>，这对热电有利，对熵棒有害。</div>
+</section><section id="s5"><div class="secnum">05 · 施工蓝图</div>
+<h2>量子态编程熵棒（QSPER）：分层、材料、工艺、表征</h2><div class="svgbox"><svg viewBox="0 0 1000 330" xmlns="http://www.w3.org/2000/svg"
+ style="font-family:'Microsoft YaHei','PingFang SC',sans-serif">
+<rect x="0" y="0" width="1000" height="330" fill="#ffffff"/>
+<text x="20" y="26" font-size="15" font-weight="700" fill="#1b2333">熵棒纵剖面 · 零界面连续弹道通道（推荐方案 A）</text>
+<!-- 四个旋钮 -->
+<g font-size="12" fill="#1b2333" text-anchor="middle">
+ <rect x="105" y="42" width="130" height="34" rx="7" fill="#edf3ff" stroke="#1e56c8"/>
+ <text x="170" y="64">T 温度 · 声子 n</text>
+ <rect x="265" y="42" width="130" height="34" rx="7" fill="#f1f3f8" stroke="#5d6b82"/>
+ <text x="330" y="64">B 磁场 · 室温弱</text>
+ <rect x="425" y="42" width="130" height="34" rx="7" fill="#e9f6ef" stroke="#1a7f52"/>
+ <text x="490" y="64">光泵 · 激子 n</text>
+ <rect x="585" y="42" width="130" height="34" rx="7" fill="#fff4e2" stroke="#a86a00"/>
+ <text x="650" y="64">门压 · VEC</text>
+</g>
+<g stroke="#5d6b82" stroke-width="1.4" stroke-dasharray="4,3">
+ <line x1="170" y1="76" x2="170" y2="112"/><line x1="330" y1="76" x2="330" y2="112"/>
+ <line x1="490" y1="76" x2="490" y2="112"/><line x1="650" y1="76" x2="650" y2="112"/>
+</g>
+<!-- 上壳 -->
+<rect x="70" y="112" width="860" height="34" fill="#e9f6ef" stroke="#1a7f52"/>
+<text x="500" y="134" font-size="12.5" fill="#1a7f52" text-anchor="middle">可调量子态壳：TMD 单层 1s/2s 激子（约 0.5 eV）或稀土 4f 层，2–20 nm，光泵 / 门压写入</text>
+<!-- 芯 -->
+<rect x="70" y="146" width="860" height="52" fill="#edf3ff" stroke="#1e56c8" stroke-width="1.6"/>
+<text x="500" y="168" font-size="13.5" fill="#1e56c8" text-anchor="middle" font-weight="700">芯：同位素纯 ¹²C 单晶金刚石 · 连续无界面 · Λ ≈ 0.3074 μm · κ ≈ 2200–3320 W/(m·K)</text>
+<text x="500" y="188" font-size="11.5" fill="#1e56c8" text-anchor="middle">全程弹道条件：器件长度 L ≤ Λ；禁止切断芯层的填充颗粒、晶粒与聚合物胶</text>
+<!-- 下壳 -->
+<rect x="70" y="198" width="860" height="30" fill="#fff4e2" stroke="#a86a00"/>
+<text x="500" y="218" font-size="12" fill="#a86a00" text-anchor="middle">界面：共价键合（碳化物 / 直接外延），禁弱范德华键；Kapitza TBR 目标 ≤ 20 m²K/GW</text>
+<!-- 两端 -->
+<rect x="20" y="112" width="50" height="116" fill="#fdeceb" stroke="#b4342b"/>
+<text x="45" y="166" font-size="12" fill="#b4342b" text-anchor="middle">热端</text><text x="45" y="184" font-size="11" fill="#b4342b" text-anchor="middle">T_h</text>
+<rect x="930" y="112" width="50" height="116" fill="#edf3ff" stroke="#1e56c8"/>
+<text x="955" y="166" font-size="12" fill="#1e56c8" text-anchor="middle">冷端</text><text x="955" y="184" font-size="11" fill="#1e56c8" text-anchor="middle">T_c</text>
+<line x1="50" y1="170" x2="70" y2="170" stroke="#b4342b" stroke-width="3" marker-end="url(#ar)"/>
+<line x1="930" y1="170" x2="950" y2="170" stroke="#1e56c8" stroke-width="3"/>
+<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b4342b"/></marker></defs>
+<!-- 错误示范 -->
+<g font-size="11.5">
+<text x="20" y="262" fill="#b4342b" font-weight="700">✕ 反例：「无数小黑洞」串联</text>
+<g stroke="#b4342b" stroke-width="1.2" fill="#fdeceb">
+ <circle cx="210" cy="256" r="7"/><circle cx="240" cy="256" r="7"/><circle cx="270" cy="256" r="7"/>
+ <circle cx="300" cy="256" r="7"/><circle cx="330" cy="256" r="7"/><circle cx="360" cy="256" r="7"/>
+</g>
+<line x1="200" y1="256" x2="378" y2="256" stroke="#b4342b" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="392" y="260" fill="#b4342b">每跨一个界面就累加一次 TBR：32529.7 个节点把 κ 从 2200 打到 15.37 W/(m·K)</text>
+<text x="20" y="292" fill="#5d6b82">✓ 1/R 长程作用的正确载体 = 连续位错网络 / 畴壁 / 一维弹道波导；不是靠打洞，而是靠「不打断」。</text>
+<text x="20" y="314" fill="#5d6b82">扩散 1 cm 需 0.08132 s；弹道极限 8.333e-07 s（快 97589 倍）；因果绝对下限 L/c = 3.34e-11 s。</text>
+</g>
+</svg></div><h3>为什么「打无数小洞」方向反了：三个真算出来的数</h3>
+<div class="grid">
+<div class="kpi"><div class="lab">金刚石声子平均自由程</div><div class="val">0.3074 μm</div><div class="dsc">Λ = 3κ/(C·v)，κ=2200，v=1.2e+04 m/s</div></div>
+<div class="kpi"><div class="lab">1 cm 棒全程弹道所需节点数</div><div class="val">32529.7</div><div class="dsc">N = L/Λ = 0.01 / 3.074e-07</div></div>
+<div class="kpi"><div class="lab">串联后等效 κ</div><div class="val">15.371 W/(m·K)</div><div class="dsc">损失 143.13 倍；每节点 TBR 2e-08 m²K/W</div></div>
+<div class="kpi"><div class="lab">扩散 / 弹道时间比（1 cm）</div><div class="val">97589 倍</div><div class="dsc">α_th = 0.0012296 m²/s；专利 15 000 m/s 走 1 cm = 6.667e-07 s，与弹道同量级</div></div>
+</div>
+<div class="bad"><b>核心工程结论：</b>「瞬间传热」若成立，输运必须从扩散切到弹道（Λ ≥ L）。
+但 Λ≈0.307 μm，1 cm 棒就要 32530 个节点串联，
+每个界面即使做到很低的 20 m²K/GW，累加后 κ 仍掉到 15.37 W/(m·K)（比银还低）。
+<b>所以正确方向不是「打开无数小黑洞」，而是「一根连续无界面的单晶 / 单根一维波导」</b>：
+界面越少越好，通道越连续越好。这是对老师直觉的一处建设性修正，且有数字支撑。</div>
+
+<h3>材料选型（按目标函数排序）</h3>
+<div class="tw"><table>
+<tr><th>层 / 部件</th><th>候选材料</th><th>关键量</th><th>为什么</th><th>风险</th></tr>
+<tr><td>芯 / 通道</td><td>同位素纯 ¹²C 单晶金刚石</td><td>κ 2200（天然）→ 3320 W/(m·K)</td><td>最高 κ、最长 Λ、德拜温度 2230 K</td><td>大尺寸单晶昂贵；&gt;700 ℃ 空气中氧化</td></tr>
+<tr><td>备选一维波导</td><td>单壁碳纳米管束 / 石墨烯纳米带</td><td>一维弹道，Λ 可达 mm 级</td><td>直接满足 L ≤ Λ</td><td>管间接触热阻、取向一致性</td></tr>
+<tr><td>可调量子态壳</td><td>WSe₂ / MoS₂ 单层；稀土 4f 薄膜</td><td>激子结合能 ≈ 0.5 eV；l = 3 局域矩</td><td>室温可被光泵写入，19.3 kT 稳定</td><td>壳层自身散射声子，须做到 2–20 nm</td></tr>
+<tr><td>界面</td><td>碳化物形成层 / 直接外延键合</td><td>TBR ≤ 20 m²K/GW</td><td>弱范德华键实测约高 7 倍</td><td>界面层本身低 κ，须尽量薄</td></tr>
+<tr><td>钝化 / 防护</td><td>Zr / Ti 转化膜（替 Cr(VI)）</td><td>RoHS / REACH 合规</td><td>沿用 docx 第一层 a 的工程作用</td><td>Cr(VI) 体系受限，须换配方</td></tr>
+<tr><td><b>删除</b></td><td>docx 的 c 层「量子耦合特制粉」</td><td>dm/dt(T) ≠ 0</td><td>消耗性 ⇒ κ(T,t) 漂移，做不出稳态器件</td><td>—</td></tr>
+</table></div>
+
+<h3>五步工艺路线</h3>
+<ol>
+<li><b>定目标函数：</b>不写「3 万倍」这类比值，改写可测量：κ_eff(300 K)、∂κ/∂T 符号、开关比 κ_on/κ_off、双向互易差 |κ_AB−κ_BA|/κ。</li>
+<li><b>先做无界面基准件：</b>同一块 ¹²C 单晶切成长度 L = 0.1 / 1 / 10 mm 三根，测 κ(L)；若 κ 随 L 增大而上升 ⇒ 进入弹道区，这是「通道」成立的第一个信号。</li>
+<li><b>再引入可控界面数：</b>N = 0, 1, 10, 100 的键合堆叠，画 κ_eff(N) 曲线；验证上面的界面瓶颈模型。</li>
+<li><b>加可调壳层：</b>2–20 nm TMD / 4f 层，四个旋钮分别扫描，记录可逆开关比；同时测 κ(T) 300→600 K。</li>
+<li><b>盲测：</b>热端冷端对调、样品编号打乱、测量者不知哪根是「激活态」；能量收支闭合（输入泵浦功必须计入）。</li>
+</ol><div class="svgbox"><svg viewBox="0 0 1000 190" xmlns="http://www.w3.org/2000/svg"
+ style="font-family:'Microsoft YaHei','PingFang SC',sans-serif">
+<rect x="0" y="0" width="1000" height="190" fill="#ffffff"/>
+<text x="20" y="26" font-size="15" font-weight="700" fill="#1b2333">1 cm 熵棒的四个时间尺度（对数轴 10⁻¹² → 10⁻¹ s，坐标由数值反算）</text>
+<line x1="70" y1="105" x2="950" y2="105" stroke="#5d6b82" stroke-width="2"/>
+<g font-size="11" fill="#5d6b82" text-anchor="middle">
+ <text x="70" y="128">10⁻¹²</text>
+ <text x="230" y="128">10⁻¹⁰</text>
+ <text x="390" y="128">10⁻⁸</text>
+ <text x="550" y="128">10⁻⁶</text>
+ <text x="710" y="128">10⁻⁴</text>
+ <text x="870" y="128">10⁻²</text>
+ <text x="950" y="128">10⁻¹</text>
+</g>
+<g stroke="#e3e8f0" stroke-width="1">
+ <line x1="70" y1="98" x2="70" y2="112"/>
+ <line x1="230" y1="98" x2="230" y2="112"/>
+ <line x1="390" y1="98" x2="390" y2="112"/>
+ <line x1="550" y1="98" x2="550" y2="112"/>
+ <line x1="710" y1="98" x2="710" y2="112"/>
+ <line x1="870" y1="98" x2="870" y2="112"/>
+ <line x1="950" y1="98" x2="950" y2="112"/>
+</g>
+<circle cx="191.85" cy="105" r="6" fill="#5d6b82"/>
+<text x="191.85" y="88" font-size="11.5" fill="#5d6b82" text-anchor="middle">因果下限 L/c = 3.34e-11 s</text>
+<circle cx="535.91" cy="105" r="6" fill="#1e56c8"/>
+<text x="519.91" y="72" font-size="11.5" fill="#1e56c8" text-anchor="end">专利 15 000 m/s：6.667e-07 s</text>
+<circle cx="543.67" cy="105" r="6" fill="#1a7f52"/>
+<text x="559.67" y="90" font-size="11.5" fill="#1a7f52" text-anchor="start">声速弹道：8.333e-07 s</text>
+<circle cx="942.82" cy="105" r="6" fill="#b4342b"/>
+<text x="932.82" y="72" font-size="11.5" fill="#b4342b" text-anchor="end">傅里叶扩散：0.08132 s</text>
+<text x="20" y="162" font-size="12" fill="#1b2333">「瞬间」只能理解成微秒级弹道输运（≈ 10⁻⁶ s），不是零延迟、不是超光速；扩散比它慢 97589 倍。</text>
+</svg></div><div class="note"><b>与 docx《第一层材料作用与优化方向》的衔接：</b>
+a 层（金属钝化）保留但把 Cr(VI) 换成 Zr/Ti 转化膜；b 层（高声子频率导热填料，石墨烯）
+从「分散填料」改成「<b>连续无界面通道</b>」——因为分散填料必然引入界面；c 层（消耗性特制粉）删除。
+「38 / 70 / 100 ℃ 激发门槛」改成 κ(T) 连续扫描的拐点判据，而不是固定温度点。</div>
+</section><section id="s6"><div class="secnum">06 · 一次判决</div>
+<h2>P19–P24：把「颠覆」变成六个可做的实验</h2>
+<div class="good"><b>P19 是全页最值钱的一条，一次测量就能分岔：</b>
+若 n₁n₂ 是<b>声子 Bose 占据</b>，正统三声子合并过程给 Γ ∝ n₁n₂；高温经典极限 n ≈ kT/ħω ⇒ Γ ∝ T²。
+于是：<b>传统晶体 κ ∝ 1/T（∂κ/∂T &lt; 0）</b>；而若母式把 n₁n₂ 解释为<b>通道耦合强度</b>，
+则 κ 应随 T <b>上升</b>（∂κ/∂T &gt; 0）——这正好与 docx「热阻随温度上升直至趋于零」同向。
+<b>测 κ(T) 的斜率符号，不需要信任何理论，就能判「是不是真颠覆」。</b></div>
+<div class="warn"><b>但要先选对材料。</b>经典极限要求 T ≫ Θ_D/2。取 ω = ω_D/2 实时算
+300→600 K 的 n₁n₂ 比值（理想 T² 应给 4.0）：
+金刚石 54.95（偏 1.3e+03%）、
+Si 7.353、
+Bi₂Te₃ 4.571、
+PbTe 4.471。
+数值扫描给出近似进入 T² 区的临界 Θ_D ≈ 111.8 K。
+<b>矛盾就在这里：最容易让「n₁n₂ 热占据」生效的低 Θ_D 材料，正是 κ 最低的热电材料。</b>
+表中 Θ_D 为文献常见量级，仅作标度演示，判据只依赖无量纲 x = Θ_D/(2T)。</div>
+<div class="tw"><table>
+<tr><th>编号</th><th>判据</th><th>做法</th><th>判「成立」的门槛</th><th>判「不成立」的门槛</th></tr>
+<tr><td><b>P19</b></td><td><b>∂κ/∂T 符号</b></td><td>TDTR / 3ω 测 κ(T)，300→600 K，双向各扫一遍</td><td>κ 随 T <b>上升</b>且可逆、无滞后，且能量收支闭合</td><td>κ ∝ 1/T 下降 ⇒ 常规 Umklapp 声子气体</td></tr>
+<tr><td><b>P20</b></td><td>双向互易盲测</td><td>热端冷端对调；κ_AB vs κ_BA</td><td>两者在误差内相等（Onsager 线性响应）</td><td>显著不对称 ⇒ 有源 / 泵浦 / 测量伪差，须交代功来源</td></tr>
+<tr><td><b>P21</b></td><td>F(R) 幂次</td><td>AFM / 光镊 / 胶体对，R 跨 3 个数量级</td><td>拟合指数 −1（γ 独立）或 −2（γ=R），并说明 γ 是否随 R 变</td><td>指数随区间漂移 ⇒ γ 与 R 未定义清楚</td></tr>
+<tr><td><b>P22</b></td><td>n 依赖标度</td><td>调 VEC / 激子 n / 激发态，测 F 或 κ 的响应</td><td>线性 ∝ n₁n₂（母式）</td><td>∝ n¹¹ ⇒ 里德堡范德华，不是母式；无响应 ⇒ n 与 F 无关</td></tr>
+<tr><td><b>P23</b></td><td>界面数扫描</td><td>N = 0, 1, 10, 100, 1000 键合堆叠测 κ_eff(N)</td><td>κ 不随 N 下降 ⇒ 界面瓶颈被克服（真颠覆）</td><td>按 TBR 线性累加 ⇒ 常规 Kapitza，15.37 W/(m·K) 上限</td></tr>
+<tr><td><b>P24</b></td><td>六场各一行数值表</td><td>承接 P13–P15：给出 α、δ、γ、n 对六场的唯一定义与可测值</td><td>每行可由第三方独立复算</td><td>α 同页三值、γ 两身份不消歧 ⇒ 参数化不可检验</td></tr>
+</table></div>
+<div class="note"><b>P19 的最小执行版：</b>一块样品、一台 TDTR、一条 300→600 K 曲线、一次热端冷端对调。
+先做这个，再谈是否值得上六场参数化与量子计算求解多元方程。</div>
+</section><section id="s7"><div class="secnum">07 · 现场复算</div>
+<h2>页内二次复算：21 项数字不靠记忆</h2>
+<p>下面用浏览器原生 Math 把关键数字<b>重算一遍</b>，与 <span class="f">calc_qu5.json</span> 注入值逐项比对。
+所有常量来自 SI 2019 定义值 / CODATA 2018，无外部依赖、无网络请求。</p>
+<button class="btn" id="recalc">现场复算核验</button>
+<div id="out"></div>
+</section><section id="s8"><div class="secnum">08 · 诚实清单</div>
+<h2>哪些风险不会因为「假设成立」而消失</h2>
+<div class="tw"><table>
+<tr><th>风险</th><th>数字 / 依据</th><th>对设计的影响</th></tr>
+<tr><td><b>高熵 ⇒ 低 κ</b></td><td>多组元无序、质量起伏（NbMoTaW 比 Cantor 大 48.17 倍）增强声子散射</td><td>「兼顾六场的高熵材料」与「热超导 κ 极高」方向相反，只能二选一：高纯有序(A) / 高熵无序(B)。本蓝图选 <b>A</b></td></tr>
+<tr><td><b>强弱力程</b></td><td>比晶格常数小 3.33e-06 / 3.33e-09 倍</td><td>不能作为室温材料设计自由度，只能作记号类比</td></tr>
+<tr><td><b>室温磁旋钮</b></td><td>gμ_B·1T = 0.11577 meV vs kT = 25.852 meV；等效 223.3 T</td><td>磁场开关需低温或稀土交换场；不要在室温器件里指望它</td></tr>
+<tr><td><b>高 n 激子</b></td><td>Cu₂O n=25 结合能 0.144 meV ≪ kT，差 179.5 倍</td><td>改用 TMD 强束缚激子（19.34 kT）；n 只能到约 4.4</td></tr>
+<tr><td><b>界面瓶颈</b></td><td>32530 节点 × 2e-08 m²K/W ⇒ κ_eff 15.37</td><td>「无数小黑洞」串联反而毁掉 κ；必须零界面连续</td></tr>
+<tr><td><b>负热阻 / 效率 &gt; 1</b></td><td>被动材料违反第二定律；热机 η_C 与热泵 COP 是不同定义</td><td>不采信；若测到，先查是否有外部功与测量口径</td></tr>
+<tr><td><b>循环定标</b></td><td>M₀ = 4hc/G 再回代得 G，差 -0.2092%</td><td>引力链仍不是独立预测；不影响电场条恒等性</td></tr>
+<tr><td><b>消耗性粉体</b></td><td>docx c 层 dm/dt(T) ≠ 0</td><td>κ(T,t) 漂移，稳态器件不成立，已删除</td></tr>
+</table></div>
+<div class="good"><b>给老师的一句话：</b>母式作为「统一记号模板」很漂亮，电场条下甚至精确等于库仑定律；
+它真正可能颠覆的不是某条物理定律，而是<b>材料设计变量从「成分」换成「量子态占据」</b>。
+但这条颠覆有一个极便宜的验收口——<b>κ(T) 的斜率符号</b>。先做 P19 + P20，再决定要不要往上堆六场与高维代数。</div>
+</section><section id="s9"><div class="secnum">09 · 互链与来源</div>
+<h2>本页与既有五页的关系</h2>
+<div class="card">
+<p><b>同目录互链：</b></p>
+<ul>
+<li><a href="AAA_熵旋定律全面评估与手稿链式等号破译.html#s5c">《熵旋定律全面评估与手稿链式等号破译》§5c α 身份之辨</a>——本页 §1 对其「数值不成立」作记号层精化</li>
+<li><a href="AAA_渠玉芝教授资料_公式全量整理与传统物理对照.html">《渠玉芝教授资料·公式全量整理与传统物理对照》</a>——65 条台账（F03/F06/F08/F09/F10 为母式出处）</li>
+<li><a href="AAA_从工程近似到严格理论_两本书的跨度.html#t0">《从工程近似到严格理论·两本书的跨度》</a>——Q5 的 α/(2π) 订正与辨图 V15</li>
+<li><a href="K8_热声子通道_渠氏热超导与倍频谐振.html">K8 热声子通道</a> ／ <a href="SRI_P16269_渠氏定律管市场评估.html">SRI 市场评估</a>——两者判定本页一字未动</li>
+</ul>
+<p><b>一手材料：</b>1999 年 2 月《萬有引力量子場》第 20–21 页书影（含印刷公式与红字批注）；
+微信文件《渠老第一层材料作用与优化方向.docx》（44 段 / 2 663 字）；专利 CN1141213C；老师本次给定母式与 n 量子数提示。</p>
+<p><b>正统依据（本轮联网核对）：</b>Rydberg 态 n 标度表（IOP J. Phys. B 2020，C₆∝n¹¹、极化率∝n⁷、τ∝n³、BBR∝n²）；
+Kazimierczuk et al., Nature 2014（Cu₂O 里德堡激子 n=25、2 μm）；
+三声子 Umklapp 与 Bose 占据（Micro and Nano Thermal Transport 2022；海德堡大学热输运讲义）；
+高熵合金 VEC 判据（Guo 2011，VEC≥8 FCC / &lt;6.87 BCC）；
+位错 Peach–Köhler 力与 ln R 势 / KT 相变（PNAS 2020；二维位错变分模型）；
+金刚石 κ=2200 W/(m·K)、Θ_D=2230 K、Λ≈μm 与 GaN-on-diamond TBR（IOP 2020）。</p>
+<p><b>复算链：</b><span class="f">step26_calc.py → calc_qu5.json</span>（本页所有数值）；
+上一轮 <span class="f">step22_calc.py → calc_qu4.json</span>、<span class="f">step17_calc.py → calc_qu3.json</span>。
+页内 JSON 与文件逐键相等，浏览器端再算一遍。</p>
+</div>
+<footer>
+<p>本页所有「颠覆」「设计」「破译」均为<b>条件推演与可证伪假设</b>，不进入 S01–S35 证据链；
+「不成立」指物理命题或标度不合，不否定工程效果与发明人。
+三本专著与《混沌熵论》《混沌场论》未见正文，不作判读；按 K6「被参照原页默认一字不改」，本轮<b>未修改任何既有页面</b>——
+三个总入口页、K8 ⑬、SRI 判定、归档页 Q5、台账页、全面评估页均保持原字节，本页只做单向出链。</p>
+<p>生成：step27_page.py ｜ 2026-11-09 ｜ 白底深字 · 单文件 · 零外部依赖 · 纯 LF</p>
+</footer>
+</section><script>
+const J = {"const":{"h":6.62607015e-34,"hbar":1.0545718176461565e-34,"c":299792458.0,"e":1.602176634e-19,"kB":1.380649e-23,"eps0":8.8541878128e-12,"G":6.6743e-11,"Rgas":8.31446261815324,"muB":9.2740100783e-24,"a0":5.29177210903e-11,"me":9.1093837015e-31,"kC":8987551792.261171,"alpha_fs":0.00729735256927803,"inv_alpha_fs":137.03599908410837,"alpha_qu":0.0011614097328849413,"alpha_qu_doc":0.00116,"lamC":2.426310238683092e-12,"kT300":4.141947e-21,"kT300_meV":25.851999786435535,"eV_J":1.602176634e-19},"mother":{"R_test_m":1e-10,"F_qu_N":2.3070775523417352e-08,"F_C_N":2.3070775523417352e-08,"ratio_qu_over_C":1.0,"ratio_doc_over_C":0.9987861881599359,"doc_vs_exact_pct":-0.1213811840064083,"two_pi":6.283185307179586,"alpha_fs_over_2pi":0.001161409732884941,"alpha_qu_minus_alpha_over2pi":2.168404344971009e-19,"h_over_hbar":6.283185307179586,"M0_from_G_kg":1.1905043867665097e-14,"M0_doc_kg":1.193e-14,"M0_pct":0.20962654663276847,"four_hc_M0doc":6.660338163114598e-11,"four_hc_M0_vs_G_pct":-0.20918803298325406,"M0_from_docG":1.1912718783501821e-14,"n_of_1kg":83822296730930.44,"decay_1_R":1e-08,"decay_1_R2":1.0000000000000001e-16,"decay_gap":99999999.99999999,"decay_gap_check":100000000.0,"ln_R2_over_R1":18.420680743952367},"rydberg":{"n":25,"r_n_m":3.30735756814375e-08,"r_n_nm":33.0735756814375,"E_n_H_eV":-0.0217691089967904,"C6_scaling":"n^11","polar_scaling":"n^7","tau_scaling":"n^3","mother_scaling":"n1*n2 ~ n^2","n11_over_n2":3814697265625,"Ry_star_meV":90.0,"exciton_2um_m":2e-06,"a_ex_from_2um_m":3.1999999999999997e-09,"E_bind_n25_meV":0.144,"kT300_meV":25.851999786435535,"thermal_over_bind":179.52777629469122,"n_max_roomT":1.8658390703554861,"E_TMD_eV":0.5,"tmd_over_kT":19.340863535916803,"n_max_TMD":4.39782486417056,"tau_bbr_300K_s":3.071262349141582e-05,"quantum_defect":{"s":1.35,"p":0.86,"d":0.01,"f":0.0},"n_star":{"s":23.65,"p":24.14,"d":24.99,"f":25.0},"nstar_s_over_n":0.946},"phonon":{"Theta_D_K":2230.0,"omega_D_rad":291952356253185.5,"omega_half_rad":145976178126592.75,"n_300K":0.02492082956458007,"n_600K":0.1847390929476081,"n_300K_classical":0.26905829596412556,"classical_err_pct":979.6522453912916,"n1n2_300K":0.000621047746186848,"n1n2_600K":0.03412853246310498,"n1n2_ratio_600_300":54.953154041134056,"T2_ratio":4.0,"T_ratio":2.0,"Gamma_scaling":"n1*n2 ~ T^2","kappa_traditional":"~1/T (Umklapp, measured)","kappa_formula":"kappa = (1/3) C v Lambda","classical_screen":{"materials":[{"name":"diamond","desc":"CVD 单晶金刚石","Theta_D_K":2230.0,"half_D_K":1115.0,"x_300K":3.716666666666667,"n_300K":0.02492082956458007,"n_600K":0.1847390929476081,"n1n2_300K":0.000621047746186848,"n1n2_ratio_600_300":54.953154041134056,"T2_target":4.0,"dev_from_T2_pct":1273.8288510283514},{"name":"Si","desc":"单晶硅","Theta_D_K":645.0,"half_D_K":322.5,"x_300K":1.075,"n_300K":0.518136620981077,"n_600K":1.4050425793457537,"n1n2_300K":0.2684655580016883,"n1n2_ratio_600_300":7.353437306703431,"T2_target":4.0,"dev_from_T2_pct":83.83593266758578},{"name":"Cu","desc":"铜","Theta_D_K":343.0,"half_D_K":171.5,"x_300K":0.5716666666666667,"n_300K":1.2966525531837918,"n_600K":3.0223293470423176,"n1n2_300K":1.681307843678046,"n1n2_ratio_600_300":5.432957870469796,"T2_target":4.0,"dev_from_T2_pct":35.82394676174489},{"name":"Bi2Te3","desc":"碲化铋(热电)","Theta_D_K":155.0,"half_D_K":77.5,"x_300K":0.25833333333333336,"n_300K":3.3924716130273964,"n_600K":7.25269638086464,"n1n2_300K":11.508863645196705,"n1n2_ratio_600_300":4.570529846789926,"T2_target":4.0,"dev_from_T2_pct":14.263246169748145},{"name":"PbTe","desc":"碲化铅(热电)","Theta_D_K":130.0,"half_D_K":65.0,"x_300K":0.21666666666666667,"n_300K":4.133426059911126,"n_600K":8.739795243190247,"n1n2_300K":17.085210992752415,"n1n2_ratio_600_300":4.470768369515199,"T2_target":4.0,"dev_from_T2_pct":11.769209237879984}],"theta_D_crit_for_T2_K":111.77052074224264,"ratio_at_crit":4.399999999999999,"note":"经典极限 n~kT/(hbar*omega) 要求 T >> Theta_D/2；判据只依赖无量纲 x=Theta_D/(2T)，不依赖 Debye 温度的精确取值。金刚石 x=3.72 远离经典区。","caveat":"上表 Theta_D 取文献常见量级，仅作标度演示，不作为材料定值"}},"hea":{"dS_conf_5":13.381611359171915,"dS_conf_5_over_R":1.6094379124341005,"Rln5":13.381611359171913,"VEC_Cantor":8.0,"VEC_fcc_threshold":8.0,"VEC_bcc_threshold":6.87,"mass_fluct_Cantor":0.002098886712038479,"mbar_Cantor":56.081,"mass_fluct_NbMoTaW":0.10109342984085853,"mbar_NbMoTaW":138.411,"mass_fluct_ratio":48.16526268951156,"criterion":"VEC>=8 FCC ; 6.87-8 FCC+BCC ; <6.87 BCC (Guo 2011)"},"transport":{"kappa_diamond":2200.0,"rho":3515.0,"cp":509.0,"C_vol":1789135.0,"alpha_th":0.0012296444930091916,"v_sound":12000.0,"L_m":0.01,"t_diff_s":0.08132431818181818,"t_ball_s":8.333333333333333e-07,"t_ratio":97589.18181818181,"Lambda_m":3.074111232522979e-07,"Lambda_um":0.3074111232522979,"N_nodes":32529.727272727276,"TBR_per_interface":2e-08,"R_total":0.0006505945454545456,"kappa_eff_with_interfaces":15.370556162614893,"kappa_loss_factor":143.13080000000002,"t_patent_1cm_s":6.666666666666667e-07,"t_causal_1cm_c_s":3.335640951981521e-11},"knobs":{"zeeman_1T_J":1.85480201566e-23,"zeeman_1T_eV":0.00011576763612070005,"zeeman_1T_meV":0.11576763612070005,"kT300_meV":25.851999786435535,"B_equiv_300K_T":223.3093863943294,"B_vs_kT_pct":0.4478092104172265,"TMD_binding_meV":500.0,"TMD_over_kT":19.340863535916803,"VEC_window":1.13},"scales":{"a_lattice_m":3e-10,"strong_range_m":1e-15,"weak_range_m":1e-18,"strong_over_lattice":3.3333333333333337e-06,"weak_over_lattice":3.3333333333333334e-09,"FG_over_FE":2.4006095051466647e-43}};
+(function(){
+  function fmt(v){ if(Math.abs(v)>=1e5||(Math.abs(v)<1e-3&&v!==0)) return v.toExponential(6); return String(+v.toPrecision(9)); }
+  function close(a,b){ var d=Math.abs(a-b), s=Math.max(Math.abs(a),Math.abs(b),1e-300); return d/s < 2e-6; }
+  var K=J.const, M=J.mother, RY=J.rydberg, PH=J.phonon, HEA=J.hea, TR=J.transport, KN=J.knobs;
+  var a_fs = (1/(4*Math.PI*K.eps0))*K.e*K.e/(K.hbar*K.c);
+  var a_qu = a_fs/(2*Math.PI);
+  var two_pi = K.h/K.hbar;
+  var R0=1e-10;
+  var Fq=a_qu*K.h*K.c/(R0*R0);
+  var Fc=(1/(4*Math.PI*K.eps0))*K.e*K.e/(R0*R0);
+  var Fdoc=1.16e-3*K.h*K.c/(R0*R0);
+  var four_hc_M0=4*K.h*K.c/1.193e-14;
+  var r25=625*K.a0;
+  var n11_over_n2=Math.pow(25,9);
+  var ebind=90/625;
+  var kT=K.kB*300/K.e*1e3;
+  var dS5=-K.Rgas*5*0.2*Math.log(0.2);
+  var vec=(9+6+8+7+10)/5;
+  var Cvol=3515*509;
+  var ath=2200/Cvol;
+  var tdiff=1e-4/ath;
+  var tball=0.01/12000;
+  var Lam=3*2200/(Cvol*12000);
+  var Nn=0.01/Lam;
+  var keff=0.01/(Nn*20e-9);
+  var Beq=K.kB*300/(2*K.muB);
+  var wD=K.kB*2230/K.hbar/2;
+  var n300=1/(Math.exp(K.hbar*wD/(K.kB*300))-1);
+  var A=[
+   ['α_fs = k e²/(ħc)', a_fs, K.alpha_fs],
+   ['α_渠 = α_fs/(2π)', a_qu, K.alpha_qu],
+   ['F_渠/F_库仑（精确）', Fq/Fc, M.ratio_qu_over_C],
+   ['F_渠/F_库仑（印刷 1.16e−3）', Fdoc/Fc, M.ratio_doc_over_C],
+   ['h/ħ = 2π', two_pi, M.two_pi],
+   ['4hc/M₀(doc) − G [%]', (four_hc_M0/K.G-1)*100, M.four_hc_M0_vs_G_pct],
+   ['r(n=25) = n²a₀ [m]', r25, RY.r_n_m],
+   ['n¹¹/n² (n=25)', n11_over_n2, RY.n11_over_n2],
+   ['Cu₂O E_bind(n=25) [meV]', ebind, RY.E_bind_n25_meV],
+   ['kT(300K) [meV]', kT, RY.kT300_meV],
+   ['kT/E_bind', kT/ebind, RY.thermal_over_bind],
+   ['ΔS_conf = R ln5 [J/molK]', dS5, HEA.dS_conf_5],
+   ['VEC(Cantor)', vec, HEA.VEC_Cantor],
+   ['α_th(金刚石) [m²/s]', ath, TR.alpha_th],
+   ['t_diff(1cm) [s]', tdiff, TR.t_diff_s],
+   ['t_ball(1cm) [s]', tball, TR.t_ball_s],
+   ['Λ = 3κ/(Cv) [m]', Lam, TR.Lambda_m],
+   ['N_nodes = L/Λ', Nn, TR.N_nodes],
+   ['κ_eff(串联界面) [W/mK]', keff, TR.kappa_eff_with_interfaces],
+   ['B_equiv(300K) [T]', Beq, KN.B_equiv_300K_T],
+   ['n(ω_D/2, 300K) 金刚石', n300, PH.n_300K]
+  ];
+  document.getElementById('recalc').addEventListener('click',function(){
+    var ok=0, rows='';
+    for(var i=0;i<A.length;i++){
+      var nm=A[i][0], calc=A[i][1], ref=A[i][2], good=close(calc,ref);
+      if(good) ok++;
+      rows += '<tr><td>'+nm+'</td><td>'+fmt(calc)+'</td><td>'+fmt(ref)+'</td><td>'+
+        (good?'<span style="color:#1a7f52;font-weight:700">✓ 通过</span>':'<span style="color:#b4342b;font-weight:700">✕ 不符</span>')+'</td></tr>';
+    }
+    document.getElementById('out').innerHTML =
+      '<div class="tw"><table><tr><th>复算项</th><th>浏览器算值</th><th>calc_qu5.json</th><th>比对</th></tr>'+rows+'</table></div>'+
+      '<div class="'+(ok===A.length?'good':'bad')+'">完成：<b>'+ok+' / '+A.length+'</b> 项与注入 JSON 在 2e−6 相对误差内一致。'+
+      'F_渠/F_库仑 = <b>'+fmt(Fq/Fc)+'</b>；κ_eff(界面串联) = <b>'+fmt(keff)+'</b> W/(m·K)。</div>';
+  });
+})();
+</script>
+</div>
+<style>
+#qc-supp{max-width:1080px;margin:0 auto;padding:40px 32px 72px;background:#ffffff;color:#1a1a1a;
+ font-family:"Source Han Serif SC","Songti SC","SimSun",Georgia,serif;font-size:16px;line-height:1.78;
+ border-top:2px solid #1a1a1a}
+#qc-supp *{box-sizing:border-box}
+#qc-supp h2{font-size:20px;margin:8px 0 14px;padding-bottom:8px;border-bottom:2px solid #1a1a1a;font-weight:700;color:#1a1a1a}
+#qc-supp h3{font-size:16px;margin:22px 0 8px;font-weight:700;color:#1a1a1a}
+#qc-supp p{margin:10px 0}
+#qc-supp table{border-collapse:collapse;width:100%;margin:14px 0 6px;font-size:14.5px;table-layout:fixed}
+#qc-supp th,#qc-supp td{border:1px solid #d9dde3;padding:9px 11px;text-align:left;vertical-align:top;white-space:normal;word-break:break-word}
+#qc-supp th{background:#f7f8fa;font-weight:700;font-size:13.5px}
+#qc-supp td.mono,#qc-supp code{font-family:"Cascadia Mono",Consolas,monospace;font-size:13.5px}
+#qc-supp tr.hl td{background:#fbeceb}
+#qc-supp tr.ok td{background:#e6f4ee}
+#qc-supp tr.warn td{background:#fdf3e0}
+#qc-supp tr.key td{background:#e8f0fa}
+#qc-supp .eq{background:#f7f8fa;border-left:3px solid #1a1a1a;padding:12px 16px;margin:14px 0;
+ overflow-x:auto;font-family:"Cascadia Mono",Consolas,monospace;font-size:14px;line-height:1.9}
+#qc-supp .note{border:1px solid #d9dde3;background:#f7f8fa;padding:14px 18px;margin:16px 0;font-size:14.5px}
+#qc-supp .verdict{border:2px solid #1a1a1a;padding:16px 20px;margin:20px 0;background:#ffffff}
+#qc-supp .src{font-size:12.5px;color:#6b7280;margin-top:10px}
+#qc-supp .tag{display:inline-block;padding:1px 7px;border-radius:3px;font-size:12.5px;
+ font-family:-apple-system,"Microsoft YaHei",sans-serif}
+#qc-supp .t-b{background:#e8f0fa;color:#1f5fa8}
+#qc-supp .t-g{background:#e6f4ee;color:#1a6b4a}
+#qc-supp .t-r{background:#fbeceb;color:#a02c2c}
+#qc-supp .t-a{background:#fdf3e0;color:#8a5a00}
+#qc-supp .navbox{border:1px solid #d9dde3;background:#f7f8fa;padding:12px 16px;margin:22px 0 0;
+ font-size:14px;font-family:-apple-system,"Microsoft YaHei",sans-serif;line-height:2.1}
+#qc-supp .navbox a{color:#1f5fa8;text-decoration:none;border-bottom:1px solid #b9cde6;margin-right:14px;white-space:nowrap}
+#qc-supp .navbox a:hover{background:#e8f0fa}
+#qc-supp ul,#qc-supp ol{margin:10px 0 10px 22px;padding:0}
+#qc-supp li{margin:6px 0}
+</style>
+
+<div id="qc-supp">
+
+<h2>补录（2026-11-10）：γ 的第二读法，与 n₁n₂ 的驻波阶解释</h2>
+<p>新文本《关于渠老科技.txt》第 47 行「万有引力（<b>4 倍与康普顿波长</b>）」「电磁（注意量子数 n）」「整数倍对齐（含 2ⁿ 与 4 倍关系）」，给本页「n₁、n₂ 到底可以是什么：四种可检验解释」补了第五种，也给 γ 补了一个物理身份候选。</p>
+<div class="eq">F = α·(hc/γ)·δ·n₁n₂/R　；量纲上 <code>hc/γ</code> 必须是<b>能量</b><br>
+① γ = R（<b>原书影明写，老师已确认，本页以此为准</b>）→ hc/R = 波长 R 的光子能量，F = α·E·δ·n₁n₂/R ✓<br>
+② γ = λ<sub>C</sub> = h/(mc)（新候选）→ hc/γ ≡ mc²，恒等比值 1.000 000 000<br>
+　 α·m<sub>e</sub>c² = 5.974 42×10⁻¹⁶ J = 3 728.94 eV；R=1 m、δ=n₁=n₂=1 时 <b>F = 5.974×10⁻¹⁶ N</b>
+</div>
+<table>
+<colgroup><col style="width:24%"><col style="width:34%"><col style="width:42%"></colgroup>
+<tr><th>n₁、n₂ 的第五种解释</th><th>严格写法</th><th>可检验预言</th></tr>
+<tr class="key"><td><b>驻波阶数（量子数 n）</b></td><td>k<sub>n</sub>L = nπ，λ<sub>n</sub>=2L/n，f<sub>n</sub>=n·v/(2L)</td><td>1 m 管基频 4 217.4 Hz；200 MHz ≙ 第 47 422 阶；κ<sub>eff</sub> 应在谐振阶出现峰值</td></tr>
+<tr><td>四个既有解释</td><td>主量子数 / 角量子数 / 有效荷数 / Bose 占据</td><td><b>全部保留</b>，本条为并列第五种，不替换</td></tr>
+</table>
+<div class="note"><b>「2ⁿ 与 4 倍」不是附会：</b><code>4hc/G ≡ 8πM<sub>P</sub>² = 2³πM<sub>P</sub>²</code> 精确恒等（比值 1.000 000 000），它来自 ħ = h/2π 的换算——<b>8π 里的 8 就是 2³，4 就是 8π/2π</b>。所以「整数倍对齐」翻成物理语言是<b>边界条件与 ħ↔h 换算</b>，不是幻方数字。这与本页母式电场条 <code>F<sub>渠</sub>/F<sub>库仑</sub> = 1.000000</code>、以及 <code>𝒞<sub>em</sub>=1 / 𝒞<sub>grav</sub>=4</code> 完全兼容，<b>八个字段一个都不用改</b>。<br>
+三本账（能量 / 速度 / 时间）与 CCEF 统一框架见 <a href="AAA_熵旋真正内核_相干手性熵流CCEF.html">真正内核页</a> §6、§9。</div>
+
+<div class="navbox"><b>本轮全站导航（2026-11-10 补强）：</b><br><a href="AAA_熵旋真正内核_相干手性熵流CCEF.html">本页·真正内核</a><a href="AAA_五个正统对应物_从渗流到声子视界.html">五个正统对应物</a><a href="AAA_公式规范版_量纲校准与最合理形式.html">公式规范版</a><a href="AAA_合盘文档判读_十二处纠正与六处补强.html">合盘文档判读</a><a href="AAA_熵棒三层复合工艺规格书_N1有效荷数与N4声子占据.html">三层复合工艺</a><a href="AAA_母式作为设计公理_量子态编程熵棒.html" style="font-weight:700;border-bottom:2px solid #1f5fa8">母式设计公理</a><a href="AAA_熵旋定律全面评估与手稿链式等号破译.html">全面评估与破译</a><a href="AAA_渠玉芝教授资料_公式全量整理与传统物理对照.html">公式全量台账</a><a href="AAA_从工程近似到严格理论_两本书的跨度.html">两本书的跨度</a></div>
+<p class="src">本补强块于 2026-11-10 追加，正文原有内容与脚本未作任何改动；数值见 <code>E:/Temp/_qu_yuanbao/qv4/calc_ccef.json</code>。</p>
+</div>
+
+
+<style>
+#qc-supp2{max-width:1080px;margin:0 auto;padding:40px 32px 72px;background:#ffffff;color:#1a1a1a;
+ font-family:"Source Han Serif SC","Songti SC","SimSun",Georgia,serif;font-size:16px;line-height:1.78;
+ border-top:2px solid #1a1a1a}
+#qc-supp2 *{box-sizing:border-box}
+#qc-supp2 h2{font-size:20px;margin:8px 0 14px;padding-bottom:8px;border-bottom:2px solid #1a1a1a;font-weight:700;color:#1a1a1a}
+#qc-supp2 h3{font-size:16px;margin:22px 0 8px;font-weight:700;color:#1a1a1a}
+#qc-supp2 p{margin:10px 0}
+#qc-supp2 table{border-collapse:collapse;width:100%;margin:14px 0 6px;font-size:14.5px;table-layout:fixed}
+#qc-supp2 th,#qc-supp2 td{border:1px solid #d9dde3;padding:9px 11px;text-align:left;vertical-align:top;white-space:normal;word-break:break-word}
+#qc-supp2 th{background:#f7f8fa;font-weight:700;font-size:13.5px}
+#qc-supp2 td.mono,#qc-supp2 code{font-family:"Cascadia Mono",Consolas,monospace;font-size:13.5px}
+#qc-supp2 tr.hl td{background:#fbeceb}
+#qc-supp2 tr.ok td{background:#e6f4ee}
+#qc-supp2 tr.warn td{background:#fdf3e0}
+#qc-supp2 tr.key td{background:#e8f0fa}
+#qc-supp2 .eq{background:#f7f8fa;border-left:3px solid #1a1a1a;padding:12px 16px;margin:14px 0;
+ overflow-x:auto;font-family:"Cascadia Mono",Consolas,monospace;font-size:14px;line-height:1.9}
+#qc-supp2 .note{border:1px solid #d9dde3;background:#f7f8fa;padding:14px 18px;margin:16px 0;font-size:14.5px}
+#qc-supp2 .verdict{border:2px solid #1a1a1a;padding:16px 20px;margin:20px 0;background:#ffffff}
+#qc-supp2 .src{font-size:12.5px;color:#6b7280;margin-top:10px}
+#qc-supp2 .tag{display:inline-block;padding:1px 7px;border-radius:3px;font-size:12.5px;
+ font-family:-apple-system,"Microsoft YaHei",sans-serif}
+#qc-supp2 .t-b{background:#e8f0fa;color:#1f5fa8}
+#qc-supp2 .t-g{background:#e6f4ee;color:#1a6b4a}
+#qc-supp2 .t-r{background:#fbeceb;color:#a02c2c}
+#qc-supp2 .t-a{background:#fdf3e0;color:#8a5a00}
+#qc-supp2 .navbox{border:1px solid #d9dde3;background:#f7f8fa;padding:12px 16px;margin:22px 0 0;
+ font-size:14px;font-family:-apple-system,"Microsoft YaHei",sans-serif;line-height:2.1}
+#qc-supp2 .navbox a{color:#1f5fa8;text-decoration:none;border-bottom:1px solid #b9cde6;margin-right:14px;white-space:nowrap}
+#qc-supp2 .navbox a:hover{background:#e8f0fa}
+#qc-supp2 ul,#qc-supp2 ol{margin:10px 0 10px 22px;padding:0}
+#qc-supp2 li{margin:6px 0}
+</style>
+
+<div id="qc-supp2">
+
+<h2>补录（2026-11-10）：驻波阶 n 的实体尺度 —— 21.083 μm</h2>
+<p>上一轮补录把 <code>k_nL=nπ</code> 列为 n₁、n₂ 的第五种解释（驻波阶数）。本轮从三大作用原文「R 的震荡速率」与《关于渠老科技.txt》「2 亿次/秒、正弦波」把这个 n 的<b>实体尺寸</b>算出来了，可以直接做膜厚验收：</p>
+<div class="eq">f = 200 MHz　；　v_L = √(c₁₁/ρ) = √(165.7 GPa/2330) = 8433.02 m/s<br>
+λ_L = v/f = <b>42.165 μm</b>　⇒　n=1 半波腔 <b>L = λ/2 = 21.083 μm</b><br>
+v_T = 5844.92 m/s　⇒　λ_T = 29.225 μm、λ_T/2 = 14.612 μm</div>
+<table>
+<colgroup><col style="width:30%"><col style="width:22%"><col style="width:48%"></colgroup>
+<tr><th>量</th><th>数值</th><th>含义</th></tr>
+<tr class="key"><td>n=1 驻波半波腔</td><td class="mono">21.083 μm</td><td>《三层复合工艺规格书》B4 的 L3 湿膜目标<b>由 25–35 μm 改 21±3 μm</b>（D9）</td></tr>
+<tr class="hl"><td>旧规格偏差</td><td class="mono">+18.6%~+66.0%</td><td>三个旧值都不在节点上；若真要谐振，扫频测不到可重复峰值</td></tr>
+<tr class="ok"><td>30 nm 间隙对应频率</td><td class="mono">0.195 THz</td><td>与 200 MHz 差约 1000 倍，<b>D3 的 30±8 nm 不动</b></td></tr>
+</table>
+<p class="src">「整数倍对齐」的严格版仍是边界条件与 ħ↔h 换算；γ=R（老师确认的原书影）与 γ=λ_C（第二读法）<b>都不改</b>。全文见 <a href="AAA_三大作用再判读_次第生产熵棒.html">再判读页</a> §7。</p>
+
+<div class="navbox"><b>全站导航（2026-11-10 三大作用再判读）：</b><br><a href="AAA_三大作用再判读_次第生产熵棒.html">本页·三大作用再判读</a><a href="AAA_熵棒三层复合工艺规格书_N1有效荷数与N4声子占据.html">三层复合工艺</a><a href="AAA_熵旋真正内核_相干手性熵流CCEF.html">真正内核·CCEF</a><a href="AAA_五个正统对应物_从渗流到声子视界.html">五个正统对应物</a><a href="AAA_公式规范版_量纲校准与最合理形式.html">公式规范版</a><a href="AAA_合盘文档判读_十二处纠正与六处补强.html">合盘文档判读</a><a href="AAA_母式作为设计公理_量子态编程熵棒.html" style="font-weight:700;border-bottom:2px solid #1f5fa8">母式设计公理</a><a href="AAA_熵旋定律全面评估与手稿链式等号破译.html">全面评估与破译</a><a href="AAA_渠玉芝教授资料_公式全量整理与传统物理对照.html">公式全量台账</a><a href="AAA_从工程近似到严格理论_两本书的跨度.html">两本书的跨度</a><a href="../33_龙旋一号除霾/AAA_龙旋一号_负离子发生器与微观水溶液喷雾_工程规格书.html">龙旋一号·负离子规格书</a></div>
+<p class="src">本补录块于 2026-11-10 追加；原有正文与上一轮 #qc-supp 块未作任何改动。数值见 <code>E:/Temp/_qu_yuanbao/qv5/calc_qv5.json</code>。</p>
+</div>
+</body></html>
