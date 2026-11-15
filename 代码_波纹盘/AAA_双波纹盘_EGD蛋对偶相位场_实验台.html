@@ -957,7 +957,32 @@ function betaDeg(r){ var c = cotBeta(r); return Math.atan2(1, c) * 180/Math.PI; 
    ===================================================================== */
 var stage = document.querySelector('.stage');
 var canvas = document.getElementById('gl');
-var renderer = new THREE.WebGLRenderer({canvas: canvas, antialias: true, preserveDrawingBuffer: true});
+var GL_OK = true, renderer;
+try {
+  renderer = new THREE.WebGLRenderer({canvas: canvas, antialias: true, preserveDrawingBuffer: true});
+} catch (e) {
+  /* 拿不到 GL 上下文：硬件加速被关 / 显卡驱动异常 / 远程桌面 / 内嵌预览面板。
+     只让 3D 停摆，脚本继续往下跑，2D 图与读数一个都不少。 */
+  GL_OK = false;
+  renderer = {
+    domElement: canvas, localClippingEnabled: false,
+    setPixelRatio: function(){}, setSize: function(){},
+    setClearColor: function(){}, setScissorTest: function(){},
+    render: function(){},
+    getPixelRatio: function(){ return 1; },
+    info: {render: {calls: 0, triangles: 0}}
+  };
+  var _tip = document.createElement('div');
+  _tip.innerHTML = '<b>3D 视图没起来：这一路拿不到 WebGL 上下文</b>' +
+                   '<br>常见原因：浏览器关了「硬件加速」／远程桌面／虚拟机／内嵌预览面板。' +
+                   '<br><br>下面 2D 的截面图、通道相场、信号图、两张雷达图与全部读数<b>照常可用</b>。' +
+                   '<br>要看 3D：用 Chrome 直接打开本文件，设置里打开「使用硬件加速」后刷新。';
+  _tip.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);' +
+    'max-width:76%;padding:16px 20px;background:#fff;border:1px solid #c8d4e4;border-radius:10px;' +
+    'box-shadow:0 6px 24px rgba(20,40,70,.16);font:13.5px/1.8 -apple-system,"Microsoft YaHei",sans-serif;' +
+    'color:#243b53;text-align:left;z-index:6;';
+  stage.appendChild(_tip);
+}
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
 /* 剖面用 GPU 裁剪：几何一个顶点都不动，只把 plane.constant 每帧传给着色器。
    参数台（01_基础理论）就是这么做的，所以那边能拖动、能播放、能录 GIF。 */
