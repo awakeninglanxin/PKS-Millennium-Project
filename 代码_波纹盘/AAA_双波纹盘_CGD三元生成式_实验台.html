@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双波纹盘 · CGD 三元生成式（守恒 × 生长 × 对偶）</title>
+<style>
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;background:#fff;color:#16181d;text-align:left;
+ font:15px/1.75 -apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+a{color:#0b57a4;text-decoration:none}a:hover{text-decoration:underline}
+.topnav{background:#0f1c2e;color:#dbe4f0;font-size:13.2px}
+.topnav .in{max-width:1180px;margin:0 auto;padding:9px 24px;display:flex;flex-wrap:wrap;gap:4px 18px}
+.topnav a{color:#cfe0f5}.topnav a:hover{color:#fff}.topnav b{color:#ffd591}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px 90px}
+.kicker{display:inline-block;background:#12305e;color:#fff;font-size:12px;border-radius:4px;padding:2px 9px;margin:22px 0 6px}
+h1{font-size:25px;line-height:1.4;margin:6px 0 8px}
+h1 small{display:block;font-size:13.5px;font-weight:400;color:#6b7683;margin-top:9px}
+h2{font-size:19.5px;margin:38px 0 12px;padding-bottom:7px;border-bottom:2px solid #e5e8ee}
+h3{font-size:15.5px;margin:22px 0 7px;color:#12305e}
+p{margin:9px 0}ul,ol{margin:8px 0 8px 22px;padding:0}li{margin:4px 0}
+code{background:#f3f5f9;border:1px solid #e3e7ef;border-radius:3px;padding:.5px 4px;
+ font-family:Consolas,"Courier New",monospace;font-size:12.8px}
+.eq{background:#fbfcfe;border:1px solid #e2e8f2;border-left:3px solid #2f6fb5;
+ border-radius:4px;padding:9px 14px;margin:12px 0;font-family:Consolas,"Courier New",monospace;
+ font-size:13.2px;overflow-x:auto;color:#12305e;white-space:pre-wrap}
+.infobox{background:#f3f8ff;border:1px solid #c9dcf5;border-left:4px solid #2f6fb5;
+ border-radius:6px;padding:12px 16px;margin:16px 0;font-size:14px}
+.warnbox{background:#fffaf3;border:1px solid #f0dcc0;border-left:4px solid #c98a2e;
+ border-radius:6px;padding:12px 16px;margin:16px 0;font-size:14px}
+.okbox{background:#f4fbf6;border:1px solid #cbe6d5;border-left:4px solid #2e8b57;
+ border-radius:6px;padding:12px 16px;margin:16px 0;font-size:14px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13.6px}
+th,td{border:1px solid #dfe5ee;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#f4f7fb;color:#12305e;font-weight:600}
+tbody tr:nth-child(even){background:#fbfcfe}
+td.num{font-family:Consolas,"Courier New",monospace;white-space:nowrap}
+.tag{display:inline-block;font-size:11.5px;border-radius:3px;padding:0 6px;margin-left:6px}
+.tag.new{background:#e7f6ec;color:#1c7a3e;border:1px solid #bfe3cc}
+.tag.chg{background:#fff4e6;color:#9a5b00;border:1px solid #f2dcc0}
+/* ---------------- 实验台 ---------------- */
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:14px;align-items:start;margin-top:14px}
+.stage{position:relative;background:#fbfcfe;border:1px solid #cfd6e0;border-radius:11px;overflow:hidden;
+ height:min(72vh,620px);min-height:380px}
+.stage canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 20px)}
+.hud button{border:1px solid #c9dcf5;background:rgba(255,255,255,.93);color:#2f6fb5;border-radius:5px;
+ font-size:12px;padding:3px 9px;cursor:pointer;font-family:inherit;line-height:1.5}
+.hud button:hover{background:#eaf2ff}
+.hud button.on{background:#123a6b;border-color:#123a6b;color:#fff}
+.hud .sep{width:100%;height:0}
+.stagehint{position:absolute;right:10px;bottom:8px;font-size:11.5px;color:#8b97a6;
+ background:rgba(255,255,255,.86);border-radius:4px;padding:2px 7px}
+.side{background:#fff;border:1px solid #cfd6e0;border-radius:11px;padding:12px 13px 14px;
+ max-height:min(72vh,620px);min-height:380px;overflow-y:auto}
+.side h4{margin:0 0 8px;font-size:13.6px;color:#12305e}
+.srow{margin:11px 0 0}
+.srow .lab2{display:flex;justify-content:space-between;gap:8px;font-size:12.4px;color:#4b5768;margin-bottom:2px}
+.srow .lab2 b{font-family:Consolas,monospace;color:#123a6b;font-weight:600}
+.srow input[type=range]{width:100%;margin:0;accent-color:#123a6b}
+.seg{display:flex;gap:0;border:1px solid #d3dde9;border-radius:6px;overflow:hidden;margin-top:3px}
+.seg button{flex:1;border:0;background:#fff;color:#33465e;font-size:12.2px;padding:5px 2px;
+ cursor:pointer;font-family:inherit;border-right:1px solid #e6ecf4}
+.seg button:last-child{border-right:0}
+.seg button.on{background:#123a6b;color:#fff;font-weight:600}
+.grp{margin:14px 0 2px;padding-top:10px;border-top:1px dashed #e3e8f0;font-size:12px;color:#8b97a6}
+.presets{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.presets button{flex:0 0 auto;border:1px solid #c9dcf5;background:#fff;color:#2f6fb5;border-radius:5px;
+ font-size:11.8px;padding:3px 8px;cursor:pointer;font-family:inherit}
+.presets button:hover{background:#eaf2ff}
+.presets button.on{background:#123a6b;border-color:#123a6b;color:#fff;font-weight:600}
+.phint{font-size:11.4px;color:#8b97a6;margin:-2px 0 8px;line-height:1.5}
+.phint b{color:#4b5768;font-weight:600}
+/* ---------------- 剖面浮窗 ----------------
+   版式与交互全部照搬 01_基础理论/AAA_PKS代码族_3D参数台.html 的 #secPanel（2026-11-04 老师定：
+   剖面跟"这一族怎么长"无关，任何族都该能切，所以独立成浮窗，不进族参数）。
+   为什么是浮窗而不是塞进右栏：右栏一滚就跟着走了，而剖面是要一边拖一边看画布的。 */
+.sp{position:fixed;left:14px;bottom:14px;width:302px;background:#fff;border:1px solid #c7d2e0;
+ border-radius:10px;box-shadow:0 8px 26px rgba(16,32,56,.15);font-size:12.4px;z-index:40;overflow:hidden;
+ transition:opacity .18s ease,transform .18s ease}
+/* .off：不在实验台附近时淡出。为什么是"淡出"而不是"收起"——
+   收起会改 isMin 状态、还会写 localStorage；淡出只是不显示，滚回实验台就原样回来，
+   老师在下面读表格时不会被那块固定浮窗压住左下角。 */
+.sp.off{opacity:0;transform:translateY(10px);pointer-events:none}
+.sp-hd{display:flex;align-items:center;gap:6px;padding:7px 9px;background:#12305e;color:#fff;cursor:grab;
+ user-select:none}
+.sp-hd.drag{cursor:grabbing}
+.sp-grip{opacity:.55;font-size:11px}
+.sp-hd b{font-size:12.8px;font-weight:600}
+.sp-sum{margin-left:auto;font-size:11.6px;color:#a9c4e8;white-space:nowrap;overflow:hidden;
+ text-overflow:ellipsis;max-width:118px}
+.sp-b{border:1px solid rgba(255,255,255,.34);background:transparent;color:#dce8f7;border-radius:5px;
+ font-size:11.4px;padding:1px 7px;cursor:pointer;font-family:inherit;flex:0 0 auto}
+.sp-b:hover{background:rgba(255,255,255,.12)}
+.sp-bd{padding:9px 10px 10px}
+.sp.min .sp-bd{display:none}
+.sp-lab{color:#6b7683;font-size:11.8px;line-height:1.6;margin:7px 0 3px}
+.sp-lab b{color:#123a6b;font-family:Consolas,monospace}
+.sp-seg{display:flex;gap:3px;flex-wrap:wrap}
+.sp-seg button{flex:1 1 auto;border:1px solid #d3dde9;background:#fff;color:#33465e;border-radius:5px;
+ font-size:11.5px;padding:4px 3px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.sp-seg button:hover{background:#eef4fd}
+.sp-seg button.on{background:#123a6b;border-color:#123a6b;color:#fff;font-weight:600}
+.sp input[type=range]{width:100%;margin:2px 0 0;accent-color:#123a6b}
+.sp-chk{display:flex;align-items:flex-start;gap:5px;margin:9px 0 0;color:#4b5768;font-size:11.8px;
+ line-height:1.5;cursor:pointer}
+.sp-chk input{margin:1px 0 0;flex:0 0 auto}
+.sp-tip{color:#8b97a6;font-size:10.8px;display:block}
+.sp-row2{display:flex;gap:6px;margin-top:9px}
+.sp-go,.sp-go2{flex:1;border:1px solid #c9dcf5;background:#f2f7ff;color:#1b4c88;border-radius:6px;
+ font-size:11.8px;padding:5px 4px;cursor:pointer;font-family:inherit}
+.sp-go:hover,.sp-go2:hover{background:#e4efff}
+.sp-go:disabled,.sp-go2:disabled{opacity:.45;cursor:default}
+.sp-st{margin-top:8px;padding-top:6px;border-top:1px dashed #e3e8f0;color:#6b7683;font-size:11.4px;
+ line-height:1.55}
+.sp-st.hit{color:#b03021}
+@media(max-width:560px){
+ .sp{width:calc(100% - 28px);left:14px;bottom:10px}
+}
+/* ---------------- 读数 / 双图 ---------------- */
+.reads{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.card{background:#fff;border:1px solid #dde3ec;border-radius:9px;padding:10px 12px}
+.card h5{margin:0 0 6px;font-size:12.8px;color:#12305e;font-weight:600;display:flex;justify-content:space-between}
+.card h5 span{font-weight:400;color:#8b97a6;font-size:11.5px}
+.kv{font-size:12.8px;line-height:1.9}
+.kv i{display:inline-block;width:9.8em;color:#6b7683;font-style:normal}
+.kv b{font-family:Consolas,monospace;color:#123a6b}
+.kv .bad{color:#b03021}
+canvas.flat{display:block;width:100%;border-radius:6px;background:#fff}
+@media(max-width:980px){
+ .lab{grid-template-columns:minmax(0,1fr)}
+ .side{max-height:none}
+ .reads{grid-template-columns:1fr}
+ .stage{height:56vh}
+}
+.cmp td:first-child,.cmp th:first-child{width:1%;white-space:nowrap}
+@media(max-width:560px){
+ .wrap{padding:0 14px 70px}
+ h1{font-size:21px}
+ .kv i{width:8.4em}
+ table{font-size:12.6px}
+ th,td{padding:5px 7px}
+ /* 浮窗展开后别长过屏幕，否则窄屏下按钮被推到屏幕外 */
+ .sp{max-height:calc(100vh - 20px);overflow-y:auto}
+}
+</style>
+</head>
+<body>
+<div class="topnav"><div class="in">
+  <b>PKS · 波纹盘</b>
+  <a href="../01_基础理论/AAA_PKS代码族_3D参数台.html">← 3D 参数台（22 号原算法）</a>
+  <a href="../代码_波纹盘/22_双波纹盘最佳截面曲线.py">22 号脚本</a>
+  <a href="../代码_波纹盘/32_双波纹盘_CGD三元生成式.py">32 号脚本（本法）</a>
+  <a href="../代码_波纹盘/AAA_双波纹盘_EGD蛋对偶相位场_实验台.html">EGD-Φ（第四代 · 蛋对偶 × 相位场）</a>
+</div></div>
+
+<div class="wrap">
+<div class="kicker">波纹盘 · 第三代生成式</div>
+<h1>双波纹盘 · CGD 三元生成式
+<small>把「1/r 双曲间隙律 × 对数螺旋扫描线 × 镜像偏置对偶」拆成三条各自可证的算子，再乘起来。<br>
+本页同时用数字检验：哪一条成立、哪一条只是看起来成立。</small></h1>
+
+<div class="infobox">
+<b>一句话回答「能不能生成一种新算法」：能，而且已经落在本页。</b>但它不是笔记那三条的照抄 —— 照抄会自相矛盾。四个必须先钉死的事实：
+<ol style="margin-bottom:0">
+<li><b>1/r 不是守恒律逼出来的，是「等径向步长」这个额外假设逼出来的。</b>等体积的真正约束是
+<code>h(r)·r·Δr = 常数</code>。取均匀环（Δr 固定）才得 h∝1/r；取等面积环（Keely 的 √n 律）得 <b>h = 常数</b>；取对数环得 h∝1/r²。三条都守恒，只有第一条长得像 1/r。</li>
+<li><b>「1/r 间隙 × 对数螺旋」字面拼接是不守恒的。</b>同样 5 环、盘心 0.2，对数环配 1/r 的每环体积最大/最小差 <b>262%</b>（本页第三节实测），配 1/r² 才是 0.00%。二者只能取其一。</li>
+<li><b>对数螺旋的「不断裂」是真的。</b>它靠 <code>ρ(r)=ln(r/r₀)/ln(1/r₀)</code> 一个缩放不变坐标，任意缩放与自身重合 —— 分段拼接的接缝问题从根上消失。这条笔记说对了，我保留了。</li>
+<li><b>镜像偏置确实是「对齐约束」的正确实现。</b>上下盘共用同一个 <code>g(r,θ)</code>、只取正负号，峰谷就自动垂直对齐 —— 不是画出来的，是拓扑决定的。而且当波纹深度比 =1 时，两盘恰在谷线相切，把通道切成 <b>NR×臂数</b> 个封闭透镜腔 —— 这正是 21.3「两个碗否则不会互相接触」那句话的数学形态。</li>
+</ol>
+</div>
+
+<div class="okbox">
+<b>按老师 2026-11-13 18:37 的意见，本页从生成式起就不封口：</b>上下两盘是<b>两张独立的开口曲面</b>（r 方向不闭合，
+盘心是通孔、外缘是散边），没有封边、没有盘心竖墙、没有端面盖板。参数台里 22 号那个闭合剖面也已经同步改掉了
+（新增 <code>revolveOpen</code>，A/B 各自旋一张，见页脚"本次改动"）。
+</div>
+
+<h2>一 · 三条算子（各自单独可证）</h2>
+
+<h3>算子 A ｜ 守恒：间隙律 h(r)</h3>
+<p>把盘沿半径切成 NR 个「一个波纹周期」的环带。要让每环送进的流体体积相等（避免内圈饿死、外圈壅塞），
+单环体积必须恒定：</p>
+<div class="eq">V_k = ∫ 2π·r·h(r) dr  = 常数   (dr 取该环的径向步长 Δr)
+   ⇒   h(r)·r·Δr(r) = 常数   ⇒   h(r) ∝ Δr(r) / r</div>
+<p>于是「间隙律」不是自由选的，它由「环怎么切」决定。三种切法给出三张完全不同的盘：</p>
+<table>
+<thead><tr><th>环律 ρ(r)</th><th>径向步长 Δr</th><th>守恒要求的 h(r)</th><th>盘心:外缘 间隙比</th><th>是不是对数螺旋</th></tr></thead>
+<tbody>
+<tr><td><b>均匀</b> (r−r₀)/(1−r₀)</td><td class="num">常数</td><td class="num">∝ 1/r</td><td class="num">1/r₀ = 5.0 : 1</td><td>否（β 随 r 变）</td></tr>
+<tr><td><b>等面积</b> (r²−r₀²)/(1−r₀²)　<span class="tag chg">Keely √n</span></td><td class="num">∝ 1/r</td><td class="num">= 常数</td><td class="num">1.00 : 1</td><td>否（β 随 r 变）</td></tr>
+<tr><td><b>对数自相似</b> ln(r/r₀)/ln(1/r₀)　<span class="tag new">生长</span></td><td class="num">∝ r</td><td class="num">∝ 1/r²</td><td class="num">(1/r₀)² = 25 : 1</td><td><b>是，β 恒定</b></td></tr>
+</tbody></table>
+<p style="color:#6b7683;font-size:13.4px">（表内数字按本页默认 r₀=0.20 算。r₀ 一变，全部跟着变，页面右侧实时重算。）</p>
+
+<h3>算子 B ｜ 生长：扫描线 ρ(r) 与螺旋倾角</h3>
+<p>波纹的脊线不能是同心圆。给它一个相位场，脊线就是相位场的等值线：</p>
+<div class="eq">Ψ(r,θ) = NR·ρ(r) − N_arm·θ/(2π)        脊线: Ψ = 整数；谷线: Ψ = 半整数
+波纹面: W = cos(2πΨ) ∈ [−1, 1]
+
+相对圆周的倾角 β:  cot β = N_arm / (2π·NR·r·ρ′(r))</div>
+<ul>
+<li><code>N_arm = 0</code> → 脊线是同心圆（= 22 号的波纹方向，没有螺旋）。</li>
+<li><code>N_arm ≥ 1</code> → 脊线是以 β 倾角盘旋的对数螺旋族（仅当 ρ 取对数律时 β 与 r 无关，才是真·自相似）。</li>
+<li>径向纹数 NR 与臂数 N_arm 是两个独立自由度：<b>NR 管"从盘心到外缘有几道纹"，N_arm 管"同一半径上同时看到几道"</b>。笔记里"跨机型波纹角不同"就落在这两个数的比上。</li>
+</ul>
+
+<h3>算子 C ｜ 对偶：一张 g，正负号给两盘</h3>
+<div class="eq">g(r,θ) = ½·h(r)·[ 1 + m·cos(2πΨ) ]         m = 波纹深度比 ∈ [0,1]
+
+上盘  z↑(r,θ) = + g(r,θ)  + c(r)
+下盘  z↓(r,θ) = − g(r,θ)′ + c(r)        g′ 用 Ψ+Δφ 求值
+通道  G(r,θ) = z↑ − z↓ = ½h·[ 2 + m(cos2πΨ + cos(2πΨ+2πΔφ)) ]</div>
+<p>Δφ 是上下盘的相位错位，一个参数就把三种构型分开：</p>
+<table>
+<thead><tr><th>Δφ</th><th>通道高</th><th>物理形态</th><th>对应资料</th></tr></thead>
+<tbody>
+<tr><td class="num">0</td><td class="num">h·(1 + m·W)</td><td>峰对峰、谷对谷 → <b>通道在纹峰处最宽、谷处最窄</b>；m=1 时谷处通道高 = 0，两盘<b>沿谷线相切</b>，切出 NR×N_arm 个封闭透镜腔</td><td>21.7「峰谷垂直对齐」；21.3「两碗互相接触」</td></tr>
+<tr><td class="num">0.5</td><td class="num">= h（恒定）</td><td>峰对谷 → 两盘像齿轮一样嵌合，<b>通道高处处相等</b>，永不接触</td><td>21.4 B/C 那种"间距恒定"的夹层</td></tr>
+<tr><td class="num">其它</td><td class="num">随 Δφ 脉动</td><td>非对称偏置，通道出现"呼吸"节拍</td><td>资料未给，属本页外推</td></tr>
+</tbody></table>
+<p><code>c(r)</code> 是中面碗形（矢高），只平移两盘、不改通道 —— 这就是 21.3 那种"嵌套碗"：两片碗同轴上下叠，碗形一致，间距由 h(r) 管。</p>
+
+<h2>二 · 实验台</h2>
+<div class="lab">
+  <div class="stage">
+    <canvas id="gl"></canvas>
+    <div class="hud">
+      <button id="bSpin" type="button">⟳ 自转</button>
+      <button id="bIso" type="button" title="经典 3/4 观察视角（只是一个看的角度，不等于轴比等轴）">等轴视角</button>
+      <button id="bTop" type="button">俯视</button>
+      <button id="bSide" type="button">侧视</button>
+      <button id="bOrtho" type="button" title="正交投影：去掉近大远小，配 z×1 就是严格的 1:1:1 等轴比（拿来做尺寸核对）">正交</button>
+      <span class="sep"></span>
+      <button id="bUp" type="button" class="on">上盘</button>
+      <button id="bDn" type="button" class="on">下盘</button>
+      <button id="bRidge" type="button">脊线</button>
+      <button id="bSeam" type="button">相切线</button>
+      <button id="bCut" type="button">剖面</button>
+    </div>
+    <div class="stagehint">拖动旋转 ｜ 滚轮缩放 ｜ 双击复位 ｜ <span id="axHint">轴比 1 : 1 : 1.00 ✓ 等轴</span></div>
+  </div>
+
+  <div class="side" id="panel">
+    <h4>参数</h4>
+    <div class="phint">拖动改值 ｜ <b>双击参数名 = 只复位这一条</b>（不用整页刷新）</div>
+    <div id="sliders"></div>
+    <div class="grp">环律（怎么切环）</div>
+    <div class="seg" id="segRho">
+      <button data-v="lin" class="on">均匀→1/r</button>
+      <button data-v="area">等面积→h=c</button>
+      <button data-v="log">对数→1/r²</button>
+    </div>
+    <div class="grp">间隙律</div>
+    <div class="seg" id="segGap">
+      <button data-v="vol" class="on">守恒锁（由环律反解）</button>
+      <button data-v="free">自由 h∝(r₀/r)^p</button>
+    </div>
+    <div class="grp">预设</div>
+    <div class="presets" id="presets"></div>
+  </div>
+</div>
+
+<div class="reads">
+  <div class="card"><h5>实时读数<span>随滑条变</span></h5><div class="kv" id="kv1"></div></div>
+  <div class="card"><h5>通道间隙场<span>俯视 · 深色 = 通道被压窄</span></h5>
+    <canvas class="flat" id="cvMap" width="360" height="378"></canvas></div>
+  <div class="card"><h5>子午截面<span>θ=0 的两盘轮廓与通道</span></h5>
+    <canvas class="flat" id="cvSec" width="520" height="280"></canvas></div>
+  <div class="card"><h5>守恒自检<span>每环体积离散度</span></h5><div class="kv" id="kv2"></div></div>
+</div>
+
+<h2>三 · 数字检验（不是我说了算）</h2>
+<p>下面四行全部由本页现场算：把 [r₀,1] 按各环律切成 NR 环，每环做 400 点数值积分求
+<code>V_k=∫2π r h dr</code>，报「最大/最小−1」。0.00% 才是真守恒。</p>
+<div class="card" style="padding:6px 12px">
+<table id="tblVol"><thead><tr><th>环律</th><th>间隙律</th><th>每环体积离散度</th><th>结论</th></tr></thead>
+<tbody></tbody></table>
+</div>
+<p>默认 <code>r₀=0.20、NR=5</code> 下实测：均匀+1/r、等面积+常数、对数+1/r² 三行<b>都是 0.00%</b>（解析上恒等，
+数值上是浮点误差）；而笔记那句字面组合「对数环 + 1/r」是 <b>262.39%</b> —— 最大的一环是最小一环的 3.6 倍。
+这不是笔记作者算错，是那句话把两个不同前提的结论并列放在了一起。</p>
+
+<div class="warnbox">
+<b>要减掉的一条：</b>所以本页不实现「1/r × 对数螺旋」这个组合。要么走 <b>均匀环+1/r</b>（22 号的波纹方向 + 守恒间隙，
+最像 Repulsine 的"5 个等距环"），要么走 <b>对数环+1/r²</b>（真螺旋、真自相似，但间隙往外掉得极快，
+r₀=0.2 时内外间隙比 25:1，实际加工几乎不可能）。工程折中是 <b>等面积环 + 常数间隙</b>：平盘、
+纹路均匀、体积天然守恒，代价是没有"往外变薄"的观感。
+</div>
+
+<h2>四 · 与 22 号（参数台 ①）的算法对照</h2>
+<p>两条算法不是"新替旧"的关系 —— 它们能造的<b>东西不是同一集合</b>。一句话分清：
+<b>22 号是一条最好的母线，CGD 是一族可参数化的场。</b></p>
+<table class="cmp">
+<thead><tr><th>维度</th><th>22 号（最佳截面曲线旋成）</th><th>CGD 三元式（本页）</th></tr></thead>
+<tbody>
+<tr><td>截面从哪来</td><td>蛋形差分方程的 x、y 两个分量函数 A(t)、B(t)，靠 b、k 两个蛋参数间接控制形状</td>
+<td>由 h(r)（守恒间隙）× Ψ(r,θ)（生长相位）直接造面；形状即参数，没有中间人</td></tr>
+<tr><td>振幅衰减</td><td><code>1/[(1+t/2π)·ln(n+1)]</code> —— 经验拟合，与守恒无关</td>
+<td>与间隙律同一因子 h(r)，衰减是<b>推导出来的副产品</b>，不是另配的</td></tr>
+<tr><td>波纹方向</td><td>同心（绕轴旋转，没有螺旋扫描线）</td>
+<td>脊线 = 相位场等值线，可同心（N_arm=0）也可对数螺旋（β 由 NR、N_arm、r₀ 反解）</td></tr>
+<tr><td>上下盘关系</td><td>同一条闭合剖面的上下两半，峰谷是否对齐由曲线形状"碰巧"决定</td>
+<td>共用同一个 g、取正负号 ⇒ <b>对齐是拓扑必然</b>；Δφ 是唯一的破坏旋钮</td></tr>
+<tr><td>盘心/盘缘</td><td>闭合剖面旋成 ⇒ 盘心竖墙、盘缘圆角封口（已按老师意见改为 revolveOpen 开口）</td>
+<td>生成式本身只造 r∈[r₀,1] 的开口曲面，<b>结构上不可能封口</b></td></tr>
+<tr><td><b>几何维度</b></td><td>母线 (r(t), z(t)) 绕轴旋转 ⇒ <b>回转体（1.5 维）</b>，z 与 θ 无关</td>
+<td>中面场 z(r,θ) 直接造面 ⇒ <b>2 维</b>，θ 真的进公式（相位场里那一项）</td></tr>
+<tr><td><b>自由度</b></td><td>3 个（n 定峰数、k/b 定曲线族）＋ 一个画面夸大 amp</td>
+<td>6 个正交参数：NR 管"几道纹"、N_arm 管"几道臂"、m 管"多深"、Δφ 管"对不对齐"、ρ 管"环怎么切"、H 管"多高"</td></tr>
+<tr><td><b>守恒</b></td><td>没有显式约束；amp 的 <code>1/[(1+t/2π)ln(n+1)]</code> 是经验衰减</td>
+<td><code>h ∝ ρ′(r)/r</code> 是<b>解出来的</b>；换环律自动换 h，每环体积离散度 0.00%（第三节实测）</td></tr>
+<tr><td><b>剖面</b></td><td>回转体 ⇒ <b>任意方位角的截面都相同</b>，切一刀就是同一条母线的子段</td>
+<td>θ 参与造面 ⇒ <b>每一刀切出的交线都不同</b>，必须按场解（本页用 marching squares）</td></tr>
+<tr><td><b>顶点量</b></td><td>96 环 × ~1000 点 × 2 片</td>
+<td>110 × 200 × 2 ≈ <b>8.8 万三角面</b></td></tr>
+<tr><td><b>可加工性</b></td><td><b>能车削</b>（回转体），Rhino 里法向偏置就出实体</td>
+<td><b>不能车削</b>（非轴对称），要五轴或增材；出实体还得先算壁厚场</td></tr>
+</tbody></table>
+
+<h3>两种算法各自的优势</h3>
+<table>
+<thead><tr><th style="width:50%">22 号强在「可制造 + 有闭式」</th><th>CGD 强在「可造族 + 可证伪」</th></tr></thead>
+<tbody><tr>
+<td><ul style="margin:0 0 0 18px">
+<li>母线是<b>解析闭式</b>（<code>b²−4k</code> 判别 + 椭圆积分组合），一条曲线就能旋成实体，Rhino 脚本与页面一一对应</li>
+<li><b>参数只有 3 个</b>，老师已经用 n=3~5、k=0.618、b=1.618 这套黄金比建立了手感</li>
+<li><b>回转对称</b> ⇒ 出图、检验、装配都简单，量具一转就能测</li>
+<li>盘面波纹是「轴向起伏」，做完就是一片能装起来的盘</li>
+</ul></td>
+<td><ul style="margin:0 0 0 18px">
+<li><b>一个参数管一件事</b>：改 arm 不会顺带改纹高、改 NR 不会顺带改对齐 —— 22 号的 b、k 做不到这种正交</li>
+<li><b>守恒是约束不是拟合</b>：均匀/等面积/对数三种环律各自反解出自己的 h(r)，换环律不破坏体积守恒</li>
+<li>能造 22 号<b>结构上造不出</b>的形态：螺旋臂（arm≥1）、谷线相切成腔（m=1）、峰谷交错恒通道（Δφ=0.5）</li>
+<li>每个量现场可算 ⇒ <b>可证伪</b>（第三节那四行离散度就是判据）</li>
+</ul></td>
+</tr></tbody></table>
+<p><b>所以：</b>要造一件实物、要车削、要"就是那个双波纹盘"，用 22 号；
+要研究一族、要螺旋纹、要守恒/相切这类<b>可判定</b>的性质，用本页。两者可以串起来 ——
+本页定参数 → 32 号脚本出母线 → Rhino 法向偏置出实体。</p>
+
+<h3>为什么两边的「剖面」功能不一样（老师本次的问题）</h3>
+<p>不是界面差别，是<b>两条几何路子决定的</b>：</p>
+<table class="cmp">
+<thead><tr><th>　</th><th>参数台（22 号）</th><th>本页旧版</th><th>本页现在</th></tr></thead>
+<tbody>
+<tr><td>切法</td><td>GPU 半空间裁剪 <code>clippingPlanes</code></td><td>生成时把 θ 起点挪到 cut</td>
+<td><b>两者都有</b>（平面 4 档 + 扇区 1 档）</td></tr>
+<tr><td>几何动不动</td><td>一个顶点都不动，只改 <code>plane.constant</code></td><td>每次改都要重建 8.8 万面</td>
+<td>平面切不动几何（可拖可播），扇区切才重建</td></tr>
+<tr><td>能切到哪</td><td>沿三个基准轴<b>连续滑</b>，任意深度</td><td>只能按 15° 台阶挖一块，<b>永远保留整圈的大部分</b></td>
+<td>连续滑 + 扇区两种</td></tr>
+<tr><td>切口画不画</td><td>只有 ⓪ 蛋面钢架算得出真实截面，其余族画不了</td><td>不画</td>
+<td><b>三个轴都能算真交线</b>，竖直切还能填出通道截面</td></tr>
+<tr><td>播放 / GIF</td><td>有</td><td>没有</td><td>有（逐帧只改一个 float，不重建）</td></tr>
+</tbody></table>
+<p class="warnbox">顺带修掉一个真 bug：旧版扇区切用 <code>(j+1)%NJ</code> 无条件闭合，
+等于把 θ=360° 直接连回 θ=cut —— 那一片三角面<b>横跨整个缺口</b>，看起来像"缺口被一块扇形板盖住了"。
+现在缺口处不缝合。实测：跨角 &gt;60° 的三角形 <b>0 个</b>（修前整片都是）。</p>
+<p>为什么本页反而能画三轴的切口 —— 因为 CGD 是解析场：竖直面 <code>r·cosθ=d</code> 直接给出 r 与 θ 的一一关系；
+水平面 <code>z(r,θ)=d</code> 是等值线，用 (ρ,θ) 网格上的 marching squares 提取。
+22 号是回转体，切出来的永远是同一条母线，反而"没什么可算的"。</p>
+
+<h2>五 · 怎么用它做实验（笔记给的那条验证，我把它算出来了）</h2>
+<p>笔记建议的判据是「示踪粒子角速度随 r 按 r² 递减」。这是角动量守恒 ℓ=r·v_θ 的直接结果，本页把它做成可查表：</p>
+<div class="eq">ℓ = r·v_θ = 常数  ⇒  ω(r) = ℓ/r²  ⇒  ω(r)/ω(r₀) = (r₀/r)²
+
+r/r₀ :   1     2      3      4      5
+ω 比  :  1.000 0.250  0.111  0.063  0.040</div>
+<p><b>但这条判据只区分"有没有角动量守恒"，不区分三张盘。</b>三张盘的 ω(r) 预言完全相同 —— 因为它们都只是
+"盘"，角动量守恒是流体的事，不是盘的事。要区分盘，得看<b>几何</b>：</p>
+<ol>
+<li><b>间隙律</b>：用塞规或激光测距量 r=r₀ / 0.4 / 0.6 / 0.8 / 1.0 五点的通道高，与 h(r) 曲线逐点比。
+均匀环+1/r 的 predicted 比是 5 : 2.5 : 1.67 : 1.25 : 1；等面积+常数是 1:1:1:1:1。这两个差得极远，一量就分。</li>
+<li><b>扫描线</b>：俯拍纹路，量同一半径上相邻脊线的角距。同心盘角距 = 360°/N_arm 且各处相等；
+对数盘角距也相等，但<b>径向相邻脊线的间距按 1.38 倍几何级数变化</b>（r₀=0.2、NR=5 时），
+外圈会明显越来越密 —— 这是"自相似"最直观的指纹。</li>
+<li><b>对齐与相切</b>：把两盘对着光看，Δφ=0 且 m 接近 1 时应看到<b>吸合线</b>（谷线相切）；
+Δφ=0.5 时两盘应处处等距、永不相碰。这一条不用仪器，肉眼可判。</li>
+</ol>
+
+<h2>六 · 边界（哪些是资料、哪些是我推的）</h2>
+<ul>
+<li><b>资料给的</b>：波纹盘谱系与 B/C/D 的分工、"5 个等距环"、"峰谷垂直对齐"、"两碗互相接触"、
+"压力室逆旋转方向逐渐变细"、B 盘进气槽。这些在第一节的表格里逐条对应到参数。</li>
+<li><b>我推的（无文献支持，待实验）</b>：① 把"等体积"写成 <code>h·r·Δr=const</code> 并据此反解间隙律；
+② 用相位场 <code>Ψ=NR·ρ−N_arm·θ/2π</code> 统一同心与螺旋两种纹路；③ Δφ=0.5 给出恒定通道；
+④ m=1 的相切判据开出 NR×N_arm 个腔。这四条都是几何恒等式，<b>数学上成立</b>，
+但"舒伯格是不是这么想的"我不知道，资料没有解析式。</li>
+<li><b>没做的</b>：B 盘的进气槽（沿脊线开径向槽）、D 盘鳃形翼型、异种金属电位对（垫片绝缘）、
+实际壁厚实体（本页画中面薄壳，出实体请用 32 号脚本在 Rhino 里法向偏置）。</li>
+</ul>
+
+<h2>七 · 本次改动</h2>
+<div class="card">
+<div class="kv" id="kv3">
+<i>新增</i><b>本页（CGD 三元生成式）</b><br>
+<i>新增</i><b>代码_波纹盘/32_双波纹盘_CGD三元生成式.py</b><br>
+<i>新增</i><b>代码_波纹盘/AAA_双波纹盘_CGD算法_数学说明.md</b><br>
+<i>修 22 号</i><b>参数台新增 revolveOpen()：上盘 A、下盘 B 各自旋成开口曲面</b><br>
+<i>修 22 号</i><b>f1Build 不再拼闭合剖面 prof（盘心竖墙 / 盘缘圆角封口一并消失）</b><br>
+<i>补丁</i><b>01_基础理论/_patch_open_rim_v1.py（幂等 · bytes 读写 · CRLF 断言）</b><br>
+<i>新增</i><b>剖面浮窗：三轴 GPU 裁剪 + 连续滑动 + 换侧 + 播放 + 导出 GIF（照参数台那套）</b><br>
+<i>新增</i><b>切口交线：竖直面解析求解、水平面 marching squares；竖直切还填出通道截面</b><br>
+<i>修 bug</i><b>扇区切 (j+1)%NJ 跨缺口缝合 —— 现在缺口敞开</b>
+</div>
+</div>
+
+</div>
+
+<!-- ===== 剖面浮窗（2026-11-13 晚 · 照 01_基础理论 参数台那套重做）=====
+     改这一处的起因：老师对比后问「这个剖面功能和参数台的不一样」。
+     根因不是样式，是两条完全不同的路子：
+       参数台：GPU 半空间裁剪（clippingPlanes），几何一个顶点都不动，每帧只改 plane.constant
+               ⇒ 可连续滑、可播放、可录 GIF，切面永远精确到三角面，且能切任意深度
+       本页旧版：生成时把 θ 的起点从 0 挪到 cut ⇒ 只能按 15° 台阶挖掉一个扇区（像切蛋糕），
+               每次改都要重建 8 万顶点，且"剖不到深处"—— 永远保留整圈的大部分
+     现在两种都留着：平面裁剪是"逐层剥开"，扇区是"切一块看整圈相位"，用途不同。 -->
+<div id="secPanel" class="sp min">
+  <div class="sp-hd" id="spHd" title="拖动可移动 · 点这一条收起 / 展开">
+    <span class="sp-grip">⣿</span><b>剖面</b>
+    <span class="sp-sum" id="spSum">不剖</span>
+    <button type="button" class="sp-b" id="spBtn" aria-expanded="false">展开 ▾</button>
+  </div>
+  <div class="sp-bd" id="spBd">
+    <div class="sp-lab">剖开看内部（切面由 GPU 裁剪算出 —— 曲面被真切开，不是少画几块）</div>
+    <div class="sp-seg" id="spAxis">
+      <button type="button" data-v="0" class="on">不剖</button>
+      <button type="button" data-v="1">xy · 沿 z 滑</button>
+      <button type="button" data-v="2">zy · 沿 x 滑</button>
+      <button type="button" data-v="3">zx · 沿 y 滑</button>
+      <button type="button" data-v="4">扇区切</button>
+    </div>
+    <div id="spOffWrap">
+      <div class="sp-lab">滑动位置 <b id="spOffV">0</b>%（0 = 过中心；±100 = 滑到边缘）</div>
+      <input type="range" id="spOff" min="-100" max="100" step="1" value="0" aria-label="剖面滑动位置">
+    </div>
+    <div id="spWedgeWrap" style="display:none">
+      <div class="sp-lab">扇区角度 <b id="spWedgeV">0</b>°（切掉 0°~该角度）</div>
+      <input type="range" id="spWedge" min="0" max="270" step="15" value="0" aria-label="扇区角度">
+    </div>
+    <div class="sp-lab">切掉哪一侧</div>
+    <div class="sp-seg" id="spSide">
+      <button type="button" data-v="0" class="on">+ 法向侧</button>
+      <button type="button" data-v="1">− 法向侧</button>
+    </div>
+    <label class="sp-chk"><input type="checkbox" id="spFace" checked> 画切口线 + 通道截面</label>
+    <div class="sp-tip" style="margin:1px 0 0 19px">解析场：三轴的交线都算得出，不是近似</div>
+    <div class="sp-row2">
+      <button type="button" class="sp-go" id="spPlay" title="自动从 −100 滑到 +100（约 4 秒）· 再点一次中途停">▶ 播放</button>
+      <button type="button" class="sp-go2" id="spGif" title="把上面那一遍录成 GIF · 自动压到 5MB 以内">⤓ 导出 GIF</button>
+    </div>
+    <div class="sp-st" id="spSt">未剖：整颗都在</div>
+  </div>
+</div>
+
+<script src="../_vendor/three.min.js"></script>
+<!-- GIF 编码器（纯 JS、零依赖、中位切分量化 + LZW）：剖面播放动画导出用。
+     与参数台用的是同一份实现，从 01_基础理论/_vendor 拷到根 _vendor，免跨目录依赖。 -->
+<script src="../_vendor/gif-encode.js"></script>
+<script>
+/* =====================================================================
+   双波纹盘 · CGD 三元生成式
+   守恒（间隙律 h） × 生长（扫描线 ρ/Ψ） × 对偶（一张 g 取正负号）
+   —— 全部开口曲面：r 方向不闭合，盘心通孔、外缘散边，上下两盘互不相连。
+   ===================================================================== */
+var TAU = Math.PI * 2;
+
+/* ---------- 参数 ---------- */
+var P = {
+  r0:    0.20,   // 盘心比（通孔半径 / 外缘半径）—— 也是 1/r 律的奇点规避半径
+  NR:    5,      // 径向纹数（从盘心到外缘有几个波纹周期）
+  arm:   5,      // 螺旋臂数（同一半径上看到几道脊线；0 = 同心）
+  H:     0.24,   // 盘心处通道名义高度（外缘半径 = 1）
+  mod:   0.95,   // 波纹深度比 m（0=平板，1=谷处两盘相切）
+  dphi:  0.0,    // 上下盘相位错位 Δφ（0=峰峰对齐；0.5=峰谷交错→通道恒高）
+  bowl:  0.26,   // 中面碗形矢高（× H）
+  p:     1.0,    // 自由间隙指数（只在"自由"模式下生效）
+  thick: 0.008,  // 脊线抬升量（只是画线用，不影响几何）
+  cut:   0,      // 剖面扇区（度）：0=整圈，90=切掉 90°
+  ex:    0,      // 上下盘轴向拉开（只看图，不进几何读数）
+  taper: 0.20,   // 盘心平坦段：ρ<taper 内把波纹深度平滑收到 0（只改 m，不改 h ⇒ 不影响等体积）
+  rho:  'lin',   // 环律：lin | area | log
+  gap:  'vol'    // 间隙律：vol（守恒锁）| free
+};
+
+/* ---------- 环律三种 ---------- */
+function rInv(m, u, r0){                       // ρ ∈ [0,1] → r
+  if (m === 'area') return Math.sqrt(r0*r0 + u*(1-r0*r0));
+  if (m === 'log')  return r0 * Math.pow(1/r0, u);
+  return r0 + u*(1-r0);
+}
+function rhoOf(m, r, r0){                      // r → ρ（解析反函数）
+  if (m === 'area') return (r*r - r0*r0)/(1 - r0*r0);
+  if (m === 'log')  return Math.log(r/r0)/Math.log(1/r0);
+  return (r - r0)/(1 - r0);
+}
+function drho(m, r, r0){                       // dρ/dr
+  if (m === 'area') return 2*r/(1 - r0*r0);
+  if (m === 'log')  return 1/(r*Math.log(1/r0));
+  return 1/(1 - r0);
+}
+
+/* ---------- 间隙律 ---------- */
+function hRaw(r){
+  if (P.gap === 'free') return Math.pow(P.r0/r, P.p);      // 自由指数
+  return drho(P.rho, r, P.r0) / r;                          // h ∝ ρ′(r)/r ← 守恒
+}
+function hN(r){ return hRaw(r) / hRaw(P.r0); }              // 归一：h(r₀)=1
+function gapRatio(){ return hN(1); }                        // 外缘/盘心 间隙比（<1 表示往外变薄）
+
+/* ---------- 中面碗形 ---------- */
+function zmid(r){
+  var t = (r - P.r0) / Math.max(1e-9, 1 - P.r0);
+  return P.bowl * P.H * 2 * t * t;                          // 碗口向上（∪）
+}
+
+/* ---------- 相位场 ---------- */
+function psi(r, th){ return P.NR * rhoOf(P.rho, r, P.r0) - P.arm * th / TAU; }
+
+/* ---------- 盘心平坦段：smoothstep 收深度 ----------
+   只改"波纹深度 m"，不改"平均间隙 h"。因为 V_k=∫2πr·h dr 只跟 h 有关（cos 在一个周期内均值为 0），
+   所以收深度不影响等体积守恒 —— 这是可以放心加的自由度。 */
+function modAt(r){
+  if (!P.taper) return P.mod;
+  var u = Math.max(0, Math.min(1, rhoOf(P.rho, r, P.r0) / P.taper));
+  return P.mod * u * u * (3 - 2 * u);
+}
+
+/* ---------- 两盘 ---------- */
+function gUp(r, th){
+  return 0.5 * P.H * hN(r) * (1 + modAt(r) * Math.cos(TAU * psi(r, th)));
+}
+function gDn(r, th){
+  return 0.5 * P.H * hN(r) * (1 + modAt(r) * Math.cos(TAU * (psi(r, th) + P.dphi)));
+}
+function zUp(r, th){ return zmid(r) + gUp(r, th); }
+function zDn(r, th){ return zmid(r) - gDn(r, th); }
+function gapAt(r, th){ return gUp(r, th) + gDn(r, th); }    // 通道高
+
+/* ---------- 波纹角 β（相对圆周） ---------- */
+function cotBeta(r){
+  return P.arm / (TAU * P.NR * r * drho(P.rho, r, P.r0));
+}
+function betaDeg(r){ var c = cotBeta(r); return Math.atan2(1, c) * 180/Math.PI; }
+
+/* =====================================================================
+   三维
+   ===================================================================== */
+var stage = document.querySelector('.stage');
+var canvas = document.getElementById('gl');
+var renderer = new THREE.WebGLRenderer({canvas: canvas, antialias: true, preserveDrawingBuffer: true});
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+/* 剖面用 GPU 裁剪：几何一个顶点都不动，只把 plane.constant 每帧传给着色器。
+   参数台（01_基础理论）就是这么做的，所以那边能拖动、能播放、能录 GIF。 */
+renderer.localClippingEnabled = true;
+var scene = new THREE.Scene();
+scene.background = new THREE.Color(0xffffff);
+/* 两台相机：透视（好看、有纵深感）／正交（无透视缩短 = 真正的等轴测）。
+   师示 2026-11-13：「3D 图是否做到 xyz 三轴等轴比」——
+   等轴比有两层：① 几何单位同尺度（x、y、z 都是同一个归一化长度，不乘任何夸大因子）；
+                 ② 投影不压缩（正交）。透视相机下即使 z 不夸大，近大远小也会让盘缘看起来斜，
+   所以严格说「等轴比」要 ①+② 同时成立。默认仍是透视（好看），按钮切正交做尺寸核对。 */
+var cameraP = new THREE.PerspectiveCamera(30, 1, 0.02, 120);   // 视野收窄 → 透视畸变小，俯视时盘缘不会因为上下两盘 z 不同而被拉成花瓣
+var cameraO = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.02, 120);
+var PROJ = 'p';
+var camera = cameraP;
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.74));
+var d1 = new THREE.DirectionalLight(0xffffff, 0.82); d1.position.set(2.4, 3.4, 2.0); scene.add(d1);
+var d2 = new THREE.DirectionalLight(0xffffff, 0.34); d2.position.set(-2.6, 1.2, -2.2); scene.add(d2);
+var d3 = new THREE.HemisphereLight(0xffffff, 0x9aa6b8, 0.32); scene.add(d3);
+var d4 = new THREE.DirectionalLight(0xffffff, 0.30); d4.position.set(0.6, -2.8, 1.4); scene.add(d4);   // 补下光：碗腔里不至于全黑
+
+/* ---------- 剖面状态 ----------
+   mode：0 不剖 · 1 法向 z（xy 面）· 2 法向 x（zy 面）· 3 法向 y（zx 面）· 4 扇区切
+   off ：-100 ~ +100，映射到 ±(该轴半宽)
+   side：0 切掉 + 法向侧 · 1 切掉 − 法向侧
+   plane.constant 取 1e6 时 n·p+c ≥ 0 恒成立 ⇒ 等于不裁，不用切换 material 属性。 */
+var SEC = {
+  mode:  0,
+  off:   0,
+  side:  0,
+  face:  true,
+  wedge: 0,
+  plane: new THREE.Plane(new THREE.Vector3(0, 0, 1), 1e6),
+  d:     0,
+  half:  1,
+  pin:   false      /* 导出 GIF 期间锁住状态行：不然每帧 secSync 都会把「录第几档」盖掉 */
+};
+SEC.planes = [SEC.plane];
+var SEC_NAME = ['不剖', 'xy 面（法向 z）', 'zy 面（法向 x）', 'zx 面（法向 y）', '扇区'];
+
+var matUp = new THREE.MeshStandardMaterial({color: 0xcfc7b8, metalness: 0.62, roughness: 0.34,
+  side: THREE.DoubleSide, clippingPlanes: SEC.planes});
+var matDn = new THREE.MeshStandardMaterial({color: 0xa8622e, metalness: 0.52, roughness: 0.46,
+  side: THREE.DoubleSide, clippingPlanes: SEC.planes});
+
+var grpUp = new THREE.Group(), grpDn = new THREE.Group(), grpAux = new THREE.Group(),
+    grpSec = new THREE.Group();
+scene.add(grpUp); scene.add(grpDn); scene.add(grpAux); scene.add(grpSec);
+
+/* 视角 */
+var view = {az: -0.95, el: 0.46, dist: 4.40, spin: false};
+function applyCam(){
+  var ce = Math.cos(view.el), se = Math.sin(view.el);
+  var px = view.dist*ce*Math.cos(view.az), py = view.dist*se, pz = view.dist*ce*Math.sin(view.az);
+  cameraP.position.set(px, py, pz);
+  cameraO.position.set(px, py, pz);
+  cameraP.up.set(0, 1, 0); cameraO.up.set(0, 1, 0);
+  cameraP.lookAt(0, P.H*0.5, 0); cameraO.lookAt(0, P.H*0.5, 0);
+  /* 正交 frustum 的半高取「透视相机在目标点处的半高」= dist·tan(fov/2)：
+     这样切换投影时画面大小不跳，只是透视缩短消失 —— 才能拿两张图直接比尺寸。 */
+  var hh = Math.max(0.02, view.dist * Math.tan(15*Math.PI/180));
+  var asp = cameraO.userData.asp || 1.6;
+  cameraO.top = hh; cameraO.bottom = -hh;
+  cameraO.left = -hh*asp; cameraO.right = hh*asp;
+  cameraO.updateProjectionMatrix();
+  camera = (PROJ === 'o') ? cameraO : cameraP;
+}
+function setProj(k){
+  PROJ = (k === 'o') ? 'o' : 'p';
+  var b = document.getElementById('bOrtho');
+  if (b) b.className = (PROJ === 'o') ? 'on' : '';
+  applyCam(); resize();
+  if (typeof updateAxHint === 'function') updateAxHint();
+}
+function resize(){
+  var w = stage.clientWidth, h = stage.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  cameraP.aspect = w/h; cameraP.updateProjectionMatrix();
+  cameraO.userData.asp = w/h;
+  applyCam();
+  draw();
+}
+window.addEventListener('resize', resize);
+
+/* ---------- 造面：单张开口曲面 ---------- */
+function buildSheet(kind){
+  var NI = Math.min(320, Math.max(64, P.NR * 22));
+  var NJ = Math.min(480, Math.max(200, P.arm * 40));
+  var th0 = P.cut * Math.PI/180, th1 = TAU;
+  /* 扇区切时 θ 只走到 TAU、不回到 th0 —— 所以最后一片三角面必须丢掉。
+     旧版用 (j+1)%NJ 无条件闭合，等于把 θ=360° 与 θ=cut 直接连起来：
+     那一片横跨整个缺口，看起来像"缺口被一块扇形板盖住了"，不是真剖开。 */
+  var closed = (P.cut <= 0.001);
+  var pos = [], idx = [], i, j, u, r, th, z;
+  for (i = 0; i <= NI; i++){
+    u = i/NI; r = rInv(P.rho, u, P.r0);
+    for (j = 0; j < NJ; j++){
+      th = th0 + (th1 - th0) * j/NJ;
+      z = (kind === 'up') ? zUp(r, th) + P.ex*0.5 : zDn(r, th) - P.ex*0.5;
+      pos.push(r*Math.cos(th), z, r*Math.sin(th));
+    }
+  }
+  for (i = 0; i < NI; i++){
+    for (j = 0; j < NJ; j++){
+      if (!closed && j === NJ - 1) continue;      // 缺口处不缝合
+      var jn = (j+1) % NJ;                        // 整圈时 θ 方向闭合
+      var a = i*NJ + j, b = i*NJ + jn, c = (i+1)*NJ + j, d = (i+1)*NJ + jn;
+      idx.push(a, c, b, b, c, d);
+    }
+  }
+  var g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);                                  // r 方向不闭合 ⇒ 盘心通孔、外缘散边
+  g.computeVertexNormals();
+  return g;
+}
+
+/* ---------- 脊线 / 相切线 ---------- */
+function spiralLines(fn, half){
+  var arr = [], m, s, th, rho, r, pts, N = 220;
+  var lim = P.NR + P.arm + 2, dz = P.ex*0.5;
+  var thA = P.cut * Math.PI/180;          // 剖开时线条也必须从切面开始，不能飘在被切掉的一侧
+  for (m = -P.arm; m <= lim; m++){
+    pts = [];
+    for (s = 0; s <= N; s++){
+      th = thA + (TAU - thA) * s/N;
+      rho = (m + (half ? 0.5 : 0) + P.arm * th/TAU) / P.NR;
+      if (rho < -1e-6 || rho > 1 + 1e-6) { if (pts.length > 1) arr.push(pts); pts = []; continue; }
+      r = rInv(P.rho, Math.max(0, Math.min(1, rho)), P.r0);
+      pts.push(new THREE.Vector3(r*Math.cos(th), fn(r, th) + P.thick + dz, r*Math.sin(th)));
+    }
+    if (pts.length > 1) arr.push(pts);
+  }
+  return arr;
+}
+function linesMesh(list, color, width){
+  var pos = [];
+  list.forEach(function(pts){
+    for (var i = 1; i < pts.length; i++){
+      pos.push(pts[i-1].x, pts[i-1].y, pts[i-1].z, pts[i].x, pts[i].y, pts[i].z);
+    }
+  });
+  var g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  /* 脊线/相切线也要跟着裁：不然剖面切掉半边，线还飘在被切掉的那一侧 */
+  return new THREE.LineSegments(g, new THREE.LineBasicMaterial({color: color,
+    clippingPlanes: SEC.planes}));
+}
+
+/* ---------- 轴向细线（只做参照，不是实体） ---------- */
+function axisLine(){
+  var g = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(0, -P.H*2.4, 0), new THREE.Vector3(0, P.H*2.4 + P.bowl*P.H*2, 0)]);
+  return new THREE.Line(g, new THREE.LineBasicMaterial({color: 0xb9c4d6}));
+}
+
+/* ---------- 重建 ---------- */
+var showUp = true, showDn = true, showRidge = false, showSeam = true;
+function rebuild(){
+  while (grpUp.children.length) grpUp.remove(grpUp.children[0]);
+  while (grpDn.children.length) grpDn.remove(grpDn.children[0]);
+  while (grpAux.children.length) grpAux.remove(grpAux.children[0]);
+
+  grpUp.add(new THREE.Mesh(buildSheet('up'), matUp));
+  grpDn.add(new THREE.Mesh(buildSheet('dn'), matDn));
+  grpUp.visible = showUp; grpDn.visible = showDn;
+
+  if (showRidge) grpAux.add(linesMesh(spiralLines(zUp, false), 0x123a6b));
+  if (showSeam && Math.abs(P.dphi - 0.5) > 0.02) grpAux.add(linesMesh(spiralLines(zUp, true), 0x9e2b25));
+  grpAux.add(axisLine());
+  applyCam();
+  updateAxHint();
+  render2D();
+  read1(); read2();
+  secSync();
+  draw();
+}
+
+/* ---------- 渲染 ---------- */
+var dirty = true;
+function draw(){ dirty = true; }
+function loop(){
+  if (view.spin) { view.az += 0.0042; applyCam(); dirty = true; }
+  if (dirty){ renderer.render(scene, camera); dirty = false; }
+  requestAnimationFrame(loop);
+}
+
+/* ---------- 交互 ---------- */
+var drag = null;
+canvas.addEventListener('pointerdown', function(e){
+  drag = {x: e.clientX, y: e.clientY}; canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', function(e){
+  if (!drag) return;
+  view.az += (e.clientX - drag.x) * 0.0075;
+  view.el = Math.max(-1.48, Math.min(1.48, view.el + (e.clientY - drag.y) * 0.0060));
+  drag = {x: e.clientX, y: e.clientY};
+  applyCam(); draw();
+});
+canvas.addEventListener('pointerup', function(){ drag = null; });
+canvas.addEventListener('pointercancel', function(){ drag = null; });
+canvas.addEventListener('wheel', function(e){
+  e.preventDefault();
+  view.dist = Math.max(0.80, Math.min(13, view.dist * (e.deltaY > 0 ? 1.07 : 0.935)));
+  applyCam(); draw();
+}, {passive: false});
+canvas.addEventListener('dblclick', function(){ setView('iso'); });
+
+function setView(k){
+  if (k === 'iso'){ view.az = -0.95; view.el = 0.46; view.dist = 4.40; }
+  if (k === 'top'){ view.az = 0; view.el = 1.44; view.dist = 4.60; }
+  if (k === 'side'){ view.az = 0; view.el = 0.26; view.dist = 3.90; }
+  applyCam(); draw();
+}
+
+/* =====================================================================
+   2D：截面 + 间隙场
+   ===================================================================== */
+function drawSection(){
+  var cv = document.getElementById('cvSec'), ctx = cv.getContext('2d');
+  var W = cv.width, Hh = cv.height;
+  ctx.clearRect(0, 0, W, Hh);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, Hh);
+  var L = 46, R = W - 12, T = 16, B = Hh - 30;
+  var r0 = P.r0;
+
+  // 取 θ=0 的截面，找 z 范围
+  var up = [], dn = [], i, r, zmin = 1e9, zmax = -1e9;
+  for (i = 0; i <= 240; i++){
+    r = rInv(P.rho, i/240, r0);
+    var a = zUp(r, 0), b = zDn(r, 0);
+    up.push([r, a]); dn.push([r, b]);
+    zmin = Math.min(zmin, b); zmax = Math.max(zmax, a);
+  }
+  var pad = (zmax - zmin) * 0.16 + 1e-4;
+  zmin -= pad; zmax += pad;
+  function X(v){ return L + (v - r0)/(1 - r0) * (R - L); }
+  function Y(v){ return B - (v - zmin)/(zmax - zmin) * (B - T); }
+
+  // 网格
+  ctx.strokeStyle = '#eef1f6'; ctx.lineWidth = 1;
+  for (i = 0; i <= 5; i++){
+    var yy = T + (B-T)*i/5;
+    ctx.beginPath(); ctx.moveTo(L, yy); ctx.lineTo(R, yy); ctx.stroke();
+  }
+  // 通道填色
+  ctx.beginPath();
+  ctx.moveTo(X(up[0][0]), Y(up[0][1]));
+  for (i = 1; i < up.length; i++) ctx.lineTo(X(up[i][0]), Y(up[i][1]));
+  for (i = dn.length - 1; i >= 0; i--) ctx.lineTo(X(dn[i][0]), Y(dn[i][1]));
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(47,111,181,.13)'; ctx.fill();
+
+  function poly(arr, col, w){
+    ctx.beginPath();
+    for (i = 0; i < arr.length; i++){
+      var px = X(arr[i][0]), py = Y(arr[i][1]);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke();
+  }
+  poly(up, '#8a5a20', 2.0);
+  poly(dn, '#a8532a', 2.0);
+
+  // 端点标记：盘心、外缘都是散口（强调不封口）
+  [[0, up[0]], [0, dn[0]], [1, up[up.length-1]], [1, dn[dn.length-1]]].forEach(function(q){
+    ctx.beginPath(); ctx.arc(X(q[1][0]), Y(q[1][1]), 2.6, 0, TAU);
+    ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.strokeStyle = '#b03021'; ctx.lineWidth = 1.4; ctx.stroke();
+  });
+
+  ctx.fillStyle = '#8a95a5'; ctx.font = '11px sans-serif';
+  ctx.fillText('盘心 r₀=' + r0.toFixed(2), L - 4, 12);
+  ctx.fillText('外缘 r=1', R - 44, 12);
+  ctx.fillText('褐 = 上盘 z↑　｜　赭 = 下盘 z↓　｜　红圈 = 两条散口（不封）', L, Hh - 9);
+}
+
+function drawMap(){
+  var cv = document.getElementById('cvMap'), ctx = cv.getContext('2d');
+  var W = cv.width, Hh = cv.height;
+  var img = ctx.createImageData(W, Hh);
+  var RM = 18;                                  // 底部留给图注，别把字压在盘上
+  var cx = W/2, cy = (Hh - RM)/2, R = Math.min(W, Hh - RM)/2 - 4;
+  var H0 = P.H * hN(P.r0);
+  var d = img.data, i, j, k = 0;
+  for (j = 0; j < Hh; j++){
+    for (i = 0; i < W; i++){
+      var dx = (i - cx)/R, dy = (j - cy)/R;
+      var rr = Math.sqrt(dx*dx + dy*dy);
+      var a = 255;
+      if (rr < P.r0 || rr > 1){ a = 0; }
+      else {
+        var th = Math.atan2(dy, dx);
+        var gp = gapAt(rr, th) / (2*H0);           // 0..1
+        var t = Math.max(0, Math.min(1, gp));
+        if (t < 0.5){ var s = t/0.5; d[k] = 18 + s*(126-18); d[k+1] = 48 + s*(176-48); d[k+2] = 107 + s*(224-107); }
+        else { var s2 = (t-0.5)/0.5; d[k] = 126 + s2*(255-126); d[k+1] = 176 + s2*(250-176); d[k+2] = 224 + s2*(240-224); }
+      }
+      d[k+3] = a; k += 4;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  // 相切线（通道高 ≈ 0 的地方）描出来
+  ctx.strokeStyle = 'rgba(158,43,37,.85)'; ctx.lineWidth = 1;
+  if (Math.abs(P.dphi - 0.5) > 0.02) for (var m = -P.arm; m <= P.NR + P.arm; m++){
+    ctx.beginPath(); var started = false;
+    for (var s = 0; s <= 360; s++){
+      var th2 = TAU*s/360;
+      var rho2 = (m + 0.5 + P.arm*th2/TAU)/P.NR;
+      if (rho2 < 0 || rho2 > 1){ started = false; continue; }
+      var r2 = rInv(P.rho, rho2, P.r0);
+      var px = cx + r2*Math.cos(th2)*R, py = cy + r2*Math.sin(th2)*R;
+      if (!started){ ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#4b5768'; ctx.font = '11px sans-serif';
+  var lg = (Math.abs(P.dphi - 0.5) > 0.02)
+    ? '深=通道窄　浅=通道宽　红色螺旋=谷线（m=1 时两盘在此相切）'
+    : '深=通道窄　浅=通道宽　Δφ=0.5：通道处处等距，没有相切线';
+  ctx.fillText(lg, 6, Hh - 5);
+}
+
+/* =====================================================================
+   读数
+   ===================================================================== */
+function read1(){
+  var h0 = P.H * hN(P.r0), h1 = P.H * hN(1);
+  var rMid = rInv(P.rho, 0.5, P.r0), mMid = modAt(rMid);  // 峰/谷取半半径处（盘心段被 taper 压平了）
+  var gapMax = P.H * hN(rMid) * (1 + mMid);
+  var gapMin = P.H * hN(rMid) * Math.abs(1 - mMid);
+  var constCh = (P.dphi === 0.5);
+  var rooms = constCh ? 0 : Math.round(P.NR * Math.max(1, P.arm));
+  var rows = [
+    ['环律', {lin:'均匀（Δr 固定）→ h∝1/r', area:'等面积（Keely √n）→ h=const', log:'对数自相似 → h∝1/r²'}[P.rho]],
+    ['间隙律', P.gap === 'vol' ? '守恒锁（由环律反解）' : '自由 h∝(r₀/r)^' + P.p.toFixed(2)],
+    ['盘心 : 外缘 间隙', (h0/h1).toFixed(2) + ' : 1　（' + h0.toFixed(3) + ' → ' + h1.toFixed(3) + '）'],
+    ['径向纹数 NR', P.NR + ' 道'],
+    ['螺旋臂数 N_arm', P.arm + (P.arm ? '（同一半径 '+P.arm+' 道）' : '（同心，无螺旋）')],
+    ['波纹角 β', P.arm ? (betaDeg(P.r0).toFixed(1) + '° → ' + betaDeg(1).toFixed(1) + '°'
+        + (P.rho === 'log' ? '　恒定=自相似' : '　随 r 变')) : '90°（同心）'],
+    ['相邻脊线间距比', '×' + Math.pow(1/P.r0, 1/Math.max(1,P.NR)).toFixed(3) + ' / 环'],
+    ['通道 峰/谷', gapMax.toFixed(3) + ' / ' + gapMin.toFixed(3) +
+        (mMid >= 0.999 && !constCh ? '　<b class="bad">相切</b>' : '')],
+    ['盘心平坦段', (P.taper * 100).toFixed(0) + ' % ρ（只压波纹深度，不改 h ⇒ 体积仍守恒）'],
+    ['通道形态', constCh ? 'Δφ=0.5 → <b>处处等距</b>（永不相碰）'
+        : (mMid >= 0.999 ? 'Δφ=0 → 谷线相切，封出 <b>' + rooms + '</b> 个透镜腔' : 'Δφ=' + P.dphi.toFixed(2) + ' → 通道随相位脉动')]
+  ];
+  document.getElementById('kv1').innerHTML = rows.map(function(q){
+    return '<i>' + q[0] + '</i>' + q[1] + '<br>';
+  }).join('');
+}
+
+/* 每环体积离散度 */
+function volSpread(rho, gapFn, r0, NR){
+  var S = 400, vols = [], k, s, V;
+  for (k = 0; k < NR; k++){
+    V = 0;
+    for (s = 0; s < S; s++){
+      var u = (k + (s + 0.5)/S) / NR;
+      var r = rInv(rho, u, r0);
+      var drd = 1/drho(rho, r, r0);
+      V += TAU * r * gapFn(r) * drd * (1/(S*NR));
+    }
+    vols.push(V);
+  }
+  var mx = Math.max.apply(null, vols), mn = Math.min.apply(null, vols);
+  return (mx/mn - 1) * 100;
+}
+function read2(){
+  var r0 = P.r0, NR = Math.max(1, Math.round(P.NR));
+  var cur = volSpread(P.rho, function(r){ return hRaw(r); }, r0, NR);
+  var rows = [
+    ['当前设置', cur],
+    ['均匀环 + 1/r', volSpread('lin', function(r){ return 1/r; }, r0, NR)],
+    ['等面积环 + 常数', volSpread('area', function(r){ return 1; }, r0, NR)],
+    ['对数环 + 1/r²', volSpread('log', function(r){ return 1/(r*r); }, r0, NR)],
+    ['对数环+1/r<span style="color:#b03021">（笔记）</span>', volSpread('log', function(r){ return 1/r; }, r0, NR)]
+  ];
+  document.getElementById('kv2').innerHTML = rows.map(function(q, i){
+    var v = q[1], ok = v < 0.05, bad = v > 1;
+    var cls = i === 0 ? (ok ? '' : ' class="bad"') : '';
+    return '<i style="width:10.5em">' + q[0] + '</i><b' + cls + '>' +
+      (v < 0.005 ? '0.00' : v.toFixed(2)) + ' %</b>' +
+      (i === 0 ? '　←当前' : (ok ? '　✓' : (bad ? '　✗' : ''))) + '<br>';
+  }).join('');
+
+  // 第三节那张大表
+  var tb = document.querySelector('#tblVol tbody');
+  var data = [
+    ['均匀 (Δr 固定)', '∝ 1/r', volSpread('lin', function(r){return 1/r;}, r0, NR), '守恒 ✓（这就是笔记的 1/r 律）'],
+    ['等面积 (Keely √n)', '= 常数', volSpread('area', function(r){return 1;}, r0, NR), '守恒 ✓ 但间隙是平的'],
+    ['对数自相似', '∝ 1/r²', volSpread('log', function(r){return 1/(r*r);}, r0, NR), '守恒 ✓ 且脊线是真对数螺旋'],
+    ['对数自相似', '∝ 1/r', volSpread('log', function(r){return 1/r;}, r0, NR), '✗ 不守恒 —— 笔记把两个前提的结论并列了']
+  ];
+  tb.innerHTML = data.map(function(q){
+    var v = q[2], ok = v < 0.05;
+    return '<tr><td>' + q[0] + '</td><td class="num">' + q[1] + '</td><td class="num"' +
+      (ok ? '' : ' style="color:#b03021;font-weight:600"') + '>' +
+      (v < 0.005 ? '0.00' : v.toFixed(2)) + ' %</td><td>' + q[3] + '</td></tr>';
+  }).join('');
+}
+/* =====================================================================
+   UI
+   ===================================================================== */
+/* 出厂默认快照：面板上双击任一参数名 = 复位这一条（比"整页刷新"精确，不会把其它改动一起丢掉） */
+var P0 = JSON.parse(JSON.stringify(P));
+var SL = [
+  {k:'r0',   t:'盘心比 r₀',       min:0.06, max:0.46, st:0.01,  dp:2, grp:'几何'},
+  {k:'NR',   t:'径向纹数 NR',      min:1,    max:16,   st:1,     dp:0, grp:''},
+  {k:'arm',  t:'螺旋臂数 N_arm',   min:0,    max:16,   st:1,     dp:0, grp:''},
+  {k:'H',    t:'盘心通道高 H',     min:0.02, max:0.40, st:0.005, dp:3, grp:''},
+  {k:'mod',  t:'波纹深度比 m',     min:0,    max:1.0,  st:0.01,  dp:2, grp:'相位场'},
+  {k:'dphi', t:'上下盘相位差 Δφ',  min:0,    max:1.0,  st:0.01,  dp:2, grp:''},
+  {k:'bowl', t:'中面碗形矢高',     min:0,    max:1.2,  st:0.05,  dp:2, grp:''},
+  {k:'taper',t:'盘心平坦段 taper',  min:0,    max:0.60, st:0.02, dp:2, grp:''},
+  {k:'p',    t:'自由间隙指数 p',   min:0.4,  max:2.6,  st:0.05,  dp:2, grp:''},
+  {k:'ex',   t:'上下盘拉开（仅视图）', min:0, max:0.60, st:0.02, dp:2, grp:'视图（不进读数）'}
+];
+function buildUI(){
+  var host = document.getElementById('sliders');
+  var gcur = '';
+  host.innerHTML = SL.map(function(s){
+    var head = '';
+    if (s.grp && s.grp !== gcur){ gcur = s.grp; head = '<div class="grp">' + s.grp + '</div>'; }
+    /* p 只在「自由间隙律」下有意义：滑条可以藏，但分组标题必须留着 ——
+       否则默认（守恒锁）下整组「环律 / 工况」跟着那条滑条一起消失，
+       面板上看起来像根本没有这一组。 */
+    if (s.k === 'p' && P.gap !== 'free') return head;
+    /* 标了 kap:1 的项（EGD 的 κ₀/κ₁）：滑条走 κ = 4k/b²，不用 k 本身当量程。
+       CGD 页没有 kapOf，所以要 typeof 兜底 —— 同一段 buildUI 两页共用。 */
+    var v = (s.kap && typeof kapOf === 'function') ? kapOf(P[s.k], P[s.bk]) : P[s.k];
+    return head + '<div class="srow"><div class="lab2" data-k="' + s.k +
+      '" title="双击这一行 = 把「' + s.t.replace(/<[^>]+>/g, '') + '」复位到出厂默认 ' +
+      ((P0[s.k] === undefined) ? '—' : P0[s.k]) + '"><span>' + s.t + '</span><b id="v_' + s.k + '">' +
+      Number(v).toFixed(s.dp) + '</b></div>' +
+      '<input type="range" id="s_' + s.k + '" min="' + s.min + '" max="' + s.max +
+      '" step="' + s.st + '" value="' + v + '"></div>';
+  }).join('');
+  [].forEach.call(host.querySelectorAll('.lab2'), function(l){
+    l.ondblclick = function(){
+      var k = l.getAttribute('data-k');
+      if (P0[k] === undefined) return;
+      P[k] = P0[k];
+      buildUI(); rebuild();
+    };
+  });
+  SL.forEach(function(s){
+    var el = document.getElementById('s_' + s.k);
+    if (!el) return;
+    el.addEventListener('input', function(){
+      var v = parseFloat(el.value);
+      P[s.k] = (s.kap && typeof kOfKap === 'function') ? kOfKap(v, P[s.bk]) : v;
+      document.getElementById('v_' + s.k).textContent = Number(v).toFixed(s.dp);
+      /* b 一变，κ 的换算基数就变：另一条偏斜度滑条必须回填，否则显示与实际脱节 */
+      if (typeof syncKap === 'function' && (s.k === 'b0' || s.k === 'b1')) syncKap();
+      rebuild();
+    });
+  });
+  [].forEach.call(document.querySelectorAll('#segRho button'), function(b){
+    b.className = (b.getAttribute('data-v') === P.rho) ? 'on' : '';
+  });
+  [].forEach.call(document.querySelectorAll('#segGap button'), function(b){
+    b.className = (b.getAttribute('data-v') === P.gap) ? 'on' : '';
+  });
+}
+[].forEach.call(document.querySelectorAll('#segRho button'), function(b){
+  b.onclick = function(){ P.rho = b.getAttribute('data-v'); buildUI(); rebuild(); };
+});
+[].forEach.call(document.querySelectorAll('#segGap button'), function(b){
+  b.onclick = function(){ P.gap = b.getAttribute('data-v'); buildUI(); rebuild(); };
+});
+
+var PRESETS = [
+  {t:'21.4 中心脉冲器 · 5 环峰谷对齐', v:{r0:0.20, NR:5, arm:5, H:0.24, mod:0.95, dphi:0, bowl:0.26, rho:'lin', gap:'vol', cut:0}},
+  {t:'单头连续螺旋（1 条 · 绕 5 圈）', v:{r0:0.20, NR:5, arm:1, H:0.24, mod:0.95, dphi:0, bowl:0.26, rho:'lin', gap:'vol', cut:0}},
+  {t:'21.7 波纹角更大（臂数↑）',      v:{r0:0.20, NR:5, arm:12, H:0.16, mod:0.95, dphi:0, bowl:0.35, rho:'lin', gap:'vol', cut:0}},
+  {t:'21.3 嵌套碗 · 间隙往上递减',    v:{r0:0.16, NR:6, arm:3, H:0.22, mod:0.80, dphi:0, bowl:1.05, rho:'lin', gap:'vol', cut:0}},
+  {t:'真·自相似（对数环+1/r² · 外缘几乎压平）',    v:{r0:0.20, NR:6, arm:5, H:0.16, mod:0.85, dphi:0, bowl:0.20, rho:'log', gap:'vol', cut:0}},
+  {t:'Keely 等面积 · 平盘等间隙',      v:{r0:0.18, NR:7, arm:4, H:0.16, mod:0.90, dphi:0, bowl:0, rho:'area', gap:'vol', cut:0}},
+  {t:'峰谷交错 · 通道处处等距',        v:{r0:0.20, NR:5, arm:5, H:0.16, mod:1.0, dphi:0.5, bowl:0.35, rho:'lin', gap:'vol', cut:0}},
+  {t:'剖 90° 看通道',                v:{r0:0.20, NR:5, arm:5, H:0.16, mod:0.95, dphi:0, bowl:0.35, rho:'lin', gap:'vol', cut:90}}
+];
+document.getElementById('presets').innerHTML = PRESETS.map(function(p, i){
+  return '<button type="button" data-i="' + i + '">' + p.t + '</button>';
+}).join('');
+[].forEach.call(document.querySelectorAll('#presets button'), function(b){
+  b.onclick = function(){
+    var v = PRESETS[+b.getAttribute('data-i')].v;
+    for (var k in v) P[k] = v[k];
+    /* 高亮当前预设：点了之后知道自己在哪一档；再手动拖滑条就取消高亮
+       （面板已经不是那个预设了，还亮着就是骗自己）。 */
+    [].forEach.call(document.querySelectorAll('#presets button'), function(x){
+      x.className = (x === b) ? 'on' : '';
+    });
+    buildUI(); rebuild();
+  };
+});
+
+/* HUD 按钮 */
+function tog(id, get, set){
+  var b = document.getElementById(id);
+  b.onclick = function(){ set(!get()); b.className = get() ? 'on' : ''; rebuild(); };
+}
+document.getElementById('bSpin').onclick = function(){
+  view.spin = !view.spin; this.className = view.spin ? 'on' : '';
+};
+document.getElementById('bIso').onclick = function(){ setView('iso'); };
+document.getElementById('bTop').onclick = function(){ setView('top'); };
+document.getElementById('bSide').onclick = function(){ setView('side'); };
+document.getElementById('bOrtho').onclick = function(){ setProj(PROJ === 'o' ? 'p' : 'o'); };
+
+/* 轴比提示：x : y : z 三个方向的长度单位是不是同一个。
+   z 夸大的唯一合法用途是"看清薄盘上的波纹"，任何尺寸判断都必须拉回 1。 */
+function updateAxHint(){
+  var el = document.getElementById('axHint'); if (!el) return;
+  var z = (P.zex === undefined) ? 1 : P.zex;
+  var eq = Math.abs(z - 1) < 1e-9;
+  el.innerHTML = '轴比 1 : 1 : ' + z.toFixed(2) +
+    (eq ? '　<b style="color:#1c7a3e">✓ 等轴</b>'
+        : '　<b style="color:#b8860b">z×' + z.toFixed(1) + ' 夸大</b>（只用来看清波纹，量尺寸请拉回 1）') +
+    '　' + (PROJ === 'o' ? '正交投影' : '透视投影');
+}
+document.getElementById('bUp').classList.add('on');
+document.getElementById('bDn').classList.add('on');
+tog('bUp',    function(){return showUp;},    function(v){showUp = v;});
+tog('bDn',    function(){return showDn;},    function(v){showDn = v;});
+tog('bRidge', function(){return showRidge;}, function(v){showRidge = v;});
+tog('bSeam',  function(){return showSeam;},  function(v){showSeam = v;});
+/* HUD 的「剖面」按钮：不再自己切 90°，而是把浮窗展开并切到「xy·沿z滑」。
+   理由：真正的剖面有五种，一个开关按钮说不清；面板里才有滑动/换侧/播放。 */
+document.getElementById('bCut').onclick = function(){
+  if (window.SECPANEL){ SECPANEL.open(); SECPANEL.setMode(1); }
+};
+
+
+/* =====================================================================
+   剖面 · GPU 半空间裁剪 + 解析切口
+   ---------------------------------------------------------------------
+   为什么不用"几何挖一块"：本页两片盘各 4 万余三角形，改一次要重建全部顶点；
+   而平面裁剪只改一个 float，60fps 拖动毫无压力 —— 参数台能"播放"就是靠这个。
+   切口交线为什么算得出：本页是解析场 z=z(r,θ)，
+     · 法向 x / z 的竖直面：r·cosθ=d（或 r·sinθ=d）⇒ 直接给出 r 与 θ 的一一关系
+     · 法向 y 的水平面：z(r,θ)=d ⇒ 沿 r 扫根（可能多根，按根序号分段）
+   所以三条轴的切口都能画出"真交线"，不是近似画个框。
+   ===================================================================== */
+function secHalf(ax){
+  if ((ax|0) === 3){
+    var zmax = 1e-6, i, j, r, th;
+    for (i = 0; i <= 20; i++){
+      r = P.r0 + (1 - P.r0) * i / 20;
+      for (j = 0; j < 36; j++){
+        th = TAU * j / 36;
+        zmax = Math.max(zmax, Math.abs(zUp(r, th)), Math.abs(zDn(r, th)));
+      }
+    }
+    return zmax + P.ex * 0.5 + 1e-3;
+  }
+  return 1.0;                                  // 法向 x / z：正好是半径
+}
+
+function secSync(){
+  var m = SEC.mode | 0, pl = SEC.plane;
+  if (m === 0 || m === 4){
+    pl.normal.set(0, 0, 1); pl.constant = 1e6;  // 不裁
+    SEC.d = 0;
+  } else {
+    var half = secHalf(m), d = (SEC.off / 100) * half;
+    SEC.d = d; SEC.half = half;
+    var n = new THREE.Vector3(0, 0, 1);
+    if (m === 2) n.set(1, 0, 0);
+    if (m === 3) n.set(0, 1, 0);
+    /* three.js 的规则：保留 normal·p + constant ≥ 0 的部分。
+       切掉 + 侧 ⇒ 保留 n·p ≤ d ⇒ 法向取反、constant = d；切掉 − 侧反过来。 */
+    if (SEC.side === 0){ pl.normal.copy(n).multiplyScalar(-1); pl.constant = d; }
+    else               { pl.normal.copy(n);                    pl.constant = -d; }
+  }
+  buildSecMarks();
+  secSummary();
+  draw();
+}
+
+/* ---------- 切口交线：ax=1/2 用 r 参数化（无跳变），ax=3 用 θ 扫描求根 ---------- */
+function secCurves(ax, d){
+  var lo = Math.max(P.r0, Math.abs(d)), E = P.ex * 0.5, out = {up: [], dn: []};
+  var i, r, th, u, s, pu, pd, x, z;
+  if (lo >= 1 - 1e-6) return out;                 // 切面落在盘外
+  if (ax === 1 || ax === 2){
+    var M = 260;
+    for (s = 0; s < 2; s++){
+      pu = []; pd = [];
+      for (i = 0; i <= M; i++){
+        r = lo + (1 - lo) * i / M;
+        u = Math.max(-1, Math.min(1, d / r));
+        if (ax === 1){ th = Math.asin(u); if (s) th = Math.PI - th; }
+        else         { th = Math.acos(u); if (s) th = -th; }
+        x = r * Math.cos(th); z = r * Math.sin(th);
+        pu.push(new THREE.Vector3(x, zUp(r, th) + E, z));
+        pd.push(new THREE.Vector3(x, zDn(r, th) - E, z));
+      }
+      out.up.push(pu); out.dn.push(pd);
+    }
+    return out;
+  }
+  /* ax === 3：水平面 y = d ⇒ 等值线 f(r,θ)=d。
+     不用"扫根 + 按序号接折线"（根数一变序号就错位，线会碎成短段），
+     改用 (ρ,θ) 网格上的 marching squares：每个格子独立出线段，拓扑变化不会错位。 */
+  out.up = secIsoSegs(zUp, d - E, d);
+  out.dn = secIsoSegs(zDn, d + E, d);
+  return out;
+}
+
+/* 等值线段：返回 [[Vector3,Vector3], ...]（每段独立，直接拼 ribbon 用） */
+function secIsoSegs(fn, target, yVal){
+  var NJ = 200, NR = 150, j, i, segs = [];
+  var th, r, row, F = [];
+  for (j = 0; j <= NJ; j++){
+    th = TAU * j / NJ; row = [];
+    for (i = 0; i <= NR; i++){
+      r = P.r0 + (1 - P.r0) * i / NR;
+      row.push(fn(r, th) - target);
+    }
+    F.push(row);
+  }
+  function P3(u, j2, i2){                       /* u∈[0,1] 沿格边插值 */
+    var t2 = TAU * j2 / NJ, r2 = P.r0 + (1 - P.r0) * i2 / NR;
+    return new THREE.Vector3(r2 * Math.cos(t2), yVal, r2 * Math.sin(t2));
+  }
+  function lerpEdge(a, b, va, vb, pa, pb){
+    var u = (va === vb) ? 0.5 : va / (va - vb);
+    return pa.clone().lerp(pb, Math.max(0, Math.min(1, u)));
+  }
+  for (j = 0; j < NJ; j++){
+    for (i = 0; i < NR; i++){
+      var v00 = F[j][i], v10 = F[j][i+1], v11 = F[j+1][i+1], v01 = F[j+1][i];
+      var c00 = P3(0, j, i), c10 = P3(0, j, i+1), c11 = P3(0, j+1, i+1), c01 = P3(0, j+1, i);
+      var e = [];
+      if ((v00 > 0) !== (v10 > 0)) e.push(lerpEdge(v00, v10, v00, v10, c00, c10));
+      if ((v10 > 0) !== (v11 > 0)) e.push(lerpEdge(v10, v11, v10, v11, c10, c11));
+      if ((v11 > 0) !== (v01 > 0)) e.push(lerpEdge(v11, v01, v11, v01, c11, c01));
+      if ((v01 > 0) !== (v00 > 0)) e.push(lerpEdge(v01, v00, v01, v00, c01, c00));
+      if (e.length === 2) segs.push([e[0], e[1]]);
+      else if (e.length === 4){                 /* 鞍点：按中心值决定怎么配 */
+        var ctr = (v00 + v10 + v11 + v01) / 4;
+        if (ctr > 0){ segs.push([e[0], e[1]]); segs.push([e[2], e[3]]); }
+        else        { segs.push([e[1], e[2]]); segs.push([e[3], e[0]]); }
+      }
+    }
+  }
+  return segs;
+}
+
+/* 线段对 → 一个合并的 ribbon（比每条线各建一个 geometry 省得多） */
+function secRibbonPairs(pairs, w){
+  var pos = [], pn = SEC.plane.normal, k;
+  for (k = 0; k < pairs.length; k++){
+    var a = pairs[k][0], b = pairs[k][1];
+    var t = new THREE.Vector3().subVectors(b, a);
+    if (t.lengthSq() < 1e-16) continue;
+    t.normalize();
+    /* 水平切（ax=3）时不能再用"切线×平面法向"当宽度方向 —— 那样带子躺在水平面里，
+       从 26° 的等轴视角看被压成不到半像素，等于没画。改成沿竖直方向加厚，
+       带子就有了真正的"剖面厚度"，侧看也清楚。 */
+    var nn = (SEC.mode | 0) === 3 ? new THREE.Vector3(0, w, 0)
+                                  : new THREE.Vector3().crossVectors(t, pn).normalize().multiplyScalar(w);
+    if (nn.lengthSq() < 1e-12) continue;
+    var a1 = a.clone().add(nn), a2 = a.clone().sub(nn);
+    var b1 = b.clone().add(nn), b2 = b.clone().sub(nn);
+    pos.push(a1.x,a1.y,a1.z, b1.x,b1.y,b1.z, a2.x,a2.y,a2.z);
+    pos.push(b1.x,b1.y,b1.z, b2.x,b2.y,b2.z, a2.x,a2.y,a2.z);
+  }
+  if (!pos.length) return null;
+  var g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  var o = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color: 0x1f2937, side: THREE.DoubleSide,
+    transparent: true, opacity: 0.92, depthWrite: false, depthTest: false, clippingPlanes: []}));
+  /* depthTest:false —— 切口线本来就贴在"曲面 ∩ 平面"上，深度与曲面几乎相同，
+     不关深度测试就会被盘面按像素吃掉（水平切尤其明显：线只有 1px 宽，全被吞）。
+     代价是线会穿透物体显示，但剖切标注线本来就该"看得见"，这是制图惯例。 */
+  o.renderOrder = 999;
+  return o;
+}
+
+/* 切口描线：把折线做成 ribbon（WebGL 的 linewidth 基本被忽略，只能自己给宽度）
+   宽度方向取「切线 × 平面法向」——即切平面内的法向，正面看是一条有厚度的切口边。 */
+function secRibbon(pts, w){
+  var pos = [], i, a, b, t, nn, pn = SEC.plane.normal;
+  for (i = 0; i < pts.length - 1; i++){
+    a = pts[i]; b = pts[i + 1];
+    t = new THREE.Vector3().subVectors(b, a);
+    if (t.lengthSq() < 1e-14) continue;
+    t.normalize();
+    nn = new THREE.Vector3().crossVectors(t, pn);
+    if (nn.lengthSq() < 1e-12) continue;
+    nn.normalize().multiplyScalar(w);
+    var a1 = a.clone().add(nn), a2 = a.clone().sub(nn);
+    var b1 = b.clone().add(nn), b2 = b.clone().sub(nn);
+    pos.push(a1.x,a1.y,a1.z, b1.x,b1.y,b1.z, a2.x,a2.y,a2.z);
+    pos.push(b1.x,b1.y,b1.z, b2.x,b2.y,b2.z, a2.x,a2.y,a2.z);
+  }
+  if (!pos.length) return null;
+  var g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  return new THREE.Mesh(g, new THREE.MeshBasicMaterial({color: 0x1f2937, side: THREE.DoubleSide,
+    transparent: true, opacity: 0.95, depthWrite: false, depthTest: false, clippingPlanes: []}));
+}
+
+/* 通道截面：上盘线与下盘线是同参数化的两条折线，直接配对成带 —— 这就是"被切开的通道" */
+function secFace(up, dn){
+  var pos = [], i, a, b, c, d2;
+  if (!up || !dn || up.length !== dn.length) return null;
+  for (i = 0; i < up.length - 1; i++){
+    a = up[i]; b = up[i + 1]; c = dn[i]; d2 = dn[i + 1];
+    pos.push(a.x,a.y,a.z, b.x,b.y,b.z, c.x,c.y,c.z);
+    pos.push(b.x,b.y,b.z, d2.x,d2.y,d2.z, c.x,c.y,c.z);
+  }
+  if (!pos.length) return null;
+  var g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  /* 这一片就是"被切开的通道截面"：上盘线与下盘线之间的那条缝。
+     也置顶（depthTest:false）：它夹在两片壳之间，一关深度就会被盘面完全遮住。 */
+  var o = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color: 0x2f7fd0, side: THREE.DoubleSide,
+    transparent: true, opacity: 0.55, depthWrite: false, depthTest: false, clippingPlanes: []}));
+  o.renderOrder = 998;
+  return o;
+}
+
+function buildSecMarks(){
+  while (grpSec.children.length) grpSec.remove(grpSec.children[0]);
+  var m = SEC.mode | 0;
+  if (!SEC.face || m < 1 || m > 3) return;
+  var C = secCurves(m, SEC.d), i, o;
+  if (m === 3){
+    /* 水平切：交线是成百上千条独立线段（等高线可能一圈套一圈），合并成两个 mesh 就够 */
+    o = secRibbonPairs(C.up, 0.0105); if (o) grpSec.add(o);
+    o = secRibbonPairs(C.dn, 0.0105); if (o) grpSec.add(o);
+    return;
+  }
+  for (i = 0; i < C.up.length; i++){
+    o = secRibbon(C.up[i], 0.0038); if (o) grpSec.add(o);
+  }
+  for (i = 0; i < C.dn.length; i++){
+    o = secRibbon(C.dn[i], 0.0038); if (o) grpSec.add(o);
+  }
+  /* 通道截面只在竖直切（ax=1/2）时有意义：两条线同 r 参数化，能一一配对。
+     水平切（ax=3）切出的是多圈环线，配对没有拓扑意义，只描线不填充。 */
+  if (m === 1 || m === 2){
+    for (i = 0; i < C.up.length && i < C.dn.length; i++){
+      o = secFace(C.up[i], C.dn[i]); if (o) grpSec.add(o);
+    }
+  }
+}
+
+function secSummary(){
+  var m = SEC.mode | 0, sum = document.getElementById('spSum');
+  var st = document.getElementById('spSt');
+  if (!sum) return;
+  if (m === 0){ sum.textContent = '不剖'; if (st) st.textContent = '未剖：整颗都在'; return; }
+  if (m === 4){ sum.textContent = '扇区 ' + P.cut + '°'; return; }
+  var axis = ['', 'z', 'x', 'y'][m];
+  var txt = SEC_NAME[m].replace(/（.*/, '') + ' · ' + SEC.off + '%';
+  sum.textContent = txt;
+  if (st && !SEC.pin) st.textContent = '切 ' + SEC_NAME[m] + ' · 位置 ' + SEC.off + '% · 切掉 ' +
+    (SEC.side ? '−' : '+') + axis + ' 侧' + (Math.abs(SEC.off) >= 99 ? '　（已滑到边缘，模型全被切掉）' : '');
+}
+
+/* =====================================================================
+   剖面浮窗（版式与交互照 01_基础理论 参数台 #secPanel）
+   ===================================================================== */
+var SECPANEL = (function () {
+  var box = document.getElementById('secPanel');
+  if (!box) return null;
+  var hd = document.getElementById('spHd'), tb = document.getElementById('spBtn'),
+      sum = document.getElementById('spSum'), st = document.getElementById('spSt'),
+      segA = document.getElementById('spAxis'), segS = document.getElementById('spSide'),
+      rOff = document.getElementById('spOff'), tOff = document.getElementById('spOffV'),
+      wWrap = document.getElementById('spWedgeWrap'), oWrap = document.getElementById('spOffWrap'),
+      rWedge = document.getElementById('spWedge'), tWedge = document.getElementById('spWedgeV'),
+      cbFace = document.getElementById('spFace'),
+      bPlay = document.getElementById('spPlay'), bGif = document.getElementById('spGif');
+  var KEY = 'cgd.sec.min', playing = false, busy = false, isMin = true;
+  try { if (localStorage.getItem(KEY) === '0') isMin = false; } catch (e) {}
+
+  function applyMin(v){
+    if (v) box.classList.add('min'); else box.classList.remove('min');
+    tb.textContent = v ? '展开 ▾' : '收起 ▴';
+    tb.setAttribute('aria-expanded', v ? 'false' : 'true');
+  }
+  applyMin(isMin);
+  tb.addEventListener('click', function (e) {
+    e.stopPropagation(); isMin = !isMin; applyMin(isMin);
+    try { localStorage.setItem(KEY, isMin ? '1' : '0'); } catch (err) {}
+  });
+
+  /* 拖动：一旦拖过就改用 left/top，否则 bottom 会把盒子拽回去 */
+  (function () {
+    var drag = false, sx = 0, sy = 0, ox = 0, oy = 0, at = {x: 0, y: 0};
+    hd.addEventListener('pointerdown', function (e) {
+      if (e.target === tb) return;
+      at.x = e.clientX; at.y = e.clientY;
+      var r = box.getBoundingClientRect();
+      box.style.left = r.left + 'px'; box.style.top = r.top + 'px'; box.style.bottom = 'auto';
+      drag = true; sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
+      hd.classList.add('drag');
+      try { hd.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    hd.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var nx = Math.max(4, Math.min(window.innerWidth - 60, ox + (e.clientX - sx)));
+      var ny = Math.max(4, Math.min(window.innerHeight - 40, oy + (e.clientY - sy)));
+      box.style.left = nx + 'px'; box.style.top = ny + 'px';
+    });
+    function up(e) { drag = false; hd.classList.remove('drag');
+      try { hd.releasePointerCapture(e.pointerId); } catch (err) {} }
+    hd.addEventListener('pointerup', up);
+    hd.addEventListener('pointercancel', up);
+    hd.addEventListener('click', function (e) {
+      if (e.target === tb) return;
+      if (Math.abs(e.clientX - at.x) + Math.abs(e.clientY - at.y) > 4) return;
+      isMin = !isMin; applyMin(isMin);
+      try { localStorage.setItem(KEY, isMin ? '1' : '0'); } catch (err) {}
+    });
+  })();
+
+  function syncUI(){
+    [].forEach.call(segA.querySelectorAll('button'), function (b) {
+      b.className = (+b.getAttribute('data-v') === (SEC.mode | 0)) ? 'on' : '';
+    });
+    [].forEach.call(segS.querySelectorAll('button'), function (b) {
+      b.className = (+b.getAttribute('data-v') === (SEC.side | 0)) ? 'on' : '';
+    });
+    var wedge = (SEC.mode | 0) === 4;
+    oWrap.style.display = wedge ? 'none' : '';
+    wWrap.style.display = wedge ? '' : 'none';
+    cbFace.disabled = wedge;
+    bPlay.disabled = wedge;
+    rOff.value = SEC.off; tOff.textContent = SEC.off;
+    rWedge.value = P.cut; tWedge.textContent = P.cut;
+  }
+
+  function setMode(v){
+    SEC.mode = v | 0;
+    if (SEC.mode === 4){ P.cut = SEC.wedge || P.cut || 90; SEC.wedge = P.cut; rebuild(); }
+    else if (P.cut > 0.001){ P.cut = 0; rebuild(); }     // 从扇区切回平面：把缺口补回来
+    syncUI(); secSync();
+  }
+
+  segA.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (!b || !segA.contains(b)) return;
+    setMode(+b.getAttribute('data-v'));
+  });
+  segS.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (!b || !segS.contains(b)) return;
+    SEC.side = +b.getAttribute('data-v'); syncUI(); secSync();
+  });
+  rOff.addEventListener('input', function () {
+    if (playing) playing = false;
+    SEC.off = +rOff.value; tOff.textContent = SEC.off; secSync();
+  });
+  rWedge.addEventListener('input', function () {
+    SEC.wedge = +rWedge.value; P.cut = SEC.wedge; tWedge.textContent = P.cut;
+    rebuild();
+  });
+  cbFace.addEventListener('change', function () { SEC.face = cbFace.checked; buildSecMarks(); draw(); });
+
+  /* ---------- 播放：只改 constant，不重建 ---------- */
+  function play(){
+    if (playing){ playing = false; bPlay.textContent = '▶ 播放'; return; }
+    if ((SEC.mode | 0) === 0){ setMode(1); }
+    if ((SEC.mode | 0) === 4){ st.textContent = '扇区模式不播放（换 xy / zy / zx 任一面）'; return; }
+    playing = true; bPlay.textContent = '⏸ 停';
+    var t0 = performance.now(), DUR = 4200;
+    (function step(){
+      if (!playing){ bPlay.textContent = '▶ 播放'; return; }
+      var u = Math.min(1, (performance.now() - t0) / DUR);
+      SEC.off = Math.round(-100 + 200 * u);
+      rOff.value = SEC.off; tOff.textContent = SEC.off;
+      secSync();
+      if (u < 1) requestAnimationFrame(step);
+      else { playing = false; bPlay.textContent = '▶ 播放'; }
+    })();
+  }
+  bPlay.addEventListener('click', play);
+
+  /* ---------- 导出 GIF（照参数台的策略：按模型屏幕包围盒裁、三档降级保 <5MB） ---------- */
+  function modelRect(){
+    var cw = renderer.domElement.width, ch = renderer.domElement.height;
+    var bb = new THREE.Box3(), mn, mx, xs = [], ys = [], i, p;
+    grpUp.updateMatrixWorld(true); grpDn.updateMatrixWorld(true);
+    [grpUp, grpDn].forEach(function (g) {
+      g.traverse(function (o) { if (o.geometry) bb.expandByObject(o); });
+    });
+    if (bb.isEmpty()) return {x: 0, y: 0, w: cw, h: ch};
+    mn = bb.min; mx = bb.max;
+    for (i = 0; i < 8; i++){
+      p = new THREE.Vector3(i & 1 ? mx.x : mn.x, i & 2 ? mx.y : mn.y,
+                            i & 4 ? mx.z : mn.z).project(camera);
+      xs.push((p.x * 0.5 + 0.5) * cw);
+      ys.push((-p.y * 0.5 + 0.5) * ch);
+    }
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
+    var y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    var px = (x1 - x0) * 0.03, py = (y1 - y0) * 0.03;
+    x0 = Math.max(0, x0 - px); y0 = Math.max(0, y0 - py);
+    x1 = Math.min(cw, x1 + px); y1 = Math.min(ch, y1 + py);
+    if (!(x1 - x0 > 8) || !(y1 - y0 > 8)) return {x: 0, y: 0, w: cw, h: ch};
+    return {x: Math.round(x0), y: Math.round(y0), w: Math.round(x1 - x0), h: Math.round(y1 - y0)};
+  }
+  function grab(W, H, N, rc, done){
+    var tmp = document.createElement('canvas');
+    tmp.width = W; tmp.height = H;
+    var tc = tmp.getContext('2d'), frames = [], i = 0, K0 = 0.10;
+    function one(){
+      var k = N <= 1 ? 1 : i / (N - 1);
+      SEC.off = Math.round(-100 + 200 * (K0 + (1 - K0) * k));
+      rOff.value = SEC.off; tOff.textContent = SEC.off;
+      secSync();
+      try { renderer.render(scene, camera); } catch (e) {}
+      tc.fillStyle = '#ffffff'; tc.fillRect(0, 0, W, H);
+      tc.drawImage(renderer.domElement, rc.x, rc.y, rc.w, rc.h, 0, 0, W, H);
+      frames.push(tc.getImageData(0, 0, W, H).data);
+      i++;
+      if (i < N) setTimeout(one, 0); else done(frames);
+    }
+    one();
+  }
+  function doGif(){
+    if (busy) return;
+    if (typeof AnuGif === 'undefined'){
+      st.textContent = '导不了：GIF 编码器没加载（_vendor/gif-encode.js 取不到）';
+      st.classList.add('hit'); return;
+    }
+    if ((SEC.mode | 0) === 0 || (SEC.mode | 0) === 4){
+      st.textContent = '先选一个基准面（xy / zy / zx）再导出'; return;
+    }
+    busy = true; bGif.disabled = true; bPlay.disabled = true;
+    SEC.pin = true;
+    var keep = SEC.off;
+    var LIMIT = 5 * 1048576;
+    var TARGET = [{w: 620, n: 36}, {w: 500, n: 30}, {w: 400, n: 24}];
+    var ti = 0;
+    function attempt(){
+      var cfg = TARGET[ti], rc = modelRect();
+      var W = cfg.w, H = Math.max(2, Math.round(rc.h * W / rc.w));
+      if (W % 2) W--; if (H % 2) H--;
+      st.classList.remove('hit');
+      st.textContent = '录第 ' + (ti + 1) + ' 档：' + W + '×' + H + ' · ' + cfg.n + ' 帧，采集中…';
+      grab(W, H, cfg.n, rc, function (frames) {
+        st.textContent = '编码中（' + frames.length + ' 帧 · ' + W + '×' + H + '）…';
+        setTimeout(function () {
+          var r;
+          try {
+            r = AnuGif.encode(frames, W, H, {
+              delayCs: Math.max(2, Math.round(4200 / 10 / frames.length)),
+              loop: 0, maxColors: 128, dither: false, paletteStride: 3
+            });
+          } catch (e) {
+            busy = false; bGif.disabled = false; bPlay.disabled = false;
+            SEC.pin = false; SEC.off = keep; rOff.value = keep; tOff.textContent = keep;
+            st.textContent = '编码失败：' + e.message; st.classList.add('hit'); return;
+          }
+          if (r.size > LIMIT && ti < TARGET.length - 1){ ti++; attempt(); return; }
+          try {
+            var blob = new Blob([r.bytes], {type: 'image/gif'});
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'CGD剖面_' + SEC_NAME[SEC.mode | 0].replace(/（.*/, '') + '_' + W + 'x' + H + '.gif';
+            document.body.appendChild(a); a.click();
+            setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+          } catch (e) {}
+          busy = false; bGif.disabled = false; bPlay.disabled = false;
+          /* 先把位置还原，再解锁写结论 —— 否则"完成：…MB"会被下一帧的 sync 盖掉
+             （参数台 2026-11-04 踩过同一个坑：导出成功，但"完成"那句一次都没出现）。 */
+          SEC.off = keep; rOff.value = keep; tOff.textContent = keep;
+          SEC.pin = false;
+          secSync();
+          st.textContent = '完成：' + W + '×' + H + ' · ' + frames.length + ' 帧 · ' +
+            (r.size / 1048576).toFixed(2) + ' MB' + (r.size > LIMIT ? '（三档都超 5MB）' : '（< 5MB）');
+          st.classList.toggle('hit', r.size > LIMIT);
+        }, 40);
+      });
+    }
+    attempt();
+  }
+  bGif.addEventListener('click', doGif);
+
+  syncUI();
+  return {
+    sync: syncUI,
+    setMode: setMode,
+    /* quiet=true：自动展开但不写记忆键 —— 只有人自己点「展开」才算数，
+       否则下次一进页面面板就停在大标题上压住正文。 */
+    open: function (quiet) { if (isMin){ isMin = false; applyMin(false);
+      if (!quiet){ try { localStorage.setItem(KEY, '0'); } catch (e) {} } } }
+  };
+})();
+
+/* 启动 */
+function render2D(){ drawSection(); drawMap(); }
+buildUI();
+resize();
+rebuild();
+loop();
+/* ---------- 首屏默认开剖面（与 EGD-Φ 页同一套交互） ----------
+   这张图的信息量全在「两盘之间那道缝」里，合着看只是一颗金属花；
+   剖开才能一眼看到通道锥度与外缘那道缝。浮窗是 fixed，所以改成
+   「实验台进视野才算数」，人还在读上面的推导时面板不挡字。 */
+(function openSecOnStage(){
+  if (!window.SECPANEL || window.innerWidth < 860) return;
+  function doOpen(){
+    if ((SEC.mode | 0) !== 0) return;
+    SECPANEL.open(true);
+    SECPANEL.setMode(1);
+    SEC.side = 1; SEC.off = 0;
+    SECPANEL.sync();
+    secSync();
+  }
+  var st = document.querySelector('.stage');
+  if (!st || !('IntersectionObserver' in window)){ doOpen(); return; }
+  var io = new IntersectionObserver(function (es) {
+    for (var i = 0; i < es.length; i++){
+      if (es[i].isIntersecting){ io.disconnect(); doOpen(); return; }
+    }
+  }, {threshold: 0.22});
+  io.observe(st);
+})();
+
+/* ---------- 浮窗跟随实验台：滚走淡出，滚回淡入 ----------
+   浮窗是 position:fixed，一开着就永远压在左下角；而下面「组合评估」的左雷达图
+   正好落在那个位置（师示截图里被压掉一条边）。淡出不改任何状态、不写记忆键，
+   所以老师手动收起/展开过的状态一点不受影响。 */
+(function dockSec(){
+  if (!window.SECPANEL) return;
+  var st = document.querySelector('.stage'), box = document.querySelector('.sp');
+  if (!st || !box || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver(function (es) {
+    box.classList.toggle('off', !es[0].isIntersecting);
+  }, {threshold: 0.04}).observe(st);
+})();
+
+window.addEventListener('load', resize);
+</script>
+</body>
+</html>
