@@ -17117,6 +17117,12 @@ function buildF0SecFace(ax,d,force){
 
 function rebuild(){
   var f=FAMS[curFam];
+  /* 回转面（2026-11-17）：LatheGeometry 每次重建都是新的一份，而下面只 remove 不 dispose ⇒
+     显存里越积越多，swiftshader 会在第 N 次重建后整片 GPU 进程崩掉（实测 0xC0000005）。
+     只释放带 userData.wvSurf 标记的对象：那是本族独有标记，不会误伤别的族共用的几何。 */
+  root.traverse(function(o){
+    if(o.userData&&o.userData.wvSurf&&o.geometry&&o.geometry.dispose)o.geometry.dispose();
+  });
   while(root.children.length)root.remove(root.children[0]);
   var obj=null;
   try{obj=f.build(P);}catch(e){console.error(e);}
@@ -17327,7 +17333,7 @@ function buildUI(){
       wrap.style.margin='8px 0';
       var lab=document.createElement('div');
       lab.style.cssText='font-size:12.9px;color:#2c3546;margin-bottom:3px';
-      lab.textContent=p.label;wrap.appendChild(lab);
+      lab.textContent=(typeof p.label==='function')?p.label(P):p.label;wrap.appendChild(lab);
       var bx=document.createElement('div');bx.className='choices';bx.style.margin='0';
       p.opts.forEach(function(o){
         var bt=document.createElement('button');bt.type='button';bt.textContent=o.t;
@@ -17339,7 +17345,7 @@ function buildUI(){
           /* 换中心线 / 换排列方式 ⇒ 面板里「哪些滑条还生效」全变了，必须重画 */
           /* wanMode / wanBlend 也必须重建：这两条决定「哪些参数在数学上还生效」。
              旧版漏了它们 → 切到 C 族时 A 族的 k/b/m/amp 还挂在面板上，用户以为它们在管 C 族的蛋形。 */
-          if(p.k==='wanMode'||p.k==='wanBlend'||p.k==='wanBranch'||
+          if(p.k==='wanMode'||p.k==='wanBlend'||p.k==='wanBranch'||p.k==='wanSurf'||
              p.k==='cline'||p.k==='lavMode'||p.k==='layLaw'||p.k==='secLaw'||p.k==='cutSurf'||p.k==='cutSkin'||
              p.k==='hxL2mode'||p.k==='hxCmap'||p.k==='hxMapT'||p.k==='hxView'||p.k==='hxWeb'||
              p.k==='hxCore'||
@@ -19040,6 +19046,74 @@ function wvSampleC(P){
      6 种公式本身是同一条曲线的 6 种写法（项目文档实测偏差 < 0.001），换写法不改形状，
      真正要换的是「用哪两个数当输入」。
 */
+/* ---- r₊ 母线重采样 + 回转面档（2026-11-17 加）----
+   为什么按【半径等距】重采样、不按 φ 等距：
+     x = y·tanφ 在 φ→π/2 发散 ⇒ 等 φ 采样会在外圈稀成几段折线；
+     等半径采样与 LatheGeometry 的三角面密度对齐，面上不出现长条折角。
+   为什么经线直接复用这条折线：
+     面就是这条母线扫出来的 ⇒ 经线与面严格同源，不会出现"母线浮在面外"的假象。
+   ⚠ 这是「r₊ 母线绕轴扫出的回转壳」，不是原文那颗双曲锥面本身
+     （那要另一条双曲线当母线，本页没有那张图的规则）⇒ 文案只写"回转面"。
+   返回 {prof:[[半径,高],…], pHi}，prof[0] 半径严格为 0（轴上的尖底）。 */
+function wvPlusProf(z0, sa, ca, sc, Rlim, N){
+  function at(phi){
+    var c = Math.cos(phi), s = Math.sin(phi);
+    var den = Math.sqrt(s*s + c*c*ca*ca);
+    var disc = z0*z0 - 4*c*sa/den;
+    if (!(disc >= 0) || Math.abs(2*c*sa) < 1e-12) return null;
+    var rm = (z0 + Math.sqrt(disc))/(2*c*sa);
+    return [sc*rm*s, sc*rm*c];              /* [半径, 高] */
+  }
+  var lo = 0, hi = Math.PI/2 - 1e-9, k, mid, m, a = at(hi);
+  if (a && a[0] > Rlim){
+    for (k = 0; k < 90; k++){               /* 二分出「半径 = Rlim」那条经线的终点 */
+      mid = (lo + hi)/2; m = at(mid);
+      if (m && m[0] < Rlim) lo = mid; else hi = mid;
+    }
+  }
+  var pHi = hi, prof = [], i, l2, h2, pp;
+  for (i = 0; i <= N; i++){
+    var rr = Rlim*i/N;
+    l2 = 0; h2 = pHi;
+    for (k = 0; k < 46; k++){               /* 等半径反解 φ */
+      mid = (l2 + h2)/2; pp = at(mid);
+      if (pp && pp[0] < rr) l2 = mid; else h2 = mid;
+    }
+    pp = at(h2) || at(0) || [0, 0];
+    prof.push([i === 0 ? 0 : rr, pp[1]]);
+  }
+  return {prof: prof, pHi: pHi};
+}
+
+/* 回转面档：母线只取正臂（半径 = |x|），经线按 polar_array 绕 y 轴均分。
+   mode 1 = 面 + 经线；mode 2 = 只画面（经线标 hide，3D 不画、2D 剖面照样有）。
+   读数要用的包围盒仍由 curves 算 ⇒ mode 2 也不能真把 curves 清空。 */
+function wvSurfD(P, C){
+  var mode = (P.wanSurf|0), Npr = 200;
+  var S = wvPlusProf(C.z0, C.sa, C.ca, C.sc, C.Rlim, Npr);
+  var prof = S.prof, y0 = prof[0][1], y1 = prof[Npr][1], R = prof[Npr][0];
+  var seg = Math.max(8, Math.min(360, Math.round(P.wanSurfSeg || 96)));
+  var op  = Math.max(0.03, Math.min(1, +P.wanSurfOp || 0.32));
+  var nP  = Math.max(1, Math.round(P.wanPolar || 1));
+  var rot0 = (P.wanRot0 || 0)*Math.PI/180;
+  var curves = [], cp, th, cs, sn, pts, j;
+  for (cp = 0; cp < nP; cp++){
+    th = rot0 + cp*TAU/nP; cs = Math.cos(th); sn = Math.sin(th);
+    pts = [];
+    for (j = 0; j <= Npr; j++) pts.push([prof[j][0]*cs, prof[j][1], prof[j][0]*sn]);
+    curves.push({pts: pts, col: wvHue(cp, nP), tag: '经', hide: (mode === 2)});
+  }
+  return {curves: curves,
+    surf: {prof: prof, R: R, y0: y0, y1: y1, seg: seg, op: op, mode: mode,
+           npr: Npr + 1, tri: 2*Npr*seg, nP: nP},
+    meta: {z1: C.z1, z2: C.z2, q: C.q, z0: C.z0, al: C.al, n: Npr, nP: nP,
+           W: 2*R, H: y1 - y0,
+           hw: (2*R > 1e-12 ? (y1 - y0)/(2*R) : Infinity),
+           wh: (y1 - y0 > 1e-12 ? (2*R)/(y1 - y0) : Infinity),
+           plus: true, Y: C.Yv, Rlim: C.Rlim, nseg: nP, surf: true,
+           lH: (C.z1 + C.z2)/C.ca, lN: 2/C.z0}};
+}
+
 function wvSampleD(P){
   var z1 = Math.max(1e-4, +P.wanZ1 || 1), q = Math.max(1.0001, +P.wanQ || 2), z2 = z1*q;
   var z0 = (z1*z1 + z2*z2)/(z1 + z2);
@@ -19053,6 +19127,10 @@ function wvSampleD(P){
   var plus = (P.wanBranch|0) === 1;
   var Yv = (sa > 1e-12) ? z0/sa : 1e12;
   var Rlim = Math.max(0.05, +P.wanRk || 1.5)*Yv;
+  /* 回转面档单独走：母线要从「两个臂 + 平面内阵列」换成「单臂 + 绕轴经线」，
+     几何口径不同，不混在下面这条 2π 采样循环里。 */
+  if (plus && (P.wanSurf|0) > 0)
+    return wvSurfD(P, {z1:z1, z2:z2, q:q, z0:z0, al:al, sa:sa, ca:ca, sc:sc, Yv:Yv, Rlim:Rlim});
   var xs = [], ys = [], i, phi, c, s, den, disc, rm, sv, inRun = 0, nseg = 0;
   var mnx = 1e18, mxx = -1e18, mny = 1e18, mxy = -1e18;
   for (i = 0; i <= npts; i++){
@@ -19157,10 +19235,36 @@ function wvCurves(P){
   return S;
 }
 
+/* 回转面网格：LatheGeometry 绕 y 轴扫 + 截断口一圈实线。
+   材质用 Phong（场景有 3 盏平行光）：Basic 的透明壳在浅底上会糊成一片纯色，
+   看不出"这是凹进去的碟"还是"一块平板"。DoubleSide + depthWrite:false ⇒ 能看内壁。 */
+function wvSurfMesh(sf){
+  var i, t2, pts = [];
+  for (i = 0; i < sf.prof.length; i++)
+    pts.push(new THREE.Vector2(Math.max(0, sf.prof[i][0]), sf.prof[i][1]));
+  var geo = new THREE.LatheGeometry(pts, sf.seg);
+  var mat = new THREE.MeshPhongMaterial({color:0x4a86c8, shininess:60, specular:0x9fb8c8,
+    transparent:true, opacity:sf.op, side:THREE.DoubleSide, depthWrite:false});
+  var gp = new THREE.Group();
+  var m = new THREE.Mesh(geo, mat); m.renderOrder = 2; m.userData.wvSurf = 1; gp.add(m);
+  /* 截断口：母线在 R=k·Y 处被切断，不是自然收口 —— 画一圈实线把它讲明白 */
+  var rp = [], NR = Math.max(72, sf.seg*2);
+  for (i = 0; i < NR; i++){
+    t2 = TAU*i/NR;
+    rp.push(new THREE.Vector3(sf.R*Math.cos(t2), sf.y1, sf.R*Math.sin(t2)));
+  }
+  var rim = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(rp),
+    new THREE.LineBasicMaterial({color:0x1f5fa0, transparent:true, opacity:0.75}));
+  rim.userData.wvSurf = 1; gp.add(rim);
+  gp.userData.wvSurf = {seg:sf.seg, op:sf.op, tri:sf.tri, R:sf.R};
+  return gp;
+}
+
 function wvBuild(P){
   var S = wvCurves(P), curves = S.curves, g = new THREE.Group(), i, j, k2;
   var doTube = (P.wanTube|0) === 1;
   for (i = 0; i < curves.length; i++){
+    if (curves[i].hide) continue;   /* 只画面档：经线不画 */
     var pts = curves[i].pts, seg = [];
     var flush = (function(col){
       return function(){
@@ -19187,6 +19291,7 @@ function wvBuild(P){
     }
     flush();
   }
+  if (S.surf) g.add(wvSurfMesh(S.surf));
   g.userData.wv = {n: curves.length};
   return g;
 }
@@ -19257,8 +19362,26 @@ function wvRead(P){
         MD.Rlim.toFixed(4) + '</b>' +
         '<br><i>　</i>实测宽/高 = <b>' + (MD.wh).toFixed(2) + ' : 1</b>（宽 ' + MD.W.toFixed(3) + ' / 高 ' + MD.H.toFixed(3) + '）' +
         '　<b>被夹在窄带里向两侧铺开</b> —— 这是"另一支"的本性，不是画错']);
-      rows.push(['<b>断开</b>', '<b style="font-size:14px">' + MD.nseg + ' 段</b>（φ=±90° 分母为 0 ⇒ 真发散，曲线在那里跑到无穷远）' +
-        '<br><i>　</i><b>所以这一支永远闭合不了</b>；k 只改画多远，不改"开不开口"']);
+      rows.push(['<b>断开</b>', (S.surf && S.surf.mode === 2)
+        ? ('<b>本档不画经线（只画面）</b>，所以这里没有断口可找；' +
+           '<br><i>　</i><b>但"面"本身是连续的</b>：被 k 切断的地方是那圈实线，不是开口 —— ' +
+           '要知道母线为什么要断，把「回转面」拨回 1 档')
+        : ('<b style="font-size:14px">' + MD.nseg + ' 段</b>（φ=±90° 分母为 0 ⇒ 真发散，曲线在那里跑到无穷远）' +
+           '<br><i>　</i><b>所以这一支永远闭合不了</b>；k 只改画多远，不改"开不开口"')]);
+      if (S.surf){
+        var SF = S.surf;
+        rows.push(['<b>回转面</b>', '<b>母线绕轴扫出的壳</b>（LatheGeometry · ' + SF.seg +
+          ' 段 × ' + SF.npr + ' 点 ⇒ 三角面 <b>' + SF.tri.toLocaleString() + '</b>）' +
+          (SF.mode === 2 ? '　<b>只画面</b>（经线不画）' : '　经线 <b>' + SF.nP + ' 条</b>（绕轴均分）') +
+          '　不透明度 ' + SF.op.toFixed(2)]);
+        rows.push(['<b>面的形状</b>', '半径 <b>0 → ' + SF.R.toFixed(4) + '</b>（= k·Y，被切断处画实线圈）' +
+          '　高 ' + SF.y0.toFixed(4) + ' → ' + SF.y1.toFixed(4) +
+          '<br><i>　</i><b>无底、无盖、不闭合</b>：只把母线扫一圈，任一过轴的截面就是那条母线' +
+          '<br><i>　</i>面宽/高 = <b>' + MD.wh.toFixed(2) + ' : 1</b> —— <b>是浅碟，不是钟形</b>' +
+          '（母线本身就扁，扫一圈只会更扁；要饱满得换母线，不是换分段）' +
+          '<br><i>　</i>⚠ 这是「r₊ 母线绕轴扫出的回转壳」，<b>不是原文那颗双曲锥面本身</b>' +
+          '（那要另一条双曲线当母线）']);
+      }
     } else {
       rows.push(['<b>长宽比</b>', '<b style="font-size:14px">' + MD.hw.toFixed(4) + '</b>（高 ÷ 宽，实测包围盒）' +
         '　｜　主轴 l_H=(z₁+z₂)/cosα=' + MD.lH.toFixed(4) + '　短轴 l_N=2/z₀=' + MD.lN.toFixed(4) +
@@ -19293,8 +19416,11 @@ function wvRead(P){
       '<br><i>　</i>竖直位移 ' + (BL.dy/Math.max(1e-9, BL.mainR)).toFixed(2) + ' × 主层半径' +
       '　姿态 ' + (BL.lie ? '<b>平放</b>（螺旋躺成盘）' : '原样')]);
   }
-  rows.push(['条数 / 采样', '<b>' + curves.length + ' 条</b>　共 ' + npt + ' 点　' + nseg + ' 段' +
-    (nseg > curves.length ? '　<b class="bad">⚠ 有断开段</b>' : '')]);
+  var nHide = 0;
+  for (i = 0; i < curves.length; i++) if (curves[i].hide) nHide++;
+  rows.push(['条数 / 采样', (nHide ? ('<b>0 条</b>（' + nHide + ' 条经线已隐藏 · 只画面档）') :
+      ('<b>' + curves.length + ' 条</b>　共 ' + npt + ' 点　' + nseg + ' 段' +
+       (nseg > curves.length ? '　<b class="bad">⚠ 有断开段</b>' : '')))]);
   rows.push([(P.wanMode|0) === 2 ? '包围盒（高=y）' : '包围盒', 'x ' + W.toFixed(4) + '　y ' + H.toFixed(4) +
     ((P.wanMode|0) === 2 ? ('　深 z ' + (mxz - mnz).toFixed(4)) : '') +
     '　｜　最大半径 <b>' + rMax.toFixed(4) + '</b>　最小 ' + (rMin < 1e17 ? rMin.toFixed(4) : '—')]);
@@ -19362,7 +19488,10 @@ var WAN_FAM = {
       return (pb ? 'D r₊ 锥管敞口 · 开口不闭合' : 'D 极坐标蛋形 · 闭合') +
         ' · q=' + (+P.wanQ).toFixed(2) + ' · z₁=' + (+P.wanZ1).toFixed(2) +
         (pb ? (' · 出口 R=' + (+P.wanRk).toFixed(2) + 'Y') : '') +
-        ' · ' + Math.round(P.wanPolar) + ' 份';
+        (pb && (P.wanSurf|0) > 0 ? (' · 回转面 ' + Math.round(P.wanSurfSeg || 96) + ' 段' +
+          ((P.wanSurf|0) === 2 ? '（只面）' : '')) : '') +
+        ((pb && (P.wanSurf|0) === 2) ? '' :
+          (' · ' + Math.round(P.wanPolar) + ((pb && (P.wanSurf|0) > 0) ? ' 经' : ' 份')));
     }
     return '黄金比双螺旋 · 顺 ' + Math.round(P.wanCW) + ' / 逆 ' + Math.round(P.wanCCW) +
       ' · ph ' + P.wanPhCW + '°/' + P.wanPhCCW + '°' + (P.wanExtra ? ' · +5绿8紫' : '') +
@@ -19383,6 +19512,19 @@ var WAN_FAM = {
 
     {k:'wanRk', label:'出口半径 R = k·(z₀/sinα) ← 只管 r₊：k 越大铺得越宽（k<1 时整支都在半径外，会是空图）',
      min:1, max:6, step:0.05, dp:2, when:function(P){return WV_W3(P) && (P.wanBranch|0)===1;}},
+
+    {k:'wanSurf', label:'回转面 ← 新增：把母线绕轴扫成壳（LatheGeometry）',
+     type:'choice', opts:[
+      {v:0, t:'★ 不回转（只画 r₊ 母线 · 两个臂都画）'},
+      {v:1, t:'回转成敞口面 + 经线（面半透明 · 母线就贴在面上）'},
+      {v:2, t:'只画面（经线不画 · 2D 剖面照样显示母线）'}],
+     when:function(P){return WV_W3(P) && (P.wanBranch|0)===1;}},
+    {k:'wanSurfSeg', label:'回转分段（绕轴几份 · 24 以下看得出多边形，96 起看不出来）',
+     min:8, max:360, step:4, int:true, dp:0,
+     when:function(P){return WV_W3(P) && (P.wanBranch|0)===1 && (P.wanSurf|0)>0;}},
+    {k:'wanSurfOp', label:'面不透明度（0.32 半透看内壁 · 1 实心挡视线）',
+     min:0.03, max:1, step:0.01, dp:2,
+     when:function(P){return WV_W3(P) && (P.wanBranch|0)===1 && (P.wanSurf|0)>0;}},
 
     {k:'wanBlend', label:'叠加另一支 ← 新增：把两套几何画进同一框', type:'choice', opts:[
       {v:0, t:'★ 不叠（只画上面选的主算法）'},
@@ -19407,7 +19549,9 @@ var WAN_FAM = {
      min:1, max:41, step:1, int:true, dp:0, when:function(P){return (P.wanMode|0)===0;}},
     {k:'wanDeg', label:'spiral_deg：每圈的连续旋转角（°）',
      min:0, max:36, step:1, dp:0, when:function(P){return (P.wanMode|0)===0;}},
-    {k:'wanPolar', label:'polar_array：阵列份数（4 = 四组 90°，即万字符）',
+    {k:'wanPolar', label:function(P){return (WV_W3(P) && (P.wanBranch|0)===1 && (P.wanSurf|0)>0)
+       ? 'polar_array：回转面上的经线条数（绕 y 轴均分；1 = 单条母线）'
+       : 'polar_array：阵列份数（4 = 四组 90°，即万字符）';},
      min:1, max:48, step:1, int:true, dp:0, when:function(P){return (P.wanMode|0)===0 || WV_W3(P);}},
     {k:'wanRot0', label:'阵列整体相位（° · 原码没有，方便对齐调）',
      min:0, max:90, step:1, dp:0, when:function(P){return (P.wanMode|0)===0 || WV_W3(P);}},
@@ -19490,7 +19634,7 @@ var WAN_FAM = {
     {k:'wanPx', label:'管粗（px · 只在「管」档生效）',
      min:0.8, max:4, step:0.1, dp:1, when:function(P){return (P.wanTube|0)===1;}}
   ],
-  def: {wanMode:0, wanBranch:0, wanRk:1.5, wanBlend:0, wanBlLie:1, wanBlAuto:1, wanBlScale:1, wanBlDy:0,
+  def: {wanMode:0, wanBranch:0, wanRk:1.5, wanSurf:0, wanSurfSeg:96, wanSurfOp:0.32, wanBlend:0, wanBlLie:1, wanBlAuto:1, wanBlScale:1, wanBlDy:0,
         wanN:5, wanDeg:12, wanPolar:4, wanRot0:0, wanSign:1, wanCurve:0,
         wanLaw:0, wanShiftR:0, wanZon:1, wanZfit:1, wanZk:1,
         wanDecay:1, wanK:2/3, wanB:5/3, wanM:2/3, wanAmp:1, wanA:2*Math.PI,
@@ -19562,8 +19706,15 @@ var WAN_FAM = {
      v:{wanMode:3, wanBranch:0, wanQ:2, wanZ1:1, wanPolar:1, wanRot0:0, wanPts:1200, wanTube:1, wanPx:2.0}},
     {t:'★ D 极坐标蛋形 · q=8（细长尖顶 · 长宽比≈6.45）',
      v:{wanMode:3, wanBranch:0, wanQ:8, wanZ1:1, wanPolar:1, wanRot0:0, wanPts:1200, wanTube:1, wanPx:2.0}},
-    {t:'★★ D r₊ 锥管敞口（开口 · 出口半径 1.5Y · 8 份绕轴）',
-     v:{wanMode:3, wanBranch:1, wanRk:1.5, wanQ:4, wanZ1:1, wanPolar:8, wanRot0:0, wanPts:1600, wanTube:1, wanPx:2.0}},
+    {t:'★★ D r₊ 锥管敞口（开口 · 出口半径 1.5Y · 8 份绕轴 · 不回转）',
+     v:{wanMode:3, wanBranch:1, wanRk:1.5, wanQ:4, wanZ1:1, wanPolar:8, wanRot0:0, wanPts:1600,
+        wanSurf:0, wanTube:1, wanPx:2.0}},
+    {t:'★★★ D r₊ 母线绕轴回转成敞口面（q=4 · 8 经线 · 半透看内壁）',
+     v:{wanMode:3, wanBranch:1, wanRk:1.5, wanQ:4, wanZ1:1, wanPolar:8, wanRot0:0,
+        wanSurf:1, wanSurfSeg:96, wanSurfOp:0.32, wanTube:1, wanPx:2.0}},
+    {t:'★★★ D 回转面 · 只画面（q=8 细颈 · k=6 铺到远 · 面 0.55）',
+     v:{wanMode:3, wanBranch:1, wanRk:6, wanQ:8, wanZ1:1, wanPolar:1, wanRot0:0,
+        wanSurf:2, wanSurfSeg:180, wanSurfOp:0.55, wanTube:1, wanPx:2.0}},
     {t:'★★ D r₊ 锥管敞口 · 拉宽（k=4 · 单份看母线）',
      v:{wanMode:3, wanBranch:1, wanRk:4, wanQ:4, wanZ1:1, wanPolar:1, wanRot0:0, wanPts:2400, wanTube:1, wanPx:2.0}}
   ],
@@ -19595,6 +19746,16 @@ var WAN_FAM = {
     '因此必须按<b>出口半径 R=k·(z₀/sinα)</b> 截断才画得出来，也因此<b>它永远闭合不了</b>（读数会写"几段"）。' +
     '<br><i>　</i>别把 r₊ 当"另一颗蛋"：实测 k=1.5 时宽/高 4.94:1、k=4 时 16.42:1 —— 越往外拉越扁，' +
     '这是这一支的本性（它是另一叶锥面的边界），不是画错。要"饱满的钟形喷管"得自己给母线，不是这条曲线。' +
+    '<br><br><b>r₊ 回转成面（2026-11-17 加）</b>：「回转面」选 1 / 2 时，母线按<b>半径等距重采样 200 点</b>，' +
+    '再用 <code>LatheGeometry</code> 绕 y 轴扫 <code>回转分段</code> 份 —— 三角面密度和母线对齐，' +
+    '外圈不会稀成长条折角；<b>经线直接复用这条折线</b>，所以母线与面严格同源，不会“浮在面外”。' +
+    '<br><i>　</i><b>它是什么、不是什么</b>：这是「r₊ 母线绕轴扫出来的回转壳」，' +
+    '<b>不是原文那颗双曲锥面本身</b>（那需要另一条双曲线当母线，本页没有那张图的规则）—— ' +
+    '所以读数只写「回转面」，不写「原文锥管」。' +
+    '<br><i>　</i><b>为什么像一张浅碟</b>：母线本身就夹在 4.96:1（k=1.5）这条扁带里，扫一圈只会更扁；' +
+    '读数给的<b>面宽/高 = 2R/(y₁−y₀)</b>。要饱满的钟形得换母线，不是换分段。' +
+    '<br><i>　</i><b>无底无盖</b>：只扫母线、不封口。截断处那圈实线 = 被 <code>k</code> 切断的位置，' +
+    '不是自然收口 —— 把 k 拉大，圈就跟着往外跑。' +
     '<br><br><b>两支能叠在一起看（2026-11-15 加）</b>：B 与 C 的参数名本来就不重叠' +
     '（B 用 <code>n₁/n₂/ph_a/末端对齐</code>，C 用 <code>律/z 单位/z 缩放</code>），' +
     '所以<b>同一份参数能同时装下两套几何</b> —— 「叠加另一支」选 B 或 C，' +
