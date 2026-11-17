@@ -17337,7 +17337,10 @@ function buildUI(){
           [].forEach.call(bx.children,function(c){c.className=(c===bt?'on':'');});
           drawSecPreview();   /* 族③ 横截面类型 / 族⑤ 断面参数变了 ⇒ 2D 预览必须跟着重画 */
           /* 换中心线 / 换排列方式 ⇒ 面板里「哪些滑条还生效」全变了，必须重画 */
-          if(p.k==='cline'||p.k==='lavMode'||p.k==='layLaw'||p.k==='secLaw'||p.k==='cutSurf'||p.k==='cutSkin'||
+          /* wanMode / wanBlend 也必须重建：这两条决定「哪些参数在数学上还生效」。
+             旧版漏了它们 → 切到 C 族时 A 族的 k/b/m/amp 还挂在面板上，用户以为它们在管 C 族的蛋形。 */
+          if(p.k==='wanMode'||p.k==='wanBlend'||
+             p.k==='cline'||p.k==='lavMode'||p.k==='layLaw'||p.k==='secLaw'||p.k==='cutSurf'||p.k==='cutSkin'||
              p.k==='hxL2mode'||p.k==='hxCmap'||p.k==='hxMapT'||p.k==='hxView'||p.k==='hxWeb'||
              p.k==='hxCore'||
              p.k==='hxSec'||p.k==='hxSecSide'||p.k==='hxSecFace'){rebuild();buildUI();return;}
@@ -19021,6 +19024,57 @@ function wvSampleC(P){
           amp1: wvLawOf(P, 1).amp, ampN: wvLawOf(P, N + 1).amp}};
 }
 
+/* ---- D：极坐标蛋形（Harthun & Rennert 公式 3 · A2 parametric_form） ----
+   源码取证：03_验证工具/01_geometry/egg_curve.py
+     EggParams.__post_init__:
+       z0    = (z1²+z2²)/(z1+z2)
+       alpha = arctan( z1·z2·(z2−z1)/(z1+z2) )        ← 源码是正号，不是负号
+     parametric_form:
+       r(φ)  = (z0 − √(z0² − 4cosφ·sinα/√(sin²φ+cos²φ·cos²α))) / (2cosφ·sinα)
+       x_minus = r·cosφ , y_minus = r·sinφ            ← 源码对 r_minus 做了坐标交换
+   ⚠ 只取 r_minus 分支：r_plus 在 φ→π/2 处分母趋零 → 发散（那是锥管外壁，不闭合成蛋）。
+   ⚠ φ=π/2 是 0/0 奇点，源码用 np.where 夹 1e-10；这里取洛必达极限 r → 1/(z0·√(...))。
+   【为什么把入口换成 z1/z2】
+     A 族用 (k,b) 两个斜切参数，扫 k 全程长宽比只动 ±13%（实测 0.958→1.086）；
+     换到 (z1,z2) 后长宽比 1.00→6.45（q=z2/z1 从 1.05 到 8），这才是蛋的胖瘦主控。
+     6 种公式本身是同一条曲线的 6 种写法（项目文档实测偏差 < 0.001），换写法不改形状，
+     真正要换的是「用哪两个数当输入」。
+*/
+function wvSampleD(P){
+  var z1 = Math.max(1e-4, +P.wanZ1 || 1), q = Math.max(1.0001, +P.wanQ || 2), z2 = z1*q;
+  var z0 = (z1*z1 + z2*z2)/(z1 + z2);
+  var al = Math.atan(z1*z2*(z2 - z1)/(z1 + z2));
+  var sa = Math.sin(al), ca = Math.cos(al);
+  var npts = Math.max(120, Math.min(4000, Math.round(P.wanPts)));
+  var sc = Math.max(0.05, +P.wanA || 1);
+  var xs = [], ys = [], i, phi, c, s, den, disc, rm, sv;
+  var mnx = 1e18, mxx = -1e18, mny = 1e18, mxy = -1e18;
+  for (i = 0; i <= npts; i++){
+    phi = TAU*i/npts; c = Math.cos(phi); s = Math.sin(phi);
+    den = Math.sqrt(s*s + c*c*ca*ca);
+    disc = z0*z0 - 4*c*sa/den;
+    if (!(disc >= 0)){ xs.push(NaN); ys.push(NaN); continue; }
+    sv = Math.sqrt(disc);
+    rm = (Math.abs(2*c*sa) < 1e-9) ? 1/(z0*den) : (z0 - sv)/(2*c*sa);
+    if (!isFinite(rm)){ xs.push(NaN); ys.push(NaN); continue; }
+    /* 源码 r_minus 是 (r·cosφ, r·sinφ)，主轴落在 x 上；这里转 90° 竖起来，尖顶朝上 */
+    xs.push(sc*rm*s); ys.push(sc*rm*c);
+    if (xs[i] < mnx) mnx = xs[i]; if (xs[i] > mxx) mxx = xs[i];
+    if (ys[i] < mny) mny = ys[i]; if (ys[i] > mxy) mxy = ys[i];
+  }
+  var W = mxx - mnx, H = mxy - mny;
+  var nP = Math.max(1, Math.round(P.wanPolar || 1));
+  var rot0 = (P.wanRot0 || 0)*Math.PI/180;
+  var curves = [], cp, ang;
+  for (cp = 0; cp < nP; cp++){
+    ang = rot0 + cp*TAU/nP;
+    curves.push({pts: wvRot(xs, ys, Math.cos(ang), Math.sin(ang)), col: wvHue(cp, nP), tag: '蛋'});
+  }
+  return {curves: curves, meta: {z1:z1, z2:z2, q:q, z0:z0, al:al, n: npts, nP: nP,
+          W:W, H:H, hw:(W > 1e-12 ? H/W : Infinity),
+          lH:(z1+z2)/ca, lN:2/z0}};
+}
+
 /* ---- 叠加另一支（2026-11-15 加）----
    B 与 C 的参数名不重叠（B 用 wanCW/wanPhCW/wanMatch…，C 用 wanLaw/wanZk/wanZfit…），
    所以同一份 P 能同时装两套几何 —— 不用复制参数，也不用再养一套滑条。
@@ -19046,10 +19100,12 @@ function wvDimHex(hex, f){
 
 function WV_W1(P){ return (P.wanMode|0) === 1 || (P.wanBlend|0) === 1; }
 function WV_W2(P){ return (P.wanMode|0) === 2 || (P.wanBlend|0) === 2; }
+function WV_W3(P){ return (P.wanMode|0) === 3; }
 
 function wvCurves(P){
   var md = P.wanMode|0;
-  var S = md === 0 ? wvSampleA(P) : (md === 1 ? wvSampleB(P) : wvSampleC(P));
+  var S = md === 0 ? wvSampleA(P) : (md === 1 ? wvSampleB(P)
+        : (md === 2 ? wvSampleC(P) : wvSampleD(P)));
   var bl = P.wanBlend|0;
   if (!bl || bl === md) return S;          /* 0 = 不叠；叠自己等于没叠 */
   var sub = bl === 1 ? wvSampleB(P) : wvSampleC(P);
@@ -19142,7 +19198,9 @@ function wvRead(P){
   }
   var W = mxx - mnx, H = mxy - mny;
   rows.push(['族', (P.wanMode|0) === 0 ? '<b>A 蛋公式 sin 波阵列</b>（万字符）' :
-    ((P.wanMode|0) === 1 ? '<b>B 黄金比双螺旋</b>' : '<b>C 3D 双曲线族</b>（塔 / 漏斗）')]);
+    ((P.wanMode|0) === 1 ? '<b>B 黄金比双螺旋</b>' :
+     ((P.wanMode|0) === 2 ? '<b>C 3D 双曲线族</b>（塔 / 漏斗）'
+                          : '<b>D 极坐标蛋形</b>（公式 3 · z₁/z₂ 入口）'))]);
   if ((P.wanMode|0) === 0){
     rows.push(['公式', '<code style="font-size:11.6px">x=a·2sin t/(b+√(b²−4k cos t))　y=a·(m·term₁+term₂)</code>' +
       '<br><i>　</i>平移对 x_add=x−a·amp·t_min　y_minus=y+a·amp·t_min']);
@@ -19166,6 +19224,19 @@ function wvRead(P){
     rows.push(['末端对齐', P.wanMatch
       ? ('开　scaling = r_顺末 / r_逆末 = <b>' + S.meta.scale.toFixed(6) + '</b>（逆时针那组 a 乘它）')
       : '关（两组同 a，逆时针会在外圈）']);
+  } else if ((P.wanMode|0) === 3) {
+    var MD = S.meta;
+    rows.push(['公式', '<code style="font-size:11.6px">r(φ)=(z₀−√(z₀²−4cosφ·sinα/√(sin²φ+cos²φ·cos²α)))/(2cosφ·sinα)</code>' +
+      '<br><i>　</i>Harthun &amp; Rennert《Die Ei-Kurve als Schnitt des Hyperbolischen Kegels》公式 3（A2 参数形式）']);
+    rows.push(['两点形式', 'z₁=' + MD.z1.toFixed(4) + '　z₂=' + MD.z2.toFixed(4) + '　<b>q=z₂/z₁=' + MD.q.toFixed(3) + '</b>' +
+      '<br><i>　</i>z₀=(z₁²+z₂²)/(z₁+z₂)=<b>' + MD.z0.toFixed(6) + '</b>　α=arctan(z₁z₂(z₂−z₁)/(z₁+z₂))=<b>' +
+      (MD.al*180/Math.PI).toFixed(4) + '°</b>']);
+    rows.push(['<b>长宽比</b>', '<b style="font-size:14px">' + MD.hw.toFixed(4) + '</b>（高 ÷ 宽，实测包围盒）' +
+      '　｜　主轴 l_H=(z₁+z₂)/cosα=' + MD.lH.toFixed(4) + '　短轴 l_N=2/z₀=' + MD.lN.toFixed(4) +
+      '<br><i>　</i>q 从 1.05 扫到 8，长宽比 1.00→6.45（A 族的 k 只给 ±13%）']);
+    rows.push(['φ 区间', '0 → 2π（一圈闭合 · 采样 ' + MD.n + ' 点/条）' +
+      '　<b>判别式 z₀² ≥ 4cosφ·sinα/√(…) 全程满足</b>（两点形式自动保证，不需强制）']);
+    rows.push(['阵列', '<b>' + MD.nP + ' 份 × ' + (360/MD.nP).toFixed(2) + '°</b>　相位 ' + (P.wanRot0||0).toFixed(0) + '°']);
   } else {
     rows.push(['律', '<b>' + WV_LAW_NAME[P.wanLaw|0] + '</b>　n=t/T∈[1,' + (Math.round(P.wanN) + 1) + ']']);
     rows.push(['k / b 起止', 'n=1：k=' + S.meta.k1.toFixed(4) + ' b=' + S.meta.b1.toFixed(4) +
@@ -19262,7 +19333,8 @@ var WAN_FAM = {
     {k:'wanMode', label:'算法（两批脚本，几何完全不同）', type:'choice', opts:[
       {v:0, t:'★ A 蛋公式 sin 波阵列（万字符 / 四象限）'},
       {v:1, t:'B 黄金比双螺旋（8 顺 13 逆）'},
-      {v:2, t:'★ C 3D 双曲线族（塔/漏斗 · 八度 2^n / φ^n / 阳 / 阴）'}]},
+      {v:2, t:'★ C 3D 双曲线族（塔/漏斗 · 八度 2^n / φ^n / 阳 / 阴）'},
+      {v:3, t:'★ D 极坐标蛋形（Harthun 公式 3 · z₁/z₂ 入口 · 长宽比 1→6.5 直控）'}]},
 
     {k:'wanBlend', label:'叠加另一支 ← 新增：把两套几何画进同一框', type:'choice', opts:[
       {v:0, t:'★ 不叠（只画上面选的主算法）'},
@@ -19288,9 +19360,9 @@ var WAN_FAM = {
     {k:'wanDeg', label:'spiral_deg：每圈的连续旋转角（°）',
      min:0, max:36, step:1, dp:0, when:function(P){return (P.wanMode|0)===0;}},
     {k:'wanPolar', label:'polar_array：阵列份数（4 = 四组 90°，即万字符）',
-     min:1, max:48, step:1, int:true, dp:0, when:function(P){return (P.wanMode|0)===0;}},
+     min:1, max:48, step:1, int:true, dp:0, when:function(P){return (P.wanMode|0)===0 || WV_W3(P);}},
     {k:'wanRot0', label:'阵列整体相位（° · 原码没有，方便对齐调）',
-     min:0, max:90, step:1, dp:0, when:function(P){return (P.wanMode|0)===0;}},
+     min:0, max:90, step:1, dp:0, when:function(P){return (P.wanMode|0)===0 || WV_W3(P);}},
     {k:'wanSign', label:'旋转方向', type:'choice', opts:[
       {v:0, t:'★ 负（−N×deg · 「负 -ln2 开始递减」那批）'},
       {v:1, t:'正（+N×deg）'}], when:function(P){return (P.wanMode|0)===0;}},
@@ -19302,14 +19374,19 @@ var WAN_FAM = {
     {k:'wanDecay', label:'对数衰减 1/((1+t/2π)·ln(N+1))', type:'choice', opts:[
       {v:1, t:'★ 开（原码默认 · 越往外越淡）'}, {v:0, t:'关（看裸曲线）'}],
       when:function(P){return (P.wanMode|0)===0;}},
-    {k:'wanK', label:'k（蛋方程偏斜 · 闭合条件 |k| ≤ b²/4）',
+    {k:'wanK', label:'k（=tanα 斜切角 · 闭合条件 |k| ≤ b²/4）· ⚠ 实测只改整体尺度，长宽比仅动 ±13%；要改胖瘦请切 D 档用 q',
      min:0.02, max:1.2, step:0.005, dp:3, when:function(P){return (P.wanMode|0)===0;}},
-    {k:'wanB', label:'b（蛋方程张开度）',
+    {k:'wanB', label:'b（=z₀ 切割高度）· ⚠ 同上是尺度参数；它让蛋整体放大 7.5 倍，长宽比几乎不变',
      min:0.6, max:3.0, step:0.005, dp:3, when:function(P){return (P.wanMode|0)===0;}},
     {k:'wanM', label:'m（y 的 term₁ 权重 · 原码 2/3）',
      min:-1.5, max:1.5, step:0.005, dp:3, when:function(P){return (P.wanMode|0)===0;}},
     {k:'wanAmp', label:'amp（平移量 × amp·t_min）',
      min:0, max:3, step:0.01, dp:2, when:function(P){return (P.wanMode|0)===0;}},
+
+    {k:'wanQ', label:'q = z₂/z₁（蛋形胖瘦主控 · 1.02 近球 → 8 细长；实测长宽比 1.00→6.45）',
+     min:1.02, max:8, step:0.01, dp:3, when:function(P){return WV_W3(P);}},
+    {k:'wanZ1', label:'z₁（尖顶高度 · 基准尺度，z₂ = q·z₁）',
+     min:0.3, max:2.5, step:0.01, dp:3, when:function(P){return WV_W3(P);}},
 
     {k:'wanCW', label:'顺时针条数 n₁（原码 8）',
      min:1, max:24, step:1, int:true, dp:0, when:function(P){return WV_W1(P);}},
@@ -19369,10 +19446,11 @@ var WAN_FAM = {
         wanN:5, wanDeg:12, wanPolar:4, wanRot0:0, wanSign:1, wanCurve:0,
         wanLaw:0, wanShiftR:0, wanZon:1, wanZfit:1, wanZk:1,
         wanDecay:1, wanK:2/3, wanB:5/3, wanM:2/3, wanAmp:1, wanA:2*Math.PI,
+        wanZ1:1, wanQ:2,
         wanCW:8, wanCCW:13, wanPhCW:45, wanPhCCW:20, wanMatch:1, wanExtra:0, wanPhX:60,
         wanGrow:0, wanShift:16, wanTheta:360, wanPts:900, wanTube:1, wanPx:2.0},
   build: wvBuild, read: wvRead, prof: wvProf, zAxis: 'z',
-  empty: '这一组参数画不出实点（b²−4k cos t ≤ 0）—— 把 k 调小或 b 调大',
+  empty: '这一组参数画不出实点（A 族看 b²−4k cos t ≤ 0 → 把 k 调小或 b 调大；D 族看 q 是否 > 1）',
   presets: [
     {t:'★ 万字符 · 四组 90°（N=5 · 12°/层 · 对数衰减）',
      v:{wanBlend:0, wanMode:0, wanPolar:4, wanDeg:12, wanN:5, wanDecay:1, wanTube:1, wanPx:2.0}},
