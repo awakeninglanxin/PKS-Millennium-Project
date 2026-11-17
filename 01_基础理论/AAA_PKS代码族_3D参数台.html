@@ -17339,7 +17339,7 @@ function buildUI(){
           /* 换中心线 / 换排列方式 ⇒ 面板里「哪些滑条还生效」全变了，必须重画 */
           /* wanMode / wanBlend 也必须重建：这两条决定「哪些参数在数学上还生效」。
              旧版漏了它们 → 切到 C 族时 A 族的 k/b/m/amp 还挂在面板上，用户以为它们在管 C 族的蛋形。 */
-          if(p.k==='wanMode'||p.k==='wanBlend'||
+          if(p.k==='wanMode'||p.k==='wanBlend'||p.k==='wanBranch'||
              p.k==='cline'||p.k==='lavMode'||p.k==='layLaw'||p.k==='secLaw'||p.k==='cutSurf'||p.k==='cutSkin'||
              p.k==='hxL2mode'||p.k==='hxCmap'||p.k==='hxMapT'||p.k==='hxView'||p.k==='hxWeb'||
              p.k==='hxCore'||
@@ -19047,18 +19047,34 @@ function wvSampleD(P){
   var sa = Math.sin(al), ca = Math.cos(al);
   var npts = Math.max(120, Math.min(4000, Math.round(P.wanPts)));
   var sc = Math.max(0.05, +P.wanA || 1);
-  var xs = [], ys = [], i, phi, c, s, den, disc, rm, sv;
+  /* 分支：0 = r₋（平坦山体 · 闭合蛋形）｜1 = r₊（锥管部分 · 开口）
+     Y 是 r₊ 的水平渐近线高度 z₀/sinα；这一支会跑到无穷远，必须按出口半径截断，
+     否则包围盒被一个远景点撑爆，整件被 applyFit 缩成远处一条横线。 */
+  var plus = (P.wanBranch|0) === 1;
+  var Yv = (sa > 1e-12) ? z0/sa : 1e12;
+  var Rlim = Math.max(0.05, +P.wanRk || 1.5)*Yv;
+  var xs = [], ys = [], i, phi, c, s, den, disc, rm, sv, inRun = 0, nseg = 0;
   var mnx = 1e18, mxx = -1e18, mny = 1e18, mxy = -1e18;
   for (i = 0; i <= npts; i++){
     phi = TAU*i/npts; c = Math.cos(phi); s = Math.sin(phi);
     den = Math.sqrt(s*s + c*c*ca*ca);
     disc = z0*z0 - 4*c*sa/den;
-    if (!(disc >= 0)){ xs.push(NaN); ys.push(NaN); continue; }
+    if (!(disc >= 0)){ xs.push(NaN); ys.push(NaN); inRun = 0; continue; }
     sv = Math.sqrt(disc);
-    rm = (Math.abs(2*c*sa) < 1e-9) ? 1/(z0*den) : (z0 - sv)/(2*c*sa);
-    if (!isFinite(rm)){ xs.push(NaN); ys.push(NaN); continue; }
-    /* 源码 r_minus 是 (r·cosφ, r·sinφ)，主轴落在 x 上；这里转 90° 竖起来，尖顶朝上 */
+    if (plus){
+      /* r₊：φ=±90° 是【真发散】—— 分子 z₀+√(…) → 2z₀ ≠ 0，不能拿 r₋ 的 1/(z₀·den) 去补，
+         那样会在图上横拉一条穿心的假线（这正是这一支最容易被误画的地方）。 */
+      if (Math.abs(2*c*sa) < 1e-9){ xs.push(NaN); ys.push(NaN); inRun = 0; continue; }
+      rm = (z0 + sv)/(2*c*sa);
+      if (!isFinite(rm) || Math.abs(rm) > Rlim){ xs.push(NaN); ys.push(NaN); inRun = 0; continue; }
+    } else {
+      rm = (Math.abs(2*c*sa) < 1e-9) ? 1/(z0*den) : (z0 - sv)/(2*c*sa);
+      if (!isFinite(rm)){ xs.push(NaN); ys.push(NaN); inRun = 0; continue; }
+    }
+    /* 源码口径：r₋ 是 (r·cosφ, r·sinφ)，交换后主轴落在 y 上、尖顶朝上（与旧版一致）；
+       r₊ 源码本就是 (r·sinφ, r·cosφ)，与交换后的显示口径天然同向，不再二次交换。 */
     xs.push(sc*rm*s); ys.push(sc*rm*c);
+    if (!inRun){ nseg++; inRun = 1; }
     if (xs[i] < mnx) mnx = xs[i]; if (xs[i] > mxx) mxx = xs[i];
     if (ys[i] < mny) mny = ys[i]; if (ys[i] > mxy) mxy = ys[i];
   }
@@ -19071,7 +19087,8 @@ function wvSampleD(P){
     curves.push({pts: wvRot(xs, ys, Math.cos(ang), Math.sin(ang)), col: wvHue(cp, nP), tag: '蛋'});
   }
   return {curves: curves, meta: {z1:z1, z2:z2, q:q, z0:z0, al:al, n: npts, nP: nP,
-          W:W, H:H, hw:(W > 1e-12 ? H/W : Infinity),
+          W:W, H:H, hw:(W > 1e-12 ? H/W : Infinity), wh:(H > 1e-12 ? W/H : Infinity),
+          plus:plus, Y:Yv, Rlim:Rlim, nseg:nseg,
           lH:(z1+z2)/ca, lN:2/z0}};
 }
 
@@ -19226,15 +19243,30 @@ function wvRead(P){
       : '关（两组同 a，逆时针会在外圈）']);
   } else if ((P.wanMode|0) === 3) {
     var MD = S.meta;
-    rows.push(['公式', '<code style="font-size:11.6px">r(φ)=(z₀−√(z₀²−4cosφ·sinα/√(sin²φ+cos²φ·cos²α)))/(2cosφ·sinα)</code>' +
-      '<br><i>　</i>Harthun &amp; Rennert《Die Ei-Kurve als Schnitt des Hyperbolischen Kegels》公式 3（A2 参数形式）']);
+    rows.push(['公式', '<code style="font-size:11.6px">r(φ)=(z₀' + (MD.plus ? '+' : '−') +
+      '√(z₀²−4cosφ·sinα/√(sin²φ+cos²φ·cos²α)))/(2cosφ·sinα)</code>' +
+      '<br><i>　</i>Harthun &amp; Rennert《Die Ei-Kurve als Schnitt des Hyperbolischen Kegels》公式 3（A2 参数形式）' +
+      '<br><i>　</i>' + (MD.plus
+        ? '<b>正号 = r₊ 锥管部分</b>（项目文档原话）· <b>开口 · 不闭合</b>'
+        : '<b>负号 = r₋ 平坦山体部分</b>（项目文档原话）· 一圈闭合')]);
     rows.push(['两点形式', 'z₁=' + MD.z1.toFixed(4) + '　z₂=' + MD.z2.toFixed(4) + '　<b>q=z₂/z₁=' + MD.q.toFixed(3) + '</b>' +
       '<br><i>　</i>z₀=(z₁²+z₂²)/(z₁+z₂)=<b>' + MD.z0.toFixed(6) + '</b>　α=arctan(z₁z₂(z₂−z₁)/(z₁+z₂))=<b>' +
       (MD.al*180/Math.PI).toFixed(4) + '°</b>']);
-    rows.push(['<b>长宽比</b>', '<b style="font-size:14px">' + MD.hw.toFixed(4) + '</b>（高 ÷ 宽，实测包围盒）' +
-      '　｜　主轴 l_H=(z₁+z₂)/cosα=' + MD.lH.toFixed(4) + '　短轴 l_N=2/z₀=' + MD.lN.toFixed(4) +
-      '<br><i>　</i>q 从 1.05 扫到 8，长宽比 1.00→6.45（A 族的 k 只给 ±13%）']);
-    rows.push(['φ 区间', '0 → 2π（一圈闭合 · 采样 ' + MD.n + ' 点/条）' +
+    if (MD.plus){
+      rows.push(['<b>开口</b>', '渐近线 y = z₀/sinα = <b>' + MD.Y.toFixed(4) + '</b>　出口半径 R = k·Y = <b>' +
+        MD.Rlim.toFixed(4) + '</b>' +
+        '<br><i>　</i>实测宽/高 = <b>' + (MD.wh).toFixed(2) + ' : 1</b>（宽 ' + MD.W.toFixed(3) + ' / 高 ' + MD.H.toFixed(3) + '）' +
+        '　<b>被夹在窄带里向两侧铺开</b> —— 这是"另一支"的本性，不是画错']);
+      rows.push(['<b>断开</b>', '<b style="font-size:14px">' + MD.nseg + ' 段</b>（φ=±90° 分母为 0 ⇒ 真发散，曲线在那里跑到无穷远）' +
+        '<br><i>　</i><b>所以这一支永远闭合不了</b>；k 只改画多远，不改"开不开口"']);
+    } else {
+      rows.push(['<b>长宽比</b>', '<b style="font-size:14px">' + MD.hw.toFixed(4) + '</b>（高 ÷ 宽，实测包围盒）' +
+        '　｜　主轴 l_H=(z₁+z₂)/cosα=' + MD.lH.toFixed(4) + '　短轴 l_N=2/z₀=' + MD.lN.toFixed(4) +
+        '<br><i>　</i>q 从 1.05 扫到 8，长宽比 1.00→6.45（A 族的 k 只给 ±13%）']);
+    }
+    rows.push(['φ 区间', '0 → 2π（采样 ' + MD.n + ' 点/条）' + (MD.plus
+      ? '　<b>有效段只到 R = ' + MD.Rlim.toFixed(3) + '</b>，超出即断开'
+      : '　<b>一圈闭合</b>') +
       '　<b>判别式 z₀² ≥ 4cosφ·sinα/√(…) 全程满足</b>（两点形式自动保证，不需强制）']);
     rows.push(['阵列', '<b>' + MD.nP + ' 份 × ' + (360/MD.nP).toFixed(2) + '°</b>　相位 ' + (P.wanRot0||0).toFixed(0) + '°']);
   } else {
@@ -19325,6 +19357,13 @@ var WAN_FAM = {
       return '3D 双曲线 · ' + WV_LAW_NAME[P.wanLaw|0] + ' · N=' + Math.round(P.wanN) +
         ' · ' + P.wanDeg + '°/圈 · ' + Math.round(P.wanPolar) + ' 份' +
         (P.wanZon ? (' · z=' + P.wanZk.toFixed(2) + 't/T') : ' · 压平');
+    if ((P.wanMode|0) === 3){
+      var pb = (P.wanBranch|0) === 1;
+      return (pb ? 'D r₊ 锥管敞口 · 开口不闭合' : 'D 极坐标蛋形 · 闭合') +
+        ' · q=' + (+P.wanQ).toFixed(2) + ' · z₁=' + (+P.wanZ1).toFixed(2) +
+        (pb ? (' · 出口 R=' + (+P.wanRk).toFixed(2) + 'Y') : '') +
+        ' · ' + Math.round(P.wanPolar) + ' 份';
+    }
     return '黄金比双螺旋 · 顺 ' + Math.round(P.wanCW) + ' / 逆 ' + Math.round(P.wanCCW) +
       ' · ph ' + P.wanPhCW + '°/' + P.wanPhCCW + '°' + (P.wanExtra ? ' · +5绿8紫' : '') +
       (P.wanMatch ? ' · 末端对齐' : '');
@@ -19334,7 +19373,16 @@ var WAN_FAM = {
       {v:0, t:'★ A 蛋公式 sin 波阵列（万字符 / 四象限）'},
       {v:1, t:'B 黄金比双螺旋（8 顺 13 逆）'},
       {v:2, t:'★ C 3D 双曲线族（塔/漏斗 · 八度 2^n / φ^n / 阳 / 阴）'},
-      {v:3, t:'★ D 极坐标蛋形（Harthun 公式 3 · z₁/z₂ 入口 · 长宽比 1→6.5 直控）'}]},
+      {v:3, t:'★ D 极坐标蛋形（Harthun 公式 3 · z₁/z₂ 入口 · r₋ 闭合蛋 / r₊ 锥管开口）'}]},
+
+    {k:'wanBranch', label:'D 档取哪一支 ← 新增（公式 3 有两支，项目文档：r₊=锥管 / r₋=平坦山体）',
+     type:'choice', opts:[
+      {v:0, t:'★ r₋ 平坦山体 · 闭合蛋形（原档 · 长宽比 1→6.45）'},
+      {v:1, t:'r₊ 锥管部分 · 开口不闭合（φ=±90° 真发散 · 按出口半径截断）'}],
+     when:function(P){return WV_W3(P);}},
+
+    {k:'wanRk', label:'出口半径 R = k·(z₀/sinα) ← 只管 r₊：k 越大铺得越宽（k<1 时整支都在半径外，会是空图）',
+     min:1, max:6, step:0.05, dp:2, when:function(P){return WV_W3(P) && (P.wanBranch|0)===1;}},
 
     {k:'wanBlend', label:'叠加另一支 ← 新增：把两套几何画进同一框', type:'choice', opts:[
       {v:0, t:'★ 不叠（只画上面选的主算法）'},
@@ -19442,7 +19490,7 @@ var WAN_FAM = {
     {k:'wanPx', label:'管粗（px · 只在「管」档生效）',
      min:0.8, max:4, step:0.1, dp:1, when:function(P){return (P.wanTube|0)===1;}}
   ],
-  def: {wanMode:0, wanBlend:0, wanBlLie:1, wanBlAuto:1, wanBlScale:1, wanBlDy:0,
+  def: {wanMode:0, wanBranch:0, wanRk:1.5, wanBlend:0, wanBlLie:1, wanBlAuto:1, wanBlScale:1, wanBlDy:0,
         wanN:5, wanDeg:12, wanPolar:4, wanRot0:0, wanSign:1, wanCurve:0,
         wanLaw:0, wanShiftR:0, wanZon:1, wanZfit:1, wanZk:1,
         wanDecay:1, wanK:2/3, wanB:5/3, wanM:2/3, wanAmp:1, wanA:2*Math.PI,
@@ -19509,7 +19557,15 @@ var WAN_FAM = {
         wanZon:1, wanZfit:1, wanZk:1, wanSign:1, wanShiftR:0, wanPts:900,
         wanBlAuto:1, wanBlScale:1.4, wanBlDy:0}},
     {t:'★ 双螺旋只转一圈（θ_max=360 · 看单位结构）',
-     v:{wanBlend:0, wanMode:1, wanTheta:360, wanShift:0, wanPhCW:45, wanPhCCW:20}}
+     v:{wanBlend:0, wanMode:1, wanTheta:360, wanShift:0, wanPhCW:45, wanPhCCW:20}},
+    {t:'★ D 极坐标蛋形 · q=2（近蛋形 · 长宽比≈1.8）', 
+     v:{wanMode:3, wanBranch:0, wanQ:2, wanZ1:1, wanPolar:1, wanRot0:0, wanPts:1200, wanTube:1, wanPx:2.0}},
+    {t:'★ D 极坐标蛋形 · q=8（细长尖顶 · 长宽比≈6.45）',
+     v:{wanMode:3, wanBranch:0, wanQ:8, wanZ1:1, wanPolar:1, wanRot0:0, wanPts:1200, wanTube:1, wanPx:2.0}},
+    {t:'★★ D r₊ 锥管敞口（开口 · 出口半径 1.5Y · 8 份绕轴）',
+     v:{wanMode:3, wanBranch:1, wanRk:1.5, wanQ:4, wanZ1:1, wanPolar:8, wanRot0:0, wanPts:1600, wanTube:1, wanPx:2.0}},
+    {t:'★★ D r₊ 锥管敞口 · 拉宽（k=4 · 单份看母线）',
+     v:{wanMode:3, wanBranch:1, wanRk:4, wanQ:4, wanZ1:1, wanPolar:1, wanRot0:0, wanPts:2400, wanTube:1, wanPx:2.0}}
   ],
   note: '<b>这一族不是"再画一遍那两个 py"，是把 16 个脚本收敛成两套算法。</b>' +
     '<br><br><b>A 族看什么</b>：<code>polar_array</code> 才是"万字符"的来源，' +
@@ -19529,6 +19585,16 @@ var WAN_FAM = {
     '四条律的衰减式也各不相同（八度是 <code>2^n/√(9+2^(4n−2))/t</code>，φ^n 是 <code>1/(t·L_n)</code>，' +
     '阳/阴是 <code>1/(t·√(2n+2/n))</code> 那一类），这里全部按原码抄，没有统一成一个"通用衰减"。' +
     '<br><i>　</i>若把 z 压平（z=0），看到的就是这些 3D 脚本里的「2D 对照图」——同一组 k/b 律、只是不摞高度。' +
+    '<br><br><b>D 族 = 极坐标蛋形（2026-11-17 加）</b>：入口是两点形式 <code>(z₁, z₂)</code>，' +
+    '不是 A 族的 <code>(k, b)</code> —— 后者是"斜切参数"，扫到底长宽比只动 ±13%（实测 0.958→1.086），' +
+    '换成 <code>q=z₂/z₁</code> 后 1.05→8 能把长宽比推到 1.00→6.45，这才是"改胖瘦"该动的地方。' +
+    '<br><i>　</i>公式 3 有<b>两支</b>（项目文档原话：<code>r₊ 锥管部分 / r₋ 平坦山体部分</code>）：' +
+    '<b>r₋</b> 一圈闭合，就是那颗蛋；<b>r₊</b> 在 φ=±90° 处<b>分母 2cosφ·sinα 为 0 而分子不为 0 ⇒ 真发散</b>' +
+    '（r₋ 在那两点才是可去奇点，极限 1/(z₀·den)，所以旧代码那处补点只对 r₋ 成立），' +
+    '整支被夹在 <code>y=z₀/sinα</code> 这条水平渐近线的窄带里往两侧铺到无穷远，' +
+    '因此必须按<b>出口半径 R=k·(z₀/sinα)</b> 截断才画得出来，也因此<b>它永远闭合不了</b>（读数会写"几段"）。' +
+    '<br><i>　</i>别把 r₊ 当"另一颗蛋"：实测 k=1.5 时宽/高 4.94:1、k=4 时 16.42:1 —— 越往外拉越扁，' +
+    '这是这一支的本性（它是另一叶锥面的边界），不是画错。要"饱满的钟形喷管"得自己给母线，不是这条曲线。' +
     '<br><br><b>两支能叠在一起看（2026-11-15 加）</b>：B 与 C 的参数名本来就不重叠' +
     '（B 用 <code>n₁/n₂/ph_a/末端对齐</code>，C 用 <code>律/z 单位/z 缩放</code>），' +
     '所以<b>同一份参数能同时装下两套几何</b> —— 「叠加另一支」选 B 或 C，' +
