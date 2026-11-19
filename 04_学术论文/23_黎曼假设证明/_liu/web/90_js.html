@@ -1,0 +1,451 @@
+</main>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var DPR = Math.min(2, window.devicePixelRatio || 1);
+  var CR = '#9b1c31', CRL = '#e8c9ce', CRS = '#fdf3f4';
+  var TE = '#0e6b63', TEL = '#bfddd8';
+  var NV = '#1f3a5f', MU = '#79828b', LN = '#e4dfd5', INK = '#1a1f24', I2 = '#3d4750';
+  var AM = '#9a6710';
+
+  function ctxOf(cv){
+    var DW = +cv.getAttribute('width'), DH = +cv.getAttribute('height');
+    var cssW = cv.clientWidth || DW;
+    var bw = Math.round(cssW * DPR), bh = Math.round(cssW * DH / DW * DPR);
+    if (cv.width !== bw || cv.height !== bh){ cv.width = bw; cv.height = bh; }
+    var c = cv.getContext('2d');
+    c.setTransform(bw / DW, 0, 0, bh / DH, 0, 0);
+    c.clearRect(0, 0, DW, DH);
+    c.fillStyle = '#fff'; c.fillRect(0, 0, DW, DH);
+    return c;
+  }
+  function txt(c, s, x, y, o){
+    o = o || {};
+    c.save();
+    c.font = (o.w ? '700 ' : '') + (o.fs || 12) + 'px "Segoe UI","Microsoft YaHei",sans-serif';
+    c.fillStyle = o.col || MU;
+    c.textAlign = o.al || 'left';
+    c.textBaseline = o.bl || 'alphabetic';
+    c.fillText(s, x, y);
+    c.restore();
+  }
+
+  /* ============ 图 1：s 平面 ↔ w 平面 ============ */
+  var cvMap = document.getElementById('cvMap');
+  var mapT = 14.134725, mapFold = true, mapSpin = false, mapRaf = 0, mapLast = 0;
+
+  function drawMap(){
+    var c = ctxOf(cvMap), W = 900, H = 470;
+    var L = 66, R = 418, T = 62, B = 400;
+    var tx = function(s){ return L + s * (R - L); };
+    var ty = function(t){ return B - (t / 60) * (B - T); };
+
+    c.fillStyle = '#f3f7fb';
+    c.fillRect(tx(0), T, tx(1) - tx(0), B - T);
+    c.strokeStyle = LN; c.lineWidth = 1;
+    c.strokeRect(tx(0), T, tx(1) - tx(0), B - T);
+    for (var gy = 0; gy <= 60; gy += 10){
+      c.beginPath(); c.moveTo(tx(0), ty(gy)); c.lineTo(tx(1), ty(gy));
+      c.strokeStyle = '#e9eef4'; c.stroke();
+      txt(c, String(gy), L - 8, ty(gy) + 4, {al:'right', fs:10.5});
+    }
+    c.beginPath(); c.moveTo(tx(0.5), T); c.lineTo(tx(0.5), B);
+    c.setLineDash([5, 4]); c.strokeStyle = CR; c.lineWidth = 1.4; c.stroke(); c.setLineDash([]);
+    txt(c, 'σ = 1/2', tx(0.5) + 6, T + 14, {col:CR, fs:11.5, w:1});
+    txt(c, 'σ = 0', tx(0) + 4, B + 16, {fs:10.5});
+    txt(c, 'σ = 1', tx(1) - 4, B + 16, {al:'right', fs:10.5});
+    txt(c, 'Re s →', (L + R) / 2, B + 34, {al:'center', fs:11});
+    c.save();
+    c.translate(L - 42, (T + B) / 2); c.rotate(-Math.PI / 2);
+    txt(c, 't', 0, 0, {al:'center', fs:11.5});
+    c.restore();
+    txt(c, 's 平面', L + 4, T - 26, {col:NV, fs:13, w:1});
+
+    var i, t;
+    for (i = 0; i < ZEROS.length; i++){
+      t = ZEROS[i];
+      if (t > 60) break;
+      c.beginPath();
+      c.arc(tx(0.5), ty(t), 2.0, 0, 6.2832);
+      c.fillStyle = 'rgba(155,28,49,.72)'; c.fill();
+    }
+    if (mapT + 6.2832 < 60){
+      c.beginPath(); c.moveTo(tx(0.5), ty(mapT)); c.lineTo(tx(0.5), ty(mapT + 6.2832));
+      c.setLineDash([3, 3]); c.strokeStyle = TE; c.lineWidth = 1.5; c.stroke(); c.setLineDash([]);
+      c.beginPath(); c.arc(tx(0.5), ty(mapT + 6.2832), 4, 0, 6.2832);
+      c.strokeStyle = TE; c.lineWidth = 1.6; c.stroke();
+      txt(c, 's + 2πi', tx(0.5) - 9, ty(mapT + 6.2832) + 4, {al:'right', col:TE, fs:11});
+    }
+    c.beginPath(); c.arc(tx(0.5), ty(mapT), 6.5, 0, 6.2832);
+    c.fillStyle = CR; c.fill();
+    c.beginPath(); c.arc(tx(0.5), ty(mapT), 10, 0, 6.2832);
+    c.strokeStyle = 'rgba(155,28,49,.28)'; c.lineWidth = 6; c.stroke();
+
+    /* ---- 右侧 w 平面 ---- */
+    var CX = 692, CY = 230, RMAX = 186, S = RMAX / Math.E;
+    var rp = function(r){ return r * S; };
+    c.beginPath(); c.arc(CX, CY, rp(Math.E), 0, 6.2832);
+    c.arc(CX, CY, rp(1), 0, 6.2832, true);
+    c.fillStyle = '#f3f7fb'; c.fill('evenodd');
+    c.beginPath(); c.arc(CX, CY, rp(Math.E), 0, 6.2832);
+    c.strokeStyle = '#c9d2dd'; c.lineWidth = 1.2; c.stroke();
+    c.beginPath(); c.arc(CX, CY, rp(1), 0, 6.2832);
+    c.strokeStyle = '#c9d2dd'; c.lineWidth = 1.2; c.stroke();
+    c.beginPath(); c.arc(CX, CY, rp(Math.sqrt(Math.E)), 0, 6.2832);
+    c.strokeStyle = CR; c.lineWidth = 2; c.stroke();
+
+    var a;
+    for (i = 0; i < ZEROS.length; i++){
+      t = ZEROS[i];
+      if (t > 60) break;
+      a = t;
+      c.beginPath();
+      c.arc(CX + rp(Math.sqrt(Math.E)) * Math.cos(a), CY - rp(Math.sqrt(Math.E)) * Math.sin(a), 2.4, 0, 6.2832);
+      c.fillStyle = 'rgba(155,28,49,.75)'; c.fill();
+    }
+    var pa = mapT;
+    c.beginPath(); c.moveTo(CX, CY);
+    c.lineTo(CX + rp(Math.E) * Math.cos(pa), CY - rp(Math.E) * Math.sin(pa));
+    c.setLineDash([4, 4]); c.strokeStyle = 'rgba(14,107,99,.5)'; c.lineWidth = 1.2; c.stroke(); c.setLineDash([]);
+
+    var px = CX + rp(Math.sqrt(Math.E)) * Math.cos(pa), py = CY - rp(Math.sqrt(Math.E)) * Math.sin(pa);
+    if (mapFold){
+      c.beginPath(); c.arc(px, py, 13, 0, 6.2832);
+      c.strokeStyle = TE; c.lineWidth = 1.6; c.stroke();
+      var p2x = CX + rp(Math.sqrt(Math.E)) * Math.cos(pa + 6.2832), p2y = CY - rp(Math.sqrt(Math.E)) * Math.sin(pa + 6.2832);
+      c.beginPath(); c.arc(p2x, p2y, 4, 0, 6.2832); c.fillStyle = TE; c.fill();
+      txt(c, 's 与 s+2πi，同一个 w', CX, CY + rp(Math.E) + 30, {al:'center', col:TE, fs:11.5, w:1});
+    }
+    c.beginPath(); c.arc(px, py, 6, 0, 6.2832); c.fillStyle = CR; c.fill();
+
+    txt(c, '|w| = e', CX + rp(Math.E) * 0.74, CY + 4, {al:'center', fs:10.5});
+    txt(c, '|w| = √e', CX + rp(Math.sqrt(Math.E)) * Math.cos(2.30) - 4,
+        CY - rp(Math.sqrt(Math.E)) * Math.sin(2.30) - 6, {al:'right', col:CR, fs:11.5, w:1});
+    txt(c, '|w| = 1', CX, CY - rp(1) - 7, {al:'center', fs:10.5});
+    txt(c, 'w 平面', CX - 26, 36, {col:NV, fs:13, w:1});
+
+    c.beginPath(); c.moveTo(R + 14, 236); c.lineTo(CX - rp(Math.E) - 28, 236);
+    c.strokeStyle = MU; c.lineWidth = 1.4; c.stroke();
+    c.beginPath(); c.moveTo(CX - rp(Math.E) - 18, 236); c.lineTo(CX - rp(Math.E) - 30, 231);
+    c.lineTo(CX - rp(Math.E) - 30, 241); c.closePath(); c.fillStyle = MU; c.fill();
+    var midX = (R + 14 + CX - rp(Math.E) - 24) / 2;
+    txt(c, 'w = e', midX - 2, 228, {al:'right', fs:12, col:I2});
+    txt(c, 's', midX, 221, {al:'left', fs:8.5, col:I2});
+  }
+
+  function mapLoop(ts){
+    if (!mapSpin){ mapRaf = 0; return; }
+    if (!mapLast) mapLast = ts;
+    var dt = Math.min(0.05, (ts - mapLast) / 1000); mapLast = ts;
+    mapT += dt * 6.0;
+    if (mapT > 58) mapT = 5;
+    document.getElementById('tSlider').value = mapT.toFixed(1);
+    document.getElementById('tVal').textContent = mapT.toFixed(2);
+    drawMap();
+    mapRaf = requestAnimationFrame(mapLoop);
+  }
+
+  /* ============ 图 2：展开 / 折叠 ============ */
+  var cvFold = document.getElementById('cvFold');
+  var foldF = 0, foldRaf = 0, foldDir = 1, foldTurbo = false;
+
+  function drawFold(){
+    var c = ctxOf(cvFold);
+    var X0 = 84, X1 = 462, Y0 = 74, Y1 = 372;
+    var CX = 692, CY = 222, RR = 150;
+    var PI2 = 6.283185307;
+    var f = foldF;
+
+    c.beginPath(); c.arc(CX, CY, RR, 0, PI2);
+    c.setLineDash([5, 5]); c.strokeStyle = '#d3dce7'; c.lineWidth = 1.3; c.stroke();
+    c.setLineDash([]);
+    if (f < 0.4) txt(c, '折叠后', CX, CY + 4, {al:'center', col: '#c9d2dd', fs:12});
+
+    c.strokeStyle = LN; c.lineWidth = 1;
+    c.strokeRect(X0, Y0, X1 - X0, Y1 - Y0);
+    [0, 50, 100, 150].forEach(function(kk){
+      var yy = Y1 - (kk + 0.5) * ((Y1 - Y0) / 188);
+      c.beginPath(); c.moveTo(X0, yy); c.lineTo(X1, yy);
+      c.strokeStyle = '#f0f3f7'; c.lineWidth = 1; c.stroke();
+      txt(c, String(kk), X0 - 5, yy + 3, {al:'right', fs:9, col:'#b7c0cb'});
+    });
+    txt(c, 't mod 2π  →', (X0 + X1) / 2, Y1 + 26, {al:'center', fs:11});
+    txt(c, '圈数 k ↑', X0 - 10, Y0 + 6, {al:'right', fs:10.5});
+    txt(c, '展开：188 行', (X0 + X1) / 2, Y0 - 14, {al:'center', col:NV, fs:12.5, w:1});
+
+    var i, u, k, sx, sy, cx, cy, x, y;
+    for (i = 0; i < ZEROS.length; i++){
+      u = ZEROS[i] % PI2;
+      k = Math.floor(ZEROS[i] / PI2);
+      sx = X0 + u / PI2 * (X1 - X0);
+      sy = Y1 - (k + 0.5) * ((Y1 - Y0) / 188);
+      cx = CX + RR * Math.cos(u);
+      cy = CY - RR * Math.sin(u);
+      x = sx + (cx - sx) * f;
+      y = sy + (cy - sy) * f;
+      c.beginPath(); c.arc(x, y, f > 0.5 ? 1.9 : 1.6, 0, PI2);
+      c.fillStyle = 'rgba(155,28,49,' + (0.32 + 0.42 * f) + ')';
+      c.fill();
+    }
+    if (f > 0.02){
+      c.beginPath(); c.arc(CX, CY, RR, 0, PI2);
+      c.strokeStyle = 'rgba(155,28,49,' + (0.5 * f) + ')'; c.lineWidth = 1.6; c.stroke();
+    }
+    if (f > 0.5){
+      txt(c, '|w| = √e', CX, CY - RR - 10, {al:'center', col:CR, fs:11.5, w:1});
+      txt(c, '折叠：1 圈', CX, CY + RR + 24, {al:'center', col:NV, fs:12.5, w:1});
+    }
+    txt(c, '半径不变：σ 一个比特都没丢', 450, 412, {al:'center', col:TE, fs:12.5, w:1});
+  }
+
+  function foldLoop(){
+    if (!foldTurbo){ foldRaf = 0; return; }
+    foldF += 0.006 * foldDir;
+    if (foldF > 1){ foldF = 1; foldDir = -1; }
+    if (foldF < 0){ foldF = 0; foldDir = 1; }
+    document.getElementById('foldSlider').value = Math.round(foldF * 100);
+    document.getElementById('foldVal').textContent = Math.round(foldF * 100) + '%';
+    drawFold();
+    foldRaf = requestAnimationFrame(foldLoop);
+  }
+
+  /* ============ 图 3：σ 轴 ============ */
+  var cvAxis = document.getElementById('cvAxis');
+  var rho = 0.30, rhoAnim = 0;
+
+  function drawAxis(){
+    var c = ctxOf(cvAxis);
+    var X0 = 92, X1 = 828, Y = 208;
+    var X = function(p){ return X0 + p * (X1 - X0); };
+
+    c.beginPath(); c.moveTo(X0, Y); c.lineTo(X1, Y);
+    c.strokeStyle = '#c9d2dd'; c.lineWidth = 1.6; c.stroke();
+    var v;
+    var marks = [0, 0.25, 0.5, 0.75, 1];
+    for (var mi = 0; mi < marks.length; mi++){
+      v = marks[mi];
+      c.beginPath(); c.moveTo(X(v), Y - 5); c.lineTo(X(v), Y + 5);
+      c.strokeStyle = '#c9d2dd'; c.lineWidth = 1.2; c.stroke();
+      txt(c, (v === 0 ? '0' : v === 1 ? '1' : v.toFixed(2)), X(v), Y + 22, {al:'center', fs:10.5});
+    }
+    c.beginPath(); c.moveTo(X(0.5), Y - 74); c.lineTo(X(0.5), Y + 74);
+    c.setLineDash([5, 4]); c.strokeStyle = CR; c.lineWidth = 1.5; c.stroke(); c.setLineDash([]);
+    txt(c, 'σ = 1/2', X(0.5) + 7, Y - 62, {col:CR, fs:11.5, w:1});
+    txt(c, '（反演的不动点）', X(0.5) + 7, Y - 48, {col:CR, fs:10});
+
+    var r2 = 1 - rho;
+    c.beginPath(); c.arc(X(rho), Y, 7, 0, 6.2832); c.fillStyle = CR; c.fill();
+    c.beginPath(); c.arc(X(r2), Y, 7, 0, 6.2832);
+    c.fillStyle = '#fff'; c.fill(); c.strokeStyle = CR; c.lineWidth = 2; c.stroke();
+    txt(c, 'σ', X(rho), Y - 16, {al:'center', col:CR, fs:12, w:1});
+    txt(c, '1−σ', X(r2), Y - 16, {al:'center', col:CR, fs:12, w:1});
+
+    /* 双箭头：沿轨道来回 */
+    function head(x, y, dir){
+      c.beginPath();
+      c.moveTo(x, y); c.lineTo(x - dir * 8, y - 4); c.lineTo(x - dir * 8, y + 4);
+      c.closePath(); c.fillStyle = 'rgba(155,28,49,.55)'; c.fill();
+    }
+    var xa = X(rho), xb = X(r2);
+    if (Math.abs(xb - xa) > 16){
+      c.beginPath(); c.moveTo(xa, Y - 30); c.lineTo(xb, Y - 30);
+      c.strokeStyle = 'rgba(155,28,49,.42)'; c.lineWidth = 1.3; c.stroke();
+      head(xb, Y - 30, 1);
+      c.beginPath(); c.moveTo(xb, Y + 34); c.lineTo(xa, Y + 34);
+      c.strokeStyle = 'rgba(155,28,49,.42)'; c.lineWidth = 1.3; c.stroke();
+      head(xa, Y + 34, -1);
+    }
+    txt(c, '反演 σ ↦ 1−σ：只能在轨道上来回', X0, Y + 92, {col:'#a8686f', fs:11});
+
+    /* D–H 排 */
+    var YD = 84;
+    c.beginPath(); c.moveTo(X0, YD); c.lineTo(X1, YD);
+    c.strokeStyle = TEL; c.lineWidth = 3; c.stroke();
+    var a1 = 0.1914828, a2 = 0.8085172;
+    c.beginPath(); c.arc(X(a1), YD, 5.5, 0, 6.2832); c.fillStyle = TE; c.fill();
+    c.beginPath(); c.arc(X(a2), YD, 5.5, 0, 6.2832); c.fillStyle = TE; c.fill();
+    c.beginPath(); c.moveTo(X(a1), YD - 16); c.lineTo(X(a2), YD - 16);
+    c.strokeStyle = TE; c.lineWidth = 1; c.stroke();
+    txt(c, '轨道长度 0.617', (X(a1) + X(a2)) / 2, YD - 22, {al:'center', col:TE, fs:10.5});
+    txt(c, 'D–H 函数 · 一对零点（0.1915 / 0.8085）', X0, YD - 34, {col:TE, fs:11.5, w:1});
+
+    /* ζ 排 */
+    var YZ = 336;
+    c.beginPath(); c.moveTo(X0, YZ); c.lineTo(X1, YZ);
+    c.strokeStyle = CRL; c.lineWidth = 3; c.stroke();
+    for (var i = 0; i < 40; i++){
+      var jx = X(0.5) + (Math.sin(i * 12.9898) * 43758.5453 % 1) * 9 - 4.5;
+      c.beginPath(); c.arc(jx, YZ, 3.2, 0, 6.2832);
+      c.fillStyle = 'rgba(155,28,49,.55)'; c.fill();
+    }
+    txt(c, '轨道长度 0', X(0.5), YZ + 26, {al:'center', col:CR, fs:10.5, w:1});
+    txt(c, 'ζ 函数 · 全部 800 个零点叠在一点', X0, YZ + 48, {col:CR, fs:11.5, w:1});
+
+    document.getElementById('axisNote').textContent =
+      'σ = ' + rho.toFixed(3) + '   1−σ = ' + r2.toFixed(3) + '   轨道长度 = ' + Math.abs(1 - 2 * rho).toFixed(3);
+  }
+
+  /* ============ 图 4：环域 ============ */
+  var cvAnn = document.getElementById('cvAnnulus');
+  var annMode = 'both';
+
+  function drawAnn(){
+    var c = ctxOf(cvAnn);
+    var CX = 450, CY = 232, RMAX = 186, S = RMAX / Math.E;
+    var rp = function(r){ return r * S; };
+    var PI2 = 6.283185307, ROT = 2.2;
+
+    c.beginPath(); c.arc(CX, CY, rp(Math.E), 0, PI2);
+    c.arc(CX, CY, rp(1), 0, PI2, true);
+    c.fillStyle = '#f4f8fc'; c.fill('evenodd');
+    c.beginPath(); c.arc(CX, CY, rp(1), 0, PI2);
+    c.strokeStyle = '#c9d2dd'; c.lineWidth = 1.2; c.stroke();
+    c.beginPath(); c.arc(CX, CY, rp(Math.E), 0, PI2);
+    c.strokeStyle = '#c9d2dd'; c.lineWidth = 1.2; c.stroke();
+    txt(c, '|w| = 1  (σ=0)', CX, CY - rp(1) - 8, {al:'center', fs:10.5});
+    txt(c, '|w| = e  (σ=1)', CX, CY - rp(Math.E) - 9, {al:'center', fs:10.5});
+
+    var i, t, a;
+    if (annMode === 'zeta' || annMode === 'both'){
+      for (i = 0; i < ZEROS.length; i++){
+        a = ZEROS[i] + ROT;
+        c.beginPath();
+        c.arc(CX + rp(Math.sqrt(Math.E)) * Math.cos(a), CY - rp(Math.sqrt(Math.E)) * Math.sin(a), 1.35, 0, PI2);
+        c.fillStyle = 'rgba(155,28,49,.30)'; c.fill();
+      }
+      for (i = 0; i < 40; i++){
+        a = ZEROS[i] + ROT;
+        c.beginPath();
+        c.arc(CX + rp(Math.sqrt(Math.E)) * Math.cos(a), CY - rp(Math.sqrt(Math.E)) * Math.sin(a), 2.4, 0, PI2);
+        c.fillStyle = 'rgba(155,28,49,.85)'; c.fill();
+      }
+    }
+
+    c.beginPath(); c.arc(CX, CY, rp(Math.sqrt(Math.E)), 0, PI2);
+    c.strokeStyle = 'rgba(155,28,49,.55)'; c.lineWidth = 1.4; c.stroke();
+    txt(c, '|w| = √e', CX + rp(Math.sqrt(Math.E)) * Math.cos(1.62) + 4,
+        CY - rp(Math.sqrt(Math.E)) * Math.sin(1.62) - 6, {col:CR, fs:11.5, w:1});
+
+    if (annMode === 'dh' || annMode === 'both'){
+      var th = 85.699348485378, r1 = 1.211044, r2 = 2.244577;
+      var p1 = [CX + rp(r1) * Math.cos(th + ROT), CY - rp(r1) * Math.sin(th + ROT)];
+      var p2 = [CX + rp(r2) * Math.cos(-th + ROT), CY - rp(r2) * Math.sin(-th + ROT)];
+      c.beginPath(); c.moveTo(CX, CY); c.lineTo(p2[0], p2[1]);
+      c.setLineDash([4, 4]); c.strokeStyle = 'rgba(14,107,99,.42)'; c.lineWidth = 1.1; c.stroke();
+      c.beginPath(); c.moveTo(CX, CY); c.lineTo(p1[0], p1[1]); c.stroke(); c.setLineDash([]);
+      c.beginPath(); c.moveTo(p1[0], p1[1]); c.lineTo(p2[0], p2[1]);
+      c.strokeStyle = 'rgba(14,107,99,.5)'; c.lineWidth = 1.2; c.stroke();
+      c.beginPath(); c.arc(p1[0], p1[1], 12, 0, PI2);
+      c.strokeStyle = 'rgba(14,107,99,.22)'; c.lineWidth = 6; c.stroke();
+      c.beginPath(); c.arc(p1[0], p1[1], 6.5, 0, PI2); c.fillStyle = TE; c.fill();
+      c.beginPath(); c.arc(p2[0], p2[1], 6.5, 0, PI2); c.fillStyle = TE; c.fill();
+      txt(c, 'r = 1.211', p1[0] + 24, p1[1] + 4, {col:TE, fs:11, w:1});
+      txt(c, 'r = 2.245', p2[0] + 16, p2[1] + 4, {col:TE, fs:11, w:1});
+    }
+
+    /* 半径标尺 */
+    var RY = 448, RX0 = 74, RX1 = 826;
+    var rx = function(r){ return RX0 + (r / Math.E) * (RX1 - RX0); };
+    c.beginPath(); c.moveTo(RX0, RY); c.lineTo(RX1, RY);
+    c.strokeStyle = '#c9d2dd'; c.lineWidth = 1.4; c.stroke();
+    [[1, '1'], [Math.sqrt(Math.E), '√e'], [Math.E, 'e']].forEach(function(p){
+      c.beginPath(); c.moveTo(rx(p[0]), RY - 5); c.lineTo(rx(p[0]), RY + 5);
+      c.strokeStyle = p[0] === Math.sqrt(Math.E) ? CR : '#c9d2dd';
+      c.lineWidth = p[0] === Math.sqrt(Math.E) ? 2 : 1.2; c.stroke();
+      txt(c, p[1], rx(p[0]), RY + 20, {al:'center', fs:10.5, col: p[0] === Math.sqrt(Math.E) ? CR : MU});
+    });
+    if (annMode !== 'zeta'){
+      [1.211044, 2.244577].forEach(function(r){
+        c.beginPath(); c.arc(rx(r), RY, 4, 0, PI2); c.fillStyle = TE; c.fill();
+        txt(c, r.toFixed(3), rx(r), RY - 12, {al:'center', col:TE, fs:10});
+      });
+      txt(c, '两者到 √e 的"距离"相等（乘积 = e）', (rx(1.211) + rx(2.245)) / 2, RY + 38,
+          {al:'center', col:TE, fs:11});
+    }
+  }
+
+  /* ============ 绑定 ============ */
+  var tS = document.getElementById('tSlider');
+  tS.addEventListener('input', function(){
+    mapT = parseFloat(this.value);
+    document.getElementById('tVal').textContent = mapT.toFixed(2);
+    drawMap();
+  });
+  document.getElementById('btnFold').addEventListener('click', function(){
+    mapFold = !mapFold; this.classList.toggle('on', mapFold); drawMap();
+  });
+  document.getElementById('btnSpin2').addEventListener('click', function(){
+    mapSpin = !mapSpin; this.classList.toggle('on', mapSpin);
+    mapLast = 0;
+    if (mapSpin && !mapRaf) mapRaf = requestAnimationFrame(mapLoop);
+  });
+
+  var fS = document.getElementById('foldSlider');
+  fS.addEventListener('input', function(){
+    foldF = parseFloat(this.value) / 100;
+    document.getElementById('foldVal').textContent = this.value + '%';
+    drawFold();
+  });
+  document.getElementById('foldTurbo').addEventListener('change', function(){
+    foldTurbo = this.checked; foldDir = 1;
+    if (foldTurbo && !foldRaf) foldRaf = requestAnimationFrame(foldLoop);
+  });
+
+  var rS = document.getElementById('rhoSlider');
+  rS.addEventListener('input', function(){
+    rho = parseFloat(this.value) / 1000;
+    document.getElementById('rhoVal').textContent = rho.toFixed(3);
+    drawAxis();
+  });
+  document.getElementById('btnSnap').addEventListener('click', function(){
+    var start = rho, t0 = 0, dur = 620;
+    function step(ts){
+      if (!t0) t0 = ts;
+      var p = Math.min(1, (ts - t0) / dur);
+      var e = 1 - Math.pow(1 - p, 3);
+      rho = start + (0.5 - start) * e;
+      document.getElementById('rhoSlider').value = Math.round(rho * 1000);
+      document.getElementById('rhoVal').textContent = rho.toFixed(3);
+      drawAxis();
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+
+  function setMode(m){
+    annMode = m; drawAnn();
+    ['annZeta', 'annDH', 'annBoth'].forEach(function(id){
+      var b = document.getElementById(id);
+      b.classList.toggle('on', (id === 'annZeta' && m === 'zeta') ||
+                              (id === 'annDH' && m === 'dh') ||
+                              (id === 'annBoth' && m === 'both'));
+    });
+  }
+  document.getElementById('annZeta').addEventListener('click', function(){ setMode('zeta'); });
+  document.getElementById('annDH').addEventListener('click', function(){ setMode('dh'); });
+  document.getElementById('annBoth').addEventListener('click', function(){ setMode('both'); });
+
+  function drawAll(){ drawMap(); drawFold(); drawAxis(); drawAnn(); }
+  var rt = 0;
+  window.addEventListener('resize', function(){
+    clearTimeout(rt); rt = setTimeout(drawAll, 160);
+  });
+
+  drawAll();
+
+  /* 目录高亮 */
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav.toc a'));
+  var secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function onScroll(){
+    var y = window.scrollY + 120, best = 0;
+    for (var i = 0; i < secs.length; i++){ if (secs[i] && secs[i].offsetTop <= y) best = i; }
+    links.forEach(function(a, i){ a.classList.toggle('on', i === best); });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+</script>
+</body>
+</html>

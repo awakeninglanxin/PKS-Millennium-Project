@@ -1,0 +1,385 @@
+<!-- ==================== §4 ==================== -->
+<h2 id="s4"><span class="sec">§4</span>复审：五处硬伤，0/5 可修</h2>
+
+<p>2026-09-02，独立第三方对三份草案做了逐行复审。对本项目的结论很直接：
+<b>五处硬伤，性质不同，但没有一处能靠打补丁救活。</b>下面按「病根 → 如果硬要修 → 修完还剩什么」写。</p>
+
+<div class="card" style="border-color:var(--crimson-line)">
+  <h3 style="margin-top:0;color:var(--crimson)">硬伤 ① · M2 把两个不相交的求和对象等同</h3>
+  <p><b>病根</b>：§2.4 取 <i>M</i> ≈ ⌊<i>t</i>/2π⌋，§3.1 又取 <i>M</i> = ⌊√(<i>t</i>/2π)⌋（后者才是 RS 截断）。
+  然后 <i>Q<sub>k</sub></i> 被定义成围绕 <i>n</i><sub>0</sub> = <i>t</i>/2π 的和，
+  <b>而 <i>n</i><sub>0</sub> 根本不在 [1, <i>M</i>] 里</b>。两个指标范围不相交，却被要求由同一个 Möbius 变换相连。</p>
+  <p><b>如果硬要修</b>：回到正确的主和 <i>S</i>(<i>t</i>) = Σ<sub><i>n</i>≤√(<i>t</i>/2π)</sub> <i>n</i><sup>−1/2−<i>it</i></sup>，
+  用 van der Corput 离散指数和，或 Hardy–Littlewood/Landau 的 Θ 函数变换——这就是 Hardy 定理的标准证法。</p>
+  <p><b>修完剩什么</b>：最多得到已知结论（临界线上有无穷多零点）。<b>原来的核心方程不是从 ζ(<i>s</i>)=0 推出来的，
+  是换出来的；伪矛盾的来源就是这次代换本身。</b></p>
+  <div class="verdict" style="margin-bottom:0"><span class="lab">判定</span>❌ 不可修复 · 承重墙</div>
+</div>
+
+<div class="card" style="border-color:var(--crimson-line)">
+  <h3 style="margin-top:0;color:var(--crimson)">硬伤 ② · 交比条件恒等于 1</h3>
+  <p><b>病根</b>：按文中定义 (<i>A</i>,<i>B</i>;<i>C</i>,<i>D</i>) = ((<i>A</i>−<i>C</i>)/(<i>B</i>−<i>C</i>)) : ((<i>A</i>−<i>D</i>)/(<i>B</i>−<i>D</i>))，
+  实际代入的是 <i>A</i> = <i>B</i> = <i>P<sub>C</sub></i>。分子分母逐项相同，交比恒为 1，与 σ、δ 无关。</p>
+  <p><b>如果硬要修</b>：交比有区分度的前提是四点两两不同。要重新选四个真正不同的点，
+  并独立证明其非平凡性质——但那等于从零重造整条射影路线。</p>
+  <p><b>修完剩什么</b>：射影几何在 RH 里的正确用法只有一个——<b>函数域上的 RH</b>（Weil 1948 / Deligne 1974），
+  用的是代数曲面上 Frobenius 不动点的 Castelnuovo–Severi 不等式。对标对象是 Spec ℤ 上的算术几何，
+  不是 ζ 零点的交比。</p>
+  <div class="verdict" style="margin-bottom:0"><span class="lab">判定</span>❌ 不可修复 · 定义层面退化</div>
+</div>
+
+<div class="card" style="border-color:var(--amber-line)">
+  <h3 style="margin-top:0;color:var(--amber)">硬伤 ③ · 误差项与主项同阶，σ&lt;1/2 时发散</h3>
+  <p><b>病根</b>：§4.3 自算 Euler–Maclaurin 误差 O(<i>t</i><sup>1/2−σ</sup>)，
+  主项是 (<i>t</i>/2π)<sup>1/2−σ</sup>·<i>I</i>，比值 O(1)。文中却写「= o(1)（当 σ&gt;0）」——
+  这要求 σ&gt;1/2；σ&lt;1/2 时该项直接发散。§4.4 又把余项悄悄改成 O(<i>t</i><sup>−1/4</sup>)，
+  与 §4.3 相差 <i>t</i><sup>3/4−σ</sup> 倍。<b>同一份证明里余项量级不自洽。</b></p>
+  <p><b>如果硬要修</b>：诚实控制误差需要完整 RS 公式——主和截断在 ⌊√(<i>t</i>/2π)⌋ 并加修正项，
+  这样总误差才是 O(<i>t</i><sup>−1/4</sup>)。单独用 Euler–Maclaurin 达不到。</p>
+  <p><b>修完剩什么</b>：把误差写对之后，「矛盾」立即消失——等式两边泡在同阶噪声里，推不出 σ=1/2。</p>
+  <div class="verdict mid" style="margin-bottom:0"><span class="lab">判定</span>🔶 技术上可改写，改写后结论不复存在</div>
+</div>
+
+<div class="card" style="border-color:var(--crimson-line)">
+  <h3 style="margin-top:0;color:var(--crimson)">硬伤 ④ · 全文没有算术输入</h3>
+  <p><b>可机械核验的事实</b>：对 <code>Riemann_Hypothesis_Complete_Proof.md</code> 全文检索——
+  <code>euler</code> 命中 3 次，<b>全部是 Euler–Maclaurin 求和公式</b>；
+  <code>欧拉积 / Euler 积 / 素数 / prime</code> 命中 <b>0 次</b>。</p>
+  <p><b>如果硬要修</b>：必须引入 ζ 特有的算术输入——Euler 积 Σ<sub><i>p</i></sub> −ln(1−<i>p</i><sup>−<i>s</i></sup>)、
+  素数计数、Möbius 函数、显式公式。所有活着的等价命题都带这些：Weil 正定性、Li 判据、
+  Nyman–Beurling（Möbius 输入）、Robin/Lagarias。</p>
+  <p><b>修完剩什么</b>：加入算术输入后，整个论证就不再是原来的 AFE 框架——<b>等于放弃原证明，换一个新论证。</b></p>
+  <div class="verdict" style="margin-bottom:0"><span class="lab">判定</span>❌ 不是修一处，是换一个证明 · 结构性</div>
+</div>
+
+<div class="card" style="border-color:var(--amber-line)">
+  <h3 style="margin-top:0;color:var(--amber)">硬伤 ⑤ · M5 的「矛盾」根本不是矛盾</h3>
+  <p><b>病根</b>：原文反证「若有无穷多偏离零点，<i>N</i><sub>off</sub>(<i>T</i>) 至少按对数增长，
+  与 <i>N</i><sub>off</sub>(<i>T</i>) ≪ <i>T</i><sup>1−η</sup> 矛盾」。但 <i>T</i><sup>1−η</sup> → ∞ 且
+  log <i>T</i> ≪ <i>T</i><sup>1−η</sup>，<b>两个都是无穷，谈不上矛盾</b>。
+  另外 Selberg 密度定理在 σ = 1/2 + <i>C</i>/log <i>T</i> 处的正确形式是
+  <i>N</i> ≪ <i>T</i>·<i>e</i><sup>−<i>C</i>/4</sup>·log <i>T</i>，不是 <i>T</i><sup>1−η</sup>。</p>
+  <p><b>如果硬要修</b>：要证 <i>N</i><sub>off</sub>(<i>T</i>) 有比 <i>T</i><sup>1−η</sup> 更强的上界——
+  这本身就是极难的零密度问题（Guth–Maynard 2024 是当前最好，仍远未到「排除无穷多」）。</p>
+  <div class="verdict mid" style="margin-bottom:0"><span class="lab">判定</span>🔶 局部可删改，删改后 M5 无结论</div>
+</div>
+
+<h3>4.1 修复判定总表</h3>
+
+<table class="tbl">
+  <thead><tr>
+    <th style="width:6%">#</th><th style="width:30%">硬伤</th><th style="width:16%">性质</th>
+    <th style="width:10%">可修</th><th>修复后结局</th>
+  </tr></thead>
+  <tbody>
+    <tr><td>①</td><td>M2 对象错配（<i>P<sub>M</sub></i> ≠ <i>S</i><sub>stat</sub>）</td><td>概念性 / 承重墙</td><td><span class="tag t-bad">不可</span></td><td>核心方程失效，证明垮塌</td></tr>
+    <tr><td>②</td><td>交比恒等于 1</td><td>定义层面退化</td><td><span class="tag t-bad">不可</span></td><td>射影路线整体清零</td></tr>
+    <tr><td>③</td><td>误差与主项同阶</td><td>技术性</td><td><span class="tag t-mid">可改写</span></td><td>「矛盾」消失，结论不复存在</td></tr>
+    <tr><td>④</td><td>无算术输入</td><td>结构性</td><td><span class="tag t-bad">不可</span></td><td>等于放弃原证明换新论证</td></tr>
+    <tr><td>⑤</td><td>log <i>T</i> 与 <i>T</i><sup>1−η</sup> 伪矛盾</td><td>低级逻辑</td><td><span class="tag t-mid">可删改</span></td><td>M5 反证空转，无结论</td></tr>
+  </tbody>
+</table>
+
+<div class="verdict">
+  <span class="lab">总结论</span>
+  <b>0 / 5 可以打补丁救活原证明。</b>两处「可改写」（③⑤）的结局都是结论消失；
+  三处不可修（①②④）中，①④ 是结构性的。
+  <b>这不是文档写得不够细，是路线本身不通。</b>
+</div>
+
+<h3>4.2 顺带纠正自家的一份旧文件</h3>
+
+<p>项目里 <code>03_黎曼假设证明_审查与PKS捷径.md</code> 曾判定「框架<b>可修复</b>」。
+这个结论<b>已作废</b>：它只做了 1–4 处的局部修补建议，<b>完全漏掉了硬伤①这个全局对象错配</b>，
+也没看出交比已经退化。教训很具体——<b>局部修补容易，重新检查对象是否同一很难。</b></p>
+
+<h3>4.3 三方对照：三个方向，同一堵墙</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:22%">判据</th><th class="c">PKS</th><th class="c">刘元杰</th><th class="c">全域数学</th></tr></thead>
+  <tbody>
+    <tr><td>引入 ζ 特有算术输入</td><td class="c"><span class="tag t-bad">否</span></td><td class="c"><span class="tag t-bad">否</span></td><td class="c"><span class="tag t-bad">否</span></td></tr>
+    <tr><td>独立于函数方程 / AFE 工具箱</td><td class="c"><span class="tag t-bad">否</span></td><td class="c"><span class="tag t-bad">否</span></td><td class="c"><span class="tag t-bad">否</span></td></tr>
+    <tr><td>通过 D–H 测试</td><td class="c"><span class="tag t-bad">否</span></td><td class="c"><span class="tag t-bad">否</span></td><td class="c"><span class="tag t-bad">否</span></td></tr>
+    <tr><td>产生可检验的新推论</td><td class="c"><span class="tag t-bad">否</span></td><td class="c"><span class="tag t-bad">否</span></td><td class="c"><span class="tag t-bad">否</span></td></tr>
+    <tr><td>无实质性错误</td><td class="c"><span class="tag t-bad">否</span></td><td class="c"><span class="tag t-ok">是</span></td><td class="c"><span class="tag t-bad">否</span></td></tr>
+    <tr><td>作者标注了边界</td><td class="c"><span class="tag t-bad">否</span></td><td class="c"><span class="tag t-ok">是</span></td><td class="c"><span class="tag t-mid">部分</span></td></tr>
+  </tbody>
+</table>
+
+<p>三家的性质并不相同，这个区别值得说清楚：</p>
+<ul class="clean">
+  <li><b>刘元杰 = 诚实的空转。</b>变换 <i>w</i> = <i>e</i><sup><i>s</i></sup> 完全正确
+    （反射 <i>s</i>→1−<i>s</i> 对应 <i>w</i>→<i>e</i>/<i>w</i>，不动圆 |<i>w</i>|=√<i>e</i> 就是 σ=1/2），
+    但 <i>w</i> = <i>e</i><sup><i>s</i></sup> 以 2π<i>i</i> 为周期、不是单射：要么损失信息，要么纯换标签，
+    <b>永远不可能创造信息</b>。他在 2026-09-01 公开撤回。</li>
+  <li><b>全域数学 = 与对象无关的重述。</b>核心恒等式自述「对任意正整数 <i>M</i>,<i>N</i> 无条件成立，
+    不依赖素数分布」——一个对所有整数成立的恒等式，与素数分布无关，自然推不出 ζ 的零点位置。</li>
+  <li><b>PKS = 含实质错误的重述。</b>三家里面数学含量最高（真动用了 RS、Stirling、误差估计），
+    也是唯一有硬错误的。<b>含错误的重述比空转更危险，因为它会让人误以为已经证出来了。</b></li>
+</ul>
+
+<div class="quote">
+  从正向来推导能成立，不代表反向来推导也能成立……没有证明就是没有证明，我承认这一点。
+  <span class="who">刘元杰，2026-09-01 公开道歉视频</span>
+</div>
+
+<div class="verdict">
+  <span class="lab">互补性判定</span>
+  互补的前提是双方各持有一块<b>已被独立验证</b>的局部结果。三家在 RH 账本上的余额都是零——
+  <b>两个空集的并集仍是空集。</b>
+</div>
+
+<!-- ==================== §5 ==================== -->
+<h2 id="s5"><span class="sec">§5</span>数值转向：把算术装进实验</h2>
+
+<p>判据说「要 Euler 积」，那就找一个<b>既能装进算术、又能真的算</b>的等价形式。
+Weil 显式公式是目前唯一同时满足这两条的路。</p>
+
+<h3>5.1 一句话说清它为什么有希望</h3>
+
+<div class="fml">
+  2 Σ<sub>γ&gt;0</sub> ĥ(γ) =
+  <span style="border-bottom:2px solid var(--teal)">2∫<sub>−L</sub><sup>L</sup> <i>h</i>(<i>u</i>) cosh(<i>u</i>/2) d<i>u</i></span>
+  − <span style="border-bottom:2px solid var(--crimson)">2 Σ<sub><i>p</i><sup><i>m</i></sup>≤<i>e</i><sup><i>L</i></sup></sub>
+  (ln <i>p</i> / <i>p</i><sup><i>m</i>/2</sup>) <i>h</i>(<i>m</i> ln <i>p</i>)</span>
+  + Archimedean 项
+</div>
+
+<p>左右两边是两种完全不同的数据：<b>左边只用零点 γ</b>，<b>右边只用 ≤ <i>e</i><sup><i>L</i></sup> 的素幂</b>。
+显式公式说它们恒等。所以当试验函数的支撑被限制在 [−<i>L</i>, <i>L</i>] 时，
+<b>「前几个素数的信息」与「全部零点的信息」在数学上是同一个数</b>。</p>
+
+<p>Weil 判据把它变成一个正性问题：<b>RH ⟺ 二次型 <i>Q</i>(<i>f</i>) ≥ 0 对所有合适的 <i>f</i> 成立。</b>
+这就是可以动数值的地方。</p>
+
+<h3>5.2 实验做到哪一步</h3>
+
+<p>用 cos⁴ 窗（三阶导数在边界消失，|ĥ(<i>t</i>)| ~ O(<i>t</i><sup>−4</sup>)，且 Fourier 变换有闭式），
+取前 800 个零点做谱侧，算术侧只含 ≤ <i>e</i><sup><i>L</i></sup> 的素幂：</p>
+
+<table class="tbl">
+  <thead><tr>
+    <th><i>L</i></th><th class="num"><i>e</i><sup><i>L</i></sup></th><th>素幂 ≤ <i>e</i><sup><i>L</i></sup></th>
+    <th class="num">A(<i>h</i>)</th><th class="num">|A−谱侧| K=400</th><th class="num">|A−谱侧| K=800</th>
+  </tr></thead>
+  <tbody>
+    <tr><td>0.5</td><td class="num">1.649</td><td>无（纯 Archimedean）</td><td class="num">+6.616e−2</td><td class="num">8.3e−11</td><td class="num">5.8e−12</td></tr>
+    <tr><td>1.0</td><td class="num">2.718</td><td>2</td><td class="num">+1.472e−3</td><td class="num">2.2e−12</td><td class="num">5.0e−12</td></tr>
+    <tr><td>1.5</td><td class="num">4.482</td><td>2, 4, 3</td><td class="num">+1.654e−4</td><td class="num">2.3e−13</td><td class="num">5.3e−14</td></tr>
+    <tr><td>2.0</td><td class="num">7.39</td><td>2, 4, 3, 5, 7</td><td class="num">−1.063e−5</td><td class="num">5.0e−13</td><td class="num">1.6e−13</td></tr>
+    <tr style="background:#eef7f5"><td><b>ln 13</b></td><td class="num">13.0</td><td>2, 4, 8, 3, 9, 5, 7, 11, 13</td><td class="num">−2.462e−5</td><td class="num">4.6e−14</td><td class="num"><b>4.5e−14</b></td></tr>
+    <tr><td>3.0</td><td class="num">20.09</td><td>2, 4, 8, 16, 3, 9, 5, 7, 11, 13, 17, 19</td><td class="num">−1.333e−5</td><td class="num">1.1e−13</td><td class="num">3.1e−14</td></tr>
+  </tbody>
+</table>
+<p class="cap">
+  来源：<code>11_Weil正定性数值实验/README.md</code> §4（T<sub>arch</sub>=600 的更正版）。
+  Connes 原初设定 <i>e</i><sup><i>L</i></sup>=13、素数 ≤13，对拍到 4.5×10<sup>−14</sup>。
+  <b>素数系数是 <i>p</i><sup><i>m</i>/2</sup> 而不是 <i>p</i><sup><i>m</i></sup></b>——这是初版最大的归一化错误，靠数值对拍才发现。
+</p>
+
+<figure>
+  <div class="canvasbox">
+    <canvas id="cvWeil" width="900" height="340"></canvas>
+    <div class="ctl">
+      <label><span style="color:#1f6fb2">●</span> K=400</label>
+      <label><span style="color:var(--crimson)">●</span> K=800</label>
+      <button class="btn on" id="wLine">参考线：1e−13 / 1e−14</button>
+    </div>
+  </div>
+  <figcaption>
+    <b>图 5 · 算术侧与谱侧的残差（log<sub>10</sub> 轴）。</b>
+    残差不是随 <i>L</i> 单调，因为谱侧是振荡部分和，个别 <i>L</i> 上零点位置效应会让 K=400 与 K=800 不单调——
+    <b>这不是 bug，是截断的性质</b>。判读看量级：全体落在 10<sup>−11</sup> 到 10<sup>−13</sup>，
+    最好的点 4.5×10<sup>−14</sup>。
+  </figcaption>
+</figure>
+
+<h3>5.3 更硬的一条：算术侧矩阵精确复现谱侧 Gram</h3>
+
+<p>把试验函数取成一组基 <i>h<sub>j</sub></i>，构造算术侧矩阵 <i>B</i>(<i>j</i>,<i>k</i>) = ½<i>A</i>(<i>h<sub>j</sub></i> ∗ <i>h<sub>k</sub></i>)
+——注意卷积把支撑翻倍到 [−2<i>L</i>, 2<i>L</i>]，所以素幂要到 <i>e</i><sup>2<i>L</i></sup>，否则会丢项。
+拿它和谱侧 Σ<sub>γ</sub> ĥ<sub><i>j</i></sub>(γ)ĥ<sub><i>k</i></sub>(γ) 对拍：</p>
+
+<div class="kpi">
+  <div class="k"><b>2.5–9.0×10<sup>−16</sup></b><span>max|B<sub>arith</sub> − B<sub>spec</sub>|（L=0.8…2.0）</span></div>
+  <div class="k"><b>+5.6e−13 → +6.0e−17</b><span>λ<sub>min</sub>(B<sub>arith</sub>)，L=0.8…1.5，全为正</span></div>
+  <div class="k"><b>−6.7e−16</b><span>L=2.0 的 λ<sub>min</sub>：float64 噪声地板，<b>不是反例</b></span></div>
+</div>
+
+<p>这条的意义：<b>「只用素数的数据」可以精确算出「零点两两乘积的和」。</b>
+这是机制层面的证据，比「算出几个零点」强得多。但它仍然只是<b>有限截断的自洽</b>，
+不是「对所有 <i>f</i> 都非负」——后者才是 RH。</p>
+
+<h3>5.4 直观版：用零点把素数阶梯画回来</h3>
+
+<p>显式公式还有一条特别好懂的推论（von Mangoldt 形式）：</p>
+
+<div class="fml">
+  ψ(<i>x</i>) = <i>x</i> − Σ<sub>ρ</sub> <i>x</i><sup>ρ</sup>/ρ − ln 2π − ½ ln(1 − <i>x</i><sup>−2</sup>)，&nbsp;
+  ψ(<i>x</i>) = Σ<sub><i>p</i><sup><i>k</i></sup> ≤ <i>x</i></sub> ln <i>p</i>
+  <span class="no">零点 ↔ 素数</span>
+</div>
+
+<p>左边是「素数的阶梯」——只在素数的幂处跳一下，跳的高度是 ln <i>p</i>。
+右边是「一条直线减去一串零点贡献」。下面这张图把两件事画在一起：
+<b>只取前 K 个零点，看阶梯能不能被还原。</b></p>
+
+<figure>
+  <div class="canvasbox">
+    <canvas id="cvPsi" width="900" height="380"></canvas>
+    <div class="ctl">
+      <label>零点个数 K <input type="range" id="psK" min="0" max="120" step="1" value="20">
+        <span class="val" id="psKV">20</span></label>
+      <button class="btn" id="psPlay">▶ 逐个加零点</button>
+      <span class="note" id="psRead"></span>
+    </div>
+  </div>
+  <figcaption>
+    <b>图 6 · ψ(<i>x</i>) 的阶梯（灰）与零点重建（红），<i>x</i> ∈ [9, 60]。</b>
+    在跳跃点处，级数收敛到左右极限的<b>中点</b>（这是标准行为，不是误差），所以红线会从台阶中间穿过。
+    K=0 时只剩直线 <i>x</i>；随着零点一个个加进来，红色曲线开始出现台阶，K≈40 以后台阶的位置与高度已经对得很准。
+    <b>每加一个零点，就多还原出一层素数的信息</b>——这是「零点锁住素数分布」最直接的视觉版本。
+    零点取自 §1 的实时缓存，素数由本页现算，没有任何预存曲线。
+  </figcaption>
+</figure>
+
+<h3>5.5 Li 系数：另一条流水线</h3>
+
+<p>Li 判据把 RH 等价为 λ<sub><i>n</i></sub> ≥ 0 对一切 <i>n</i> 成立，其中
+λ<sub><i>n</i></sub> = Σ<sub>ρ</sub> [1 − (1 − 1/ρ)<sup><i>n</i></sup>]。实验用前 600 个零点算到 λ<sub>20</sub>：</p>
+
+<ul class="clean">
+  <li><b>λ<sub>1</sub> = 0.0220779</b>，闭合值 1 + γ<sub>E</sub>/2 − ½ln 4π = 0.0230957，
+    残差 −1.02×10<sup>−3</sup>（在尾部截断 (ln γ<sub>K</sub>)/γ<sub>K</sub> ≈ 7×10<sup>−3</sup> 的量级内）。</li>
+  <li><b>n = 1…20 全部为正</b>，且近似线性增长，λ<sub>20</sub> ≈ 8.36。<b>与 RH 一致</b>——但只是必要条件。</li>
+</ul>
+
+<h3>5.6 有限截断的正性：把「裕度」量出来</h3>
+
+<p>5.3 说的是「算术侧矩阵能复现谱侧 Gram，差 10<sup>−16</sup>」。但<b>复现一个矩阵</b>和<b>证明它半正定</b>是两件事：
+前者要的是绝对误差，后者要的是<b>相对裕度</b>——误差必须小于最小特征值。这一段量后一件事，
+用的是一次独立重做的实验（脚本在 <code>_weil/</code>，与新图同批生成）。</p>
+
+<p>取一组基 <i>f<sub>k</sub></i>(<i>u</i>) = (1−<i>u</i>²)³·<i>T</i><sub>2<i>k</i></sub>(<i>u</i>)，
+<i>u</i> = 2<i>x</i>/<i>L</i>，支撑在 [−<i>L</i>/2, <i>L</i>/2]，在 <i>L</i>² 上正交归一，维数 <i>d</i> = <i>K</i>+1；
+其自卷积 <i>h</i> 的支撑是 [−<i>L</i>, <i>L</i>]，所以素幂取到 <i>e</i><sup><i>L</i></sup>。定义</p>
+
+<div class="fml">
+  margin(<i>L</i>, <i>d</i>) = λ<sub>min</sub>(<i>M</i>) / λ<sub>max</sub>(<i>M</i>)，&nbsp;
+  <i>M<sub>jk</sub></i> = 2 Σ<sub>γ&gt;0</sub> ĥ<sub><i>jk</i></sub>(γ)
+  <span class="no">零点侧 Gram</span>
+</div>
+
+<p>关键在于这个矩阵<b>只用零点就构造出来</b>，按定义是 Gram 矩阵，天然半正定——
+没有「大数相减」的抵消，所以它给出的裕度是真的，不是数值噪声。</p>
+
+<table class="tbl">
+  <thead><tr>
+    <th style="width:16%">支撑 <i>L</i></th>
+    <th class="c">d = 2</th><th class="c">d = 3</th><th class="c">d = 4</th><th class="c">d = 5</th><th class="c">d = 7</th>
+  </tr></thead>
+  <tbody>
+    <tr><td><b>2</b></td><td class="num c">7.7×10<sup>−5</sup></td><td class="num c">5.2×10<sup>−7</sup></td><td class="num c">1.1×10<sup>−10</sup></td><td class="num c">4.0×10<sup>−12</sup></td><td class="num c">8.2×10<sup>−15</sup></td></tr>
+    <tr><td><b>4</b></td><td class="num c">2.0×10<sup>−5</sup></td><td class="num c">4.9×10<sup>−8</sup></td><td class="num c">6.4×10<sup>−11</sup></td><td class="num c">9.7×10<sup>−14</sup></td><td class="c">—</td></tr>
+    <tr><td><b>8</b></td><td class="num c">2.6×10<sup>−6</sup></td><td class="num c">3.7×10<sup>−10</sup></td><td class="num c">3.8×10<sup>−14</sup></td><td class="c">—</td><td class="c">—</td></tr>
+    <tr><td><b>14</b></td><td class="num c">6.8×10<sup>−4</sup></td><td class="num c">6.2×10<sup>−11</sup></td><td class="num c">5.8×10<sup>−14</sup></td><td class="c">—</td><td class="c">—</td></tr>
+  </tbody>
+</table>
+<p class="cap">
+  「—」= 已跌破 double 的可测地板 10<sup>−15</sup>。<b>所有可测点都是正的</b>——与 RH 一致。
+  <i>d</i>=2 那一列随 <i>L</i> 不单调（只有一个自由度，形状效应主导），可信的趋势从 <i>d</i>=3 起。
+  斜率用可测点线性拟合；<i>L</i> 越大可测维数越少，故 <i>L</i>≥6 的斜率只有 3 个点支撑，量级可信、小数位不可信。
+  数据：<code>_weil/scan2.json</code>。
+</p>
+
+<p>两条规律，都能量出数：</p>
+
+<ul class="clean">
+  <li><b>固定 <i>L</i>、加维数：</b>每多一维，裕度掉 <b>2～5 个数量级</b>（即 10<sup>2</sup>～10<sup>5</sup> 倍）。
+    拟合斜率从 <i>L</i>=2 的 <b>−2.03 dex/维</b> 变到 <i>L</i>=14 的 <b>−5.03 dex/维</b>——
+    <b>空间越宽，每加一维越贵</b>。（这是本族基下的实测；换一族基斜率会变，量级不会。）</li>
+  <li><b>固定维数、加 <i>L</i>：</b>从 <i>L</i>=2 到 <i>L</i>=14，<i>d</i>=3 上掉了约 4 个数量级
+    （5.2×10<sup>−7</sup> → 6.2×10<sup>−11</sup>）。</li>
+</ul>
+
+<p>裕度的意思很具体：<b>还要多大的扰动，才能把 λ<sub>min</sub> 推成负数。</b>
+裕度 10<sup>−13</sup> 就是说，任何 10<sup>−13</sup> 量级的模型误差都能让符号翻面。
+所以「<i>Q<sub>L</sub></i> ≥ 0」<b>不是一个可以向下传递的结论</b>——
+它是一步一结算的事实，而每走一步，结算的价码按上面两条规律上涨。</p>
+
+<h4>同一件事，换素数侧再算一遍</h4>
+
+<p>零点侧给出「应该是多少」，素数侧给出「算术能不能算出这个数」。<i>K</i>=0、逐个 <i>L</i> 对比如下：</p>
+
+<table class="tbl">
+  <thead><tr>
+    <th style="width:10%"><i>L</i></th>
+    <th class="num">素数侧 <i>Q</i></th>
+    <th class="num">零点侧 2Σ|f̂(γ)|²</th>
+    <th class="num">比值</th>
+    <th>判读</th>
+  </tr></thead>
+  <tbody>
+    <tr><td>4</td><td class="num">+1.2976×10<sup>−7</sup></td><td class="num">+1.2976×10<sup>−7</sup></td><td class="num">0.999997</td><td><span class="tag t-ok">吻合</span></td></tr>
+    <tr><td>6</td><td class="num">+5.2490×10<sup>−10</sup></td><td class="num">+5.2536×10<sup>−10</sup></td><td class="num">0.99914</td><td><span class="tag t-ok">吻合</span></td></tr>
+    <tr><td>8</td><td class="num">+1.0658×10<sup>−9</sup></td><td class="num">+1.0665×10<sup>−9</sup></td><td class="num">0.99938</td><td><span class="tag t-ok">吻合</span></td></tr>
+    <tr style="background:#fdf6e7"><td>10</td><td class="num">+1.9895×10<sup>−12</sup></td><td class="num">+2.9926×10<sup>−12</sup></td><td class="num">0.665</td><td><span class="tag t-mid">吃掉三分之一</span></td></tr>
+    <tr style="background:#fdf3f4"><td>14</td><td class="num">−1.6129×10<sup>−12</sup></td><td class="num">+8.7251×10<sup>−13</sup></td><td class="num">−1.85</td><td><span class="tag t-bad">符号都错</span></td></tr>
+  </tbody>
+</table>
+<p class="cap">
+  <i>L</i>=14 那一行：真值是正的（零点侧，按构造必 ≥ 0），素数侧却算出负数。
+  <b>这不是公式错了，是 <i>Q</i> 本身是「<i>e</i><sup>0.15<i>L</i></sup> 量级的极点项」减去「同量级的素数项」的差</b>，
+  差值只有 10<sup>−12</sup>，double 的 16 位在 <i>L</i>≈10 就耗尽了。
+</p>
+
+<figure>
+  <div class="canvasbox">
+    <canvas id="cvMargin" width="900" height="430"></canvas>
+    <div class="ctl">
+      <span class="note" style="margin:0">实线 = 判定符号所需的位数　虚线 = 素数侧实际能给出的位数　交叉点右侧 = 无法判定</span>
+    </div>
+  </div>
+  <figcaption>
+    <b>图 5B · 精度预算：需要多少位 vs 实得多少位。</b>
+    横轴是子空间维数 <i>d</i>，纵轴是有效位数。实线 = −log<sub>10</sub> margin（要判别正负，误差必须小于 λ<sub>min</sub>）；
+    虚线 = −log<sub>10</sub>(|λ<sub>min</sub><sup>素数侧</sup> − λ<sub>min</sub><sup>零点侧</sup>| / λ<sub>max</sub>)（素数侧实际达到的精度）。
+    四条颜色对应 <i>L</i> = 2, 4, 8, 14。<b>实线一旦爬到虚线上方，这个截断就已经超出 double 的判决能力</b>：
+    此时不管素数侧算出什么符号，都不能当作证据——<b>红色 ✕ 就标在这些点上</b>。
+    灰色点线是 double 的 16 位天花板的参考位置。
+    注意 <i>L</i> 越大，两条线越早交叉——这正是「算术截断越深，越算不动」的定量版本。
+  </figcaption>
+</figure>
+
+<div class="verdict">
+  <span class="lab">这一段的结论</span>
+  在 float64 下有两个不同的天花板，别混为一谈。<br>
+  <b>① 零点侧</b>（构造 Gram、看裕度）能分辨到约 10<sup>−15</sup>，可测窗口大致 <b><i>L</i> ≤ 8、<i>d</i> ≤ 4</b>；<br>
+  <b>② 素数侧</b>（真从算术算这个数）要先把 <i>e</i><sup>0.15<i>L</i></sup> 量级的极点项减掉，
+  而结果小 11 个数量级，于是窗口缩到 <b><i>L</i> ≤ 4、<i>d</i> ≤ 3</b>（<i>L</i>=2 时可到 <i>d</i> ≤ 5）。<br>
+  窗口之外，裕度比计算本身的累积误差还小——<b>不是 RH 出了问题，是这个量在 double 里已经不可判定</b>。
+  要往外推，唯一的路是把精度换成区间算术：按实测斜率，每推一维大约付 2～5 位十进制数字。
+</div>
+
+<h3>5.7 诚实边界（这一段比结果重要）</h3>
+
+<div class="card">
+  <ol style="margin:0">
+    <li><b>不证明 RH。</b>谱侧 Gram 是 <i>F</i><sup>T</sup><i>F</i> 型，正定性是构造性的；
+      <i>Q<sub>N</sub></i> &gt; 0、λ<sub><i>n</i></sub> &gt; 0 都是「与 RH 一致」的必要条件，不是充分条件。</li>
+    <li><b>没达到 Connes 的 10<sup>−55</sup>。</b>本包用 float64 + cos⁴ 闭式基，目标是复现机制与正确性自检；
+      2.6×10<sup>−55</sup> 需要 prolate 最优窗 + 60 位以上精度 + 区间算术。</li>
+    <li><b>双重截断。</b>谱侧取前 K 个零点，Archimedean 项在 T<sub>arch</sub> 截断。
+      早期把 L≥2 的 ~1e−11 残差归因为「float64 噪声地板」，<b>该归因被 04 号脚本推翻</b>——
+      真凶是 T<sub>arch</sub>=150 的截断；提到 600 后 float64 与 mpmath(dps=40) 一致到 1e−14。</li>
+    <li><b>zetazero() 默认零点在临界线上</b>——用它做谱侧，<b>在结构上不可能证伪 RH</b>。
+      这正是 D–H 判据要提醒的：数值自洽 ≠ 证明。</li>
+  </ol>
+</div>
+
+<div class="verdict ok">
+  <span class="lab">§5 定位</span>
+  这一段的价值不是「更接近证明了」，而是<b>把「算术 ⟺ 零点」这条机制，做成了可复现、可对拍、可被推翻的实验</b>。
+  它是本项目 2026 年唯一留下来的、别人可以接着用的东西。
+</div>

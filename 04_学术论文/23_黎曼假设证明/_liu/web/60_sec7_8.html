@@ -1,0 +1,147 @@
+<!-- ==================== §7 ==================== -->
+<h2 id="s7"><span class="sec">§7</span>边界与自检</h2>
+
+<p>这一节是给本文自己用的。判据如果不拿来量自己，就只是武器。</p>
+
+<h3>7.1 做了什么 / 没做什么</h3>
+
+<div class="grid2">
+  <div class="card tight">
+    <p style="margin:0 0 6px"><span class="tag t-ok">做了</span></p>
+    <ul class="clean" style="margin:0;font-size:13.6px">
+      <li>自算 D–H 函数两组零点（临界线 29 个 + 离线 1 对），函数方程残差 1.3×10<sup>−27</sup></li>
+      <li>把"折叠"的口径收紧：丢的是圈数，不是半径，所以对 RH 无害</li>
+      <li>把问题压到一根 σ 轴上，把"那一跃"定位成「等变 ⟹ 平凡」</li>
+      <li>把刘元杰的反演圆接到 Weil 二次型上，给出 ARF 三层</li>
+      <li>指出缺口 = <i>L</i> → ∞ 的一致控制 = Λ = 0</li>
+    </ul>
+  </div>
+  <div class="card tight">
+    <p style="margin:0 0 6px"><span class="tag t-bad">没做</span></p>
+    <ul class="clean" style="margin:0;font-size:13.6px">
+      <li><b>没有证明黎曼假设</b>，也没有提出新定理</li>
+      <li>没有算出 Λ，也没有改进任何已知界</li>
+      <li>没有把 <i>L</i> 推到 2.0 以上（float64 地板）</li>
+      <li>没有做区间算术，所以 L3 的数值<b>只是"与 RH 一致"，不是证书</b></li>
+      <li>没有核验刘元杰论文全文，只核到摘要与公开撤回声明</li>
+    </ul>
+  </div>
+</div>
+
+<h3>7.2 用 D–H 五问量自己</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:5%" class="c">#</th><th style="width:44%">自问</th><th style="width:12%" class="c">本文</th><th>依据</th></tr></thead>
+  <tbody>
+    <tr><td class="c">1</td><td>式中是否出现欧拉积 / 素数 / 互反律？</td>
+        <td class="c"><span class="tag t-ok">是</span></td>
+        <td>§5 (5.3)、§6 (6.1)，<i>Q<sub>L</sub></i> 只由素幂定义</td></tr>
+    <tr><td class="c">2</td><td>结论是否可量化为中间值，而非二值断言？</td>
+        <td class="c"><span class="tag t-ok">是</span></td>
+        <td>λ<sub>min</sub>(<i>Q<sub>L</sub></i>)、Λ，都是实数轴上的量</td></tr>
+    <tr><td class="c">3</td><td>误差项是否与主项严格分离且自洽？</td>
+        <td class="c"><span class="tag t-mid">部分</span></td>
+        <td>浮点噪声地板已识别（−6.7e−16），但未做区间算术，不能当证书</td></tr>
+    <tr><td class="c">4</td><td>省略的"直接计算"能否补全？</td>
+        <td class="c"><span class="tag t-ok">能</span></td>
+        <td>§8 给出全部脚本与命令，可重跑</td></tr>
+    <tr><td class="c">5</td><td>是否在正文标注了边界？</td>
+        <td class="c"><span class="tag t-ok">是</span></td>
+        <td>本节</td></tr>
+  </tbody>
+</table>
+
+<div class="verdict mid">
+  <span class="lab">自我判决</span>
+  第 3 条只到"部分"，所以本文的定位只能是<b>判据 + 路线</b>，不能是结果。
+  若要把它抬到"结果"，缺的是区间算术与 <i>L</i> 的推进——两件都是工程，不是想法。
+</div>
+
+<h3>7.3 工具账：226 件里，哪些真的用上了</h3>
+
+<p>《数学物理跨界关联》那张 226 件工具的图里，与本页真正发生关系的只有下面这些。
+<b>把"提过"和"用了"分开列，是这张表的全部意义。</b></p>
+
+<table class="tbl">
+  <thead><tr><th style="width:22%">工具</th><th style="width:10%" class="c">状态</th><th>在本页哪里，或为什么没用</th></tr></thead>
+  <tbody>
+    <tr><td>解析数论与 ζ 函数</td><td class="c"><span class="tag t-ok">用</span></td>
+        <td>§4 定义式 (4.1)、§5 显式公式 (5.3)</td></tr>
+    <tr><td>复分析</td><td class="c"><span class="tag t-ok">用</span></td>
+        <td>§2.2 的多值性论证、§4 的函数方程核算</td></tr>
+    <tr><td>特殊函数</td><td class="c"><span class="tag t-ok">用</span></td>
+        <td>Γ 因子、Hurwitz ζ 算 <i>L</i>(<i>s</i>,χ)</td></tr>
+    <tr><td>渐近分析</td><td class="c"><span class="tag t-ok">用</span></td>
+        <td>§2 的零点密度 2π/log(<i>T</i>/2π)</td></tr>
+    <tr><td>调和分析</td><td class="c"><span class="tag t-ok">用</span></td>
+        <td>Mellin / Fourier 对偶：(5.1) 与 (5.3) 的桥</td></tr>
+    <tr><td>测度与勒贝格积分</td><td class="c"><span class="tag t-ok">用</span></td>
+        <td>零点测度的推送（pushforward）语言，§5.3</td></tr>
+    <tr><td>随机矩阵理论</td><td class="c"><span class="tag t-mid">背景</span></td>
+        <td>Hilbert–Pólya 的动机来源；本页没有用它做任何推断</td></tr>
+    <tr><td>谱几何</td><td class="c"><span class="tag t-mid">类比</span></td>
+        <td>"零点是某个算子的谱"——只是类比的措辞，没有构造算子</td></tr>
+    <tr><td>信息几何</td><td class="c"><span class="tag t-bad">未用</span></td>
+        <td>§2 的"信息账本"是<b>比喻</b>，不是 Fisher 度量。这里必须说清楚，否则是蹭名字</td></tr>
+    <tr><td>Lyapunov 谱 / Koopman / 遍历理论</td><td class="c"><span class="tag t-bad">未用</span></td>
+        <td>上一轮试过混沌吸引子路线（Aizawa，d = 3.5）：λ₁ = +0.087、D<sub>KY</sub> ≈ 2.27，
+            降到 1 只能进周期窗口。混沌与"落在一条线上"互斥，不兼容 RH</td></tr>
+    <tr><td>准黎曼假设与零点自由带</td><td class="c"><span class="tag t-bad">未用</span></td>
+        <td>那是 σ &gt; 7/8 无零点，与 RH（σ = 1/2）不是同一个命题；且该条目标注为未经同行评议</td></tr>
+  </tbody>
+</table>
+
+<p class="note">这张表也是一次自查：如果一份工作用到的工具全都停在"类比"和"背景"两栏，
+它就该被判定为空转——不管文字写得多长。</p>
+
+<!-- ==================== §8 ==================== -->
+<h2 id="s8"><span class="sec">§8</span>附：数值复现</h2>
+
+<p>本文所有数值都在本机算出，未引用二手结果。脚本在
+<code>23_黎曼假设证明/_liu/</code>，Python 3.12 + mpmath 1.3.0。</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:24%">脚本</th><th style="width:34%">做什么</th><th>精度 / 结果</th></tr></thead>
+  <tbody>
+    <tr><td><code>dh_zeros.py</code></td>
+        <td>定义 <i>f</i>(<i>s</i>)，验函数方程，扫临界线</td>
+        <td>dps = 25；|<i>g</i>(<i>s</i>)−<i>g</i>(1−<i>s</i>)| ≈ 1.3×10<sup>−27</sup></td></tr>
+    <tr><td><code>dh_fixed.py</code></td>
+        <td>在 σ∈[0.74,0.88]、<i>t</i>∈[84,88] 箱内二维搜索 + Newton</td>
+        <td>dps = 20；|<i>f</i>| = 3.1×10<sup>−20</sup></td></tr>
+    <tr><td><code>summary2.py</code></td>
+        <td>临界线前 29 个零点 + 折叠统计</td>
+        <td>|<i>f</i>| &lt; 10<sup>−14</sup> 才收；800 零点 / 188.39 圈</td></tr>
+  </tbody>
+</table>
+
+<p>关键数字一览：</p>
+
+<div class="fml" style="font-size:14.5px;line-height:2.0">
+  α = 0.284079043840412 &nbsp;·&nbsp; √<i>e</i> = 1.648721<br>
+  D–H 离线零点 &nbsp; ρ = 0.808517182457 + 85.699348485378 <i>i</i><br>
+  其反演镜像 &nbsp; 1−ρ = 0.191482817543 − 85.699348485378 <i>i</i><br>
+  <i>e</i><sup>0.191483</sup> × <i>e</i><sup>0.808517</sup> = 1.211044 × 2.244577 = 2.718282 = <i>e</i> ✓
+</div>
+
+<p>复现命令：</p>
+
+<div class="fml" style="font-family:Consolas,monospace;font-size:13px;line-height:1.9">
+  cd 23_黎曼假设证明/_liu<br>
+  "D:/Program Files/Python312/python" dh_zeros.py &nbsp;&nbsp;# 函数方程自检 + 临界线扫描<br>
+  "D:/Program Files/Python312/python" dh_fixed.py &nbsp;&nbsp;# 离线零点（约 2.5 分钟）<br>
+  "D:/Program Files/Python312/python" summary2.py &nbsp;&nbsp;# 零点表 + 折叠统计
+</div>
+
+<div class="verdict">
+  <span class="lab">最后一句</span>
+  刘元杰做对了一件很难的事：他在 2026-09-01 公开承认「没有证明就是没有证明」。
+  在一个充斥着「已证明××猜想」的领域里，<b>这个动作的含金量高于他论文里的任何一行公式</b>。
+  本文解剖的是那份论文的数学，不是这个人的诚实——<b>诚实值得单独记一笔，它和空转不矛盾。</b>
+</div>
+
+<p class="note" style="margin-top:26px;border-top:1px solid var(--line);padding-top:14px">
+  本文与《黎曼假设 · 临界线、算术之墙与一次诚实的失败》为同一系列；
+  D–H 判据的完整表述与三方复审见 <code>07_黎曼假设_三方独立复审_DH测试.md</code>，
+   Weil 引擎的数值细节见 <code>11_Weil正定性数值实验/README.md</code>。
+</p>

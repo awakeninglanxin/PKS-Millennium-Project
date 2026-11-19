@@ -104,6 +104,11 @@ code{background:#f3f5f9;border:1px solid #e3e7ef;border-radius:3px;padding:.5px 
 .sp-go:disabled,.sp-go2:disabled{opacity:.5;cursor:default}
 .sp-st{font-size:11px;color:#7a8698;border-top:1px dashed #e3e9f1;padding-top:5px;line-height:1.45}
 .sp-st.hit{color:#b03020}
+/* 切平面参数浮窗（2026-11-17 整合自《结构运算一面页》§2）：与 .sp 同款，落右下 */
+#cutPanel{left:auto;right:16px;bottom:16px}
+#cutPanel .sp-lab b{color:#0d2f63;font-variant-numeric:tabular-nums}
+#cutPanel .sp-st{white-space:pre-line;line-height:1.5}
+@media(max-width:720px){#cutPanel{right:6px;bottom:6px;max-width:calc(100vw - 12px)}}
 @media(max-width:640px){ .sp{left:8px;right:8px;bottom:8px;width:auto} }
 .warnbox{background:#fff6f5;border:1px solid #f0c2bc;border-left:4px solid #b3261e;
  border-radius:6px;padding:12px 16px;margin:16px 0;font-size:14px}
@@ -1476,6 +1481,27 @@ k_E  = max(M_y) / |min(M_y)|</div>
       <button type="button" class="sp-go" id="spPlay" title="自动从 −100 滑到 +100（约 4 秒）· 再点一次中途停">▶ 播放</button>
       <button type="button" class="sp-go2" id="spGif" title="把上面那一遍录成 GIF · 自动压到 5MB 以内">         ⤓ 导出 GIF</button>
     </div>    <div class="sp-st" id="spSt">未剖：整颗都在</div>
+  </div>
+</div>
+
+<!-- ===== 切平面参数浮窗（2026-11-17 老师：整合自《结构运算一面页》§2）=====
+     只驱动 family 0「⓪ 双锥·斜切蛋形」：同一颗双曲锥 z·r=1，被同一族平面斜切。
+     ⚠ 口径：z₀ 滑块范围按【本页几何】0.4–3.2（源页是 0.8–8）；
+       tanα = tan(cutA)，本页 cutA 为角度制。临界 tan(cutA)=cutZ0²/4 —— 两页同构。 -->
+<div id="cutPanel" class="sp min">
+  <div class="sp-hd" id="cpHd" title="拖动可移动 · 点这一条收起 / 展开">
+    <span class="sp-grip">⣿</span><b>切平面参数</b>
+    <span class="sp-sum" id="cpSum">—</span>
+    <button type="button" class="sp-b" id="cpBtn" aria-expanded="false">展开 ▾</button>
+  </div>
+  <div class="sp-bd" id="cpBd">
+    <div class="sp-lab">z₀ <b id="cpZ0V">—</b></div>
+    <input type="range" id="cpZ0" min="0.4" max="3.2" step="0.002" value="1.618" aria-label="切面高度 z₀">
+    <div class="sp-lab">tanα <b id="cpTanV">—</b>　（α=<b id="cpDegV">—</b>° · 与水平面）</div>
+    <input type="range" id="cpTan" min="0" max="20" step="0.01" value="0.618" aria-label="切平面斜率 tanα">
+    <label class="sp-chk"><input type="checkbox" id="cpCrit"> 顶到临界 tanα = z₀²/4</label>
+    <label class="sp-chk"><input type="checkbox" id="cpOver" checked> 允许越过临界（看开口）</label>
+    <div class="sp-st" id="cpRead">—</div>
   </div>
 </div>
 
@@ -17050,6 +17076,151 @@ var SECPANEL = (function () {
    不挂的话，rebuild() 里的守卫永远是 false（这是 var 提升的经典坑：
    提升的只是 undefined，不是对象本身）。 */
 try { window.SECPANEL = SECPANEL; } catch (e) {}
+/* ============================================================
+   切平面参数浮窗 CUTPANEL（2026-11-17 整合自《结构运算一面页》§2）
+   ------------------------------------------------------------
+   单一来源：浮窗本身不存 z₀/tanα，一律读写 family 0 的 P.cutZ0 / P.cutA；
+   主面板的 cutZ0/cutA 滑条与本浮窗是两个视图，靠 rebuild() 末尾的
+   CUTPANEL.paint() 与下面的 toMaster() 双向同步 —— 绝不出现两套真值。
+   判据：闭合 ⟺ tan(cutA) ≤ cutZ0²/4，与 family 0 的 f0CutRev() 的
+   span 求交同源（从 q = 1/y² − (水平位移)² = 0 推出），不是拟合、不是自创。
+   只在 family 0 显示；其余族隐藏。
+   ============================================================ */
+var CUTPANEL = (function () {
+  var box = document.getElementById('cutPanel');
+  if (!box) return null;
+  var hd = document.getElementById('cpHd'), tb = document.getElementById('cpBtn'),
+      sum = document.getElementById('cpSum'),
+      zEl = document.getElementById('cpZ0'), tEl = document.getElementById('cpTan'),
+      zV = document.getElementById('cpZ0V'), tV = document.getElementById('cpTanV'),
+      dV = document.getElementById('cpDegV'),
+      cCrit = document.getElementById('cpCrit'), cOver = document.getElementById('cpOver'),
+      rd = document.getElementById('cpRead');
+  var KEY = 'pks.cutpanel.min';
+  function isF0() { return !!(P && FAMS[curFam] && FAMS[curFam].id === 'cutcone'); }
+  function z0of() { return +(P.cutZ0 === undefined ? 1.618034 : P.cutZ0); }
+  function aDeg() { return +(P.cutA === undefined ? 31.7175 : P.cutA); }
+  function tanOf() { return Math.tan(aDeg() * Math.PI / 180); }
+  function critOf(z0) { return z0 * z0 / 4; }
+  function minOf() { return +zEl.min; }
+  function maxOf() { return +tEl.max; }
+  function setTan(v, from) {
+    v = Math.max(0, Math.min(maxOf(), v));
+    P.cutA = Math.atan(v) * 180 / Math.PI;
+    if (from !== 'f0') toMaster();
+  }
+  /* 把 P 的两个值写回主面板滑条（按 data-k 定位，不改结构） */
+  function toMaster() {
+    try {
+      var zs = document.querySelectorAll('#rows [data-k="cutZ0"]'),
+          as = document.querySelectorAll('#rows [data-k="cutA"]');
+      [].forEach.call(zs, function (e) {
+        if (e.tagName === 'INPUT') e.value = P.cutZ0;
+        else e.textContent = fmtVal({dp:4}, P.cutZ0);
+      });
+      [].forEach.call(as, function (e) {
+        if (e.tagName === 'INPUT') e.value = P.cutA;
+        else e.textContent = fmtVal({dp:3}, P.cutA);
+      });
+    } catch (e) {}
+  }
+  function applyMin(min) {
+    if (min) box.classList.add('min'); else box.classList.remove('min');
+    tb.textContent = min ? '展开 ▾' : '收起 ▴';
+    tb.setAttribute('aria-expanded', min ? 'false' : 'true');
+  }
+  var isMin = true;
+  try { var sv = localStorage.getItem(KEY); if (sv === '0') isMin = false; } catch (e) {}
+  applyMin(isMin);
+  tb.addEventListener('click', function (ev) {
+    ev.stopPropagation(); isMin = !isMin; applyMin(isMin);
+    try { localStorage.setItem(KEY, isMin ? '1' : '0'); } catch (e) {}
+  });
+  (function () {
+    var dragging = false, sx = 0, sy = 0, ox = 0, oy = 0, da = {x:0,y:0};
+    hd.addEventListener('pointerdown', function (ev) {
+      if (ev.target === tb) return;
+      da.x = ev.clientX; da.y = ev.clientY;
+      var r = box.getBoundingClientRect();
+      box.style.left = r.left + 'px'; box.style.top = r.top + 'px'; box.style.bottom = 'auto';
+      dragging = true; sx = ev.clientX; sy = ev.clientY; ox = r.left; oy = r.top;
+      hd.classList.add('drag');
+      try { hd.setPointerCapture(ev.pointerId); } catch (e) {}
+    });
+    hd.addEventListener('pointermove', function (ev) {
+      if (!dragging) return;
+      box.style.left = Math.max(4, Math.min(window.innerWidth - 60, ox + ev.clientX - sx)) + 'px';
+      box.style.top = Math.max(4, Math.min(window.innerHeight - 40, oy + ev.clientY - sy)) + 'px';
+    });
+    function up(ev) {
+      if (!dragging) return;
+      dragging = false; hd.classList.remove('drag');
+      try { hd.releasePointerCapture(ev.pointerId); } catch (e) {}
+    }
+    hd.addEventListener('pointerup', up);
+    hd.addEventListener('pointercancel', up);
+    hd.addEventListener('click', function (ev) {
+      if (ev.target === tb) return;
+      if (Math.abs(ev.clientX - da.x) + Math.abs(ev.clientY - da.y) > 4) return;
+      isMin = !isMin; applyMin(isMin);
+      try { localStorage.setItem(KEY, isMin ? '1' : '0'); } catch (e) {}
+    });
+  })();
+
+  /* 从 P 读回浮窗（rebuild 末尾会调；主面板改参数也走这条） */
+  function paint() {
+    if (!P) return;
+    box.style.display = isF0() ? '' : 'none';
+    if (!isF0()) return;
+    var z0 = z0of(), tg = tanOf(), crit = critOf(z0), deg = aDeg();
+    if (document.activeElement !== zEl) zEl.value = Math.max(minOf(), Math.min(+zEl.max, z0));
+    if (document.activeElement !== tEl) tEl.value = Math.max(0, Math.min(maxOf(), tg));
+    zV.textContent = z0.toFixed(4);
+    tV.textContent = tg.toFixed(4);
+    dV.textContent = deg.toFixed(2);
+    sum.textContent = 'z₀ ' + z0.toFixed(3) + ' · tanα ' + tg.toFixed(3);
+    var ratio = crit > 1e-12 ? tg / crit : (tg > 1e-12 ? Infinity : 0);
+    var closed = tg <= crit + 1e-9;
+    var tip = Math.abs(tg - crit) < 1e-4;
+    var lines = [
+      'z₀ = ' + z0.toFixed(4) + '   tanα = ' + tg.toFixed(4) + '   α = ' + deg.toFixed(2) + '°',
+      '临界 tanα = z₀²/4 = ' + crit.toFixed(4) + '（α临界 = ' + (Math.atan(crit)*180/Math.PI).toFixed(2) + '°）',
+      '比值 tanα / 临界 = ' + (isFinite(ratio) ? ratio.toFixed(4) : '∞'),
+      tip ? '⇒ 正好顶到临界：判别式二重根 ⇒ R尖/R钝 = 0（尖点/水滴）'
+          : (closed ? '⇒ tanα ≤ z₀²/4 ⇒ 截面闭合（一头尖一头钝的卵形）'
+                    : '⇒ tanα > z₀²/4 ⇒ 底部断开（开口曲线，不是蛋）')
+    ];
+    rd.textContent = lines.join('\n');
+    rd.classList.toggle('hit', !closed || tip);
+  }
+
+  function commit() {
+    if (!isF0()) return;
+    if (cCrit.checked) setTan(critOf(z0of()));       /* 顶到临界随 z₀ 联动 */
+    else if (!cOver.checked && tanOf() > critOf(z0of())) setTan(critOf(z0of()));
+    rebuild();                                       /* 更新 3D + 主读数，末尾会调 paint() */
+    toMaster(); paint();
+  }
+  zEl.addEventListener('input', function () {
+    P.cutZ0 = +this.value;
+    commit();
+  });
+  tEl.addEventListener('input', function () {
+    setTan(+this.value);
+    commit();
+  });
+  cCrit.addEventListener('change', function () {
+    if (this.checked) setTan(critOf(z0of()));
+    commit();
+  });
+  cOver.addEventListener('change', function () {
+    if (!this.checked && tanOf() > critOf(z0of())) setTan(critOf(z0of()));
+    commit();
+  });
+  paint();
+  return { paint: paint, sync: paint };
+})();
+try { window.CUTPANEL = CUTPANEL; } catch (e) {}
 /* 剖面膜：ax=1/2 是「刀切出来的透镜」，ax=3 是「一个圆」。
    两者都直接从子午线样本算 —— 半宽 √(r²−d²)，不是估算、不是缩放贴图。 */
 function buildF0SecFace(ax,d,force){
@@ -17206,6 +17377,7 @@ function rebuild(){
      否则会出现"浮窗还写着 zy 面已切，实际屏上是整颗"的双口径。
      首次 rebuild 时 SECPANEL 还没定义，所以必须判存在。 */
   if(window.SECPANEL && SECPANEL.paint)SECPANEL.paint();
+  if(window.CUTPANEL && CUTPANEL.paint)CUTPANEL.paint();
 }
 
 /* UI */
@@ -17364,6 +17536,7 @@ function buildUI(){
        在指数律叫「指数强度」），标签必须跟着律走，否则屏幕上写的是另一档的名字。 */
     sp.textContent=(typeof p.label==='function')?p.label(P):p.label;
     var bv=document.createElement('b');bv.textContent=fmtVal(p,P[p.k]);
+    bv.setAttribute('data-k',p.k);
     lb.appendChild(sp);lb.appendChild(bv);
     var inp=document.createElement('input');
     /* min / max 允许写成函数：拉瓦尔族的 N 滑条下限要跟着「N 起始值」走
@@ -17372,6 +17545,7 @@ function buildUI(){
     inp.min=(typeof p.min==='function')?p.min(P):p.min;
     inp.max=(typeof p.max==='function')?p.max(P):p.max;
     inp.step=p.step;inp.value=P[p.k];
+    inp.setAttribute('data-k',p.k);
     d.appendChild(lb);d.appendChild(inp);rows.appendChild(d);
     bindValEdit(f,p,bv,inp);   /* 双击读数即可输入（铁律 106） */
     inp.addEventListener('input',function(){
@@ -18833,13 +19007,17 @@ var WV_COL = {red: 0xb03021, blue: 0x2b6cb0, green: 0x1c7a3e, purple: 0x7b3fa0};
 
 /* y 的 term₁ + term₂ —— 源码 y_fun 的括号结构原样搬，不化简（化简就查不出抄错） */
 function wvEggTerm(t, b, k, m){
+  /* 等价改写（原式含 1/k，k→0 时是 0/0）：
+       t1 = −S(dp−d0)/(2k) = −4S/(dp+d0)              ← 分子有理化
+       t2 = (k²+1)(dt−d0)/(2kS) = 2(k²+1)(1−cos t)/(S(dt+d0))
+     ⇒ k=0 处直接可算，极限 t1=−2/b、t2=(1−cos t)/b（曲线退化成圆）。
+     这样「k 随进度归零」才不会在末点炸掉。 */
   var S  = Math.sqrt(1 + k*k);
   var d0 = Math.sqrt(Math.max(0, b*b - 4*k));
   var dp = Math.sqrt(Math.max(0, b*b + 4*k));       /* b²−4k·cos π = b²+4k */
   var dt = Math.sqrt(Math.max(0, b*b - 4*k*Math.cos(t)));
-  var t1 = -((S*(-d0 + dp))/(2*k));
-  var t2 = (1/(2*S))*(((k*k - 1)/k)*b + ((k*k + 1)/k)*dt)
-         - ((b*(k*k - 1) + d0*(1 + k*k))/(2*k*S));
+  var t1 = -4*S/(dp + d0 + 1e-12);
+  var t2 = 2*(k*k + 1)*(1 - Math.cos(t))/(S*(dt + d0 + 1e-12));
   return m*t1 + t2;
 }
 
@@ -18867,16 +19045,24 @@ function wvHue(k, n){
 function wvSampleA(P){
   var N = Math.max(1, Math.round(P.wanN));
   var k = P.wanK, b = P.wanB, m = P.wanM, a = P.wanA, amp = P.wanAmp;
+  /* k 随进度：0=恒定（原码）；1=线性归零；2=幂律归零。
+     kCri=1 时起始取临界 b²/4（μ=1，钝端也收成尖点）——这是「蛋形→圆」的起点。 */
+  var kz = P.wanKZero|0, kExp = Math.max(0.2, +P.wanKExp || 1);
+  var kStart = ((P.wanKCri|0) === 1 && kz !== 0) ? b*b/4 : k;
   var tMin = TAU/(N + 1), tMax = TAU + TAU*N;
   var n = Math.max(120, Math.min(4000, Math.round(P.wanPts)));
   var total = (P.wanSign ? 1 : -1)*N*P.wanDeg;      /* 原码 total_rotation_degrees = ±user_num*spiral_deg */
-  var xa = [], ya = [], xb = [], yb = [], i, t, D, rot, dec, c, s, u, v, p1, p2;
+  var xa = [], ya = [], xb = [], yb = [], i, t, D, rot, dec, c, s, u, v, p1, p2, prog, kNow;
   for (i = 0; i < n; i++){
     t = tMin + (tMax - tMin)*i/(n - 1);
-    D = b*b - 4*k*Math.cos(t);
+    prog = i/(n - 1);
+    kNow = kStart;
+    if (kz === 1) kNow = kStart*(1 - prog);
+    else if (kz === 2) kNow = kStart*Math.pow(1 - prog, kExp);
+    D = b*b - 4*kNow*Math.cos(t);
     if (!(D > 0)){ xa.push(NaN); ya.push(NaN); xb.push(NaN); yb.push(NaN); continue; }
     u = a*(2*Math.sin(t)/(b + Math.sqrt(D)));          /* x_fun */
-    v = a*wvEggTerm(t, b, k, m);                        /* y_fun */
+    v = a*wvEggTerm(t, b, kNow, m);                     /* y_fun */
     rot = total*i/(n - 1)*Math.PI/180;
     dec = P.wanDecay ? 1/((1 + t/TAU)*Math.log(N + 1)) : 1;
     c = Math.cos(rot); s = Math.sin(rot);
@@ -19478,7 +19664,8 @@ var WAN_FAM = {
     if ((P.wanMode|0) === 0)
       return '万字符 · N=' + Math.round(P.wanN) + ' · ' + P.wanDeg + '°/层 · ' +
         Math.round(P.wanPolar) + ' 份 × ' + (360/Math.max(1, Math.round(P.wanPolar))).toFixed(1) + '°' +
-        (P.wanDecay ? ' · 对数衰减' : ' · 无衰减');
+        (P.wanDecay ? ' · 对数衰减' : ' · 无衰减') +
+        ((P.wanKZero|0) ? (' · k' + ((P.wanKCri|0) ? ('=' + (P.wanB*P.wanB/4).toFixed(3) + '→0') : '→0')) : '');
     if ((P.wanMode|0) === 2)
       return '3D 双曲线 · ' + WV_LAW_NAME[P.wanLaw|0] + ' · N=' + Math.round(P.wanN) +
         ' · ' + P.wanDeg + '°/圈 · ' + Math.round(P.wanPolar) + ' 份' +
@@ -19568,6 +19755,20 @@ var WAN_FAM = {
       when:function(P){return (P.wanMode|0)===0;}},
     {k:'wanK', label:'k（=tanα 斜切角 · 闭合条件 |k| ≤ b²/4）· ⚠ 实测只改整体尺度，长宽比仅动 ±13%；要改胖瘦请切 D 档用 q',
      min:0.02, max:1.2, step:0.005, dp:3, when:function(P){return (P.wanMode|0)===0;}},
+    {k:'wanKZero', label:'k 随进度归零 ⇒ 起始蛋形、末端圆（对数衰减之外的第二条"越往里越淡"）',
+     type:'choice', opts:[
+      {v:0, t:'★ 关（原码：k 恒定，蛋形一路到底）'},
+      {v:1, t:'线性归零　k = k₀·(1−u)'},
+      {v:2, t:'幂律归零　k = k₀·(1−u)^p'}],
+     when:function(P){return (P.wanMode|0)===0;}},
+    {k:'wanKCri', label:'起始 k 取临界 b²/4（μ=1 · 钝端也收成尖点 · 最"尖"的蛋）',
+     type:'choice', opts:[
+      {v:0, t:'用上面 k 滑条的值'},
+      {v:1, t:'★ 取临界 k=b²/4'}],
+     when:function(P){return (P.wanMode|0)===0 && (P.wanKZero|0)!==0;}},
+    {k:'wanKExp', label:'归零幂律指数 p（越小 ⇒ 越早变圆；p=1 与线性同）',
+     min:0.3, max:4, step:0.05, dp:2,
+     when:function(P){return (P.wanMode|0)===0 && (P.wanKZero|0)===2;}},
     {k:'wanB', label:'b（=z₀ 切割高度）· ⚠ 同上是尺度参数；它让蛋整体放大 7.5 倍，长宽比几乎不变',
      min:0.6, max:3.0, step:0.005, dp:3, when:function(P){return (P.wanMode|0)===0;}},
     {k:'wanM', label:'m（y 的 term₁ 权重 · 原码 2/3）',
@@ -19638,12 +19839,16 @@ var WAN_FAM = {
         wanN:5, wanDeg:12, wanPolar:4, wanRot0:0, wanSign:1, wanCurve:0,
         wanLaw:0, wanShiftR:0, wanZon:1, wanZfit:1, wanZk:1,
         wanDecay:1, wanK:2/3, wanB:5/3, wanM:2/3, wanAmp:1, wanA:2*Math.PI,
+        wanKZero:0, wanKCri:1, wanKExp:1,
         wanZ1:1, wanQ:2,
         wanCW:8, wanCCW:13, wanPhCW:45, wanPhCCW:20, wanMatch:1, wanExtra:0, wanPhX:60,
         wanGrow:0, wanShift:16, wanTheta:360, wanPts:900, wanTube:1, wanPx:2.0},
   build: wvBuild, read: wvRead, prof: wvProf, zAxis: 'z',
   empty: '这一组参数画不出实点（A 族看 b²−4k cos t ≤ 0 → 把 k 调小或 b 调大；D 族看 q 是否 > 1）',
   presets: [
+    {t:'★ 蛋形→圆：起临界 k=b²/4，随圈线性归零（本页新增）',
+     v:{wanBlend:0, wanMode:0, wanPolar:4, wanDeg:12, wanN:5, wanDecay:1,
+        wanKZero:1, wanKCri:1, wanTube:1, wanPx:2.0}},
     {t:'★ 万字符 · 四组 90°（N=5 · 12°/层 · 对数衰减）',
      v:{wanBlend:0, wanMode:0, wanPolar:4, wanDeg:12, wanN:5, wanDecay:1, wanTube:1, wanPx:2.0}},
     {t:'★ 万字符 · 三组 120°（原码 polar_array=3）',

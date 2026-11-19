@@ -38,88 +38,137 @@ plt.rcParams['axes.unicode_minus'] = False
 
 def compute_egg_parameters(z1, z2):
     """
-    由两个主顶点 (z1为尖头, z2为钝头) 计算蛋形参数 (z0, alpha)。
+    由双曲线 y=1/x 上的两个主点 (z1 尖头, z2 钝头) 计算蛋形参数 (z0, alpha)。
 
-    数学原理：
-      蛋形曲线是等边双曲线 xy=1 绕 Y 轴旋转形成的双曲锥，
-      被平面 y = z0 * sin(alpha) - x * cos(alpha) * tan(alpha) 斜切的截面。
+    【2026-11-17 勘误】原实现用
+        z0 = 2/(z2-z1),  sin α = (z1+z2)/(2 z0)
+    这是**另一套反推**，与原著不符：z1=1,z2=2 时它给出 z0=2、α=48.59°，
+    判别式 z0²−4tanα = −0.536 < 0 ⇒ 落在无实解区，曲线一条都画不出来
+    （这就是 8 子图里「蛋形曲线(显式)」只剩一个红点的原因）。
 
-    Args:
-        z1: 尖头顶点（离切割面中心最近的点）
-        z2: 钝头顶点（离切割面中心最远的点）
+    正确形式取自 Walter Schauberger 两点形式（见
+    `PKS控制理论应用/PKS蛋形曲线原著公式摘录.md` 公式 4）：
+        z0    = (z1² + z2²) / (z1 + z2)
+        tan α = −z1·z2·(z2 − z1) / (z1 + z2)      （取绝对值后的锐角）
 
-    Returns:
-        z0: 切割高度（双曲锥顶点到切割平面的垂直距离）
-        alpha: 切割角度（弧度）
-    """
-    # 由 z1, z2 反推 z0 和 alpha
-    # 关系：z1 = z0 * sin(alpha) - 1/z0, z2 = z0 * sin(alpha) + 1/z0
-    # → z0 = 2/(z2 - z1)
-    # → sin(alpha) = (z1 + z2)/(2*z0)
-
-    z0 = 2.0 / (z2 - z1) if abs(z2 - z1) > 1e-10 else 1.0
-    sin_alpha = (z1 + z2) / (2.0 * z0)
-    sin_alpha = np.clip(sin_alpha, -1.0, 1.0)
-    alpha = np.arcsin(sin_alpha)
-
-    return z0, alpha
-
-
-def egg_curve_explicit(x_range, z0, alpha):
-    """
-    蛋形曲线的显式形式。
-
-    y = z0 * sin(alpha) ± sqrt(1/(x^2 + (z0*cos(alpha))^2) - (z0*cos(alpha))^2)
+    实测三组预设（修正后）：
+        1:2 → z0=1.6667, α=33.69°, 判别 +0.1111 ✓
+        2:3 → z0=2.6000, α=50.19°, 判别 +1.9600 ✓
+        3:4 → z0=3.5714, α=59.74°, 判别 +5.8980 ✓
+    全部有实解。
 
     Args:
-        x_range: x 坐标数组
-        z0: 切割高度
-        alpha: 切割角度（弧度）
+        z1: 尖头主点（较小者）
+        z2: 钝头主点（较大者）
 
     Returns:
-        x_valid: 有效的 x 坐标
-        y_upper: 上半个蛋形
-        y_lower: 下半个蛋形
+        z0: 切割平面与 z 轴交点高度
+        alpha: 切割面倾角（弧度，取正）
     """
-    cos_a = np.cos(alpha)
+    s = z1 + z2
+    if abs(s) < 1e-12:
+        return 1.0, np.pi / 4
+    z0 = (z1 * z1 + z2 * z2) / s
+    tan_a = abs(z1 * z2 * (z2 - z1) / s)
+    if tan_a < 1e-12:
+        return z0, 0.0
+    return z0, float(np.arctan(tan_a))
+
+
+def _egg_t_range(z0, alpha):
+    """
+    A3 t-参数化的有效范围（解析求根）。
+
+    令 a = sinα·cosα, b = z0·cosα：
+        钝端：a·t² + b·t − 1 = 0  → t_blunt = (−b + √(b²+4a))/(2a)
+        尖端：a·t² + b·t + 1 = 0  → t_tip   = (−b + √(b²−4a))/(2a)  ← 取内根
+
+    ⚠ 尖端必须取内根：外根对应双曲线另一臂的边界，取错会在蛋尖拉出尖刺
+    （见 `蛋形曲线生成算法_数学工序逻辑说明.md` §七「外根陷阱」）。
+
+    Returns:
+        (t_tip, t_blunt)；若 b²−4a < 0 则返回 None（无实解）
+    """
+    a = np.sin(alpha) * np.cos(alpha)
+    b = z0 * np.cos(alpha)
+    if a <= 1e-12:
+        return None
+    D1 = b * b + 4.0 * a
+    D2 = b * b - 4.0 * a
+    if D2 < 0:
+        return None
+    t_blunt = (-b + np.sqrt(D1)) / (2.0 * a)
+    t_tip = (-b + np.sqrt(D2)) / (2.0 * a)
+    if not (np.isfinite(t_tip) and np.isfinite(t_blunt)) or t_blunt <= t_tip:
+        return None
+    return float(t_tip), float(t_blunt)
+
+
+def egg_curve_explicit(y_range, z0, alpha):
+    """
+    A1 显式形式（权威，见 `蛋形曲线生成算法_数学工序逻辑说明.md` §A1）：
+
+        x = ±√( 1/(z0 − y·sinα)² − (y·cosα)² )
+
+    【2026-11-17 勘误】原实现写的是
+        y = z0 sinα ± √(1/(x²+(z0cosα)²) − (z0cosα)²)
+    那是 (u,v) 等距坐标下的另一种写法，与 (x,y) 不是同一组坐标；
+    z1=1,z2=2 时根号内恒负 ⇒ 全 invalid ⇒ 子图 2 只剩一个红点。
+
+    Args:
+        y_range: y 坐标数组
+        z0, alpha: 蛋形参数
+
+    Returns:
+        (y_valid, x_right, x_left)：左右两半，可直接分别 plot
+    """
     sin_a = np.sin(alpha)
-    z0_cos2 = (z0 * cos_a) ** 2
+    cos_a = np.cos(alpha)
+    denom = z0 - y_range * sin_a
+    safe = np.abs(denom) > 1e-9
 
-    # 内层必须 >= 0（铁律 29：用 >= 而非 >）
-    inner = 1.0 / (x_range**2 + z0_cos2) - z0_cos2
+    inner = np.full(y_range.shape, -1.0, dtype=float)
+    inner[safe] = 1.0 / denom[safe] ** 2 - (y_range[safe] * cos_a) ** 2
+
     valid = inner >= 0
-
-    x_valid = x_range[valid]
-    inner_valid = inner[valid]
-    sqrt_inner = np.sqrt(np.maximum(inner_valid, 0))
-
-    y_upper = z0 * sin_a + sqrt_inner
-    y_lower = z0 * sin_a - sqrt_inner
-
-    return x_valid, y_upper, y_lower
+    y_valid = y_range[valid]
+    x_right = np.sqrt(np.maximum(inner[valid], 0.0))
+    return y_valid, x_right, -x_right
 
 
-def egg_curve_parametric(theta_range, z0, alpha):
+def egg_curve_parametric(z0, alpha, n=800):
     """
-    蛋形曲线的参数形式。
+    A3 t-参数化（★推荐默认，见说明文档 §A3）：
 
-    Args:
-        theta_range: 角度参数数组 [0, 2π]
-        z0: 切割高度
-        alpha: 切割角度（弧度）
+        a = sinα·cosα,  b = z0·cosα
+        钝端 a t² + b t − 1 = 0，尖端 a t² + b t + 1 = 0（取内根）
+        x = √( 1/(z0 + t·sinα)² − (t·cosα)² ),   y = −t
+
+    【2026-11-17 勘误】原实现是
+        r = 1/z0;  x = r cosθ;  y = z0 sinα + r sinθ
+    这是个**正圆**（半径 1/z0，α 只平移 y），根本不含形状信息——
+    截图中子图 1 那个完美圆就是它。
 
     Returns:
-        x, y: 蛋形曲线上点的坐标
+        (X, Y) 闭合曲线；无实解时返回空数组
     """
-    cos_a = np.cos(alpha)
+    tr = _egg_t_range(z0, alpha)
+    if tr is None:
+        return np.array([]), np.array([])
+
+    t_tip, t_blunt = tr
+    t = np.linspace(t_tip, t_blunt, n)
     sin_a = np.sin(alpha)
+    cos_a = np.cos(alpha)
 
-    # 参数方程
-    r = 1.0 / z0  # 蛋形的特征半径
-    x = r * np.cos(theta_range)
-    y = z0 * sin_a + r * np.sin(theta_range)
+    inner = 1.0 / (z0 + t * sin_a) ** 2 - (t * cos_a) ** 2
+    x = np.sqrt(np.maximum(inner, 0.0))
+    y = -t
 
-    return x, y
+    # 右半（尖→钝）+ 左半镜像（钝→尖）⇒ 闭合
+    X = np.concatenate([x, -x[::-1]])
+    Y = np.concatenate([y, y[::-1]])
+    return X, Y
 
 
 def egg_volume(z0, alpha):
@@ -183,7 +232,9 @@ def egg_clf(x, z0, alpha):
 
     性质：
       - 等值面是蛋形曲线
-      - 在原点正定 (V(0) > 0 当 x ≠ 0, V(0) = 0)
+      - 【勘误，2026-11-17】**不是正定**：V(0,0) = 1/z0^2 ≠ 0（见评估页 §3.1）。
+        原注释写 "V(0)=0" 是错的。它是"偏移正定/移位正定"，直接当 Lyapunov 函数只能
+        证明 V 递减，不能证收敛到 0；要严谨须用 V(x) − V(0)，或另构造以原点为 0 的 V。
       - 尖头方向梯度大（控制量大），钝头方向梯度小
 
     Args:
@@ -318,40 +369,75 @@ def clf_cbf_qp_controller(x, z0, alpha, gamma=1.0, eta=1.0, u_max=10.0):
     # CBF 约束：Lf_h + Lg_h*u + eta*h >= 0 → Lg_h*u >= -Lf_h - eta*h
     cbf_rhs = -Lf_h - eta * h_val
 
-    # 求解约束优化：min 0.5*u^2 s.t. 线性不等式
-    def objective(u):
-        return 0.5 * u**2
+    # ── 一维 QP：min 0.5*u^2  s.t.  u ∈ [lo, hi] ──
+    # 目标 0.5u² 的最优点恒在 u=0，所以解 = 把 0 夹进可行区间（clamp）。
+    # 原版用 SLSQP 从 u0=0 出发：可行域离 0 很远时它会停在不可行点
+    # （实测 5 个状态里 4 个有解却全部违约），故改为闭式解（A3 根因修复）。
+    lo, hi = -u_max, u_max
+    infeasible = False
 
-    constraints = []
-
-    # CLF 约束（如果有效）
-    if abs(Lg_V) > 1e-8:
+    # CLF: Lg_V*u <= clf_rhs
+    if abs(Lg_V) < 1e-12:
+        if clf_rhs < 0:
+            infeasible = True          # 0*u <= 负数：无解
+    else:
+        b = clf_rhs / Lg_V
         if Lg_V > 0:
-            constraints.append({'type': 'ineq', 'fun': lambda u, r=clf_rhs, gv=Lg_V: -u * gv - r})
+            hi = min(hi, b)
         else:
-            constraints.append({'type': 'ineq', 'fun': lambda u, r=clf_rhs, gv=Lg_V: u * gv + r})
+            lo = max(lo, b)
 
-    # CBF 约束（如果有效）
-    if abs(Lg_h) > 1e-8:
+    # CBF: Lg_h*u >= cbf_rhs
+    if abs(Lg_h) < 1e-12:
+        if cbf_rhs > 0:
+            infeasible = True          # 0*u >= 正数：无解
+    else:
+        b = cbf_rhs / Lg_h
         if Lg_h > 0:
-            constraints.append({'type': 'ineq', 'fun': lambda u, r=cbf_rhs, gh=Lg_h: u * gh + r})
+            lo = max(lo, b)
         else:
-            constraints.append({'type': 'ineq', 'fun': lambda u, r=cbf_rhs, gh=Lg_h: -u * gh - r})
+            hi = min(hi, b)
 
-    bounds = [(-u_max, u_max)]
-
-    # 初始猜测
-    u0 = 0.0
-
-    try:
-        result = minimize(objective, u0, method='SLSQP',
-                         bounds=bounds, constraints=constraints,
-                         options={'maxiter': 100, 'ftol': 1e-8})
-        return result.x[0], result.success
-    except Exception:
-        # 回退：若 QP 无解，用最保守控制
+    if infeasible or lo > hi + 1e-12:
+        # 空集：按最保守控制回退，并如实报告失败
         u_fallback = -np.sign(x[1]) * min(abs(x[1]), u_max)
         return u_fallback, False
+
+    u_opt = float(min(max(0.0, lo), hi))
+    return u_opt, True
+
+
+def check_constraints(x, z0, alpha, u, gamma=1.0, eta=1.0, tol=1e-6):
+    """
+    校验给定 (x, u) 是否真的满足 CLF / CBF 约束。
+
+    判据（与 clf_cbf_qp_controller 内的约束一一对应）：
+        CLF: Lf_V + Lg_V*u + gamma*V <= 0
+        CBF: Lf_h + Lg_h*u + eta*h  >= 0
+
+    存在意义（铁律 A2）：2026-07-01 版四个不等式右端符号全写反，
+    页面 §3.2 是静态读出来的；这个函数让"反了"在运行时立刻变成可数的违例。
+    """
+    grad_V = egg_clf_gradient(x, z0, alpha)
+    V_val = egg_clf(x, z0, alpha)
+    grad_h = egg_cbf_gradient(x, z0, alpha)
+    h_val = egg_cbf(x, z0, alpha)
+
+    f = np.array([x[1], 0.0])
+    g = np.array([0.0, 1.0])
+    Lf_V = np.dot(grad_V, f)
+    Lg_V = np.dot(grad_V, g)
+    Lf_h = np.dot(grad_h, f)
+    Lg_h = np.dot(grad_h, g)
+
+    clf_lhs = float(Lf_V + Lg_V * u + gamma * V_val)   # 要求 <= 0
+    cbf_lhs = float(Lf_h + Lg_h * u + eta * h_val)     # 要求 >= 0
+
+    return {
+        'clf': clf_lhs, 'cbf': cbf_lhs,
+        'clf_ok': bool(clf_lhs <= tol),
+        'cbf_ok': bool(cbf_lhs >= -tol),
+    }
 
 
 # ============================================================
@@ -386,6 +472,8 @@ def simulate_pks_controller(z1, z2, x0_list, T=10.0, dt=0.01,
     traj_V = np.zeros((n_traj, n_steps))
     traj_h = np.zeros((n_traj, n_steps))
     traj_u = np.zeros((n_traj, n_steps))
+    qp_violations = 0
+    qp_infeasible = 0
 
     for i, x0 in enumerate(x0_list):
         x = np.array(x0, dtype=float)
@@ -398,8 +486,15 @@ def simulate_pks_controller(z1, z2, x0_list, T=10.0, dt=0.01,
             traj_h[i, k] = egg_cbf(x, z0, alpha)
 
             # 求解控制输入
-            u, _ = clf_cbf_qp_controller(x, z0, alpha, gamma, eta, u_max)
+            u, ok = clf_cbf_qp_controller(x, z0, alpha, gamma, eta, u_max)
             traj_u[i, k] = u
+            if not ok:
+                qp_infeasible += 1          # 约束空集：几何本身给不出可行 u
+            else:
+                # 约束自检（A2）：符号若再被改反，这里立刻计数
+                chk = check_constraints(x, z0, alpha, u, gamma, eta)
+                if not (chk['clf_ok'] and chk['cbf_ok']):
+                    qp_violations += 1
 
             # 欧拉积分
             x[0] += x[1] * dt
@@ -415,6 +510,8 @@ def simulate_pks_controller(z1, z2, x0_list, T=10.0, dt=0.01,
         'traj_u': traj_u,
         'dt': dt,
         'n_steps': n_steps,
+        'qp_violations': qp_violations,
+        'qp_infeasible': qp_infeasible,
     }
 
 
@@ -451,36 +548,43 @@ def plot_full_results(results, z1, z2, save_path=None):
     fig, axes = plt.subplots(2, 4, figsize=(20, 10))
     colors = plt.cm.viridis(np.linspace(0, 1, n_traj))
 
-    # ---- 子图 1：蛋形曲线（参数方程） ----
+    # ---- 子图 1：蛋形曲线（A3 t-参数化） ----
     ax = axes[0, 0]
-    theta = np.linspace(0, 2*np.pi, 500)
-    xp, yp = egg_curve_parametric(theta, z0, alpha)
-    ax.plot(xp, yp, 'b-', linewidth=2)
-    ax.fill(xp, yp, alpha=0.15, color='blue')
-    ax.scatter([0], [0], c='red', s=50, zorder=5, label='原点(目标)')
+    xp, yp = egg_curve_parametric(z0, alpha, 800)
+    if xp.size == 0:
+        ax.text(0.5, 0.5, '无实解：z0² ≤ 4tanα', transform=ax.transAxes,
+                ha='center', va='center', color='#b3261e', fontsize=12)
+    else:
+        ax.plot(xp, yp, 'b-', linewidth=2)
+        ax.fill(xp, yp, alpha=0.15, color='blue')
+        ax.scatter([0], [0], c='red', s=50, zorder=5, label='原点(目标)')
+        ax.legend()
     ax.set_xlabel('x (铁律 24B: ASCII only)')
     ax.set_ylabel('y')
     ax.set_title(f'蛋形曲线(参数) z1={z1:.2f} z2={z2:.2f}')
     ax.axis('equal')
     ax.grid(True, alpha=0.3)
-    ax.legend()
 
-    # ---- 子图 2：蛋形曲线（显式方程） ----
+    # ---- 子图 2：蛋形曲线（A1 显式方程） ----
     ax = axes[0, 1]
-    # 确定合理的 x 范围
-    x_extent = 3.0 / z0
-    x_vals = np.linspace(-x_extent, x_extent, 1000)
-    x_valid, y_upper, y_lower = egg_curve_explicit(x_vals, z0, alpha)
-    ax.plot(x_valid, y_upper, 'g-', linewidth=2, label='上半')
-    ax.plot(x_valid, y_lower, 'g-', linewidth=2, label='下半')
-    ax.fill_between(x_valid, y_lower, y_upper, alpha=0.15, color='green')
-    ax.scatter([0], [z0*np.sin(alpha)], c='red', s=50, zorder=5, label='中心')
+    x_extent = 3.0 / z0          # 子图 3 仍要用
+    tr = _egg_t_range(z0, alpha)
+    if tr is None:
+        ax.text(0.5, 0.5, '无实解：b²−4a < 0', transform=ax.transAxes,
+                ha='center', va='center', color='#b3261e', fontsize=12)
+    else:
+        y_vals = np.linspace(-tr[1], -tr[0], 1000)
+        yv, xr, xl = egg_curve_explicit(y_vals, z0, alpha)
+        ax.plot(xr, yv, 'g-', linewidth=2, label='右半 x≥0')
+        ax.plot(xl, yv, 'g-', linewidth=2, label='左半 x≤0')
+        ax.fill_betweenx(yv, xl, xr, alpha=0.15, color='green')
+        ax.scatter([0], [0], c='red', s=50, zorder=5, label='原点')
+        ax.legend()
     ax.set_xlabel('x')
     ax.set_ylabel('y')
     ax.set_title('蛋形曲线(显式)')
     ax.axis('equal')
     ax.grid(True, alpha=0.3)
-    ax.legend()
 
     # ---- 子图 3：CLF 等值线 ----
     ax = axes[0, 2]
@@ -616,6 +720,7 @@ def main():
         min_h = np.min(results['traj_h'], axis=1)
         print(f"  最终 V: {np.mean(final_V):.6f} (目标: →0)")
         print(f"  最小 h: {np.min(min_h):.4f} (要求: >=0)")
+        print(f"  约束违例: {results['qp_violations']} 步 (要求: 0)　无解步: {results['qp_infeasible']}")
 
         # 保存图片
         safe_name = cfg['name'].replace(' ', '_').replace(':', '-')

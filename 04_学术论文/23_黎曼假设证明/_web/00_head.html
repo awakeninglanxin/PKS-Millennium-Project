@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>黎曼假设 · 临界线、算术之墙与一次诚实的失败</title>
+<style>
+  :root{
+    --ink:#1a1f24; --ink2:#3d4750; --muted:#79828b;
+    --paper:#fbfaf7; --card:#ffffff; --line:#e4dfd5; --line2:#efeae1;
+    --crimson:#9b1c31; --crimson-soft:#fdf3f4; --crimson-line:#e8c9ce;
+    --teal:#0e6b63; --teal-soft:#eef7f5; --teal-line:#bfddd8;
+    --amber:#9a6710; --amber-soft:#fdf6e7; --amber-line:#ecd9ac;
+    --navy:#1f3a5f; --navy-soft:#eef2f8;
+    --shadow:0 1px 2px rgba(26,31,36,.05),0 6px 20px rgba(26,31,36,.04);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    font-size:15.5px;line-height:1.78;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{display:grid;grid-template-columns:238px minmax(0,1fr);gap:48px;
+        max-width:1260px;margin:0 auto;padding:0 30px}
+  /* ---------- 目录 ---------- */
+  nav.toc{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;
+          padding:34px 0 40px;font-size:12.8px;line-height:1.55;
+          border-right:1px solid var(--line2)}
+  nav.toc .brand{font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--crimson);
+                 text-transform:uppercase;margin-bottom:2px}
+  nav.toc .sub{color:var(--muted);font-size:11.5px;margin-bottom:18px;padding-bottom:14px;
+               border-bottom:1px solid var(--line2)}
+  nav.toc a{display:block;color:var(--ink2);text-decoration:none;padding:4.5px 0 4.5px 12px;
+            border-left:2px solid transparent;transition:.15s}
+  nav.toc a:hover{color:var(--crimson);border-left-color:var(--crimson-line);background:#faf6f4}
+  nav.toc a.on{color:var(--crimson);border-left-color:var(--crimson);font-weight:600;background:#fbf3f2}
+  nav.toc a .n{display:inline-block;width:20px;color:var(--muted);font-variant-numeric:tabular-nums}
+  nav.toc a.on .n{color:var(--crimson)}
+  nav.toc .grp{margin-top:16px;padding-top:12px;border-top:1px solid var(--line2);
+               color:var(--muted);font-size:11px;letter-spacing:.12em;padding-left:12px}
+  /* ---------- 正文 ---------- */
+  main{max-width:948px;padding:54px 0 140px;min-width:0}
+  h1{font-size:35px;line-height:1.28;letter-spacing:-.01em;margin:0 0 10px;font-weight:700}
+  .lede{font-size:17px;color:var(--ink2);line-height:1.7;margin:0 0 18px;max-width:820px}
+  .meta{font-size:12.5px;color:var(--muted);line-height:1.9;border-top:1px solid var(--line);
+        border-bottom:1px solid var(--line);padding:10px 0;margin:0 0 30px}
+  .meta b{color:var(--ink2);font-weight:600}
+  h2{font-size:23px;margin:64px 0 14px;line-height:1.35;font-weight:700;
+     scroll-margin-top:18px;display:flex;align-items:baseline;gap:12px}
+  h2 .sec{font-family:Georgia,"Times New Roman",serif;font-size:14px;color:var(--crimson);
+          letter-spacing:.06em;font-weight:600;border:1px solid var(--crimson-line);
+          border-radius:5px;padding:1px 7px;flex:0 0 auto;background:var(--crimson-soft)}
+  h3{font-size:16.5px;margin:32px 0 8px;font-weight:700;color:var(--navy)}
+  h4{font-size:14.5px;margin:22px 0 6px;font-weight:700}
+  p{margin:10px 0}
+  a{color:var(--crimson);text-decoration:none;border-bottom:1px solid var(--crimson-line)}
+  a:hover{border-bottom-color:var(--crimson)}
+  strong{font-weight:700}
+  em{font-style:normal;background:linear-gradient(transparent 62%,#f6e3b8 62%);padding:0 1px}
+  code{font-family:"Cascadia Mono",Consolas,monospace;font-size:.9em;background:#f4f1ea;
+       padding:1px 5px;border-radius:4px;border:1px solid var(--line2)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+        padding:22px 24px;margin:18px 0;box-shadow:var(--shadow)}
+  .card.tight{padding:16px 20px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
+  /* ---------- 徽标 ---------- */
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;
+       border:1px solid;vertical-align:1px;white-space:nowrap;letter-spacing:.02em}
+  .t-bad{color:var(--crimson);background:var(--crimson-soft);border-color:var(--crimson-line)}
+  .t-ok{color:var(--teal);background:var(--teal-soft);border-color:var(--teal-line)}
+  .t-mid{color:var(--amber);background:var(--amber-soft);border-color:var(--amber-line)}
+  .t-open{color:#6b4a00;background:#fff4cf;border-color:#e8d189}
+  .t-navy{color:var(--navy);background:var(--navy-soft);border-color:#cfdcec}
+  /* ---------- 判决块 ---------- */
+  .verdict{border-left:4px solid var(--crimson);background:var(--crimson-soft);
+           border-radius:0 10px 10px 0;padding:14px 18px;margin:18px 0;font-size:14.5px}
+  .verdict.ok{border-left-color:var(--teal);background:var(--teal-soft)}
+  .verdict.mid{border-left-color:var(--amber);background:var(--amber-soft)}
+  .verdict .lab{display:block;font-size:11.5px;letter-spacing:.14em;font-weight:700;
+                color:var(--crimson);margin-bottom:4px}
+  .verdict.ok .lab{color:var(--teal)} .verdict.mid .lab{color:var(--amber)}
+  /* ---------- 表格 ---------- */
+  .tbl{width:100%;border-collapse:collapse;font-size:13.2px;margin:14px 0;line-height:1.55}
+  .tbl th{background:#f3efe7;color:var(--ink2);font-weight:600;text-align:left;
+          padding:8px 10px;border:1px solid var(--line);font-size:12.5px;letter-spacing:.02em}
+  .tbl td{padding:7px 10px;border:1px solid var(--line);vertical-align:top}
+  .tbl tr:nth-child(even) td{background:#fcfbf8}
+  .tbl .num{font-variant-numeric:tabular-nums;font-family:"Cascadia Mono",Consolas,monospace;
+            font-size:12.4px;white-space:nowrap}
+  .tbl .c{text-align:center}
+  .cap{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.65}
+  /* ---------- 图 ---------- */
+  figure{margin:22px 0;padding:0}
+  figure .canvasbox{background:#fff;border:1px solid var(--line);border-radius:12px;
+                    padding:12px 12px 8px;box-shadow:var(--shadow);position:relative}
+  canvas{display:block;width:100%;height:auto;border-radius:6px;touch-action:manipulation}
+  /* 画布左下角的 2D 视图切换 */
+  .vbwrap{position:absolute;left:22px;bottom:22px;display:flex;gap:6px;z-index:4}
+  .vb{font:inherit;font-size:11.6px;padding:3px 10px;border-radius:6px;cursor:pointer;
+      border:1px solid rgba(0,0,0,.14);background:rgba(255,255,255,.93);color:var(--ink2);
+      transition:.15s;backdrop-filter:blur(2px)}
+  .vb:hover{border-color:var(--crimson-line);color:var(--crimson)}
+  .vb.on{background:var(--crimson);color:#fff;border-color:var(--crimson)}
+  figcaption{font-size:12.3px;color:var(--muted);line-height:1.7;margin-top:9px;padding-left:2px}
+  figcaption b{color:var(--ink2)}
+  .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;
+       font-size:12.6px;color:var(--ink2);margin:10px 2px 2px}
+  .ctl label{display:flex;align-items:center;gap:7px}
+  .ctl input[type=range]{width:132px;accent-color:var(--crimson)}
+  .ctl .val{font-family:"Cascadia Mono",Consolas,monospace;font-size:12.2px;
+            color:var(--crimson);min-width:58px;font-variant-numeric:tabular-nums}
+  .btn{font:inherit;font-size:12.4px;padding:3px 11px;border-radius:7px;border:1px solid var(--line);
+       background:#fff;color:var(--ink2);cursor:pointer;transition:.15s}
+  .btn:hover{border-color:var(--crimson-line);color:var(--crimson);background:var(--crimson-soft)}
+  .btn.on{background:var(--crimson);color:#fff;border-color:var(--crimson)}
+  /* ---------- 公式 ---------- */
+  .fml{background:#fbf9f4;border:1px solid var(--line2);border-radius:10px;
+       padding:13px 18px;margin:14px 0;font-family:"Cambria Math",Georgia,"Times New Roman",serif;
+       font-size:16.5px;line-height:2.1;overflow-x:auto;color:#20262c}
+  .fml .no{float:right;color:var(--muted);font-size:12px;font-family:"Segoe UI",sans-serif}
+  .fml i{font-family:"Cambria Math",Georgia,serif}
+  sub,sup{font-size:.72em;line-height:0}
+  .note{font-size:12.8px;color:var(--muted);line-height:1.7}
+  /* ---------- 列表 ---------- */
+  ul,ol{margin:10px 0;padding-left:22px}
+  li{margin:5px 0}
+  .clean{list-style:none;padding-left:0}
+  .clean li{padding-left:22px;position:relative}
+  .clean li:before{content:"·";position:absolute;left:6px;color:var(--crimson);font-weight:700}
+  /* ---------- 摘要卡 ---------- */
+  .status{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0 6px}
+  @media(max-width:860px){.status{grid-template-columns:1fr}}
+  .status .s{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 16px;
+             box-shadow:var(--shadow)}
+  .status .s .k{font-size:11.5px;letter-spacing:.1em;color:var(--muted);margin-bottom:6px}
+  .status .s .v{font-size:18px;font-weight:700;line-height:1.35;margin-bottom:5px}
+  .status .s .d{font-size:12.3px;color:var(--muted);line-height:1.6}
+  /* ---------- 时间线 ---------- */
+  .tl{border-left:2px solid var(--line);margin:18px 0 18px 6px;padding-left:20px}
+  .tl .it{position:relative;margin:0 0 18px}
+  .tl .it:before{content:"";position:absolute;left:-27px;top:7px;width:11px;height:11px;
+                 border-radius:50%;background:#fff;border:2px solid var(--crimson)}
+  .tl .it.ok:before{border-color:var(--teal)}
+  .tl .dt{font-size:11.8px;color:var(--muted);letter-spacing:.04em}
+  .tl .tt{font-weight:700;font-size:14.5px;margin:1px 0 3px}
+  .tl .dd{font-size:13.3px;color:var(--ink2);line-height:1.65}
+  /* ---------- 其余 ---------- */
+  .kpi{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+  .kpi .k{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 14px;min-width:120px}
+  .kpi .k b{display:block;font-size:19px;font-variant-numeric:tabular-nums;line-height:1.3}
+  .kpi .k span{font-size:11.5px;color:var(--muted)}
+  .quote{border-left:3px solid #cfc7b8;padding:4px 0 4px 16px;color:#4a545e;font-size:14px;
+         margin:14px 0;line-height:1.75}
+  .quote .who{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+  .foot{margin-top:70px;padding-top:22px;border-top:1px solid var(--line);font-size:12.4px;color:var(--muted);line-height:1.8}
+  @media(max-width:1080px){
+    .wrap{grid-template-columns:1fr;gap:0;padding:0 20px}
+    nav.toc{display:none}
+    main{max-width:none;padding:36px 0 100px}
+    h1{font-size:29px}
+  }
+  @media print{
+    nav.toc{display:none} .wrap{display:block} main{max-width:none}
+    body{background:#fff;font-size:11pt}
+    .card,figure .canvasbox{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav class="toc" id="toc">
+  <div class="brand">PKS · 23</div>
+  <div class="sub">黎曼假设专题<br>25 份材料 + 一份外部讨论</div>
+  <a href="#s0"><span class="n">0</span>一页结论</a>
+  <a href="#s1"><span class="n">1</span>命题：一句话，二百六十年</a>
+  <a href="#s2"><span class="n">2</span>算术之墙：D–H 判据</a>
+  <a href="#s3"><span class="n">3</span>本项目做过什么：M1–M6</a>
+  <a href="#s4"><span class="n">4</span>复审：五处硬伤</a>
+  <a href="#s5"><span class="n">5</span>数值转向：Weil 正定性</a>
+  <a href="#s6"><span class="n">6</span>物理侧：ζ 的七处出现</a>
+  <a href="#s7"><span class="n">7</span>全网版图与活着的六族</a>
+  <a href="#s8"><span class="n">8</span>临界圆：换一副坐标</a>
+  <a href="#s9"><span class="n">9</span>3D 原型：把吸引子画出来</a>
+  <a href="#s10"><span class="n">10</span>那一跃：几何有没有「不在线上的轨道」</a>
+  <a href="#s11"><span class="n">11</span>路线图与角色重定位</a>
+  <a href="#s12"><span class="n">12</span>自检五问与来源</a>
+  <div class="grp">附录</div>
+  <a href="#a1">A · 文件清单</a>
+  <a href="#a2">B · 复算说明</a>
+</nav>
+
+<main>
+
+<h1>黎曼假设<br>临界线、算术之墙与一次诚实的失败</h1>
+<p class="lede">
+  这个页面把 PKS 项目 23 号目录里的 25 份材料压成一条线：命题是什么、我们当初怎么想、
+  错在哪一步、为什么那一步必错、以及转向之后还剩什么。所有数字都可回溯到具体文件与脚本，
+  没有一处是为了好看补上去的。
+</p>
+<p class="meta">
+  <b>整理日期</b> 2026-11-05 &nbsp;·&nbsp; <b>材料范围</b> <code>04_学术论文/23_黎曼假设证明/</code> 25 项，约 2.5 MB，
+  另加一次外部讨论与两个外部提问（§8–§10，出处见各节）&nbsp;·&nbsp;
+  <b>复算数据</b> 800 个零点（14.1347 – 1183.7128）、6 组 Weil 残差、20 个 Li 系数、
+  一次正性裕度扫描（§5.6，脚本在 <code>_weil/</code>）<br>
+  <b>页面定性</b> 本项目的 M1–M6 <b>不是证明</b>；这是一份 reformulation（重述）加一处错误代换制造的伪矛盾。
+  本页保留它，是因为失败的位置比结论更有信息量。
+</p>
+
+<!-- ==================== §0 ==================== -->
+<h2 id="s0"><span class="sec">§0</span>一页结论</h2>
+
+<div class="status">
+  <div class="s">
+    <div class="k">命题本身</div>
+    <div class="v" style="color:#8a5b00">仍然是开放的</div>
+    <div class="d">数值验证到 |t| ≤ 3.0001753328×10<sup>12</sup>（Platt–Trudgian 2021）；<br>
+      临界线上零点比例的最好结果是 5/12 ≈ 41.7%。</div>
+  </div>
+  <div class="s">
+    <div class="k">本项目 2026 年的尝试</div>
+    <div class="v" style="color:var(--crimson)">重述，不是证明</div>
+    <div class="d">五处硬伤，<b>0/5</b> 可以打补丁救活；<br>其中两处是承重墙（对象错配、无算术输入）。</div>
+  </div>
+  <div class="s">
+    <div class="k">现在的位置</div>
+    <div class="v" style="color:var(--teal)">数值贡献者</div>
+    <div class="d">Weil 显式公式的有限素数截断，复现到 <b>4.5×10<sup>−14</sup></b>；<br>
+      与 Connes 的 2.6×10<sup>−55</sup> 差 40 个数量级，差在窗口与区间算术。</div>
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0">五条最要紧的事实</h3>
+  <ol>
+    <li><b>RH 不是「ζ 函数难算」，而是「零点不许离开一条线」。</b>这是一个全称命题的排除：
+      要排除无穷多个可能偏离的零点，而不是算出某一个值。</li>
+    <li><b>决定性的判据不是「看起来对不对」，而是 D–H 测试。</b>若一个「证明」只用了函数方程、
+      近似函数方程、Stirling 这类工具，它就自动适用于 Davenport–Heilbronn 函数；
+      而那个函数<b>已知在临界线外有零点</b>。于是这个证明必然在某处出错——不需要读完它。</li>
+    <li><b>本项目栽在「没有算术输入」。</b>全文检索 <code>Euler 积 / 素数 / prime</code> 命中 0 次。
+      这不是文风问题，是可机械核验的结构性判据。</li>
+    <li><b>错误的具体位置可以指到行。</b>M2 把两个不相交的求和对象等同（t=10<sup>6</sup> 时差 400 倍）；
+      B4 的交比因 A=B 恒等于 1；误差项与主项同阶。三处都不是笔误。</li>
+    <li><b>转向之后最诚实的成果，是一次对拍。</b>用 ≤13 的素数算出的算术侧，与用 800 个零点算出的谱侧，
+      吻合到 4.5×10<sup>−14</sup>。这验证了机制，<b>但没有证明 RH</b>——两者是两回事。</li>
+  </ol>
+</div>
+
+<!-- ==================== §1 ==================== -->
+<h2 id="s1"><span class="sec">§1</span>命题：一句话，二百六十年</h2>
+
+<p>黎曼 1859 年那篇八页论文做了两件事：把 ζ 从实变量推到复平面，然后指出——素数的分布规律，
+被零点位置牢牢锁住。命题本身可以用一行写完。</p>
+
+<div class="fml">
+  ζ(<i>s</i>) = Σ<sub><i>n</i>≥1</sub> <i>n</i><sup>−<i>s</i></sup>
+  = Π<sub><i>p</i> 素数</sub> (1 − <i>p</i><sup>−<i>s</i></sup>)<sup>−1</sup>，&nbsp; Re(<i>s</i>) &gt; 1
+  <span class="no">Euler 积</span>
+</div>
+
+<p>左边是加法（把所有整数加起来），右边是乘法（把所有素数乘起来）。这条等号就是算术基本定理的解析形式，
+也是整件事的枢纽：<b>ζ 的每一个特殊性质，最终都来自右边</b>。经解析延拓后，ζ 满足函数方程</p>
+
+<div class="fml">
+  ξ(<i>s</i>) = ½ <i>s</i>(<i>s</i>−1) π<sup>−<i>s</i>/2</sup> Γ(<i>s</i>/2) ζ(<i>s</i>)，&nbsp;
+  ξ(<i>s</i>) = ξ(1−<i>s</i>)
+  <span class="no">对称轴 σ = 1/2</span>
+</div>
+
+<p>函数方程把 <i>s</i> 与 1−<i>s</i> 配对，于是「中心线」σ = 1/2 自动出现。
+但请注意：<b>对称性只说明这条线是特殊的，不说明零点必须待在上面。</b>
+零点可以成对地对称分布在线的两侧——函数方程会照样成立。这正是后面所有错误的分水岭。</p>
+
+<div class="verdict">
+  <span class="lab">黎曼假设</span>
+  ζ(<i>s</i>) 的<b>全部非平凡零点</b>都满足 Re(<i>s</i>) = 1/2。
+  平凡零点是负偶数 −2, −4, −6, …（由 Γ 因子产生，不参与命题）。
+</div>
+
+<h3>已经知道什么，不知道什么</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:30%">事实</th><th>数值 / 结论</th><th style="width:26%">来源</th></tr></thead>
+  <tbody>
+    <tr><td>非平凡零点有无穷多个</td><td>Hardy 1914：临界线上已有无穷多个</td><td>经典结果</td></tr>
+    <tr><td>已核验的零点范围</td><td class="num">|t| ≤ 3.0001753328×10<sup>12</sup></td><td>Platt–Trudgian 2021</td></tr>
+    <tr><td>临界线上零点比例下界</td><td class="num">5/12 ≈ 41.7%</td><td>Pratt–Robles–Zaharescu–Zeindler 2020</td></tr>
+    <tr><td>本页使用的零点样本</td><td class="num">800 个，γ ∈ [14.134725, 1183.712775]</td><td><code>11_…/_zeros_cache_800.pkl</code></td></tr>
+    <tr><td>零点计数渐近</td><td class="num">N(T) ≈ (T/2π)·ln(T/2πe) + 7/8</td><td>Riemann–von Mangoldt</td></tr>
+    <tr><td>命题状态</td><td><span class="tag t-open">开放</span> 未被证明，也未被证伪</td><td>Clay 千禧问题</td></tr>
+  </tbody>
+</table>
+
+<figure>
+  <div class="canvasbox">
+    <canvas id="cvZeros" width="900" height="360"></canvas>
+    <div class="ctl">
+      <label>高度窗口 <input type="range" id="zWin" min="0" max="4" step="1" value="0">
+        <span class="val" id="zWinV">全段</span></label>
+      <button class="btn on" id="zLine">显示临界线 σ = 1/2</button>
+    </div>
+  </div>
+  <figcaption>
+    <b>图 1 · 800 个零点全部落在 σ = 1/2 上。</b>
+    纵轴为虚部 γ（对数刻度，14 → 1184），横轴为实部 σ。
+    点越往上越密——这不是画图取巧，是零点密度按 log 增长的真实形状。
+    数据直接解包自实验包的 <code>_zeros_cache_800.pkl</code>，未做任何平滑或筛选。
+  </figcaption>
+</figure>
+
+<h3>为什么「看起来都在线上」不等于「证明」</h3>
+<p>把 10<sup>12</sup> 以前的零点全查一遍，仍然只是有限个。<b>有限个样本无法排除第 10<sup>13</sup> 个、
+第 10<sup>100</sup> 个、乃至第无穷多个偏离。</b>而 RH 恰恰是一个关于「所有」的命题。
+这就是为什么数值验证再强，也只能改写「已验证到哪里」这一栏，改不了命题状态。</p>
+
+<div class="verdict mid">
+  <span class="lab">一个容易混淆的区分</span>
+  <b>ζ 函数</b>（解析延拓、特殊值、函数方程）是已知 260 年的标准工具，物理学界天天在用；
+  <b>RH</b>（零点全在线上）是另一件事。Casimir 力、热核展开、量子混沌能谱用的是前者，
+  不依赖后者。§6 会把这条界线逐项标出来。
+</div>

@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<!--
+  火箭着陆调度演示台（独立页）
+  ------------------------------------------------------------------
+  与主评估页 §19 共用同一套仿真内核与物理常量：
+    T=2.30MN/台, Isp=327, 节流下限40%, Apollo 三阶多项式制导
+  本页只做两件事：
+    1) 参数面板驱动「需求驱动 vs 计划驱动」两套台数调度实时对比
+    2) 把蛋形当作末段收口漏斗，随下降进度 σ→1，落地那一刻收成正圆
+  浅色主题，白底深字。作者：mylove  日期：2026-11-17
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>火箭着陆调度演示台 · 蛋形漏斗末段归圆</title>
+<style>
+:root{
+  --bg:#ffffff; --panel:#f7f9fc; --panel2:#fbfcfe; --line:#e2e8f2; --line2:#c9dcf5;
+  --text:#1a2740; --muted:#5a6b80; --accent:#2f6fb5; --accent2:#12305e;
+  --ok:#2e7d43; --warn:#b3261e; --chip:#eef4ff; --amber:#8a5a00;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Segoe UI","Microsoft YaHei",Tahoma,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.62}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.top{background:#0f1c2e;color:#dbe4f0}
+.top .in{max-width:1340px;margin:0 auto;padding:9px 22px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.top b{color:#ffd591;font-size:14px}
+.top .sub{color:#a9bdd6;font-size:12.5px}
+.top .ver{margin-left:auto;color:#8fa6c4;font-family:Consolas,monospace;font-size:12px}
+.wrap{max-width:1340px;margin:0 auto;padding:0 22px 60px}
+h1{font-size:23px;margin:20px 0 4px;color:var(--accent2);letter-spacing:.3px}
+.lead{font-size:13.2px;color:#33425c;margin:8px 0 16px;max-width:1050px}
+.grid{display:grid;grid-template-columns:308px minmax(0,1fr);gap:20px;align-items:start}
+.card{border:1px solid var(--line);border-radius:11px;background:var(--panel2);padding:14px 15px;margin-bottom:16px}
+.ctl{position:sticky;top:12px}
+.card h3{font-size:14px;color:var(--accent2);margin:0 0 10px;padding-bottom:7px;border-bottom:1px solid var(--line2);letter-spacing:.4px}
+.card h3:not(:first-child){margin-top:16px}
+.prow{margin:9px 0}
+.plab{display:flex;justify-content:space-between;align-items:baseline;font-size:12.4px;color:#354760;gap:8px}
+.pv{font-family:Consolas,monospace;font-weight:700;color:var(--accent2);white-space:nowrap;font-size:12.4px}
+input[type=range]{width:100%;margin:5px 0 0;accent-color:var(--accent);cursor:pointer;height:16px}
+input[type=checkbox]{accent-color:var(--accent);vertical-align:-2px;margin-right:5px}
+.btn{display:inline-block;border:1px solid var(--line2);background:#fff;color:var(--accent2);border-radius:7px;
+     padding:6px 10px;font:inherit;font-size:12.4px;cursor:pointer;transition:.12s}
+.btn:hover{background:var(--chip);border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.pri:hover{background:#225a96}
+.btn:disabled{opacity:.5;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.btns .btn{flex:1 1 46%}
+.note{font-size:11.8px;color:var(--muted);margin-top:9px;line-height:1.6}
+.live{border:1px solid #d6e4f5;background:#fff;border-radius:8px;padding:9px 10px;margin-top:10px;font-family:Consolas,monospace;font-size:11.8px;color:#27405f;line-height:1.75}
+.live .k{color:#7489a3}
+.live .hot{color:var(--warn);font-weight:700}
+.live .good{color:var(--ok);font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.kpi{border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:9px;background:#fff;padding:10px 12px}
+.kpi.warn{border-top-color:var(--warn)} .kpi.ok{border-top-color:var(--ok)}
+.kpi .h{font-size:11.6px;color:var(--muted);letter-spacing:.3px}
+.kpi .v{font-family:Consolas,monospace;font-size:19px;font-weight:700;color:var(--accent2);margin-top:2px;line-height:1.25}
+.kpi.warn .v{color:var(--warn)} .kpi.ok .v{color:var(--ok)}
+.kpi .s{font-size:11px;color:#7388a1;margin-top:2px}
+canvas{display:block;width:100%;height:auto;background:#fff;border-radius:6px}
+.legend{display:flex;flex-wrap:wrap;gap:5px 16px;font-size:11.8px;color:#4d6078;padding:7px 2px 0}
+.legend i{display:inline-block;width:12px;height:3px;border-radius:2px;vertical-align:3px;margin-right:5px}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+table{width:100%;border-collapse:collapse;font-size:12.2px;background:#fff}
+th{background:#eef4fb;color:#234268;font-weight:700;text-align:center;padding:6px 7px;border:1px solid var(--line);white-space:nowrap}
+td{padding:5px 7px;border:1px solid var(--line);text-align:center}
+td.fx{font-family:Consolas,monospace;text-align:left;white-space:nowrap}
+.num{font-family:Consolas,monospace}
+.no{color:var(--warn);font-weight:700}
+.ok{color:var(--ok);font-weight:700}
+.callout{border:1px solid #d6e4f5;border-left:3px solid var(--accent);border-radius:7px;background:#f6faff;padding:9px 12px;margin:12px 0;font-size:12.6px;color:#334a68}
+.callout.warn{border-color:#f0cfcb;border-left-color:var(--warn);background:#fff7f6;color:#6d2b26}
+.callout.ok{border-color:#cfe6d6;border-left-color:var(--ok);background:#f6fcf8;color:#255c38}
+.tbl-note{font-size:11.6px;color:var(--muted);margin:7px 0 0}
+.mini{font-size:11.8px;color:var(--muted);margin:6px 0 0}
+.funnel-wrap{display:block}
+.funnel-wrap canvas{width:100%;max-width:340px;margin:0 auto}
+.funnel-txt{font-size:12.2px;color:#3d4c63;line-height:1.7}
+.funnel-txt b{color:var(--accent2)}
+.foot{margin-top:26px;padding-top:12px;border-top:1px solid var(--line);font-size:11.6px;color:#8899aa}
+@media(max-width:1150px){.grid{grid-template-columns:1fr}.ctl{position:static}.two{grid-template-columns:1fr}.funnel-wrap{display:block}.funnel-wrap canvas{width:100%}}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <b>火箭着陆调度演示台</b>
+  <span class="sub">需求驱动 vs 计划驱动 · 蛋形漏斗末段归圆</span>
+  <span class="ver">v1 · 2026-11-17 · 内核与评估页 §19 共用</span>
+</div></div>
+
+<div class="wrap">
+  <h1>把「点火与台数」和「落地那一刻是圆」放在一张台面上</h1>
+  <p class="lead">
+    左栏五个参数决定飞行，右栏四张图实时对比两种调度：蓝色让台数跟着所需推力走，红色按计划在最末 80 m 强行降到设定台数。
+    下方小图是的位置空间漏斗：<b>下降过程中不对称度 σ 自动推到 1，蛋形严格收成正圆</b>——这是「衰减同时 k 归零」的现场演示。
+    物理常量为公开量级假设（2.30 MN/台、Isp 327、节流下限 40%），不是 SpaceX 真值。点火高度按三阶多项式制导反解（与主评估页 §19 同口径 2376 m；§18 的 2319 m 是另一个质量积分口径）。
+  </p>
+
+  <div class="grid">
+    <!-- ============ 左：参数面板 ============ -->
+    <div>
+      <div class="card ctl">
+        <h3>飞行初始条件</h3>
+        <div class="prow"><div class="plab"><span>点火速度 V₀</span><span class="pv" id="vV0">700 m/s</span></div>
+          <input type="range" id="rV0" min="400" max="900" step="10" value="700"></div>
+        <div class="prow"><div class="plab"><span>末段质量 m</span><span class="pv" id="vM">280 t</span></div>
+          <input type="range" id="rM" min="200" max="360" step="5" value="280"></div>
+        <div class="prow"><div class="plab"><span>燃烧时间 t_f</span><span class="pv" id="vTF">6.6 s</span></div>
+          <input type="range" id="rTF" min="5" max="9" step="0.1" value="6.6"></div>
+        <div class="prow"><div class="plab"><span>横向偏差 e₀</span><span class="pv" id="vE">0 m</span></div>
+          <input type="range" id="rE" min="0" max="40" step="1" value="0"></div>
+
+        <h3>调度策略</h3>
+        <div class="prow"><div class="plab"><span>计划降档的末段台数</span><span class="pv" id="vAL">3 台</span></div>
+          <input type="range" id="rAL" min="2" max="5" step="1" value="3"></div>
+        <div class="note">模型 A（蓝）：台数 = 能盖住所需推力的最小档。<br>
+          模型 B（红）：末段 80 m 内强行降到设定台数，不补台。</div>
+
+        <h3>蛋形漏斗 · 末段归一</h3>
+        <div class="prow"><div class="plab"><span>初始不对称 k₀</span><span class="pv" id="vK">0.570</span></div>
+          <input type="range" id="rK" min="0" max="0.65" step="0.005" value="0.57"></div>
+        <div class="prow"><div class="plab"><span>归一进度 σ</span><span class="pv" id="vS">0.00</span></div>
+          <input type="range" id="rS" min="0" max="1" step="0.01" value="0"></div>
+        <label class="note" style="display:block;cursor:pointer">
+          <input type="checkbox" id="ckAuto" checked>随下降自动归一（末段 45% 内 σ: 0→1）</label>
+        <div class="note">k = k₀(1−σ)²，b 固定 1.65；μ = 4k/b²。σ=1 时 μ=0，漏斗是正圆。</div>
+
+        <h3>预设</h3>
+        <div class="btns">
+          <button class="btn pri" id="pStar">星舰量级</button>
+          <button class="btn" id="pCrash">计划降档翻车</button>
+          <button class="btn" id="pCross">大横向偏差</button>
+          <button class="btn" id="pRound">末段归圆特写</button>
+        </div>
+
+        <h3>播放</h3>
+        <div class="btns">
+          <button class="btn pri" id="btnPlay">播放下降</button>
+          <button class="btn" id="btnReset">复位</button>
+        </div>
+        <div class="prow"><div class="plab"><span>播放速度</span><span class="pv" id="vSpd">1.5×</span></div>
+          <input type="range" id="rSpd" min="0.25" max="3" step="0.25" value="1.5"></div>
+
+        <div class="live" id="live">
+          <div><span class="k">t =</span> <span id="lt">0.00 s</span>　<span class="k">h =</span> <span id="lh">—</span></div>
+          <div><span class="k">v =</span> <span id="lv">—</span>　<span class="k">n =</span> <span id="ln">—</span></div>
+          <div><span class="k">节流 =</span> <span id="lf">—</span>　<span class="k">σ =</span> <span id="ls">0.00</span></div>
+          <div><span class="k">ρ =</span> <span id="lrho">—</span>　<span class="k">环带宽 =</span> <span id="lband">—</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 右：图形与读数 ============ -->
+    <div>
+      <div class="kpis" id="kpis"></div>
+
+      <div class="card">
+        <canvas id="cv" width="1240" height="760"></canvas>
+        <div class="legend">
+          <span><i style="background:#2f6fb5"></i>模型 A · 需求驱动</span>
+          <span><i style="background:#c0392b"></i>模型 B · 计划驱动</span>
+          <span><i style="background:#8fa8c4"></i>台数阶梯 A</span>
+          <span><i style="background:#e0a06a"></i>台数阶梯 B</span>
+          <span><i style="background:#8a5a00"></i>播放指针</span>
+        </div>
+      </div>
+
+      <div class="two">
+        <div class="card">
+          <h3>实时读数</h3>
+          <div id="simOut"></div>
+          <p class="tbl-note">横向余量 = √(T_max² − (mg)²)/m：总推力矢量长度固定，纵向先分走 mg，剩下才是横向可用的。开方关系，不是线性。</p>
+        </div>
+        <div class="card">
+          <h3>位置空间：蛋形漏斗末段归圆</h3>
+          <div class="funnel-wrap">
+            <canvas id="fcv" width="340" height="330"></canvas>
+            <div class="funnel-txt" id="ftext"></div>
+          </div>
+          <p class="mini">灰虚线是 σ=0 的原始蛋；实线是当前 σ 的漏斗。蛋横放：右端是尖、左端是钝；外圆=钝头扫过的半径，内圆=尖端扫过的半径。</p>
+        </div>
+      </div>
+
+      <div class="callout" id="verdict"></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    独立演示页 · 与《舒伯格蛋形算法·工程价值评估（3D 参数台）》§19 同源。
+    本页只演示「调度判据」与「末段收口」；蛋形不能替换相位空间安全集（见评估页 §15）。
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ================= 物理常量（与评估页 §19 完全相同） ================= */
+var T=2.30e6, ISP=327.0, G=9.81, G0=9.80665, THR=0.40;
+
+/* ================= 仿真内核 ================= */
+function sim(opt){
+  var V0=opt.V0, m0=opt.m, tf=opt.tf, mode=opt.mode, nHover=Math.round(opt.nHover)||3;
+  var aAv=13*T/m0-G;
+  var h0=(4*V0*tf-aAv*tf*tf)/6;
+  if(opt.e0>0){
+    var aLat13=Math.sqrt(Math.pow(13*T,2)-Math.pow(m0*G,2))/m0;
+    var tLat=Math.sqrt(2*opt.e0/aLat13);
+    var dh=(V0/2)*tLat;
+    h0=h0+dh;
+    tf=tf*(h0/(h0-dh));
+  }
+  var m=m0, v=-V0, h=h0, t=0, pen=0, dt=0.002, tr=[], tmax=60;
+  while(h>0 && t<tmax){
+    var tgo=Math.max(tf-t,0.12);
+    var a=-(6*h+4*v*tgo)/(tgo*tgo);
+    var Tn=Math.max(m*(a+G),0);
+    var n=13, cand=[3,5,9,13];
+    for(var i=0;i<cand.length;i++){ var c=cand[i]; if(c*T*THR<=Tn && Tn<=c*T){ n=c; break; } }
+    var Tmin=n*T*THR, Tmax=n*T;
+    if(mode==='B' && h>=0 && h<80 && n>nHover){ n=nHover; Tmin=n*T*THR; Tmax=n*T; }
+    var Ta=Math.min(Math.max(Tn,Tmin),Tmax);
+    var alat=(Tmax>m*G)?Math.sqrt(Tmax*Tmax-(m*G)*(m*G))/m/G:0;
+    tr.push([t,h,v,Ta/1e6,n,alat,Ta/(n*T)]);
+    v+=(Ta/m-G)*dt; h+=v*dt;
+    var dm=Ta/(ISP*G0)*dt; m-=dm; pen+=dm; t+=dt;
+    if(m<=0) break;
+  }
+  return {h0:h0,tf:t,vt:v,pen:pen,mleft:m,tr:tr,landed:(h<=0)};
+}
+
+/* ================= 主图绘图 ================= */
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+var W=1240,H=760,PAD=58,GAPX=54,GAPY=54;
+var PW=(W-PAD*2-GAPX)/2, PH=(H-PAD*2-GAPY)/2;
+
+function panel(i,title,ylab){
+  var col=i%2, row=(i/2)|0;
+  var x=PAD+col*(PW+GAPX), y=PAD+row*(PH+GAPY);
+  ctx.save();
+  ctx.fillStyle='#fbfcfe'; ctx.fillRect(x,y,PW,PH);
+  ctx.strokeStyle='#e2e8f2'; ctx.lineWidth=1; ctx.strokeRect(x+.5,y+.5,PW,PH);
+  ctx.fillStyle='#12305e'; ctx.font='600 13px system-ui,sans-serif';
+  ctx.textAlign='left'; ctx.textBaseline='top';
+  ctx.fillText(title,x+10,y+8);
+  ctx.fillStyle='#6b7c92'; ctx.font='11px system-ui,sans-serif';
+  ctx.fillText(ylab,x+10,y+25);
+  ctx.restore();
+  return {x:x,y:y,w:PW,h:PH,px:x+52,py:y+40,pw:PW-70,ph:PH-62};
+}
+function axes(p,xmax,ymax,ymin,fx,fy){
+  ctx.save();
+  ctx.strokeStyle='#c9d6e6'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(p.px,p.py); ctx.lineTo(p.px,p.py+p.ph); ctx.lineTo(p.px+p.pw,p.py+p.ph); ctx.stroke();
+  ctx.fillStyle='#8899aa'; ctx.font='10px Consolas,monospace';
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  for(var i=0;i<=4;i++){
+    var vv=ymin+(ymax-ymin)*i/4, yy=p.py+p.ph-(p.ph*i/4);
+    ctx.fillText(fy(vv),p.px-6,yy);
+    ctx.strokeStyle='#eef2f8'; ctx.beginPath(); ctx.moveTo(p.px,yy); ctx.lineTo(p.px+p.pw,yy); ctx.stroke();
+  }
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  for(var k=0;k<=4;k++){ var tt=xmax*k/4; ctx.fillText(fx(tt),p.px+p.pw*k/4,p.py+p.ph+6); }
+  ctx.restore();
+}
+function px(p,x,xmax){ return p.px+p.pw*(x/xmax); }
+function py(p,y,ymax,ymin){ return p.py+p.ph-p.ph*((y-ymin)/(ymax-ymin)); }
+function line(p,xs,ys,xmax,ymax,ymin,color,w){
+  ctx.save(); ctx.beginPath(); ctx.strokeStyle=color; ctx.lineWidth=w||1.9; ctx.lineJoin='round';
+  for(var i=0;i<xs.length;i++){
+    var X=px(p,xs[i],xmax), Y=py(p,ys[i],ymax,ymin);
+    if(i===0) ctx.moveTo(X,Y); else ctx.lineTo(X,Y);
+  }
+  ctx.stroke(); ctx.restore();
+}
+function marker(p,x,y,xmax,ymax,ymin,color,label){
+  var X=px(p,x,xmax), Y=py(p,y,ymax,ymin);
+  ctx.save();
+  ctx.setLineDash([3,3]); ctx.strokeStyle=color; ctx.lineWidth=1.1;
+  ctx.beginPath(); ctx.moveTo(X,p.py); ctx.lineTo(X,p.py+p.ph); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#fff'; ctx.strokeStyle=color; ctx.lineWidth=2.2;
+  ctx.beginPath(); ctx.arc(X,Y,5,0,2*Math.PI); ctx.fill(); ctx.stroke();
+  if(label){ ctx.fillStyle=color; ctx.font='600 10px system-ui,sans-serif'; ctx.textAlign='left'; ctx.textBaseline='bottom'; ctx.fillText(label,X+8,Y-6); }
+  ctx.restore();
+}
+
+var RA=null,RB=null,OPT=null,PT=0,PLAYING=false,LAST=0;
+
+function draw(){
+  if(!RA||!RB||!OPT) return;
+  ctx.clearRect(0,0,W,H); ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+  var tfMax=Math.max(RA.tf,RB.tf)*1.06;
+  var hMax=Math.max(RA.h0,RB.h0)*1.05;
+  var vMin=-OPT.V0*1.15;
+
+  var p1=panel(0,'① 高度 h(t)','m');
+  axes(p1,tfMax,hMax,0,function(v){return v.toFixed(1)+'s';},function(v){return v.toFixed(0);});
+  line(p1,RA.tr.map(function(d){return d[0];}),RA.tr.map(function(d){return Math.max(d[1],0);}),tfMax,hMax,0,'#2f6fb5',2.1);
+  line(p1,RB.tr.map(function(d){return d[0];}),RB.tr.map(function(d){return Math.max(d[1],0);}),tfMax,hMax,0,'#c0392b',1.6);
+
+  var p2=panel(1,'② 下降速度 v(t)','m/s（向上为正，故出发为负）');
+  axes(p2,tfMax,0,vMin,function(v){return v.toFixed(1)+'s';},function(v){return v.toFixed(0);});
+  line(p2,RA.tr.map(function(d){return d[0];}),RA.tr.map(function(d){return d[2];}),tfMax,0,vMin,'#2f6fb5',2.1);
+  line(p2,RB.tr.map(function(d){return d[0];}),RB.tr.map(function(d){return d[2];}),tfMax,0,vMin,'#c0392b',1.6);
+
+  var p3=panel(2,'③ 总推力与台数','MN ／ 台（灰线=台数×2.3 MN 包络）');
+  var tMax=32;
+  axes(p3,tfMax,tMax,0,function(v){return v.toFixed(1)+'s';},function(v){return v.toFixed(0);});
+  var sx=[],sy=[],pn=-1;
+  RA.tr.forEach(function(d){ if(d[4]!==pn){ sx.push(d[0]); sy.push(d[4]*2.3); pn=d[4]; } });
+  line(p3,sx,sy,tfMax,tMax,0,'#8fa8c4',1.3);
+  line(p3,RA.tr.map(function(d){return d[0];}),RA.tr.map(function(d){return d[3];}),tfMax,tMax,0,'#2f6fb5',2.0);
+  line(p3,RB.tr.map(function(d){return d[0];}),RB.tr.map(function(d){return d[3];}),tfMax,tMax,0,'#c0392b',1.5);
+
+  var p4=panel(3,'④ 末段横向余量 a_lat','g（可用横向加速度）');
+  var aMax=12;
+  axes(p4,tfMax,aMax,0,function(v){return v.toFixed(1)+'s';},function(v){return v.toFixed(1);});
+  line(p4,RA.tr.map(function(d){return d[0];}),RA.tr.map(function(d){return Math.min(d[5],aMax);}),tfMax,aMax,0,'#2f6fb5',2.1);
+  line(p4,RB.tr.map(function(d){return d[0];}),RB.tr.map(function(d){return Math.min(d[5],aMax);}),tfMax,aMax,0,'#c0392b',1.6);
+  var base=Math.sqrt(Math.pow(3*T*THR,2)-Math.pow(OPT.m*G,2))/OPT.m/G;
+  if(base>0&&base<aMax){
+    ctx.save(); ctx.strokeStyle='#b3261e'; ctx.setLineDash([5,4]); ctx.lineWidth=1.2;
+    var yy=py(p4,base,aMax,0);
+    ctx.beginPath(); ctx.moveTo(p4.px,yy); ctx.lineTo(p4.px+p4.pw,yy); ctx.stroke();
+    ctx.fillStyle='#b3261e'; ctx.font='10px system-ui,sans-serif'; ctx.textAlign='left';
+    ctx.fillText('3台@40% = '+base.toFixed(3)+' g',p4.px+6,yy-4); ctx.restore();
+  }
+
+  // 播放指针：在四个面板上同步标出当前时刻
+  if(PT>0 && RA.tr.length){
+    var d=atTime(RA,PT);
+    marker(p1,d[0],Math.max(d[1],0),tfMax,hMax,0,'#8a5a00','h');
+    marker(p2,d[0],d[2],tfMax,0,vMin,'#8a5a00','v');
+    marker(p3,d[0],d[3],tfMax,tMax,0,'#8a5a00','T');
+    marker(p4,d[0],Math.min(d[5],aMax),tfMax,aMax,0,'#8a5a00','a_lat');
+  }
+}
+
+function atTime(r,t){
+  var tr=r.tr;
+  if(t<=0) return tr[0];
+  if(t>=tr[tr.length-1][0]) return tr[tr.length-1];
+  var lo=0,hi=tr.length-1;
+  while(hi-lo>1){ var mid=(lo+hi)>>1; if(tr[mid][0]<=t) lo=mid; else hi=mid; }
+  return tr[lo];
+}
+
+/* ================= 漏斗小图 ================= */
+var fcv=document.getElementById('fcv'), fx=fcv.getContext('2d');
+var FW=340,FH=330,FCX=170,FCY=160,FR=122;
+
+function eggPts(mu,b,n){
+  var pts=[];
+  for(var i=0;i<=n;i++){
+    var tt=Math.PI*(1-Math.cos(Math.PI*i/n));
+    var r=(2/b)/(1+Math.sqrt(Math.max(1-mu*Math.cos(tt),0)));
+    pts.push([-r*Math.cos(tt),r*Math.sin(tt)]);   /* 横放：尖端朝右，钝端朝左 */
+  }
+  return pts;
+}
+function drawFunnel(sigma,k0){
+  fx.clearRect(0,0,FW,FH); fx.fillStyle='#fff'; fx.fillRect(0,0,FW,FH);
+  var b=1.65;
+  var k=k0*Math.pow(1-sigma,2), mu=Math.min(4*k/(b*b),0.9999);
+  var mu0=Math.min(4*k0/(b*b),0.9999);
+  var rmax=(2/b)/(1+Math.sqrt(1-mu)), rmin=(2/b)/(1+Math.sqrt(1+mu));
+  var rmax0=(2/b)/(1+Math.sqrt(1-mu0)), rmin0=(2/b)/(1+Math.sqrt(1+mu0));
+  var sc=FR/rmax0;
+
+  // 原始蛋（灰虚线）
+  var p0=eggPts(mu0,b,110);
+  fx.save(); fx.strokeStyle='#b8c6d8'; fx.lineWidth=1.4; fx.setLineDash([4,4]);
+  fx.beginPath();
+  p0.forEach(function(p,i){ var X=FCX+p[0]*sc,Y=FCY+p[1]*sc; if(i) fx.lineTo(X,Y); else fx.moveTo(X,Y); });
+  fx.closePath(); fx.stroke(); fx.restore();
+
+  // 外圆 / 内圆
+  fx.save(); fx.strokeStyle='#8fa8c4'; fx.lineWidth=1.1;
+  fx.beginPath(); fx.arc(FCX,FCY,rmax*sc,0,2*Math.PI); fx.stroke();
+  fx.setLineDash([3,3]); fx.strokeStyle='#d2a9a3';
+  fx.beginPath(); fx.arc(FCX,FCY,rmin*sc,0,2*Math.PI); fx.stroke(); fx.restore();
+
+  // 当前蛋
+  var p1=eggPts(mu,b,110);
+  fx.save();
+  fx.beginPath();
+  p1.forEach(function(p,i){ var X=FCX+p[0]*sc,Y=FCY+p[1]*sc; if(i) fx.lineTo(X,Y); else fx.moveTo(X,Y); });
+  fx.closePath();
+  fx.fillStyle='rgba(47,111,181,0.10)'; fx.fill();
+  fx.strokeStyle=sigma>0.98?'#2e7d43':'#2f6fb5'; fx.lineWidth=2.2; fx.stroke(); fx.restore();
+
+  // 焦点 + 十字
+  fx.save(); fx.strokeStyle='#e2e8f2'; fx.lineWidth=1;
+  fx.beginPath(); fx.moveTo(FCX-8,FCY); fx.lineTo(FCX+8,FCY);
+  fx.moveTo(FCX,FCY-8); fx.lineTo(FCX,FCY+8); fx.stroke();
+  fx.fillStyle='#b3261e'; fx.beginPath(); fx.arc(FCX,FCY,3.5,0,2*Math.PI); fx.fill();
+  fx.fillStyle='#6b7c92'; fx.font='11px system-ui,sans-serif'; fx.textAlign='left';
+  fx.fillText('焦点＝锚点',FCX+10,FCY+19);
+  fx.restore();
+
+  var rho=(1+Math.sqrt(1+mu))/(1+Math.sqrt(1-mu));
+  var band=1-1/rho;
+  var txt='当前 <b>σ = '+sigma.toFixed(2)+'</b>，'+'μ = '+mu.toFixed(4)+'<br>'+
+          '极径比 ρ = <b>'+rho.toFixed(3)+'</b><br>'+
+          '纯自转环带宽 = <b class="'+(band<0.01?'ok':'no')+'">'+(band*100).toFixed(2)+'%</b><br>'+
+          (band<0.01
+            ? '<b class="ok">σ=1：蛋严格变成正圆，环带消失。</b>残余自转不再是误差，而是可分配的自由度。'
+            : 'k→0 时 ρ→1、带宽→0；落地那一刻收圆，把「必须消旋」变成「不必消旋」。');
+  document.getElementById('ftext').innerHTML=txt;
+  return {rho:rho,band:band,mu:mu};
+}
+
+/* ================= 读数 ================= */
+function rd(id){ return parseFloat(document.getElementById(id).value); }
+function nseq(r){ var s=[],p=-1; r.tr.forEach(function(d){ if(d[4]!==p){ s.push(d[4]); p=d[4]; } }); return s.join('→'); }
+function lowMin(r){ var m=9e9; r.tr.forEach(function(d){ if(d[1]<50&&d[5]<m) m=d[5]; }); return m; }
+
+function refresh(){
+  try{
+    var opt={ V0:rd('rV0'), m:rd('rM')*1e3, tf:rd('rTF'), e0:rd('rE'), nHover:Math.round(rd('rAL')),
+              k0:rd('rK'), sigma:rd('rS') };
+    OPT=opt;
+    document.getElementById('vV0').textContent=opt.V0+' m/s';
+    document.getElementById('vM').textContent=(opt.m/1e3).toFixed(0)+' t';
+    document.getElementById('vTF').textContent=opt.tf.toFixed(1)+' s';
+    document.getElementById('vE').textContent=opt.e0.toFixed(0)+' m';
+    document.getElementById('vAL').textContent=opt.nHover+' 台';
+    document.getElementById('vK').textContent=opt.k0.toFixed(3);
+    document.getElementById('vSpd').textContent=rd('rSpd').toFixed(2).replace(/0$/,'')+'×';
+
+    RA=sim({V0:opt.V0,m:opt.m,tf:opt.tf,e0:opt.e0,mode:'A',nHover:opt.nHover});
+    RB=sim({V0:opt.V0,m:opt.m,tf:opt.tf,e0:opt.e0,mode:'B',nHover:opt.nHover});
+    PT=0;
+    draw();
+
+    var ka=Math.round(RA.h0), kb=Math.round(RB.h0);
+    var va=RA.landed?(-RA.vt).toFixed(2):'未触地', vb=RB.landed?(-RB.vt).toFixed(2):'未触地';
+    var lat=lowMin(RA);
+    var mEnd=RA.mleft;
+    var a3=Math.sqrt(Math.max(Math.pow(3*T*THR,2)-Math.pow(mEnd*G,2),0))/mEnd/G;
+    document.getElementById('kpis').innerHTML=
+      '<div class="kpi"><div class="h">点火高度（A / B）</div><div class="v">'+ka+' / '+kb+'</div><div class="s">单位 m · 有横向偏差时更早点火</div></div>'+
+      '<div class="kpi '+(RA.landed&&(-RA.vt)<3?'ok':'warn')+'"><div class="h">触地速度（A / B）</div><div class="v">'+va+' / '+vb+'</div><div class="s">单位 m/s · B 若降档过早会砸地</div></div>'+
+      '<div class="kpi '+(mEnd/1e3<281?'warn':'ok')+'"><div class="h">末段质量 / 3台可托上限</div><div class="v">'+(mEnd/1e3).toFixed(0)+' / 281 t</div><div class="s">'+(mEnd/1e3<281?'过推 · 3台给的是最小推力':'可悬停 · 3台@40%横向 '+a3.toFixed(3)+' g')+'</div></div>';
+
+    var out='';
+    out+='<table><colgroup><col style="width:34%"><col style="width:22%"><col style="width:22%"><col style="width:22%"></colgroup>';
+    out+='<tr><th>读数</th><th>模型 A</th><th>模型 B</th><th>差</th></tr>';
+    out+='<tr><td>点火高度</td><td class="num">'+RA.h0.toFixed(0)+' m</td><td class="num">'+RB.h0.toFixed(0)+' m</td><td class="num">'+(RB.h0-RA.h0).toFixed(0)+' m</td></tr>';
+    out+='<tr><td>燃烧时间</td><td class="num">'+RA.tf.toFixed(2)+' s</td><td class="num">'+RB.tf.toFixed(2)+' s</td><td class="num">'+(RB.tf-RA.tf).toFixed(2)+' s</td></tr>';
+    out+='<tr><td>推进剂消耗</td><td class="num">'+(RA.pen/1e3).toFixed(1)+' t</td><td class="num">'+(RB.pen/1e3).toFixed(1)+' t</td><td class="num">'+((RB.pen-RA.pen)/1e3).toFixed(1)+' t</td></tr>';
+    function vs(r){ return r.landed?(-r.vt).toFixed(2)+' m/s':'<b class=no>未触地</b>'; }
+    out+='<tr><td>触地速度</td><td class="num">'+vs(RA)+'</td><td class="num">'+vs(RB)+'</td><td class="num">—</td></tr>';
+    out+='<tr><td><b>末段横向余量</b></td><td class="num'+(lat<0.2?' no':'')+'">'+lat.toFixed(3)+' g</td><td class="num">'+lowMin(RB).toFixed(3)+' g</td><td class="num">'+(lowMin(RB)-lat>0?'+':'')+(lowMin(RB)-lat).toFixed(3)+' g</td></tr>';
+    out+='<tr><td>3 台@40% / 100%</td><td class="num'+(a3<0.1?' no':'')+'">'+a3.toFixed(3)+' / '+(Math.sqrt(Math.max(Math.pow(3*T,2)-Math.pow(mEnd*G,2),0))/mEnd/G).toFixed(2)+' g</td><td class="num">同左</td><td class="num">—</td></tr>';
+    var nh=opt.nHover;
+    var aH=Math.sqrt(Math.max(Math.pow(nh*T*THR,2)-Math.pow(mEnd*G,2),0))/mEnd/G;
+    out+='<tr><td>'+nh+' 台@40% 横向余量</td><td class="num'+(aH<0.2?' no':'')+'">'+aH.toFixed(3)+' g</td><td class="num">同左</td><td class="num">'+(aH<0.2?'几乎为零':'可用')+'</td></tr>';
+    out+='<tr><td>末段质量 / 3台40%可托上限</td><td class="num">'+(mEnd/1e3).toFixed(0)+' t / 281 t</td><td class="num">同左</td><td class="num">'+(mEnd/1e3<281?'<b class=no>过推</b>':'可悬停')+'</td></tr>';
+    out+='<tr><td>台数序列</td><td class="fx">'+nseq(RA)+'</td><td class="fx">'+nseq(RB)+'</td><td class="num">—</td></tr>';
+    out+='</table>';
+    document.getElementById('simOut').innerHTML=out;
+
+    var bad=RB.landed&&(-RB.vt)>5;
+    document.getElementById('verdict').innerHTML=bad
+      ? '<b>计划降档翻车了。</b>模型 B 在末段 80 m 内降到 '+nh+' 台：需要推力超过该档上限，减速不够，触地 '+vb+' m/s。'+
+        '真实工程的时间表（几分几秒减到几台）是<b>算出来的输出</b>，不是可以照抄的输入。'
+      : '<b>两种调度在这一组参数下都能落地。</b>但把参数往质量更小 / 末段台数更少推，模型 B 会先崩——'+
+        '这说明时间表必须随状态重算，不能固定。';
+
+    updateLive();
+    var f=drawFunnel(document.getElementById('ckAuto').checked?0:opt.sigma,opt.k0);
+    document.getElementById('lrho').textContent=f.rho.toFixed(3);
+    document.getElementById('lband').textContent=(f.band*100).toFixed(2)+'%';
+  }catch(e){
+    document.getElementById('simOut').innerHTML='<div class="callout warn"><b>仿真出错：</b>'+e.message+'</div>';
+  }
+}
+
+/* ================= 播放 ================= */
+function updateLive(){
+  if(!RA||!RA.tr.length) return;
+  var d=atTime(RA,PT);
+  var sigmaNow;
+  if(document.getElementById('ckAuto').checked){
+    var prog=1-Math.max(d[1],0)/Math.max(RA.h0,1);
+    var s=(prog-0.55)/0.45;
+    sigmaNow=Math.max(0,Math.min(1,s));
+    sigmaNow=sigmaNow*sigmaNow*(3-2*sigmaNow);
+    document.getElementById('rS').value=sigmaNow.toFixed(2);
+    document.getElementById('vS').textContent=sigmaNow.toFixed(2);
+  }else{
+    sigmaNow=rd('rS');
+  }
+  document.getElementById('lt').textContent=d[0].toFixed(2)+' s';
+  document.getElementById('lh').textContent=Math.max(d[1],0).toFixed(1)+' m';
+  document.getElementById('lv').textContent=d[2].toFixed(1)+' m/s';
+  document.getElementById('ln').textContent=d[4]+' 台';
+  document.getElementById('lf').textContent=(d[6]*100).toFixed(0)+'%';
+  document.getElementById('ls').textContent=sigmaNow.toFixed(2);
+  var f=drawFunnel(sigmaNow,OPT.k0);
+  document.getElementById('lrho').textContent=f.rho.toFixed(3);
+  document.getElementById('lband').textContent=(f.band*100).toFixed(2)+'%';
+}
+function tick(ts){
+  if(!PLAYING) return;
+  if(!LAST) LAST=ts;
+  var dt=Math.min((ts-LAST)/1000,0.1); LAST=ts;
+  PT+=dt*rd('rSpd');
+  var tEnd=RA?RA.tf:7;
+  if(PT>=tEnd){ PT=tEnd; PLAYING=false; document.getElementById('btnPlay').textContent='播放下降'; }
+  draw(); updateLive();
+  if(PLAYING) requestAnimationFrame(tick);
+}
+
+/* ================= 事件 ================= */
+['rV0','rM','rTF','rE','rAL','rK','rS'].forEach(function(id){
+  document.getElementById(id).addEventListener('input',function(){
+    if(PLAYING){ PLAYING=false; document.getElementById('btnPlay').textContent='播放下降'; }
+    refresh();
+  });
+});
+document.getElementById('ckAuto').addEventListener('change',function(){
+  var on=this.checked;
+  document.getElementById('rS').disabled=on;
+  document.getElementById('rS').style.opacity=on?'0.45':'1';
+  updateLive();
+});
+document.getElementById('btnPlay').addEventListener('click',function(){
+  if(PLAYING){ PLAYING=false; LAST=0; this.textContent='播放下降'; return; }
+  if(PT>=(RA?RA.tf:7)-0.01) PT=0;
+  PLAYING=true; LAST=0; this.textContent='暂停'; requestAnimationFrame(tick);
+});
+document.getElementById('btnReset').addEventListener('click',function(){
+  PLAYING=false; LAST=0; PT=0;
+  document.getElementById('btnPlay').textContent='播放下降';
+  refresh();
+});
+function preset(o){
+  document.getElementById('rV0').value=o.V0;
+  document.getElementById('rM').value=o.m;
+  document.getElementById('rTF').value=o.tf;
+  document.getElementById('rE').value=o.e0;
+  document.getElementById('rAL').value=o.n;
+  document.getElementById('rK').value=o.k;
+  document.getElementById('rS').value=0;
+  document.getElementById('ckAuto').checked=!!o.auto;
+  document.getElementById('rS').disabled=!!o.auto;
+  document.getElementById('rS').style.opacity=o.auto?'0.45':'1';
+  PLAYING=false; document.getElementById('btnPlay').textContent='播放下降';
+  refresh();
+}
+document.getElementById('pStar').addEventListener('click',function(){ preset({V0:700,m:280,tf:6.6,e0:0,n:3,k:0.57,auto:true}); });
+document.getElementById('pCrash').addEventListener('click',function(){ preset({V0:700,m:200,tf:6.6,e0:0,n:2,k:0.57,auto:true}); });
+document.getElementById('pCross').addEventListener('click',function(){ preset({V0:700,m:280,tf:6.6,e0:20,n:3,k:0.57,auto:true}); });
+document.getElementById('pRound').addEventListener('click',function(){ preset({V0:700,m:280,tf:6.6,e0:0,n:5,k:0.65,auto:false}); document.getElementById('rS').value=1; refresh(); });
+
+document.getElementById('rS').disabled=true;
+document.getElementById('rS').style.opacity='0.45';
+refresh();
+})();
+</script>
+</body>
+</html>

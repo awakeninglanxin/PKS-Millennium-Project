@@ -1,0 +1,123 @@
+<!-- ==================== §2 ==================== -->
+<h2 id="s2"><span class="sec">§2</span>折叠：一张信息账本</h2>
+
+<p><i>w</i> = <i>e</i><sup><i>s</i></sup> 有一个绕不开的性质：以 2π<i>i</i> 为周期。
+所以它在临界带里<b>不是单射</b>——<i>s</i> 与 <i>s</i>+2π<i>i</i> 被压到同一个 <i>w</i> 上。</p>
+
+<p>项目里 800 个非平凡零点，最高到 <i>T</i> = 1183.713，在 <i>w</i> 平面上要绕
+<b>188.39 圈</b>。这个几何量是实打实的：每一圈（长度 2π）里平均住着
+<span class="num">log(<i>T</i>/2π)</span> 个零点，在 <i>T</i>=1183.7 处约 5.24 个，
+最后一圈实测 5 个。相邻零点的角度间隔约 <b>1.20 弧度</b>，随高度按
+2π/log(<i>T</i>/2π) 变密：<i>T</i>=10<sup>12</sup> 时 0.244 弧度，10<sup>100</sup> 时 0.028 弧度。</p>
+
+<figure>
+  <div class="canvasbox">
+    <canvas id="cvFold" width="900" height="430"></canvas>
+    <div class="ctl">
+      <label>展开 ↔ 折叠 <input type="range" id="foldSlider" min="0" max="100" step="1" value="0"><span class="val" id="foldVal">0%</span></label>
+      <label><input type="checkbox" id="foldTurbo" style="accent-color:var(--crimson)"> 加速播放</label>
+      <span class="note" id="foldNote">拖动看：一圈 <i>t</i> 正好是一整圈 <i>w</i></span>
+    </div>
+  </div>
+  <figcaption><b>图 2｜展开与折叠，是同一件事的两种看法。</b>
+  左：<i>s</i> 平面，纵轴 <i>t</i> 从 0 到 1183.7，800 个零点排成一根竖线（σ = 1/2）。
+  右：<i>w</i> 平面，同一批零点被卷到半径 √<i>e</i> 的圆上，转了 188.39 圈。
+  拖动滑块，左图的一段 <i>t</i> 区间被卷成右图的一整圈。<b>半径不变——变的是"第几圈"这个标签。</b></figcaption>
+</figure>
+
+<h3>2.1 先说准：折叠丢的到底是什么</h3>
+
+<p>直觉上会说"零点被压成一团了"。<b>这句是错的，必须收回。</b>
+因为卷起来的是角度 <i>t</i>，而半径是 |<i>w</i>| = <i>e</i><sup>σ</sup>：
+<b>σ 一个比特都没丢。</b>最后一圈那 5 个零点，在圆上的角度是</p>
+
+<div class="fml" style="font-size:14.5px;line-height:1.9">
+  4.746 &nbsp; 5.698 &nbsp; 6.312 &nbsp; 7.627 &nbsp; 8.757 &nbsp;（弧度）—— 跨 4.01 弧度，占了大半圈
+</div>
+
+<p>它们分得很开，根本没叠在一起。所以"折叠导致零点混淆"这条论据站不住，
+<b>2026-09-02 那份复审里关于折叠的表述需要收紧</b>（结论不变，理由要换）。</p>
+
+<div class="verdict mid">
+  <span class="lab">口径修正</span>
+  折叠真正丢的是<b>圈数 <i>k</i></b>（<i>t</i> = θ + 2π<i>k</i>），不是半径，也不是零点本身。
+  而黎曼假设只谈半径——<b>所以折叠对 RH 无害。</b>
+  <br>这比"有害"更糟：<b>无害意味着这个变换对 RH 根本没有作用。</b>
+</div>
+
+<h3>2.2 二难：要么用不了环域上的定理，要么白干</h3>
+
+<p>那折叠还有没有一点麻烦？有，但它不在零点上，在函数上。</p>
+
+<p><i>ζ</i>(log <i>w</i>) 在环域 1&lt;|<i>w</i>|&lt;<i>e</i> 上<b>不是单值函数</b>：
+绕原点一圈，它的值要乘上什么都不变，但你回不到出发的那一叶。
+所以凡是"在环域上"的复分析工具——辐角原理、Rouché、Phragmén–Lindelöf、Montel 紧性——
+<b>一条都不能直接用</b>，除非先把分支提上去。</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:26%">选择</th><th style="width:40%">后果</th><th>增益</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><b>不提分支</b><br><span class="note">把 <i>w</i> 坐标当平面用</span></td>
+      <td>手上的对象是<b>多值</b>的，环域上的定理全部失效。
+          你只能做逐点的代数运算——也就是他实际做的那些。</td>
+      <td><span class="tag t-bad">工具归零</span></td>
+    </tr>
+    <tr>
+      <td><b>提到覆盖空间</b><br><span class="note">他摘要里的 "lifted zeros"</span></td>
+      <td>函数恢复单值，但变换同时恢复成<b>双射</b>：
+          每一叶都要带圈数编号，而圈数编号就是 <i>t</i> 本身。</td>
+      <td><span class="tag t-mid">零</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="verdict">
+  <span class="lab">二分法</span>
+  <b>要么损失工具，要么保持信息——永远不可能创造信息。</b>
+  保持信息的那条路是一个同构：在新坐标里可证的命题，把每一步沿逆变换拉回旧坐标，
+  就是旧坐标里的一个证明。<b>所以增益恒等于 0，且这个 0 是结构性的，不是手艺问题。</b>
+</div>
+
+<p class="note">补一句：这套二分法不是针对刘元杰的。
+任何"坐标变换型"的 RH 尝试都逃不掉它——包括本项目的射影 Möbius 与交比方案，
+也包括任何把零点画到别的曲面上去的做法。区别只在于：有的人以为自己已经越过去了。</p>
+
+<h3>2.3 为什么"换坐标"有时候真的有用</h3>
+
+<p>这里必须说句公道话，否则上面那段会误伤所有几何化尝试。</p>
+
+<p>黎曼本人也换过坐标，而且换完就拿到了东西。他把
+<i>ζ</i>(<i>s</i>) 换成 θ 函数：</p>
+
+<div class="fml">
+  π<sup>−<i>s</i>/2</sup> Γ(<i>s</i>/2) <i>ζ</i>(<i>s</i>) = ½ ∫<sub>0</sub><sup>∞</sup>
+  <i>t</i><sup><i>s</i>/2−1</sup> <i>ψ</i>(<i>t</i>) d<i>t</i>,
+  &nbsp;&nbsp;<i>ψ</i>(<i>t</i>) = Σ<sub><i>n</i>≥1</sub> <i>e</i><sup>−π<i>n</i>²<i>t</i></sup>
+</div>
+
+<p>关键差别在这里：θ 函数有一条<b>模变换公式</b>
+<i>ψ</i>(1/<i>t</i>) = √<i>t</i>·<i>ψ</i>(<i>t</i>) + (√<i>t</i>−1)/2。
+它是<b>一条新的函数方程</b>，而且这条方程来自
+<i>n</i> ↦ <i>n</i>² 的<b>整数结构</b>（Poisson 求和 + 格点自对偶）。
+换句话说，黎曼换的不是坐标，是<b>对象</b>：把一个 Dirichlet 级数换成一个自对偶的模形式，
+于是多拿到一条方程。</p>
+
+<div class="card tight">
+  <p style="margin:0 0 4px"><b>同样是"换"，差别在哪：</b></p>
+  <table class="tbl" style="margin-bottom:0">
+    <thead><tr><th style="width:20%"></th><th style="width:40%">黎曼：<i>ζ</i> → θ</th><th>刘元杰：<i>s</i> → <i>w</i> = <i>e</i><sup><i>s</i></sup></th></tr></thead>
+    <tbody>
+      <tr><td>换掉的是</td><td><b>对象</b>（级数 → 模形式）</td><td><b>坐标</b>（同一个函数，换个写法）</td></tr>
+      <tr><td>新增方程</td><td>模变换 <i>ψ</i>(1/<i>t</i>) = √<i>t</i><i>ψ</i>(<i>t</i>) + …</td><td>无</td></tr>
+      <tr><td>新方程来自</td><td>整数格点的自对偶（算术）</td><td>—</td></tr>
+      <tr><td>信息增益</td><td><span class="tag t-ok">正</span> 解析延拓、函数方程、显式公式的起点</td>
+          <td><span class="tag t-bad">零</span> 同构重标号</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>这条对照给出了一个可以现场使用的判据，比"有没有 Euler 积"更好用：
+<b>换完之后，你手上有没有多出一条方程？</b>
+θ 函数有；<i>w</i> = <i>e</i><sup><i>s</i></sup> 没有——它只是把 <i>ζ</i>(<i>s</i>) 重新写成 <i>ζ</i>(log <i>w</i>)，
+一个字的数学内容都没变。</p>

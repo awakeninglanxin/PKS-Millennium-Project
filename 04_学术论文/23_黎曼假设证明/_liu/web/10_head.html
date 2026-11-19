@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>诚实的空转 · 刘元杰隐数坐标系的图解解剖，与一条能接上输出轴的路</title>
+<style>
+  :root{
+    --ink:#1a1f24; --ink2:#3d4750; --muted:#79828b;
+    --paper:#fbfaf7; --card:#ffffff; --line:#e4dfd5; --line2:#efeae1;
+    --crimson:#9b1c31; --crimson-soft:#fdf3f4; --crimson-line:#e8c9ce;
+    --teal:#0e6b63; --teal-soft:#eef7f5; --teal-line:#bfddd8;
+    --amber:#9a6710; --amber-soft:#fdf6e7; --amber-line:#ecd9ac;
+    --navy:#1f3a5f; --navy-soft:#eef2f8;
+    --shadow:0 1px 2px rgba(26,31,36,.05),0 6px 20px rgba(26,31,36,.04);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    font-size:15.5px;line-height:1.78;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{display:grid;grid-template-columns:238px minmax(0,1fr);gap:48px;
+        max-width:1260px;margin:0 auto;padding:0 30px}
+  nav.toc{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;
+          padding:34px 0 40px;font-size:12.8px;line-height:1.55;
+          border-right:1px solid var(--line2)}
+  nav.toc .brand{font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--crimson);
+                 text-transform:uppercase;margin-bottom:2px}
+  nav.toc .sub{color:var(--muted);font-size:11.5px;margin-bottom:18px;padding-bottom:14px;
+               border-bottom:1px solid var(--line2)}
+  nav.toc a{display:block;color:var(--ink2);text-decoration:none;padding:4.5px 0 4.5px 12px;
+            border-left:2px solid transparent;transition:.15s}
+  nav.toc a:hover{color:var(--crimson);border-left-color:var(--crimson-line);background:#faf6f4}
+  nav.toc a.on{color:var(--crimson);border-left-color:var(--crimson);font-weight:600;background:#fbf3f2}
+  nav.toc a .n{display:inline-block;width:20px;color:var(--muted);font-variant-numeric:tabular-nums}
+  nav.toc a.on .n{color:var(--crimson)}
+  nav.toc .grp{margin-top:16px;padding-top:12px;border-top:1px solid var(--line2);
+               color:var(--muted);font-size:11px;letter-spacing:.12em;padding-left:12px}
+  main{max-width:948px;padding:54px 0 140px;min-width:0}
+  h1{font-size:35px;line-height:1.28;letter-spacing:-.01em;margin:0 0 10px;font-weight:700}
+  .lede{font-size:17px;color:var(--ink2);line-height:1.7;margin:0 0 18px;max-width:820px}
+  .meta{font-size:12.5px;color:var(--muted);line-height:1.9;border-top:1px solid var(--line);
+        border-bottom:1px solid var(--line);padding:10px 0;margin:0 0 30px}
+  .meta b{color:var(--ink2);font-weight:600}
+  h2{font-size:23px;margin:64px 0 14px;line-height:1.35;font-weight:700;
+     scroll-margin-top:18px;display:flex;align-items:baseline;gap:12px}
+  h2 .sec{font-family:Georgia,"Times New Roman",serif;font-size:14px;color:var(--crimson);
+          letter-spacing:.06em;font-weight:600;border:1px solid var(--crimson-line);
+          border-radius:5px;padding:1px 7px;flex:0 0 auto;background:var(--crimson-soft)}
+  h3{font-size:16.5px;margin:32px 0 8px;font-weight:700;color:var(--navy)}
+  h4{font-size:14.5px;margin:22px 0 6px;font-weight:700}
+  p{margin:10px 0}
+  a{color:var(--crimson);text-decoration:none;border-bottom:1px solid var(--crimson-line)}
+  a:hover{border-bottom-color:var(--crimson)}
+  strong{font-weight:700}
+  em{font-style:normal;background:linear-gradient(transparent 62%,#f6e3b8 62%);padding:0 1px}
+  code{font-family:"Cascadia Mono",Consolas,monospace;font-size:.9em;background:#f4f1ea;
+       padding:1px 5px;border-radius:4px;border:1px solid var(--line2)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+        padding:22px 24px;margin:18px 0;box-shadow:var(--shadow)}
+  .card.tight{padding:16px 20px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;
+       border:1px solid;vertical-align:1px;white-space:nowrap;letter-spacing:.02em}
+  .t-bad{color:var(--crimson);background:var(--crimson-soft);border-color:var(--crimson-line)}
+  .t-ok{color:var(--teal);background:var(--teal-soft);border-color:var(--teal-line)}
+  .t-mid{color:var(--amber);background:var(--amber-soft);border-color:var(--amber-line)}
+  .t-navy{color:var(--navy);background:var(--navy-soft);border-color:#cfdcec}
+  .verdict{border-left:4px solid var(--crimson);background:var(--crimson-soft);
+           border-radius:0 10px 10px 0;padding:14px 18px;margin:18px 0;font-size:14.5px}
+  .verdict.ok{border-left-color:var(--teal);background:var(--teal-soft)}
+  .verdict.mid{border-left-color:var(--amber);background:var(--amber-soft)}
+  .verdict .lab{display:block;font-size:11.5px;letter-spacing:.14em;font-weight:700;
+                color:var(--crimson);margin-bottom:4px}
+  .verdict.ok .lab{color:var(--teal)} .verdict.mid .lab{color:var(--amber)}
+  .tbl{width:100%;border-collapse:collapse;font-size:13.2px;margin:14px 0;line-height:1.55}
+  .tbl th{background:#f3efe7;color:var(--ink2);font-weight:600;text-align:left;
+          padding:8px 10px;border:1px solid var(--line);font-size:12.5px;letter-spacing:.02em}
+  .tbl td{padding:7px 10px;border:1px solid var(--line);vertical-align:top}
+  .tbl tr:nth-child(even) td{background:#fcfbf8}
+  .tbl .num{font-variant-numeric:tabular-nums;font-family:"Cascadia Mono",Consolas,monospace;
+            font-size:12.4px;white-space:nowrap}
+  .tbl .c{text-align:center}
+  .cap{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.65}
+  figure{margin:22px 0;padding:0}
+  figure .canvasbox{background:#fff;border:1px solid var(--line);border-radius:12px;
+                    padding:12px 12px 8px;box-shadow:var(--shadow)}
+  canvas{display:block;width:100%;height:auto;border-radius:6px;touch-action:manipulation}
+  figcaption{font-size:12.3px;color:var(--muted);line-height:1.7;margin-top:9px;padding-left:2px}
+  figcaption b{color:var(--ink2)}
+  .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;
+       font-size:12.6px;color:var(--ink2);margin:10px 2px 2px}
+  .ctl label{display:flex;align-items:center;gap:7px}
+  .ctl input[type=range]{width:132px;accent-color:var(--crimson)}
+  .ctl .val{font-family:"Cascadia Mono",Consolas,monospace;font-size:12.2px;
+            color:var(--crimson);min-width:58px;font-variant-numeric:tabular-nums}
+  .btn{font:inherit;font-size:12.4px;padding:3px 11px;border-radius:7px;border:1px solid var(--line);
+       background:#fff;color:var(--ink2);cursor:pointer;transition:.15s}
+  .btn:hover{border-color:var(--crimson-line);color:var(--crimson);background:var(--crimson-soft)}
+  .btn.on{background:var(--crimson);color:#fff;border-color:var(--crimson)}
+  .fml{background:#fbf9f4;border:1px solid var(--line2);border-radius:10px;
+       padding:13px 18px;margin:14px 0;font-family:"Cambria Math",Georgia,"Times New Roman",serif;
+       font-size:16.5px;line-height:2.1;overflow-x:auto;color:#20262c}
+  .fml .no{float:right;color:var(--muted);font-size:12px;font-family:"Segoe UI",sans-serif}
+  .fml i{font-family:"Cambria Math",Georgia,serif}
+  sub,sup{font-size:.72em;line-height:0}
+  .note{font-size:12.8px;color:var(--muted);line-height:1.7}
+  ul.clean,ol.clean{margin:10px 0;padding-left:22px}
+  ul.clean li,ol.clean li{margin:6px 0}
+  .quote{border-left:3px solid var(--line);padding:8px 0 8px 16px;margin:16px 0;
+         color:var(--ink2);font-size:14.5px;font-style:italic}
+  .quote .who{display:block;font-style:normal;font-size:12.2px;color:var(--muted);margin-top:6px}
+  .kbd{font-family:"Cascadia Mono",Consolas,monospace;font-size:11.8px;background:#fff;
+       border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px}
+  .steps{counter-reset:st;list-style:none;padding:0;margin:16px 0}
+  .steps li{counter-increment:st;position:relative;padding:10px 0 10px 44px;
+            border-bottom:1px dashed var(--line2)}
+  .steps li:last-child{border-bottom:0}
+  .steps li::before{content:counter(st);position:absolute;left:0;top:10px;
+    width:26px;height:26px;border-radius:50%;background:var(--navy-soft);color:var(--navy);
+    border:1px solid #cfdcec;font-size:12.5px;font-weight:700;display:flex;
+    align-items:center;justify-content:center}
+  .steps li.brk::before{background:var(--crimson-soft);color:var(--crimson);border-color:var(--crimson-line)}
+  .lead-in{font-size:14.5px;color:var(--ink2)}
+  .hl{background:linear-gradient(transparent 58%,#d9ece8 58%);padding:0 2px}
+  @media(max-width:1000px){
+    .wrap{grid-template-columns:1fr;gap:0;padding:0 18px}
+    nav.toc{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line2);
+            padding:22px 0 14px}
+    nav.toc a{display:inline-block;padding:3px 8px;border-left:0}
+    main{padding:28px 0 90px}
+    h1{font-size:27px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc">
+  <div class="brand">Case Study</div>
+  <div class="sub">一次变量替换的完整解剖<br>与其唯一的出口</div>
+  <a href="#s0"><span class="n">0</span>一句话</a>
+  <a href="#s1"><span class="n">1</span>他的四步</a>
+  <a href="#s2"><span class="n">2</span>折叠：信息账本</a>
+  <a href="#s3"><span class="n">3</span>反向为什么推不动</a>
+  <a href="#s4"><span class="n">4</span>硬证据：DH 越界</a>
+  <div class="grp">出口</div>
+  <a href="#s5"><span class="n">5</span>从搬点到搬配对</a>
+  <a href="#s6"><span class="n">6</span>环域反演型 ARF</a>
+  <a href="#s7"><span class="n">7</span>边界与自检</a>
+  <a href="#s8"><span class="n">8</span>附：数值复现</a>
+</nav>
+<main>
+
+<h1>诚实的空转</h1>
+<p class="lede">刘元杰把黎曼假设搬进「隐数坐标系」<i>w</i> = <i>e</i><sup><i>s</i></sup>：
+变换每一步都对，机器确实在转，但输出轴没有接上任何东西。
+这不是嘲讽，是一个可以逐项结清的账目。本文把这四步拆成图，把账结清，
+然后回答真正的问题——<strong>要接上输出轴，该换掉的到底是什么。</strong></p>
+
+<p class="meta">
+  <b>对象</b>：刘元杰《The Riemann Zeta Function in Hidden-Number Coordinates》，
+  aiXiv: aixiv.260827.000002 v1.1（2026-09-02）；作者已于 2026-09-01 公开撤回<br>
+  <b>判据</b>：Davenport–Heilbronn 测试（本文 §4 的两组零点均为自行计算，非引用）<br>
+  <b>性质</b>：图解 + 判据 + 一条路线的提案。<b>本文不证明黎曼假设</b>，§7 逐条说明为什么不能这么宣称。<br>
+  <b>同系列</b>：<a href="AAA_黎曼假设_专题_临界线与算术之墙.html">黎曼假设 · 临界线与算术之墙</a>（含 13 节完整背景与 Aizawa 混沌实验）
+</p>
+
+<!-- ==================== §0 ==================== -->
+<h2 id="s0"><span class="sec">§0</span>一句话</h2>
+
+<p>「空转」在机械上有个精确定义：<b>齿轮咬合、转速正常、扭矩为零</b>。
+判据不是"看起来像不像在干活"，而是<b>功率表上输出端有没有读数</b>。
+对应到数学里，这张功率表就是<b>信息账本</b>：进入变换的信息，减去离开变换的信息，
+差值能不能是正数。</p>
+
+<p>刘元杰的账本，差值是 0。而这个 0 不是他手艺不行——
+<b>它是一个定理，不是一次失误</b>。本文 §2 给出这个定理的三行证明，
+§4 给出它的实验版本：一个只差 Euler 积的函数，走同样的每一步，结论是假的。</p>
+
+<div class="verdict">
+  <span class="lab">本文的判决</span>
+  <b>变换正确、推导诚实、增益为零。</b>三步几何（换坐标、认反演、求不动圆）只用到指数函数的代数性质，
+  一个字都没用到 <i>ζ</i> 的算术结构；而剩下的第四步——"环域里的零点都不离开那个圆"——
+  就是黎曼假设本身，他在摘要里自己标了 <i>remaining</i>。
+  <b>三步真、一步空，合起来是空转。</b>
+</div>
+
+<!-- ==================== §1 ==================== -->
+<h2 id="s1"><span class="sec">§1</span>他的四步，逐帧</h2>
+
+<p>先把他的论证完整复述一遍，一步不多、一步不少。这一步很重要：
+<b>后面所有的批评都必须落在这四步里的某一步上</b>，否则就是空对空。</p>
+
+<ol class="steps">
+  <li><b>换坐标。</b>令 <i>w</i> = <i>e</i><sup><i>s</i></sup>，<i>s</i> = σ + <i>it</i>。
+      于是 |<i>w</i>| = <i>e</i><sup>σ</sup>，arg <i>w</i> = <i>t</i>。
+      临界带 0 &lt; σ &lt; 1 被映成<b>环域</b> 1 &lt; |<i>w</i>| &lt; <i>e</i>。
+      <span class="tag t-ok">正确</span></li>
+  <li><b>认反射。</b>函数方程 ξ(<i>s</i>) = ξ(1−<i>s</i>) 里的 <i>s</i> ↦ 1−<i>s</i>，
+      在 <i>w</i> 坐标里是 <i>w</i> ↦ <i>e</i>/<i>w</i>——一次以原点为中心的<b>反演</b>。
+      <span class="tag t-ok">正确</span></li>
+  <li><b>求不动圆。</b>反演的不动点满足 <i>w</i> = <i>e</i>/<i>w</i>，即 |<i>w</i>|² = <i>e</i>，
+      故 |<i>w</i>| = √<i>e</i>。代回 |<i>w</i>| = <i>e</i><sup>σ</sup>：
+      <i>e</i><sup>σ</sup> = <i>e</i><sup>1/2</sup>，<b>σ = 1/2</b>。
+      <span class="tag t-ok">正确，且是恒等式</span></li>
+  <li class="brk"><b>断言。</b>环域内每个零点的反演轨道都退化在 |<i>w</i>| = √<i>e</i> 上。
+      <span class="tag t-bad">这就是 RH</span></li>
+</ol>
+
+<p>前三步一共用了三样东西：<b>指数的代数性质、反射、模长</b>。
+三样都不含 <i>ζ</i> 的任何信息——你把 <i>ζ</i> 换成任何一个满足 <i>f</i>(<i>s</i>) = <i>f</i>(1−<i>s</i>) 的函数，
+这三步一个字都不用改。这正是问题所在。</p>
+
+<figure>
+  <div class="canvasbox">
+    <canvas id="cvMap" width="900" height="470"></canvas>
+    <div class="ctl">
+      <label>探针高度 <i>t</i> <input type="range" id="tSlider" min="5" max="60" step="0.5" value="14.13"><span class="val" id="tVal">14.13</span></label>
+      <button class="btn on" id="btnFold">显示 2π 折叠</button>
+      <button class="btn" id="btnSpin2">自动转</button>
+      <span class="note" id="mapNote"></span>
+    </div>
+  </div>
+  <figcaption><b>图 1｜一步变换，两个平面。</b>
+  左：<i>s</i> 平面，横轴 σ、纵轴 <i>t</i>；浅色带是临界带 0&lt;σ&lt;1，
+  竖线是临界线 σ = 1/2，焦点上的珠串是 <i>ζ</i> 的前 800 个零点（抽样显示）。
+  右：<i>w</i> 平面，环域 1&lt;|<i>w</i>|&lt;<i>e</i>，中间那个圆是 |<i>w</i>| = √<i>e</i>。
+  拖动滑块，一个探针点被 <i>w</i> = <i>e</i><sup><i>s</i></sup> 连续搬到右边——
+  临界线上的点<b>永远</b>落在圆上，这是几何恒等式，不需要 <i>ζ</i>。
+  打开「2π 折叠」会额外画出 <i>s</i> 与 <i>s</i>+2π<i>i</i> 这两点：
+  它们在右边<b>是同一个点</b>。</figcaption>
+</figure>
+
+<p>这里值得停一下，因为刘元杰的第三步其实是<b>漂亮</b>的：
+它把"临界线"这个坐标无关的东西，换成了"某个反演的不动圆"这个几何对象。
+在此之前，临界线只是"实部等于二分之一"，一句纯粹关于坐标的话；
+之后它成了"在 <i>w</i> ↦ <i>e</i>/<i>w</i> 下不动的点的集合"，一句关于结构的话。
+<b>这是坐标变换该有的产出：让不变量现身。</b></p>
+
+<p>但"让不变量现身"和"证明关于它的命题"是两件事。
+前者的收益可以很大——黎曼本人、戴德金、韦伊都靠换坐标拿到过真东西；
+后者的收益恰好是零，而且必须有零，下一节说为什么。</p>

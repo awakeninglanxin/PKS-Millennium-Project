@@ -1,0 +1,143 @@
+<!-- ==================== §6 ==================== -->
+<h2 id="s6"><span class="sec">§6</span>物理侧：ζ 的七处出现，以及 RH 不是钥匙</h2>
+
+<p>这一节必须先拆开一个常见混淆。物理学界大量使用 ζ 函数，但绝大多数用的是<b>函数本身</b>
+（解析延拓、特殊值、函数方程），不是「零点全在线上」这条断言。</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:22%">对象</th><th>是什么</th><th class="c" style="width:18%">状态</th><th style="width:22%">能否直接用</th></tr></thead>
+  <tbody>
+    <tr><td><b>ζ(<i>s</i>) 函数</b></td><td>复变量解析函数；Re(<i>s</i>)&gt;1 时 Σ<i>n</i><sup>−<i>s</i></sup>，可解析延拓</td>
+      <td class="c">已知 260 年</td><td><span class="tag t-ok">广泛使用</span></td></tr>
+    <tr><td><b>黎曼假设</b></td><td>所有非平凡零点在 Re(<i>s</i>) = 1/2</td>
+      <td class="c"><span class="tag t-open">开放</span></td><td><span class="tag t-bad">不能当已知条件</span></td></tr>
+  </tbody>
+</table>
+
+<h3>6.1 七个应用，按严格性分级</h3>
+
+<table class="tbl">
+  <thead><tr>
+    <th style="width:5%">#</th><th style="width:17%">领域</th><th style="width:30%">ζ 出现在哪</th>
+    <th class="c" style="width:9%">依赖 RH</th><th class="c" style="width:10%">严格性</th><th>备注</th>
+  </tr></thead>
+  <tbody>
+    <tr><td>1</td><td>量子混沌能谱</td><td>零点间距统计 = GUE 本征值间距</td><td class="c">否</td><td class="c"><span class="tag t-ok">严格</span></td><td>数值验证到误差 &lt; 0.1%（Odlyzko）</td></tr>
+    <tr><td>2</td><td>Casimir 效应</td><td>ζ 正规化 ζ(−3)=1/120，分母 240 的来源</td><td class="c">否</td><td class="c"><span class="tag t-ok">严格</span></td><td>标准量子场论，实验已验证</td></tr>
+    <tr><td>3</td><td>热扩散 / 谱 ζ</td><td>ζ<sub><i>M</i></sub>(<i>s</i>) = Σ λ<sub><i>n</i></sub><sup>−<i>s</i></sup>，Mellin 变换连热核</td><td class="c">否</td><td class="c"><span class="tag t-ok">严格</span></td><td>球面 / 环面有闭式</td></tr>
+    <tr><td>4</td><td>湍流涡旋统计</td><td>素数分布 ↔ 涡旋分布的类比</td><td class="c">否</td><td class="c"><span class="tag t-mid">启发</span></td><td>尚无同构证明</td></tr>
+    <tr><td>5</td><td>Navier–Stokes</td><td>ζ 向量链 ↔ 涡量拉伸</td><td class="c">是</td><td class="c"><span class="tag t-mid">推测</span></td><td>缺显式映射函子</td></tr>
+    <tr><td>6</td><td>统计力学</td><td>配分函数零点 ↔ ζ 零点（Lee–Yang 平行）</td><td class="c">否</td><td class="c"><span class="tag t-ok">严格</span></td><td>ζ 本身不是已知系统的配分函数</td></tr>
+    <tr><td>7</td><td>涡旋管共振（PKS）</td><td>猜想 <i>f<sub>n</sub></i> = (<i>c</i>/2π<i>L</i>)·<i>t<sub>n</sub></i></td><td class="c">是</td><td class="c"><span class="tag t-mid">待验</span></td><td><b>可做实验，但尚未做</b></td></tr>
+  </tbody>
+</table>
+
+<p class="note">
+  严格性口径沿用 <code>05_黎曼假设_物理应用全谱.md</code>：✅ 严格数学对应 / 🔶 合理但未验证 / ⚪ 启发性猜想。
+  这里把 🔶 与 ⚪ 合并标为「启发 / 推测 / 待验」，以免把猜想写得像结论。
+</p>
+
+<h3>6.2 唯一一条真数据：零点间距确实长得像 GUE</h3>
+
+<p>Montgomery 1973 年在普林斯顿下午茶时把他的零点对关联图给 Dyson 看，Dyson 一眼认出
+那是随机 Hermitian 矩阵本征值的对关联函数。下面用本页的 800 个零点算一遍归一化间距
+（局部平均间距取 2π/log(<i>t</i>/2π)），与 GUE 的 Wigner  surmise 对比：</p>
+
+<figure>
+  <div class="canvasbox">
+    <canvas id="cvGUE" width="900" height="360"></canvas>
+    <div class="ctl">
+      <button class="btn on" id="gBar">显示直方图</button>
+      <button class="btn on" id="gCur">显示 GUE 曲线</button>
+      <span class="note" id="gRead"></span>
+    </div>
+  </div>
+  <figcaption>
+    <b>图 7 · 归一化间距分布（<i>t</i> &gt; 50 的 789 个间距）vs GUE。</b>
+    实测均值 <b>0.9993</b>（归一化正确），峰值在 <i>s</i> ≈ 0.7–0.8，小间距处被压低——
+    这就是「能级排斥」。曲线为 Wigner surmise
+    <i>p</i>(<i>s</i>) = (32/π²)<i>s</i>²<i>e</i><sup>−4<i>s</i>²/π</sup>，
+    是 GUE 的常用近似（不是精确 GUE 核）。<b>800 个点只能看形状，不能做精细检验</b>。
+  </figcaption>
+</figure>
+
+<div class="verdict mid">
+  <span class="lab">物理侧最重要的一句</span>
+  <b>ζ 函数已经是标准工具，RH 不是它的使用许可证。</b>
+  RH 为真提供的额外价值，是为那些<b>依赖零点分布</b>的计算（例如量子混沌能谱的普适性）
+  提供严格基础——而不是「解锁一批新的 ζ 应用」。
+</div>
+
+<!-- ==================== §7 ==================== -->
+<h2 id="s7"><span class="sec">§7</span>全网版图：谁在声称，谁在推进</h2>
+
+<p>2026-09-02 做了 7 轮检索（arXiv / Zenodo / preprints.org / MDPI / Annals / Connes 官网 / Ground Truth）。
+一句话结论：<b>2024–2026 没有任何被认可的 RH 证明</b>，但「活着的等价形式」比想象中多，而且它们全部携带算术输入。</p>
+
+<h3>7.1 声称「证明」的清单</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:22%">声称者</th><th class="c" style="width:9%">年份</th><th style="width:34%">路线</th><th>结局</th></tr></thead>
+  <tbody>
+    <tr style="background:#fdf3f4"><td><b>PKS（本项目）</b></td><td class="c">2026</td><td>RS 公式 + 射影交比</td><td>5 处硬伤，reformulation + 伪矛盾</td></tr>
+    <tr><td>刘元杰</td><td class="c">2026</td><td><i>w</i> = <i>e</i><sup><i>s</i></sup> 反演不动圆</td><td>本人 2026-09-01 公开撤回</td></tr>
+    <tr><td>全域数学（王永启）</td><td class="c">2026</td><td>素数对梯形网格</td><td>所用恒等式与素数无关</td></tr>
+    <tr><td>Liu Tao &amp; Juhao Wu</td><td class="c">2019–20</td><td><i>W</i>(<i>s</i>)=ζ(<i>s</i>)/ζ(1−<i>s</i>) 模长单调</td><td>arXiv:1909.10313，math.GM 至今未获认可</td></tr>
+    <tr><td>Blinovsky</td><td class="c">2017–26</td><td>积分表示 + FKG 凸性</td><td>9 年 14 版，未获认可</td></tr>
+    <tr><td>Frank Vega</td><td class="c">2022–26</td><td>Chebyshev θ(<i>x</i>) / primorial</td><td>多版迭代，逻辑有断裂</td></tr>
+    <tr><td>Atiyah</td><td class="c">2018</td><td>Todd 函数</td><td>学界否定</td></tr>
+    <tr><td>Shimizu</td><td class="c">2024</td><td>GPT 生成证明</td><td>第三方审查 5 处缺陷，含循环论证</td></tr>
+    <tr><td>Meghani</td><td class="c">2026</td><td>「completion-locked Hilbert–Pólya」</td><td>自述「不重现完整推导」= 无证明</td></tr>
+    <tr><td>「AI 证明 67.2% 零点在线上」</td><td class="c">2026</td><td>病毒式传言</td><td>Ground Truth 已辟谣（见 7.3）</td></tr>
+  </tbody>
+</table>
+<p class="cap">以上无一被 Clay 数学研究所或主流数理共同体接受。来源：<code>08_…全网扫描….md</code> §1。</p>
+
+<h3>7.2 真正活着的六个家族</h3>
+
+<table class="tbl">
+  <thead><tr>
+    <th style="width:22%">家族</th><th style="width:34%">数学内容</th><th style="width:18%">算术输入</th><th>状态</th>
+  </tr></thead>
+  <tbody>
+    <tr style="background:#fdf3f4"><td>函数方程比模长</td><td>AFE、Stirling、<i>W</i>(<i>s</i>) 或 <i>w</i>=<i>e</i><sup><i>s</i></sup></td><td><span class="tag t-bad">无</span></td>
+      <td>死区（PKS / 刘元杰 / Liu–Wu 全在此）</td></tr>
+    <tr><td>Nyman–Beurling–Báez-Duarte</td><td><i>L</i>²(0,1) 中分数部分函数张成空间稠密</td><td>Möbius</td><td>开放；2025 有 Colombeau 新版</td></tr>
+    <tr><td><b>Weil 正定性</b></td><td>显式公式二次型 <i>Q<sub>n</sub></i> ≥ 0</td><td>Euler 积（素数 &lt; <i>n</i>）</td><td>开放；Connes 主战场，2026 数值奇迹</td></tr>
+    <tr><td>Li 判据</td><td>Keiper–Li 系数 λ<sub><i>n</i></sub> ≥ 0</td><td>经由 ζ 本身</td><td>开放；可做持续流水线</td></tr>
+    <tr><td>Robin / Lagarias</td><td>σ(<i>n</i>) 与 <i>H<sub>n</sub></i> 的不等式</td><td>素数分布</td><td>开放；纯算术形式</td></tr>
+    <tr><td>de Bruijn–Newman</td><td>常数 Λ：RH ⟺ Λ ≤ 0</td><td>有</td><td>Rodgers–Tao 已证 Λ ≥ 0 ⇒ RH ⟺ Λ = 0</td></tr>
+    <tr><td>零密度估计</td><td><i>N</i>(σ,<i>T</i>) 上界</td><td>有</td><td>Guth–Maynard 2024：<i>T</i><sup>30(1−σ)/13</sup></td></tr>
+  </tbody>
+</table>
+
+<p>判断一个方向值不值得投入，看两点就够：<b>它带不带算术输入</b>，以及<b>它能不能给出可量化的中间值</b>。
+六族全部满足第一条；PKS 原来那条不满足。</p>
+
+<h3>7.3 两条必须澄清的传闻</h3>
+
+<div class="card tight">
+  <p style="margin-top:0"><b>①「AI 把零点在线比例从 41.6% 提到 67.2%」——不存在这个结果。</b>
+  Ground Truth 核查：源头是 Goldston–Suriajaya 2025-11 的注记（arXiv:2511.20059）——
+  <b>若能</b>从 Montgomery 简单零点论证中去掉 RH 假设，可得 2/3，且原文明确写「尚未无条件获得」。
+  传播链把「条件」剥掉了。这正是为什么引用任何「AI 证明」前，要先核 arXiv 编号、作者署名、可复现产物（Lean/Coq）。</p>
+  <p style="margin-bottom:0"><b>② Connes 2026 的 2.6×10<sup>−55</sup> 不是「证明了 RH」。</b>
+  它是对 Weil 二次型做极值化，只用 ≤13 的素数得到前 50 个零点的近似，并证明这些近似值严格落在临界线上。
+  这是<b>有限素数确定有限零点</b>的数值证据，<b>不是对无穷的证明</b>。</p>
+</div>
+
+<h3>7.4 什么叫真正推进了一寸</h3>
+
+<p>同一个批次里，真正被同行认可的工作长这样：刘建亚、李嘉旻，arXiv:2606.05224，
+把哥德巴赫推进到「1+1.9」与「1−1.75」（非交换非线性筛法）。它具备三个性质，
+恰好是上面那些「证明」全缺的：</p>
+
+<ol>
+  <li><b>挂在 arXiv</b>（可公开获取、可被反驳），不是 aiXiv，也不是公众号；</li>
+  <li>结论是<b>可量化的中间值</b>（1+1.9），不是二值断言（「已证明」）；</li>
+  <li>作者在每一次公开报告里强调「只是 1+1.9，不是 1+1，尚未通过同行评议」。</li>
+</ol>
+
+<p>第 3 条是分水岭。<b>PKS 缺第 2、3 条；全域数学三条全缺；刘元杰只缺第 1、2 条，并在事后补上了第 3 条</b>——
+这也是为什么三家里他的态度最值得尊重。</p>
+

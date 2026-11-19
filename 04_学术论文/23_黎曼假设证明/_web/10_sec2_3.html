@@ -1,0 +1,242 @@
+<!-- ==================== §2 ==================== -->
+<h2 id="s2"><span class="sec">§2</span>算术之墙：一个不需要读完就能用的判据</h2>
+
+<p>「为什么难」有无数种说法。这个项目里最有用的一条，不是哲学式的，而是<b>可操作的</b>：
+它可以在一份草案的第一页就给出结论，而且不需要你懂全文。</p>
+
+<h3>2.1 Davenport–Heilbronn 函数：一个长得像 ζ、但不是 ζ 的对象</h3>
+
+<p>1936 年，Davenport 与 Heilbronn 造了一个函数，用模 5 的两个 Dirichlet <i>L</i> 函数拼起来：</p>
+
+<div class="fml">
+  <i>f</i>(<i>s</i>) = ½(1 − <i>iα</i>)·<i>L</i>(<i>s</i>, χ) + ½(1 + <i>iα</i>)·<i>L</i>(<i>s</i>, χ̄)，&nbsp;
+  α = (√(10 − 2√5) − 2) / (√5 − 1)，&nbsp; χ(2) = <i>i</i>
+  <span class="no">D–H 1936</span>
+</div>
+
+<p>它有一个要命的性质组合：</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:26%">性质</th><th>D–H 函数 <i>f</i></th></tr></thead>
+  <tbody>
+    <tr><td>函数方程</td><td><span class="tag t-ok">有</span> 与 ζ 同型：<i>g</i>(<i>s</i>) = <i>g</i>(1−<i>s</i>)，
+      <i>g</i>(<i>s</i>) = (π/5)<sup>−<i>s</i>/2</sup>Γ((<i>s</i>+1)/2)<i>f</i>(<i>s</i>)</td></tr>
+    <tr><td>临界线乘子</td><td><span class="tag t-ok">有</span> 模恒为 1，与 ζ 同款</td></tr>
+    <tr><td>近似函数方程 / RS 型展开</td><td><span class="tag t-ok">有</span> 属于扩展 Selberg 类</td></tr>
+    <tr><td>Stirling / Γ 分析</td><td><span class="tag t-ok">有</span> 整套工具照搬无误</td></tr>
+    <tr><td><b>Euler 积</b></td><td><span class="tag t-bad">没有</span> 它不是某个算术对象的乘积，只是两个 <i>L</i> 函数的线性组合</td></tr>
+    <tr><td>零点位置</td><td><span class="tag t-bad">已知有离线零点</span> σ&gt;1 处有零点（Titchmarsh §10.25）；
+      Spira 1994、Balanzario–Sánchez-Ortiz 2007 给出具体数值</td></tr>
+  </tbody>
+</table>
+
+<div class="verdict">
+  <span class="lab">判据（一句话）</span>
+  任何只调用「函数方程 + 无零点半平面 + Hardy 型定理 + 近似函数方程 + Stirling/Γ 分析 + 几何坐标变换」
+  这套工具箱的 RH 证明，<b>若成立，就会同时证明 D–H 函数满足 RH</b>——而那是假的。
+  所以该证明必然在某处出错。
+</div>
+
+<p>这条判据的力量在于它<b>不评价论证质量，只检查输入清单</b>。你甚至不必读懂它，
+只要看它用了什么。下面这张表把三家 2026 年的草案按同一把尺子量了一遍：</p>
+
+<table class="tbl">
+  <thead><tr>
+    <th style="width:28%">输入</th><th class="c">PKS（本项目）</th><th class="c">刘元杰</th><th class="c">全域数学</th>
+  </tr></thead>
+  <tbody>
+    <tr><td>函数方程</td><td class="c"><span class="tag t-ok">用</span></td><td class="c"><span class="tag t-ok">明列</span></td><td class="c"><span class="tag t-mid">未涉及</span></td></tr>
+    <tr><td>无零半平面 σ&gt;1</td><td class="c"><span class="tag t-mid">隐含</span></td><td class="c"><span class="tag t-ok">明列</span></td><td class="c"><span class="tag t-bad">缺</span></td></tr>
+    <tr><td>Hardy 型定理</td><td class="c"><span class="tag t-mid">隐含</span></td><td class="c"><span class="tag t-ok">明列</span></td><td class="c"><span class="tag t-bad">缺</span></td></tr>
+    <tr><td>近似函数方程 / RS</td><td class="c"><span class="tag t-ok">核心</span></td><td class="c"><span class="tag t-mid">未用</span></td><td class="c"><span class="tag t-bad">缺</span></td></tr>
+    <tr><td>Stirling / Γ</td><td class="c"><span class="tag t-ok">核心</span></td><td class="c"><span class="tag t-mid">未用</span></td><td class="c"><span class="tag t-bad">缺</span></td></tr>
+    <tr><td>坐标 / 几何变换</td><td class="c">射影 Möbius + 交比</td><td class="c"><i>w</i> = <i>e</i><sup><i>s</i></sup></td><td class="c">等腰梯形网格</td></tr>
+    <tr style="background:#fdf3f4"><td><b>Euler 积 / 素数 / 互反律</b></td><td class="c"><b><span class="tag t-bad">缺</span></b></td><td class="c"><b><span class="tag t-bad">缺</span></b></td><td class="c"><b><span class="tag t-bad">缺</span></b></td></tr>
+    <tr style="background:#fdf3f4"><td><b>D–H 测试</b></td><td class="c"><b><span class="tag t-bad">不通过</span></b></td><td class="c"><b><span class="tag t-bad">不通过</span></b></td><td class="c"><b><span class="tag t-bad">不通过</span></b></td></tr>
+  </tbody>
+</table>
+<p class="cap">图例：<span class="tag t-ok">用</span> 明确使用 · <span class="tag t-mid">隐含</span> 未展开 ·
+<span class="tag t-bad">缺</span> 完全缺失。来源：<code>07_…DH测试.md</code> §2.3。</p>
+
+<h3>2.2 亲手跑一遍这个判据</h3>
+
+<div class="card">
+  <p style="margin-top:0">下面是一份「证明」的输入清单。勾上它实际用到的东西，然后运行判据：</p>
+  <div id="dhBoxes" style="display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:13.2px;margin:12px 0"></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px">
+    <button class="btn on" id="dhRun">运行 D–H 判据</button>
+    <button class="btn" id="dhReset">重置为「本项目用过的」</button>
+    <button class="btn" id="dhAll">全选</button>
+  </div>
+  <div id="dhOut" style="margin-top:14px"></div>
+</div>
+
+<p class="note" style="margin-top:8px">
+  第 1 问是决定性的；剩下四问（误差量级、可量化中间值、省略步骤能否补全、是否标注边界）
+  见 §12 的自检五问。
+</p>
+
+<h3>2.3 墙的精确说法：不是「素数太多」，而是「二次型不正」</h3>
+
+<p>「因为 Euler 积有无穷多个因子，所以难」——这句话听着顺，但它是错的，而且错得有价值。
+Connes–Consani–Moscovici 2024 的 prolate 论文开篇就纠正了这一点：</p>
+
+<div class="quote">
+  存在只依赖「<i>n</i> 以下素数」的 Euler 因子的性质 <i>P</i>(<i>n</i>)，
+  它对一切 <i>n</i> 成立 ⟺ RH。也就是说，<b>不需要无穷多素数</b>；
+  难的是<b>把有限截断的正性一路保持到极限</b>。
+  <span class="who">Weil 正定性的有限形式：支撑在 [<i>n</i><sup>−1/2</sup>, <i>n</i><sup>1/2</sup>] 的试验函数上 Q<sub><i>n</i></sub> ≥ 0</span>
+</div>
+
+<p>这个修正很关键，因为它把「墙」从一个无法下手的哲学障碍，变成了一个<b>可以数值逼近的算子正性问题</b>。
+§5 的实验就是冲这一点去的。但它同时也说明：本项目原来那种「用几何形状挑出 σ=1/2」的思路，
+连墙的位置都没摸到——它压根没进到场里。</p>
+
+<!-- ==================== §3 ==================== -->
+<h2 id="s3"><span class="sec">§3</span>本项目做过什么：M1–M6</h2>
+
+<p>先说清楚这段的性质：<b>它不是「我们差点证出来了」，而是「我们把一条死路走到了尽头」。</b>
+把过程留着，是因为每一步的动机都合理，错在第一步的等价替换。</p>
+
+<h3>3.1 起点：Servi 的几何观察</h3>
+
+<p>Dante Servi 在《Riemann's Hypothesis. This is why it is true.》里画了一组图：
+把 ζ 的部分和 <i>P<sub>N</sub></i>(<i>s</i>) = Σ <i>n</i><sup>−<i>s</i></sup> 看成复平面上首尾相接的向量链，
+他观察到链的前半段与后半段之间存在某种「完美调谐」，并用悬链多边形（funicular polygon）
+与伪回旋线（pseudo-clothoid）来描述。</p>
+
+<p>这个观察本身没有错——向量链确实会随 σ 改变形状。错的是下一步：<b>把「形状看起来对称」
+当成了「可以推出 σ=1/2」。</b></p>
+
+<figure>
+  <div class="canvasbox">
+    <canvas id="cvChain" width="900" height="400"></canvas>
+    <div class="ctl">
+      <label>σ <input type="range" id="chSig" min="30" max="130" step="1" value="50">
+        <span class="val" id="chSigV">0.50</span></label>
+      <label>t <input type="range" id="chT" min="100" max="400" step="1" value="141">
+        <span class="val" id="chTV">14.1</span></label>
+      <label>N <input type="range" id="chN" min="60" max="600" step="20" value="300">
+        <span class="val" id="chNV">300</span></label>
+    </div>
+  </div>
+  <figcaption>
+    <b>图 2 · 部分和的向量链 <i>P<sub>N</sub></i>(σ+<i>it</i>) = Σ <i>n</i><sup>−σ</sup><i>e</i><sup>−<i>it</i> ln <i>n</i></sup>。</b>
+    每一步的长度是 <i>n</i><sup>−σ</sup>，方向是 −<i>t</i> ln <i>n</i>。
+    σ &lt; 1/2 时步长衰减太慢，链会一直向外甩（发散）；σ &gt; 1/2 时很快收住。
+    <b>σ = 1/2 是一条临界阻尼线，不是「形状唯一对称」的线</b>——这一点后面 §3.4 会用曲率算给你看。
+  </figcaption>
+</figure>
+
+<h3>3.2 三阶段「严格化」</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:14%">阶段</th><th style="width:34%">想做的事</th><th>工具</th></tr></thead>
+  <tbody>
+    <tr><td><b>① 代数化</b></td><td>把「图上看着重合」翻译成复平面变换群下的等式</td><td>镜像 / 旋转 / 缩放 / 平移 → 群作用</td></tr>
+    <tr><td><b>② 射影化</b></td><td>把欧氏几何抬到射影几何，声称能锁定唯一性</td><td>齐次坐标、交比不变量、Möbius 变换</td></tr>
+    <tr><td><b>③ 分析化</b></td><td>把有限图形推广到无穷级数</td><td>Riemann–Siegel 公式、平稳相位法、菲涅尔积分</td></tr>
+  </tbody>
+</table>
+
+<p>三个阶段各自都有真实内容，问题出在它们的<b>接口</b>：第 ② 步的交比条件是退化的（§4 硬伤②），
+第 ③ 步的求和对象被换掉了（硬伤①）。接口一断，六模块再工整也没用。</p>
+
+<h3>3.3 六个模块，以及它们各自的死因</h3>
+
+<div class="grid2">
+  <div class="card tight">
+    <h4 style="margin-top:0">M1 · 桥梁定理 <span class="tag t-mid">尺度可用</span></h4>
+    <p class="note" style="margin:0">用 Riemann–Siegel 把部分和与完整 ζ 接起来：
+      <i>P<sub>M</sub></i>(<i>s</i>) = −χ(<i>s</i>)·conj(<i>P<sub>M</sub></i>(conj <i>s</i>)) + O(<i>t</i><sup>−1/4</sup>)。
+      双尺度 <i>n</i><sub>0</sub> = <i>t</i>/2π 与 <i>M</i> = √(<i>t</i>/2π) 在这写下时还是对的。</p>
+  </div>
+  <div class="card tight" style="border-color:var(--crimson-line);background:var(--crimson-soft)">
+    <h4 style="margin-top:0;color:var(--crimson)">M2 · 平稳区渐近 <span class="tag t-bad">硬伤①</span></h4>
+    <p class="note" style="margin:0">把主和 <i>P<sub>M</sub></i> 换成了围绕 <i>n</i><sub>0</sub> 的「平稳区和」<i>S</i><sub>stat</sub>。
+      但相位 −<i>t</i> ln <i>n</i> 的导数是 −<i>t</i>/<i>n</i>，<b>在 n&gt;0 上恒不为零</b>——主和区间里根本没有平稳点。</p>
+  </div>
+  <div class="card tight" style="border-color:var(--crimson-line);background:var(--crimson-soft)">
+    <h4 style="margin-top:0;color:var(--crimson)">M3 · 乘子模估计 <span class="tag t-bad">硬伤③</span></h4>
+    <p class="note" style="margin:0">Stirling 给出 |χ(<i>s</i>)| = <i>n</i><sub>0</sub><sup>−δ</sup>(1+O(1/<i>t</i>))。
+      估计本身没错，但配套的 Euler–Maclaurin 余项 O(<i>t</i><sup>1/2−σ</sup>) <b>与主项同阶</b>，且 σ&lt;1/2 时发散。</p>
+  </div>
+  <div class="card tight" style="border-color:var(--crimson-line);background:var(--crimson-soft)">
+    <h4 style="margin-top:0;color:var(--crimson)">M4 · δ≠0 矛盾 <span class="tag t-bad">硬伤②</span></h4>
+    <p class="note" style="margin:0">射影交比 (P<sub>C</sub>,P<sub>C</sub>;P<sub>1</sub>,P<sub>2</sub>)：
+      第一个点重复 ⇒ 按定义恒等于 1，与 σ、δ 完全无关。所谓 Δ<sub>CR</sub> = δ·K 是从 0 里变出来的。</p>
+  </div>
+  <div class="card tight" style="border-color:var(--crimson-line);background:var(--crimson-soft)">
+    <h4 style="margin-top:0;color:var(--crimson)">M5 · δ→0 收口 <span class="tag t-bad">硬伤⑤</span></h4>
+    <p class="note" style="margin:0">「零点数至少按 log <i>T</i> 增长，与 ≪ <i>T</i><sup>1−η</sup> 矛盾」——
+      但 log <i>T</i> ≪ <i>T</i><sup>1−η</sup>，<b>根本不矛盾</b>。反证链条空转。</p>
+  </div>
+  <div class="card tight">
+    <h4 style="margin-top:0">M6 · 有限 t 排除 <span class="tag t-mid">依赖前五</span></h4>
+    <p class="note" style="margin:0">用紧性 + 围道积分 + 幅角原理排除 0 &lt; <i>t</i> ≤ <i>T</i><sub>0</sub>。
+      方法本身是标准的，但它排除的是「已经由 M1–M5 缩小到有限区域的例外」——
+      前提没了，这一步也就无处落地。</p>
+  </div>
+</div>
+
+<h3>3.4 两个可以自己算的致命点</h3>
+
+<h4>（一）两个 <i>M</i> 差多少？</h4>
+
+<p>Riemann–Siegel 的正确截断是 <i>M</i> = ⌊√(<i>t</i>/2π)⌋；而原文在定义 <i>n</i><sub>0</sub> 时用的是
+<i>n</i><sub>0</sub> = <i>t</i>/2π。两者在 <i>t</i> 大时差出几个数量级：</p>
+
+<figure>
+  <div class="canvasbox">
+    <canvas id="cvM" width="900" height="330"></canvas>
+    <div class="ctl">
+      <label>高度 t <input type="range" id="mT" min="3" max="12" step="0.1" value="6">
+        <span class="val" id="mTV">10<sup>6</sup></span></label>
+      <span class="note" id="mRead"></span>
+    </div>
+  </div>
+  <figcaption>
+    <b>图 3 · <i>M</i><sub>RS</sub> = √(<i>t</i>/2π) 与 <i>n</i><sub>0</sub> = <i>t</i>/2π 的差距（双对数）。</b>
+    <i>t</i> = 10<sup>6</sup> 时 398 对 159,154，差约 400 倍；<i>t</i> = 10<sup>12</sup> 时差约 4×10<sup>5</sup> 倍。
+    更要命的是：<i>n</i><sub>0</sub> 根本不在主和 <i>n</i> ∈ [1, <i>M</i>] 里——所谓「把前半段映到平稳区」，
+    是把两个不相交的指标范围当成同一个对象。
+  </figcaption>
+</figure>
+
+<h4>（二）那条曲线到底是什么形状？</h4>
+
+<p>把向量链的曲率算出来，结论很干净：设弧长 <i>s</i>(<i>k</i>) ≈ <i>k</i><sup>1−σ</sup>/(1−σ)，
+则曲率</p>
+
+<div class="fml">
+  κ = dφ/d<i>s</i> = (−<i>t</i>/<i>n</i>) / <i>n</i><sup>−σ</sup> = −<i>t</i>·<i>n</i><sup>σ−1</sup>
+  = −<i>t</i> / ((1−σ)·<i>s</i>)
+  <span class="no">κ ∝ 1/s</span>
+</div>
+
+<p><b>κ 与弧长成反比，这是双曲 / 对数型螺线。回旋线（clothoid）的定义恰恰相反：κ ∝ <i>s</i>。</b>
+所以目录里那份 <code>黎曼假设的clothoids线证明.docx</code>，命名本身就不成立。
+更关键的是：<b>曲线族的类型与 σ 无关</b>，σ 只进入比例常数 <i>t</i>/(1−σ)。
+换句话说，<b>单看形状，数学上挑不出 σ = 1/2</b>；要挑，就必须用长度或相位匹配——而那正是硬伤①出错的地方。</p>
+
+<figure>
+  <div class="canvasbox">
+    <canvas id="cvKappa" width="900" height="320"></canvas>
+  </div>
+  <figcaption>
+    <b>图 4 · 实测曲率 vs 两种几何（双对数）。</b>
+    蓝点是直接对向量链做有限差分算出的 κ（共 489 个采样点），红线是 −<i>t</i>/((1−σ)<i>s</i>)（理论斜率 −1），
+    灰虚线是回旋线的 κ ∝ <i>s</i>（斜率 +1，为可比起见让它与实测<b>取同一起点</b>）。
+    <b>两条线从同一点出发，一条往下、一条往上，走向完全相反</b>——这就是「曲率类型选错了」的直观形态。实测拟合斜率 <b>−0.943</b>
+    （489 个采样点，<i>s</i> 从 5.32 到 43.24，κ 从 4.47 降到 0.63），随 <i>s</i> 增大继续靠近 −1；
+    与 −1 之间的这点余量来自有限区间内 <i>s</i>(<i>n</i>) ≈ 2√<i>n</i> + ζ(1/2) 的常数项，是离散效应，不是模型问题。
+    <b>这一条不是文字争论，是可以复算的。</b>
+  </figcaption>
+</figure>
+
+<div class="verdict">
+  <span class="lab">§3 小结</span>
+  M1–M6 不是「差一点」的证明，而是<b>在第一步就把对象换掉了</b>。
+  换掉之后，后面每一模块都可以写得很整齐——因为它们分析的是一个不存在的量。
+  这就是为什么复审只需要看两行：<i>M</i> 的定义，和交比的定义。
+</div>

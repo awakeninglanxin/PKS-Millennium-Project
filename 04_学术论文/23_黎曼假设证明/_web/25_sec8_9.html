@@ -1,0 +1,381 @@
+<!-- ==================== §8 ==================== -->
+<h2 id="s8"><span class="sec">§8</span>临界圆：换一副坐标，到底换来什么</h2>
+
+<p>前面七节讲的是「怎么证、为什么证不出来」。这一节讲另一条完全不同的路子：
+<b>不做新不等式，只做一次变量替换</b>。它来自刘元杰的「隐数坐标系」（2026-08-27 挂在 aixiv 的自存档稿），
+核心只有一行字：<code>w = e<sup>s</sup></code>。</p>
+
+<p>它同样没能证明 RH。但它把问题摆成了一个<b>看得清</b>的形状，而且作者本人对边界的陈述相当诚实——
+这一点在「声称证明」的稿件里其实少见，值得单独记一笔。</p>
+
+<h3>8.1 一步替换，四件东西换位</h3>
+
+<p>把 <i>s</i> = σ + <i>it</i> 送进指数函数：</p>
+
+<div class="fml">
+  <i>w</i> = e<sup><i>s</i></sup> = e<sup>σ</sup>·e<sup><i>it</i></sup>
+  &nbsp;&nbsp;⟹&nbsp;&nbsp; |<i>w</i>| = e<sup>σ</sup>，&nbsp; arg <i>w</i> = <i>t</i>
+  <span class="no">极坐标 ↔ (σ, t)</span>
+</div>
+
+<p><b>竖着的 σ 变成了半径，横着的 <i>t</i> 变成了角度。</b>于是一整套几何对象跟着换位：</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:30%"><i>s</i> 平面</th><th style="width:30%"><i>w</i> 平面</th><th>为什么</th></tr></thead>
+  <tbody>
+    <tr><td>临界线 Re(<i>s</i>) = 1/2</td><td><b>圆 |<i>w</i>| = √e</b></td><td>|<i>w</i>| = e<sup>1/2</sup> = √e，与 <i>t</i> 无关，所以整条线压成一个圆</td></tr>
+    <tr><td>反射 <i>s</i> ↦ 1−<i>s</i></td><td><b>反演 <i>w</i> ↦ e/<i>w</i></b></td><td>e<sup>1−<i>s</i></sup> = e·e<sup>−<i>s</i></sup> = e/<i>w</i></td></tr>
+    <tr><td>反射的不动点</td><td>|<i>w</i>| = √e</td><td><i>w</i> = e/<i>w</i> ⟹ <i>w</i>² = e，正半径解唯一</td></tr>
+    <tr><td>半平面 Re(<i>s</i>) &gt; 1</td><td>圆外 |<i>w</i>| &gt; e</td><td>无零点区</td></tr>
+    <tr><td>临界带 0 &lt; σ &lt; 1</td><td>环域 1 &lt; |<i>w</i>| &lt; e</td><td>非平凡零点只可能落在这个环里</td></tr>
+    <tr><td>零点 ρ = 1/2 + <i>i</i>γ</td><td>半径 √e、角度 γ 的点</td><td>直接代入</td></tr>
+  </tbody>
+</table>
+
+<div class="verdict">
+  <span class="lab">关键一句</span>
+  临界圆不是随手画出来的，它是<b>被反演变换钉死的</b>——<i>w</i> ↦ e/<i>w</i> 唯一的正半径不动圆就是 |<i>w</i>| = √e。
+  于是「零点都在临界线上」在 <i>w</i> 平面里读作：<b>零点都是这个反演变换的不动点。</b>
+</div>
+
+<figure>
+  <div class="canvasbox">
+    <canvas id="cvCircle" width="900" height="400"></canvas>
+  </div>
+  <figcaption>
+    <b>图 8 · 字典图：<i>s</i> 平面 → <i>w</i> 平面。</b>
+    左：临界带 0 &lt; σ &lt; 1 是那条竖条，临界线是它正中的竖线，800 个零点的虚部就落在这条线上。
+    右：同一条带子被 <i>w</i> = e<sup><i>s</i></sup> 卷成环域 1 &lt; |<i>w</i>| &lt; e，竖线卷成半径 √e 的圆。
+    <b>注意右图那圈金点不是「均匀排一圈」画上去的，是每个零点按自己的 γ 压上去的</b>——
+    γ 每增加 2π 就绕圆一周，所以 800 个零点在同一个圆周上层层覆盖，才连成一条金线。
+    左图的疏密也是真的：γ 越大 N(γ) ≈ (γ/2π)ln(γ/2π) 增长越快，所以<b>越往上越密</b>。
+  </figcaption>
+</figure>
+
+<h3>8.2 这一步买到了什么，又没买到什么</h3>
+
+<p><b>买到的：从「一条线」变成「一个闭合曲线」。</b>
+竖直线是开的，你没法对它求环绕数；闭合圆可以。于是复分析里最硬的那套工具突然能用上——
+辐角原理、留数、绕数：</p>
+
+<div class="fml">
+  <i>N</i> = (1/2π<i>i</i>) ∮<sub>|<i>w</i>|=√e</sub> (ζ′/ζ)(<i>w</i>) d<i>w</i>
+  <span class="no">环域内的零点计数</span>
+</div>
+
+<p>问题被改写成：「环域 1 &lt; |<i>w</i>| &lt; e 里的零点，是否全都在这个圆的周长上？」
+这是一个<b>关于集合位置</b>的问句，而不是关于误差项的问句——换了个问法，有时候就能换个攻法。</p>
+
+<p><b>没买到的：一个字的算术。</b>
+<i>w</i> = e<sup><i>s</i></sup> 是双全纯映射（保角、保零点重数、保函数方程），
+它对<b>任何</b>满足同型函数方程的函数都成立——包括 §2 里那个被证伪的 Davenport–Heilbronn 函数。
+按同一套判据：<b>这套变换对赝品自动复制，因此它不可能是证明的引擎。</b></p>
+
+<div class="verdict">
+  <span class="lab">定性</span>
+  这是<b>等价重述</b>，不是推进。它的价值在「看得见」，不在「证得出」。
+  把它当望远镜可以，当锤子不行。
+</div>
+
+<h3>8.3 隐数坐标系实际做了什么</h3>
+
+<p>那篇稿子在这套坐标上又往前推了几步，并造了一组术语。先看它到底产出了什么对象：</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:22%">术语</th><th style="width:16%">性质</th><th>实际内容</th></tr></thead>
+  <tbody>
+    <tr><td>隐数空间 / 隐数坐标系</td><td><span class="tag t-mid">框架命名</span></td><td>作者自创，前作中已引入；数学界无对应物</td></tr>
+    <tr><td>临界圆 |<i>w</i>| = √e</td><td><span class="tag t-ok">新命名</span></td><td><i>w</i> = e<sup><i>s</i></sup> 下的经典重述，命名与视角是新的</td></tr>
+    <tr><td>提升零点 lifted zeros</td><td><span class="tag t-ok">新术语</span></td><td>零点的 <i>w</i> 像</td></tr>
+    <tr><td>环域位置 annular location</td><td><span class="tag t-ok">新术语</span></td><td>零点被限制在 1 &lt; |<i>w</i>| &lt; e 内——这本来由函数方程 + 无零半平面给出</td></tr>
+    <tr><td>反射配对 reflection pairing</td><td><span class="tag t-ok">新概念</span></td><td>ρ 与 1−ρ 同时是零点这件事，在 <i>w</i> 平面即 {<i>w</i>, e/<i>w</i>} 成对</td></tr>
+    <tr><td><b>自配对 self-paired</b></td><td><span class="tag t-ok">新概念</span></td><td><b>RH 的归约形式</b>：每一对都退化成一点</td></tr>
+    <tr><td>能量 / 频率作为坐标诊断</td><td><span class="tag t-mid">工具</span></td><td>作者自限定：不创造零点、不证明密度律</td></tr>
+  </tbody>
+</table>
+
+<p>作者在摘要里把 RH 摘出来，写成了一句很干净的话：</p>
+
+<div class="quote">
+  The Riemann hypothesis is consequently isolated as the remaining assertion that
+  <b>every nontrivial reflection pair is self-paired</b>.
+  <br>
+  The energy and frequency calculations are included as exact coordinate diagnostics;
+  they do not by themselves create zeros or prove a density law.
+  <span class="who">aixiv 自存档稿摘要（2026-08-27）</span>
+</div>
+
+<p>翻成人话：<b>他把 RH 归约成了「每个非平凡反射对都是自配对的」，并且明说能量/频率只是诊断，不构成证明。</b>
+这两句话合起来，恰恰划出了这篇稿子的真实边界。</p>
+
+<h3>8.4 归约停在哪一级台阶</h3>
+
+<p>把这条链拆成四级，缺口在哪一级就一目了然：</p>
+
+<div class="tl">
+  <div class="it ok">
+    <div class="dt">第 1 级 · 已成立</div>
+    <div class="tt">函数方程给出对称成对</div>
+    <div class="dd">ξ(<i>s</i>) = ξ(1−<i>s</i>) ⟹ ρ 与 1−ρ 同为零点。但这是<b>软约束</b>：
+      它允许 0.51+<i>it</i> 与 0.49+<i>it</i> 成对地漂出去，只要成对就行。</div>
+  </div>
+  <div class="it ok">
+    <div class="dt">第 2 级 · 已成立</div>
+    <div class="tt">换坐标，这一对变成反演对</div>
+    <div class="dd">{ρ, 1−ρ} ↦ {<i>w</i>, e/<i>w</i>}，关于 |<i>w</i>| = √e 反演对称。纯代数，无争议。</div>
+  </div>
+  <div class="it ok">
+    <div class="dt">第 3 级 · 已成立（1914）</div>
+    <div class="tt">Hardy：无穷多个零点恰在圆上</div>
+    <div class="dd">这些零点满足 <i>w</i> = e/<i>w</i>，即<b>确实自配对</b>。所以「存在无穷多个自配对」是真的。</div>
+  </div>
+  <div class="it">
+    <div class="dt">第 4 级 · <b>未跨过</b></div>
+    <div class="tt">「全部」自配对</div>
+    <div class="dd">RH 要求的是<b>只有</b>自配对。从「有无限多个」到「全部都是」，
+      这是一次全称量化，不是一次连续变形。<b>缺口就在这里，一字未变。</b></div>
+  </div>
+</div>
+
+<div class="verdict">
+  <span class="lab">一句话</span>
+  他证明了「<b>有无限多个</b>自配对」，RH 要求「<b>只有</b>自配对」。
+  前者是存在性，后者是全称性——这中间的鸿沟，和 §2 那堵算术之墙是同一堵墙的两种说法。
+</div>
+
+<h3>8.5 与蒙哥马利–戴森路线对照</h3>
+
+<p>两条路都碰不到 RH 本身，但碰不到的方式完全不同，值得并排放：</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:18%">维度</th><th style="width:41%">蒙哥马利–戴森（统计）</th><th>隐数坐标系（几何）</th></tr></thead>
+  <tbody>
+    <tr><td>切入点</td><td>零点间距的统计分布</td><td>坐标变换后的几何结构</td></tr>
+    <tr><td>核心工具</td><td>随机矩阵理论（GUE）、对关联 <i>R</i><sub>2</sub>(<i>u</i>) = 1 − (sin π<i>u</i> / π<i>u</i>)²</td><td><i>w</i> = e<sup><i>s</i></sup> + 反演对称</td></tr>
+    <tr><td>方法论性质</td><td>统计学 + 数学物理类比</td><td>几何重述 + 归约</td></tr>
+    <tr><td>对 RH 的贡献</td><td>提供极强的启发式证据（Montgomery–Odlyzko 定律）</td><td>把 RH 归约为「反射对自配对」</td></tr>
+    <tr><td>是否证明 RH</td><td><span class="tag t-bad">否</span>本身也不含证明路径</td><td><span class="tag t-bad">否</span>作者自承剩余断言未解</td></tr>
+    <tr><td>学术接受度</td><td>数学界主流范式</td><td>仅 self-archived，未过同行评审</td></tr>
+  </tbody>
+</table>
+
+<div class="quote">
+  蒙哥马利–戴森让你<b>相信</b> RH 为真；隐数坐标系让你<b>换个角度理解</b> RH 是什么。
+  前者是考古发掘，后者是建筑设计——但建筑还没封顶。
+  <span class="who">本页归纳</span>
+</div>
+
+<h3>8.6 判断</h3>
+
+<p>严格地说：<b>这是一次有趣的几何重述，加一次诚实的部分归约，不是证明。</b>
+三个缺口明明白白摆着：</p>
+
+<div class="grid3">
+  <div class="card tight" style="border-color:var(--crimson-line)">
+    <h3 style="margin-top:0;color:var(--crimson);font-size:14.5px">缺口一 · 逻辑</h3>
+    <p style="font-size:13px;margin:0">「无穷多个在圆上」⟹「全部在圆上」这一步没有工具。框架里没有任何机制能排除一个住在环域内、但不在圆上的零点。</p>
+  </div>
+  <div class="card tight" style="border-color:var(--crimson-line)">
+    <h3 style="margin-top:0;color:var(--crimson);font-size:14.5px">缺口二 · 同行</h3>
+    <p style="font-size:13px;margin:0">仅 aixiv 自存档，无同行评审、无独立复现、无下游引用。按 §12 的五问，第 5 问也答「否」。</p>
+  </div>
+  <div class="card tight" style="border-color:var(--amber-line)">
+    <h3 style="margin-top:0;color:var(--amber);font-size:14.5px">缺口三 · 工具性质</h3>
+    <p style="font-size:13px;margin:0">作者自己写明「诊断，不证明」。这不是谦辞，是准确描述：能量/频率是坐标读数，不是约束。</p>
+  </div>
+</div>
+
+<p>但有一点必须给它记上：<b>它换坐标换对了方向。</b>
+§11 里那张「四槽位」表说，本项目的资产全错在槽 4（解析部件）。
+隐数坐标系同样住在槽 4——它换的是<b>解析那一侧</b>的坐标。
+所以它和 PKS 初稿犯的是同一类错：<b>把「看得更清楚」当成了「约束得更紧」。</b>
+区别只在于，它的作者知道自己没跨过去，而当年的我们不知道。</p>
+
+<!-- ==================== §9 ==================== -->
+<h2 id="s9"><span class="sec">§9</span>3D 原型：把「唯一稳定吸引子」画出来</h2>
+
+<p>如果 RH 为真，临界线就不只是「零点恰好落在那里」，而是<b>唯一稳定的位置</b>——
+任何偏离它的模态都该被某种机制压回去。这句话没法直接证，但可以<b>画</b>。</p>
+
+<p>下面的 3D 场景是一个几何直觉原型：一个方盒把球包在正中，一条金色轴线贯穿上下，
+所有零点以光珠的形式排在轴上，球顶向内翻卷成碗，一对对紫点周期性地向轴线收拢、合并、闪白。</p>
+
+<h3>9.1 几何直觉 → 数学对应</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:22%">画面元素</th><th style="width:38%">想对应的数学对象</th><th>在本页 3D 里怎么实现</th></tr></thead>
+  <tbody>
+    <tr><td>方盒 + 底面方格</td><td>有界参数域 / 相空间容器</td><td>立方体 12 条棱 + 底面 8×8 网格</td></tr>
+    <tr><td>球体</td><td>Riemann 球面（逆球极投影的落点）</td><td>经纬线框，半透明；赤道即 |<i>w</i>| = 1</td></tr>
+    <tr><td><b>金色轴线</b></td><td>临界线 Re(<i>s</i>) = 1/2，即「谱赤道」</td><td>穿球心竖轴；开「共形」后经 <i>M</i>(<i>s</i>) 映成球面<b>赤道大圆</b></td></tr>
+    <tr><td>金色光珠</td><td>零点 γ<sub><i>n</i></sub></td><td><b>真实 800 个零点</b>按 γ 线性映射到轴高</td></tr>
+    <tr><td>球顶内翻成碗</td><td><b>本该是</b>稳定流形 <i>W</i><sup>s</sup>/ 吸引域；<b>实际没算</b></td><td>青色漏斗面：两条手调幂律，无方程（见 9.5）</td></tr>
+    <tr><td>紫色螺旋</td><td>相流路径</td><td>沿漏斗面缠绕、最终汇入轴心</td></tr>
+    <tr><td>紫点对合并闪白</td><td>反射对 {ρ, 1−ρ} → 自配对</td><td>成对点向轴线收拢，重合时闪白</td></tr>
+  </tbody>
+</table>
+
+<p>注意最后两行是<b>叙事</b>，不是<b>推导</b>：画面里「点被吸回轴上」这件事是我们<b>画</b>出来的，
+不是从任何方程里<b>算</b>出来的。这正是它只能叫原型的原因——见 9.4。</p>
+
+<h3>9.2 要变成数学对象，必须补上四样东西</h3>
+
+<div class="grid2">
+  <div class="card tight" style="border-color:var(--crimson-line)">
+    <h3 style="margin-top:0;color:var(--crimson);font-size:14.5px">(a) 算子定义</h3>
+    <p style="font-size:13px;margin:0">必须写出一个（或一族）算子 <i>H</i>，其谱<b>精确等于</b> ζ 的零点：本质自伴、谱离散纯实、谱点与零点一一对应。画图不算。</p>
+  </div>
+  <div class="card tight" style="border-color:var(--crimson-line)">
+    <h3 style="margin-top:0;color:var(--crimson);font-size:14.5px">(b) 边界条件唯一</h3>
+    <p style="font-size:13px;margin:0">不允许任何自由参数。Berry–Keating 的 <i>H</i> = <i>xp</i> 就死在这一步：边界条件无法无歧义固定，差一点就差一个常数。</p>
+  </div>
+  <div class="card tight" style="border-color:var(--crimson-line)">
+    <h3 style="margin-top:0;color:var(--crimson);font-size:14.5px">(c) 排斥机制</h3>
+    <p style="font-size:13px;margin:0">必须证明：任何 Re(ρ) &gt; 1/2 的「假零点」都对应一个不稳定 / 非自伴 / 破坏全局正性的模态。这是全场最难的一步。</p>
+  </div>
+  <div class="card tight" style="border-color:var(--amber-line)">
+    <h3 style="margin-top:0;color:var(--amber);font-size:14.5px">(d) 从极限到逐点</h3>
+    <p style="font-size:13px;margin:0">「<i>t</i> → ∞ 时收敛」不等于「每个 <i>t</i> 都成立」。把渐近当全称，是最常见的一种偷换。<b>本页的 3D 就停在这里。</b></p>
+  </div>
+</div>
+
+<h3>9.3 一条真能跑的工程路线</h3>
+
+<p>上面四条不是没法开工，只是要按顺序来。一条写得出来的路线是这四步：</p>
+
+<div class="tl">
+  <div class="it">
+    <div class="dt">第 1 步</div>
+    <div class="tt">把 ζ 或 ξ 写成流形上的热核 / 传播子</div>
+    <div class="dd">选一个紧或非紧流形，让 ζ 的 Dirichlet 级数表现为某个传播子的迹。</div>
+  </div>
+  <div class="it">
+    <div class="dt">第 2 步</div>
+    <div class="tt">定义相干泛函 <i>C</i>(<i>q</i>)</div>
+    <div class="dd">要求它的<b>驻值点</b>与零点一一对应（这一步就是 Hilbert–Pólya 的具体化）。</div>
+  </div>
+  <div class="it">
+    <div class="dt">第 3 步</div>
+    <div class="tt">证驻值只在球面上</div>
+    <div class="dd">证明 <i>C</i>(<i>q</i>) 的驻值点只能落在 Re = 1/2 对应的那个球面（赤道）上。</div>
+  </div>
+  <div class="it">
+    <div class="dt">第 4 步</div>
+    <div class="tt">证偏离即指数发散</div>
+    <div class="dd">证明偏离该球面的模态在 <i>t</i> → ∞ 时指数发散，即<b>不稳定</b>——这样「唯一」才是被推出来的，不是被画出来的。</div>
+  </div>
+</div>
+
+<p>最小的起步配置也写得出来：取单位球 <b>S²</b>（或 <b>S³</b>），中心线 = 赤道 θ = π/2；
+在球面上定义相干场 Ψ(θ, φ, <i>t</i>)，演化方程带一个曲率势 <i>V</i>(θ)，
+让 <i>V</i> 在 θ = π/2 取极小；要求本征频率 γ<sub><i>n</i></sub> 对应零点虚部。
+<b>全部难点压缩成一句</b>：证 <i>V</i>(θ) 的对称性 + 边界条件能强制本征解只在赤道驻留，偏离即指数增长。</p>
+
+<p>下面这个场景，画的就是这句话的<b>视觉版本</b>——不是它的证明。</p>
+
+<figure>
+  <div class="canvasbox">
+    <canvas id="cv3d" width="900" height="580"></canvas>
+    <div class="vbwrap">
+      <button class="vb on" data-v="persp">透视</button>
+      <button class="vb" data-v="front">正视 2D</button>
+      <button class="vb" data-v="top">俯视 2D</button>
+    </div>
+  </div>
+  <div class="ctl">
+    <button class="btn" id="t3Pause">暂停</button>
+    <button class="btn on" id="t3Conf">共形：球面</button>
+    <button class="btn on" id="t3Trail">尾迹：开</button>
+    <button class="btn on" data-l="cube">方盒</button>
+    <button class="btn on" data-l="sphere">球面</button>
+    <button class="btn on" data-l="funnel">漏斗</button>
+    <button class="btn on" data-l="zeros">零点</button>
+    <label>尺度 <i>a</i> <input type="range" id="t3Lam" min="1" max="600" value="250"><span class="val" id="t3LamV">250</span></label>
+    <label>速度 <input type="range" id="t3Speed" min="0" max="200" value="100"><span class="val" id="t3SpeedV">1.0×</span></label>
+    <button class="btn" id="t3Reset">复位视角</button>
+    <button class="btn" id="t3Save">存 PNG</button>
+  </div>
+  <figcaption>
+    <b>图 9 · 方盒里的球与那条线（可交互）。</b>
+    拖拽旋转、滚轮缩放。金色竖轴是临界线，轴上的光珠来自<b>真实的 800 个零点</b>，
+    按 γ 线性映射到轴高（正负两半是 ρ = ½+<i>i</i>γ 与它的共轭）。
+    因为 γ<sub><i>n</i></sub> ≈ 2π<i>n</i>/ln <i>n</i> 长得比 <i>n</i> 快，珠子<b>越往两端越密</b>，这是数据自己长成的。<br>
+    <b>「共形」不再是屏幕上的广角弯曲。</b>它执行真映射
+    <i>M</i>(<i>s</i>) = (3/2 − <i>s</i>)/(<i>s</i> + 1/2)，再用逆球极投影抬到 Riemann 球面。
+    因为对 <i>s</i> = ½ + <i>it</i> 有 |<i>M</i>| ≡ 1，整条临界线<b>精确</b>映成 |<i>w</i>| = 1，
+    也就是球面的<b>赤道</b>——珠子从竖轴飞到赤道金环上，尾迹就是这段搬运的轨迹。
+    赤道是大圆；其余竖直线 Re <i>s</i> = σ 映成过 <i>w</i> = −1 的圆（ρ = 1/(σ+½)），
+    抬到球面后仍是圆——共形保圆；只有 σ = ½ 过球心（这条唯一性不是新发现，只是 <i>s</i> ↦ 1−<i>s</i> 的另一种写法）。画面上那族虚线圆的公共切点，
+    就是 <i>t</i> → ∞ 的像。<br>
+    珠子在环上的角位置是 <b>θ = −2·arctan(γ/<i>a</i>)</b>。取 <i>a</i> = 1（真实的、不加缩放的 Möbius）时，
+    800 个零点<b>全部挤在以 θ = π 为中心、宽 16.2° 的弧内</b>——共形映射把无限长的直线压成圆，
+    代价是所有点堆向 <i>t</i> = ∞ 的像。<i>a</i> = 250 时铺开到 312°，纯粹为了看得见，映射本身没变。<br>
+    左下角可切 <b>正视 / 俯视 2D</b>：正交投影、无透视（正视 x→右 y→上，俯视 x→右 z→上）。
+    <b>尾迹是运动历史，不是数据</b>：珠子只做 ±0.042（约 6 px）的往复摆动让轨迹可见，静止时自然没有尾迹。
+    青色漏斗是<b>手绘的形状</b>——r = (1−<i>u</i>)<sup>1.65</sup>、y = (1−<i>u</i>)<sup>1.08</sup>，
+    指数是手调的，它不是涌现的；9.5 说明它为什么不能算涌现，以及它本该对应什么。
+  </figcaption>
+</figure>
+
+<h3>9.4 边界声明：这是原型，不是框架</h3>
+
+<p>这类「3D 球面 + 黄金分割 + 斐波那契压缩」式的图，网上不少，问题从来不在画面美，
+而在三处固定的塌陷：</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:6%">#</th><th style="width:30%">典型塌陷</th><th>具体表现</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>没有可验证的算子定义</td><td>画了谱线，但说不出「这个算子的本征值就是 γ<sub><i>n</i></sub>」是怎么来的</td></tr>
+    <tr><td>2</td><td>把「极限收敛」当「逐点强制」</td><td>动画里点最终都回到轴上，就宣称「所有零点必须在轴上」——中间差了一次全称量化</td></tr>
+    <tr><td>3</td><td>混淆数值演示与全称证明</td><td>800 个珠子上线，不能推出第 801 个、更不能推出全部</td></tr>
+  </tbody>
+</table>
+
+<div class="verdict">
+  <span class="lab">本页对图 9 的定性</span>
+  它把「临界线是唯一稳定吸引子」画成了一个<b>可看的形状</b>，
+  但<b>它不是可证伪的数学框架，更不是证明</b>。要往证明的门槛走，
+  仍得补上 9.2 的 (a)(b)(c)(d) 四条——而那四条，一条都没画出来。
+</div>
+
+<h3>9.5 那只漏斗：它是涌现的吗</h3>
+
+<p>不是。<b>它是手画的，没有方程。</b>代码里就两行幂律：
+<i>r</i>(<i>u</i>) = <i>r</i>₀(1−<i>u</i>)<sup>1.65</sup>、
+<i>y</i>(<i>u</i>) = <i>y</i>₀ − 1.06<i>u</i><sup>1.08</sup>，指数 1.65 与 1.08 没有推导，只是调到顺眼；
+紫色螺旋的转角 <i>a</i>(<i>u</i>) = 6.2π<i>u</i> + 0.25<i>t</i> 同样是手写的。<b>没有向量场，没有积分，没有解。</b>
+所以它在画布上已经带了标签——「手绘 · 无方程」。</p>
+
+<p>那它在数学上<b>本该</b>是什么？只有一个答案站得住：<b>稳定流形</b>
+<i>W</i><sup>s</sup>(<i>p</i>) = { <i>x</i> : φ<sub><i>t</i></sub>(<i>x</i>) → <i>p</i>，<i>t</i> → ∞ }，
+即给定流 ẋ = <i>F</i>(<i>x</i>) 后，收敛到不动点 <i>p</i> 的全部初值的集合。
+只有它是「自然而然长出来的」：由 <i>F</i> 唯一决定，不是画的。</p>
+
+<p>漏斗之所以长成漏斗，机制只有一个：<b>横向收缩</b>。把 <i>p</i> 处线性化，
+特征值 <b>Re</b>λ<sub><i>j</i></sub> &lt; 0 的方向张成 <i>E</i><sup>s</sup>，
+<i>W</i><sup>s</sup> 在 <i>p</i> 附近与 <i>E</i><sup>s</sup> 相切，横向偏离按
+<i>e</i><sup>(<b>Re</b>λ)·<i>t</i></sup> 指数收缩——<b>这才叫「被吸回来」</b>。
+手绘漏斗的全部毛病就集中在这：<b>它没有 λ，所以它不吸任何东西，只是看起来像在吸。</b></p>
+
+<table class="tbl">
+  <thead><tr><th style="width:20%">属性</th><th style="width:40%">图 9 的手绘漏斗</th><th>图 10 的 Aizawa 漏斗</th></tr></thead>
+  <tbody>
+    <tr><td>来源</td><td>两条幂律，指数手调</td><td>RK4 积分 ẋ = <i>F</i>(<i>x</i>)，2600 步丢瞬态 + 24000 步采样</td></tr>
+    <tr><td>厚度</td><td>零（一张曲面）</td><td>有：<i>z</i> = <i>b</i> 处外壁 <i>r</i> ≈ 1.53、内柱 <i>r</i> ≈ 0.15，两点之间是空的</td></tr>
+    <tr><td>维数</td><td>2（画出来的）</td><td><b>D<sub>KY</sub> ≈ 2.27</b>（实测 λ₁ = +0.087，<i>d</i> = 3.5）</td></tr>
+    <tr><td>能不能吸</td><td>不能：没有 λ</td><td>能：收缩率由流本身给出</td></tr>
+    <tr><td>对 RH 的作用</td><td><b>占位符</b>：画出「缺失的对象」</td><td><b>反例</b>：混沌吸引子的维数降不到 1</td></tr>
+  </tbody>
+</table>
+
+<p>所以它只有一种诚实的用法：<b>当作「如果那个收缩机制存在，它大概长这样」的占位符</b>。
+它占的位置正好是 9.2 的 (c)。RH 需要的正是那句话：<b>吸引域是整个空间</b>——
+任何 Re ρ &gt; ½ 的假零点都必须落在 <i>W</i><sup>s</sup> 之外、被指数推出去。
+这句话写得出来，但写完之后得有 <i>F</i>；而 <i>F</i> 到今天不存在。
+<b>漏斗不是证据，它是缺口的样子。</b></p>
+
+<div class="verdict mid">
+  <span class="lab">一句话</span>
+  手绘漏斗是<b>叙事</b>，Aizawa 漏斗是<b>计算结果</b>。前者用来指认缺口，后者用来排除一条路
+  （混沌与「落在一条线上」互斥，见 §10）。两者都不能当地基。
+</div>

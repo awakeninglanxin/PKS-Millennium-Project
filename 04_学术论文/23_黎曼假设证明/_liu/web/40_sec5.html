@@ -1,0 +1,129 @@
+<!-- ==================== §5 ==================== -->
+<h2 id="s5"><span class="sec">§5</span>出口：从搬点，到搬配对</h2>
+
+<p>诊断到这里已经很清楚了。刘元杰搬的是<b>点</b>：每个零点 ρ 被搬到 <i>e</i><sup>ρ</sup>。
+而 Weil 的显式公式搬的是<b>配对</b>：{ρ, 1−ρ} 这一对，连同它们上面的一个二次型。</p>
+
+<p>这个区别不是措辞上的。<b>点没有符号，配对才有。</b></p>
+
+<h3>5.1 配对长什么样</h3>
+
+<p>取一个紧支撑的测试函数 <i>f</i>，做乘性自相关
+<i>g</i> = <i>f</i> ∗ <i>f</i><sup>∼</sup>（<i>f</i><sup>∼</sup>(<i>x</i>) = <span style="text-decoration:overline"><i>f</i>(1/<i>x</i>)</span>/<i>x</i>）。
+它的 Mellin 变换满足一条恒等式：</p>
+
+<div class="fml">
+  <i>ĝ</i>(<i>s</i>) = <i>f̂</i>(<i>s</i>) ·
+  <span style="text-decoration:overline"><i>f̂</i>(1−<i>s̄</i>)</span>
+  <span class="no">(5.1)</span>
+</div>
+
+<p>右边这个乘积，就是"<b>配对</b>"两个字的全部内容：它把 <i>s</i> 和 1−<i>s̄</i> 绑在一起。
+现在把 <i>s</i> 换成零点 ρ 再求和：</p>
+
+<div class="fml" style="text-align:center;border-color:var(--teal-line);background:var(--teal-soft)">
+  <b>RH &nbsp;⟺&nbsp; <i>W</i>(<i>f</i> ∗ <i>f</i><sup>∼</sup>) := Σ<sub>ρ</sub> <i>ĝ</i>(ρ) ≥ 0
+  &nbsp;&nbsp;对一切 <i>f</i></b>
+  <span class="no">(5.2)</span>
+</div>
+
+<p>为什么它等价？如果 ρ = 1/2 + <i>i</i>γ，则 1−ρ̄ = ρ，
+于是 (5.1) 退化成 |<i>f̂</i>(ρ)|²，求和自然是非负数——<b>RH 成立时，这个二次型是"平方和"</b>。
+反过来，只要有一个零点偏离，就可以挑一个 <i>f</i> 把某一项做成负的，求和随之翻负。
+这一条是 Weil (1952) 的判据，Bombieri 后来有详细整理。</p>
+
+<p>请注意 (5.2) 和 §3 的关系：<b>ρ 与 1−ρ 正是刘元杰那个反演的两端。</b>
+他只是把这对点分别搬了过去（还发现它们乘积恒为 <i>e</i>），
+<b>但从没问过：这一对点上的二次型取什么符号？</b></p>
+
+<div class="verdict ok">
+  <span class="lab">一句话</span>
+  <b>他找到了那个反演，却没问反演下的二次型。</b>
+  找到不动点，只能说明"若在线上则对称"；问二次型的符号，才能反过来约束"哪些点可以在线上"。
+</div>
+
+<h3>5.2 真正让它不空转的，是下一步</h3>
+
+<p>到 (5.2) 为止，还是纯分析的，还是不含算术。把欧拉积请进来的，是<b>显式公式</b>：
+左边是零点求和，右边是素数求和，两者恒等。</p>
+
+<div class="fml">
+  2 Σ<sub>γ&gt;0</sub> <i>ĥ</i>(γ) &nbsp;=&nbsp;
+  <span style="border-bottom:2px solid var(--teal)">2∫<sub>−<i>L</i></sub><sup><i>L</i></sup>
+  <i>h</i>(<i>u</i>) cosh(<i>u</i>/2) d<i>u</i></span>
+  &nbsp;−&nbsp;
+  <span style="border-bottom:2px solid var(--crimson)">2 Σ<sub><i>p</i><sup><i>m</i></sup> ≤ <i>e</i><sup><i>L</i></sup></sub>
+  (ln <i>p</i> / <i>p</i><sup><i>m</i>/2</sup>) <i>h</i>(<i>m</i> ln <i>p</i>)</span>
+  &nbsp;+&nbsp; Archimedean
+  <span class="no">(5.3)</span>
+</div>
+
+<p>其中 <i>ĥ</i>(<i>t</i>) = ∫<sub>−<i>L</i></sub><sup><i>L</i></sup> <i>h</i>(<i>u</i>) cos(<i>t</i><i>u</i>) d<i>u</i>。
+<em>左边含全部非平凡零点；右边只含 <i>p</i> ≤ <i>e</i><sup><i>L</i></sup> 的素数。</em>
+支撑 <i>L</i> 越小，右边要的素数越少——<i>L</i> = 2.565（即 <i>e</i><sup><i>L</i></sup> = 13）时，
+只用到 2, 3, 5, 7, 11, 13 这六个素数，却精确等于所有零点的信息。</p>
+
+<p>本项目已经把这个引擎对拍到 <b>4.5×10<sup>−14</sup></b>（<i>L</i>=ln13，前 800 个零点，
+Archimedean 截断 600；详见 <code>11_Weil正定性数值实验</code>）。
+这不是信任问题，是可以重跑的：<b>算术侧与谱侧，两条完全独立的计算路径，对上了。</b></p>
+
+<h3>5.3 把两件事拼起来：环域反演型</h3>
+
+<p>现在把 (5.2) 放进 <i>w</i> 坐标。因为 ρ ↔ <i>w</i>、1−ρ ↔ <i>e</i>/<i>w</i>，
+Weil 二次型就是<b>环域 1&lt;|<i>w</i>|&lt;<i>e</i> 上、按反演 <i>w</i> ↦ <i>e</i>/<i>w</i> 配对的零点求和</b>。
+两边一对照，结构立刻清楚：</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:24%"></th><th style="width:36%">刘元杰拿到的</th><th>Weil 要的</th></tr></thead>
+  <tbody>
+    <tr><td>搬什么</td><td>点 ρ ↦ <i>e</i><sup>ρ</sup></td><td>配对 {ρ, 1−ρ} ↦ {<i>w</i>, <i>e</i>/<i>w</i>}</td></tr>
+    <tr><td>反演的作用</td><td>找到不动圆 |<i>w</i>| = √<i>e</i></td><td>在每一对之间放一个二次型</td></tr>
+    <tr><td>给出的条件</td><td>"若在线上，则轨道退化"（必要条件）</td><td>"配对求和 ≥ 0"（等价条件）</td></tr>
+    <tr><td>算术输入</td><td>无</td><td>有（显式公式把求和换成素数）</td></tr>
+    <tr><td>能否被 D–H 反驳</td><td><span class="tag t-bad">是</span></td><td><span class="tag t-ok">否</span></td></tr>
+  </tbody>
+</table>
+
+<p>最后一行是关键，值得单独说：<b>Weil 判据不会被 D–H 反驳，因为它用了欧拉积。</b>
+对 D–H 函数，(5.2) 的二次型会取负值——这正是它离线的原因。所以判据本身是有内容的：
+它把"ζ"和"不是 ζ 的东西"分开。</p>
+
+<figure>
+  <svg viewBox="0 0 900 300" style="width:100%;height:auto;display:block">
+    <defs>
+      <marker id="ar" markerWidth="9" markerHeight="9" refX="7.5" refY="3" orient="auto">
+        <path d="M0,0 L7,3 L0,6 z" fill="#79828b"/>
+      </marker>
+      <marker id="arT" markerWidth="9" markerHeight="9" refX="7.5" refY="3" orient="auto">
+        <path d="M0,0 L7,3 L0,6 z" fill="#0e6b63"/>
+      </marker>
+    </defs>
+    <rect x="0" y="0" width="900" height="300" fill="#fff"/>
+    <!-- 上：点映射 -->
+    <text x="30" y="30" font-size="13" font-weight="700" fill="#9b1c31">搬点（空转）</text>
+    <rect x="40" y="46" width="360" height="86" rx="10" fill="#fdf3f4" stroke="#e8c9ce"/>
+    <text x="220" y="76" font-size="13" text-anchor="middle" fill="#3d4750">零点 ρ = σ + it</text>
+    <text x="220" y="112" font-size="15" text-anchor="middle" fill="#1a1f24" font-family="Cambria Math,Georgia,serif">w = e<tspan font-size="10" dy="-6">ρ</tspan></text>
+    <rect x="470" y="46" width="360" height="86" rx="10" fill="#fdf3f4" stroke="#e8c9ce"/>
+    <text x="650" y="76" font-size="13" text-anchor="middle" fill="#3d4750">环域里一个点 w</text>
+    <text x="650" y="112" font-size="12" text-anchor="middle" fill="#9b1c31">信息量：一个复数 → 一个复数</text>
+    <line x1="404" y1="89" x2="464" y2="89" stroke="#79828b" stroke-width="1.6" marker-end="url(#ar)"/>
+    <text x="434" y="82" font-size="11" text-anchor="middle" fill="#79828b">e<tspan font-size="8" dy="-4">s</tspan></text>
+
+    <!-- 下：配对映射 -->
+    <text x="30" y="178" font-size="13" font-weight="700" fill="#0e6b63">搬配对（接上）</text>
+    <rect x="40" y="194" width="360" height="86" rx="10" fill="#eef7f5" stroke="#bfddd8"/>
+    <text x="220" y="222" font-size="13" text-anchor="middle" fill="#3d4750">配对 { ρ , 1−ρ } ＋ 一个二次型</text>
+    <text x="220" y="256" font-size="15" text-anchor="middle" fill="#1a1f24" font-family="Cambria Math,Georgia,serif">Σ ĝ(ρ) ≥ 0</text>
+    <rect x="470" y="194" width="360" height="86" rx="10" fill="#eef7f5" stroke="#bfddd8"/>
+    <text x="650" y="222" font-size="13" text-anchor="middle" fill="#3d4750">素数有限和（p ≤ e<tspan font-size="9.5" dy="-4">L</tspan>）</text>
+    <text x="650" y="256" font-size="12" text-anchor="middle" fill="#0e6b63">D–H 不满足 → 判据有内容</text>
+    <line x1="404" y1="237" x2="464" y2="237" stroke="#0e6b63" stroke-width="1.6" marker-end="url(#arT)"/>
+    <text x="434" y="228" font-size="11" text-anchor="middle" fill="#0e6b63">显式公式</text>
+
+  </svg>
+  <figcaption><b>图 5｜空转与接上输出轴，差在箭头两端的信息量是否相等。</b>
+  上图：一个点到另一个点，一一对应，可逆，增益恒为 0。
+  下图：左边是"全部零点上的配对求和"，右边是"有限个素数上的加权和"——
+  <b>两端看起来毫不相似，却精确相等</b>。正是这个"不相似"里藏着可验证的东西。</figcaption>
+</figure>

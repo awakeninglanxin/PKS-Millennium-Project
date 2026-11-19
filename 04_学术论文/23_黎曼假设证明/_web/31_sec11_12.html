@@ -1,0 +1,190 @@
+<!-- ==================== §11 ==================== -->
+<h2 id="s11"><span class="sec">§11</span>路线图：从「证明者」到「计算贡献者」</h2>
+
+<h3>11.1 函数域已经证了，证法长什么样</h3>
+
+<p>这是整件事里最容易被忽略、也最有建设性的一条：<b>「用射影几何证明 RH」在函数域上已经存在。</b>
+Weil 1948 对曲线、Deligne 1974 对高维，都证了。但它的引擎不是「临界线上的几何」，而是<b>算术侧的对象</b>：</p>
+
+<table class="tbl">
+  <thead><tr><th style="width:20%">构件</th><th style="width:40%">曲线情形（Weil 1948）</th><th>高维（Deligne 1974）</th></tr></thead>
+  <tbody>
+    <tr><td>计数引擎</td><td>Frobenius 图与对角线的交点 = <i>N</i></td><td>Lefschetz 不动点公式 Tr(Fr|<i>H</i><sup><i>i</i></sup>)</td></tr>
+    <tr><td>上同调载体</td><td><i>C</i>×<i>C</i> 上的对应（Picard / Jacobian）</td><td>ℓ-adic 上同调 <i>H</i><sup><i>i</i></sup>(<i>X</i>)</td></tr>
+    <tr><td><b>决定性不等式</b></td><td>Hodge 指标定理 / Castelnuovo–Severi</td><td>硬 Lefschetz + 权（purity）</td></tr>
+    <tr><td>函数方程的角色</td><td colspan="2"><b>只给对偶对称，不给纯性</b>——次级角色</td></tr>
+  </tbody>
+</table>
+
+<p>结论：<b>「零点在线上」不是函数方程推出来的</b>，而是「携带定义在算术基域上的 Frobenius」
+加「一个几何正性不等式」推出来的。这正是本项目初稿最缺的东西。</p>
+
+<h3>11.2 四个槽位：我们的资产放错了哪个槽</h3>
+
+<table class="tbl">
+  <thead><tr>
+    <th style="width:12%">槽位</th><th style="width:24%">内容</th><th style="width:32%">函数域中的对象</th><th>Spec ℤ（待建）</th>
+  </tr></thead>
+  <tbody>
+    <tr><td><b>槽 1</b> 算术引擎</td><td>定义在基域上的端射 / 点计数</td><td>Frobenius Fr，<i>N<sub>m</sub></i> = 点数</td><td><span class="tag t-bad">无</span>（char 0 没有 Frobenius）</td></tr>
+    <tr><td><b>槽 2</b> 上同调载体</td><td>承载 Fr 的谱对象</td><td><i>H</i><sup><i>i</i></sup>(<i>X</i>, ℚ<sub>ℓ</sub>)</td><td><span class="tag t-bad">未知</span>（Deninger / Connes 在造）</td></tr>
+    <tr><td><b>槽 3</b> 正性不等式</td><td>把计数界住的几何正性</td><td>Hodge 指标 / C–S / 硬 Lefschetz</td><td><span class="tag t-mid">候选</span> Weil 二次型正性</td></tr>
+    <tr><td><b>槽 4</b> 解析部件</td><td>Γ 因子 + 函数方程</td><td>伽马因子、ζ<sub><i>C</i></sub> 的函数方程</td><td><span class="tag t-ok">已有</span>（本项目全部资产都在这）</td></tr>
+  </tbody>
+</table>
+
+<div class="verdict">
+  <span class="lab">映射结论</span>
+  PKS 初稿的「几何」全部落在<b>槽 4</b>——而槽 4 是<b>共享槽</b>：D–H 函数有同款 Γ 因子、同款临界线相位几何。
+  <b>对「临界线的形状」做任何射影 / 共形 / 曲率分析，都会被赝品自动复制。</b>
+  这就是为什么五处硬伤不是五个独立错误，而是同一个错误在五个位置的表现。
+</div>
+
+<h3>11.3 四阶段路线图</h3>
+
+<div class="tl">
+  <div class="it ok">
+    <div class="dt">阶段 0 · 半天</div>
+    <div class="tt">止损</div>
+    <div class="dd">作废「框架可修复」结论；主证明文档改名为 <code>_Reformulation_Study</code>；
+      删除两条与数学无关的「捷径」（Lambdoma 数术、3-4-5 数术）；
+      clothoid 命名更正为「对数螺线型」。<b>已完成：本页即止损的一部分。</b></div>
+  </div>
+  <div class="it ok">
+    <div class="dt">阶段 1 · 1–2 周</div>
+    <div class="tt">数值转向（已交付）</div>
+    <div class="dd">Weil 显式公式自检、<i>Q<sub>N</sub></i> 正定性扫描、Li 系数流水线、算术侧 Gram 对拍。
+      产出即 <code>11_Weil正定性数值实验/</code> 五件套。</div>
+  </div>
+  <div class="it">
+    <div class="dt">阶段 2 · 长期</div>
+    <div class="tt">几何重定位</div>
+    <div class="dd">射影直觉的去处不是临界线，而是<b>二次型 <i>Q</i> 的正锥 / 迷向锥几何</b>（无限维）。
+      三条候选：A. prolate 窗谱分析；B. 算术侧算子谱 vs 零点；C. 小窗 Landau–Widom 衰减曲线。
+      <b>三条都是数值探索，不构造槽 2，因此不可能证明 RH。</b></div>
+  </div>
+  <div class="it">
+    <div class="dt">阶段 3 · 可选</div>
+    <div class="tt">参与式贡献</div>
+    <div class="dd">镜像 Li 系数验证；用 valley scanner 类方法把 Z(<i>t</i>) 推到 <i>t</i>≈10<sup>20</sup> 做探索性扫描。
+      角色从「声称证明的人」变成「能提供可复现计算的人」。</div>
+  </div>
+</div>
+
+<h3>11.4 一句话的角色重定位</h3>
+
+<div class="quote">
+  PKS 的射影几何是<b>正确答案放错了槽</b>——函数域证明里的射影几何作用在算术曲面上（交点 = 计数），
+  不是作用在临界线上（相位 = 解析）。把资产搬到正确的槽之后，
+  角色就从「证明者」变成 Connes 路线上的<b>计算贡献者</b>。
+  <span class="who">12_阶段2几何重定位.md 结语（改写）</span>
+</div>
+
+<!-- ==================== §12 ==================== -->
+<h2 id="s12"><span class="sec">§12</span>自检五问与来源</h2>
+
+<h3>12.1 任何 RH 草案，先跑这五问</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:5%">#</th><th style="width:46%">自问</th><th>答「否」意味着什么</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>是否出现 Euler 积 / 素数 / 互反律 / 任一 ζ 特有的算术性质？</td>
+      <td><b>若否，它对 D–H 函数同样成立 → 已被证伪。</b>（决定性）</td></tr>
+    <tr><td>2</td><td>结论是否可量化为中间值，而不是二值断言？</td><td>大概率是重述，不是推进</td></tr>
+    <tr><td>3</td><td>每一步的误差项量级，是否与主项严格分离且自洽？</td><td>量级分析无效</td></tr>
+    <tr><td>4</td><td>省略的「直接计算」能否在有限页内补全？</td><td>缺口多半就在省略处</td></tr>
+    <tr><td>5</td><td>作者是否在正文（而非事后）标注了论证边界？</td><td>可信度下调一档</td></tr>
+  </tbody>
+</table>
+
+<p class="note">第 1 问是唯一一条<b>不需要读懂全文</b>就能给出确定答案的判据：全文检索
+<code>Euler 积 / 素数 / prime</code> 的命中数即可。本项目就是在这里被判定的。</p>
+
+<h3>12.2 主要来源</h3>
+
+<table class="tbl">
+  <thead><tr><th style="width:8%">类型</th><th>条目</th></tr></thead>
+  <tbody>
+    <tr><td>判据</td><td>Titchmarsh, <i>The Theory of the Riemann Zeta-Function</i> §10.25（D–H 零点）；
+      Spira 1994；Balanzario–Sánchez-Ortiz, <i>Math. Comp.</i> 76 (2007) 2045–2049</td></tr>
+    <tr><td>数值界</td><td>Platt–Trudgian 2021：|t| ≤ 3.0001753328×10<sup>12</sup>；
+      Pratt–Robles–Zaharescu–Zeindler 2020：5/12</td></tr>
+    <tr><td>Weil / Connes</td><td>Connes, <i>The Riemann Hypothesis: Past, Present and a Letter Through Time</i>, arXiv:2602.04022（2026-02）；
+      Connes–Consani–Moscovici, <i>Zeta zeros and prolate wave operators</i>, Annals of Functional Analysis（2024-09）</td></tr>
+    <tr><td>零密度</td><td>Guth–Maynard, <i>New large value estimates for Dirichlet polynomials</i>, arXiv:2405.20552（Annals 2024）</td></tr>
+    <tr><td>其他等价形式</td><td>Álvarez &amp; Álvarez, arXiv:2606.22562（Colombeau–Beurling, 2025）；
+      Rodgers–Tao（de Bruijn–Newman Λ ≥ 0）</td></tr>
+    <tr><td>项目内</td><td><code>07_…DH测试.md</code> · <code>08_…全网扫描….md</code> · <code>10_…五处硬伤….md</code> ·
+      <code>11_Weil正定性数值实验/README.md</code> · <code>12_…几何重定位….md</code></td></tr>
+  </tbody>
+</table>
+
+<h3>12.3 声明</h3>
+
+<p class="note">
+  本页由 AI 辅助整理。所有数值均标注了来源文件；图 1、2、3、4、6、7 由本页脚本实时计算
+  （数据来自项目内的零点缓存与 README 表格），图 5 直接绘制 README 中的实测值。
+  文中对 PKS 项目的否定性结论，依据是项目自己的复审文档，不是外部评判。
+  若发现本页与源文件不符，以源文件为准，并请指出——这比客气更重要。
+</p>
+
+<!-- ==================== 附录 ==================== -->
+<h2 id="a1"><span class="sec">A</span>附录：23 号目录文件清单</h2>
+
+<table class="tbl">
+  <thead><tr><th style="width:30%">文件</th><th style="width:12%">类型</th><th>作用 / 本页引用位置</th></tr></thead>
+  <tbody>
+    <tr><td><code>00_黎曼假设证明_导读.md</code></td><td>导读</td><td>定性声明；M1–M6 总图（§3）</td></tr>
+    <tr><td><code>Riemann_Hypothesis_Complete_Proof.md</code></td><td>论文</td><td>M1–M6 全文；检索「素数」命中 0 次（§4 硬伤④）</td></tr>
+    <tr><td><code>Riemann_Hypothesis_Proof_Paper.md</code></td><td>论文</td><td>学术论文版</td></tr>
+    <tr><td><code>03_…审查与PKS捷径.md</code></td><td>旧审查</td><td><b>结论已作废</b>（§4.2）</td></tr>
+    <tr><td><code>04_…3D几何证明_Schauberger路径.md</code></td><td>探索</td><td>2D→3D 提升，非证明路径</td></tr>
+    <tr><td><code>05_…物理应用全谱.md</code></td><td>综述</td><td>七个应用与严格性分级（§6）</td></tr>
+    <tr><td><code>06_GUE_量子混沌_1–5.md</code></td><td>系列</td><td>Montgomery / Odlyzko / GUE / Hilbert–Pólya / Keating–Snaith（§6.2）</td></tr>
+    <tr><td><code>07_…三方独立复审_DH测试.md</code></td><td>复审</td><td>D–H 判据与五处硬伤（§2、§4）</td></tr>
+    <tr><td><code>08_…全网扫描与改进路线图.md</code></td><td>扫描</td><td>声称清单、六族、路线图（§7、§11）</td></tr>
+    <tr><td><code>09_审查图集_归档.html</code></td><td>网页</td><td>三张审查图（本页为其升级版）</td></tr>
+    <tr><td><code>10_…五处硬伤修复分析.md</code></td><td>复审</td><td>0/5 判定（§4）</td></tr>
+    <tr><td><code>11_Weil正定性数值实验/</code></td><td>实验</td><td>4 个 .py + README + 800 零点缓存（§5）</td></tr>
+    <tr><td><code>12_…几何重定位….md</code></td><td>分析</td><td>四槽映射（§11）</td></tr>
+    <tr><td><code>13_RH与PNP_难度与意义辨析.md</code></td><td>辨析</td><td>难度与意义的横向比较</td></tr>
+    <tr><td><code>01/02_千禧难题…</code></td><td>背景</td><td>七题总览与状态清单</td></tr>
+    <tr><td><code>PDF ×2 / docx / .mm</code></td><td>原始</td><td>Servi 原文、clothoid 推导、脑图</td></tr>
+  </tbody>
+</table>
+
+<h2 id="a2"><span class="sec">B</span>附录：复算说明</h2>
+
+<div class="card">
+  <h4 style="margin-top:0">页面里的每个数字是怎么来的</h4>
+  <ul class="clean">
+    <li><b>零点数据</b>：解包 <code>11_…/_zeros_cache_800.pkl</code>（mpmath 序列化），
+      取 800 个虚部，范围 14.134725–1183.712775，已核验严格单调。</li>
+    <li><b>归一化间距</b>：<i>s<sub>i</sub></i> = (γ<sub><i>i</i>+1</sub>−γ<sub><i>i</i></sub>) / (2π/ln(γ<sub><i>i</i></sub>/2π))，
+      仅取 γ &gt; 50，共 789 个；均值 0.9993。</li>
+    <li><b>向量链与曲率</b>：直接累加 <i>n</i><sup>−σ</sup><i>e</i><sup>−<i>it</i> ln <i>n</i></sup>，
+      曲率用相邻三点外接圆的离散估计，未套用解析式——解析式只作对照线。</li>
+    <li><b>ψ(<i>x</i>) 重建</b>：素数由本页埃氏筛现算；零点取缓存前 K 个；
+      <i>x</i><sup>ρ</sup>/ρ 取 2Re 后求和，K 由滑条控制。</li>
+    <li><b>Weil 残差</b>：直接抄录 README 表格（T<sub>arch</sub>=600 更正版），未重跑 mpmath。</li>
+    <li><b>§5.6 的裕度与精度预算</b>：本页这一次<b>没有抄，是从头重算的</b>，脚本在 <code>_weil/</code>：
+      <code>weil_fft.py</code>（显式公式，FFT + Gauss–Legendre）· <code>verify.py</code>（两侧对拍）·
+      <code>scan2.py</code>（裕度扫描）· <code>final_data.py</code>（斜率与可测窗口）。
+      显式公式的符号约定由 <code>exp_formula.py</code> 用 mpmath 单独标定过一遍：
+      archimedean 核是 <b>Re ψ(1/4+<i>it</i>/2) − ln π</b>，素数项取负号。</li>
+  </ul>
+  <p class="note" style="margin-bottom:0">若要在本机重跑实验包：
+  <code>python 01_显式公式与Weil二次型实验.py</code>（需 mpmath + scipy）；四个脚本互不依赖，
+  02/03/04 可单独跑。§5.6 那一组结果另在 <code>_weil/</code> 下：
+  <code>python verify.py</code> 出对拍表，<code>python scan2.py</code> 重跑裕度扫描（约 6 分钟），
+  <code>python final_data.py</code> 出斜率。</p>
+</div>
+
+<div class="foot">
+  <b>黎曼假设 · 临界线、算术之墙与一次诚实的失败</b><br>
+  整理：2026-11-05 · 材料：<code>04_学术论文/23_黎曼假设证明/</code> · 页面自包含，无外部依赖<br>
+  引用请以源文件为准。若本页与源文件冲突，是本文写错了，不是源文件写错了。
+</div>
+
+</main>
+</div>
