@@ -500,6 +500,23 @@ html[data-theme="light"] .castbar #bCast{
   border-radius:5px;background:rgba(255,255,255,.7);color:var(--ink)}
 .cast-state.warn{color:var(--pink)}
 @media(max-width:600px){.castbar{padding:12px 12px 10px}.castbar #bCast{width:100%;min-width:0;font-size:17px}}
+/* ===== 手机发令白板：代替空格键 ===== */
+.touch-pad{display:none}
+.touch-only{display:none}
+@media (hover:none),(pointer:coarse),(max-width:760px){
+  .kb-only{display:none}
+  .touch-only{display:inline}
+  .touch-pad{display:block;max-height:0;opacity:0;overflow:hidden;transform:translateY(-8px);
+    transition:max-height .28s ease,opacity .28s ease,transform .28s ease,margin .28s ease;margin-top:0}
+  .touch-pad.show{max-height:190px;opacity:1;transform:none;margin-top:12px;
+    padding:16px 14px;background:#fff;border:2px solid var(--gold);border-radius:18px;
+    box-shadow:0 10px 28px rgba(90,70,40,.18)}
+  .touch-pad #bFirePad{display:block;width:100%;min-height:64px;font-size:20px;font-weight:700;
+    letter-spacing:.1em;color:#6b3f12;background:linear-gradient(135deg,#fffaf0,#ffefd6);
+    border:1px solid rgba(168,107,24,.5);border-radius:14px;cursor:pointer;touch-action:manipulation}
+  .touch-pad #bFirePad:active{transform:scale(.985)}
+  .touch-pad .tp-tip{margin-top:8px;font-size:12px;color:#8a6a3a}
+}
 </style>
 </head>
 <body>
@@ -508,7 +525,7 @@ html[data-theme="light"] .castbar #bCast{
  <div class="eyebrow">I CHING · 随机起卦 · 自我观察</div>
  <h1>无事不起卦</h1>
  <p class="lede">
-  点顶部「🎲 起一卦」表示已就位，再左右手各出一指同时按下 <b>空格键</b> 发出起卦指令时，<b>ANU 量子 / RANDOM.ORG / 本机 crypto 三源同时取数</b>，各起一卦并排对照，点任一卦卡可设为主卦（主卦默认取当前选中源）；逐爻模拟三枚铜钱：老阴 / 少阳 / 少阴 / 老阳，<b>动爻由随机数自然决定（可能 0 个，即静卦无变卦）</b>；可在随机源栏勾选「保证至少 1 个动爻」；
+  点顶部「🎲 起一卦」表示已就位，再左右手各出一指同时按下 <b>空格键</b>（手机上没有空格键，就位点下方弹出的<b>白色发令板</b>）发出起卦指令时，<b>ANU 量子 / RANDOM.ORG / 本机 crypto 三源同时取数</b>，各起一卦并排对照，点任一卦卡可设为主卦（主卦默认取当前选中源）；逐爻模拟三枚铜钱：老阴 / 少阳 / 少阴 / 老阳，<b>动爻由随机数自然决定（可能 0 个，即静卦无变卦）</b>；可在随机源栏勾选「保证至少 1 个动爻」；
   再按六爻全变求出<b>旁通卦</b>——乾↔坤、颐↔大过、既济↔未济都是这样合上的。
   也可以<b>自己从 64 卦里挑一卦</b>。下面把<b>当前节气</b>与<b>当前卦象</b>并起来，给一份日常食材搭配：不是吉凶，不是处方，也不预测会发生什么。
  </p>
@@ -519,6 +536,10 @@ html[data-theme="light"] .castbar #bCast{
   <div class="cast-vow">至心一处，心诚则灵。起卦前宜沐浴斋戒。</div>
   <div class="cast-tip">建议左右手各出一指，同时按下 <kbd>空格键</kbd>。</div>
   <div class="cast-state" id="castState">点按钮＝已就位；左右手双指同按 <kbd>空格</kbd> 发出起卦指令。</div>
+  <div class="touch-pad" id="touchPad" aria-hidden="true">
+   <button type="button" id="bFirePad">🙏 发令 · 起卦</button>
+   <div class="tp-tip">此白板＝空格键 · 点一下即发出起卦指令</div>
+  </div>
  </section>
 
  <div class="tagrow">
@@ -550,7 +571,7 @@ html[data-theme="light"] .castbar #bCast{
 
  <!-- 随机源：本机 / 网站真随机，可插拔 -->
  <section class="rngbar" aria-label="随机源">
-  <div class="rng-h">随机源 <small>默认本机 crypto.getRandomValues（离线可用）；按空格起卦时三源并发，每源只请求 6 个随机整数（勾选保证动爻时 7 个），不上传卦象、主题或历史；单源失败不拖累其余两源，主卦默认取本机 crypto</small></div>
+  <div class="rng-h">随机源 <small>默认本机 crypto.getRandomValues（离线可用）；按空格起卦时三源并发，每源只请求 18 个字节（勾选保证动爻时 22 个：18 个成卦 + 4 个补动），不上传卦象、主题或历史；单源失败不拖累其余两源，主卦默认取本机 crypto</small></div>
   <div class="rng-row">
    <select id="rngSel" aria-label="选择随机源">
     <option value="crypto">本机 crypto.getRandomValues（离线 · 默认）</option>
@@ -697,7 +718,7 @@ html[data-theme="light"] .castbar #bCast{
       <div class="mn-q"><b>自问</b>：「按这个变下去，结果会走向哪里？」</div>
      </div>
     </div>
-    <div class="mn-flow"><b>动爻从哪来</b>：顶部点「🎲 起一卦」表示已就位，再左右手双指同按空格键由系统真随机逐爻落下（模拟三枚铜钱）。<b>默认不干预</b>：老阴／老阳为动，六爻恰全静时就是<b>静卦、无变卦</b>（每爻动概率 1/4，全静约 18%，正常结果，不是出错）；勾选上方「保证至少 1 个动爻」后，才在全静时再取一次真随机补一动爻，使每次都有变卦。自选卦、点错／综／互／变卦卡后，<b>动爻位保留</b>，可在上方「动爻设定」逐爻点选或取消。变卦只改动的那一爻，与错卦（六爻全反）不同；变卦卡上的金框＋「动」字标出的就是发生变化的爻。<br><b>随机源</b>：默认本机 crypto.getRandomValues（离线可用，主卦默认取它）；可切 ANU Quantum Numbers（量子真空涨落，联网、内置共享 key）或 RANDOM.ORG（大气噪声）。默认只取 6 个 0–3 整数，勾选保证动爻时取 7 个（第 7 个仅用于全静补动），不上传卦象／主题／历史；网络失败自动回退本机。内置共享 key 有速率限制，仅供本页演示。<br><br><b>什么时候用哪一卦 · 速查</b><br>
+    <div class="mn-flow"><b>动爻从哪来</b>：顶部点「🎲 起一卦」表示已就位，再左右手双指同按空格键由系统真随机逐爻落下（模拟三枚铜钱）。<b>默认不干预</b>：老阴／老阳为动，六爻恰全静时就是<b>静卦、无变卦</b>（每爻动概率 1/4，全静约 18%，正常结果，不是出错）；勾选上方「保证至少 1 个动爻」后，才在全静时再取一次真随机补一动爻，使每次都有变卦。自选卦、点错／综／互／变卦卡后，<b>动爻位保留</b>，可在上方「动爻设定」逐爻点选或取消。变卦只改动的那一爻，与错卦（六爻全反）不同；变卦卡上的金框＋「动」字标出的就是发生变化的爻。<br><b>随机源</b>：默认本机 crypto.getRandomValues（离线可用，主卦默认取它）；可切 ANU Quantum Numbers（量子真空涨落，联网、内置共享 key）或 RANDOM.ORG（大气噪声）。三源统一按三枚铜钱成卦：每爻取 3 个随机 bit 求和（概率 1/8、3/8、3/8、1/8，每爻动 1/4）；网络源只请求 18 个字节（勾选保证动爻时 22 个，多出的 4 字节用于均匀补动 0–5），不上传卦象／主题／历史；网络失败自动回退本机。内置共享 key 有速率限制，仅供本页演示。<br><br><b>什么时候用哪一卦 · 速查</b><br>
      只想知道现状 → 看<b>本卦</b>就够了，多数时候不必展开。<br>
      纠结要不要做、想找反面出路 → 看<b>错卦</b>。<br>
      和人打交道、想换位 → 看<b>综卦</b>。<br>
@@ -851,7 +872,7 @@ html[data-theme="light"] .castbar #bCast{
   卦是镜子，不是处方签。<b>合一的方向是「并排放着看」，不是替你选一边，更不是替你开药。</b>
  </div>
  <div class="disclaimer">AI生成内容｜传统文化与自我反思，仅供参考，不是经科学验证的预测，也不构成医疗、法律、投资或其他专业建议。<br>食谱为日常食材搭配，不替代药物治疗；慢病请遵医嘱，勿自行停药。如有身体不适请及时就医；中药须由执业中医师面诊后开具。</div>
- <footer>单页演示 · 默认本机 crypto.getRandomValues（离线可用），可切 ANU 量子真空涨落 / RANDOM.ORG · 动爻规则可选（真随机可静卦 / 保证至少一动爻）· 只取 6–7 个整数、不上传本页数据 · 卦画由 SVG 实时绘制</footer>
+ <footer>单页演示 · 默认本机 crypto.getRandomValues（离线可用），可切 ANU 量子真空涨落 / RANDOM.ORG · 动爻规则可选（真随机可静卦 / 保证至少一动爻）· 只取 18–22 个字节、不上传本页数据 · 卦画由 SVG 实时绘制</footer>
 </div>
 
 <script>
@@ -871,7 +892,7 @@ function trigsOf(code){return {lo:code%8,up:Math.floor(code/8)};}
 function compCode(code){return 63-code;}                 // 六爻全变
 const $=id=>document.getElementById(id);
 
-/* ============ 随机源：ANU 量子（默认） / RANDOM.ORG / 本机 crypto ============ */
+/* ============ 随机源：本机 crypto / ANU 量子 / RANDOM.ORG ============ */
 // 内置共享 key：供本分享页免配置使用（只调用 ANU 公开随机数接口，不上传本页任何数据）。
 // 若自己申请了 key，在上方输入框填入即覆盖；共享 key 有速率限制，请勿用于其它项目。
 const SHARED_ANU_KEY='bfq1hQz5zEaAIYYpQRvJA2WCXt14vTv85Ix313BK';
@@ -884,9 +905,9 @@ function randInt6(){                    // 本机真随机挑 0..5，拒绝采�
   do{crypto.getRandomValues(a);}while(a[0]>=252);
   return a[0]%6;
 }
-// 统一成卦入口：nums = 6 个 0..3 整数（0老阴动 1少阳 2少阴 3老阳动）
-// ensure=true（可选开关）时才读第 7 个数，仅在六爻恰全静时补一动爻；默认真随机，允许 0 动爻（静卦）
-function castFromNums(nums,ensure){
+// 统一成卦入口：nums = 6 个 0..3 整数（三枚铜钱分布），pick = 0..5 均匀补动爻位
+// ensure=true 且六爻恰全静时才用 pick 补一动爻；默认真随机，允许 0 动爻（静卦）
+function castFromNums(nums,ensure,pick){
   const lines=[],moving=[],coins=[];
   for(let i=0;i<6;i++){
     const n=nums[i];
@@ -894,42 +915,51 @@ function castFromNums(nums,ensure){
     lines.push(yang?1:0); moving.push(mv?1:0); coins.push(n);
   }
   if(ensure && !moving.some(x=>x)){
-    const k=(nums.length>6?nums[6]:randInt6())%6;
+    const k=(Number.isInteger(pick)&&pick>=0&&pick<6)?pick:randInt6();
     moving[k]=1; coins[k]=lines[k]?3:0;
   }
   return {lines,moving,coins};
 }
 function castLocal(ensure){
-  const nums=[]; for(let i=0;i<(ensure?7:6);i++) nums.push(rnd3());
-  return castFromNums(nums,ensure);
+  const nums=[]; for(let i=0;i<6;i++) nums.push(rnd3());
+  return castFromNums(nums,ensure,ensure?randInt6():-1);
 }
 function cast(){return castLocal();}   // 兼容旧调用（默认真随机，可 0 动爻）
+// 三个 bit 合成一爻：0老阴(动) 1少阳 2少阴 3老阳(动)，概率 1/8、3/8、3/8、1/8
+function bitsToNums(b){
+  const nums=[]; for(let i=0;i<6;i++) nums.push((b[3*i]&1)+(b[3*i+1]&1)+(b[3*i+2]&1));
+  return nums;
+}
+function pickFromBytes(b){
+  for(let i=18;i<b.length;i++) if(b[i]<252) return b[i]%6;  // 拒绝采样，0..5 均匀
+  return randInt6();                                        // 极端情况回退本机同源
+}
 
-/* 网络真随机：只 GET 6/7 个整数，不发送本页任何数据 */
+/* 网络真随机：只 GET 18/22 个字节，不发送本页任何数据 */
 async function castRemote(src,ensure){
-  let nums;
-  const need=ensure?7:6;
+  const needBytes=ensure?22:18;
+  let raw;
   if(src==='randomorg'){
     // 大气噪声真随机；实测响应头 Access-Control-Allow-Origin: *
-    const u='https://www.random.org/integers/?num='+need+'&min=0&max=3&col=1&base=10&format=plain&rnd=new&_t='+Date.now();
+    const u='https://www.random.org/integers/?num='+needBytes+'&min=0&max=255&col=1&base=10&format=plain&rnd=new&_t='+Date.now();
     const r=await fetch(u,{cache:'no-store'});
     if(!r.ok) throw new Error('RANDOM.ORG HTTP '+r.status);
-    nums=(await r.text()).trim().split(/\s+/).map(Number);
+    raw=(await r.text()).trim().split(/\s+/).map(Number);
   }else if(src==='anu'){
     // ANU AQN：真空涨落量子真随机；新 API 需免费 key，旧 jsonI.php 已退役
     let key=''; try{key=(localStorage.getItem('qigua_anu_key')||'').trim();}catch(e){}
     key=key||SHARED_ANU_KEY;
     if(!key) throw new Error('ANU 未配置 key');
-    const r=await fetch('https://api.quantumnumbers.anu.edu.au?length='+need+'&type=uint8',
+    const r=await fetch('https://api.quantumnumbers.anu.edu.au?length='+needBytes+'&type=uint8',
       {headers:{'x-api-key':key},cache:'no-store'});
     if(!r.ok) throw new Error('ANU HTTP '+r.status);
     const j=await r.json();
     if(!j.success||!Array.isArray(j.data)) throw new Error('ANU 响应无 quantum data');
-    nums=j.data.map(v=>v%4);              // uint8 0..255 → 四态铜钱 0..3
-  }else return castLocal();
-  if(nums.length<need||!nums.every(x=>Number.isInteger(x)&&x>=0&&x<=3))
-    throw new Error('返回不是 '+need+' 个 0..3 整数');
-  return castFromNums(nums,ensure);
+    raw=j.data.slice();
+  }else return castLocal(ensure);
+  if(raw.length<needBytes||!raw.every(x=>Number.isInteger(x)&&x>=0&&x<=255))
+    throw new Error('返回不是 '+needBytes+' 个 0..255 字节');
+  return castFromNums(bitsToNums(raw),ensure,ensure?pickFromBytes(raw):-1);
 }
 
 /* ============ SVG 卦画 ============ */
@@ -1580,15 +1610,16 @@ document.getElementById('mvClear').addEventListener('click',()=>{
 let CAST_READY=false, CAST_BUSY=false, CAST_HINT_TIMER=null;
 function setCastReady(on){
   CAST_READY=!!on;
-  const b=$('bCast'), st=$('castState');
+  const b=$('bCast'), st=$('castState'), pad=$('touchPad');
   if(!b||!st) return;
   b.classList.toggle('ready',CAST_READY);
   b.setAttribute('aria-pressed',CAST_READY?'true':'false');
   b.textContent=CAST_READY?'🙏 已就位 · 按空格起卦':'🎲 起一卦';
+  if(pad){pad.classList.toggle('show',CAST_READY);pad.setAttribute('aria-hidden',CAST_READY?'false':'true');}
   st.classList.remove('warn');
   st.innerHTML=CAST_READY
-    ? '已就位 · 建议左右手双指同按 <kbd>空格</kbd> 发令（再点按钮可取消）'
-    : '点按钮＝已就位；左右手双指同按 <kbd>空格</kbd> 发令。';
+    ? '已就位 · <span class="kb-only">左右手双指同按 <kbd>空格</kbd> 发令</span><span class="touch-only">点下方白板发令</span>（再点按钮可取消）'
+    : '点按钮＝已就位；<span class="kb-only">左右手双指同按 <kbd>空格</kbd> 发令。</span><span class="touch-only">点下方白板发令。</span>';
 }
 function flashCast(msg){
   const st=$('castState'); if(!st) return;
@@ -1600,20 +1631,23 @@ $('bCast').addEventListener('click',function(){
   if(CAST_BUSY) return;
   setCastReady(!CAST_READY);
 });
-document.addEventListener('keydown',function(e){
-  if(e.code!=='Space' && e.key!==' ') return;
-  const t=e.target;
+function fireCast(e){
+  if(e && e.code!=='Space' && e.key!==' ') return;
+  const t=e&&e.target;
   if(t && (t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA'||t.isContentEditable)) return;
+  if(CAST_BUSY) return;
   if(!CAST_READY){
     if(t && t.tagName==='BUTTON' && t.id!=='bCast') return;
-    e.preventDefault();
-    flashCast('请先点上方按钮表示已就位，再左右手双指同按空格起卦。');
+    if(e) e.preventDefault();
+    flashCast('请先点上方按钮表示已就位，再发令起卦（手机点白板）。');
     return;
   }
-  e.preventDefault();
+  if(e) e.preventDefault();
   setCastReady(false);
   doCast();
-});
+}
+document.addEventListener('keydown',fireCast);
+$('bFirePad').addEventListener('click',function(){fireCast();});
 
 /* ============ 事件 ============ */
 $('bCopy').addEventListener('click',()=>{
