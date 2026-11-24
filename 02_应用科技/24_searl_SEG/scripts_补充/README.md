@@ -1233,3 +1233,41 @@ N(4410) = {3,4,5,7,9,12,15,20}    N(6090) = N(7770) = {3,4,5,7,12,15,20,21}
 - 目录由清运前 **≈327 MB** 降到 **679 文件 / 24.2 MB**（其中 11.9 MB 是三张交付 GIF）。
 - 🔴 **判据分界**：`_` 前缀只是线索，靠**扩展名分组**决定去留（`.py/.json/.tpl` 留，`.raw/.gif/.js/.txt/_bak_*` 清）；
   同时排除 `_src_teacher.jpg`、`_seg_f1.jpg`、`_segref/`（原图素材，删了不可再生）。
+
+### 21.5 右浮窗在 iframe（资料库发布页）里消失 —— 根因与修复
+
+**现象**：`workbuddy.link` 发布页右侧空空一条 398px 白带，参数控件横排在最上面；本地双击打开则浮窗正常。
+
+**根因**（`installCdDock()` 首行）：
+```js
+if(window.self!==window.top)return;   /* 被宿主 iframe 加载时不启用，避免双浮窗 */
+```
+资料库发布页把 HTML 放进 iframe ⟹ `self!==top` ⟹ 整段安装逻辑直接 return。
+但本页**自身没有任何 iframe**（`grep -c '<iframe'` = 0），"避免双浮窗"这个理由在单层宿主里根本不成立 —— 守卫砍掉的正是唯一需要浮窗的那一方。
+连带的第二处毛病：`body{padding-right:calc(var(--cd-w)+26px)}` 是**无条件**生效的，浮窗没装成，留白照样留 ⟹ 就是老师看到的那条白带。
+
+**修复**（三处 CSS + 两处 JS）：
+1. 守卫改成「**父页已自带同款浮窗**才跳过」：
+   ```js
+   try{var _td=window.top.document;
+     if(_td&&_td!==document&&_td.getElementById('cdDock'))return;
+   }catch(_e){/* 跨域读取 = 外部宿主 ⟹ 继续安装 */}
+   ```
+   跨域（资料库那条路）读 `window.top.document` 直接抛 SecurityError ⟹ 走 catch ⟹ 照常安装。
+2. 留白改成条件式：`body{padding-right:0}body.cd-on{padding-right:…}`、`body.cd-on #header{…}`、`body.cd-on #toggleHdr{…}`；
+   dock 装好后 `document.body.classList.add('cd-on')`。**装不上就不留白**，不会再出现"白带"。
+3. 窄视口自动收窄：`--cd-w = min(372, max(300, innerWidth×0.36))`，资料库 iframe 常见 900–1200px 时浮窗 300–372px。
+
+**验证**（`_probe_dock_iframe.py`，**27 OK / 0 FAIL**）：
+- 同源 iframe（本地起 host 页嵌本页）：dock 恰好 1 个、`display:flex`、372×876、`body.cd-on`、`padding-right 398px`、
+  ④ 质量行与 ① 方案条都已搬进 `#cdBody`（`contains` 为真）、五节齐全、贴 iframe 右缘差 12px、3D 画布抽样非白 855、无 JS 异常、无横向溢出；
+- 顶层直开：仍只 1 个、宽 372px、距右 12px、五节齐全、无溢出。
+- 线上实测（headless 打开 `https://workbuddy.link/p/4aFNEkkNiIOiwSAHqRyiOB`，跨域 iframe）：**右浮窗已出现**，
+  标题栏「参数面板 − 收起 ＋」、五节齐全、主体留白让位、3D 斜视图正常。
+- 回归：`_probe_t345` **35/0**（含 758/1000/1300 三档无溢出）。
+
+**坑**：
+- 🔴 `_probe_dock_iframe.py` 里跨域 iframe 用 `contentDocument` 读会得到 `null`，`dock:false` 是**测量盲区不是结论** ——
+  真结论只能靠截图或 `Page.createIsolatedWorld` 拿到子 frame 的 contextId 再看，别把"读不到"当成"没有"。
+- 🔴 CDP `captureBeyondViewport:true` 截长图时 canvas 会重绘成空白（本次 2D 俯视图在长图里是白的，视口图里正常）——
+  判断 canvas 有没有内容，必须用**视口截图**。

@@ -89,10 +89,10 @@ canvas{border:1px solid #ccc;border-radius:10px;display:block;margin:4px auto}
 #secPanel .st.hit{color:#a33;background:#fff2f2}
 #secCv{display:block;width:100%;height:170px;margin-top:6px;border:1px solid #d6e0ea;border-radius:5px;background:#fbfdff}/* ==== 右浮窗 #cdDock（SOUL F13/F14：独立单文件自带、全部参数收纳、与图不侧） ==== */
 :root{--cd-w:372px}
-body{padding-right:calc(var(--cd-w) + 26px)}
+body{padding-right:0}body.cd-on{padding-right:calc(var(--cd-w) + 26px)}
 canvas{max-width:100% !important;height:auto !important}
-#header{padding-right:calc(var(--cd-w) + 26px)}
-#toggleHdr{right:calc(var(--cd-w) + 20px)}
+body.cd-on #header{padding-right:calc(var(--cd-w) + 26px)}
+body.cd-on #toggleHdr{right:calc(var(--cd-w) + 20px)}
 #cdDock{position:fixed;right:12px;top:12px;width:var(--cd-w);max-height:calc(100vh - 24px);z-index:150;background:#fff;border:1px solid #b9c6d4;border-radius:9px;box-shadow:0 8px 28px rgba(20,35,55,.24);display:flex;flex-direction:column;font-size:11px;color:#334}
 #cdDock .cdh{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#eef3f8;border-bottom:1px solid #d5e0ea;border-radius:9px 9px 0 0;cursor:move;user-select:none}
 #cdDock .cdh b{font-size:12px}
@@ -2297,13 +2297,20 @@ async function captureScreenshot(){const btn=document.getElementById('btnCap');b
 
 /* ==== 右浮窗安装（SOUL F13/F14）：控件仍是原来那批，DOM 搬移、事件不改 ==== */
 (function installCdDock(){
-  if(window.self!==window.top)return;           /* 被宿主 iframe 加载时不启用，避免双浮窗 */
+  /* 资料库/外部站点的 iframe 外壳没有本浮窗，不能因此禁用；只有「父页已自带同款浮窗」才跳过 */
+  try{var _td=window.top.document;
+    if(_td&&_td!==document&&_td.getElementById('cdDock'))return;
+  }catch(_e){/* 跨域读取 = 外部宿主 ⟹ 继续安装 */}
   if(document.getElementById('cdDock'))return;
   var dock=document.createElement('div');dock.id='cdDock';
   dock.innerHTML='<div class="cdh" id="cdHd"><span class="grip">⣿</span><b>参数面板</b><span class="grow">'
     +'<button id="cdWm" title="变窄">−</button><button id="cdMin" title="收起">收起</button><button id="cdWp" title="变宽">＋</button></span></div>'
     +'<div class="cdbody" id="cdBody"></div><div class="cdfoot" id="cdFoot">↕ 可滚动 · 拖动标题栏移动 · ± 调宽</div>';
   document.body.appendChild(dock);
+  document.body.classList.add('cd-on');
+  /* 窄视口（资料库页常见 900–1200px）自动收窄，最少 300px */
+  try{var _w0=Math.min(372,Math.max(300,Math.round(window.innerWidth*0.36)));
+    document.documentElement.style.setProperty('--cd-w',_w0+'px');}catch(_e){}
   var cdBody=document.getElementById('cdBody');
   function sec(title,nodes){
     var s=document.createElement('div');s.className='cdsec';
