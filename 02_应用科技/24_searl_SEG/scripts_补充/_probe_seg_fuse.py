@@ -145,11 +145,25 @@ def main():
     A(len(only_f) == len(fb) - len(fa),
       '② canon 独有函数 %d 个 = 差值（无重复计数）' % len(only_f), only_f)
 
-    # ③ 横幅数字必须等于现算
-    n_f = '%d→%d' % (len(fa), len(fb))
-    n_i = '%d→%d' % (len(ia), len(ib))
-    A(n_f in da, '③ 横幅写的函数数 = 现算 %s' % n_f)
-    A(n_i in da, '③ 横幅写的 id 数 = 现算 %s' % n_i)
+    # ③ 横幅数字（在**归档页**里，写的是融合当天的数）
+    #    2026-11-24 订正：原断言是「横幅 == 现算」，但正典一路加功能（今天加接线/自转/纱罩/滚筒透明），
+    #    归档页按铁律「只改正典」永不回写 ⟹ 那条断言注定越跑越红，红的是断言不是页面。
+    #    真正的不变式：横幅左端（原版数）必须等于现算原版数；右端（正典数）只增不减。
+    mf = re.search(r'函数\s*(\d+)\s*→\s*(\d+)', da)
+    mi = re.search(r'元素\s*id\s*(\d+)\s*→\s*(\d+)', da)
+    A(bool(mf) and bool(mi), '③ 横幅里能读出 函数 a→b / id a→b', (bool(mf), bool(mi)))
+    if mf and mi:
+        A(int(mf.group(1)) == len(fa),
+          '③ 横幅左端 = 现算原版函数数 %d（原版冻结，必须相等）' % len(fa),
+          (mf.group(1), len(fa)))
+        A(int(mf.group(2)) <= len(fb),
+          '③ 横幅右端 %s ≤ 现算正典 %d（正典只增不减 ⟹ 完整包含仍成立）'
+          % (mf.group(2), len(fb)), (mf.group(2), len(fb)))
+        A(int(mi.group(1)) == len(ia),
+          '③ 横幅左端 = 现算原版 id 数 %d' % len(ia), (mi.group(1), len(ia)))
+        A(int(mi.group(2)) <= len(ib),
+          '③ 横幅右端 %s ≤ 现算正典 id %d'
+          % (mi.group(2), len(ib)), (mi.group(2), len(ib)))
 
     A(db.count('viewYaw') == 0, '④ canon 里 viewYaw/viewYawAuto 0 次（死变量已清）',
       db.count('viewYaw'))

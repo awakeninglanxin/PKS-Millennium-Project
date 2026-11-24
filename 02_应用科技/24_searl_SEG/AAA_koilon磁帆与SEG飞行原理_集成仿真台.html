@@ -119,7 +119,7 @@
   @media (max-width:760px){ .chain{grid-template-columns:1fr} }
   .chain .step{background:linear-gradient(180deg,#fbfdff,#f4f8fd);border:1px solid var(--line);
     border-radius:10px;padding:13px 15px;position:relative}
-  .chain .step b{display:block;font-size:13px;margin-bottom:4px}
+  .chain .step > b{display:block;font-size:13px;margin-bottom:4px}   /* 只让「步骤标题」成块：原来连段内 <b> 也变块，正文被拆行 */
   .chain .step .n{position:absolute;right:11px;top:9px;font-family:var(--mono);font-size:22px;
     font-weight:700;color:#dce7f3}
   .chain .step p{margin:4px 0 0;font-size:12.4px;color:#33455c;line-height:1.62}
@@ -296,6 +296,38 @@
     padding:7px 11px;font-size:12.3px;color:#7d2a10;line-height:1.62}
   aside.land .lno b{color:var(--red)}
   @media (max-width:760px){aside.land .lrow{grid-template-columns:1fr;gap:2px}}
+  /* ── ⅩⅤ 四·B 多公式可选：控件条 + 两张画布 ── */
+  .fmlctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:10px 12px;
+    margin:14px 0 4px;padding:11px 14px;border:1px solid var(--line);border-radius:9px;background:#f7fafd}
+  .fmlctl label{display:block;font-size:12px;color:var(--dim2);line-height:1.45}
+  .fmlctl label b{font-family:var(--mono);font-size:12.6px;color:var(--accent);font-weight:600;margin-left:2px}
+  .fmlctl input[type=range]{width:100%;accent-color:var(--accent);height:16px;cursor:pointer;margin:4px 0 0;display:block}
+  .fmlctl .fmlbtns{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
+  .fmlctl button{font:inherit;font-size:12px;padding:5px 11px;border-radius:7px;cursor:pointer;
+    border:1px solid #c8d5e4;background:#fff;color:var(--dim)}
+  .fmlctl button:hover{background:var(--accent-l);color:var(--accent);border-color:#bcd3ea}
+  .fmlctl button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  canvas#cvFmlW,canvas#cvFmlSS{width:100%;display:block;border:1px solid var(--line);
+    border-radius:9px;background:#fbfdff}
+  /* ── ⅩⅤ 集总账画布 ── */
+  .lgrbox{margin:14px 0 4px;border:1px solid var(--line);border-radius:10px;background:#fbfdff;padding:11px 12px 10px}
+  .lgrbox canvas{display:block;width:100%;height:auto}
+  .lgrhd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 7px;
+    font-size:12.6px;color:#2c3e55}
+  .lgrhd span{font-size:11.5px;color:var(--dim2);font-family:var(--mono);text-align:right}
+  .lgrlg{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:11.8px;color:var(--dim)}
+  .lgrlg span{display:inline-flex;align-items:center;gap:5px}
+  .lgrlg i{width:16px;height:3px;border-radius:2px;display:inline-block}
+  .lgrread{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:9px;margin-top:14px}
+  .lgrread .c{border:1px solid var(--line);border-radius:8px;background:#f7fafd;padding:8px 11px}
+  .lgrread .k{font-size:11.4px;color:var(--dim2)}
+  .lgrread .v{font-family:var(--mono);font-size:14.5px;font-weight:600;color:var(--accent);margin-top:1px}
+  p.mini{font-size:12.4px;color:var(--dim);margin:6px 0 12px}
+  @media (max-width:640px){.lgrhd{display:block}.lgrhd span{display:block;text-align:left;margin-top:2px}}
+  /* 三步链条：默认 .chain 是两列（v1 用四个 step），三步时第三块会掉到下一行 → 单独给三列 */
+  .chain.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  @media (max-width:1180px){.chain.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:760px){.chain.three{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -304,11 +336,11 @@
   <div class="hwrap">
     <div>
       <h1>koilon 磁帆 × SEG 飞行原理 · 集成仿真台
-        <small id="verTag">v2.11</small></h1>
+        <small id="verTag">v2.14</small></h1>
       <p class="hsub">
         六个仿真模块合并为一个应用：2D 磁帆 · 双环 3D · 鳟鱼磁漏斗载具 · 涡环潜艇 · SEG 点火时序 · 双层框架；
         后接<b>四个整页本体</b>：蛋外鞘（太极式再循环）、Anu 正反旋镜像（d = 5）、Anu 单丝七级螺旋（1680 匝 = 外程 + 内程）、
-        1680 的三重身份（尺寸反查）；接着是<b>东西方名相映射</b>，末页是<b>边界 · 希格斯对照</b>。右侧面板随当前视图换成该模块的参数，可收起 ——
+        1680 的三重身份（尺寸反查）；接着是<b>东西方名相映射</b> → <b>边界 · 希格斯对照</b> → <b>无工质推进分类学</b>，末页是<b>SEG 仿真落地</b>（方程 · 能量账 · 判决表）。右侧面板随当前视图换成该模块的参数，可收起 ——
         整页本体与名相页没有面板，会自动收起。<br>
         <b>每个子页末尾另附「◈ 落地价值」一节</b>：近期 / 中期 / 非工程 三档，外加一条
         「<b>别拿它去做什么</b>」—— 落地是另一笔账，不能与正经结论混读。
@@ -335,7 +367,8 @@
   <button data-v="v13"><span class="rn">Ⅺ</span>1680 三重身份</button>
   <button data-v="v12"><span class="rn">Ⅻ</span>东西方名相</button>
   <button data-v="v14"><span class="rn">ⅩⅢ</span>边界·希格斯</button>
-  <button data-v="v15"><span class="rn">ⅩⅣ</span>分类学·无工质推进</button></div></nav>
+  <button data-v="v15"><span class="rn">ⅩⅣ</span>分类学·无工质推进</button>
+  <button data-v="v16"><span class="rn">ⅩⅤ</span>SEG 仿真落地</button></div></nav>
 
 <main id="main">  <section class="view" id="v1">
 
@@ -4689,6 +4722,551 @@ n=1: −1/4    n=2: +1/9    n=3: −1/25    n=4: +1/64    n=5: −1/169  …
 
 </section>
 
+<section class="view" id="v16">
+
+  <div class="card">
+    <h2 class="vtitle"><span class="rn">ⅩⅤ</span>SEG 仿真落地 · 方程 · 能量账 · 判决表</h2>
+    <p class="vsub">
+      Ⅵ 页把「加负载反而加速」画成负微分电阻的一支，并留了一句：<b>常规项不够，但缺的那项未必是 koilon</b>。
+      这一页接住那句话，把它变成可执行的三步 —— ① 把器件描述翻成场变量，写出六层方程；
+      ② 用一维集总账把「负载越大转得越快」扫成<b>三条互斥</b>曲线；
+      ③ 把判据预先写死，让账本自己变红。<br>
+      <b>先说边界：</b>本页写得出的是<b>标准物理 + 一个待定源项的位置</b>，写不出那个源项的形式 ——
+      它若存在就是新物理，只能由实验给。所以这里的产物不是「SEG 的方程」，是一张<b>判决书</b>。
+    </p>
+    <div class="note warn">
+      <b>这一页要划掉的三句话</b> —— 划掉它们不损失任何东西，反而把问题逼到可测的那一格：<br>
+      · 「若真有 4 K」 —— 2026-11-23 已从结论降级为假言条件。<br>
+      · 「若真有 Π<sub>SEG</sub>」 —— 本轮要划的：它现在只是一个<b>待填的源项</b>，不是一个结论。<br>
+      · 「若测的真是 ω」 —— 最先该被划掉的一格。负载一加重，电流、EMI、相角、电压同时变，
+        测速链最容易先崩：VR 磁阻探头在强 EMI 下可虚高 ±10~30%，静止轴都不归零。
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="sec">一、第一步不是写方程，是翻译：器件描述 → 场变量</h3>
+    <p>「钕 / PTFE / 永磁 / 铜四层环、转子、磁悬浮间隙、外围线圈、电子发射」是<b>器件语言</b>，
+    solver 读不进去。先逐件翻译成<b>场变量 + 待实测参数</b>：</p>
+    <div class="tw"><table class="spec">
+      <thead><tr><th style="width:148px">器件语言</th><th style="width:236px">场变量</th><th>待实测参数（全部 OPEN，一个都不能由模型编）</th></tr></thead>
+      <tbody>
+        <tr><td>钕 / 铜 / PTFE 四层</td><td>σ、ε<sub>r</sub>、μ<sub>r</sub>(B)</td>
+          <td>体 / 面电导频响 σ(ω,T)、界面接触电势 —— <b>四层界面各一组</b>，不是一个「平均电导」</td></tr>
+        <tr><td>永磁环</td><td>M(x,T,t)、B<sub>r</sub>、H<sub>cj</sub></td>
+          <td>退磁曲线 dM/dt、工作点温度 —— 这一格决定「磁体供能」这条路封不封得死</td></tr>
+        <tr><td>「射出电子」</td><td>n<sub>e</sub>、T<sub>e</sub>、J<sub>e</sub></td>
+          <td>功函数 Φ、表面场强 F、发射面积 —— 场发射要到 F ~ 10⁶ V/cm 才起效，且强依赖氧化层</td></tr>
+        <tr><td>悬浮间隙</td><td>ρ、u、p、T</td>
+          <td>气压、间隙 d、德拜长度 λ<sub>D</sub> —— 决定走 LTE 还是必须走 kinetic（PIC / Vlasov）</td></tr>
+        <tr><td>感应线圈</td><td>E、B、J</td>
+          <td>匝数、负载阻抗、相位 —— 「负载」不是纯输出口，它同时是一条能量通道<b>和一个相角</b></td></tr>
+        <tr><td>转子</td><td>ω、I</td>
+          <td>6 DOF、转动惯量 I、轴承 / 风阻 / 涡流阻尼系数 —— 这一行空着，「自持」就没有分母</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note">这张表本身就是<b>第一道判决</b>：右边一列全是空的。没有它们，solver 连初边值都读不进去 ——
+    此时任何漂亮的等离子场图都只是<b>配色</b>，不是解。</div>
+  </div>
+
+  <div class="card">
+    <h3 class="sec">二、六层方程：能写的那部分（逐行可复算）</h3>
+    <p>A–D 是标准物理，可以逐行搬进仓库、逐行复算；E 的材料参数全部 OPEN；
+    F 里那个源项只能写出它<b>必须满足的账</b>，写不出形式。</p>
+
+    <p><b>A · 电磁场</b>（低频 MHD 或全 Maxwell）：</p>
+    <div class="fmlx">∇·B = 0
+∇×E = −∂B/∂t
+∇×B = μ₀( J + ε₀ ∂E/∂t )
+∇·E = ρ_e/ε₀
+S = (E×B)/μ₀ ,   u_EM = ε₀E²/2 + B²/(2μ₀)</div>
+    <p class="mini">坑：<code>∇·B = 0</code> 离散后<b>不会自动成立</b>。一旦冒出数值磁单极子，就会凭空多出一种
+    「像磁荷一样推拉流体」的非物理力 —— 必须靠约束输运（CT）或八波清洗压住。</p>
+
+    <p><b>B · 带电粒子</b>（广义欧姆定律，四项各有尺度）：</p>
+    <div class="fmlx">E + u×B =  ηJ        ← 电阻：驱动重联与扩散
+            + (J×B)/(ne) ← Hall：在离子惯性长度上解耦电子/离子，引入哨声波
+            − ∇p_e/(ne)  ← 电子压力：交叉的密度-温度梯度能自己生磁场（Biermann 电池）
+            + (m_e/ne²)·dJ/dt  ← 电子惯性：只在电子尺度 / 高频重要</div>
+    <p class="mini">坑：把电子惯性项塞进欧姆定律、却不同步改动量方程，<b>能量守恒会破</b> ——
+    得在动量方程补回 <code>−J·∇J</code>（Lüst 项）才恢复。这就是「加了更细的物理反而把账算漏」。</p>
+
+    <p><b>C · 中性流体 + 热</b>（Ⅳ / Ⅴ 页那些弓形激波、剪切层、尾迹涡都在这一层）：</p>
+    <div class="fmlx">∂ρ/∂t + ∇·(ρu) = 0
+ρ(∂u/∂t + u·∇u) = −∇p + ∇·τ + J×B + ρ_e E
+∂(ρe)/∂t + ∇·(ρe u + p u − k∇T − τ·u) = J²/σ + Q_rad + …</div>
+
+    <p><b>D · 转子 6-DOF</b>（这一层最要命，Ⅵ 页缺的就是它）：</p>
+    <div class="fmlx">I dω/dt = τ_EM − τ_eddy(ω,B) − τ_hyst − τ_bearing − τ_wind − τ_rad
+τ_EM = ∫ r × ( J×B + ρ_e E ) dV</div>
+    <p class="mini">坑：静磁场里 <code>F = q(v×B)</code> 恒垂直于速度，
+    <code>∮(v×B)·dl = 0</code>，永磁相互作用有势 ⟹ <b>闭合回路净功为零</b>。
+    所以上式在 Π = 0 时唯一稳态是 ω → 0。这不是算力不够，是方程给的就是 0。</p>
+
+    <p><b>E · 材料本构</b>（SEG 特有假说全挤在这里）：</p>
+    <div class="fmlx">J = σ(ω,T)·E ,   B = μ₀( H + M(B,T,t) ) ,   ∂M/∂t = −k_relax ( M − M_eq )
+场发射：I_FN ≈ 1.6e−6 · (F²/Φ) · exp( −6.9e7 · Φ^{3/2} / F )   [A/cm², V/cm, eV]</div>
+    <p class="mini">坑：PTFE 滑动接触确实有可测的摩擦电子发射（TriboEE），但它<b>随接触条件变化、是有限电荷转移</b>，
+    不是无限源。这一项必须写成「有源必耗尽」的账，写成恒流源就把账做平了。</p>
+
+    <p><b>F · 全局账</b>（整篇的判决核心）：</p>
+    <div class="fmlx">∂u_EM/∂t + ∇·S = −J·E
+闭合面上：进入的能流 = 场储能增长率 + 传导电流损耗 + 对外输送功率</div>
+  </div>
+
+  <div class="card">
+    <h3 class="sec">二·补 · 把 D 层写实：Pitkänen 的五个方程、三条分支、两个灾难</h3>
+    <p>上一节的 <b>D 层</b>只写了「I·dω/dt = τ<sub>EM</sub> − τ<sub>eddy</sub> − τ<sub>hyst</sub> − τ<sub>bearing</sub> − τ<sub>wind</sub> − τ<sub>rad</sub>」这一行求和，
+    没说每一项怎么算 —— 那一层就还是<b>空的</b>。<b>SearlFX-Misc-1.pdf</b>（Pitkänen 对 Roshchin–Godin 实测数据的分析）
+    把这一层写全了：<b>五个方程、三条分支、两个灾难</b>。下面逐行抄，并标明本页哪个控件对应它。</p>
+
+    <div class="note"><b>先把符号说清</b>：Pitkänen 的 ω 是<b>滚筒自转</b>角速度（≈23Ω，Ω 为公转），
+    所以 ω = 230×2π Hz 对应 Ω = 10 Hz。本页下方仿真用的是<b>公转</b> rpm，两者只差一个常数 23 —— 形态完全同构，
+    所以下面一律按无量纲写：<code>ω̂ = ω/ω_cr</code>、<code>τ̂ = b·ω_cr·t</code>、<code>â = a/(b·ω_cr)</code>、
+    <code>k̂ = (k+k_L)/(b·ω_cr)</code>、<code>t̂₀ = t₀·b·ω_cr</code>。这样整台机器只剩 <b>4 个无量纲数 + 1 个负载</b>。</div>
+
+    <div class="tw t3"><table class="spec">
+      <thead><tr><th style="width:58px">式</th><th style="width:330px">式子</th><th>含义 / 它锁死了什么</th><th style="width:132px">本页对应</th></tr></thead>
+      <tbody>
+        <tr><td>(17)</td><td><code>τ_fr = I·k·ω</code></td><td>摩擦最低阶就是 <b>∝ω</b>（不是 ∝ω²）。<b>「平台」这一族现象全靠这个线性项才可能有稳态</b> —— 全是 ω² 的话方程没有零点</td><td><code>k̂</code> 滑条</td></tr>
+        <tr><td>(18)</td><td><code>dω/dt = a·ω + b(ω² + ω³/ω_cr) − k·ω</code></td><td>三个力矩：径向欧姆电流的电磁项 <b>∝ω</b>、两个 Z⁰ 磁项 <b>∝ω² 与 ∝ω³</b>、摩擦 −kω。ω³ 项在 ω≫ω_cr 时接管</td><td><code>â</code> / <code>ω_cr</code></td></tr>
+        <tr><td>(21)(23)(27)</td><td><code>ω̂² + ω̂ + (â−k̂) = 0</code><br><code>D = 1 − 4(â−k̂)</code></td><td><b>判别式就是分支开关</b>：D&gt;0 两个实根（有临界频率）、D=0 重根、D&lt;0 无实根 ⟹ 直接爆发。<b>9 Hz / 10 Hz 差 10% 就落在这里</b>（正反转向的 ω² 项符号不同）</td><td>读数框 <code>D</code></td></tr>
+        <tr><td>(31)</td><td><code>P_max = I·ω_max·(dω/dt)|max</code></td><td>把「7 kW 之后减速」翻译成一个<b>功率上限</b>：源项最多喂这么多，超了就掉出稳定轨道</td><td>七、假说族表</td></tr>
+        <tr><td>(32)(33)</td><td><code>τ_fb = −t₀·d²ω/dt²</code><br><code>dω/dt = P₃·[1 − t₀·dP₃/dω]</code></td><td><b>本页最关键的方程</b>：把它当成「线性运动里的辐射反作用」的类比 —— 加速本身要付代价。<b>没有它 → 有限时间飞到 ∞（不物理）；有它 → 有限稳态 ω₁±</b></td><td><code>t̂₀</code> 滑条</td></tr>
+        <tr><td>(34)(35)(36)</td><td><code>τ_L = −I·k_L·ω</code><br><code>P_L = I·k_L·ω²</code><br><code>k_L = P_L/(I·ω₁±²)</code></td><td><b>负载不是恒力矩，是恒功率</b> ⟹ 力矩 τ_L = P_L/ω 反而随转速<b>下降</b>。这一条<b>自动解释「压回旧转速要双倍负载」</b>（原文 Twice as much loading）</td><td><code>k̂_L</code> 滑条</td></tr>
+        <tr><td>(37)</td><td><code>ω₁± = (ω_cr/3)[±√(1 + 3(k+k_L−a+1/t₀)/(ω_cr·b)) − 1]</code></td><td><b>有背反应时的稳态</b>。注意 k_L 出现在根号里且带 <b>正号</b> ⟹ <b>负载越大、稳态越高</b>（不是越低！）。这一点与老师 12:37 的 SEG 口径<b>同号</b>，与「平台不动」的实测<b>异号</b> —— 判决点就在这</td><td>第二张图</td></tr>
+        <tr><td>(44)</td><td><code>V = −A·Ω − (B/2)Ω² + Ω⁴/4</code><br><code>A = (a−k−k_L)/ω_cr</code></td><td>cusp 正则形：<b>A = 正则因子 = 负载</b>、<b>B = 分裂因子 = a−k</b>。catastrophe 只在 B&gt;0（有折返）时可能发生</td><td>预设「临界附近」</td></tr>
+        <tr><td>(46)</td><td><code>V = x⁶/6 − a·x − b·x²/2 − c·x³/3 − d·x⁴/4</code></td><td>带上背反应后势变成<b>六次</b> ⟹ butterfly（最多三个稳定点：0 与 ω₁±）。「7 kW 之后掉到 0」= 两个实根合并消失</td><td>—</td></tr>
+        <tr><td>(58)(59)</td><td><code>I = (π/2)ρ_m·r_o⁴·h(1−x⁴)</code><br><code>τ_em/I = (σ/ρ_m)·B²·ω</code></td><td>E 层（材料本构）原来写「全部 OPEN」，其实<b>转动惯量能算</b>：r_o=3.7 cm、r_i=0.5 cm（x≈0）、钕铁硼 ρ_m≈7.5 g/cm³。而 <b>τ_em/I 与尺度无关</b>（σ/ρ_m 是材料常数之比）</td><td>E 层表</td></tr>
+      </tbody>
+    </table></div>
+
+    <p><b>三条分支（老师的 P2-3 判据就是照这个写的）</b>：</p>
+    <div class="tw t3"><table class="spec">
+      <thead><tr><th style="width:120px">分支</th><th style="width:250px">条件</th><th>解的形状</th><th>判据（画 ln Ω–t）</th></tr></thead>
+      <tbody>
+        <tr><td><b>D = 0</b></td><td><code>â − k̂ = 1/4</code></td><td><code>ω = ω(0)·e^{(a−k)t}</code>，<b>纯指数</b></td><td>ln Ω–t <b>严格线性</b></td></tr>
+        <tr><td><b>D &lt; 0</b></td><td><code>â − k̂ &gt; 1/4</code></td><td><b>有限时间到 ∞</b>（含 arctan 项，原文明标 non-sensible）</td><td>ln Ω–t <b>上凸</b>（爆发前夜）</td></tr>
+        <tr><td><b>含背反应</b></td><td><code>t₀ &gt; 0</code></td><td>趋向有限稳态 <b>ω₁±</b> 或 0；势 = 尖点 / 蝴蝶突变</td><td>ln Ω–t <b>出现拐点并饱和</b></td></tr>
+      </tbody>
+    </table></div>
+
+    <p><b>E 层能填的部分（Godin 装置的标定值，全部有出处）</b>：</p>
+    <div class="tw t3"><table class="spec">
+      <thead><tr><th style="width:150px">量</th><th style="width:130px">值</th><th>来源 / 状态</th></tr></thead>
+      <tbody>
+        <tr><td>滚筒外/内径 r_o / r_i</td><td><code>3.7 cm / 0.5 cm</code></td><td>Pitkänen 用值；x≈0 可略四次项</td></tr>
+        <tr><td>磁场上限 B</td><td><code>≤ 1 T</code></td><td>钕铁硼（「凝聚态允许的最大场」）⟹ 排除了靠缩小尺度硬拔场强</td></tr>
+        <tr><td>自转 / 公转比</td><td><code>ω = 23Ω</code></td><td>Ω=10 Hz ⟹ ω=230 Hz；<b>与 Searl 声称的 72.5 冲突</b>（见 ⅩⅣ 那张判定表）</td></tr>
+        <tr><td>临界频率不对称</td><td><code>9 Hz vs 10 Hz（10%）</code></td><td>⟹ ω² 项与 ω³ 项<b>可比</b>（差得太多就不会只有 10%）</td></tr>
+        <tr><td>角动量转移效率 ε</td><td><code>≈ 1/5</code></td><td>由自由自加速段实测加速度反推</td></tr>
+        <tr><td>力矩矛盾</td><td><code>140 N·m vs 0.45 N·m（差 300×）</code></td><td>原文自注 <i>Something goes wrong</i>；ε≈1/5 只能弥合一部分 —— <b>任何基于力矩的定量预测只能当量级用</b></td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="note warn"><b>这一节必须自曝的边界</b>：<code>a</code>、<code>b</code>、<code>t₀</code>、<code>k</code> 四个系数
+    <b>没有任何一个是实测出来的</b>。Pitkänen 自己也是先假设「钕铁硼 + 中子 Z⁰ 顺磁」再倒推量级（μ_Z~10¹¹、ε~10⁻¹³）。
+    所以这一节能给的只有<b>形状与分支</b>：曲线的定性走向、拐点在哪、什么时候会塌 —— <b>幅度一律不承诺</b>。
+    下面的仿真器因此只画无量纲量，<b>不把 k̂ 硬换算成 kW</b>（那需要 b，b 是待测量）。</div>
+  </div>
+
+  <div class="card">
+    <h3 class="sec">三、那一刀：J·E 只有两个出口，没有第三格</h3>
+    <p>由 <code>J = σ(E + u×B)</code> 解出 <code>E = J/σ − u×B</code>，点乘 J：</p>
+    <div class="fmlx">J·E = J²/σ + u·(J×B)
+       ↑焦耳热    ↑电磁场对流体做的机械功</div>
+    <p>这是恒等式，不是假设。<b>电磁场交给物质的功率只有两个去处：变成热，或推着流体动。</b>
+    没有第三格叫「净新增」。σ → ∞ 时焦耳热趋零，只剩机械功，而机械功在闭合回路上又是 0。</p>
+    <p>两行可以当场验算的算术（不靠信任）：</p>
+    <div class="tw"><table class="spec">
+      <thead><tr><th style="width:210px">例子</th><th style="width:250px">代入</th><th>结论</th></tr></thead>
+      <tbody>
+        <tr><td>洛伦兹力永远不做功</td>
+          <td><code>v = (10,0,0) m/s</code>、<code>B = (0,0,1) T</code>、<code>q = 1</code> ⟹ <code>F = (0,−10,0)</code></td>
+          <td><code>F·v = 0.0</code> —— 力有，功零。所以「有推力感」与「能输出能量」是两笔账。</td></tr>
+        <tr><td>永磁闭合回路净功为零</td>
+          <td><code>∮(v×B)·dl</code> 沿任意闭合圆轨迹</td>
+          <td>恒等为 0（磁场有势）。纯永磁布置的磁动机<b>理论上就不可实现</b>，转一下就停到平衡位置。</td></tr>
+        <tr><td>磁体储能够不够</td>
+          <td>NdFeB 最大磁能积 ≈ 400 kJ/m³ ⟹ 1 L 约 400 J</td>
+          <td>输出 1 kW 只撑 <b>0.40 s</b>；要 1 kW × 1 h 需 3.6 MJ ≈ <b>9 m³</b> 磁体，且必须伴随 M(t) 快速下降。</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note">于是最不舒服的一句：<b>仿真里让磁动机「自持」，是整条链上最便宜的一步</b>。
+    只要把涡流损耗、磁滞、退磁、轴承、风阻、电磁辐射这些耗散项不建模或置零，
+    任何保守系统都会永远转下去。仿真自持不是里程碑，是<b>把账本漏项自动化了</b>。</div>
+  </div>
+
+  <div class="card">
+    <h3 class="sec">四、落地第一步：0 维集总账（本页可跑）</h3>
+    <p>别一上来就 PIC-MHD 全 3D。先把整台机器压成<b>一个角速度 + 一本账</b>，
+    扫 P<sub>L</sub>、看时间形状。本页这台机器的方程就是下面三行，参数在右侧面板：</p>
+    <div class="fmlx">I·dω/dt = (Π_SEG − P_L)/ω − b·ω − c_ed·ω|ω| − c_hyst·sgn ω      （T₀ ≡ 0：没有外部驱动）
+Π_SEG  = gv·ω² + Π_ZPF(P_L)·H(t − t_add)              gv ≡ b + c_ed·ω_c + c_hyst/ω_c
+R(t)    = ½Iω² − ½Iω₀² + Q + ∫P_L dt − ∫Π_SEG dt   ≡ 0</div>
+    <p><b>为什么写成 Π ∝ ω²</b>：这样它在方程里就等价于一个<b>负阻尼</b> ——
+    净力矩 = c_ed·ω·(ω<sub>c</sub> − ω) + 库仑项。所以<b>不存在启动转速</b>：只要 ω 超过约 4 rpm
+    （仅仅是抵消库仑摩擦），手拨一下（30 rpm）就已经远在门槛之上，剩下的事情是它自己冲上去。</p>
+    <p>而 gv 由「无负载稳态 = ω<sub>c</sub> = 2000 rpm」反解，所以巡航点与 c_ed / I / b 全都无关 ——
+    拖任何一个滑条，<b>稳态</b>巡航都钉在 2000 rpm。
+    变的只是“冲上去的快慢”：c_ed 拖小或 I 拖大时，8 s 窗口里可能还没冲到 ——
+    那是<b>慢</b>，不是<b>低</b>（把 t_add 拖到 6 s 就能看到它还是落在 2000）。</p>
+    <p>三个模型的差别<b>只在 Π<sub>SEG</sub> 从哪来</b>，其余每一项完全相同 —— 这是刻意的：
+    要证明「<b>手拨那一下谁都一样，差别在之后的斜率</b>」。</p>
+    <div class="tw"><table class="spec">
+      <thead><tr><th style="width:104px">模型</th><th style="width:268px">Π<sub>SEG</sub>(t)</th><th>手拨之后 / 加负载之后</th><th style="width:186px">必须同步看到的伴随量</th></tr></thead>
+      <tbody>
+        <tr><td><b>M1</b> 外部漏记源</td>
+          <td>恒为 0（没有外部电源时它就是 0）</td>
+          <td>手拨后<b>只能滑行</b>，1.5 s 内停住 —— 那部分功率本来就从墙上插座来</td>
+          <td>无（在账外，得靠电流钳去抓）</td></tr>
+        <tr><td><b>M2</b> 内部储能释放</td>
+          <td>E<sub>c</sub>/τ<sub>leak</sub>；E<sub>c</sub> 初值 1 J，<b>手拨不影响它</b></td>
+          <td>先被存能托住、略微冲高，存能耗尽后归零</td>
+          <td>E<sub>c</sub>(t) / M(t) / V<sub>c</sub>(t) <b>单调下降</b></td></tr>
+        <tr><td><b>M3</b> 真 Π<sub>SEG</sub><br><span class="mini" style="margin:0">真空参量抽取</span></td>
+          <td>gv·ω²（负阻尼，无起动阈值）；加负载后叠上
+              Π<sub>sat</sub>·(1 − exp(−κ_v·P<sub>L</sub>/Π<sub>sat</sub>))</td>
+          <td><b>手拨 → 自己加速 → 2000 rpm 巡航；再加负载 → 继续往上</b></td>
+          <td>真空通道的实物必须同步出现：微波 / 光子、热流 &gt; 电输出；缺一样就回 M1/M2</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="lgrbox">
+      <div class="lgrhd"><b>ω(t) · rpm</b><span>8 s 窗口 · ① 手拨起步 ② 竖虚线 = 最外圈绕组加负载</span></div>
+      <canvas id="cvLgr" height="286"></canvas>
+      <div class="lgrlg">
+        <span><i style="background:#8a99ad"></i>标准机（纯惯性滑行）</span>
+        <span><i style="background:#c2761a"></i>M1 外部漏记源</span>
+        <span><i style="background:#7a4bb5"></i>M2 内部储能</span>
+        <span><i style="background:#0a7f6b"></i>M3 真 Π<sub>SEG</sub>（手拨即起 → 2000 rpm 巡航 → 加负载再升）</span>
+      </div>
+    </div>
+
+    <div class="lgrbox">
+      <div class="lgrhd"><b>巡航增量 Δω(P<sub>L</sub>) · rpm</b><span>扫 26 点 · 基准 = 2000 rpm 巡航</span></div>
+      <canvas id="cvSweep" height="250"></canvas>
+      <div class="lgrlg">
+        <span><i style="background:#0a7f6b"></i>M3：负载越大，巡航越高（凹：越高越平，撞 Π<sub>sat</sub>）</span>
+      </div>
+      <p class="mini" style="margin:8px 0 0">
+        M1 / M2 在这张图上<b>根本没有点</b> —— 它们的 Δω = −2000 rpm，不是「低一点」，是「压根没有巡航」。
+        所以「负载越大越快」这句话，只有 M3 能兑现。<br>
+        纵轴故意从 2000 rpm 起算：直接画 0~2100 的话，50 W 换来的 79 rpm 只有 4 px，等于看不见。
+      </p>
+    </div>
+
+        <div class="lgrbox">
+      <div class="lgrhd"><b>加负载前后 2.4 s 局部放大 · rpm</b><span>纵轴只框住巡航附近；全量程里 79 rpm 只有 4 px</span></div>
+      <canvas id="cvAfter" height="238"></canvas>
+      <div class="lgrlg">
+        <span><i style="background:#0a7f6b"></i>M3：在 2000 rpm 巡航，加负载那一刻斜率转正</span>
+      </div>
+      <p class="mini" style="margin:8px 0 0">
+        加负载之前，M3 是一条<b>水平线</b> —— 2000 rpm 巡航，源项刚好抵掉摩擦。
+        加负载那一刻斜率从 0 变成正的 —— <b>不是慢慢爬，是当场折上去</b>，0.4 s 就到新工作点。<br>
+        M1 / M2 在这个时间窗里早就贴地了，画进来会把纵轴拉回 0 —— 它们已经掉到框外。
+      </p>
+    </div>
+
+<p><b>变异测试</b>（判据测不到问题，等于没有判据）：</p>
+    <div class="tw"><table class="spec">
+      <thead><tr><th style="width:230px">故意做错</th><th>账本的反应</th></tr></thead>
+      <tbody>
+        <tr><td>把 Π<sub>SEG</sub> 置 0</td><td>残差 R 必须<b>仍然 ≈ 0</b>；若变红，说明积分器或记账写错了 —— 先修自己</td></tr>
+        <tr><td>漏记一项<b>输出</b>：把涡流损耗从账本里划掉</td><td>R 变成<b>负</b>的大数 —— 账上「有能量不知去向」</td></tr>
+        <tr><td>漏记一项<b>输入</b>：把 Π<sub>SEG</sub> 这一路藏起来（Meyer 的 12.5 kW 就是这么来的）</td><td>R 变成<b>正</b>的大数 —— 账上「输出多于输入」，这才是「净输出」的样子</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note ok">仿真里 <b>R ≡ 0</b> 是因为我把每一项都记了；<b>R 变红只对实测数据有判决力</b>。
+    上面那个读数框实测是 <b>−4.6 J</b>（不是 0）：那是 ½I·a²dt² 的离散化残差，占 8 s 总能量（80 kJ）的 0.006%。
+    已做 dt 收敛：dt = 5 / 2.5 / 1.25 / 0.625 ms 时 |R| = 4.57 / 2.29 / 1.14 / 0.57 J 等比下降 ——
+    属于「本地二阶、全局一阶」，不是漏记账。
+    面板两个按钮把这件事反过来演示：同一个模型，只漏一项 ——
+    <b>漏输出 → R &lt; 0，漏输入 → R &gt; 0</b>。<br>
+    <b>残差的符号比「R 是否为零」更有用</b>：负数说「有能量不知去向」（多半是耗散没测全），
+    正数说「输出多于输入」（多半是输入没记全）。Meyer 那 12.5 kW 就是后者；
+    而大多数「测出来效率 &gt; 100%」的现场，最后落在前者 —— 热量没测准。</div>
+
+    <div class="lgrread" id="lgrRead">
+      <div class="c"><div class="k">加负载前巡航</div><div class="v" id="lgrW1">—</div></div>
+      <div class="c"><div class="k">加负载后 3 s</div><div class="v" id="lgrW2">—</div></div>
+      <div class="c"><div class="k">累计热 Q</div><div class="v" id="lgrQ">—</div></div>
+      <div class="c"><div class="k">残差 R（8 s）</div><div class="v" id="lgrR">—</div></div>
+      <div class="c"><div class="k">Π<sub>ZPF</sub>（饱和值）</div><div class="v" id="lgrPz">—</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="sec">四·B · 多种公式可选：同一台机器，四种源项，四个不同的判决</h3>
+    <p>上一节的 M1 / M2 / M3 是<b>按「源项从哪来」分的三个假说</b>。这一节换一个坐标：
+    把文献里真写出来的<b>动力学方程</b>摆在一起 —— 同一个「加负载」动作，它们给出<b>符号相反</b>的答案，
+    而实验只做一次就能分。<b>四种公式全部无量纲</b>（见 二·补 的换算表），所以不掺任何编出来的系数。</p>
+
+    <div class="fmlctl">
+      <label>â 电磁增益 <b id="fAhN">0.75</b>
+        <input type="range" id="fAh" min="0" max="120" value="75" oninput="FML.set('ah',this.value/100)"></label>
+      <label>k̂ 摩擦 <b id="fKhN">0.07</b>
+        <input type="range" id="fKh" min="0" max="90" value="7" oninput="FML.set('kh',this.value/100)"></label>
+      <label>t̂₀ 背反应时标 <b id="fT0N">0.18</b>
+        <input type="range" id="fT0" min="3" max="90" value="18" oninput="FML.set('t0',this.value/100)"></label>
+      <label>ω_cr <b id="fWcrN">600 rpm</b>
+        <input type="range" id="fWcr" min="300" max="900" step="10" value="600" oninput="FML.set('wcr',+this.value)"></label>
+      <label>k̂_L 负载 <b id="fKlN">0.00</b>
+        <input type="range" id="fKL" min="0" max="45" value="0" oninput="FML.set('kL',this.value/100)"></label>
+      <div class="fmlbtns">
+        <button id="fB3" class="on" onclick="FML.tog('P3')">P₃ 无背反应</button>
+        <button id="fB5" class="on" onclick="FML.tog('P5')">P₅ 含背反应</button>
+        <button onclick="FML.preset('godin')">Godin 标定</button>
+        <button onclick="FML.preset('crit')">临界附近 D&gt;0</button>
+      </div>
+    </div>
+
+    <div style="margin-top:14px"><canvas id="cvFmlW" height="272"></canvas></div>
+    <div class="lgrlg">
+      <span><i style="background:#c2761a"></i>P₃ 无背反应：D&lt;0 时<b>有限时间飞到 ∞</b>（不物理）</span>
+      <span><i style="background:#0a7f6b"></i>P₅ 含背反应：趋向 <b>ω₁₊</b>，不再发散</span>
+      <span><i style="background:#7a4bb5"></i>虚线 = 稳态（ω̂₊ 不稳 / ω̂₁₊ 稳）</span>
+    </div>
+    <p class="mini" style="margin:6px 0 0">
+      横轴是<b>无量纲时间</b> τ̂ = b·ω_cr·t（换成秒要 b，b 是待测量，本页不编）。纵轴 ω̂ = ω/ω_cr。<br>
+      <b>看两条曲线的岔口</b>：P₃ 越往上越陡、`t̂₀` 一关就冲出框外；P₅ 在同一个 â 下<b>自己拐平</b>。
+      这不是参数调出来的 —— 差别<b>只在 (32)(33) 那一项</b>：加速本身要付代价。
+    </p>
+
+    <div style="margin-top:16px"><canvas id="cvFmlSS" height="256"></canvas></div>
+    <div class="lgrlg">
+      <span><i style="background:#0a7f6b"></i>P₅ 稳态 ω₁₊(k̂_L)</span>
+      <span><i style="background:#7a4bb5"></i>P₃ 的不动点 ω̂₊（只在 D&gt;0 存在）</span>
+      <span><i style="background:rgba(90,120,160,.45)"></i>Godin 实测平台带 590–595 rpm</span>
+    </div>
+    <p class="mini" style="margin:6px 0 0">
+      <b>这张图就是判决点。</b>绿色曲线随负载<b>往上</b>走（式 (37) 里 k_L 带正号），
+      Godin 实测平台 1→6 kW <b>几乎不动</b>，界面上方 ⅩⅤ 的 M3 也往上走、但起点是 2000 rpm。
+      三方符号：<b>P₅ ↑ / M₃ ↑ / 实测 ≈0</b> —— 所以「负载越大越快」这句话，<b>在 P₅ 与 M₃ 里都成立，在实测里不成立</b>。
+      差别不在方程，在<b>谁给源项、给多少</b>：实测那台是 Searl 方声称的装置，Godin 那台只到 600 rpm。
+    </p>
+
+    <div class="lgrread" id="fmlRead">
+      <div class="c"><div class="k">D = 1−4(â−k̂−k̂_L)</div><div class="v" id="fmlD">—</div></div>
+      <div class="c"><div class="k">P₃ 不动点 ω̂±</div><div class="v" id="fmlP3R">—</div></div>
+      <div class="c"><div class="k">P₅ 稳态 ω₁₊</div><div class="v" id="fmlP5R">—</div></div>
+      <div class="c"><div class="k">ω₁₊ 折成 rpm</div><div class="v" id="fmlP5Rpm">—</div></div>
+      <div class="c"><div class="k">手拨即起？</div><div class="v" id="fmlStart">—</div></div>
+      <div class="c"><div class="k">在 Godin 带内？</div><div class="v" id="fmlBand">—</div></div>
+    </div>
+
+    <div class="tw t3" style="margin-top:14px"><table class="spec">
+      <thead><tr><th style="width:150px">模型</th><th style="width:120px">手拨即起</th><th style="width:130px">加负载后 ω</th><th style="width:160px">有稳态吗</th><th>与 Godin 实测的关系</th></tr></thead>
+      <tbody>
+        <tr><td><b>M1</b> 外部漏记源</td><td><span class="bad">✗</span> 1.5 s 内停</td><td>—</td><td>只有 0</td><td>它解释不了「断电机还在转」，除非墙上插座那一路没记</td></tr>
+        <tr><td><b>M2</b> 内部储能</td><td><span class="bad">✗</span> 托 1~2 s</td><td>—</td><td>只有 0</td><td>同理，且要能证明储能单调下降</td></tr>
+        <tr><td><b>M3</b> 负阻尼 Π=gv·ω²</td><td><span class="ok">✓</span></td><td><b>↑</b>（+40~+79 rpm @15~50 W）</td><td>有，且<b>由负载抬升</b></td><td><b>异号</b>：实测 1→6 kW 平台不动</td></tr>
+        <tr><td><b>P₃</b> (18) 无背反应</td><td><span class="ok">✓</span>（â&gt;k̂）</td><td>无稳态可谈</td><td><span class="bad">✗</span> D&lt;0 时有限时间 → ∞</td><td><b>不物理</b>：Pitkänen 自己判 non-sensible</td></tr>
+        <tr><td><b>P₅</b> (33) 含背反应</td><td><span class="ok">✓</span></td><td><b>↑</b>（式 (37) 里 k_L 带正号）</td><td>有，<b>ω₁₊</b></td><td>同号但量级差：要到 590–595 需 â−k̂≈0.68</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="note ok"><b>一句话</b>：P₃ 与 P₅ 的差别只有一个 <code>t₀</code>，但它决定<b>「有没有稳态」</b>；
+    P₅ 与 M₃ 的差别是<b>起点完全不同</b>（Z⁰ 磁化 vs 负阻尼），却给出<b>同一个符号</b>的 Δω ——
+    这既不是巧合也不是互证：<b>两者都只是「源项随转速变强」的数学后果</b>。
+    真正的判决只有一条：<b>加负载那一刻，瞬时效应到底是先降还是直接升</b>（Godin 实测：<b>先骤降</b>）。</div>
+  </div>
+
+  <div class="card">
+    <h3 class="sec">五、源项的位置：真空零点通道为什么"恰好"就是负阻尼</h3>
+    <p>上一节的三个模型里，只有 M3 的 Π<sub>SEG</sub> 是"从器件里长出来的"。它不是一个拟合常数 ——
+    它属于一个<b>已被实验证实</b>的机制族：<b>真空涨落被非绝热调制转成实光子</b>。
+    这一节把它逐层落下来，最后写清它<b>能</b>解释什么、<b>不能</b>解释什么。</p>
+
+    <p><b>① 零点能是真的；但"存在"不等于"能取"</b></p>
+    <p>每个场模的基态能量是 ħω/2，换任何边界条件都消不掉。可测证据三条：Casimir 力
+    （Lamoreaux 1997，µm 间距实测）；Lamb 移动（1947）；真空中激发态原子的自发辐射。
+    但真空是<b>基态</b>：要取能就得让它离开基态，而离开基态必须有一个<b>非绝热</b>的驱动 ——
+    只是"放在那里"什么也不会发生。这条先记住，它给整件事定了上限。</p>
+
+    <p><b>② 唯一已知的取能通道：非绝热调制边界 → 动力 Casimir 效应</b></p>
+    <p>Moore（1970）证明：镜子以接近光速振动，真空模会被<b>参量放大</b>、出真实光子对。
+    这不是思想实验 —— Wilson 等（Nature 479, 376, 2011）用 SQUID 当"镜子"、以磁通调制其有效长度，
+    测到了真实光子；Lähteenmäki 等（PNAS 110, 4234, 2013）在 Josephson 传输线里看到同一放大。
+    判据只有一条，而且只有两种结果：</p>
+    <div class="fmlx">绝热    v_mod ≪ v_mode  →  只有虚过程，无净光子
+非绝热  v_mod ~ v_mode  →  模被压缩放大，增益 G = e^{Γt} ,  Γ ∝ (δω/ω)²·ω·Q</div>
+    <p class="mini">同一件事的三种坐标：动力 Casimir（边界在动）、参量放大器（泵浦 2ω）、
+    Unruh（加速度 a 的观察者看到 T = ħa/(2πck<sub>B</sub>)）。不是三个假设，是一个机制。</p>
+
+    <p><b>③ 落到 SEG：转子就是一个周期性边界，负载是调制深度旋钮</b></p>
+    <p>34 极（17 对极）径向场以 2Ω 扫过定子，定子看到的模频率被<b>周期调制</b>，
+    调制频率 ω<sub>m</sub> = 2pΩ；当 ω<sub>m</sub> ≈ 2ω<sub>mode</sub> 时模被参量放大 ——
+    SEG 的"泵浦"就来自这里，不用外接任何振荡器。而<b>负载电流是这台泵的调制深度旋钮</b>：</p>
+    <div class="fmlx">I_L ↑  ⟹  B_bias ↑  ⟹  δB/B ↑  ⟹  Γ ∝ (δB/B)² ↑
+Π_ZPF(P_L) = Π_sat · ( 1 − exp(−κ_v·P_L/Π_sat) )   ← 小负载近线性，大负载撞上限</div>
+    <p>注意符号方向：负载在这里<b>不是阻力，是阀门开度</b>。所以"负载越大、转速越高"
+    不是反直觉，而是<b>这条通道的必然形状</b> —— 前提是它存在。饱和也不是硬凑：
+    任何抽取速率都不能超过"穿过这个截面的最大能流"，这就是 Π<sub>sat</sub> 的物理身份。</p>
+
+    <p><b>④ 为什么"手拨一下就自己冲上去"，而 M1 / M2 不行</b></p>
+    <p>把 Π<sub>SEG</sub> = gv·ω² 代回方程，净力矩 = c_ed·ω·(ω<sub>c</sub> − ω) + c_hyst·ω/ω<sub>c</sub> − c_hyst。
+    这是一个<b>没有阈值</b>的形状：只要 ω 稍稍超过约 4 rpm（仅仅需要抵消库仑摩擦），
+    这个力矩就为正，而且<b>随 ω 增大而增大</b> —— 所以手拨 30 rpm 之后，
+    它是<b>被自己的转速推着往上走</b>，不是被外部推到某个临界点才"点火"。</p>
+    <p>反过来看 M1：方程里没有 Π，净力矩 = −c_ed·ω² − c_hyst &lt; 0 恒负 —— 手拨给多少，
+    它就还回多少（1.5 s 内停住）。M2 只是把这件事推迟 1~2 s。
+    所以<b>「手拨即起」本身就是一道判决：只有 M3 能过。</b></p>
+    <p>而巡航点ω<sub>c</sub> 是 gv 反解出来的：gv ≡ b + c_ed·ω<sub>c</sub> + c_hyst/ω<sub>c</sub>，
+    所以 2000 rpm 与 c_ed / I / b 全无关，只有"冲上去的快慢"随它们变。
+    加负载时 Π 里多出 Π<sub>ZPF</sub>(P<sub>L</sub>)，方程右端整体被抬高 ⇹ 新稳态
+    ω<sub>ss</sub> ≈ ω<sub>c</sub> + (Π<sub>ZPF</sub> − P<sub>L</sub>)/(c_ed·ω<sub>c</sub>²)，
+    <b>负载越大、巡航越高</b>。这就是上一节那张 Δω(P<sub>L</sub>) 图的来历。</p>
+
+    <p><b>⑤ 定量缺口：差在哪一格，差多少</b></p>
+    <div class="tw"><table class="spec">
+      <thead><tr><th style="width:186px">环节</th><th style="width:132px">量级</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>刚体转动</td><td>v/c ≈ 3×10⁻⁸</td>
+          <td>0.3 m 半径、2000 rpm（209 rad/s）⟹ v ≈ 63 m/s；DCE 功率 ∍ (v/c)² ⟹ 相对量 4×10⁻¹⁴，<b>差 13 个数量级</b></td></tr>
+        <tr><td>等离子体有效光速</td><td>v/c<sub>s</sub> ≈ 10⁻²</td>
+          <td>c<sub>s</sub> ~ 10³ m/s 时放大约 10¹² 倍；慢光 / 等离激元的 DCE 类比已有实验，但不在这个几何里</td></tr>
+        <tr><td>超导 / 磁畴壁边界</td><td>等效 v ~ 10⁴ m/s</td>
+          <td>磁通量子可在 ns 内翻转边界 —— 这是"把 v 放大"最像工程解的一条</td></tr>
+        <tr><td>高 Q 集体模</td><td>Γ ∝ Q</td>
+          <td>Q 从 10³ 抬到 10⁹ 只有 6 个数量级，单独不够，必须与前两条叠加</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn">老实说：<b>机制族被实验证实了，工程量级没有被证实。</b>
+    本页的 Π<sub>sat</sub>、κ_v <b>不是推导结果，是待测量</b> —— 数值只能由实验回填。
+    这也正是这一页叫"判决书"不叫"设计图"的原因：形状写得出，幅度写不出。</div>
+
+    <p><b>⑥ 三条判死线（先写死，免得事后找理由）</b></p>
+    <div class="tw"><table class="spec">
+      <thead><tr><th style="width:308px">加载后看到</th><th>判给谁</th></tr></thead>
+      <tbody>
+        <tr><td>ω ↑ <b>且</b> 微波 / 光子计数 ↑、壳体热流 &gt; 电输出、残余气体电离率 ↑</td>
+          <td><b>M3 站得住</b> —— 真空通道的实物必须与转速同步出现，缺一样就不算</td></tr>
+        <tr><td>ω ↑ 但所有内部量<b>单调下降</b></td>
+          <td>回 <b>M1</b>（漏记源，账在表外）或 <b>M2</b>（储能释放，只是放得慢）</td></tr>
+        <tr><td>ω ↑ 但热流 ≈ 电输出（能量账闭）</td>
+          <td>不是取能，是测量链伪影 ⟹ 回车 <b>六</b> 的六道假阳性，先换测速硬件</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note ok"><b>一句话判死：</b>"多出来的功"最终必须变成热或辐射（熵不能减）。
+    既找不到这笔热、也找不到这批光子 —— 那就是没取到能，只是没测全。
+    反过来：<b>只要测到"热流 &gt; 电输出"这一条，这件事就已经不在经典电磁学里了</b>。</div>
+  </div>
+
+  <div class="card">
+    <h3 class="sec">六、六道假阳性：先怀疑仪器，再怀疑物理</h3>
+    <p>「负载越大转得越快」这个现象对测量链<b>极其敏感</b> —— 加重负载同时改变电流、EMI、相角、电压四样东西，
+    它几乎是为伪影量身定做的形状。按顺序先排前两条，最便宜：</p>
+    <div class="tw"><table class="spec">
+      <thead><tr><th style="width:30px">#</th><th style="width:190px">机制</th><th>为什么能伪造出「上翘」</th><th style="width:230px">一句判死</th></tr></thead>
+      <tbody>
+        <tr><td class="num">①</td><td><b>测的不是 ω</b></td>
+          <td>负载越重 → 电流越大 → EMI 越强 → 读数越高。VR 磁阻探头强 EMI 下虚高 ±10~30%，静止轴不归零；
+              IGBT 载波 2–16 kHz、dv/dt 3–10 kV/µs 经 PE 共模窜进霍尔 GND，误触发 / 丢脉冲。</td>
+          <td>传感器与机架解耦、独立供电；换<b>光学 / 编码器</b>硬件计数；再上第二套异原理测速互比。</td></tr>
+        <tr><td class="num">②</td><td><b>VA 当 W、峰值当平均</b></td>
+          <td>真功率是 ∫v(t)i(t)dt；峰值×峰值可高估 10 倍以上。感性负载电流滞后，视在功率 ≠ 有功。
+              「负载变大」若只是电流读数涨而电压在跌，有功可能没涨。</td>
+          <td>≥10× 最高信号频率同步采样；跨<b>纯阻性功率电阻</b>测热（热量无歧义）；报 cos φ 与原始波形。</td></tr>
+        <tr><td class="num">③</td><td><b>负载在往回送能量</b></td>
+          <td>电池 / 电容 / 并网变换器 / 恒功率负载。CPL 的增量电阻 r = dV/dI = −V²/P <b>是负的</b>，
+              与线路电感组成负阻尼回路，一次项系数变负、根落右半平面 → 自己长出稳定振荡。</td>
+          <td>测负载端口功率<b>符号</b>，找有没有第二电源。负阻尼不产生净能量，只是把别处的储能搬进振荡。</td></tr>
+        <tr><td class="num">④</td><td><b>漏记输入随负载同步涨</b></td>
+          <td>驱动侧、励磁、冷却、控制器、启动电源，任一路随 P<sub>L</sub> 自动多拉电 —— 上翘就是调速器在工作，不是 SEG。</td>
+          <td>闭环：把输出回灌输入、<b>断开外源</b>再看。公开 over-unity 审计协议最重的一条就是这个。</td></tr>
+        <tr><td class="num">⑤</td><td><b>储能耗尽</b></td>
+          <td>加载触发电容放电 / 磁体退磁，短时加速；跑过储能时间尺度必停。</td>
+          <td>前后测静置电压与 M(t)，<b>跑够久让储能占比 &lt; 1%</b>。</td></tr>
+        <tr><td class="num">⑥</td><td><b>工作点跳变 / 相位翻转</b></td>
+          <td>串励直流机空载会飞车（I<sub>a</sub>→0、Φ→剩磁、n 达 5–6 倍额定），但那是「负载小→转快」，方向相反；
+              若负载改变的是励磁 / 相位而非阻力矩，机械特性整体搬家，看着也像上翘。</td>
+          <td>把 ω(P<sub>L</sub>)、V(P<sub>L</sub>)、I(P<sub>L</sub>)、相角四条<b>同步画在一张图上</b>，看是不是同一个工作点族。</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h3 class="sec">七、四个假说族，各带一句判死的观测</h3>
+    <div class="tw"><table class="spec">
+      <thead><tr><th style="width:150px">假说</th><th style="width:210px">在方程里的位置</th><th>一句就能判死的观测</th></tr></thead>
+      <tbody>
+        <tr><td><b>H1</b> 账本漏项<br><span class="tag t2">最可能</span></td>
+          <td>P<sub>in</sub> 或某个 Q<sub>loss</sub> 没进账</td>
+          <td>同步波形重算 R；补回即归零。</td></tr>
+        <tr><td><b>H2</b> 储能释放</td>
+          <td>dE<sub>st</sub>/dt &lt; 0</td>
+          <td>测 M(t)、电容静置电压、飞轮转速；跑过储能时间尺度必停。</td></tr>
+        <tr><td><b>H3</b> 真的 Π<sub>SEG</sub> &gt; 0<br><span class="tag t4">现行证据不支持</span></td>
+          <td>新源项</td>
+          <td>必须<b>同时</b>给：载体、M(t)/电压/温度不下降、闭环断开外源后自跑、独立复现。</td></tr>
+        <tr><td><b>H4</b> 仪器伪影</td>
+          <td>测量链，不在方程里</td>
+          <td>脉冲下功率计带宽、相位、共模泄漏、热电势 —— 判据②先怀疑仪器（见上一节六条）。</td></tr>
+      </tbody>
+    </table></div>
+    <p>H3 若真要写，还得过三道硬约束：<b>规范不变性</b>（不能靠选个规范变出能量）、
+    <b>Lorentz 协变</b>、<b>熵产生 ≥ 0</b>（若说从单一环境热源取热，就是二类永动机，T<sub>hot</sub> = T<sub>cold</sub> 时卡诺上限为 0）。
+    写不出满足这三道约束的形式，就按规矩标「<b>不可证伪</b>」，不包装成深刻。</p>
+    <div class="note">单位口径三条不能混：瞬时功率是 <code>v(t)·i(t)</code>，不是峰值×峰值；<b>VA ≠ W</b>；
+    储能下降时输出可以短暂超过输入 —— <code>dE<sub>st</sub>/dt = P<sub>in</sub> − P<sub>out</sub> − P<sub>loss</sub></code>，
+    把 12/10 写成 120% 效率，就是漏了储能项。</div>
+  </div>
+
+  <div class="card">
+    <h3 class="sec">八、落地路线：三步，顺序不能反</h3>
+    <div class="chain three">
+      <div class="step"><span class="n">1</span><b>填参数格（实验给，不是模型给）</b>
+        <p>σ(ω,T) 四层界面、ε<sub>r</sub>、μ<sub>r</sub>(B)、M(B,T) 与退磁率、功函数 Φ、发射面积、间隙 d、气压、
+        n<sub>e</sub>/T<sub>e</sub>/λ<sub>D</sub>、β、R<sub>m</sub>、H<sub>a</sub>、负载阻抗、全部阻尼系数。</p>
+        <span class="fml">一个都不能编 —— 编一个，后面全白算</span></div>
+      <div class="step"><span class="n">2</span><b>过基准，再上 SEG</b>
+        <p>Brio–Wu 激波管、Orszag–Tang 涡、MHD rotor（CT 保 ∇·B）、Hartmann 流（Ha ≫ 1 而 Rm ≪ 1 时
+        <b>壁面电流闭合</b>主导，别拿「磁冻结」那套语言）。能复现文献解，才说明磁场项没被悄悄关掉。</p>
+        <span class="fml">连基准都过不了 ⟹ 后面所有场图都不算数</span></div>
+      <div class="step"><span class="n">3</span><b>拿那个读数</b>
+        <p>四路闭合（电输入 / 电输出 / 热 / 质量）+ 合成不确定度 + 闭环自跑。P<sub>L</sub> 从 0 扫到额定，
+        每档录满储能时间尺度，最后在最大负载处<b>拔掉外源</b>。</p>
+        <span class="fml">R(t) 变红了，Π_SEG 才有资格被拟合</span></div>
+    </div>
+    <p style="margin-top:14px">最省事的第一步不是调模型，是接三样东西：
+    <b>一台纯阻性功率电阻 + 一台独立光学测速 + 一台同步功率分析仪</b>。
+    扫完 P<sub>L</sub> 拔掉外源，M(t) 与 ω(t) 那两条线会替你把话说完。</p>
+    <div class="note warn"><b>模型在这套东西里的位置</b>：它不解这组方程（解的是求解器），
+    它负责把每一项自动挂上来源、单位、不确定度、证伪条件，并在 |R| &gt; U<sub>c</sub> 时写一句
+    「此处未闭合，OPEN」。<b>语言模型不应决定仿真结果是否可接受</b> —— 验收权必须留在确定性规则手里。</div>
+  </div>
+
+  <div class="card">
+    <h3 class="sec">九、◈ 落地价值</h3>
+    <div class="tw"><table class="spec">
+      <thead><tr><th style="width:96px">档</th><th>能落到什么</th></tr></thead>
+      <tbody>
+        <tr><td><b>近期</b><br><span style="color:var(--dim);font-size:12px">马上能做</span></td>
+          <td>① 本页这台 0 维账（已可跑）：任何声称「带载变快」的装置，先扫 P<sub>L</sub> 再拔外源，
+              按时间形状分进 M1 / M2 / M3。<br>
+              ② 四路闭合的<b>表格模板</b> + 合成不确定度预算 —— 这张表比任何场图都先有用。<br>
+              ③ 把「漏记涡流」这类变异测试做成 CI：判据测不到问题，等于没有判据。</td></tr>
+        <tr><td><b>中期</b><br><span style="color:var(--dim);font-size:12px">要设备</span></td>
+          <td>① 阻性负载 + 光学测速 + 同步功率分析仪的台架（三件套就能判掉六条假阳性里的四条）；<br>
+              ② MHD 基准套件（Brio–Wu / Orszag–Tang / rotor / Hartmann）跑通，作为「磁场项真开着」的自证；<br>
+              ③ 磁体退磁的长时录 M(t) —— 这一条同时判死 H2 与「磁体供能」两族。</td></tr>
+        <tr><td><b>非工程</b><br><span style="color:var(--dim);font-size:12px">不许算进上面两档</span></td>
+          <td>「仿真里自持」不算里程碑：它等价于把耗散项置零。任何不附 R(t)、不附 P<sub>in</sub> 波形、
+              不附 M(t) 的「净输出」读数，都只能算渲染参数。</td></tr>
+        <tr class="fix"><td><b>别拿它去做什么</b></td>
+          <td>① 别拿「方程写得漂亮」当「SEG 成立」—— 本页六层全是标准物理，Π<sub>SEG</sub> 仍是空格；<br>
+              ② 别用「nb 版能跑出好看的场」代替能量账 —— 好看的是配色，闭合的才是解；<br>
+              ③ 别把 M1/M2 的短时冲高说成「自持」—— 手拨之后「归零」「靠存能托一会儿」「真加速」是三件不同的事，别混成一句「还在转」。</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:12px">本页与 Ⅵ、ⅩⅣ 的分工：<b>Ⅵ</b> 给「负阻能不能解释」的定性判断；
+    <b>ⅩⅣ</b> 把装置放回分类学定位；<b>ⅩⅤ（本页）</b> 给可执行的最小账本与判决条件。
+    三页合起来才是一句完整的话：<b>现象可以像新物理，账本必须先闭合</b>。</p>
+  </div>
+
+</section>
+
 </main>
 
 <footer class="ft">
@@ -8693,7 +9271,9 @@ var VIEWS = [
   {id:'v14', roman:'ⅩⅢ', name:'边界 · 希格斯对照', sub:'五条说法逐条判 · λ 判据'},
   /* ⅩⅣ 是「地图」：不参与推导，把本机放回整张无工质推进分类学里定位。
      原件四页在 ../../../无工质推进/，本页只搬判据与结论，不复制 3D 台。 */
-  {id:'v15', roman:'ⅩⅣ', name:'分类学 · 无工质推进', sub:'两拨 · 三判据 · 四类 · 钟摆尺子'}
+  {id:'v15', roman:'ⅩⅣ', name:'分类学 · 无工质推进', sub:'两拨 · 三判据 · 四类 · 钟摆尺子'},
+  /* ⅩⅤ 是「落地」：不引入新叙事，把 Ⅵ 留下的「常规项不够」压成可跑的账本 + 判决条件。 */
+  {id:'v16', roman:'ⅩⅤ', name:'SEG 仿真落地', sub:'方程 · 能量账 · 判决表'}
 ];
 
 /* 四个「整页本体」用 iframe 保全它们自己的面板与交互；
@@ -8754,6 +9334,8 @@ function show(v){
   autoDock(v);
   buildDock(v);
   loadFrame(v);
+  /* ⅩⅤ 的 canvas 在隐藏标签页里 clientWidth=0 ⟹ fit() 返回 null，切过来必须补画一次 */
+  if(v === 'v16' && window.FML) FML.redraw();
   if(history.replaceState) history.replaceState(null, '', '#' + v);
   window.scrollTo(0, 0);
   /* 🔴 只调一次 scrollTo(0,0) 不够：写完 hash 之后浏览器在 load / 片段导航里还会
@@ -8853,6 +9435,97 @@ function txt(node){
   return (node.textContent || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
 }
 
+function buildLedgerDock(box){
+  var L = window.LGR;
+  if(!L){
+    box.innerHTML = '<div class="empty">账本引擎未加载（脚本被拦截？）。<br>'
+      + '本页的 ω(t) 与 ωss(PL) 两张图都依赖它。</div>';
+    return;
+  }
+  var S = L.s;
+
+  /* 页面里那四个读数框是真值，面板这边只做镜像，避免出现两套口径 */
+  function syncDock(){
+    [['lgrW1','lgdW1'],['lgrW2','lgdW2'],['lgrQ','lgdQ'],['lgrR','lgdR'],['lgrPz','lgdPz']].forEach(function(p){
+      var a = document.getElementById(p[0]), d = document.getElementById(p[1]);
+      if(a && d){ d.textContent = a.textContent; d.style.color = a.style.color; }
+    });
+  }
+  function go(){ L.redraw(); syncDock(); }
+
+  function slider(title, key, min, max, step, fmt){
+    var d = document.createElement('label'); d.className = 'drow';
+    var lab = document.createElement('div'); lab.className = 'lab';
+    var k = document.createElement('span'); k.textContent = title;
+    var v = document.createElement('span'); v.className = 'v'; v.textContent = fmt(S[key]);
+    lab.appendChild(k); lab.appendChild(v);
+    var r = document.createElement('input');
+    r.type = 'range'; r.min = min; r.max = max; r.step = step; r.value = S[key];
+    r.addEventListener('input', function(){
+      S[key] = +r.value; v.textContent = fmt(S[key]); go();
+    });
+    d.appendChild(lab); d.appendChild(r);
+    return d;
+  }
+
+  var sec1 = document.createElement('div'); sec1.className = 'dsec';
+  sec1.innerHTML = '<div class="t">负载与源项</div>';
+  sec1.appendChild(slider('负载 P_L（最外圈绕组）', 'PL', 0, 50, 1, function(x){ return x.toFixed(0) + ' W'; }));
+  sec1.appendChild(slider('加负载时刻 t_add', 'tadd', 1.0, 6.0, 0.1, function(x){ return x.toFixed(1) + ' s'; }));
+  sec1.appendChild(slider('真空增益 κ_v（加负载后才生效）', 'kv', 0, 40, 1, function(x){ return '×' + x.toFixed(0); }));
+  sec1.appendChild(slider('真空能流上限 Π_sat', 'psat', 200, 1400, 20, function(x){ return x.toFixed(0) + ' W'; }));
+  box.appendChild(sec1);
+
+  var sec2 = document.createElement('div'); sec2.className = 'dsec';
+  sec2.innerHTML = '<div class="t">机器</div>';
+  sec2.appendChild(slider('手拨转速 ω_hand', 'whand', 10, 60, 1, function(x){ return x.toFixed(0) + ' rpm'; }));
+  sec2.appendChild(slider('涡流阻尼 c_ed', 'ced', 0, 0.004, 0.0001, function(x){ return x.toFixed(4); }));
+  sec2.appendChild(slider('转动惯量 I', 'I', 0.02, 0.20, 0.01, function(x){ return x.toFixed(2) + ' kg·m²'; }));
+  box.appendChild(sec2);
+
+  var sec3 = document.createElement('div'); sec3.className = 'dsec';
+  sec3.innerHTML = '<div class="t">模型 / 变异测试</div><div class="dbtns"></div>';
+  var barg = sec3.querySelector('.dbtns');
+  var defs = [
+    ['lgrBAll', '四线全显', function(){ L.all(); go(); }],
+    ['lgrBSTD', '标准机（纯滑行）', function(){ L.only('STD'); go(); }],
+    ['lgrBM1', 'M1 漏记源', function(){ L.only('M1'); go(); }],
+    ['lgrBM2', 'M2 储能', function(){ L.only('M2'); go(); }],
+    ['lgrBM3', 'M3 真 Π', function(){ L.only('M3'); go(); }],
+    ['lgrBMiss', '漏记涡流', function(){ L.miss(); go(); }],
+    ['lgrBMissIn', '漏记输入', function(){ L.missIn(); go(); }]
+  ];
+  defs.forEach(function(df){
+    var bt = document.createElement('button');
+    bt.id = df[0]; bt.textContent = df[1];
+    bt.addEventListener('click', df[2]);
+    barg.appendChild(bt);
+  });
+  box.appendChild(sec3);
+
+  var sec4 = document.createElement('div'); sec4.className = 'dsec';
+  sec4.innerHTML = '<div class="t">读数（跟随当前主模型）</div><div class="dread">'
+    + '<div class="c"><div class="k">加负载前巡航</div><div class="v" id="lgdW1">—</div></div>'
+    + '<div class="c"><div class="k">加负载后 3 s</div><div class="v" id="lgdW2">—</div></div>'
+    + '<div class="c"><div class="k">累计热 Q</div><div class="v" id="lgdQ">—</div></div>'
+    + '<div class="c"><div class="k">残差 R（8 s）</div><div class="v" id="lgdR">—</div></div>'
+    + '<div class="c"><div class="k">Π<sub>ZPF</sub>（饱和值）</div><div class="v" id="lgdPz">—</div></div>'
+    + '</div>';
+  box.appendChild(sec4);
+
+  var sec5 = document.createElement('div'); sec5.className = 'dsec';
+  sec5.innerHTML = '<div class="t">怎么用</div><div class="empty">'
+    + '① 先把 κ 拖到 <b>1.0</b>：观测曲线变成一条水平线 —— 这是刀锋，源项只够抵消负载。<br>'
+    + '② 拖到 <b>2.2</b>：负载越大转越快，与标准机的下垂反向。<br>'
+    + '③ 看断源竖线右边：<b>M1 归零 / M2 冲高后衰 / M3 先掉后翘、越过原转速</b>，三条互斥。<br>'
+    + '③-bis 拖「负载 P_L」：M3 的上翘幅度跟着变大（负载是阀门开度，不是阻力）；拖「真空增益 κ_v」到 0，上翘消失、退回平台 —— 这一格就是全部差别。<br>'
+    + '④ 按「漏记涡流」：R 跳成<b>负</b>的大数（有能量不知去向）。<br>'
+    + '⑤ 按「漏记输入」：R 跳成<b>正</b>的大数 —— 这才是「净输出」的样子。</div>';
+  box.appendChild(sec5);
+
+  go();
+}
+
 function buildDock(v){
   clearObservers();
   var box = $('dockBody');
@@ -8863,6 +9536,7 @@ function buildDock(v){
       + '要拖 3D 分类台、点分类树、筛 25 条速查表，请用页内「打开完整分类学台」。</div>';
     return;
   }
+  if(v === 'v16'){ buildLedgerDock(box); return; }
   if(FRAMES[v]){ buildFrameDock(box, v); return; }
   var m = mounted[v] || mount(v);
   if(!m){ box.innerHTML = '<div class="empty">该视图没有可调参数。</div>'; return; }
@@ -9347,6 +10021,619 @@ window.__KOILON_STATE = function(){
           tabs: document.querySelectorAll('#tabs button').length,
           viewsInDom: document.querySelectorAll('section.view').length};
 };
+})();
+</script>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   ⅩⅤ SEG 仿真落地 · 0 维集总账引擎
+   三个模型只差 Π_SEG(t) 的来源，其余每一项完全相同 —— 目的就是
+   证明「稳态量分不了轨，只有断源后的时间形状能」。
+   ═══════════════════════════════════════════════════════════════ */
+(function(){
+"use strict";
+
+var B_LIN = 0.001, C_HYST = 0.10, T0 = 0.0, TAUL = 1.20;
+/* 2026-11-24 12:37 老师口径：
+   真正的 SEG 几乎不需要启动转速 —— 手拨一下（30 rpm 量级）就自己往上冲，
+   冲到自持巡航 2000 rpm 稳住；这时再给最外圈绕组加负载，转速继续往上走。
+   要把「负载越大越快」和「手拨即起」同时装进 0 维账，源项必须写成【负阻尼】：
+        Π_SEG = gv·ω²      ⟹  (Π_SEG − P_L)/ω = gv·ω − P_L/ω
+   它给出的净力矩 = ced·ω·(ω_cruise − ω) + 库仑项 ⟹ 只要 ω > 0 就有正力矩，
+   唯一的门槛只有库仑摩擦那一丁点（≈4 rpm），手拨远远超过它。
+   gv 由「无负载稳态 = ω_cruise」反解 ⟹ 巡航点与 ced / I / B 无关，
+   学生怎么拖滑条都不会把 2000 rpm 拖跑。 */
+var W_HAND   = 3.1416;      /* 手拨给的初速 = 30 rpm（不是「启动转速」，只是推开静止） */
+var W_CRUISE = 209.4395;    /* 自持巡航 = 2000 rpm */
+var RPM_K    = 60 / (2 * Math.PI);   /* rad/s → rpm */
+var DT = 0.005, TEND = 8.0;
+var TAUV = 0.35;            /* 加载跳变后抽取通道的建立时间 */
+
+var S = {
+  PL: 15, whand: 30, tadd: 3.0, ced: 0.0012, I: 0.05,
+  kv: 19, psat: 700,      /* 真空通道：小信号增益 / 能流截面上限（都是待测量，不是推导值） */
+  miss: false,      /* 漏记涡流损耗 —— 漏的是「输出/耗散」侧 */
+  missIn: false,    /* 漏记驱动输入 —— 漏的是「输入」侧 */
+  show: { STD: true, M1: true, M2: true, M3: true },
+  sel: 'M3'
+};
+
+var COL = { STD:'#8a99ad', M1:'#c2761a', M2:'#7a4bb5', M3:'#0a7f6b' };
+var LASTSWEEP = null;
+
+/* 真空通道的等效负阻尼：由「无负载稳态恰为 ω_cruise」反解 */
+function gvCoef(ced){
+  ced = (ced != null ? ced : S.ced);
+  return B_LIN + ced * W_CRUISE + C_HYST / W_CRUISE;
+}
+
+/* 负载抬升后的抽取功率：小负载近线性、大负载撞能流上限 */
+function pzInf(PL){
+  var ps = Math.max(1, S.psat);
+  return ps * (1 - Math.exp(-S.kv * Math.max(0, PL) / ps));
+}
+
+function pinj(model, t, w, Ec, kappa, PL){
+  kappa = (kappa != null ? kappa : S.kappa);
+  PL = (PL != null ? PL : S.PL);
+  if(model === 'M1') return 0;            /* 手拨之后没有任何外部电源 ⟹ 只能滑行 */
+  if(model === 'M2') return Ec / TAUL;    /* 内部储能，放完就没了 */
+  if(model === 'M3'){
+    var p = gvCoef() * w * w;                          /* 自持：负阻尼，与 ω² 成正比 */
+    if(S.kv > 0 && t >= S.tadd && PL > 0) p += pzInf(PL);   /* 加负载 ⟹ 调制深度↑ ⟹ 抽取↑ */
+    return p;
+  }
+  return 0;
+}
+
+/* ---------- 积分（半隐式欧拉，dt = 5 ms） ---------- */
+function sim(model, opt){
+  opt = opt || {};
+  var dt    = opt.dt || DT;
+  var tEnd  = opt.tEnd || TEND;
+  var PL    = (opt.PL != null ? opt.PL : S.PL);
+  var kappa = (opt.kappa != null ? opt.kappa : S.kappa);
+  var I = S.I, ced = S.ced;
+  var w = (opt.w0 != null ? opt.w0 : S.whand / RPM_K);   /* 手拨初速 */
+  var Ec = 1.0;                                          /* M2 的储能初值 1 J（放完就停） */
+  var Q = 0, Einj = 0, Edrv = 0, Eout = 0;
+  var Erot0 = 0.5 * I * w * w;
+  var n = Math.round(tEnd / dt);
+  var o = { t: [], w: [], R: [], Ec: [] };
+
+  for(var i = 0; i <= n; i++){
+    var t = i * dt;
+    var drive = 0;                                  /* 无外部驱动 —— T0 = 0 */
+    var PLnow = (t >= S.tadd ? PL : 0);             /* 加负载之前绕组是开路的 */
+    var p = pinj(model, t, w, Ec, kappa, PL);
+    o.t.push(t); o.w.push(w); o.Ec.push(model === 'M2' ? Ec : 0);
+    o.R.push(0.5 * I * w * w - Erot0 + Q + Eout - Einj - Edrv);
+
+    var ws = Math.max(w, 0.35);
+    /* 先用「这一步开始时」的 w 算摩擦：这样 R 只剩 ½I·a²dt² 的二阶残差（≈0.2 J），
+       而不是拿更新后的 w 去记账造成的 O(dt) 系统偏差（实测 +63 J）。 */
+    var cedPart = ced * w * w * w;
+    var lossF = B_LIN * w * w + cedPart + C_HYST * w;
+    var a = (drive + (p - PLnow) / ws - lossF / ws) / I;
+    w = Math.max(0, w + a * dt);
+
+    var loss = S.miss ? lossF - cedPart : lossF;   /* 变异测试：把涡流损耗从账本里划掉 */
+    Q += loss * dt; Eout += PLnow * dt;
+    if(!S.missIn) Einj += p * dt;   /* 变异测试：把 Π_SEG 这一路输入藏起来 ⇹ R 变正 */
+    if(model === 'M2') Ec = Math.max(0, Ec - Ec / TAUL * dt);
+  }
+  o.Q = Q;
+  o.wSteady = o.w[Math.max(0, Math.min(o.w.length - 1, Math.round((S.tadd - 0.05) / dt)))];
+  o.wAfter  = o.w[Math.max(0, Math.min(o.w.length - 1, Math.round(Math.min(S.tadd + 3, tEnd) / dt)))];
+  return o;
+}
+
+/* ---------- 画布工具 ---------- */
+function fit(cv){
+  if(!cv) return null;
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  var W = Math.round(cv.clientWidth || cv.parentNode.clientWidth || 640);
+  var H = +cv.getAttribute('height') || 280;
+  if(W < 60) return null;
+  var pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+  if(cv.width !== pw || cv.height !== ph){ cv.width = pw; cv.height = ph; }
+  cv.style.height = H + 'px';
+  var g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  return { g: g, W: W, H: H };
+}
+
+function niceMax(v){
+  /* 原来按 1/2/2.5/5/10 取整：46 会被抬到 100，曲线被压成一条扁线。
+     改成「向上取到 10 的整数倍、下限 40」——刻度永远 5 格、步长整十。 */
+  if(!(v > 0)) return 40;
+  return Math.max(40, Math.ceil(v * 1.05 / 10) * 10);
+}
+
+/* ---------- ω(t) ---------- */
+function drawTime(){
+  var f = fit(document.getElementById('cvLgr'));
+  if(!f) return;
+  var g = f.g, W = f.W, H = f.H;
+  var pad = { l: 56, r: 14, t: 18, b: 30 };
+  var pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  var K = RPM_K;
+
+  var models = ['STD','M1','M2','M3'], data = {}, ymax = 0;
+  for(var i = 0; i < models.length; i++){
+    data[models[i]] = sim(models[i]);
+    if(S.show[models[i]]){
+      var arr = data[models[i]].w;
+      for(var k = 0; k < arr.length; k++) if(arr[k] > ymax) ymax = arr[k];
+    }
+  }
+  ymax = niceMax(ymax * K);
+
+  g.fillStyle = '#fbfdff'; g.fillRect(0, 0, W, H);
+  var X = function(t){ return pad.l + t / TEND * pw; };
+  var Y = function(v){ return pad.t + ph - v / ymax * ph; };   /* v 单位 rpm */
+
+  /* 网格 */
+  g.strokeStyle = '#e6edf6'; g.lineWidth = 1;
+  for(var v = 0; v <= ymax + 1e-9; v += ymax / 5){
+    g.beginPath(); g.moveTo(pad.l, Y(v) + .5); g.lineTo(W - pad.r, Y(v) + .5); g.stroke();
+    g.fillStyle = '#5b6e86'; g.font = '11px Consolas,monospace'; g.textAlign = 'right';
+    g.fillText(v.toFixed(0), pad.l - 7, Y(v) + 4);
+  }
+  g.save(); g.translate(14, pad.t + ph / 2); g.rotate(-Math.PI / 2);
+  g.fillStyle = '#7b8ca4'; g.font = '10.5px -apple-system,"Microsoft YaHei",sans-serif';
+  g.textAlign = 'center'; g.fillText('rpm', 0, 0); g.restore();
+
+  for(var t = 0; t <= TEND + 1e-9; t += 1){
+    g.beginPath(); g.moveTo(X(t) + .5, pad.t); g.lineTo(X(t) + .5, pad.t + ph); g.stroke();
+    g.fillStyle = '#5b6e86'; g.textAlign = 'center';
+    g.fillText(t + 's', X(t), H - 9);
+  }
+
+  /* 2000 rpm 巡航参考线 */
+  g.save(); g.setLineDash([3, 5]); g.strokeStyle = '#b9c6d8'; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(pad.l, Y(W_CRUISE * K) + .5); g.lineTo(W - pad.r, Y(W_CRUISE * K) + .5); g.stroke();
+  g.restore();
+  g.fillStyle = '#9aa9bd'; g.font = '10.5px -apple-system,"Microsoft YaHei",sans-serif';
+  g.textAlign = 'left';
+  g.fillText('巡航 2000 rpm', pad.l + 6, Y(W_CRUISE * K) - 6);
+
+  /* 手拨 */
+  g.fillStyle = '#7b8ca4'; g.textAlign = 'left';
+  g.font = '11.5px -apple-system,"Microsoft YaHei",sans-serif';
+  g.fillText('① 手拨 ' + S.whand.toFixed(0) + ' rpm', pad.l + 4, pad.t + 12);
+
+  /* 加负载 */
+  g.save();
+  g.setLineDash([5, 4]); g.strokeStyle = '#a3300c'; g.lineWidth = 1.4;
+  g.beginPath(); g.moveTo(X(S.tadd) + .5, pad.t); g.lineTo(X(S.tadd) + .5, pad.t + ph); g.stroke();
+  g.restore();
+  g.fillStyle = '#a3300c';
+  g.fillText('② 最外圈加负载', Math.min(X(S.tadd) + 5, W - pad.r - 86), pad.t + 12);
+
+  /* 曲线 */
+  for(var m = 0; m < models.length; m++){
+    var id = models[m];
+    if(!S.show[id]) continue;
+    var d = data[id];
+    g.strokeStyle = COL[id]; g.lineWidth = id === S.sel ? 2.6 : 1.9;
+    g.globalAlpha = (S.sel === id || S.sel === '*') ? 1 : .62;
+    g.beginPath();
+    for(var j = 0; j < d.t.length; j++){
+      var x = X(d.t[j]), y = Y(d.w[j] * K);
+      j ? g.lineTo(x, y) : g.moveTo(x, y);
+    }
+    g.stroke();
+    g.globalAlpha = 1;
+  }
+
+  g.strokeStyle = '#c8d5e4'; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(pad.l, pad.t); g.lineTo(pad.l, pad.t + ph); g.lineTo(W - pad.r, pad.t + ph); g.stroke();
+}
+
+/* ---------- 巡航增量 Δω(P_L)：加负载后比 2000 rpm 高多少 ---------- */
+function drawSweep(){
+  var f = fit(document.getElementById('cvSweep'));
+  if(!f) return;
+  var g = f.g, W = f.W, H = f.H;
+  var pad = { l: 56, r: 14, t: 18, b: 30 };
+  var pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+  var N = 26, PLMAX = 50, ser = { M1: [], M2: [], M3: [] }, ymax = 0;
+  var tE = S.tadd + 4.0;
+  var ids = ['M1', 'M2', 'M3'];
+  for(var i = 0; i < N; i++){
+    var PL = PLMAX * i / (N - 1);
+    for(var q = 0; q < ids.length; q++){
+      var v = (sim(ids[q], { PL: PL, dt: 0.01, tEnd: tE }).wAfter - W_CRUISE) * RPM_K;
+      ser[ids[q]].push(v);
+      if(ids[q] === 'M3' && v > ymax) ymax = v;
+    }
+  }
+  ymax = Math.max(12, Math.ceil(ymax * 1.28 / 10) * 10);
+  LASTSWEEP = { PLMAX: PLMAX, N: N, M1: ser.M1, M2: ser.M2, M3: ser.M3,
+                cruise: W_CRUISE * RPM_K };
+
+  g.fillStyle = '#fbfdff'; g.fillRect(0, 0, W, H);
+  var X = function(p){ return pad.l + p / PLMAX * pw; };
+  var Y = function(v){ return pad.t + ph - v / ymax * ph; };
+
+  g.strokeStyle = '#e6edf6'; g.lineWidth = 1;
+  for(var v = 0; v <= ymax + 1e-9; v += ymax / 4){
+    g.beginPath(); g.moveTo(pad.l, Y(v) + .5); g.lineTo(W - pad.r, Y(v) + .5); g.stroke();
+    g.fillStyle = '#5b6e86'; g.font = '11px Consolas,monospace'; g.textAlign = 'right';
+    g.fillText((v > 0 ? '+' : '') + v.toFixed(0), pad.l - 7, Y(v) + 4);
+  }
+  for(var p = 0; p <= PLMAX + 1e-9; p += 10){
+    g.beginPath(); g.moveTo(X(p) + .5, pad.t); g.lineTo(X(p) + .5, pad.t + ph); g.stroke();
+    g.fillStyle = '#5b6e86'; g.textAlign = 'center';
+    g.fillText(p + ' W', X(p), H - 9);
+  }
+
+  /* 零线：Δω = 0 就是 2000 rpm 巡航 */
+  g.strokeStyle = '#9fb0c6'; g.lineWidth = 1.2;
+  g.beginPath(); g.moveTo(pad.l, Y(0) + .5); g.lineTo(W - pad.r, Y(0) + .5); g.stroke();
+
+  var arr = ser.M3;
+  g.strokeStyle = COL.M3; g.lineWidth = 2.4; g.beginPath();
+  for(var j = 0; j < arr.length; j++){
+    var x = X(PLMAX * j / (N - 1)), y = Y(arr[j]);
+    j ? g.lineTo(x, y) : g.moveTo(x, y);
+  }
+  g.stroke();
+
+  var i0 = Math.round(Math.min(S.PL, PLMAX) / PLMAX * (N - 1));
+  g.fillStyle = COL.M3; g.beginPath(); g.arc(X(Math.min(S.PL, PLMAX)), Y(arr[i0] || 0), 4, 0, 6.2832); g.fill();
+  g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke();
+
+  g.fillStyle = '#8a99ad'; g.font = '10.5px -apple-system,"Microsoft YaHei",sans-serif';
+  g.textAlign = 'right';
+  g.fillText('M1 / M2 的 Δω = −2000 rpm（压根没有巡航，在图外）', W - pad.r - 2, pad.t + 11);
+  g.fillStyle = '#0a7f6b'; g.textAlign = 'left';
+  g.fillText('M3：负载越大，巡航越高', pad.l + 6, pad.t + 16);
+
+  g.strokeStyle = '#c8d5e4';
+  g.beginPath(); g.moveTo(pad.l, pad.t); g.lineTo(pad.l, pad.t + ph); g.lineTo(W - pad.r, pad.t + ph); g.stroke();
+}
+
+/* ---------- 加负载前后 2.4 s 的局部放大（y 轴聚焦巡航附近） ---------- */
+function drawAfter(){
+  var f = fit(document.getElementById('cvAfter'));
+  if(!f) return;
+  var g = f.g, W = f.W, H = f.H;
+  var pad = { l: 60, r: 14, t: 18, b: 30 };
+  var pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  var K = RPM_K;
+
+  var t0 = Math.max(0, S.tadd - 0.8), t1 = Math.min(TEND, S.tadd + 1.6);
+  var d = sim('M3');
+  var mn = 1e9, mx = -1e9;
+  for(var k = 0; k < d.t.length; k++){
+    if(d.t[k] >= t0 && d.t[k] <= t1){
+      var v = d.w[k] * K;
+      if(v < mn) mn = v; if(v > mx) mx = v;
+    }
+  }
+  /* 聚焦：只保证 M3 的变化看得见；跨度不足 40 rpm 时强制撑到 40，免得噪声被放大 */
+  var lo = Math.floor((mn - 12) / 10) * 10, hi = Math.ceil((mx + 18) / 10) * 10;
+  if(hi - lo < 40){ var mid = (hi + lo) / 2; lo = Math.floor(mid - 20); hi = Math.ceil(mid + 20); }
+
+  g.fillStyle = '#fbfdff'; g.fillRect(0, 0, W, H);
+  var X = function(t){ return pad.l + (t - t0) / (t1 - t0) * pw; };
+  var Y = function(v){ return pad.t + ph - (v - lo) / (hi - lo) * ph; };
+
+  g.strokeStyle = '#e6edf6'; g.lineWidth = 1;
+  for(var q = 0; q <= 4; q++){
+    var vv = lo + (hi - lo) * q / 4;
+    g.beginPath(); g.moveTo(pad.l, Y(vv) + .5); g.lineTo(W - pad.r, Y(vv) + .5); g.stroke();
+    g.fillStyle = '#5b6e86'; g.font = '11px Consolas,monospace'; g.textAlign = 'right';
+    g.fillText(vv.toFixed(0), pad.l - 7, Y(vv) + 4);
+  }
+  g.save(); g.translate(15, pad.t + ph / 2); g.rotate(-Math.PI / 2);
+  g.fillStyle = '#7b8ca4'; g.font = '10.5px -apple-system,"Microsoft YaHei",sans-serif';
+  g.textAlign = 'center'; g.fillText('rpm', 0, 0); g.restore();
+
+  for(var t = Math.ceil(t0 * 2) / 2; t <= t1 + 1e-9; t += 0.5){
+    g.beginPath(); g.moveTo(X(t) + .5, pad.t); g.lineTo(X(t) + .5, pad.t + ph); g.stroke();
+    g.fillStyle = '#5b6e86'; g.textAlign = 'center';
+    g.fillText(t.toFixed(1) + 's', X(t), H - 9);
+  }
+
+  /* 加负载竖线 */
+  g.save();
+  g.setLineDash([5, 4]); g.strokeStyle = '#a3300c'; g.lineWidth = 1.4;
+  g.beginPath(); g.moveTo(X(S.tadd) + .5, pad.t); g.lineTo(X(S.tadd) + .5, pad.t + ph); g.stroke();
+  g.restore();
+  g.fillStyle = '#a3300c'; g.font = '11.5px -apple-system,"Microsoft YaHei",sans-serif';
+  g.textAlign = 'left';
+  g.fillText('加负载 ' + S.PL.toFixed(0) + ' W', X(S.tadd) + 5, pad.t + 12);
+
+  /* 曲线（clip 到绘图区：M1/M2 早早归零，掉到框外就让它掉出去） */
+  g.save();
+  g.beginPath(); g.rect(pad.l, pad.t, pw, ph); g.clip();
+  var models = ['M1','M2','M3'];
+  for(var m = 0; m < models.length; m++){
+    var id = models[m];
+    if(!S.show[id]) continue;
+    var dd = sim(id);
+    g.strokeStyle = COL[id]; g.lineWidth = id === S.sel ? 2.8 : 2.0;
+    g.beginPath();
+    var started = false;
+    for(var j = 0; j < dd.t.length; j++){
+      if(dd.t[j] < t0 || dd.t[j] > t1) continue;
+      var x = X(dd.t[j]), y = Y(dd.w[j] * K);
+      if(started){ g.lineTo(x, y); } else { g.moveTo(x, y); started = true; }
+    }
+    g.stroke();
+  }
+  g.restore();
+
+  g.fillStyle = '#8a99ad'; g.font = '10.5px -apple-system,"Microsoft YaHei",sans-serif';
+  g.textAlign = 'right';
+  g.fillText('M1 / M2 在 1.5 s 内已归零，在本图下方之外', W - pad.r - 2, pad.t + ph - 6);
+
+  g.strokeStyle = '#c8d5e4';
+  g.beginPath(); g.moveTo(pad.l, pad.t); g.lineTo(pad.l, pad.t + ph); g.lineTo(W - pad.r, pad.t + ph); g.stroke();
+}
+
+/* ---------- 读数与按钮 ---------- */
+function syncUI(){
+  var d = sim(S.sel);
+  var set = function(id, txt){
+    var e = document.getElementById(id);
+    if(e) e.textContent = txt;
+  };
+  var K = RPM_K;
+  set('lgrW1', (d.wSteady * K).toFixed(0) + ' rpm');
+  set('lgrW2', (d.wAfter * K).toFixed(0) + ' rpm');
+  set('lgrQ',  d.Q.toFixed(0) + ' J');
+  set('lgrPz', S.kv > 0 ? pzInf(S.PL).toFixed(0) + ' W' : '0 W（通道关）');
+  var r = d.R[d.R.length - 1];
+  set('lgrR', (r >= 0 ? '+' : '') + r.toFixed(1) + ' J');
+  var re = document.getElementById('lgrR');
+  if(re) re.style.color = Math.abs(r) > 5 ? '#a3300c' : '#0a7f6b';
+
+  var modes = ['STD','M1','M2','M3'];
+  for(var i = 0; i < modes.length; i++){
+    var b = document.getElementById('lgrB' + modes[i]);
+    if(b) b.className = S.show[modes[i]] ? 'on' : '';
+  }
+  var ba = document.getElementById('lgrBAll');
+  if(ba) ba.className = (S.show.STD && S.show.M1 && S.show.M2 && S.show.M3) ? 'on' : '';
+  var bm = document.getElementById('lgrBMiss');
+  if(bm) bm.className = S.miss ? 'on' : '';
+  var bi = document.getElementById('lgrBMissIn');
+  if(bi) bi.className = S.missIn ? 'on' : '';
+}
+
+function redraw(){
+  drawTime();
+  drawSweep();
+  drawAfter();
+  syncUI();
+}
+
+window.LGR = {
+  s: S,
+  sweep: function(){ return LASTSWEEP; },
+  redraw: redraw,
+  all: function(){ S.show = { STD:true, M1:true, M2:true, M3:true }; S.sel = '*'; redraw(); },
+  only: function(id){ S.show = { STD:false, M1:false, M2:false, M3:false }; S.show[id] = true; S.sel = id; redraw(); },
+  miss: function(){ S.miss = !S.miss; if(S.miss){ S.missIn = false; S.sel = 'M3'; } redraw(); },
+  missIn: function(){ S.missIn = !S.missIn; if(S.missIn){ S.miss = false; S.sel = 'M3'; } redraw(); },
+  set: function(k, v){ S[k] = v; redraw(); }
+};
+
+/* ══════════════════════════════════════════════════════════════════════════
+   四·B 多公式可选（2026-11-24 17:0x）—— Pitkänen（SearlFX-Misc-1.pdf）的
+   P₃（式 18，无背反应）/ P₅（式 33，含背反应）/ cusp 正则形；与 SEG 负阻尼 M3 对照。
+   全部无量纲：ω̂=ω/ω_cr、τ̂=b·ω_cr·t、â=a/(bω_cr)、k̂=(k+k_L)/(bω_cr)、t̂₀=t₀·bω_cr。
+   ⚠️ 只画形状与分支，不给幅度 —— a/b/t₀/k 四个系数没有任何一个是实测出来的。
+   ══════════════════════════════════════════════════════════════════════════ */
+var F = { ah:0.75, kh:0.07, t0:0.18, wcr:600, kL:0.0, w0:0.02, tau:14, show:{P3:true,P5:true} };
+var FCOL = { P3:'#c2761a', P5:'#0a7f6b', ROOT:'#7a4bb5' };
+
+function fP3(w){ return (F.ah - F.kh - F.kL)*w + w*w + w*w*w; }
+function fDP3(w){ return (F.ah - F.kh - F.kL) + 2*w + 3*w*w; }
+function fP5(w){ return fP3(w) * (1 - F.t0 * fDP3(w)); }
+function fDisc(){ return 1 - 4*(F.ah - F.kh - F.kL); }
+function fP3Roots(){
+  var d = fDisc(); if(d < 0) return [];
+  var s = Math.sqrt(d);
+  return [(-1 + s)/2, (-1 - s)/2];
+}
+function fP5SS(){
+  var v = 1 + 3*(F.kh + F.kL - F.ah + 1/F.t0);
+  if(v < 0) return null;
+  return (Math.sqrt(v) - 1)/3;
+}
+/* RK4 积分，返回 {t:[τ̂], w:[ω̂], blow:是否飞了, tauInf} */
+function fRun(which){
+  var dt = 0.004, n = Math.round(F.tau/dt), w = F.w0, i, o = {t:[], w:[], blow:false, tauInf:null};
+  var f = (which === 'P3') ? fP3 : fP5;
+  function d(wv){ return f(Math.max(0, wv)); }
+  for(i = 0; i <= n; i++){
+    o.t.push(i*dt); o.w.push(w);
+    if(w > 6){ o.blow = true; o.tauInf = i*dt; break; }
+    var k1 = d(w), k2 = d(w + dt*k1/2), k3 = d(w + dt*k2/2), k4 = d(w + dt*k3);
+    w = Math.max(0, w + dt*(k1 + 2*k2 + 2*k3 + k4)/6);
+  }
+  return o;
+}
+function fDrawW(){
+  var f = fit(document.getElementById('cvFmlW'));
+  if(!f) return;
+  var g = f.g, W = f.W, H = f.H;
+  var pad = { l:56, r:14, t:16, b:42 }, pw = W-pad.l-pad.r, ph = H-pad.t-pad.b;
+  var ymax = 3.0;
+  g.fillStyle = '#fbfdff'; g.fillRect(0,0,W,H);
+  var X = function(t){ return pad.l + t/F.tau*pw; };
+  var Y = function(v){ return pad.t + ph - Math.min(v,ymax)/ymax*ph; };
+  g.strokeStyle = '#e6edf6'; g.lineWidth = 1;
+  for(var v = 0; v <= ymax+1e-9; v += ymax/6){
+    g.beginPath(); g.moveTo(pad.l, Y(v)+.5); g.lineTo(W-pad.r, Y(v)+.5); g.stroke();
+    g.fillStyle = '#5b6e86'; g.font = '11px Consolas,monospace'; g.textAlign = 'right';
+    g.fillText(v.toFixed(1), pad.l-7, Y(v)+4);
+  }
+  for(var t = 0; t <= F.tau+1e-9; t += 2){
+    g.beginPath(); g.moveTo(X(t)+.5, pad.t); g.lineTo(X(t)+.5, pad.t+ph); g.stroke();
+    g.fillStyle = '#5b6e86'; g.textAlign = 'center'; g.font = '11px Consolas,monospace';
+    g.fillText(t.toFixed(0), X(t), H-26);
+  }
+  g.save(); g.translate(13, pad.t+ph/2); g.rotate(-Math.PI/2);
+  g.fillStyle = '#7b8ca4'; g.font = '10.5px -apple-system,"Microsoft YaHei",sans-serif';
+  g.textAlign = 'center'; g.fillText('ω̂ = ω/ω_cr', 0, 0); g.restore();
+  g.fillStyle = '#7b8ca4'; g.textAlign = 'right'; g.font = '10.5px -apple-system,"Microsoft YaHei",sans-serif';
+  g.fillText('τ̂ = b·ω_cr·t', W-pad.r, H-7);
+
+  /* 稳态虚线 */
+  var rs = fP3Roots(), ss = fP5SS();
+  if(rs.length && rs[0] > 0){
+    g.save(); g.setLineDash([4,4]); g.strokeStyle = FCOL.ROOT; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(pad.l, Y(rs[0])+.5); g.lineTo(W-pad.r, Y(rs[0])+.5); g.stroke(); g.restore();
+    g.fillStyle = FCOL.ROOT; g.textAlign = 'left'; g.font = '10.5px -apple-system,"Microsoft YaHei",sans-serif';
+    g.fillText('ω̂₊ = '+rs[0].toFixed(3)+'（不稳）', pad.l+6, Y(rs[0])-5);
+  }
+  if(ss != null && ss > 0){
+    g.save(); g.setLineDash([4,4]); g.strokeStyle = FCOL.P5; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(pad.l, Y(ss)+.5); g.lineTo(W-pad.r, Y(ss)+.5); g.stroke(); g.restore();
+    g.fillStyle = FCOL.P5; g.textAlign = 'left'; g.font = '10.5px -apple-system,"Microsoft YaHei",sans-serif';
+    g.fillText('ω̂₁₊ = '+ss.toFixed(3)+'（稳）', pad.l+6, Y(ss)-5);
+  }
+  /* 曲线 */
+  var key = ['P3','P5'];
+  for(var q = 0; q < 2; q++){
+    var id = key[q]; if(!F.show[id]) continue;
+    var o = fRun(id);
+    g.strokeStyle = FCOL[id]; g.lineWidth = 2.3; g.beginPath();
+    for(var j = 0; j < o.t.length; j++){
+      var xx = X(o.t[j]), yy = Y(o.w[j]);
+      j ? g.lineTo(xx,yy) : g.moveTo(xx,yy);
+    }
+    g.stroke();
+    if(o.blow){
+      var xb = X(o.tauInf);
+      g.fillStyle = FCOL[id]; g.beginPath(); g.arc(xb, pad.t+2, 3.6, 0, 7); g.fill();
+      g.textAlign = (xb > W-140 ? 'right':'left'); g.font = '10.5px -apple-system,"Microsoft YaHei",sans-serif';
+      g.fillText('→ ∞ @ τ̂='+o.tauInf.toFixed(2), xb + (xb>W-140?-7:7), pad.t+16);
+    }
+  }
+  g.strokeStyle = '#c8d5e4'; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(pad.l,pad.t); g.lineTo(pad.l,pad.t+ph); g.lineTo(W-pad.r,pad.t+ph); g.stroke();
+}
+function fDrawSS(){
+  var f = fit(document.getElementById('cvFmlSS'));
+  if(!f) return;
+  var g = f.g, W = f.W, H = f.H;
+  var pad = { l:56, r:14, t:16, b:44 }, pw = W-pad.l-pad.r, ph = H-pad.t-pad.b;
+  var KLMAX = 0.45, ymax = 1.25, i, N = 46;
+  g.fillStyle = '#fbfdff'; g.fillRect(0,0,W,H);
+  var X = function(k){ return pad.l + k/KLMAX*pw; };
+  var Y = function(v){ return pad.t + ph - v/ymax*ph; };
+  g.strokeStyle = '#e6edf6'; g.lineWidth = 1;
+  for(var v = 0; v <= ymax+1e-9; v += 0.25){
+    g.beginPath(); g.moveTo(pad.l, Y(v)+.5); g.lineTo(W-pad.r, Y(v)+.5); g.stroke();
+    g.fillStyle = '#5b6e86'; g.font = '11px Consolas,monospace'; g.textAlign = 'right';
+    g.fillText(v.toFixed(2), pad.l-7, Y(v)+4);
+  }
+  for(var kk = 0; kk <= KLMAX+1e-9; kk += 0.05){
+    g.beginPath(); g.moveTo(X(kk)+.5, pad.t); g.lineTo(X(kk)+.5, pad.t+ph); g.stroke();
+    g.fillStyle = '#5b6e86'; g.textAlign = 'center'; g.font = '11px Consolas,monospace';
+    g.fillText(kk.toFixed(2), X(kk), H-26);
+  }
+  g.save(); g.translate(13, pad.t+ph/2); g.rotate(-Math.PI/2);
+  g.fillStyle = '#7b8ca4'; g.font = '10.5px -apple-system,"Microsoft YaHei",sans-serif';
+  g.textAlign = 'center'; g.fillText('稳态 ω̂', 0, 0); g.restore();
+  g.fillStyle = '#7b8ca4'; g.textAlign = 'right'; g.font = '10.5px -apple-system,"Microsoft YaHei",sans-serif';
+  g.fillText('负载 k̂_L（无量纲）', W-pad.r, H-7);
+
+  /* Godin 平台带 590–595 rpm（按当前 ω_cr 折成 ω̂） */
+  var b0 = 590/F.wcr, b1 = 595/F.wcr;
+  if(b1 <= ymax){
+    g.fillStyle = 'rgba(90,120,160,0.16)';
+    g.fillRect(pad.l, Y(b1), pw, Math.max(2, Y(b0)-Y(b1)));
+    g.fillStyle = '#6b7f99'; g.textAlign = 'left'; g.font = '10.5px -apple-system,"Microsoft YaHei",sans-serif';
+    g.fillText('Godin 实测 590–595 rpm', pad.l+6, Y(b1)-5);
+  }
+  /* P5 稳态曲线（用当前 â/k̂/t̂₀，扫 k̂_L） */
+  var keep = F.kL, pts = [];
+  g.strokeStyle = FCOL.P5; g.lineWidth = 2.4; g.beginPath();
+  var started = false;
+  for(i = 0; i <= N; i++){
+    F.kL = KLMAX*i/N;
+    var s = fP5SS();
+    if(s == null || s > ymax){ started = false; continue; }
+    var xx = X(F.kL), yy = Y(s);
+    if(!started){ g.moveTo(xx,yy); started = true; } else g.lineTo(xx,yy);
+  }
+  g.stroke();
+  /* P3 不动点 ω̂₊（只在 D>0 时存在） */
+  g.strokeStyle = FCOL.ROOT; g.lineWidth = 1.6; g.beginPath();
+  started = false;
+  for(i = 0; i <= N; i++){
+    F.kL = KLMAX*i/N;
+    var r = fP3Roots();
+    if(!r.length || r[0] <= 0){ started = false; continue; }
+    if(r[0] > ymax) continue;
+    var xx2 = X(F.kL), yy2 = Y(r[0]);
+    if(!started){ g.moveTo(xx2,yy2); started = true; } else g.lineTo(xx2,yy2);
+  }
+  g.stroke();
+  F.kL = keep;
+  /* 当前负载点 */
+  var sc = fP5SS();
+  if(sc != null && sc <= ymax){
+    g.fillStyle = FCOL.P5; g.beginPath(); g.arc(X(F.kL), Y(sc), 4.4, 0, 7); g.fill();
+    g.strokeStyle = '#fff'; g.lineWidth = 1.4; g.stroke();
+  }
+  g.strokeStyle = '#c8d5e4'; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(pad.l,pad.t); g.lineTo(pad.l,pad.t+ph); g.lineTo(W-pad.r,pad.t+ph); g.stroke();
+}
+function fSync(){
+  function val(id, txt){ var e = document.getElementById(id); if(e) e.textContent = txt; }
+  val('fAhN', F.ah.toFixed(2)); val('fKhN', F.kh.toFixed(2));
+  val('fT0N', F.t0.toFixed(2)); val('fWcrN', F.wcr.toFixed(0)+' rpm'); val('fKlN', F.kL.toFixed(2));
+  var b3 = document.getElementById('fB3'), b5 = document.getElementById('fB5');
+  if(b3) b3.className = F.show.P3 ? 'on' : '';
+  if(b5) b5.className = F.show.P5 ? 'on' : '';
+  var d = fDisc();
+  val('fmlD', d.toFixed(3) + (d > 0 ? ' > 0（两实根）' : (d < 0 ? ' < 0（无实根 ⟹ 爆发）' : ' = 0（重根）')));
+  var rs = fP3Roots();
+  val('fmlP3R', rs.length ? (rs[0].toFixed(3)+' / '+rs[1].toFixed(3)) : '无实根');
+  var ss = fP5SS();
+  val('fmlP5R', ss == null ? '不存在' : ss.toFixed(3));
+  val('fmlP5Rpm', ss == null ? '—' : (ss*F.wcr).toFixed(1)+' rpm');
+  var st = fP3(F.w0);
+  val('fmlStart', (st > 0 ? '✓ 是' : '✗ 否') + '（ω̂₀=0.02 时 dω̂/dτ̂=' + st.toFixed(4) + '）');
+  var inb = (ss != null && ss*F.wcr >= 590 && ss*F.wcr <= 595);
+  val('fmlBand', inb ? '✓ 在（'+(ss*F.wcr).toFixed(1)+' rpm）' : (ss==null?'—':'✗ 差 '+((ss*F.wcr)-592.5).toFixed(0)+' rpm'));
+}
+function fRedraw(){ fDrawW(); fDrawSS(); fSync(); }
+
+window.FML = {
+  s: F,
+  set: function(k, v){ F[k] = v; fRedraw(); },
+  tog: function(id){ F.show[id] = !F.show[id]; fRedraw(); },
+  preset: function(id){
+    if(id === 'godin'){ F.ah = 0.75; F.kh = 0.07; F.t0 = 0.18; F.wcr = 600; F.kL = 0.0; }
+    else { F.ah = 0.60; F.kh = 0.40; F.t0 = 0.60; F.wcr = 600; F.kL = 0.0; }
+    var map = { fAh:[F.ah*100], fKh:[F.kh*100], fT0:[F.t0*100], fWcr:[F.wcr], fKL:[F.kL*100] };
+    for(var k in map){ var e = document.getElementById(k); if(e) e.value = Math.round(map[k][0]); }
+    fRedraw();
+  },
+  run: function(which){ return fRun(which); },
+  disc: fDisc, p3roots: fP3Roots, p5ss: fP5SS,
+  p3: fP3, p5: fP5, dp3: fDP3,
+  redraw: fRedraw
+};
+fRedraw();
+
+var rz = null;
+window.addEventListener('resize', function(){
+  clearTimeout(rz);
+  rz = setTimeout(function(){ if(window.__KOILON_ACTIVE === 'v16'){ redraw(); fRedraw(); } }, 160);
+});
 })();
 </script>
 </body>
