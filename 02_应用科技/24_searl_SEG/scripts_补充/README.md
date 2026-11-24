@@ -1359,3 +1359,51 @@ for(let i=1;i<rings;i++){const tPrev=BR[i-1]-Br[i-1],tCur=BR[i]-Br[i];if(tCur>tP
 **探针**：`_probe_p14` **25/0**（源码 4 / 运行时 10 / 与 3:4:5 共存 3 / 13→14→9 切换 3 / 画布与异常 2 …）；
 `_probe_cmp13` **16/0**（谱系 14 行 + 第 14 行文字）；`_probe_opt` **83/0**；回归 `_probe_t345` 35/0、`_probe_defaults` 25/0。
 交付：3D 页 **485,476 B · CRLF 2739 · md5 `79e9b4df2a60`**；对比页 **130,289 B · LF 1716 · md5 `c6552c007fa8`**。
+
+### 21.8 SEG 页面归档进三张入口页 · 资料库改名重发布 · GitHub 现状
+
+老师 22:5x：「最后更新对外分享的 workbuddy 链接；GitHub 的链接也给我，特别是整个关于 seg 的相关网页
+应该是否有归档，放在 pks 下面或三个入口页的子页面里面」。
+
+**一、三个入口页的 SEG 归档**（三页都在 `D:/AAA我的文件/` 根，**不在 git 仓库内**）
+
+| 入口页 | 改了什么 | 体量 / 行尾 |
+|---|---|---|
+| `AAA_跨界总入口_总网页.html` | m6 主条升级（「3D 参数台（方案 1–14）」+ 3:4:5 勾选框 + 方案 12 无解 + 赤道面日冕 + 默认组合）；新增 **3 条**（十四案对比 / 幻方底层数学 / 绕组谱系）；删掉一条过时重复（「SEG 的轨道/自旋耦合小演示」，old 已被主条覆盖）；AHCS 族补 **2 条**（量子计算接口审计 / 双静音决策图） | 267,532 → **273,324 B** · LF 2002 |
+| `AAA_双门入口_分享版.html` | koilon 卡片前插 **2 张卡**（3D 参数台红边 / 十四案对比蓝边），含 tagrow 标签行 | 59,184 → **61,953 B** · LF 614 |
+| `AAA_演讲入口_60分钟.html` | `qvSegFusion` 前插 **2 条**（`⑦a` 3D 参数台 / `⑦b` 十四案对比），编号挂在 SEG 族的 ⑦ 下 | 93,877 → **95,796 B** · LF 1106 |
+
+**探针 `_probe_segarch` 53 OK / 0 FAIL**：三页各查「本地 href 全可达」（总入口 70 条、双门 70 条、演讲 65 条，缺 0）、
+`</html>`×1 + 纯 LF、758/1000/1300 三档 `scrollWidth == clientWidth`（736/978/1278）、CDP 里新链接真的在 DOM 中（总入口 4 类齐全）。
+
+**二、资料库两页改名 + 重发布**（`space.workspace.rename-node` 这个接口 manifest 里有，之前一直没用）
+
+- `4aFNEkkNiIOiwSAHqRyiOB`：`SEG三环滚筒_3D参数台_方案1-13` → **`SEG三环滚筒_3D参数台_方案1-14`**
+- `Og9Kp6nBBfEq1xdE58Tvfd`：`SEG十一方案对比_为何默认方案9` → **`SEG十四案对比_为何默认方案9`**
+- 改名后重新 `publish_page` + `set_public_scope --scope org_and_public`，**链接不变**（node id 决定 URL）：
+  3D 页 `https://workbuddy.link/p/4aFNEkkNiIOiwSAHqRyiOB`、对比页 `https://workbuddy.link/p/Og9Kp6nBBfEq1xdE58Tvfd`
+- 发布产物路径随之变：`…/4aFNEkkNiIOiwSAHqRyiOB/ltfekSC_FBrQ/SEG三环滚筒_3D参数台_方案1-14.html`、`…/cHktjojmQTqT/SEG十四案对比_为何默认方案9.html`
+
+**三、线上核对（`_probe_pub_latest` 13 OK / 0 FAIL）**
+
+- 3D 页线上 **509,275 B**（本地 485,476，+23,799 = 386 处 `data-page-node-id` + `inject.js`）；
+  关键字 `方案14` 3/3、`壁厚 3:4:5（内→外）` 2/2、`t345Chk` 1/1、`P14GEO` 2/2、`tRatio` 3/3、`coilWind:'leeds'` 1/1、`barWire:'series'` 1/1、`cdDock` 42/42。
+- 对比页线上 **271,395 B**（本地 130,289，**+108.3%**）—— 增量看着吓人，但**结构计数完全一致**：
+  `<table` 24/24、`<tr` 132/132、`<h2` 9/9、`<p` 65/65、`<a ` 10/10、`</html>` 1/1 ⟹ 不是内容重复，
+  是 **1,858 处** `data-page-node-id` 注入（每处约 70 B）。关键字 `十四案` 4/4、`9.8` 2/2、`3,839` 8/8、`"si":14` 1/1、`必选` 19/19。
+- 线上截图确认：3D 页 2D 俯视 + 右浮窗「参数面板」正常，默认停在**方案 9**。
+
+**四、GitHub 现状（如实记）**
+
+- 仓库 `git@github.com:awakeninglanxin/PKS-Millennium-Project.git`，**private**，`has_pages=false`（没开 Pages），`.git` 1.4 GB。
+- `main` 最新 `2281a56`（3D 页 485,476 B / 对比页 130,289 B 已是本轮版）。
+- 🔴 **三张入口页不在仓库里**（`find PKS_千禧难题_GitHub版 -name "*总入口*"` 无结果；`git ls-files | grep 总入口` 只命中别的项目的同名文件）
+  ⟹ **GitHub 上看不到这三张入口页**，它们只服务于本地双击。要不要复制进仓库（去掉 `PKS_千禧难题_GitHub版/` 前缀才能对上相对路径）是老师的取舍，未擅自做。
+
+**五、本轮踩到的两个坑**
+
+- 🔴 **`document.querySelectorAll('a[href]').find(...)` 会抓到顶部导航的同一个链接**：总入口顶部有「SEG 轨道自旋」按钮，
+  href 与 m6 表格里那条**完全相同**（top=46 vs top=2250+）。截图脚本取 `find` 的第一条 ⟹ `scrollTo(0, -44)` ⟹ 停在页首，
+  看起来像"归档没生效"。判据：`filter(...).map(a=>a.getBoundingClientRect().top+scrollY)` 先打印全部命中位置，再取**最后一个**。
+- 🔴 **线上核对的关键字必须先在本地 count 一遍**：「方案 14」（带空格）与 `si:14`（没引号）本地也是 **0** ⟹ 报 FAIL，
+  但那是**判据写错**不是内容缺。正确写法 `方案14` / `"si":14`。凡是「线上 0」先看本地是不是也 0。
