@@ -1407,3 +1407,33 @@ for(let i=1;i<rings;i++){const tPrev=BR[i-1]-Br[i-1],tCur=BR[i]-Br[i];if(tCur>tP
   看起来像"归档没生效"。判据：`filter(...).map(a=>a.getBoundingClientRect().top+scrollY)` 先打印全部命中位置，再取**最后一个**。
 - 🔴 **线上核对的关键字必须先在本地 count 一遍**：「方案 14」（带空格）与 `si:14`（没引号）本地也是 **0** ⟹ 报 FAIL，
   但那是**判据写错**不是内容缺。正确写法 `方案14` / `"si":14`。凡是「线上 0」先看本地是不是也 0。
+
+
+### 21.9 koilon 外场完整公式化 · 默认档位 0.25× · 俯仰 GIF · 右键保存（2026-11-30）
+
+老师 11-30 全天迭代，正典页 485,476 → **537,234 B**（CRLF 3381=LF，md5 `b9259fc3c6e767050c60c66ff8300b47`）。
+
+**一、外场从「示意」升级为完整公式**（经验文档 §十二）
+- 剖面 = 原版 `Fpack/rhoeAt/fieldAt` 完整公式 + σ=±1 双线包络 + 105,600 轨迹点；`sc4=P.R/4` 修双重缩放。
+- 🔴 **拖动视角边界恒定**：整层正交 `VK{persp:false}` + `shellR=P.R*V.sc`（不再随透视变化）。
+- 常数对齐原页：Ω₀=24 / κ=1 / δ=0 / ρ₀=3；koilon 原页与 24_searl_SEG 副本两份硬链接（md5 `303964526f19`）。
+- 星孔漏斗默认：尖度 L=12 / 高度×hr=4.0 / 亮度 100%；双漏斗可延伸到外场球顶（可选）。
+
+**二、外鞘滑条 = 档位（老师 16:46 定）**
+- 滑条 value×0.25 = 倍率，**默认档位 1 → `iso.koMul=0.25` → R=31.025 cm**（`coronaD 124.1×0.25`）；读数只显示档位数字，内部仍存倍率。
+- 早期口径 `BR2×1.15` → 独立 cm → 日冕外径倍率 → 档位，四次收敛；探针断言方向跟着改。
+- `h=iso.hB+iso.hK·Br0`（b=0.002 / k=0.02，`#koHB`/`#koHK` 可调）；轨迹 α=0.20、色相 280 紫罗兰；**zSpan 默认 0.25 / max 1.00**，`iso.zSpanLink=false` + 复选框「z跨度←薄盘h」解耦可选（勾选后 b/k 才进撒点）。
+- 🔴 四瓣铺开根因 = 撒点幅度不是分布形式：消融 A h=0.002 均匀 0% / B 只换分布 0% / C h=0.06 29.9% / D 体积撒点 85.3%；保 b 解耦 zSpan 用原版成对 `±[zSpan/6,zSpan]`。
+
+**三、球面网格 + 交互/导出**
+- 补原版球面三角网格 `koShellMesh()`：纬圈 12×经线 36×同向螺旋斜线，NR≈0.318·NM，中性灰白不撞紫罗兰轨迹。
+- 开页跳卡片 3（120ms 滚 `#isoStage`）+ 默认 zoom 0.5 + 画布右上 `#isoZoomHUD`（pointer-events:none 不挡中键滚轮）。
+- 新增第二种 GIF「⤓ 俯仰 GIF」：pitch +90°→−90°、滚筒照常转、**固定 60 帧**，复用 `gifLoopPlan()/gifMake()/gifDownload()`。
+- C 线圈关 ⇒ 黄色连接圈一并隐藏（`isoScene.wires` 条件加 `iso.coils&&`）。
+- 3D 画布右键**单击**保存 PNG（位移 <4px 才 `saveIsoPng()`，拖拽仍平移）。
+- 方案14 下拉名实不符修复：`syncCfgSelectLock()` 插专用 `<option data-lock="1" value="__locked">` 显示真实 cfg.num/rp，「锁住」是设计、「名实不符」才是 bug。
+
+**四、验收与现状**
+- 9 支探针全绿：`_probe_ko_full` 147/0、`_probe_koilon` 41/0、`_probe_1130c` 29/0、`_probe_horn` 31/0、`_probe_horn_smooth` 13/0、`_probe_cfg_label` 13/0、`_probe_gif_pitch` 16/0、`_probe_coil_wires` 11/0、`_probe_right_save` 10/0。
+- 详细过程 → `SEG_3D等角斜视动图_优化历程与经验总结.md` §十二–§十六；记忆索引 `MEMORY_INDEX.md` §83。
+- 仓库 `git@github.com:awakeninglanxin/PKS-Millennium-Project.git`（main），三张入口页仍不在仓库内；资料库两页链接不变（node id 决定 URL），**发布态仍是 21.8 时的旧字节，本轮尚未重新发布**。

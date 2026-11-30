@@ -49,6 +49,8 @@ canvas{border:1px solid #ccc;border-radius:10px;display:block;margin:4px auto}
 #cIso{cursor:grab;background:#0a1420}
 #cIso:active{cursor:grabbing}
 #isoStage{position:relative;line-height:0;max-width:100%}
+#kProfBar:hover{background:rgba(30,52,80,.96)}
+#kProfTog:hover{background:rgba(96,132,178,.6)}
 #isoActs{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;align-items:center;line-height:1.25}
 #isoActs button{border:1px solid rgba(150,180,210,.45);background:rgba(14,26,38,.80);color:#dce8f3;font-size:12px;padding:5px 10px;border-radius:6px;cursor:pointer;font-family:inherit}
 #isoActs button:hover{background:rgba(28,52,72,.92)}
@@ -67,7 +69,7 @@ canvas{border:1px solid #ccc;border-radius:10px;display:block;margin:4px auto}
 .econbtn.on{background:#c8761a !important;border-color:#e0a34a !important;color:#fff !important}
 #gifMsg{font-size:11px;color:#b6c8d8;background:rgba(10,20,30,.72);padding:3px 7px;border-radius:5px}
 #gifMsg:empty{display:none}/* ==== 剖面浮窗（2026-11-24，学习 PKS 3D 参数台 §8 剖面算法） ==== */
-#secPanel{position:fixed;left:12px;bottom:12px;z-index:120;width:312px;background:#fff;border:1px solid #b9c6d4;border-radius:8px;box-shadow:0 6px 22px rgba(20,35,55,.22);font-size:11px;color:#334}
+#secPanel{position:absolute;left:10px;top:10px;bottom:auto;z-index:120;width:312px;background:#fff;border:1px solid #b9c6d4;border-radius:8px;box-shadow:0 6px 22px rgba(20,35,55,.22);font-size:11px;color:#334}
 #secPanel .sh{display:flex;align-items:center;gap:6px;padding:5px 8px;background:#eef3f8;border-bottom:1px solid #d5e0ea;border-radius:8px 8px 0 0;cursor:move;user-select:none}
 #secPanel .sh b{font-size:12px}
 #secPanel .sh .grip{color:#8ba0b5;cursor:grab}
@@ -165,8 +167,10 @@ body.cd-on #toggleHdr{right:calc(var(--cd-w) + 20px)}
   <span class="htgroup"><label>滚筒高外</label><div class="row"><input type="range" id="hr2" min="3" max="120" value="15" step="1" oninput="onHtChange()"><input type="number" id="hnr2" value="15" onchange="onHtNumR(2)"></div></span>
   <span style="color:#556">|</span>
   <span class="htgroup"><label>中心孔Br0</label><div class="row"><input type="range" id="pBr0" min="0" max="2000" value="0" step="0.5" oninput="onParamChange()"><input type="number" id="pnBr0" value="0" onchange="onParamNum('Br0')"></div></span>
-  <span class="htgroup"><label>中心孔效果</label><select id="holeMode" onchange="iso.holeMode=this.value;syncIsoUI();drawIso()" style="font-size:.75em;background:#f5f5f5;color:#333;border:1px solid #bbb;border-radius:3px"><option value="veil">透底图 + 亮日冕</option><option value="dark">深孔（黑洞）</option></select><div class="row"><label style="font-size:.7em">日冕</label><input type="range" id="holeGlow" min="0" max="100" value="70" oninput="iso.holeGlow=this.value/100;syncIsoUI();drawIso()"><span id="holeGlowN">70%</span></div></span>
-  <span class="htgroup"><label>滚筒半径Yr</label><div class="row"><input type="range" id="pYr0" min="0.5" max="6" value="2" step="0.01" oninput="onParamChange()"><input type="number" id="pnYr0" value="2" onchange="onParamNum('Yr')"></div></span>
+  <span class="htgroup"><label>中心孔效果</label><select id="holeMode" onchange="iso.holeMode=this.value;syncIsoUI();drawIso()" style="font-size:.75em;background:#f5f5f5;color:#333;border:1px solid #bbb;border-radius:3px"><option value="veil">透底图 + 亮日冕</option><option value="dark">深孔（黑洞）</option></select><div class="row"><label style="font-size:.7em">日冕</label><input type="range" id="holeGlow" min="0" max="100" value="100" oninput="iso.holeGlow=this.value/100;syncIsoUI();drawIso()"><span id="holeGlowN">100%</span></div><div class="row"><label style="font-size:.7em">暗化系数</label><input type="range" id="holeVeil" min="0" max="2" value="1" step="0.05" oninput="iso.holeVeil=+this.value;syncIsoUI();drawIso()" title="0=全黑 · 1=与背景一样亮 · 2=比背景亮1倍"><span id="holeVeilN">1.00×</span></div></span>
+  <span class="htgroup"><label>星孔漏斗</label><select id="hornMode" onchange="iso.horn=this.value;syncIsoUI();drawIso()" style="font-size:.75em;background:#f5f5f5;color:#333;border:1px solid #bbb;border-radius:3px"><option value="on">双漏斗（赤道镜像）</option><option value="off">关闭</option></select><div class="row"><label style="font-size:.7em">高度延伸</label><select id="hornEnd" onchange="iso.hornEnd=this.value;syncIsoUI();drawIso()" style="font-size:.75em;background:#f5f5f5;color:#333;border:1px solid #bbb;border-radius:3px"><option value="inf">无限延伸（渐近轴）</option><option value="corona">到外场球顶</option></select></div><div class="row" id="hornTopRow"><label style="font-size:.7em">外场球顶×H</label><input type="range" id="hornTop" min="1" max="20" value="6" step="0.5" oninput="iso.hornTop=+this.value;syncIsoUI();drawIso()"><span id="hornTopN">6.0</span></div><div class="row"><label style="font-size:.7em">尖度L</label><input type="range" id="hornL" min="4" max="30" value="12" step="1" oninput="iso.hornL=+this.value;syncIsoUI();drawIso()"><span id="hornLN">12</span></div><div class="row"><label style="font-size:.7em">高度×hr</label><input type="range" id="hornH" min="0.4" max="4" value="4" step="0.1" oninput="iso.hornH=+this.value;syncIsoUI();drawIso()"><span id="hornHN">4.0</span></div><div class="row"><label style="font-size:.7em">亮度</label><input type="range" id="hornGlow" min="0" max="100" value="100" step="1" oninput="iso.hornGlow=this.value/100;syncIsoUI();drawIso()"><span id="hornGlowN">100%</span></div></span>
+  <span class="htgroup"><label>koilon外场</label><select id="koMode" onchange="iso.ko=this.value;koInvalid();syncIsoUI();drawIso()" style="font-size:.75em;background:#f5f5f5;color:#333;border:1px solid #bbb;border-radius:3px"><option value="on">球壳轨迹(λ=0)</option><option value="off">关闭</option></select><div class="row"><label style="font-size:.7em">轨迹亮度</label><input type="range" id="koGlow" min="0" max="100" value="85" step="5" oninput="iso.koGlow=this.value/100;syncIsoUI();drawIso()"><span id="koGlowN">85%</span></div><div class="row"><label style="font-size:.7em" title="档位×0.25 = 外鞘半径 R ÷ SEG 日冕球场外径。档位1(默认)=0.25×⇒R=31.025 cm、档位2=0.50×⇒R=62.05 cm=日冕半径、档位4=1.00×日冕外径">外鞘/日冕外径</label><input type="range" id="koMul" min="1" max="16" value="1" step="1" title="档位×0.25 = 外鞘半径÷日冕外径；档位1=0.25×（默认），档位2=0.50×" oninput="iso.koMul=+this.value*0.25;koInvalid();syncIsoUI();drawIso()"><span id="koMulN">1</span></div><div class="row"><label style="font-size:.7em" title="薄盘半厚底值 b：h = b + k·中心孔Br0">薄盘底 b</label><input type="range" id="koHB" min="0" max="0.1" value="0.002" step="0.001" oninput="iso.hB=+this.value;koInvalid();syncIsoUI();drawIso()"><span id="koHBN">0.002</span></div><div class="row"><label style="font-size:.7em" title="Br0 联动系数 k：h = b + k·中心孔Br0">联动系数 k</label><input type="range" id="koHK" min="0" max="0.1" value="0.02" step="0.001" oninput="iso.hK=+this.value;koInvalid();syncIsoUI();drawIso()"><span id="koHKN">0.020</span></div><div class="row"><label style="font-size:.7em" title="koilon 轨迹线色相；默认 280° 偏紫罗兰">轨迹色相</label><input type="range" id="koHue" min="0" max="360" value="280" step="1" oninput="iso.koHue=+this.value;syncIsoUI();drawIso()"><span id="koHueN">280°</span></div><div class="row"><label style="font-size:.7em" title="种子 z0 跨度：老师 16:56 默认 0.25、上限 1.00；与薄盘半厚 b+k·Br0 解耦。决定轨迹能否铺开成四瓣">种子z跨度</label><input type="range" id="koZSpan" min="0.001" max="1.00" value="0.25" step="0.001" oninput="iso.zSpan=+this.value;koInvalid();syncIsoUI();drawIso()"><span id="koZSpanN">0.250</span></div><div class="row"><label style="font-size:.7em" title="勾选后撒点 z 跨度 = 薄盘半厚 h=b+k·Br0（原版式），b/k 滑条才会改变轨迹；不勾则用上面的独立 zSpan"><input type="checkbox" id="koZSpanLink" style="vertical-align:middle" onchange="iso.zSpanLink=this.checked;koInvalid();syncIsoUI();drawIso()"> z跨度←薄盘h</label><span id="koZSpanLinkN" style="font-size:.65em;color:#8fa2b4">解耦</span></div></span>
+<span class="htgroup" style="display:none" title="滚筒半径由方案锁定：随意改会破坏滚筒/定子尺寸比（τ=π·Yr，R_s/R_r=BR/Yr）"><label>滚筒半径(锁定)</label><div class="row"><input type="range" id="pYr0" min="0.5" max="6" value="2" step="0.01" oninput="onParamChange()"><input type="number" id="pnYr0" value="2" onchange="onParamNum('Yr')"></div></span>
   <span class="htgroup"><label>稀疏因子n</label><div class="row"><input type="range" id="pn0" min="0.5" max="4" value="1" step="0.1" oninput="onParamChange()"><input type="number" id="pnn0" value="1" onchange="onParamNum('n')"></div></span>
   <span class="htgroup"><label>滚筒数内</label><div class="row"><input type="range" id="rn0" min="4" max="60" value="12" step="1" oninput="onRNChange()"><input type="number" id="rnn0" value="12" onchange="onRNNum(0)"></div></span>
   <span class="htgroup"><label>滚筒数中</label><div class="row"><input type="range" id="rn1" min="4" max="60" value="22" step="1" oninput="onRNChange()"><input type="number" id="rnn1" value="22" onchange="onRNNum(1)"></div></span>
@@ -218,9 +222,10 @@ body.cd-on #toggleHdr{right:calc(var(--cd-w) + 20px)}
 <div class="isoBar">
   <label>方位 <input type="range" id="isoYaw" min="0" max="360" value="36" oninput="iso.yaw=this.value*Math.PI/180;syncIsoUI()"><span id="isoYawN">36°</span></label>
   <label>俯仰 <input type="range" id="isoPitch" min="-85" max="85" value="52" oninput="iso.pitch=this.value*Math.PI/180;syncIsoUI()"><span id="isoPitchN">52°</span></label>
-  <label>缩放 <input type="range" id="isoZoom" min="50" max="220" value="100" oninput="iso.zoom=this.value/100;syncIsoUI()"><span id="isoZoomN">1.00×</span></label>
+  <label>缩放 <input type="range" id="isoZoom" min="50" max="220" value="50" oninput="iso.zoom=this.value/100;syncIsoUI()"><span id="isoZoomN">0.50×</span></label>
   <label><input type="checkbox" id="isoPersp" checked onchange="iso.persp=this.checked"> 透视</label>
   <label><input type="checkbox" id="isoDots" checked onchange="iso.dots=this.checked"> 磁极点</label>
+  <label title="滚筒沿高度均分成 8 片，侧表面画 7 道黑色粘接缝（z=z0+(z1-z0)·k/8, k=1..7）。缝画在滚筒自身的绘制分支里，与筒身同一个深度队列项、同一个透明度层，只画朝向相机那半圈；背面缝由筒身自然遮挡。默认开。"><input type="checkbox" id="isoSeam" checked onchange="iso.seam=this.checked?1:0;drawIso()"> 滚筒分段圈（8片7缝）</label>
   <label title="钢条（U 形磁轭）上绕组怎么绕：① 脊上密绕 = 一把紫铜扁平绕组集中绕在竖脊上（原来这一种）；② 双腿镜像弹簧 · 脊面折返 = 上腿与下腿各绕一组弹簧、手性相反（上腿右手 / 下腿左手，等效 Edward Leedskalnin 的绕法）；绕到腿的外端后，线圈拐过脊棱、绕脊的截面继续朝中间赤道面绕（4 匝从腿顶降到近赤道），竖着看就是红组在上、蓝组在下，两组末端在赤道面只差 0.7cm 相接 ———— 这正是「一组线圈把整只 U 形磁轭绕满」的样子，而不是两只细环戴在两端。">钢条绕法 <select id="isoWindMode" onchange="iso.coilWind=this.value;syncIsoUI();syncIsoGeoInfo();drawIso()" style="font-size:.92em;background:#fff;border:1px solid #bbb;color:#334;border-radius:3px;padding:1px 2px"><option value="spine">脊上密绕（单组）</option><option value="leeds" selected>双腿镜像弹簧（Leeds）</option></select><span id="isoWindModeN" style="color:#1d9e75"></span></label>
   <label title="所有绕组的两端怎么接：串联 = 一根线依次穿过每组绕组、首尾相接成一条回路（高压小电流，断一组整机不通）；并联 = 每组绕组各接上下两根公共母排（低压大电流，但机械角不同的绕组电动势有相位差，硬并会出环流）。接线画在固定不转的输出绕组上，与滚筒公转无关；只连最外圈 num 组。">绕组接线 <select id="isoWire" onchange="iso.wire=this.value;syncIsoUI();syncIsoGeoInfo();drawIso()" style="font-size:.92em;background:#fff;border:1px solid #bbb;color:#334;border-radius:3px;padding:1px 2px"><option value="series">串联</option><option value="parallel" selected>并联</option><option value="off">不接</option></select><span id="isoWireN" style="color:#1d9e75"></span></label>
   <label title="U 形钢条两组弹簧（上腿红 / 下腿蓝）怎么接。8字交叉·双端口 = 两腿内端先在 U 形空腔里短接（电流在两腿中反向流动），两腿脊端各引一条线越过 v=0 中线到对侧、两条线交叉成 X，配合上下两组弹簧的整段行程就是 8 字，交叉后各自留一段 = 双端口，激励从这里进出（老师 2026-11-24 19:0x 口径）；脊端直连（旧）= 只在赤道面把两个脊端直连一下，无交叉、无端口；2026-11-24 22:3x 老师把这套组合作默认；不接 = 只画线圈。">钢条接法 <select id="isoBarWire" onchange="iso.barWire=this.value;syncIsoUI();syncIsoGeoInfo();drawIso()" style="font-size:.92em;background:#fff;border:1px solid #bbb;color:#334;border-radius:3px;padding:1px 2px"><option value="cross8">8字交叉·双端口</option><option value="series" selected>脊端直连（旧）</option><option value="off">不接</option></select></label>
@@ -245,6 +250,7 @@ body.cd-on #toggleHdr{right:calc(var(--cd-w) + 20px)}
   <button onclick="isoReset()">↺复位</button>
   <button id="btnIsoGen" onclick="genIso()">🎬 生成3D效果</button>
   <button id="btnHideRoll" onclick="cycleHideRoll()">👁 滚筒检视：全部</button>
+  <button id="btnPeel" onclick="cyclePeel()" title="同一按钮依次剥掉：外圈 C 形线圈钢条/绕组 → 第3环定子+滚筒 → 第2环定子+滚筒 → 恢复全部">👁 逐层检视：全部</button>
   <button id="btnGeoInfo" onclick="iso.geoInfo=!iso.geoInfo;syncIsoUI()" title="展开 / 收起「当前3D参数」读数与右侧那段长说明（2026-11-24 15:12 老师：这些文字说明默认收起、不显示）">📋 参数说明 ▸</button>
   <span id="isoInfoWrap" style="display:none"><span id="isoGeoInfo" class="isotip"></span>
   <span class="isotip">几何全部取自本页正在计算的三环数据：定子环 Br/BR/h、滚筒 orbit/Yr/h/num；公转=angle·layerSpeed(i)，自转=selfAngles[i]。纯本机 Canvas 2D 绘制，零外链。已按 seg.mp4 复刻金属质感：铜色圆柱滚筒、亮银顶盖、抛光环边、中心深孔与柔光阴影。几何半径/滚筒数/公转自转仍取真实值；高度恒按 1.00× = XYZ 严格等轴（原「高度系数」滑条 2026-11-24 14:52 已按老师要求删除，两视图同一系数不再可调）；定子/滚筒厚高比恒 = hStator/hRoller = 1.2。磁极点**默认开启**（2026-11-24 15:13 老师），每环 ≤8 个示意。定子顶/底面相对滚筒中心对称展开，高度中心与滚筒齐平、顶面也齐平；点「👁 滚筒检视」依次隐藏外环→中环→内环滚筒，可直接核对三环定子与滚筒的中心对齐。定子面片、滚筒、环边与机加工刻线统一按深度排序绘制（对象级 z-buffer，等价 Mathematica Graphics3D 的逐像素可见性）；滑杆「定子环板不透明」调低即可透视后方滚筒，与 nb 版 Opacity[0.8] 同构。磁极点按材料「磁层」band 着色，与卡片1的 2D 俯视图同口径（磁层 band 内红蓝交替扇段）。<br><b>钢条双腿接法（8 字交叉 + 双端口，2026-11-24 19:0x 老师）</b>：U 形钢条的上腿（红）与下腿（蓝）各绕一组弹簧，手性相反。<b>8字交叉·双端口</b>——两腿内端先在 U 形空腔里短接（走的是定子环外径之外、相邻两只滚筒之间的空气），于是电流在两腿中反向流动；两腿脊端各引一条线越过中线到对侧、两条线交叉成 X，配合上下两组弹簧的整段行程就是 8 字；交叉后各自留一段 = 双端口。绕向反 × 电流反 = 磁通同向，这是这套接法存在的唯一理由。<b>脊端直连</b> 是旧版（只在赤道面把两个脊端直连一下，无交叉、无端口），留着做对照。<br><b>默认组合（2026-11-24 22:3x 老师）</b>：钢条绕法 <b>双腿镜像弹簧（Leeds）</b> · 绕组接线 <b>并联</b> · 钢条接法 <b>脊端直连（旧）</b> · 炫彩背景 <b>开</b>。8 字交叉·双端口仍在下拉里，随时可切回去对照。<br><b>绕组接线（串联 / 并联）</b>：最外圈的 num 组输出绕组可以有两条接法。<b>串联</b>——一根线依次穿过每组绕组（上端 → 绕组本身 → 下端 → 斜跳到下一组上端），首尾相接成一条回路，图上就是那道锯齿；E=Ne、R=Nr，高压小电流，断一组整机不通。<b>并联</b>——上下两根公共母排（同心铜环），每组绕组上端接上排、下端接下排；E=e、R=r/N，低压大电流，但机械角不同的绕组电动势本身有相位差，硬并会出环流（这正是原版要用换向器/滑环把相位拉齐的原因）。接线画在固定不转的输出绕组上，与滚筒公转无关；虚线/锯齿只是「怎么连」的示意，不代表真实匝数分布。<br><b>自转 / 公转（2026-11-24 13:20 老师）</b>：实测滚筒公转 200 rpm 时自转 14500 rpm ⟹ 比值 <b>72.5</b>。数学上只有三条互相独立的关系，外环当前几何代入后的数是：
@@ -254,12 +260,8 @@ body.cd-on #toggleHdr{right:calc(var(--cd-w) + 20px)}
 ④ <b>比值的视觉指纹</b>：比值 = 最简分数 p/q ⟹ 公转 q 圈后轨迹闭合、外围 p 个瓣。72.5 = 145/2（2 圈、145 瓣）；17.25 = 69/4（4 圈、69 瓣）；228.53 = 3885/17（17 圈、3885 瓣）。所以「哪个倍率对」在 2D 的「🔗 电子连线」（穿环心 / 穿滚筒外沿两条，配色由「配色」下拉的 cmap 决定）上可以直接数出来 —— 这是比推导更硬的判据。
 <b>结论</b>：72.5 既不是几何纯滚动（17.25）也不是极数比（228.53）；在「34 极滚筒 + 7770 极定子」这组数下，72.5 只能来自磁滑差/行波拖动的失步运行（滑差 = 1 − 17.25/72.5 ≈ 76% 的几何等效），不是齿轮啮合。滚筒自转在 3D 里表现为红色母线的扫掠：每帧扫过 0.005×比值 rad，程序按每 0.18 rad 补一条淡影 —— 72.5 出 2 条、228.5 出 6 条、17.25 只有 1 条清晰的，三种口径一眼可分。（这两道标记<b>默认隐藏</b>：勾上「自转标记（红母线 / 起点线）」才画 —— 侧壁那道竖红线和俯视看到的那条「筒心→筒沿」直线是同一开关控制的纯装饰，关掉不影响自转倍率、公转、2D 轨迹线与任何读数。）</span></span>
 </div>
-<div id="isoStage"><canvas id="cIso"></canvas>
-<div id="isoActs">
-<button id="btnCoil" title="C 形（U 形马蹄）输出线圈：数量 = 最外圈滚筒数，固定不转；开口净高 = 滚筒高 + 1cm（上下各留 5mm，滚筒从中间穿过），深度 = 滚筒直径 + 1cm（俯视图里滚筒被 C 口包住），竖脊绕紫铜扁平绕组（厚 5mm、宽 = 滚筒半径）">◎ C 线圈 · 开</button>
-<button id="btnGif" title="导出当前 3D 视角为 GIF：自动取三环公转/自转的最小共同周期，首尾逐像素相接">⤓ 导出 GIF</button>
-<span id="gifMsg"></span>
-</div></div>
+<div id="isoStage"><canvas id="cIso"></canvas><div id="isoZoomHUD" style="position:absolute;right:10px;top:10px;z-index:115;padding:2px 7px;border:1px solid rgba(120,160,210,.35);border-radius:5px;background:rgba(8,14,26,.72);color:#dce8f3;font-size:12px;font-variant-numeric:tabular-nums;pointer-events:none" title="鼠标中键滚轮缩放整个 SEG 图形；与右侧面板「缩放」滑条同一状态">缩放 0.50×</div><div id="kProfBox" style="position:absolute;left:10px;bottom:10px;width:240px;border:1px solid rgba(120,160,210,.35);border-radius:6px;background:rgba(8,14,26,.72);overflow:hidden;line-height:1.2"><div id="kProfAlphaRow" style="display:flex;align-items:center;gap:5px;padding:3px 7px 2px;background:rgba(10,20,36,.95);border-bottom:1px solid rgba(120,160,210,.18)"><label style="font-size:9px;color:#bcd8ff;white-space:nowrap" title="3D koilon 轨迹线透明度；老师 13:57 要默认 20%，不再过亮">轨迹透明度</label><input type="range" id="kProfA" min="0" max="100" step="1" value="20" style="flex:1;accent-color:#378add" oninput="iso.koAlpha=this.value/100;syncIsoUI();drawIso()"><span id="kProfAN" style="font-size:9px;color:#dce8f3;min-width:34px;text-align:right">20%</span></div>
+<div id="kProfScaleRow" style="display:flex;align-items:center;gap:5px;padding:3px 7px 2px;background:rgba(10,20,36,.95);border-bottom:1px solid rgba(120,160,210,.18)"><label style="font-size:9px;color:#bcd8ff;white-space:nowrap" title="档位×0.25 = 外鞘半径 R ÷ SEG 日冕球场外径；默认档位1=0.25×">外鞘/日冕外径</label><input type="range" id="kProfMul" min="1" max="16" step="1" value="1" style="flex:1;accent-color:#378add" title="档位×0.25 = 外鞘半径÷日冕外径；档位1=0.25×（默认），档位2=0.50×" oninput="iso.koMul=+this.value*0.25;koInvalid();syncIsoUI();drawIso()"><span id="kProfMulN" style="font-size:9px;color:#dce8f3;min-width:34px;text-align:right">1</span></div><div id="kProfBar" onclick="toggleKProf()" style="display:flex;align-items:center;justify-content:space-between;padding:3px 7px;background:rgba(18,30,48,.92);cursor:pointer;user-select:none"><b style="font-size:10px;color:#bcd8ff;letter-spacing:.2px">koilon λ=0 · 子午剖面</b><button id="kProfTog" type="button" title="收起 / 展开剖面" style="border:0;background:rgba(70,100,140,.35);color:#dce8f3;font-size:12px;line-height:14px;width:16px;height:16px;border-radius:3px;cursor:pointer;padding:0">−</button></div><canvas id="kProf" width="240" height="240" style="display:block;pointer-events:none"></canvas></div>
 <div id="secPanel" class="min">
   <div class="sh" id="secHd"><span class="grip">⣿</span><b>剖面</b><span class="ss" id="secSum">不剖</span><button id="secBtn" aria-expanded="false">展开 ▾</button></div>
   <div class="sb">
@@ -274,6 +276,12 @@ body.cd-on #toggleHdr{right:calc(var(--cd-w) + 20px)}
     <canvas id="secCv" width="296" height="170"></canvas>
     <div class="st" id="secSt">未剖：整颗都在</div>
   </div>
+<div id="isoActs">
+<button id="btnCoil" title="C 形（U 形马蹄）输出线圈：数量 = 最外圈滚筒数，固定不转；开口净高 = 滚筒高 + 1cm（上下各留 5mm，滚筒从中间穿过），深度 = 滚筒直径 + 1cm（俯视图里滚筒被 C 口包住），竖脊绕紫铜扁平绕组（厚 5mm、宽 = 滚筒半径）">◎ C 线圈 · 开</button>
+<button id="btnGif" title="导出当前 3D 视角为 GIF：自动取三环公转/自转的最小共同周期，首尾逐像素相接">⤓ 导出 GIF</button>
+<button id="btnGifPitch" title="导出俯仰扫掠 GIF：视角从 +90° 线性扫到 −90°，滚筒照常公转/自转，固定 60 帧">⤓ 俯仰 GIF</button>
+<span id="gifMsg"></span>
+</div></div>
 </div>
 <script>
 /* ============================================================
@@ -325,7 +333,7 @@ function computeMaterialDensity(mass, devk){
 }
 
 // Globals
-let devKey='SEG',schemeId=9,cfg=ALL_CFGS[0],geo,angle=0,speed=0.6,paused=false,showTrajectory=true,showElectron=false,curveMode='catmull';
+let devKey='SEG',schemeId=14,cfg=ALL_CFGS[0],geo,angle=0,speed=0.6,paused=false,showTrajectory=true,showElectron=false,curveMode='catmull';
 /* showTrajectory = 滚筒自转的摆线散点（默认开、面板可调）；
    showElectron   = 内→外环滚筒的电子连线（默认隐藏，2026-11-24 15:13 老师） */
 let spiralTrail=[],bSpiralTrail=[],trajTrail=[[],[],[]],trajCap=[0,0,0],trailMul=1,rampProg=0,rampRate=0.002,selfRotLocked=true,selfRotOver=[-1,-1,-1],selfAngles=[0,0,0];let vLaw='ramp';
@@ -368,7 +376,7 @@ let volumeThreshold=10,eFactor=2.4,kFactor=1.2,k2Gap=1.0,kMode='k1',minRollerH=6
 let particles=[];
 const LAYER_COLORS=['#1d9e75','#378add','#ba7517','#c90','#9b59b6','#e67e22'];
 /* ==== 3D 斜视渲染状态（2026-11-23） ==== */
-var iso={yaw:36*Math.PI/180,pitch:52*Math.PI/180,zoom:1.0,persp:true,dots:true,hole:true,zExag:1,rollExag:3.2,statorExag:2.2,hExag:1,   /* 2026-11-24 14:52 老师删掉「高度系数」滑条 ⟹ 恒 1.00 = XYZ 严格等轴 */hideRoll:0,autoYaw:false,wallA:0.7,coils:true,bgImg:true,bgLum:1.0,coilWind:'leeds',wire:'parallel',barWire:'series',spinMode:'obs',pubRpm:200,spinMul:72.5,mark:false,veil:0.70,veilMode:'glow',holeMode:'veil',holeGlow:0.7,rollAlpha:1,geoInfo:false,midZ:0,panX:0,panY:0,panMode:false,drag:false,lx:0,ly:0};
+var iso={yaw:36*Math.PI/180,pitch:52*Math.PI/180,zoom:0.5,persp:true,dots:true,hole:true,zExag:1,rollExag:3.2,statorExag:2.2,hExag:1,   /* 2026-11-24 14:52 老师删掉「高度系数」滑条 ⟹ 恒 1.00 = XYZ 严格等轴 */hideRoll:0,peel:0,autoYaw:false,wallA:0.7,coils:true,bgImg:true,bgLum:1.0,coilWind:'leeds',wire:'parallel',barWire:'series',spinMode:'obs',pubRpm:200,spinMul:72.5,mark:false,veil:0.70,veilMode:'glow',holeMode:'veil',holeGlow:1,holeVeil:1,horn:'on',hornEnd:'inf',hornTop:6,hornL:12,hornH:4.0,hornGlow:1.0,ko:'on',koGlow:0.85,koMul:0.25,koAlpha:0.20,koHue:280,hB:0.002,hK:0.02,zSpan:0.25,zSpanLink:false,kProfMin:false,rollAlpha:1,seam:1,geoInfo:false,midZ:0,panX:0,panY:0,panMode:false,drag:false,lx:0,ly:0};
 var cIso=document.getElementById('cIso'),xIso=cIso.getContext('2d'),isoFaces=[],isoTick=0;
 var spinPrevG=[0,0,0];   /* 每环上一帧的自转角：用于算这一帧扫过多大角 ⟹ 补多少条运动模糊 */
 var spinDbg=[null,null,null];   /* 每环上一帧「实际画了几条影」（真实渲染值，供探针读取） */
@@ -826,7 +834,25 @@ function updateStatus(){const sp=schemeId===9&&massOverrides.m?massOverrides.m:c
 
 function buildDevSelect(){const s=document.getElementById('devSelect');Object.values(DEVICE).forEach(d=>{const o=document.createElement('option');o.value=d.key;o.textContent=d.name;s.appendChild(o);});s.value=devKey;}
 function buildSchemeSelect(){const s=document.getElementById('schemeSelect');SCHEMES.forEach(sc=>{const o=document.createElement('option');o.value=sc.id;o.textContent=sc.name;s.appendChild(o);});s.value=schemeId;}
-function buildCfgSelect(){const s=document.getElementById('cfgSelect');s.innerHTML='';ALL_CFGS.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=c.name;if(c.st==='fail')o.style.color='#e24b4a';s.appendChild(o);});s.value=ALL_CFGS.indexOf(cfg);}
+function buildCfgSelect(){const s=document.getElementById('cfgSelect');s.innerHTML='';ALL_CFGS.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=c.name;if(c.st==='fail')o.style.color='#e24b4a';s.appendChild(o);});s.value=ALL_CFGS.indexOf(cfg);syncCfgSelectLock();}
+/* 老师 16:09：锁定档下拉必须显示 cfg 真实组合。旧代码只 disable 了下拉，
+   方案14 的 cfg 已是 p14(12/22/32 P34/34/34)，下拉却停在初始 Fib 34/21/13 ⇒ 名实不符。
+   用专用 🔒 option 显示真实 num/rp；不改动 ALL_CFGS 索引，避免 loadCfg(i) 错位。 */
+function syncCfgSelectLock(){
+  var s=document.getElementById('cfgSelect');if(!s)return;
+  var lo=s.querySelector('option[data-lock="1"]');
+  if(schemeId>=9){
+    if(!lo){lo=document.createElement('option');lo.value='__locked';lo.setAttribute('data-lock','1');s.insertBefore(lo,s.firstChild);}
+    var nn=(cfg&&cfg.num)||[],rr=(cfg&&cfg.rp)||[];
+    lo.textContent='🔒 方案'+schemeId+' '+nn.join('/')+' P'+rr.join('/')+'（锁定）';
+    lo.title='方案'+schemeId+'为冻结档：滚筒组合由方案锁定，切到方案1-8可解锁';
+    s.value='__locked';s.disabled=true;s.style.opacity='0.7';
+  }else{
+    if(lo)lo.remove();
+    s.disabled=false;s.style.opacity='';
+    var ix=ALL_CFGS.indexOf(cfg);s.value=String(ix<0?0:ix);
+  }
+}
 function buildMassSelect(){const s=document.getElementById('massSel');s.innerHTML='';const opt0=document.createElement('option');opt0.value='-1';opt0.textContent='不使用';s.appendChild(opt0);const data=MASSDATA[devKey];data.forEach((d,i)=>{const o=document.createElement('option');o.value=i;o.textContent=d.sp.join('/');s.appendChild(o);});var want=devKey==='SEG'?'4410,6090,7770':'5265,9675,14085';   /* IGV(6层) 默认质量推荐 = 5265/9675/14085（老师 12:11） */var di=want?data.findIndex(function(d){return d.sp.join(',')===want;}):-1;s.value=di>=0?String(di):'-1';}
 function applyMassDefault(){var s=document.getElementById('massSel');var v=parseInt(s.value);if(v>=0)onMassSelect(v);else rebuild();}
 function loadDev(k){devKey=k;resetForRebuild();buildMassSelect();applyMassDefault();}
@@ -849,9 +875,9 @@ function loadScheme(id){schemeId=parseInt(id);var _ss=document.getElementById('s
     const _md=(_mv>=0&&MASSDATA[devKey])?MASSDATA[devKey][_mv]:null;
     if(_md){const _avg=(_md.sp[0]+_md.sp[1]+_md.sp[2])/3;
       massOverrides={m:_md.sp.slice(),rho:computeMaterialDensity(_avg,devKey)};massAuto=false;}}
-  rebuild();
+  rebuild();syncCfgSelectLock();
   if(P){syncHtSliders();syncMassSliders();syncRNSliders();syncParamSliders();}else{syncMassSliders();}}
-function loadCfg(i){cfg=ALL_CFGS[i];rebuild();}
+function loadCfg(i){cfg=ALL_CFGS[i];rebuild();syncCfgSelectLock();}
 function onMassSelect(idx){var _mp=document.getElementById('massPickInfo');if(_mp&&!window.__nmKeepInfo)_mp.textContent='';
   if(parseInt(idx)>=0){const d=MASSDATA[devKey][parseInt(idx)];const avgM=(d.sp[0]+d.sp[1]+d.sp[2])/3;const rho=computeMaterialDensity(avgM,devKey);cfg={id:'csv',name:'CSV推荐 '+d.sp.join('/'),sp:d.sp.slice(),rp:[34,34,34],num:[12,22,32],st:'good'};massAuto=false;massOverrides={m:d.sp.slice(),rho:rho};heightAuto=true;heightOverrides={s:[],r:[]};for(let i=0;i<3;i++){document.getElementById('m'+i).value=d.sp[i];document.getElementById('mn'+i).value=d.sp[i];}document.getElementById('rho').value=rho.toFixed(2);document.getElementById('rhoN').value=rho.toFixed(2);rebuild();}}
 /* ===== 质量推荐 · 一键找「下一组最优」（老师 2026-11-24 20:54）=====
@@ -899,7 +925,7 @@ function nextBestMass(){
     el.style.color=r.ap?'#0f766e':'#b42318';}
 }
 function resetForRebuild(){heightAuto=true;heightOverrides={s:[],r:[]};paramAuto=true;paramOverrides={Yr:[2,2,2],Br0:0,n:[1,1,1]};volumeAuto=true;volumeOverrides={Bv:[]};massAuto=true;massOverrides={m:[],rho:2.5};rollerNumAuto=true;rollerNumOverrides={num:[]};boreOverride=null;}
-function rebuild(){geo=computeGeometry(devKey,schemeId,cfg);if(typeof trClear==='function')trClear();else{spiralTrail=[];bSpiralTrail=[];}trajTrail=[[],[],[]];rampProg=0;if(heightAuto)syncHtSliders();if(paramAuto&&getScheme(schemeId).ctrl==='size')syncParamSliders();if(rollerNumAuto)syncRNSliders();updateSliderLock();initParticles();updateStatus();}
+function rebuild(){geo=computeGeometry(devKey,schemeId,cfg);koInvalid();if(typeof trClear==='function')trClear();else{spiralTrail=[];bSpiralTrail=[];}trajTrail=[[],[],[]];rampProg=0;if(heightAuto)syncHtSliders();if(paramAuto&&getScheme(schemeId).ctrl==='size')syncParamSliders();if(rollerNumAuto)syncRNSliders();updateSliderLock();initParticles();updateStatus();}
 function syncHtSliders(){for(let i=0;i<3;i++){const l=geo.layers[i];document.getElementById('hs'+i).value=Math.round(l.hStator);document.getElementById('hn'+i).value=Math.round(l.hStator);document.getElementById('hr'+i).value=Math.round(l.hRoller);document.getElementById('hnr'+i).value=Math.round(l.hRoller);}}
 function syncParamSliders(){var _y=(paramOverrides&&paramOverrides.Yr)?paramOverrides.Yr[0]:2;var _b=(paramOverrides&&paramOverrides.Br0)||0;var _n=(paramOverrides&&paramOverrides.n)?paramOverrides.n[0]:1;document.getElementById('pBr0').value=_b;document.getElementById('pnBr0').value=_b;document.getElementById('pYr0').value=_y;document.getElementById('pnYr0').value=+_y.toFixed(4);document.getElementById('pn0').value=_n;document.getElementById('pnn0').value=_n;}
 function syncMassSliders(){for(let i=0;i<3;i++){const v=Math.round(massOverrides.m[i]);document.getElementById('m'+i).value=v;document.getElementById('mn'+i).value=v;}document.getElementById('rho').value=+massOverrides.rho.toFixed(2);document.getElementById('rhoN').value=+massOverrides.rho.toFixed(2);}
@@ -935,7 +961,7 @@ if(ctrl==='mass'&&massOverrides.m&&!geo.t345){sM=massOverrides.m.map(v=>v.toFixe
       _el.innerHTML=_tag+(_dm>0.005&&!_g.infeasible?' <span style="color:#b42318">质量偏离 '+(100*_dm).toFixed(0)+'%</span>':'');
       _el.title=_g.reason;}}
 }
-function updateSliderLock(){const sch=getScheme(schemeId),ctrl=sch.ctrl,adj=sch.adj,lock=document.getElementById('lockInfo');lock.textContent=ctrl==='volume'?'🔓 体积→高度':ctrl==='size'?'🔓 尺寸→体积':ctrl==='mass'?'🔓 质量→体积':'🔒 锁定';lock.style.color=adj?'#1d9e75':'#e24b4a';for(let i=0;i<3;i++){document.getElementById('hs'+i).disabled=ctrl!=='size';document.getElementById('hn'+i).disabled=ctrl!=='size';document.getElementById('hr'+i).disabled=ctrl!=='size';document.getElementById('hnr'+i).disabled=ctrl!=='size';document.getElementById('hs'+i).style.opacity=ctrl==='size'?'1':'0.45';document.getElementById('hr'+i).style.opacity=ctrl==='size'?'1':'0.45';}['pBr0','pnBr0','pYr0','pnYr0','pn0','pnn0'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=false;});document.getElementById('volRow').style.display=ctrl==='volume'?'flex':'none';document.getElementById('massRow').style.display='flex';document.getElementById('cfgSelect').disabled=schemeId>=9;if(schemeId===9)document.getElementById('cfgSelect').value=2;updateVolDisplay();}
+function updateSliderLock(){const sch=getScheme(schemeId),ctrl=sch.ctrl,adj=sch.adj,lock=document.getElementById('lockInfo');lock.textContent=ctrl==='volume'?'🔓 体积→高度':ctrl==='size'?'🔓 尺寸→体积':ctrl==='mass'?'🔓 质量→体积':'🔒 锁定';lock.style.color=adj?'#1d9e75':'#e24b4a';for(let i=0;i<3;i++){document.getElementById('hs'+i).disabled=ctrl!=='size';document.getElementById('hn'+i).disabled=ctrl!=='size';document.getElementById('hr'+i).disabled=ctrl!=='size';document.getElementById('hnr'+i).disabled=ctrl!=='size';document.getElementById('hs'+i).style.opacity=ctrl==='size'?'1':'0.45';document.getElementById('hr'+i).style.opacity=ctrl==='size'?'1':'0.45';}['pBr0','pnBr0','pYr0','pnYr0','pn0','pnn0'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=false;});document.getElementById('volRow').style.display=ctrl==='volume'?'flex':'none';document.getElementById('massRow').style.display='flex';syncCfgSelectLock();updateVolDisplay();}
 function resetHeights(){heightAuto=true;heightOverrides={s:[],r:[]};paramAuto=true;paramOverrides={Yr:[2,2,2],Br0:0,n:[1,1,1]};geo=computeGeometry(devKey,schemeId,cfg);syncHtSliders();syncParamSliders();document.getElementById('rn0').value=12;document.getElementById('rn1').value=22;document.getElementById('rn2').value=32;for(let i=0;i<3;i++)document.getElementById('rnn'+i).value=[12,22,32][i];rollerNumAuto=true;rollerNumOverrides={num:[]};updateVolDisplay();}
 
 
@@ -948,7 +974,7 @@ function resetHeights(){heightAuto=true;heightOverrides={s:[],r:[]};paramAuto=tr
 function isoHex(h){h=(h||'#888').replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');
   if(h==='mag'||h.length!==6)return[120,130,170];
   return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
-function isoReset(){iso.yaw=36*Math.PI/180;iso.pitch=52*Math.PI/180;iso.zoom=1;iso.persp=true;iso.dots=true;iso.hole=true;iso.zExag=1;iso.rollExag=3.2;iso.statorExag=2.2;iso.hExag=1;iso.midZ=0;iso.panX=0;iso.panY=0;iso.panMode=false;iso.hideRoll=0;iso.autoYaw=false;iso.wallA=0.7;iso.bgLum=1.0;iso.coilWind='leeds';iso.wire='parallel';iso.barWire='series';iso.spinMode='obs';iso.pubRpm=200;iso.spinMul=72.5;iso.mark=false;iso.veil=0.70;iso.veilMode='glow';iso.holeMode='veil';iso.holeGlow=0.7;iso.rollAlpha=1;iso.geoInfo=false;var hb=document.getElementById('btnHideRoll');if(hb)hb.textContent='👁 滚筒检视：全部';
+function isoReset(){iso.ko='on';iso.koGlow=0.85;iso.koMul=0.25;iso.koAlpha=0.20;iso.koHue=280;iso.hB=0.002;iso.hK=0.02;iso.zSpan=0.25;iso.zSpanLink=false;koInvalid();iso.yaw=36*Math.PI/180;iso.pitch=52*Math.PI/180;iso.zoom=0.5;iso.persp=true;iso.dots=true;iso.hole=true;iso.zExag=1;iso.rollExag=3.2;iso.statorExag=2.2;iso.hExag=1;iso.midZ=0;iso.panX=0;iso.panY=0;iso.panMode=false;iso.hideRoll=0;iso.peel=0;iso.autoYaw=false;iso.wallA=0.7;iso.bgLum=1.0;iso.coilWind='leeds';iso.wire='parallel';iso.barWire='series';iso.spinMode='obs';iso.pubRpm=200;iso.spinMul=72.5;iso.mark=false;iso.veil=0.70;iso.veilMode='glow';iso.holeMode='veil';iso.holeGlow=1;iso.holeVeil=1;iso.horn='on';iso.hornEnd='inf';iso.hornTop=6;iso.hornL=12;iso.hornH=4.0;iso.hornGlow=1.0;iso.rollAlpha=1;iso.seam=1;iso.geoInfo=false;var hb=document.getElementById('btnHideRoll');if(hb)hb.textContent='👁 滚筒检视：全部';var pb=document.getElementById('btnPeel');if(pb)pb.textContent='👁 逐层检视：全部';
   var b=document.getElementById('isoSpin');if(b)b.textContent='▶环视';
   [['isoPersp',iso.persp],['isoDots',iso.dots],['isoBgChk',iso.bgImg]].forEach(function(p){var e=document.getElementById(p[0]);if(e)e.checked=p[1];});syncIsoUI();}
 var syncIsoGeoInfo=function(){
@@ -967,6 +993,15 @@ function cycleHideRoll(){
   var b=document.getElementById('btnHideRoll');if(b)b.textContent=names[iso.hideRoll];
   syncIsoGeoInfo();
 }
+/* 逐层检视（老师 2026-11-30）：同一按钮按序隐藏 外圈C形钢条/绕组 → 第3环 → 第2环 → 恢复。
+   在建场景阶段过滤数组，不在画完之后「补一批遮挡物」（SOUL N265 永久禁令）。 */
+function isoRingHidden(i){return iso.peel>=2 && i>3-iso.peel;}
+function cyclePeel(){
+  iso.peel=(iso.peel+1)%4;
+  var names=['👁 逐层检视：全部','👁 逐层检视：隐C形钢条','👁 逐层检视：再隐第3环','👁 逐层检视：再隐第2环'];
+  var b=document.getElementById('btnPeel');if(b)b.textContent=names[iso.peel];
+  syncIsoGeoInfo();drawIso();
+}
 var genIso=function(){
   geo=computeGeometry(devKey,schemeId,cfg);
   try{initParticles();updateStatus();updateVolDisplay();}catch(_){}
@@ -976,10 +1011,14 @@ var genIso=function(){
   syncIsoGeoInfo();
   var cv=document.getElementById('cIso');if(cv&&cv.scrollIntoView)cv.scrollIntoView({behavior:'smooth',block:'start'});
 };
-function syncIsoUI(){var a=document.getElementById('isoYaw'),b=document.getElementById('isoPitch'),c=document.getElementById('isoZoom');
+function syncIsoUI(){var km=document.getElementById('koMode');if(km)km.value=(iso.ko==='off'?'off':'on');var kg=document.getElementById('koGlow');if(kg)kg.value=Math.round((iso.koGlow===undefined?0.85:iso.koGlow)*100);var kgn=document.getElementById('koGlowN');if(kgn)kgn.textContent=Math.round((iso.koGlow===undefined?0.85:iso.koGlow)*100)+'%';var kmu=(iso.koMul===undefined?0.25:iso.koMul),kstep=Math.round(kmu*4);var ks=document.getElementById('koMul');if(ks)ks.value=kstep;var ksn=document.getElementById('koMulN');if(ksn)ksn.textContent=String(kstep);var kps=document.getElementById('kProfMul');if(kps)kps.value=kstep;var kpn=document.getElementById('kProfMulN');if(kpn)kpn.textContent=String(kstep);var ka=(iso.koAlpha===undefined?0.20:iso.koAlpha);var kpa=document.getElementById('kProfA');if(kpa)kpa.value=Math.round(ka*100);var kpan=document.getElementById('kProfAN');if(kpan)kpan.textContent=Math.round(ka*100)+'%';var kh=(iso.koHue===undefined?280:iso.koHue),khi=document.getElementById('koHue');if(khi)khi.value=kh;var khn=document.getElementById('koHueN');if(khn)khn.textContent=kh+'°';var hb=(iso.hB===undefined?0.002:iso.hB),hib=document.getElementById('koHB');if(hib)hib.value=hb;var hbn=document.getElementById('koHBN');if(hbn)hbn.textContent=hb.toFixed(3);var hk=(iso.hK===undefined?0.02:iso.hK),hik=document.getElementById('koHK');if(hik)hik.value=hk;var hkn=document.getElementById('koHKN');if(hkn)hkn.textContent=hk.toFixed(3);var zs=(iso.zSpan===undefined?0.25:iso.zSpan),zsi=document.getElementById('koZSpan'),zlk=!!iso.zSpanLink;
+  var zl=document.getElementById('koZSpanLink');if(zl)zl.checked=zlk;
+  if(zsi){zsi.value=zs;zsi.disabled=zlk;zsi.style.opacity=zlk?'0.45':'1';}
+  var zsn=document.getElementById('koZSpanN');if(zsn)zsn.textContent=zlk?((window.__koilonGeom&&window.__koilonGeom.seedH)||0).toFixed(3):zs.toFixed(3);
+  var zln=document.getElementById('koZSpanLinkN');if(zln)zln.textContent=zlk?'联动 h':'解耦';var a=document.getElementById('isoYaw'),b=document.getElementById('isoPitch'),c=document.getElementById('isoZoom');
   if(a)a.value=Math.round(iso.yaw*180/Math.PI);if(b)b.value=Math.round(iso.pitch*180/Math.PI);if(c)c.value=Math.round(iso.zoom*100);
   var an=document.getElementById('isoYawN'),bn=document.getElementById('isoPitchN'),cn=document.getElementById('isoZoomN');
-  if(an)an.textContent=Math.round(iso.yaw*180/Math.PI)+'°';if(bn)bn.textContent=Math.round(iso.pitch*180/Math.PI)+'°';if(cn)cn.textContent=iso.zoom.toFixed(2)+'×';
+  if(an)an.textContent=Math.round(iso.yaw*180/Math.PI)+'°';if(bn)bn.textContent=Math.round(iso.pitch*180/Math.PI)+'°';if(cn)cn.textContent=iso.zoom.toFixed(2)+'×';var zh=document.getElementById('isoZoomHUD');if(zh)zh.textContent='缩放 '+iso.zoom.toFixed(2)+'×';
   var w=document.getElementById('isoWallA'),wn=document.getElementById('isoWallAN');
   if(w)w.value=Math.round(iso.wallA*100);if(wn)wn.textContent=Math.round(iso.wallA*100)+'%';
   var bl=document.getElementById('isoBgLum'),bln=document.getElementById('isoBgLumN');
@@ -1000,6 +1039,7 @@ function syncIsoUI(){var a=document.getElementById('isoYaw'),b=document.getEleme
   var pr=document.getElementById('isoPubRpm');if(pr&&document.activeElement!==pr)pr.value=iso.pubRpm;
   var mu=document.getElementById('isoSpinMul');if(mu&&document.activeElement!==mu)mu.value=iso.spinMul;
   var mk=document.getElementById('isoMark');if(mk)mk.checked=iso.mark;
+  var sc=document.getElementById('isoSeam');if(sc)sc.checked=iso.seam!=0;
   var rl=document.getElementById('isoRollA'),rln=document.getElementById('isoRollAN');
   if(rl)rl.value=Math.round((1-(iso.rollAlpha==null?1:iso.rollAlpha))*100);
   if(rln){var rv=Math.round((1-(iso.rollAlpha==null?1:iso.rollAlpha))*100);rln.textContent=rv<=0?'实心':rv+'%';}
@@ -1007,10 +1047,16 @@ function syncIsoUI(){var a=document.getElementById('isoYaw'),b=document.getEleme
   if(vf)vf.value=Math.round((iso.veil||0)*100);if(vfn)vfn.textContent=Math.round((iso.veil||0)*100)+'%';
   var vmd=document.getElementById('isoVeilMode');if(vmd)vmd.value=(iso.veilMode==='dark'?'dark':'glow');
   var hmd=document.getElementById('holeMode');if(hmd)hmd.value=(iso.holeMode==='dark'?'dark':'veil');
+  var hvd=document.getElementById('holeVeil');if(hvd)hvd.value=(iso.holeVeil!==undefined?iso.holeVeil:1).toFixed(2);
+  var hvn=document.getElementById('holeVeilN');if(hvn)hvn.textContent=(iso.holeVeil!==undefined?iso.holeVeil:1).toFixed(2)+'×';
   var hgl=document.getElementById('holeGlow'),hgln=document.getElementById('holeGlowN');
-  var hgv=Math.round((iso.holeGlow==null?0.7:iso.holeGlow)*100);
+  var hgv=Math.round((iso.holeGlow==null?1:iso.holeGlow)*100);
   if(hgl&&document.activeElement!==hgl)hgl.value=hgv;
   if(hgln)hgln.textContent=hgv+'%';
+  var hmd2=document.getElementById('hornMode');if(hmd2)hmd2.value=(iso.horn==='off'?'off':'on');
+  var hend=document.getElementById('hornEnd');if(hend)hend.value=(iso.hornEnd==='corona'?'corona':'inf');var ht3=document.getElementById('hornTop'),htn3=document.getElementById('hornTopN');var ht3v=(iso.hornTop||6);if(ht3)ht3.value=ht3v;if(htn3)htn3.textContent=Number(ht3v).toFixed(1);var htr=document.getElementById('hornTopRow');if(htr)htr.style.display=(iso.hornEnd==='corona'?'':'none');var hl=document.getElementById('hornL'),hln=document.getElementById('hornLN');if(hl)hl.value=(iso.hornL===undefined?12:iso.hornL);if(hln)hln.textContent=String(iso.hornL===undefined?12:iso.hornL);
+  var hh2=document.getElementById('hornH'),hhn2=document.getElementById('hornHN');if(hh2)hh2.value=(iso.hornH===undefined?4.0:iso.hornH);if(hhn2)hhn2.textContent=(iso.hornH===undefined?4.0:iso.hornH).toFixed(1);
+  var hgn2=document.getElementById('hornGlowN');if(hgn2)hgn2.textContent=Math.round((iso.hornGlow==null?1.0:iso.hornGlow)*100)+'%';var hgs=document.getElementById('hornGlow');if(hgs)hgs.value=Math.round((iso.hornGlow==null?1.0:iso.hornGlow)*100);
   var bnm=document.getElementById('isoBgName');
   if(bnm)bnm.textContent=isoBg.err?('⚠ '+isoBg.err):(isoBg.custom?('自定义：'+(isoBg.name||'图片')):'默认');
   var sn=document.getElementById('isoSpinN');
@@ -1019,15 +1065,31 @@ function syncIsoUI(){var a=document.getElementById('isoYaw'),b=document.getEleme
       +rep.q+' 圈闭合 '+rep.p+' 瓣 · 每帧 '+rep.dPerFrame.toFixed(3)+' rad ⟹ '+rep.trail+' 条影'+(iso.mark?'':'（标记已隐藏）');}
   var srn=document.getElementById('selfRotN');
   if(srn&&selfRotLocked)srn.textContent=({obs:'观测72.5×',roll:'纯滚动',gear:'极数比',manual:'手输'})[iso.spinMode];}
+/* 老师 17:35：3D 画布内右键单击保存当前图（PNG）。右键拖拽仍平移，只有位移<4px 才算单击。 */
+function saveIsoPng(){
+  try{
+    var a=document.createElement('a');
+    a.download='SEG-3D-'+new Date().toISOString().slice(0,19).replace(/[T:]/g,'-')+'.png';
+    a.href=cIso.toDataURL('image/png');
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    var m=document.getElementById('gifMsg');if(m)m.textContent='✓ 已保存当前 3D 图（PNG）';
+    window.__isoSaveCount=(window.__isoSaveCount||0)+1;
+  }catch(e){
+    if(window.console)console.error(e);
+    alert('保存失败：'+(e&&e.message?e.message:e));
+  }
+}
 (function bindIso(){
-  // 左键=旋转视角；右键=平移整体（pan）；屏蔽浏览器右键菜单
+  // 左键=旋转视角；右键=平移整体（pan）；右键单击=保存 PNG；屏蔽浏览器右键菜单
   cIso.addEventListener('contextmenu',e=>e.preventDefault());
-  cIso.addEventListener('pointerdown',e=>{iso.drag=true;iso.panMode=(e.button===2);iso.lx=e.clientX;iso.ly=e.clientY;try{cIso.setPointerCapture(e.pointerId);}catch(_){}});
+  cIso.addEventListener('pointerdown',e=>{iso.drag=true;iso.panMode=(e.button===2);iso.lx=e.clientX;iso.ly=e.clientY;if(e.button===2){iso.rpX=e.clientX;iso.rpY=e.clientY;}try{cIso.setPointerCapture(e.pointerId);}catch(_){}});
   cIso.addEventListener('pointermove',e=>{if(!iso.drag)return;
     if(iso.panMode){iso.panX+=(e.clientX-iso.lx);iso.panY+=(e.clientY-iso.ly);}
     else{iso.yaw+=(e.clientX-iso.lx)*0.008;iso.pitch=Math.max(-85*Math.PI/180,Math.min(85*Math.PI/180,iso.pitch+(e.clientY-iso.ly)*0.006));}
     iso.lx=e.clientX;iso.ly=e.clientY;syncIsoUI();});
-  cIso.addEventListener('pointerup',()=>{iso.drag=false;iso.panMode=false;});
+  cIso.addEventListener('pointerup',e=>{
+    if(iso.panMode&&Math.hypot(e.clientX-iso.rpX,e.clientY-iso.rpY)<4)saveIsoPng();
+    iso.drag=false;iso.panMode=false;});
   cIso.addEventListener('pointercancel',()=>{iso.drag=false;iso.panMode=false;});
   cIso.addEventListener('wheel',e=>{e.preventDefault();iso.zoom=Math.max(0.5,Math.min(2.2,iso.zoom*(e.deltaY>0?0.92:1.08)));syncIsoUI();},{passive:false});
   cIso.addEventListener('click',()=>{togglePlay();});
@@ -1194,7 +1256,7 @@ function isoBuild(V){
         var base=isOuter?isoPal.copper:innW;   /* 外壁 = 发射层紫铜；内壁 = 集电层色 */
         var wcol=base.map(function(v){return Math.min(255,v*Math.min(1.24,lit)|0);});
         isoScene.stator.push({pts:wp,col:wcol,wall:true,
-          front:(((wc1+wc2)/2)*hx+((ws1+ws2)/2)*hy)>0,outerWall:isOuter,ring:i,
+          front:(((wc1+wc2)/2)*hx+((ws1+ws2)/2)*hy)>0,outerWall:isOuter,ring:i,ri:i,
           d:(wp[0].d+wp[1].d+wp[2].d+wp[3].d)/4});
       }
     });
@@ -1221,8 +1283,8 @@ function isoBuild(V){
           d:isoProject(rb2*Math.cos(ba+st/2),rb2*Math.sin(ba+st/2),zBot,V).d});
       }
     }
-    isoScene.rims.push({r:lay.BR,z:zTop,w:Math.max(1.6,lay.Yr*0.30),outer:true});
-    isoScene.rims.push({r:lay.Br,z:zTop,w:Math.max(1.2,lay.Yr*0.20),outer:false});
+    isoScene.rims.push({r:lay.BR,z:zTop,w:Math.max(1.6,lay.Yr*0.30),outer:true,ri:i});
+    isoScene.rims.push({r:lay.Br,z:zTop,w:Math.max(1.2,lay.Yr*0.20),outer:false,ri:i});
     var nR=lay.num,TR=lay.Yr,spin=(isoLoop.on&&isoLoop.spin)?isoLoop.spin[i]:selfAngles[i];
     var zTop=hp+rollH/2,zBot=hp-rollH/2;
     var rollHidden=(iso.hideRoll>0 && i>=3-iso.hideRoll);
@@ -1250,6 +1312,12 @@ function isoBuild(V){
     var turnsC=Math.max(8,Math.round((2*(zgC+tlC))/0.42));
     var leeds=(iso.coilWind==='leeds');   /* Leeds 式：绕组搬到两条腿上，脊变回纯铁芯 */
     window.__coilGeom={gapC:gapC,depC:depC,thW:thW,wC:wC,tlC:tlC,rW0:rW0,rW1:rW1,rTip:rTip,orbit:Lo.orbit,Yr:YrC,hRC:hRC,turns:turnsC,num:Lo.num};
+        /* 老师 2026-11-30：红蓝线圈「整片贴在钢条表面」的根因是**钢条面片粒度太粗**：
+       原来整条腿/脊只算 1 个长方体 6 面、d 取 4 角平均；线圈却细到 4 点/块各自排序。
+       斜视时长腿近端 d 大、远端 d 小，一个平均 d 管整条腿 ⟹ 近端线圈后半圈浮出、远端前半圈陷入。
+       正解 = 钢条沿长轴也切成小段（腿 8 段、脊 6 段），每段各自取局部平均 d 入同一队列，
+       与 4 点/块的线圈逐一比大小，前后半圈才能正确交错。内部端面不画，避免接缝暗线。 */
+    var NSEG_LEG=8,NSEG_SPINE=6;
     for(var ck=0;ck<Lo.num;ck++){
       var thC=2*Math.PI*ck/Lo.num,cC=Math.cos(thC),sC=Math.sin(thC);
       var bxC=[[rTip,rW0,zgC,zgC+tlC,0],                 /* 上腿 · 铁芯 */
@@ -1258,26 +1326,37 @@ function isoBuild(V){
       for(var bk=0;bk<3;bk++){
         var u0=bxC[bk][0],u1=bxC[bk][1],cz0=hpc+bxC[bk][2],cz1=hpc+bxC[bk][3],isW=bxC[bk][4];
         var v0=-wC/2,v1=wC/2;
-        var qsC=[[u0,v0,cz0],[u1,v0,cz0],[u1,v1,cz0],[u0,v1,cz0],
-                 [u0,v0,cz1],[u1,v0,cz1],[u1,v1,cz1],[u0,v1,cz1]];
-        var wfC=[[0,3,2,1,0,0,-1],[4,5,6,7,0,0,1],[0,4,7,3,-cC,-sC,0],
-                 [1,2,6,5,cC,sC,0],[0,1,5,4,sC,-cC,0],[3,7,6,2,-sC,cC,0]];
-        for(var fk=0;fk<6;fk++){
-          var qq=wfC[fk],pzC=[],dsumC=0;
-          for(var vk=0;vk<4;vk++){var pv=qsC[qq[vk]];
-            var wpz=isoProject(pv[0]*cC-pv[1]*sC,pv[0]*sC+pv[1]*cC,pv[2],V);
-            pzC.push(wpz);dsumC+=wpz.d;}
-          var lit=isoShadeA(isW?colCu:colFe,qq[4],qq[5],qq[6]);
-          if(isW){lit=[Math.max(lit[0],96),Math.max(lit[1],52),Math.max(lit[2],30)];}  /* 铜的侧向补环境光：否则近黑，看起来像两根柱子之间一道黑缝 */
-          var faceC={pts:pzC,col:'rgb('+lit[0]+','+lit[1]+','+lit[2]+')',d:dsumC/4};
-          if(isW&&fk>=2){                                /* 四个竖侧面画匝间明暗分层 */
-            faceC.band=turnsC;
-            faceC.b0=[Math.min(255,lit[0]*1.13|0),Math.min(255,lit[1]*1.09|0),Math.min(255,lit[2]*1.05|0)];
-            faceC.b1=[lit[0]*0.86|0,lit[1]*0.82|0,lit[2]*0.78|0];
+        var alongU=(bk<2),NSEG=alongU?NSEG_LEG:NSEG_SPINE;
+        for(var segC=0;segC<NSEG;segC++){
+          var f0=segC/NSEG,f1=(segC+1)/NSEG;
+          var ua=alongU?u0+(u1-u0)*f0:u0, ub=alongU?u0+(u1-u0)*f1:u1;
+          var za=alongU?cz0:cz0+(cz1-cz0)*f0, zb=alongU?cz1:cz0+(cz1-cz0)*f1;
+          var qsC=[[ua,v0,za],[ub,v0,za],[ub,v1,za],[ua,v1,za],
+                   [ua,v0,zb],[ub,v0,zb],[ub,v1,zb],[ua,v1,zb]];
+          var wfC=[[0,3,2,1,0,0,-1],[4,5,6,7,0,0,1],[0,4,7,3,-cC,-sC,0],
+                   [1,2,6,5,cC,sC,0],[0,1,5,4,sC,-cC,0],[3,7,6,2,-sC,cC,0]];
+          for(var fk=0;fk<6;fk++){
+            /* 内部端面跳过：腿的 u 端面=fk4/5，脊的 z 端面=fk0/1 */
+            var endFace=alongU?(fk>=4):(fk<=1);
+            if(endFace&&segC>0&&segC<NSEG-1)continue;
+            var qq=wfC[fk],pzC=[],dsumC=0;
+            for(var vk=0;vk<4;vk++){var pv=qsC[qq[vk]];
+              var wpz=isoProject(pv[0]*cC-pv[1]*sC,pv[0]*sC+pv[1]*cC,pv[2],V);
+              pzC.push(wpz);dsumC+=wpz.d;}
+            var lit=isoShadeA(isW?colCu:colFe,qq[4],qq[5],qq[6]);
+            if(isW){lit=[Math.max(lit[0],96),Math.max(lit[1],52),Math.max(lit[2],30)];}  /* 铜的侧向补环境光：否则近黑，看起来像两根柱子之间一道黑缝 */
+            var faceC={pts:pzC,col:'rgb('+lit[0]+','+lit[1]+','+lit[2]+')',d:dsumC/4};
+            if(isW&&fk>=2){                                /* 四个竖侧面画匝间明暗分层 */
+              faceC.band=turnsC;
+              faceC.b0=[Math.min(255,lit[0]*1.13|0),Math.min(255,lit[1]*1.09|0),Math.min(255,lit[2]*1.05|0)];
+              faceC.b1=[lit[0]*0.86|0,lit[1]*0.82|0,lit[2]*0.78|0];
+            }
+            isoScene.coils.push(faceC);
           }
-          isoScene.coils.push(faceC);
         }
       }
+
+      
 
       if(leeds){
         /* ── 双腿镜像弹簧（2026-11-24 17:0x 老师：Edward Leedskalnin 式）──────
@@ -1308,7 +1387,11 @@ function isoBuild(V){
         var pitchB=0.75;                              /* 脊段匝距（工艺常数） */
         var nB=Math.max(2,Math.min(12,Math.round((zTop-zEnd)/pitchB)));
         var NS1=Math.max(48,nT*16), NS2=Math.max(24,nB*12);
-        var CH1=14, CH2=3;                            /* 每块点数：腿段≈0.9 匝 / 脊段=半匝 */
+        /* 老师 2026-11-30 10:50：三视图里红蓝线圈整片浮在钢条表面，没「绕」
+           根因同 SOUL N265：腿段 14 点大块取平均 d，前后半圈被抹成一个深度，
+           钢条面片无法只挡住后半圈。正解 = 腿段也缩到 4 点/块（≈1/4 匝）+ 取块内 max d，
+           让每小块按自己最靠前的深度与钢条面片逐一比大小、同队排序。 */
+        var CH1=4, CH2=3;                             /* 每块点数：腿段≈1/4 匝 / 脊段=半匝 */
         window.__barCoilGeom={mode:'leeds',fold:'equator',nT:nT,nB:nB,
           wireR:wireR,pitchL:pitchL,pitchB:pitchB,
           rHV:+rHV.toFixed(3),rHZ:+rHZ.toFixed(3),
@@ -1357,19 +1440,19 @@ function isoBuild(V){
             var cF2=Math.cos(ph2),sF2=Math.sin(ph2),tF2=loopR(cF2,sF2,thW/2,wC/2,wireR);
             put(uS+tF2*cF2, tF2*sF2*sgn, hpc+sgn*(zTop+(zEnd-zTop)*tt));   /* v23d：脊段同口径，两组脊段的 (u,v) 完全相同、只有 z 反号 ⟹ 严格镜像 */
           }
-          /* 分块入队：腿段 14 点/块，脊段 3 点/块（脊面一圈只有 12 点，块取大了
-               前后两半的深度会被平均掉 ⟹ 正面那半圈反而被钢条盖住） */
+          /* 分块入队：腿段 4 点/块、脊段 3 点/块。块取大了前后两半深度被平均掉
+               ⟹ 正面半圈被钢条盖住、背面半圈浮在钢条前 = 「整片贴上去」的错觉 */
           var cut=NS1+1, idx=0, chN=0, step, sub, ds, mSum, mi;
           while(idx<P.length-1){
             step=(idx<cut?CH1:CH2);
             sub=P.slice(idx,Math.min(P.length,idx+step+1));
-            /* d 越大越靠近镜头（排序升序 = 远→近）。腿段取平均够用；脊段必须取
-               **块内最靠前**那一点：整圈的平均深度会把正面那半圈推到钢条面片之后，
-               于是面片把线盖掉 —— 竖着看就是「中间一片空白」。 */
+            /* d 越大越靠近镜头（排序升序 = 远→近）。腿段与脊段统一取**块内最靠前**
+               那一点：平均深度会把正面那半圈推到钢条面片之后，于是面片把线盖掉；
+               取平均还会让背面半圈浮到钢条前面 —— 三视图里就是「红蓝整片贴在钢条上」。 */
             ds=-1e9;mSum=0;
             for(mi=0;mi<sub.length;mi++){mSum+=sub[mi].d;if(sub[mi].d>ds)ds=sub[mi].d;}
             isoScene.barCoils.push({pts:sub,p3:(idx===0?P3:null),sgn:sgn,helix:1,
-              seg:(idx<cut?'leg':'spine'),d:(idx<cut?mSum/sub.length:ds),
+              seg:(idx<cut?'leg':'spine'),d:ds,
               col:(sgn>0?'#c33f36':'#2f5bc4'),hi:(sgn>0?'#f0827a':'#7ea2f2'),w:2.0});
             idx+=step; chN++;
           }
@@ -1443,7 +1526,9 @@ function isoBuild(V){
         硬并会出环流（这正是原版要换向器/滑环把相位拉齐的原因）。
      诚实标注：本图画的是「怎么连」，不画换向器；锯齿是接线示意，不是真实匝数分布。 */
   isoScene.wires=[];
-  if(N>0&&iso.wire!=='off'){
+/* 老师 17:27：C 线圈关时黄色连接圈（绕组接线）一起隐藏 —— 旧条件只看 iso.wire!=='off'，
+     漏了 iso.coils，导致按钮显示「关」而黄色圈仍在。 */
+  if(N>0&&iso.coils&&iso.wire!=='off'){
     var Lw=L[N-1],Yrw=Lw.Yr,hRw=Lw.hRoller*iso.hExag,nW=Lw.num,gW=window.__coilGeom;
     var onC=!!(iso.coils&&gW);
     var rFace=onC?gW.rW1:Lw.orbit+Yrw;   /* 两种绕法都从脊面外表面 rW1 出线（端口圆点已删，不再 +0.62） */
@@ -1486,6 +1571,8 @@ function isoBuild(V){
     window.__wireGeom={mode:iso.wire,n:0,r:0,zHi:0,zLo:0,segs:0};
   }
   isoScene.rollers.sort(function(a,b){return a.d-b.d;});
+  /* 逐层检视 ①：外圈 C 形钢条/铁芯/绕组/弹簧/接线整体不建入场景（读数保留） */
+  if(iso.peel>=1){isoScene.coils=[];isoScene.wires=[];isoScene.barCoils=[];}
 }
 /* 背景亮度（2026-11-24 12:31，15:13 改默认 120% / 封顶 150%）：不再叠暗层。
    用离屏 canvas 缓存一版 brightness(lum)，避免每帧对 1000×751 走 filter；
@@ -1508,6 +1595,283 @@ function isoBgCanvas(lum){
   bx.filter='none';
   isoBg._lum=lum;
   return bc;
+}
+/* ===== koilon λ=0 球壳外场（内嵌精简同源场 · 2026-11-30 老师） =====
+   λ=0 ⟹ k=0,b=1,s=0,c=1 ⟹ F(z)=R²−z²、ρe(z)=√(R²−z²)、Fp=−2z（球壳严格解析）。
+   保留 koilon fieldAt 三项核心物理（径向内聚 / 极区喷流 / 环向旋转）+ 上下软墙；
+   去掉呼吸、蛋形、刀瓣、托卡马克、GIF 等无关分支。
+   在 R=4 归一化坐标积分（保证数值量级与 koilon 页默认一致），再按 s=R/4 缩放到 SEG 世界。
+   全部参数由 SEG 三环实时映射 —— 不是硬编码轨迹。 */
+var KO={on:true,glow:0.85,key:'',tracks:[],env:null,envMean:0,envMax:0,P:null};
+function koInvalid(){KO.key='';}
+/* 全套映射：每个 koilon 量都来自 SEG 三环实际尺寸 */
+function koMap(){
+  var L=geo&&geo.layers;if(!L||L.length<3)return null;
+  var BR0=L[0].BR,BR2=L[2].BR,Yr=L[0].Yr;
+  var wall=BR0-L[0].Br;              /* 壁厚（方案14 = 3/4/5） */
+  var gap=L[1].Br-BR0;               /* 环间隙 */
+  var hR=L[2].hRoller;               /* 滚筒高 */
+  var tau=Math.PI*Yr;                /* 极距 τ = π·Yr */
+  /* 老师 13:21/13:40：koilon 场不局限装置；外鞘半径 R 为可直接拖的参数，
+     默认 93.1 cm = 外球日冕场半径（装置外沿 RwD×1.70 = 62.05）×1.5。
+     coronaR/koMul 仅作读数参考，R 本身由滑条独立控制。 */
+  /* 老师 15:30：滑条是「外鞘半径 R ÷ 日冕球场外径」的比例系数，默认 0.50。
+     日冕外径 = 2×coronaR = 2×(装置外沿 RwD×1.70) = 124.1 cm；R=62.05 cm。
+     种子联动：薄盘半厚 h=b+k·中心孔Br0（b/k 可调，默认 0.002/0.02）；ρ₀=3；环带宽度 ∝ 环间隙 gap。 */
+  var RwD=geo.maxR, coronaR=RwD*1.70, coronaD=2*coronaR;
+  var koMul=Math.max(0.2,Math.min(4,iso.koMul===undefined?0.25:iso.koMul));
+  var koR=coronaD*koMul;
+  var Br0=(paramOverrides&&paramOverrides.Br0)||0;
+  var hB=(iso.hB===undefined?0.002:iso.hB),hK=(iso.hK===undefined?0.02:iso.hK);
+  var seedH=hB+hK*Br0, seedRin=3.00, seedSpan=0.80*(gap/6);
+  /* 老师 16:58：zSpan 解耦可选。false=独立 zSpan；true=zSpan←薄盘半厚 h=b+k·Br0，
+       这样 b/k 滑条才真正进入撒点（解耦态下 seedH 只进 P 对象、轨迹不变）。 */
+  var zLink=!!(iso.zSpanLink), zSrc=zLink?seedH:(iso.zSpan===undefined?0.25:iso.zSpan);
+  var zSpan=Math.max(0.001,Math.min(1.0,zSrc));
+  return {R:koR,coronaR:coronaR,coronaD:coronaD,koR:koR,koMul:koMul,RwD:RwD,
+    seedH:seedH,seedRin:seedRin,seedSpan:seedSpan,zSpan:zSpan,
+    J:19.8*(hR/9.2),                 /* 极区喷流强度 ← 滚筒高 hR */
+    OM0:24*(tau/(Math.PI*2)),       /* 环向旋转 ← 极距 τ；Ω₀ 默认 24（原 9.6） */
+    RC:wall/4,                       /* 涡旋芯半径 ← 壁厚 3/4/5 */
+    RJ:0.10*(Yr/2),                  /* 射流宽度 ← 滚筒半径 Yr */
+    SIG:0.002*(gap/6),               /* 软墙宽度 ← 环间隙 */
+    KR:200,KZ:200,EPSA:1e-6,DTANH:0.04,
+    DELTA2:0.04*(wall/3),
+    nTrack:Math.max(6,Math.min(48,L[0].num)),  /* 轨迹条数 ← 滚筒数 num */
+    wall:wall,gap:gap,hR:hR,tau:tau,BR2:BR2,coronaR:coronaR,coronaD:coronaD,koR:koR,seedH:seedH,seedRin:seedRin,seedSpan:seedSpan,zSpan:zSpan};
+}
+/* λ=0 精确场：与 koilon fieldAt(g,P,x,y,z,t,out) 同源，去掉所有关闭的默认分支 */
+/* λ=0 解析几何 mkGeo/Fpack（与 koilon 页同源，s=R/4 归一化：S=4,b=1,s=0,c=1）
+   ρe,max=1，S=R=4，DELTA2=(0.05·4)²=0.04，R3=0.03·4=0.12，
+   ZLO=−4,ZHI=+4,ZTOP=4−0.12=3.88,ZBOT=−4+0.12=−3.88。 */
+function koFpack(z){
+  var v=16-z*z,rr=Math.sqrt(v*v+1e-12);
+  var F=0.04+0.5*(v+rr);   /* DELTA2=0.04（R=4）⇒ ρe(0)=√(16+0.04)=4.005 */
+  _koFT[0]=F;_koFT[1]=-2*z;_koFT[2]=Math.sqrt(F);return _koFT;
+}
+var _koFT=[0,0,0];
+function koRhoe(z){return koFpack(z)[2];}
+function koField(P,x,y,z,sg,out){
+  var rho2=x*x+y*y+P.EPSA*P.EPSA,rho=Math.sqrt(rho2);
+  var fp=koFpack(z),F=fp[0],Fp=fp[1],re=fp[2];
+  var invF=1/F,invF2=invF*invF,sig2=P.SIG*P.SIG;
+  var t1=rho-(re-0.005*4);t1=0.5*(t1+Math.sqrt(t1*t1+sig2));
+  var t2=z-3.88;t2=0.5*(t2+Math.sqrt(t2*t2+sig2));
+  var t3=-3.88-z;t3=0.5*(t3+Math.sqrt(t3*t3+sig2));
+  var vr=-rho*(1-rho2*invF+z*rho2*Fp*invF2)-P.KR*t1;
+  var r2=x*x+y*y+z*z,dt2=P.DTANH*P.DTANH;
+  var vz=2*z*(1-2*rho2*invF)+P.J*Math.exp(-r2/(P.RJ*P.RJ))*(z/Math.sqrt(z*z+dt2))-P.KZ*t2+P.KZ*t3;
+  /* σ 连续（koilon §1.4）：v(σ)=σ·v_T + v_C；−1 = 反流（软墙保号，正流−墙） */
+  var _SG=(sg===undefined?1:sg);
+  if(_SG!==1){var _sa=P.KR*t1,_sb=P.KZ*t2,_sc=P.KZ*t3;
+    vr=_SG*(vr+_sa)-_sa; vz=_SG*(vz+_sb-_sc)-_sb+_sc;}
+  var w=P.OM0/Math.pow(rho+P.RC,1.5); /* KDD=1,KRR=0 */
+  out[0]=vr*x/rho-w*y;out[1]=vr*y/rho+w*x;out[2]=vz;
+}
+var _ka=[0,0,0],_kb=[0,0,0],_kc=[0,0,0],_kd=[0,0,0];
+function koRK4(P,s,dt,sg){
+  var h=dt/2;
+  koField(P,s[0],s[1],s[2],sg,_ka);
+  koField(P,s[0]+h*_ka[0],s[1]+h*_ka[1],s[2]+h*_ka[2],sg,_kb);
+  koField(P,s[0]+h*_kb[0],s[1]+h*_kb[1],s[2]+h*_kb[2],sg,_kc);
+  koField(P,s[0]+dt*_kc[0],s[1]+dt*_kc[1],s[2]+dt*_kc[2],sg,_kd);
+  s[0]+=dt/6*(_ka[0]+2*_kb[0]+2*_kc[0]+_kd[0]);
+  s[1]+=dt/6*(_ka[1]+2*_kb[1]+2*_kc[1]+_kd[1]);
+  s[2]+=dt/6*(_ka[2]+2*_kb[2]+2*_kc[2]+_kd[2]);
+}
+/* 参数变才重算轨迹（缓存）；每帧只投影绘制。 */
+function koBuild(){
+  var P=koMap();if(!P){KO.tracks=[];return;}
+  var N=P.nTrack*4,tracks=[];                /* 4×滚筒数：参考图是密集混沌网，12 条远远不够 */
+  var key=[P.R,P.J,P.OM0,P.RC,P.RJ,P.SIG,N,P.seedH,P.seedRin,P.seedSpan,P.zSpan].join('|');
+  if(key===KO.key)return;KO.key=key;KO.P=P;
+  /* mulberry32 —— 与 koilon 页 seedStates 同源的确定性随机，铺满球壳而非重复环 */
+  var _s=0x9e3779b9;
+  function rnd(){_s=(_s+0x6D2B79F5)>>>0;var t=_s;t=Math.imul(t^(t>>>15),t|1);
+    t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;}
+  for(var i=0;i<N;i++){
+    var rho0=P.seedRin+P.seedSpan*rnd(),ph0=rnd()*2*Math.PI;
+    var az0=P.zSpan/6+rnd()*P.zSpan*(5/6);z0=(i%2===0?1:-1)*az0;
+    var st=[rho0*Math.cos(ph0),rho0*Math.sin(ph0),z0],pts=[],dt=0.004;
+    for(var k=0;k<2200;k++){
+      koRK4(P,st,dt,1);
+      var r2=st[0]*st[0]+st[1]*st[1]+st[2]*st[2];
+      if(r2>26||!isFinite(r2))break;
+      pts.push(st[0],st[1],st[2]);
+    }
+    tracks.push({p:pts,c:(i%2?0:1),n:pts.length/3});
+  }
+  KO.tracks=tracks;
+  /* 双线包络：同种子 σ=±1 同 dt 同步数 ⇒ 第 j 点同一时刻，睫毛=⟨|Δ|⟩（koilon §8c-bis） */
+  var K=Math.max(2,Math.min(8,Math.round(N/6))),env=[],sum=0,mx=0;
+  for(var e=0;e<K;e++){
+    var r0=P.seedRin+P.seedSpan*rnd(),p0=rnd()*2*Math.PI;
+    var aze=P.zSpan/6+rnd()*P.zSpan*(5/6);z0e=(e%2===0?1:-1)*aze;
+    var sap=[r0*Math.cos(p0),r0*Math.sin(p0),z0e],sam=sap.slice(),pa=[],pb=[],dd=0,cnt=0;
+    for(var k2=0;k2<1200;k2++){
+      koRK4(P,sap,dt,1);koRK4(P,sam,dt,-1);
+      var rp=sap[0]*sap[0]+sap[1]*sap[1]+sap[2]*sap[2],rm=sam[0]*sam[0]+sam[1]*sam[1]+sam[2]*sam[2];
+      if(rp>26||rm>26||!isFinite(rp+rm))break;
+      pa.push(sap[0],sap[1],sap[2]);pb.push(sam[0],sam[1],sam[2]);
+      var dx=sap[0]-sam[0],dy=sap[1]-sam[1],dz=sap[2]-sam[2];
+      var dv=Math.sqrt(dx*dx+dy*dy+dz*dz);dd+=dv;if(dv>mx)mx=dv;cnt++;
+    }
+    if(cnt>8){var mean=dd/cnt;sum+=mean;env.push({a:pa,b:pb,n:cnt,mean:mean});}
+  }
+  KO.env=env;KO.envMean=env.length?sum/env.length:0;KO.envMax=mx;
+  window.__koilonGeom={R:P.R,coronaR:P.coronaR,coronaD:P.coronaD,koR:P.koR,koMul:P.koMul,seedH:P.seedH,seedRin:P.seedRin,seedSpan:P.seedSpan,zSpan:P.zSpan,zSpanLink:!!iso.zSpanLink,nTrack:P.nTrack,tracks:N,pts:tracks.reduce(function(a,t){return a+t.n;},0),envPairs:(KO.env?KO.env.length:0),envMean:KO.envMean,envMax:KO.envMax,
+    J:P.J,OM0:P.OM0,RC:P.RC,RJ:P.RJ,SIG:P.SIG,tau:P.tau,wall:P.wall,gap:P.gap};
+}
+/* 原版 koilon 外鞘球面三角网格（shellPass 同款）：纬圈 NR=12 × 经线 NM=36 × 同向螺旋斜线。
+   🔴 口径：格子宽高比要配球 —— 赤道周长 2πR、总高 2R ⇒ NR≈0.318·NM，12/36 正好；
+   斜线必须同向 th=θ_i+j·Δθ（第 j 带第 i 格对角线），±交替会成人字/羽毛纹，读不出三角。
+   中性灰白低亮度：两族轨迹独占紫/品红，网格退到无彩色，不跟反流撞色。 */
+function koShellMesh(VK,ctr,sc4,P){
+  var NR=12,NM=36,NPHI=64,NZ=32,ZLO=-4,ZHI=4,H=ZHI-ZLO,zc=iso.midZ||0;
+  function proj(zq,thq){var re=koRhoe(zq),X=re*Math.cos(thq),Y=re*Math.sin(thq);
+    return isoProject(X*sc4,Y*sc4,zc+zq*sc4,VK);}
+  xIso.lineWidth=0.85;
+  xIso.strokeStyle='rgba(206,212,222,0.16)';
+  for(var j=0;j<NR;j++){
+    var zz=ZLO+(j+0.5)/NR*H;xIso.beginPath();
+    for(var ii=0;ii<=NPHI;ii++){var q=proj(zz,ii/NPHI*6.2831853);
+      if(ii===0)xIso.moveTo(q.X,q.Y);else xIso.lineTo(q.X,q.Y);}
+    xIso.stroke();
+  }
+  for(var ii=0;ii<NM;ii++){
+    var th=ii/NM*6.2831853;xIso.beginPath();
+    for(var j=0;j<=NZ;j++){var q2=proj(ZLO+j/NZ*H,th);
+      if(j===0)xIso.moveTo(q2.X,q2.Y);else xIso.lineTo(q2.X,q2.Y);}
+    xIso.stroke();
+  }
+  xIso.strokeStyle='rgba(206,212,222,0.115)';
+  var dth=6.2831853/NM;
+  for(var ii=0;ii<NM;ii++){
+    xIso.beginPath();
+    for(var j=0;j<NR;j++){var q3=proj(ZLO+(j+0.5)/NR*H,ii*dth+j*dth);
+      if(j===0)xIso.moveTo(q3.X,q3.Y);else xIso.lineTo(q3.X,q3.Y);}
+    xIso.stroke();
+  }
+  window.__koilonMesh={rings:NR,meridians:NM,phiSteps:NPHI,zSteps:NZ,
+    strokes:NR+NM+NM,radius:P.R,shellR:P.R*V_ko(VK)};
+}
+function V_ko(VK){return VK.sc;}
+
+/* late 加色层：与漏斗/日冕同族，不进不透明深度队列（守 SOUL N265） */
+function koDraw(V){
+  if(iso.ko==='off'||!KO.on)return;
+  koBuild();var P=KO.P;if(!P)return;
+  /* 场景中心 / 球壳投影半径：koilon 参考图是「球壳内密集短弦」，不是几条贯穿全屏的长直线。
+     maxρ=3.863 在归一化坐标；球壳投影半径取装置中心到最外环的 1.05 倍。 */
+  /* 世界坐标 = 归一化坐标×P.R/4（球壳归一化半径 4）。旧版 sc4=P.R/9*V.sc 又乘了一次 V.sc
+     ⇒ 投影放大 14 倍、轨迹全被 clip 掉，只剩中心一撮 —— 老师 13:19「太简化」的根因。 */
+  /* 老师 13:36：左键拖 yaw/pitch 不应改变球场显形边界。[根源] 旧 shellR 取自透视投影的
+     单点(P.R,0,zc)，yaw 一转该点投影半径随之变 ⇒ clip 圆呼吸。
+     [正解] koilon 层整体走正交(persp:false)：球的正交投影半径恒为 P.R×V.sc，
+     与 yaw/pitch 无关；轨迹点也用同一 VK ⇒ 拖动只旋转花纹、不改变边界。 */
+  var sc4=P.R/4,zc=iso.midZ||0,g=KO.glow;
+  var A=Math.max(0,Math.min(1,iso.koAlpha===undefined?0.20:iso.koAlpha));
+  var VK={cx:V.cx,cy:V.cy,sc:V.sc,dist:V.dist,focal:V.focal,persp:false};
+  var ctr=isoProject(0,0,zc,VK);
+  var shellR=P.R*V.sc;
+  window.__koilonShell={R:P.R,shellR:shellR,persp:VK.persp,cx:VK.cx,cy:VK.cy,sc:VK.sc};
+  xIso.save();xIso.globalCompositeOperation='lighter';
+  xIso.beginPath();xIso.arc(ctr.X,ctr.Y,shellR,0,7);xIso.clip();  /* 圆形球壳轮廓，不用方形clip(有硬边) */
+  koShellMesh(VK,ctr,sc4,P);  /* 原版同款球面三角网格：先网格后轨迹（网格是底纹） */
+  for(var i=0;i<KO.tracks.length;i++){
+    var T=KO.tracks[i],pts=T.p;xIso.beginPath();
+    var px=0,py=0,pen=false;
+    for(var j=0;j<T.n;j++){
+      var q=isoProject(pts[3*j]*sc4,pts[3*j+1]*sc4,zc+pts[3*j+2]*sc4,VK);
+      /* 单段跨度>MAXPX 说明粒子在 ρ→0 处角速度爆炸导致的假长线：断开不画 */
+      if(!pen||Math.abs(q.X-px)>60||Math.abs(q.Y-py)>60){xIso.moveTo(q.X,q.Y);pen=true;}
+      else xIso.lineTo(q.X,q.Y);
+      px=q.X;py=q.Y;
+    }
+    xIso.strokeStyle=koTint(A.toFixed(3),T.c?0:26);
+    xIso.lineWidth=1.15;xIso.stroke();
+  }
+  xIso.restore();
+}
+/* 左下角剖面：与 koilon 页 drawProfile 同款 —— 解析 ρe(z) + 真实 RK4 点云 + 双线包络。
+   ρ 轴右半=正流(暖)、左半镜像；σ=±1 两族互为反色；睫毛=同刻间距。全部来自同一份 KO 轨迹。 */
+function koTint(a,delta){var H=(iso.koHue===undefined?280:iso.koHue)+(delta||0);
+  H=((H%360)+360)%360;return 'hsla('+H+',82%,66%,'+a+')';}
+function koProfile(){
+  var cv=document.getElementById('kProf');if(!cv)return;
+  var g=cv.getContext('2d'),w=cv.width,h=cv.height;
+  g.clearRect(0,0,w,h);
+  if(iso.ko==='off'||!KO.P||iso.kProfMin)return;
+  var P=KO.P,zlo=-4,zhi=4,padX=14,padT=16,padB=18,rmax=4.10;
+  var sc=Math.min((w-2*padX)/(2*rmax),(h-padT-padB)/(zhi-zlo));
+  var px0=w/2,py0=padT+(h-padT-padB)/2+sc*(zlo+zhi)/2;
+  function PX(r){return px0+r*sc;} function PY(z){return py0-z*sc;}
+  /* ① 解析外鞘 ρe(z)：λ=0 ⇒ ρe=√(F(z))，F=0.04+½(v+|v|), v=16−z²，与场同源 */
+  function curve(col,dash,lw,fn){
+    g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash);g.beginPath();
+    var j,z,r;
+    for(j=0;j<=80;j++){z=zlo+j/80*(zhi-zlo);r=fn(z);if(j===0)g.moveTo(PX(r),PY(z));else g.lineTo(PX(r),PY(z));}
+    for(j=80;j>=0;j--){z=zlo+j/80*(zhi-zlo);r=fn(z);g.lineTo(PX(-r),PY(z));}
+    g.closePath();g.stroke();g.setLineDash([]);
+  }
+  var _ga=(0.55+0.4*KO.glow).toFixed(3);
+  var cA=koTint(_ga,0),cB=koTint(_ga,26),cL=koTint((0.14+0.10*KO.glow).toFixed(3),13);
+  /* ② 双线包络：睫毛 + 两族边界（与 koilon §8c-bis 同款） */
+  if(KO.env&&KO.env.length){
+    g.strokeStyle=cL;g.lineWidth=0.8;g.beginPath();
+    for(var ei=0;ei<KO.env.length;ei++){var pr=KO.env[ei],stp=Math.max(1,Math.round(pr.n/40));
+      for(var j=0;j<pr.n;j+=stp){
+        var ra=Math.sqrt(pr.a[3*j]*pr.a[3*j]+pr.a[3*j+1]*pr.a[3*j+1]);
+        var rb=Math.sqrt(pr.b[3*j]*pr.b[3*j]+pr.b[3*j+1]*pr.b[3*j+1]);
+        g.moveTo(PX(ra),PY(pr.a[3*j+2]));g.lineTo(PX(rb),PY(pr.b[3*j+2]));
+        g.moveTo(PX(-ra),PY(pr.a[3*j+2]));g.lineTo(PX(-rb),PY(pr.b[3*j+2]));
+      }
+    }
+    g.stroke();
+    for(var e2=0;e2<KO.env.length;e2++){var p2=KO.env[e2],s2=Math.max(1,Math.round(p2.n/220));
+      for(var q2=0;q2<2;q2++){
+        var sg=q2?1:-1,arr=q2?p2.b:p2.a,col=q2?cB:cA;
+        g.strokeStyle=col;g.lineWidth=1.15;g.beginPath();
+        for(var j2=0;j2<p2.n;j2+=s2){
+          var rr2=Math.sqrt(arr[3*j2]*arr[3*j2]+arr[3*j2+1]*arr[3*j2+1]);
+          if(j2===0)g.moveTo(PX(sg*rr2),PY(arr[3*j2+2]));else g.lineTo(PX(sg*rr2),PY(arr[3*j2+2]));
+        }
+        g.stroke();
+      }
+    }
+  }
+  /* ③ 真实点云：KO.tracks 的 RK4 点折叠到 (ρ,z)，左右镜像 */
+  var tot=0,ti;for(ti=0;ti<KO.tracks.length;ti++)tot+=KO.tracks[ti].n;
+  var step=Math.max(1,Math.round(tot/5000));
+  g.fillStyle='rgba(190,225,255,'+(0.22+0.18*KO.glow).toFixed(3)+')';
+  for(ti=0;ti<KO.tracks.length;ti++){var T=KO.tracks[ti];
+    for(var jj=0;jj<T.n;jj+=step){
+      var rj=Math.sqrt(T.p[3*jj]*T.p[3*jj]+T.p[3*jj+1]*T.p[3*jj+1]);
+      var zj=T.p[3*jj+2];
+      g.fillRect(PX(rj)-0.5,PY(zj)-0.5,1,1);g.fillRect(PX(-rj)-0.5,PY(zj)-0.5,1,1);
+    }
+  }
+  /* ④ 解析外鞘（实线 cyan）+ 无软化球壳对照（虚线） */
+  curve(koTint('0.45',26),[4,3],1,function(zz){return Math.sqrt(Math.max(0,16-zz*zz));});
+  curve(koTint('0.38',0),[3,4],1,koRhoe);
+  curve(koTint('0.95',0),[],1.6,koRhoe);
+  /* ⑤ 轴 + 刻度 + 读数 */
+  g.strokeStyle='rgba(90,110,145,0.7)';g.setLineDash([2,3]);g.beginPath();
+  g.moveTo(PX(0),PY(zlo));g.lineTo(PX(0),PY(zhi));g.stroke();g.setLineDash([]);
+  g.font='9px -apple-system,sans-serif';g.fillStyle='#8fa3c8';
+  g.fillText('Z_HI '+zhi.toFixed(2),5,10);g.fillText('Z_LO '+zlo.toFixed(2),5,h-6);
+  g.fillStyle='#c9a8ff';
+  if(KO.env&&KO.env.length)g.fillText('双线 ⟨Δ⟩ '+KO.envMean.toFixed(3)+'  max '+KO.envMax.toFixed(3),5,h-35);
+  g.fillStyle='#a98ee0';g.fillText('D=⟨Δ⟩/R '+(KO.envMean/4).toFixed(3)+'（→0 两族共形）',5,h-24);
+  g.fillStyle='rgba(214,232,255,.55)';g.fillText('R='+P.R.toFixed(1)+'/'+P.coronaR.toFixed(1)+' ×'+P.koMul.toFixed(2),5,h-13);
+}
+/* 老师 13:19：点标题栏「−」收起剖面，只留标题条；再点「+」恢复 */
+function toggleKProf(){
+  iso.kProfMin=!iso.kProfMin;
+  var cv=document.getElementById('kProf'),bt=document.getElementById('kProfTog');
+  if(cv)cv.style.display=iso.kProfMin?'none':'block';
+  if(bt)bt.textContent=iso.kProfMin?'+':'−';
+  if(!iso.kProfMin)koProfile();
 }
 function drawIso(){
   if(iso.autoYaw&&!paused)iso.yaw+=0.004*speed;
@@ -1570,14 +1934,63 @@ function drawIso(){
      ⚠️ 关键：「挖成透明」不行 —— Canvas 挖透只会露出页面背景色，不是底图。
         必须把底图在**同一位置、同一 cover 参数**再画一遍，再用孔口路径 clip ⟹ 才是「透过去」。
      dark 分支就是原来那个深孔（保留，可从下拉切回）。 */
+  /* ===== 环2/3 赤道面光带（老师 11-30：光要均匀在两环间隔之间）=====
+     半径取「上一环外缘 BR[i-1] → 本环内缘 Br[i]」的间隔，z=iso.midZ 与中心孔日冕同高；
+     光带铺满间隔、峰值在间隔中点做平顶 ⟹ 均匀发光，不贴任何一环。隐藏档位随 peel 走。 */
+  var glowR=[];
+  if(iso.holeGlow>0.001){
+    for(var gi=1;gi<geo.layers.length;gi++){
+      if(isoRingHidden(gi))continue;
+      var gl=geo.layers[gi],gPrev=geo.layers[gi-1];
+      /* 老师 2026-11-30 11:16：日冕亮环宽度占满「上一环外缘 → 本环内缘」整个间隙，不是中间 30% 细环 */
+      var gapA=gPrev.BR,gapB=gl.Br,gapMid=(gapA+gapB)/2;
+      var grIn=gapA,grOut=gapB,grMid=gapMid;
+      if(grOut<=grIn)continue;
+      var gIn=isoCirclePts(0,0,grIn,iso.midZ,V,48),gOut=isoCirclePts(0,0,grOut,iso.midZ,V,48);
+      var gMid=isoCirclePts(0,0,grMid,iso.midZ,V,48);
+      var gx0=1e9,gx1=-1e9,gy0=1e9,gy1=-1e9;
+      for(var gk=0;gk<gMid.length;gk++){var gp=gMid[gk];
+        if(gp.X<gx0)gx0=gp.X;if(gp.X>gx1)gx1=gp.X;if(gp.Y<gy0)gy0=gp.Y;if(gp.Y>gy1)gy1=gp.Y;}
+      /* 三圈等亮增益：孔背亮底(179)、环背暗铜(115/123)，按最终亮度反解逐环标定 */
+      var gGain=[0,1.09,0.86][gi]||1;
+      glowR.push({ri:gi,gain:gGain,cx:(gx0+gx1)/2,cy:(gy0+gy1)/2,
+        rx:Math.max(2,(gx1-gx0)/2),ry:Math.max(1.5,(gy1-gy0)/2),
+        rIn:+grIn.toFixed(3),rMid:+grMid.toFixed(3),rOut:+grOut.toFixed(3),inPts:gIn,outPts:gOut});
+    }
+  }
+  /* 第4环日冕（老师 2026-11-30 10:54）：滚筒外缘到 C 形钢条腿尖那圈窄缝。
+     最外环滚筒占 [orbit−Yr, orbit+Yr]，C 钢条腿尖 rTip=orbit+Yr+0.05−(2Yr+1)，
+     故钢条内侧到滚筒内缘 = [rTip, orbit−Yr]。与前三环取同一 z=iso.midZ、同一平顶发光。 */
+  if(iso.holeGlow>0.001&&iso.coils&&geo.layers.length>=3){
+    var Lo4=geo.layers[geo.layers.length-1];
+    /* 老师 2026-11-30 11:20：第4环从第三环定子外缘 BR 一直延伸到**赤道面(z=iso.midZ)钢条内壁**：
+       C 形钢条两条腿在 z=±zgC，赤道面上只有脊(u∈[rW0,rW1])，故赤道内壁 = rW0=orbit+Yr+0.05+thW。
+       原实现取 [rTip, orbit−Yr] 只有 0.45cm、再×0.3=0.136cm，肉眼几乎不可见。 */
+    var rWall4=Lo4.orbit+Lo4.Yr+0.05+0.5;   /* 赤道面钢条脊内壁 rW0 */
+    var gap4a=geo.layers[geo.layers.length-1].BR,gap4b=rWall4,gap4mid=(gap4a+gap4b)/2;
+    var g4in=gap4a,g4out=gap4b,g4mid=gap4mid;
+    if(g4out>g4in+0.05){
+      var q4a=isoCirclePts(0,0,g4in,iso.midZ,V,48),q4b=isoCirclePts(0,0,g4out,iso.midZ,V,48),q4m=isoCirclePts(0,0,g4mid,iso.midZ,V,48);
+      var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+      for(var q4k=0;q4k<q4m.length;q4k++){var q4p=q4m[q4k];
+        if(q4p.X<x0)x0=q4p.X;if(q4p.X>x1)x1=q4p.X;if(q4p.Y<y0)y0=q4p.Y;if(q4p.Y>y1)y1=q4p.Y;}
+      glowR.push({ri:3,gain:0.72,cx:(x0+x1)/2,cy:(y0+y1)/2,
+        rx:Math.max(2,(x1-x0)/2),ry:Math.max(1.5,(y1-y0)/2),
+        rIn:+g4in.toFixed(3),rMid:+g4mid.toFixed(3),rOut:+g4out.toFixed(3),inPts:q4a,outPts:q4b});
+    }
+  }
+  window.__glowRings=glowR.map(function(x){return{ri:x.ri,cx:+x.cx.toFixed(1),cy:+x.cy.toFixed(1),
+    rx:+x.rx.toFixed(1),ry:+x.ry.toFixed(1),rIn:x.rIn,rMid:x.rMid,rOut:x.rOut};});
   var hcx=0,hcy=0,hrx=0,hry=0,hgv=0;      /* 中心孔日冕的几何（孔段算、装置之后画） */
   if(isoScene.hole>0){
     var hr=isoScene.hole,zt=(isoScene.holeTop!==undefined?isoScene.holeTop:isoScene.hp),zb=(isoScene.wallBot!==undefined?isoScene.wallBot:-isoScene.hp*2.6);
     var inside=isoCirclePts(0,0,hr,zb,V,48);
     var openPts=isoCirclePts(0,0,hr,zt,V,48);
     /* 赤道面的孔圆：z=iso.midZ 就是滚筒与定子的共同高度中心 hp（定子 slab 的 zTop=hp+slabH/2、zBot=hp−slabH/2）。
-       老师 2026-11-24 21:17：「中心孔的光晕要对齐在赤道面而不是顶面」⟹ 日冕（②）的中心与长短轴改按这个圆算；
-       ① 透底裁剪 与 ③ 孔沿亮环 仍按顶面 openPts —— 那才是眼睛真正看到的开口轮廓，不能挪。 */
+       老师 2026-11-24 21:17 要求光晕对齐赤道面；2026-11-30 补齐：上次只把②的中心挪到赤道面，
+       ②裁剪仍用顶面 openPts、③孔沿亮环仍画在顶面 ⟹ 52° 下顶面比赤道面高 78.6 px，赤道环被顶口裁掉半圈，
+       眼睛看到的还是顶面那圈白亮（老师 11-30 截图）。现在 ②裁剪 与 ③亮环 都改按赤道圆 eqPts；
+       ①透底仍按顶面 openPts —— 那才是眼睛真正看到的开口轮廓。 */
     var eqPts=isoCirclePts(0,0,hr,iso.midZ,V,48);
     if(iso.holeMode!=='dark'){
       /* ① 只算几何（孔口投影椭圆 + 包围盒 + 强度）；**落笔整体挪到装置画完之后**。
@@ -1588,7 +2001,7 @@ function drawIso(){
          ⟹ 不是「单独某个物体挡孔」，而是各类面片在屏幕上的投影都会落进孔口那一小块，
             删哪一类都还剩别的。所以「透底图」只能合成到装置**全部画完之后**。
          dark 深孔模式**不挪**：实心碗本来就该被前排滚筒正确遮挡。 */
-      var gv=Math.max(0,Math.min(1,iso.holeGlow==null?0.7:iso.holeGlow));
+      var gv=Math.max(0,Math.min(1,iso.holeGlow==null?1:iso.holeGlow));
       /* 孔口（顶面）包围盒 —— 只服务于 ③ 孔沿亮环 */
       var hx0=1e9,hx1=-1e9,hy0=1e9,hy1=-1e9;
       for(var hk=0;hk<openPts.length;hk++){var hp1=openPts[hk];
@@ -1602,10 +2015,10 @@ function drawIso(){
         if(ep1.Y<ey0)ey0=ep1.Y;if(ep1.Y>ey1)ey1=ep1.Y;}
       hcx=(ex0+ex1)/2;hcy=(ey0+ey1)/2;hrx=Math.max(2,(ex1-ex0)/2);hry=Math.max(1.5,(ey1-ey0)/2);
       hgv=gv;
-      window.__holeGeom={hr:+hr.toFixed(3),mode:'veil',glow:gv,plane:'equator',
+      window.__holeGeom={hr:+hr.toFixed(3),mode:'veil',glow:gv,veil:iso.holeVeil,plane:'equator',
         zEq:+iso.midZ.toFixed(3),zTop:+zt.toFixed(3),
         cx:+hcx.toFixed(1),cy:+hcy.toFixed(1),rx:+hrx.toFixed(1),ry:+hry.toFixed(1),
-        RR:+(hrx*1.85).toFixed(1),late:true,clipToHole:true,
+        RR:+(hrx*1.85).toFixed(1),late:true,clipToHole:true,clipPlane:'equator',rimPlane:'equator',
         top:{cx:+tcx.toFixed(1),cy:+tcy.toFixed(1),rx:+trX.toFixed(1),ry:+trY.toFixed(1)},
         dCy:+(tcy-hcy).toFixed(1)};
     }else{
@@ -1625,8 +2038,8 @@ function drawIso(){
     }
   }else{window.__holeGeom={hr:0,mode:iso.holeMode==='dark'?'dark':'veil',glow:0};}
   var Q=[],qI,qJ,qK,SF=isoScene.stator,RL=isoScene.rollers;
-  for(qI=0;qI<SF.length;qI++)Q.push({d:SF[qI].d,t:0,f:SF[qI]});
-  for(qI=0;qI<RL.length;qI++)Q.push({d:RL[qI].d,t:1,ro:RL[qI]});
+  for(qI=0;qI<SF.length;qI++){if(SF[qI].ri!==undefined&&isoRingHidden(SF[qI].ri))continue;Q.push({d:SF[qI].d,t:0,f:SF[qI]});}
+  for(qI=0;qI<RL.length;qI++){if(RL[qI].layer!==undefined&&isoRingHidden(RL[qI].layer))continue;Q.push({d:RL[qI].d,t:1,ro:RL[qI]});}
   var CLc=isoScene.coils;                       /* C 形输出线圈：与滚筒同队按深度排序 */
   for(qI=0;qI<CLc.length;qI++)Q.push({d:CLc[qI].d,t:4,cf:CLc[qI]});
   var WRw=isoScene.wires||[];              /* 绕组接线：与滚筒/线圈同队按深度排序 */
@@ -1635,7 +2048,7 @@ function drawIso(){
   for(qI=0;qI<BCb.length;qI++)Q.push({d:BCb[qI].d,t:6,bc:BCb[qI]});
   // 顶端机加工刻线：逐条入队（原整批画在顶面之后，会盖住更近的滚筒）
   var QL=geo.layers;
-  for(qJ=0;qJ<QL.length;qJ++){var layq=QL[qJ];
+  for(qJ=0;qJ<QL.length;qJ++){if(isoRingHidden(qJ))continue;var layq=QL[qJ];
     for(qK=0;qK<48;qK++){var qa=2*Math.PI*qK/48,qc=Math.cos(qa),qs=Math.sin(qa);
       var qp1=isoProject(layq.Br*qc,layq.Br*qs,isoScene.top,V);
       var qp2=isoProject(layq.BR*qc,layq.BR*qs,isoScene.top,V);
@@ -1650,11 +2063,19 @@ function drawIso(){
     rimGrad.push(rgq);
   }
   for(qJ=0;qJ<isoScene.rims.length;qJ++){
-    var rim=isoScene.rims[qJ],NCR=64,RC=isoCirclePts(0,0,rim.r,rim.z,V,NCR);
+    var rim=isoScene.rims[qJ];if(rim.ri!==undefined&&isoRingHidden(rim.ri))continue;
+    var NCR=64,RC=isoCirclePts(0,0,rim.r,rim.z,V,NCR);
     for(qK=0;qK<NCR;qK++){var pA=RC[qK],pB=RC[(qK+1)%NCR];
       Q.push({d:(pA.d+pB.d)/2,t:2,rim:rim,g:rimGrad[qJ],p1:pA,p2:pB});}
   }
   Q.sort(function(a,b){return a.d-b.d;});
+  window.__peelState={state:iso.peel,hiddenRings:[0,1,2].filter(isoRingHidden),
+    stator:SF.length,rollers:RL.length,coils:CLc.length,wires:WRw.length,barCoils:BCb.length,
+	visibleByRing:[0,1,2].map(function(ri){return {
+	  stator:Q.filter(function(x){return x.t===0&&x.f&&x.f.ri===ri;}).length,
+	  rollers:Q.filter(function(x){return x.t===1&&x.ro&&x.ro.layer===ri;}).length
+	};}),
+    queue:Q.length,seamsPerRoller:iso.seam?7:0,seamRollers:Q.filter(function(x){return x.t===1;}).length};
   if(window.__isoOrderDbg)window.__isoOrder=Q.map(function(x){
     return [x.t===1?'R':(x.t===0?(x.f.wall&&!x.f.bottom&&x.f.outerWall?'W':'F'):(x.t===2?'M':'H')),x.d];});
   for(qI=0;qI<Q.length;qI++){
@@ -1773,6 +2194,25 @@ function drawIso(){
     vg.addColorStop(0,'rgba(255,238,205,0.10)');vg.addColorStop(1,'rgba(0,0,0,0.42)');
     xIso.fillStyle=vg;xIso.fill();
     xIso.strokeStyle='rgba(15,10,8,0.60)';xIso.lineWidth=0.55;xIso.stroke();
+    /* 2026-11-30 老师：滚筒高度均分 8 片，侧表面画 7 道黑色粘接缝。
+       必须画在筒身这段（同一个深度队列项、同一个 globalAlpha），不能画完再补一批（SOUL N265）。
+       只画朝向相机那半圈 aS..aE，与侧壁口径完全一致；背面缝由筒身自然遮住。 */
+    if(iso.seam){
+      var seamK,seamZ,seamQ,seamA,seamP,seamSpan=ro.z1-ro.z0,seamSteps=24;
+      for(seamK=1;seamK<8;seamK++){
+        seamZ=ro.z0+seamSpan*seamK/8;
+        xIso.beginPath();
+        for(seamQ=0;seamQ<=seamSteps;seamQ++){
+          seamA=aS+(aE-aS)*seamQ/seamSteps;
+          seamP=isoProject(ro.x+ro.r*Math.cos(seamA),ro.y+ro.r*Math.sin(seamA),seamZ,V);
+          if(seamQ===0)xIso.moveTo(seamP.X,seamP.Y);else xIso.lineTo(seamP.X,seamP.Y);
+        }
+        xIso.lineCap='round';
+        xIso.strokeStyle='rgba(9,7,5,0.80)';
+        xIso.lineWidth=0.55;   /* 与滚筒上下边缘（侧壁 poly 描边 0.55）同样细，老师 2026-11-30 10:3x */
+        xIso.stroke();
+      }
+    }
     var cp=isoCirclePts(ro.x,ro.y,ro.r,ro.z1,V,32),cc=isoProject(ro.x,ro.y,ro.z1,V);
     var rad=Math.max(2,Math.abs(cp[0].X-cc.X));
     isoPath(cp);
@@ -1845,15 +2285,30 @@ function drawIso(){
         stator 整个清空才变回底图）⟹ 各类面片的投影都会落进孔口，只能盖在最上层再裁掉。
      ⚠️ 「挖成透明」不行：Canvas 挖透只露出页面背景色，不是底图。
         必须把底图在**同一位置、同一 cover 参数**再画一遍，再用孔口路径 clip，才是「透过去」。 */
-  if(iso.holeMode!=='dark'&&openPts&&hrx>1){
-    /* ① 透出底图 */
-    xIso.save();isoPath(openPts);xIso.clip();
+  /* 老师 2026-11-30 11:05：透底膜同样下移到赤道面（与日冕 hgl 同一平面）。
+     原先用顶面孔口 openPts 裁 ⟹ 俯视下米白盘浮在顶面（绿箭头，不要）；
+     改用赤道孔圆 eqPts ⟹ 透底膜落在孔中面，顶面孔口露出真实几何。 */
+  if(iso.holeMode!=='dark'&&eqPts&&hrx>1){
+    /* ① 透出底图（裁到赤道面孔圆） */
+    xIso.save();isoPath(eqPts);xIso.clip();
     if(bgPhoto&&bsrc&&bdw){xIso.drawImage(bsrc,(W-bdw)/2,(H-bdh)/2,bdw,bdh);}
     else{
       var hgb=xIso.createRadialGradient(W*0.5,H*0.46,10,W*0.5,H*0.46,Math.max(W,H)*0.72);
       hgb.addColorStop(0,'#243445');hgb.addColorStop(0.45,'#162534');hgb.addColorStop(1,'#080e17');
       xIso.fillStyle=hgb;xIso.fillRect(0,0,W,H);
     }
+    /* 老师 2026-11-30 11:03：绿色箭头「靠内孔的顶面」那块米白亮盘不要。
+       那是炫彩底图透进孔口形成的亮面；压暗它而不是关掉透底（老师原要求仍是透出底图色）。
+       日冕在下面的 ② 单独加色，不受影响。 */
+    /* 老师 2026-11-30：滑条「孔底压暗」改为「暗化系数」 k∈[0,2]。
+       k=0 全黑、k=1 与底图一样亮（不压暗）、k=2 比底图亮一倍。
+       k<1：覆盖近黑 alpha=(1−k) ⟹ 底图×k；k>1：'lighter' 再叠一遍底图 alpha=(k−1) ⟹ 底图×k。 */
+    var _k=(iso.holeVeil!==undefined?iso.holeVeil:1);
+    if(_k<1){xIso.fillStyle='rgba(7,12,20,'+(1-_k).toFixed(3)+')';xIso.fillRect(0,0,W,H);}
+    else if(_k>1){xIso.save();xIso.globalCompositeOperation='lighter';xIso.globalAlpha=Math.min(1,_k-1);
+      if(bgPhoto&&bsrc&&bdw)xIso.drawImage(bsrc,(W-bdw)/2,(H-bdh)/2,bdw,bdh);
+      else if(hgb){xIso.fillStyle=hgb;xIso.fillRect(0,0,W,H);}
+      xIso.restore();}
     xIso.restore();
     /* ② 亮日冕：贴在**赤道面**孔圆上的加色光环（老师 21:17：对齐赤道面，不挂顶面）。
          赤道面圆同样是投影椭圆（俯仰 52° 时压扁到 ~0.77），圆渐变直接填椭圆会因为边界 alpha 不归零出现硬边
@@ -1863,9 +2318,10 @@ function drawIso(){
          往外衰减到 1.0 严格归零 ⟹ 是「绕着孔的日冕」，不是整片雾（探针 ③ 就是按这个方向断言的）。 */
     if(hgv>0.001){
       xIso.save();
-      /* 只让日冕在孔口以内发光：不裁的话 1.85×孔沿的外晕会敷到孔外的顶面金属上，
-         读起来就是「顶面贴了一层亮膜」，赤道面那圈亮环被这层雾糊掉、看不出在哪一层。 */
-      isoPath(openPts);xIso.clip();
+      /* 只让日冕在**赤道面的孔圆以内**发光：不裁的话 1.85×孔沿的外晕会敷到孔外的顶面金属上，
+         读起来就是「顶面贴了一层亮膜」。11-30 起裁剪也改按 eqPts（原来按顶面 openPts，
+         把赤道环的下半圈裁掉，亮圈看着还在顶面）。 */
+      isoPath(eqPts);xIso.clip();
       xIso.translate(hcx,hcy);xIso.scale(1,hry/hrx);
       var RGH=hrx*1.85;
       var hgl=xIso.createRadialGradient(0,0,hrx*0.10,0,0,RGH);
@@ -1882,10 +2338,131 @@ function drawIso(){
       xIso.fillStyle=hgl;xIso.beginPath();xIso.arc(0,0,RGH,0,7);xIso.fill();
       xIso.restore();
     }
-    /* ③ 孔沿亮环：把「孔」这件事交代清楚（没有它，透底图那一块会像贴上去的补丁） */
-    xIso.save();isoPath(openPts);
+    /* ③ 孔沿亮环：11-30 起也挪到赤道面 eqPts —— 原来画在顶面 openPts，正是老师截图里那圈白亮的直接来源。
+       孔的存在感由①的顶口透底裁剪继续交代，不会丢。 */
+    xIso.save();isoPath(eqPts);
     xIso.strokeStyle='rgba(240,248,255,'+(0.50+0.40*hgv).toFixed(3)+')';
     xIso.lineWidth=Math.max(1.8,hr*V.sc*0.075);xIso.stroke();xIso.restore();
+   /* ===== 加百列号角双漏斗（老师 2026-11-30 12:1x / 12:3x 无限延伸）=====
+      数学：真·无限长 y=1/x 旋转面。令特征长度 Zc=H/(L−1)，以轴向参数 u∈[0,U]：
+        r(u)=hr/(1+u),  z(u)=iso.midZ + hsgn·Zc·u
+      u=0 → r=hr（赤道面开口，与中心透亮膜同口径、随孔直径自调节）；
+      u→∞ → r→0（渐近轴，无尖点封口）——体积有限 π·hr²·Zc、表面积发散，正是加百列号角。
+      两种终点（iso.hornEnd）：
+        'inf'    默认：U→∞，采样到投影超出视口即止（只画可见段，不数值爆炸）。
+        'corona' 可选：U=(hornTop·H)/Zc，末端停在「外场球顶」高度，供老师按画面拖定。
+      严格赤道镜像：上下只差 hsgn 的 z 符号；透亮：late 加色层，不进不透明 Q 队列=N265。 */
+    window.__hornGeom={on:false,openR:0};   /* 每次重画先清空：off/无孔/dark 不残留上一帧几何 */
+   if(iso.horn!=='off'&&hr>0.1&&iso.holeMode!=='dark'){
+     var RH_L=Math.max(3,Math.min(30,iso.hornL||14));
+     var RH_H=hr*(iso.hornH||2.4),RH_G=Math.max(0,Math.min(1,iso.hornGlow==null?0.7:iso.hornGlow));
+     var RH_Zc=RH_H/(RH_L-1);                       /* 特征长度：保证近段与旧版连续 */
+     var RH_END=(iso.hornEnd==='corona'?'corona':'inf');
+     var RH_TOP=Math.max(1,Math.min(20,iso.hornTop||6))*RH_H;  /* 外场球顶高度 = hornTop×H */
+     var RH_UMAX=RH_END==='corona'?(RH_TOP/RH_Zc):1e5;         /* 无限档上限仅作数值护栏 */
+     var RH_N=60,RH_M=48;   /* 轴向段数加密（无限档需更多段铺到远处）/ 圆周段数 */
+     window.__hornGeom={on:true,openR:+hr.toFixed(3),
+       tipR:+(hr/(1+RH_UMAX)).toFixed(4),endMode:RH_END,
+       uMax:+RH_UMAX.toFixed(2),zTop:+(RH_Zc*RH_UMAX).toFixed(2),
+       coronaZ:+RH_TOP.toFixed(3),zc:+RH_Zc.toFixed(4),
+       L:RH_L,H:+RH_H.toFixed(3),zEq:+iso.midZ.toFixed(3),glow:RH_G,
+       mirror:true,plane:'equator',late:true,reg:'auto:isoScene.hole'};
+     for(var hs=0;hs<2;hs++){
+       var hsgn=(hs===0?1:-1);   /* +1 上 / −1 下：唯一差别就是 z 的符号 ⟹ 严格镜像 */
+        /* 2026-11-30 老师：纵向网格必须非线性分格 —— 接近赤道面密、远端疏，
+          且按「投影 Y 等距」而非 u 幂映射：ht³ 会让近端口径大处纬线挤成一叠圆台，
+          屏幕间距忽大忽小。这里每步二分找到使下个环中心投影 Y 前进 RH_STEP px 的 u，
+          环在屏幕上等距 ⇒ 曲面丝滑；近端 u 步进小（自然加密）、远端 u 步进大（快速铺到视口外）。 */
+       var hRing=[],RH_STEP=7;                       /* 相邻纬线屏幕 Y 间距(px) */
+       var hZ0=isoProject(0,0,iso.midZ,V).Y;
+       var hU=0,hLastY=hZ0;
+       for(var hi=0;hi<RH_N+140;hi++){
+         var hrr=hr/(1+hU);                         /* 1/x 收缩，u→∞ 时 r→0 */
+         var hzz=iso.midZ+hsgn*RH_Zc*hU;
+         var hpr=isoProject(0,0,hzz,V);
+         hRing.push({r:hrr,pts:isoCirclePts(0,0,hrr,hzz,V,RH_M),u:hU,sy:hpr.Y});
+         /* 无限档：投影中心跑出画布即停，避免超大坐标；至少保留 8 段 */
+         if(RH_END==='inf'&&hi>8&&(hpr.Y<-1.4*H||hpr.Y>2.4*H))break;
+         if(RH_END==='corona'&&hU>=RH_UMAX)break;
+         /* 二分：找最小 Δu 使 |投影Y − 当前环Y| = RH_STEP（对 Δu 单调） */
+         var targetY=hpr.Y;
+         var lo=0,hiU=Math.max(0.02,hU*0.3+0.02),hTry=0,hY=0;
+         /* 先倍增 hiU 直到跨过 RH_STEP，保证二分区间有效（远端 u 步进大） */
+         for(var gx=0;gx<40;gx++){
+           hY=isoProject(0,0,iso.midZ+hsgn*RH_Zc*(hU+hiU),V).Y;
+           if(Math.abs(hY-targetY)>=RH_STEP||hU+hiU>RH_UMAX)break;
+           hiU*=2;
+         }
+         for(var bit=0;bit<24;bit++){
+           hTry=0.5*(lo+hiU);
+           hY=isoProject(0,0,iso.midZ+hsgn*RH_Zc*(hU+hTry),V).Y;
+           if(Math.abs(hY-targetY)<RH_STEP)lo=hTry;else hiU=hTry;
+         }
+         hU+=0.5*(lo+hiU);
+         if(hU>RH_UMAX)break;
+       }
+       var HN=hRing.length-1;
+       /* ① 淡面：相邻两圈之间填一层低 alpha 加色，越靠尖越亮一点（模拟号角内壁反光） */
+       for(var hj=0;hj<HN;hj++){
+         var r0=hRing[hj],r1=hRing[hj+1];
+         xIso.beginPath();xIso.moveTo(r0.pts[0].X,r0.pts[0].Y);
+         for(var hk=1;hk<r0.pts.length;hk++)xIso.lineTo(r0.pts[hk].X,r0.pts[hk].Y);
+         for(var hk2=r1.pts.length-1;hk2>=0;hk2--)xIso.lineTo(r1.pts[hk2].X,r1.pts[hk2].Y);
+         xIso.closePath();
+         var hfade=(hj+1)/(HN||1);
+         xIso.globalCompositeOperation='lighter';
+         xIso.fillStyle='rgba(150,210,255,'+(0.048*RH_G*(1+0.8*hfade)).toFixed(4)+')';
+         xIso.fill();
+       }
+       /* ② 经纬网格线：纬线按屏幕等距逐条画（不再跳3圈——跳画=圆台堆叠），近端密而清晰 */
+       xIso.globalCompositeOperation='lighter';
+       for(var hw=0;hw<=HN;hw++){
+         var wp=hRing[hw].pts;xIso.beginPath();xIso.moveTo(wp[0].X,wp[0].Y);
+         for(var wl=1;wl<wp.length;wl++)xIso.lineTo(wp[wl].X,wp[wl].Y);
+         xIso.closePath();
+         var hwfade=1-0.45*(hw/(HN||1));           /* 远端渐淡，避免远端密集线糊成一片 */
+         xIso.strokeStyle='rgba(180,225,255,'+(0.26*RH_G*hwfade).toFixed(3)+')';
+         xIso.lineWidth=0.5;xIso.stroke();
+       }
+       for(var hm2=0;hm2<12;hm2++){
+         var mi=Math.round(hm2*RH_M/12)%RH_M;
+         xIso.beginPath();xIso.moveTo(hRing[0].pts[mi].X,hRing[0].pts[mi].Y);
+         for(var hn=1;hn<=HN;hn++)xIso.lineTo(hRing[hn].pts[mi].X,hRing[hn].pts[mi].Y);
+         xIso.strokeStyle='rgba(205,235,255,'+(0.38*RH_G).toFixed(3)+')';
+         xIso.lineWidth=0.6;xIso.stroke();
+       }
+       xIso.globalCompositeOperation='source-over';
+     }
+   }
+
+  }
+  /* 环2/3 间隔光带：与中心孔同一套加色光晕；clip 到两环间隔 [BR[i-1],Br[i]]，峰值平顶在间隔中点 */
+  for(var gg=0;gg<glowR.length;gg++){
+    var gq=glowR[gg],hg2=Math.max(0.001,iso.holeGlow)*gq.gain,op=gq.outPts,ip=gq.inPts,k2;
+    xIso.save();xIso.beginPath();
+    xIso.moveTo(op[0].X,op[0].Y);
+    for(k2=1;k2<op.length;k2++)xIso.lineTo(op[k2].X,op[k2].Y);
+    xIso.closePath();
+    xIso.moveTo(ip[ip.length-1].X,ip[ip.length-1].Y);
+    for(k2=ip.length-2;k2>=0;k2--)xIso.lineTo(ip[k2].X,ip[k2].Y);
+    xIso.closePath();xIso.clip('evenodd');
+    xIso.translate(gq.cx,gq.cy);xIso.scale(1,gq.ry/gq.rx);
+    /* 2026-11-30 老师：光落在两环间隔正中、周向均匀，仍是细亮环 —— 不是铺满间隔的亮膜
+       （铺满会在俯视里糊到顶面金属上，就是老师说的「靠内孔顶面亮面」）。
+       gq.rx = 间隔中点；渐变同构中心孔日冕，峰值压在环沿、外沿归零。 */
+    var RG=gq.rx*1.55;
+    var gg2=xIso.createRadialGradient(0,0,gq.rx*0.55,0,0,RG);
+    gg2.addColorStop(0.000,'rgba(214,236,255,'+(0.06*hg2).toFixed(3)+')');
+    gg2.addColorStop(0.330,'rgba(214,236,255,'+(0.08*hg2).toFixed(3)+')');
+    gg2.addColorStop(0.420,'rgba(226,240,255,'+(0.22*hg2).toFixed(3)+')');
+    gg2.addColorStop(0.480,'rgba(240,248,255,'+(0.42*hg2).toFixed(3)+')');
+    gg2.addColorStop(0.541,'rgba(255,255,255,'+(0.62*hg2).toFixed(3)+')');
+    gg2.addColorStop(0.600,'rgba(226,216,255,'+(0.26*hg2).toFixed(3)+')');
+    gg2.addColorStop(0.720,'rgba(204,194,255,'+(0.13*hg2).toFixed(3)+')');
+    gg2.addColorStop(0.860,'rgba(188,178,255,'+(0.05*hg2).toFixed(3)+')');
+    gg2.addColorStop(1.000,'rgba(180,170,255,0)');
+    xIso.globalCompositeOperation='lighter';xIso.fillStyle=gg2;
+    xIso.beginPath();xIso.arc(0,0,RG,0,7);xIso.fill();xIso.restore();
   }
   /* 暗角：仅深蓝渐变底生效；炫彩底不再压暗（老师 2026-11-24 12:31） */
   if(!bgPhoto){
@@ -1954,6 +2531,8 @@ function drawIso(){
   if(!window.__gifBusy)xIso.fillText(DEVICE[geo.devKey].name+' · 方案'+schemeId+' · '+geo.rings+'环 · 公转'+angle.toFixed(2)
     +'rad · 视角'+Math.round(iso.yaw*180/Math.PI)+'°/'+Math.round(iso.pitch*180/Math.PI)
     +' · 接线'+(iso.wire==='off'?'不接':(iso.wire==='series'?'串联（E=Ne,R=Nr）':'并联（E=e,R=r/N）')),12,H-12);
+  koDraw(V);
+  koProfile();
   xIso.restore();
 }
 
@@ -1961,10 +2540,11 @@ function drawIso(){
 c2d.addEventListener('wheel',e=>{e.preventDefault();speed=Math.max(0,Math.min(4,speed+(e.deltaY>0?-0.2:0.2)));document.getElementById('spd').textContent=speed+'x';});
 c3dv.addEventListener('wheel',e=>{e.preventDefault();speed=Math.max(0.1,Math.min(4,speed+(e.deltaY>0?-0.2:0.2)));document.getElementById('spd').textContent=speed+'x';});
 c2d.addEventListener('click',()=>{togglePlay();if(!paused&&speed===0){speed=0.5;}});c3dv.addEventListener('click',()=>{togglePlay();});
-if(schemeId===9)cfg=ALL_CFGS[2];
 geo=computeGeometry(devKey,schemeId,cfg);buildDevSelect();buildSchemeSelect();buildCfgSelect();buildMassSelect();
-if(schemeId===9)document.getElementById('cfgSelect').value=2;
-initParticles();updateStatus();syncHtSliders();updateSliderLock();updateVolDisplay();applyMassDefault();syncIsoUI();
+/* 老师 2026-11-30：默认打开 = 方案14。loadScheme 会按 FROZEN[14] 装配 cfg/质量/滚筒数/高度/内孔，
+   直接设 schemeId 而不走这里会让方案14拿方案9的 cfg 算出错误几何。 */
+loadScheme(14);
+initParticles();updateStatus();syncHtSliders();updateSliderLock();updateVolDisplay();syncIsoUI();
 setInterval(()=>{if(!paused){rampProg=Math.min(1,rampProg+rampRate*speed);angle+=0.005*speed;for(let i=0;i<3;i++)selfAngles[i]+=0.005*speed*getSelfRot(i);}updateTrailDisplay();},16);
 function togglePlay(){paused=!paused;if(!paused&&speed===0){speed=0.6;}syncPlay();}
 var __pz=null,__spv=null;
@@ -2222,15 +2802,16 @@ var SECP=(function(){
     var drag=false,sx=0,sy=0,ox=0,oy=0,ax0=0,ay0=0;
     hd.addEventListener('pointerdown',function(ev){
       if(ev.target===tb)return;
-      ax0=ev.clientX;ay0=ev.clientY;var r=box.getBoundingClientRect();
-      box.style.left=r.left+'px';box.style.top=r.top+'px';box.style.bottom='auto';
-      drag=true;sx=ev.clientX;sy=ev.clientY;ox=r.left;oy=r.top;
+      ax0=ev.clientX;ay0=ev.clientY;var r=box.getBoundingClientRect(),pr=box.offsetParent.getBoundingClientRect();
+      box.style.left=(r.left-pr.left)+'px';box.style.top=(r.top-pr.top)+'px';box.style.bottom='auto';
+      drag=true;sx=ev.clientX;sy=ev.clientY;ox=r.left-pr.left;oy=r.top-pr.top;
       try{hd.setPointerCapture(ev.pointerId);}catch(e){}
     });
     hd.addEventListener('pointermove',function(ev){
       if(!drag)return;
-      box.style.left=Math.max(4,Math.min(window.innerWidth-60,ox+ev.clientX-sx))+'px';
-      box.style.top=Math.max(4,Math.min(window.innerHeight-40,oy+ev.clientY-sy))+'px';
+      var pr=box.offsetParent.getBoundingClientRect();
+      box.style.left=Math.max(4,Math.min(pr.width-60,ox+ev.clientX-sx))+'px';
+      box.style.top=Math.max(4,Math.min(pr.height-40,oy+ev.clientY-sy))+'px';
     });
     function up(ev){if(!drag)return;drag=false;try{hd.releasePointerCapture(ev.pointerId);}catch(e){}}
     hd.addEventListener('pointerup',up);hd.addEventListener('pointercancel',up);
@@ -2300,6 +2881,11 @@ try{window.SEGSEC={state:SEC,plane:secPlane,layer:secLayer,polys:secSectionPolys
 /* 开机同步一次卡片1 的两个开关（电子连线 / 摆线散点），否则按钮文字停在初始态 */
 try{syncEConnUI();}catch(e){}
 (function frame(){draw2D();drawFront();drawIso();syncPlay();requestAnimationFrame(frame);})();
+/* 老师 17:16：开页默认跳到卡片3（3D 斜视动态）。首帧渲染完再滚动，避免布局未定。 */
+setTimeout(function(){
+  var st=document.getElementById('isoStage');
+  if(st&&st.scrollIntoView){try{st.scrollIntoView({behavior:'auto',block:'start'});}catch(_e){st.scrollIntoView(true);}}
+},120);
 async function captureScreenshot(){const btn=document.getElementById('btnCap');btn.textContent='⏳生成中...';btn.disabled=true;window.scrollTo(0,0);await new Promise(r=>setTimeout(r,200));try{let h2c;try{({default:h2c}=await import('./vendor/html2canvas.esm.js'));}catch(_e1){try{({default:h2c}=await import('https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.esm.js'));}catch(_e2){({default:h2c}=await import('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.esm.js'));}}const el=document.body;const canvas=await h2c(el,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false,windowWidth:document.documentElement.scrollWidth,windowHeight:document.documentElement.scrollHeight});const a=document.createElement('a');a.download='SEG_截图_'+new Date().toISOString().slice(0,19).replace(/[T:]/g,'-')+'.png';a.href=canvas.toDataURL('image/png');a.click();}catch(e){alert('截图失败: '+e.message+'。可改用浏览器自带截图 Ctrl+Shift+S');}btn.textContent='📷截长图';btn.disabled=false;}
 
 /* ==== 右浮窗安装（SOUL F13/F14）：控件仍是原来那批，DOM 搬移、事件不改 ==== */
@@ -2726,6 +3312,60 @@ async function exportGif() {
   }
 }
 
+/* 老师 17:21/17:23：第二种 GIF —— 俯仰 +90°→−90°，滚筒照常转，60 帧。
+   与 exportGif() 同一套 gifLoopPlan/gifMake；差别只在逐帧改 iso.pitch（isoProject 直接读它）。 */
+async function exportGifPitch() {
+  if (GIF.busy) return;
+  var btn = document.getElementById('btnGifPitch'), msg = document.getElementById('gifMsg');
+  function say(t) { if (msg) msg.textContent = t; }
+  GIF.busy = true; window.__gifBusy = true;
+  var oldTxt = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '⏺ 录制中…'; }
+  var savAngle = angle, savSelf = selfAngles.slice(), savPaused = paused;
+  var savAuto = iso.autoYaw, savPitch = iso.pitch;
+  iso.autoYaw = false;
+  try {
+    var P = gifLoopPlan(), N = P.N, i, k;
+    var FR = 60;   /* 老师 17:23：固定 60 帧 */
+    var GW = Math.max(240, Math.min(900, (window.__gifCfg && window.__gifCfg.w) || GIF.W));
+    var GH = Math.round(GW * cIso.height / cIso.width);
+    var oc = document.createElement('canvas'); oc.width = GW; oc.height = GH;
+    var ox = oc.getContext('2d');
+    var frames = [];
+    for (k = 0; k < FR; k++) {
+      var u = k / (FR - 1);                       /* 0 → 1，端点含 +90° 与 −90° */
+      iso.pitch = (90 - 180 * u) * Math.PI / 180; /* 90° → −90° */
+      isoLoop.on = true; isoLoop.orb = []; isoLoop.spin = [];
+      for (i = 0; i < N; i++) { isoLoop.orb[i] = P.orb0[i] + u * P.dPhi[i]; isoLoop.spin[i] = P.sp0[i] + u * P.dSpin[i]; }
+      drawIso();
+      ox.drawImage(cIso, 0, 0, GW, GH);
+      frames.push(ox.getImageData(0, 0, GW, GH).data);
+      say('俯仰录制 ' + (k + 1) + '/' + FR + ' 帧（' + Math.round(90 - 180 * u) + '°）');
+      if ((k & 3) === 3) await new Promise(function (r) { setTimeout(r, 0); });
+    }
+    isoLoop.on = false; isoLoop.orb = null; isoLoop.spin = null;
+    say('编码中…（' + FR + ' 帧，请稍候）');
+    await new Promise(function (r) { setTimeout(r, 30); });
+    var bytes = gifMake(frames, GW, GH, { delay: GIF.DELAY, tol: GIF.TOL });
+    frames.length = 0;
+    var blob = new Blob([bytes], { type: 'image/gif' });
+    var kb = Math.round(bytes.length / 1024);
+    say('✓ 俯仰 GIF ' + GW + '×' + GH + ' · ' + FR + ' 帧 · ' + kb + ' KB（90°→−90°）');
+    if (window.__gifCapture) { window.__gifBytes = bytes; window.__gifCapture(blob); }
+    else gifDownload(blob, 'SEG-3D-pitch90to-90-' + GW + 'x' + GH + '-' + FR + 'frames.gif');
+  } catch (e) {
+    say('✗ 导出失败：' + (e && e.message ? e.message : e));
+    if (window.console) console.error(e);
+  } finally {
+    isoLoop.on = false; isoLoop.orb = null; isoLoop.spin = null;
+    iso.pitch = savPitch; angle = savAngle; selfAngles = savSelf;
+    paused = savPaused; iso.autoYaw = savAuto;
+    GIF.busy = false; window.__gifBusy = false;
+    if (btn) { btn.disabled = false; btn.textContent = oldTxt || '⤓ 俯仰 GIF'; }
+    drawIso();
+  }
+}
+
 (function bindIsoActs() {
   var bc = document.getElementById('btnCoil'), bg = document.getElementById('btnGif');
   if (bc) bc.addEventListener('click', function () {
@@ -2735,5 +3375,7 @@ async function exportGif() {
     syncIsoGeoInfo(); drawIso();
   });
   if (bg) bg.addEventListener('click', function () { exportGif(); });
+  var bp = document.getElementById('btnGifPitch');
+  if (bp) bp.addEventListener('click', function () { exportGifPitch(); });
 })();
 </script></body></html>
