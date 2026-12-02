@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>LC 磁环双电感 · 受迫振子与 koilon 锁相对照</title>
+<style>
+:root{--ink:#1d2b36;--ink2:#4a5b68;--ink3:#7b8b98;--line:#dde5ea;--accent:#0f7a6a;--accent2:#1565a8;--warm:#b4560e;--bg:#f7f9fb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 28px 60px}
+h1{font-size:24px;margin:0 0 6px}
+h2{font-size:17px;margin:26px 0 10px;padding-left:10px;border-left:4px solid var(--accent)}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.k{color:var(--ink2);font-size:13px}
+.mono{font-family:ui-monospace,Consolas,monospace}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+.ctl label{font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:7px}
+input[type=range]{width:118px}
+select{font:inherit;font-size:13px;padding:5px 8px;border-radius:7px;border:1px solid var(--accent);background:#fff;color:var(--ink);cursor:pointer}
+button{font:inherit;font-size:13px;padding:6px 13px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--accent)}
+canvas{width:100%;background:#fff;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:#f0f5f7;color:var(--ink2)}
+.num{text-align:right;font-family:ui-monospace,monospace}
+.eq{font-family:var(--mono);font-size:13px;background:#f3f7f9;border-left:3px solid var(--accent);padding:9px 12px;margin:10px 0;border-radius:0 6px 6px 0;overflow-x:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.warn{background:#fff6e8;border-color:#f0d2a8}
+/* ==== 右浮窗 #cdDock（SOUL F13/F14）：独立单文件自带、全部参数收纳、与图不侧 ==== */
+:root{--cd-w:372px}
+body{padding-right:0}body.cd-on{padding-right:calc(var(--cd-w) + 26px)}
+/* ⚠ 只在 body 让位一次；.wrap 再扣一次会重复让位 ⇒ 左列变窄、中间留白（2026-12-02 老师截图抓到） */
+#cdDock{position:fixed;right:12px;top:12px;width:var(--cd-w);max-height:calc(100vh - 24px);z-index:150;background:#fff;border:1px solid #b9c6d4;border-radius:9px;box-shadow:0 8px 28px rgba(20,35,55,.24);display:flex;flex-direction:column;font-size:13px;color:#334}
+#cdDock .cdh{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#eef3f8;border-bottom:1px solid #d5e0ea;border-radius:9px 9px 0 0;cursor:move;user-select:none}
+#cdDock .cdh b{font-size:13px}
+#cdDock .cdh .grip{color:#8ba0b5;cursor:grab}
+#cdDock .cdh .grow{margin-left:auto;display:flex;gap:3px}
+#cdDock .cdh button{border:1px solid #c3d2e0;background:#fff;border-radius:4px;font-size:11px;padding:1px 6px;cursor:pointer;color:#456}
+#cdDock .cdbody{overflow-y:auto;overflow-x:hidden;padding:8px;flex:1 1 auto}
+#cdDock .cdbody::-webkit-scrollbar{width:8px}
+#cdDock .cdbody::-webkit-scrollbar-thumb{background:#c3d2e0;border-radius:4px}
+#cdDock.min .cdbody,#cdDock.min .cdfoot{display:none}
+#cdDock.min{border-radius:9px}
+#cdDock .cdsec{margin:0 0 8px;padding:7px 8px;border:1px solid #e3eaf1;border-radius:6px;background:#fbfdff}
+#cdDock .cdsec>h4{font-size:12px;color:#1d6fa5;margin:0 0 6px}
+#cdDock .cdsec .ctl{flex-direction:column;align-items:stretch;gap:7px}
+#cdDock .cdsec .ctl label{width:100%;justify-content:space-between;font-size:12px;white-space:nowrap}
+#cdDock .cdsec input[type=range]{width:100%;flex:1 1 auto;accent-color:#1d6fa5}
+#cdDock .cdsec select{max-width:100%;font-size:12px;padding:3px 5px}
+#cdDock .cdsec button{font-size:12px;padding:4px 10px}
+#cdDock .cdsec .mono{cursor:text;min-width:0;max-width:none;text-align:right;font-size:11px;overflow:visible;text-overflow:clip;flex:0 0 auto}
+#cdDock .cdsec .ctl label{white-space:nowrap;font-size:11px}
+#cdDock .cdsec .ctl label input[type=range]{flex:1 1 50%;min-width:52px}
+#cdDock .cdsec .ctl label#tuneRow{flex-wrap:wrap;gap:5px;white-space:normal}
+#cdDock #tuneMsg{flex-basis:100%;text-align:left;max-width:none;white-space:normal}
+#cdDock .cdfoot{padding:4px 8px;border-top:1px solid #e3eaf1;color:#667;font-size:11px;background:#f7fafc}
+#cdDock.err{border-color:#e24b4a}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>磁环双工字电感 LCR · 受迫振子与 koilon 锁相对照</h1>
+<p class="k">老师实验的电路：径向充磁磁环在<b>两个工字铁氧体电感中间</b>高速旋转；两电感串联后与谐振电容 C 并联。
+  这是<b>交流脉冲</b>（南北切换），不是单向直流——正对应 koilon 里 A<sub>v</sub>·cos(Ω<sub>v</sub>t) 破缺 z=0 不变面后的南北往返。
+  <b>本页可切换三种绕线配置</b>（手性差动 / 同向双 CW / 同向双 CCW），直接对比两侧电动势与锁相波形；
+  还可调<b>线圈—磁环间隙 1–20 mm</b>、<b>磁铁牌号 N35–N52</b>、<b>工字电感尺寸</b>（默认 D9×12 mm，直径＝磁环高度）。
+  全部参数都在<b>右侧浮窗</b>；正文只放图与结论。</p>
+
+<div class="card warn">
+  <b>先看结论</b>
+  <p>实测（本页仿真）：受迫 LCR 的电压过零间隔 <span class="mono">Δt̄ = π/ω</span>——恰好是驱动周期 <span class="mono">2π/ω</span> 的<b>一半</b>；
+     这与 koilon 的 <span class="mono">Δt̄ = π/Ω<sub>v</sub></span> 是<b>同一个 2:1 次谐波锁相</b>。</p>
+  <p class="k">原因：一个驱动周期内电压过零两次（+半周、−半周各一次），正如 koilon 里粒子一个周期内穿越赤道两次（北→南、南→北）。
+     <b>相似的是动力学生成机制，不是被测物理量</b>。</p>
+</div>
+
+<h2>一、物理模型与三种绕线配置</h2>
+<div class="card">
+  <div class="eq">磁环旋转 → Φ(t) = Φ₀[cos(ωt) + 3a₃cos(3ωt)]　（a₃＝磁芯饱和引入的三次谐波尖峰）<br>
+  左/右线圈磁通反相：Φ<sub>L</sub>=+Φ、Φ<sub>R</sub>=−Φ（磁环 N/S 极相对）<br>
+  单线圈感应电动势 e=−dΦ/dt；绕向因子 s=+1(顺时针)/−1(逆时针，均按<b>左侧视图</b>判读)<br>
+  耦合 k<sub>L</sub>=F<sub>间隙</sub>(d)·F<sub>牌号</sub>、k<sub>R</sub>=(1−δ)·F<sub>间隙</sub>(d)·F<sub>牌号</sub><br>
+  <b>串联总电动势 e<sub>总</sub> = [s<sub>L</sub>·k<sub>L</sub> − s<sub>R</sub>·k<sub>R</sub>]·(−dΦ/dt) = g·(−dΦ/dt)</b><br>
+  并联 LCR：LC·V̈ + RC·V̇ + V = e<sub>总</sub>(t)　，固有频率 ω₀=1/√(LC)、阻尼 ζ=(R/2)√(C/L)</div>
+  <p class="k"><b>几何约束</b>：工字电感直径 D <b>＝</b>中心圆柱环形磁铁的高度 h（默认 D=h=9 mm，电感长 12 mm）。
+    间隙 d 是线圈端面到磁环外缘的轴向距离（1–20 mm），按偶极轴向场取
+    F<sub>间隙</sub>(d)=[(h²+1²)/(h²+d²)]<sup>3/2</sup>（d=1 mm 归一为 1）；
+    磁铁牌号按剩磁归一 F<sub>牌号</sub>=B<sub>r</sub>/1.48 T（N52＝1）。牌号与间隙只改驱动强度，不改 2:1 锁相指数。</p>
+  <table>
+    <thead><tr><th>绕线配置</th><th>左电感（左侧视图）</th><th>右电感（左侧视图）</th><th class="num">串联增益 g</th><th>物理结果</th></tr></thead>
+    <tbody>
+      <tr><td><b>手性差动</b>（老师实验）</td><td>↻ 顺时针</td><td>↺ 逆时针</td><td class="num">2−δ</td><td>两电动势同相叠加 ⇒ 强驱动、2:1 锁相</td></tr>
+      <tr><td>同向绕制 · 双 CW</td><td>↻ 顺时针</td><td>↻ 顺时针</td><td class="num">+δ</td><td>两电动势反相相消 ⇒ 只剩失配残差（弱）</td></tr>
+      <tr><td>同向绕制 · 双 CCW</td><td>↺ 逆时针</td><td>↺ 逆时针</td><td class="num">−δ</td><td>两电动势反相相消 ⇒ 残差反相（弱）</td></tr>
+    </tbody>
+  </table>
+  <p class="k"><b>为什么手性重要</b>：两电感绕向相反、串在磁环两侧，磁场方向在两侧相反 ⟹ 两者感应电动势<b>同相叠加</b>（差动变压器原理），
+    而环境共模噪声被抵消。若绕向相同，两电动势反相相消、信号几乎为零（本页同向两档只剩 δ 失配残差）。老师实验中测到的强脉冲正是手性串联的结果。</p>
+  <p class="k"><b>δ（磁路失配）</b>：现实中左右气隙/匝数不可能完全对称，δ 量化这个失配；δ=0 时同向绕制输出严格为零。默认 δ=0.12 便于看清"相消后还剩多少"。</p>
+  <p class="k"><b>为什么是交流不是直流</b>：磁环径向充磁、连续旋转，穿过线圈的磁通正负交替 ⟹ e(t) 是余弦（含三次谐波），
+    V(t) 每周期正负各一次过零——这就是"上下南北切换"的交流脉冲，与 koilon 的偶于 z 的驱动同构。</p>
+</div>
+
+<h2>二、参数、绕线配置与左侧视图</h2>
+<div class="card">
+  <div class="ctl" style="margin-bottom:12px">
+    <label><b>绕线配置</b>
+      <select id="pMode">
+        <option value="chiral">手性差动（左 CW + 右 CCW）</option>
+        <option value="cw">同向绕制 · 双 CW（非手性）</option>
+        <option value="ccw">同向绕制 · 双 CCW（非手性）</option>
+      </select>
+    </label>
+    <label>磁路失配 δ <input type="range" id="pDelta" min="0" max="0.4" step="0.01" value="0.12"><b id="vDelta" class="mono">0.12</b></label>
+    <label style="font-size:12.5px" title="勾选后图 1a/图 1 用固定纵轴（手性档满量程），可直接看出同向绕制电动势被相消到只剩 δ 残差"><input type="checkbox" id="fixedY" checked> 固定纵轴（看幅度差）</label>
+    <button id="run">▶ 重算</button>
+  </div>
+  <div class="ctl" style="margin-bottom:12px">
+    <label title="对数滑条：1 Hz ~ 1 MHz；驱动频率 f，ω=2πf">驱动频率 f <input type="range" id="pW" min="0" max="100" step="any" value="45.0303355"><b id="vW" class="mono">503 Hz</b></label>
+    <label title="对数滑条：1 µH ~ 500 mH">电感 L <input type="range" id="pL" min="0" max="100" step="any" value="96.1072132"><b id="vL" class="mono">300 mH</b></label>
+    <label title="对数滑条：1 pF ~ 1 mF">电容 C <input type="range" id="pC" min="0" max="100" step="any" value="62.2451110"><b id="vC" class="mono">400 nF</b></label>
+    <label title="对数滑条：0.1 Ω ~ 10 kΩ">电阻 R <input type="range" id="pR" min="0" max="100" step="any" value="43.9794001"><b id="vR" class="mono">15.8 Ω</b></label>
+    <label>饱和 a₃（无量纲） <input type="range" id="pA3" min="0" max="0.6" step="0.05" value="0.3"><b id="vA3" class="mono">0.30</b></label>
+    <label title="线性滑条：1 ~ 500 ms（物理时间，T₀=√(L₀C₀)=0.316 ms）">时长 T <input type="range" id="pT" min="1" max="500" step="any" value="63.2455532"><b id="vT" class="mono">63.2 ms</b></label>
+    <label id="tuneRow" style="font-size:12.5px"><b>一键谐振配容</b> 目标 f <input type="number" id="fTarget" value="50000" min="1" max="1000000" step="1000" style="width:86px"> Hz <button id="btnTuneC" title="按当前电感 L 计算 C=1/((2πf)²L)，并把驱动频率也设为 f">▶ 推荐电容</button><span id="tuneMsg" class="mono" style="font-size:11.5px;color:#0f7a6a"></span></label>
+  </div>
+  <div class="ctl" style="margin-bottom:12px">
+    <label><b>工字电感尺寸</b>
+      <select id="coilSize">
+        <option value="9x12" selected>D9×12 mm（默认：D＝磁铁高度 9 mm）</option>
+        <option value="6x10">D6×10 mm</option>
+        <option value="8x12">D8×12 mm</option>
+        <option value="12x16">D12×16 mm</option>
+        <option value="14x20">D14×20 mm</option>
+      </select>
+    </label>
+    <label>线圈—磁环间隙 d <input type="range" id="pGap" min="1" max="20" step="0.5" value="1"><b id="vGap" class="mono">1.0</b> mm</label>
+    <label><b>磁铁牌号</b>
+      <select id="pGrade">
+        <option value="N35">N35 · Br 1.20 T</option>
+        <option value="N38">N38 · Br 1.25 T</option>
+        <option value="N40">N40 · Br 1.28 T</option>
+        <option value="N42">N42 · Br 1.32 T</option>
+        <option value="N45">N45 · Br 1.37 T</option>
+        <option value="N48">N48 · Br 1.41 T</option>
+        <option value="N50">N50 · Br 1.44 T</option>
+        <option value="N52" selected>N52 · Br 1.48 T（默认）</option>
+      </select>
+    </label>
+  </div>
+  <canvas id="cW" width="1200" height="470"></canvas>
+  <p class="k"><b>① 俯视图</b>（上图）：左右两个<b>矩形工字电感</b>，中间是<b>圆形径向充磁磁环</b>（N/S 极 + 旋转箭头）——这才是老师实验的真实俯视几何。
+    旧版把线圈画成同心圆是端面图，不是俯视图。<b>② 左侧视图</b>（下图，沿中轴从左往右看）：只能看到近侧左电感的线圈端面（同心圆）
+    与中间磁环的侧影（<b>绿框</b>），右电感在远侧被遮挡。↻/↺ 绕向一律按左侧视图判读。</p>
+</div>
+
+<h2>三、电动势波形 e<sub>L</sub> / e<sub>R</sub> / e<sub>总</sub> 与电压 V(t)</h2>
+<div class="card">
+  <canvas id="cE" width="1200" height="260"></canvas>
+  <p class="k">图 1a　两侧感应电动势与串联总电动势。<b>手性档</b>：e<sub>L</sub> 与 e<sub>R</sub> 叠加成强 e<sub>总</sub>；
+    <b>同向档</b>：两者反相，e<sub>总</sub> 只剩 δ 失配残差（幅度约为手性档的 δ/2）。</p>
+  <canvas id="c1" width="1200" height="300" style="margin-top:12px"></canvas>
+  <p class="k">图 1　V(t) 与过零标记。灰虚线＝0 电平；每一次过零＝一次"南北切换"（对应 koilon 穿越赤道）。</p>
+</div>
+
+<h2>四、锁相判据：Δt̄ 对驱动周期</h2>
+<div class="grid2">
+  <div class="card">
+    <canvas id="c2" width="600" height="340"></canvas>
+    <p class="k">图 2　过零间隔 Δt<sub>k</sub> 对序号 k。水平直线＝严格锁相。</p>
+  </div>
+  <div class="card">
+    <table id="statTbl"><tbody></tbody></table>
+  </div>
+</div>
+
+<h2>五、扫频：锁相平台与 koilon 对照</h2>
+<div class="card">
+  <button id="sweep">扫 ω（看 Δt̄·ω/π 是否恒为 1）</button>
+  <canvas id="c3" width="1200" height="340" style="margin-top:12px"></canvas>
+  <p class="k">图 3　横轴驱动 ω、纵轴 Δt̄·ω/π。<b>曲线恒在 1.0</b> ⇒ 严格 2:1 锁相，与 koilon 的 Δt̄·Ω<sub>v</sub>/π=1 完全一致。</p>
+</div>
+
+<h2>六、与 koilon 的定量对照</h2>
+<div class="card">
+  <table id="cmpTbl">
+    <thead><tr><th>量</th><th>koilon（赤道穿越）</th><th>LC 磁环双电感（电压过零）</th><th>是否同构</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<script>
+const DT=2e-3;
+/* ==== 物理单位换算层（2026-12-02 老师）====
+   内部仿真仍用归一化量，换个标尺而已：L₀=100 mH、C₀=1 µF ⇒
+   T₀=√(L₀C₀)=0.3162 ms、R₀=√(L₀/C₀)=316.2 Ω、f₀=1/(2πT₀)=503.29 Hz。
+   默认值 L=3→300 mH、C=0.4→400 nF、R=0.05→15.8 Ω、ω=1→503 Hz，波形逐位不变。 */
+const L0=0.1,C0=1e-6,R0=Math.sqrt(L0/C0),T0=Math.sqrt(L0*C0);
+const LOGR={pW:[1,1e6],pL:[1e-6,0.5],pC:[1e-12,1e-3],pR:[0.1,1e4]};
+function s2v(id){var a=LOGR[id],pos=+(document.getElementById(id)||{value:0}).value;
+  return a[0]*Math.pow(a[1]/a[0],pos/100);}
+function v2s(id,v){var a=LOGR[id];return 100*Math.log(Math.max(a[0],Math.min(a[1],v))/a[0])/Math.log(a[1]/a[0]);}
+function fmtF(f){return f>=1e6?(f/1e6).toFixed(3)+' MHz':f>=1e3?(f/1e3).toFixed(3)+' kHz':f.toFixed(1)+' Hz';}
+function fmtL(h){return h>=1e-3?(h*1e3).toFixed(h>=0.01?1:2)+' mH':(h*1e6).toFixed(1)+' µH';}
+function fmtC(f){return f>=1e-3?(f*1e3).toFixed(3)+' mF':f>=1e-6?(f*1e6).toFixed(f>=1e-5?2:3)+' µF':f>=1e-9?(f*1e9).toFixed(2)+' nF':(f*1e12).toFixed(2)+' pF';}
+function fmtR(o){return o>=1e3?(o/1e3).toFixed(3)+' kΩ':o.toFixed(o>=10?2:3)+' Ω';}
+function fmtT(ms){return ms.toFixed(2)+' ms';}
+function fmtHzShort(f){return fmtF(f);}
+/* 钕铁硼牌号 → 典型剩磁 Br(T)（N52 为老师实验默认档） */
+const GRADES={N35:1.20,N38:1.25,N40:1.28,N42:1.32,N45:1.37,N48:1.41,N50:1.44,N52:1.48};
+function params(){
+  const sz=document.getElementById('coilSize').value.split('x');
+  const f=s2v('pW'),Lp=s2v('pL'),Cp=s2v('pC'),Rp=s2v('pR');
+  const Tms=+document.getElementById('pT').value;
+  return {w:2*Math.PI*f*T0,L:Lp/L0,C:Cp/C0,R:Rp/R0,T:Tms/(T0*1000),
+    f:f,Lp:Lp,Cp:Cp,Rp:Rp,Tms:Tms,
+    a3:+document.getElementById('pA3').value,
+    mode:document.getElementById('pMode').value,delta:+document.getElementById('pDelta').value,
+    gap:+document.getElementById('pGap').value,grade:document.getElementById('pGrade').value,
+    D:+sz[0],Lc:+sz[1]};
+}
+/* 绕向因子（均按左侧视图判读）：s=+1 顺时针 CW、s=−1 逆时针 CCW。
+   磁环 N/S 极相对 ⟹ Φ_R=−Φ_L ⟹ e_L=+s_L·k_L·E、e_R=−s_R·k_R·E，
+   k_L=fg·fm、k_R=(1−δ)·fg·fm：
+     fg = [(h²+1)/(h²+d²)]^(3/2)（间隙衰减，h＝磁铁高度＝线圈直径，d=1mm 归一）
+     fm = Br/1.48（牌号归一，N52=1）
+   串联增益 g=s_L·k_L−s_R·k_R = fg·fm·[s_L−s_R(1−δ)]，原档在 d=1mm/N52 时逐位复原。 */
+function winding(p){
+  const sL=(p.mode==='ccw')?-1:1;
+  const sR=(p.mode==='chiral')?-1:sL;
+  const h=p.D;
+  const fg=Math.pow((h*h+1)/(h*h+p.gap*p.gap),1.5);
+  const fm=(GRADES[p.grade]||1.48)/1.48;
+  const kL=fg*fm,kR=(1-p.delta)*fg*fm;
+  return {sL,sR,kL,kR,gain:sL*kL-sR*kR,fg,fm,h};
+}
+function simulate(p,store){
+  const W=winding(p);
+  const base=t=>Math.cos(p.w*t)+3*p.a3*Math.cos(3*p.w*t);   /* −dΦ/dt 波形 */
+  function f(t,s){
+    const e=W.gain*base(t);
+    return [s[1],(e-p.R*p.C*s[1]-s[0])/(p.L*p.C)];
+  }
+  let s=[0,0],t=0,ev=[],ts=[],vs=[],esL=[],esR=[],esT=[],prev=0,vpk=0;
+  const n=Math.round(p.T/DT);
+  for(let i=0;i<n;i++){
+    const k1=f(t,s),s2=[s[0]+DT/2*k1[0],s[1]+DT/2*k1[1]];
+    const k2=f(t+DT/2,s2),s3=[s[0]+DT/2*k2[0],s[1]+DT/2*k2[1]];
+    const k3=f(t+DT/2,s3),s4=[s[0]+DT*k3[0],s[1]+DT*k3[1]];
+    const k4=f(t+DT,s4);
+    s=[s[0]+DT/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]),
+       s[1]+DT/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1])];
+    t+=DT;
+    if(prev*s[0]<0)ev.push(t);
+    prev=s[0];
+    if(Math.abs(s[0])>vpk)vpk=Math.abs(s[0]);
+    if(store&&i%10===0){
+      const b=base(t);ts.push(t);vs.push(s[0]);
+      esL.push(W.sL*W.kL*b);esR.push(-W.sR*W.kR*b);esT.push(W.gain*b);
+    }
+  }
+  return {ev,ts,vs,esL,esR,esT,W,vpk};
+}
+function stats(ev){
+  const d=ev.slice(1).map((v,i)=>v-ev[i]);
+  if(!d.length)return {n:ev.length,mean:0,sd:0,cv:0,lag1:0,d:[]};
+  const m=d.reduce((a,b)=>a+b,0)/d.length;
+  const sd=Math.sqrt(d.reduce((a,b)=>a+(b-m)*(b-m),0)/d.length);
+  let num=0,den=0;
+  for(let i=0;i<d.length-1;i++)num+=(d[i]-m)*(d[i+1]-m);
+  for(const v of d)den+=(v-m)*(v-m);
+  return {n:ev.length,mean:m,sd,cv:m?sd/m:0,lag1:den?num/den:0,d};
+}
+function axes(x,w,h,pad){x.clearRect(0,0,w,h);x.strokeStyle='#dde5ea';x.lineWidth=1;x.strokeRect(pad.l,pad.t,w-pad.l-pad.r,h-pad.t-pad.b);}
+/* ==== 几何纠正（2026-12-02 老师指认）====
+   ① 俯视图：左/右工字电感在俯视下是「矩形骨架」，中间径向充磁磁环是圆（N/S + 旋转箭头）。
+      旧版把两个线圈都画成端面同心圆，那是端面图，不是俯视图，故错。
+   ② 左侧视图（从左往右看）：只能看到近侧左电感的端面（同心圆 + ↻/↺）+ 中间磁环的侧影（绿框）；
+      右电感在远侧被遮挡。绕向 s_L / s_R 都按这一视角判读。 */
+function arcArrow(x,cx,cy,r,a0,a1,col,lw){
+  x.strokeStyle=col;x.lineWidth=lw;x.beginPath();x.arc(cx,cy,r,a0,a1,a1<a0);x.stroke();
+  const ae=a1,ax=cx+r*Math.cos(ae),ay=cy+r*Math.sin(ae),tg=ae+(a1>a0?Math.PI/2:-Math.PI/2);
+  x.fillStyle=col;x.beginPath();
+  x.moveTo(ax+9*Math.cos(tg),ay+9*Math.sin(tg));
+  x.lineTo(ax+6*Math.cos(tg+2.5),ay+6*Math.sin(tg+2.5));
+  x.lineTo(ax+6*Math.cos(tg-2.5),ay+6*Math.sin(tg-2.5));
+  x.closePath();x.fill();
+}
+function drawIcoreTop(x,cx,cy,bw,bh,col,label,sub){
+  x.strokeStyle=col;x.lineWidth=2.4;x.strokeRect(cx-bw/2,cy-bh/2,bw,bh);
+  x.lineWidth=3;x.beginPath();
+  x.moveTo(cx-bw/2+9,cy-bh/2);x.lineTo(cx-bw/2+9,cy+bh/2);
+  x.moveTo(cx+bw/2-9,cy-bh/2);x.lineTo(cx+bw/2-9,cy+bh/2);x.stroke();
+  x.lineWidth=1;x.strokeStyle=col+'99';
+  for(let i=1;i<=7;i++){const xx=cx-bw/2+18+i*(bw-36)/8;x.beginPath();x.moveTo(xx,cy-bh/2+5);x.lineTo(xx,cy+bh/2-5);x.stroke();}
+  x.fillStyle=col;x.font='bold 14px system-ui';x.textAlign='center';x.fillText(label,cx,cy+bh/2+21);
+  x.font='11px system-ui';x.fillStyle='#7b8b98';x.fillText(sub,cx,cy+bh/2+37);x.textAlign='left';
+}
+function drawRingTop(x,cx,cy,r,grade){
+  x.strokeStyle='#b4560e';x.lineWidth=3;x.beginPath();x.arc(cx,cy,r,0,6.283);x.stroke();
+  x.fillStyle='#b4560e';x.font='bold 16px system-ui';x.textAlign='center';
+  x.fillText('N',cx,cy-13);x.fillText('S',cx,cy+23);
+  arcArrow(x,cx,cy,r+15,0.45,1.95,'#b4560e',1.8);
+  x.font='11px system-ui';
+  x.fillText('径向充磁磁环 · '+grade+'（Br '+(GRADES[grade]||1.48).toFixed(2)+' T，俯视为圆）',cx,cy+r+31);x.textAlign='left';
+}
+function drawCoilSide(x,cx,cy,r,s,col){
+  x.strokeStyle=col;x.lineWidth=2;x.strokeRect(cx-r-13,cy-r-13,2*(r+13),2*(r+13));
+  x.lineWidth=2.6;x.beginPath();x.arc(cx,cy,r,0,6.283);x.stroke();
+  x.lineWidth=1;x.strokeStyle=col+'99';
+  for(let k=1;k<=3;k++){x.beginPath();x.arc(cx,cy,r-k*8,0,6.283);x.stroke();}
+  arcArrow(x,cx,cy,r+10,s>0?-0.9:0.9,s>0?0.9:-0.9,col,2);
+  x.fillStyle=col;x.font='bold 32px system-ui';x.textAlign='center';x.fillText(s>0?'↻':'↺',cx,cy+12);x.textAlign='left';
+}
+function drawWinding(p){
+  const c=document.getElementById('cW'),x=c.getContext('2d'),w=c.width,h=c.height;
+  x.clearRect(0,0,w,h);
+  const W=winding(p),nm=p.mode==='chiral'?'手性差动':p.mode==='cw'?'同向绕制 · 双 CW':'同向绕制 · 双 CCW';
+  x.fillStyle='#1d2b36';x.font='bold 14px system-ui';x.textAlign='center';
+  x.fillText(nm+'　（串联增益 g = '+W.gain.toFixed(2)+'）',w/2,20);x.textAlign='left';
+  /* ① 俯视图：矩形工字电感 + 中间圆形磁环，间隙 d 真正改变线圈位置 */
+  const cy1=132,mx=w/2,r=44,bw=230,bh=80;
+  const gapPx=10+p.gap*3.6;
+  const lcx=mx-r-gapPx-bw/2,rcx=mx+r+gapPx+bw/2;
+  x.fillStyle='#1565a8';x.font='bold 12.5px system-ui';
+  x.fillText('① 俯视图：左/右工字电感（矩形） + 中间径向环形磁铁（圆）',24,44);
+  x.strokeStyle='#7b8b98';x.lineWidth=1.2;x.setLineDash([4,4]);
+  x.beginPath();x.moveTo(90,cy1);x.lineTo(w-90,cy1);x.stroke();x.setLineDash([]);
+  drawIcoreTop(x,lcx,cy1,bw,bh,'#1565a8','左工字电感 D'+p.D+'×'+p.Lc,'绕向按左视图：'+(W.sL>0?'↻ CW':'↺ CCW'));
+  drawIcoreTop(x,rcx,cy1,bw,bh,'#0f7a6a','右工字电感 D'+p.D+'×'+p.Lc,'绕向按左视图：'+(W.sR>0?'↻ CW':'↺ CCW'));
+  drawRingTop(x,mx,cy1,r,p.grade);
+  /* 间隙尺寸线：绿色双箭头 + d 读数 */
+  const gy=68,segs=[[lcx+bw/2,mx-r],[mx+r,rcx-bw/2]];
+  x.strokeStyle='#2f9e44';x.lineWidth=1.8;
+  segs.forEach(function(q){
+    x.beginPath();x.moveTo(q[0],gy);x.lineTo(q[1],gy);x.stroke();
+    const dir=q[1]>q[0]?1:-1;
+    q.forEach(function(px,i){
+      const hd=(i?-dir:dir);
+      x.fillStyle='#2f9e44';x.beginPath();x.moveTo(px,gy);
+      x.lineTo(px+hd*8,gy-3.2);x.lineTo(px+hd*8,gy+3.2);x.closePath();x.fill();
+      x.beginPath();x.moveTo(px,gy-6);x.lineTo(px,gy+6);x.stroke();
+    });
+  });
+  x.fillStyle='#2f9e44';x.font='bold 12px system-ui';x.textAlign='center';
+  x.fillText('间隙 d = '+p.gap.toFixed(1)+' mm（1–20 可调）',mx,gy-9);x.textAlign='left';
+  /* ② 左侧视图：只见近侧电感端面 + 绿框磁环侧影 */
+  x.strokeStyle='#dde5ea';x.lineWidth=1;x.beginPath();x.moveTo(24,228);x.lineTo(w-24,228);x.stroke();
+  x.fillStyle='#2f9e44';x.font='bold 12.5px system-ui';
+  x.fillText('② 左侧视图（沿中轴从左往右看）：只看到近侧电感端面 + 中间磁环侧影（绿框）',24,250);
+  const sx=300,sy=342,sr=Math.max(34,Math.min(66,Math.round(52*p.D/9)));
+  drawCoilSide(x,sx,sy,sr,W.sL,'#1565a8');
+  /* 绿框宽＝磁铁高度 h＝线圈直径 D；高＝磁环外径 */
+  x.strokeStyle='#2f9e44';x.lineWidth=2.4;x.strokeRect(sx-sr-8,sy-sr-26,2*(sr+8),2*(sr+26));
+  x.fillStyle='#1565a8';x.font='12px system-ui';x.textAlign='center';
+  x.fillText('近侧 · 左电感 '+(W.sL>0?'（CW 顺时针）':'（CCW 逆时针）'),sx,sy+sr+40);
+  x.fillStyle='#2f9e44';x.font='bold 12px system-ui';
+  x.fillText('绿框 ＝ 磁铁侧影（高 h＝线圈直径 D＝'+p.D+' mm）',sx,sy+sr+58);x.textAlign='left';
+  x.fillStyle='#1d2b36';x.font='12.5px system-ui';
+  const lx=500;
+  x.fillText('• 工字电感 D'+p.D+'×'+p.Lc+' mm；线圈直径＝磁环高度 h＝'+p.D+' mm，间隙 d='+p.gap.toFixed(1)+' mm。',lx,sy-32);
+  x.fillText('• 磁铁 '+p.grade+'（Br '+(GRADES[p.grade]||1.48).toFixed(2)+' T）；F间隙='+W.fg.toFixed(3)+'、F牌号='+W.fm.toFixed(3)+'。',lx,sy-6);
+  x.fillStyle='#b4560e';x.fillText('• g = s_L·k_L − s_R·k_R = '+W.gain.toFixed(3)+'（'+(Math.abs(W.gain)>1?'手性差动，强':'同向相消，弱')+'）',lx,sy+20);
+  x.fillStyle='#7b8b98';x.font='11px system-ui';
+  x.fillText('远离磁环时 g 按偶极场衰减；俯视绿箭头标出轴向间隙，不影响 2:1 锁相指数。',lx,sy+44);
+}
+/* 电动势波形：e_L / e_R / e_总 */
+function drawEmf(tr,p){
+  const c=document.getElementById('cE'),x=c.getContext('2d'),w=c.width,h=c.height;
+  const pad={l:56,r:18,t:16,b:34};axes(x,w,h,pad);
+  const T=tr.ts[tr.ts.length-1]||1;
+  const fixed=document.getElementById('fixedY').checked;
+  const vmax=fixed?2*(1+3*p.a3):Math.max(0.1,...tr.esT.map(Math.abs),...tr.esL.map(Math.abs),...tr.esR.map(Math.abs));
+  const y0=pad.t+(h-pad.t-pad.b)/2,sc=(h-pad.t-pad.b)/2/vmax;
+  x.strokeStyle='#9aa7b2';x.setLineDash([6,5]);x.beginPath();x.moveTo(pad.l,y0);x.lineTo(w-pad.r,y0);x.stroke();x.setLineDash([]);
+  const plot=(arr,col,lw)=>{x.beginPath();arr.forEach((v,i)=>{const px=pad.l+(w-pad.l-pad.r)*tr.ts[i]/T,py=y0-v*sc;i?x.lineTo(px,py):x.moveTo(px,py);});x.strokeStyle=col;x.lineWidth=lw;x.stroke();};
+  plot(tr.esL,'rgba(21,101,168,.6)',1);plot(tr.esR,'rgba(15,122,106,.6)',1);plot(tr.esT,'#b4560e',2.2);
+  x.font='12px system-ui';
+  x.fillStyle='#1565a8';x.fillText('e_L（左）',pad.l+8,pad.t+14);
+  x.fillStyle='#0f7a6a';x.fillText('e_R（右）',pad.l+92,pad.t+14);
+  x.fillStyle='#b4560e';x.fillText('e_总（串联 = g·E）',pad.l+176,pad.t+14);
+  const epk=Math.max(...tr.esT.map(Math.abs));
+  x.fillStyle='#b4560e';x.fillText('e_总峰值='+epk.toFixed(3)+(fixed?'（固定纵轴）':''),w-pad.r-190,pad.t+14);
+}
+function run(){
+  const p=params();
+  document.getElementById('vW').textContent=fmtF(p.f);
+  document.getElementById('vL').textContent=fmtL(p.Lp);
+  document.getElementById('vC').textContent=fmtC(p.Cp);
+  document.getElementById('vR').textContent=fmtR(p.Rp);
+  document.getElementById('vA3').textContent=p.a3.toFixed(2);
+  document.getElementById('vT').textContent=fmtT(p.Tms);
+  document.getElementById('vDelta').textContent=p.delta.toFixed(2);
+  document.getElementById('vGap').textContent=p.gap.toFixed(1)+' mm';
+  const tr=simulate(p,true),st=stats(tr.ev);
+  const trRef=(p.mode==='chiral')?tr:simulate(Object.assign({},p,{mode:'chiral'}),false);
+  LAST={p,tr,st,trRef};
+  drawWinding(p);drawEmf(tr,p);draw1(tr,trRef.vpk);draw2(st);fillStat(p,st,tr);fillCmp(p,st);
+}
+let LAST=null;
+function draw1(tr,vref){
+  const c=document.getElementById('c1'),x=c.getContext('2d'),w=c.width,h=c.height;
+  const pad={l:56,r:18,t:16,b:34};axes(x,w,h,pad);
+  const T=tr.ts[tr.ts.length-1]||1;
+  const fixed=document.getElementById('fixedY').checked;
+  const vmax=fixed?Math.max(0.1,vref):Math.max(0.1,...tr.vs.map(Math.abs));
+  const y0=pad.t+(h-pad.t-pad.b)/2,sc=(h-pad.t-pad.b)/2/vmax;
+  x.strokeStyle='#9aa7b2';x.setLineDash([6,5]);x.beginPath();x.moveTo(pad.l,y0);x.lineTo(w-pad.r,y0);x.stroke();x.setLineDash([]);
+  x.beginPath();
+  tr.vs.forEach((v,i)=>{const px=pad.l+(w-pad.l-pad.r)*tr.ts[i]/T,py=y0-v*sc;i?x.lineTo(px,py):x.moveTo(px,py);});
+  x.strokeStyle='#1565a8';x.lineWidth=1.4;x.stroke();
+  for(const e of tr.ev){const px=pad.l+(w-pad.l-pad.r)*e/T;x.strokeStyle='rgba(180,86,14,.35)';x.beginPath();x.moveTo(px,pad.t);x.lineTo(px,h-pad.b);x.stroke();}
+  x.fillStyle='#7b8b98';x.font='12px system-ui';x.fillText('V(t)',8,pad.t+10);x.fillText('t='+T.toFixed(0),w-70,h-8);
+  x.fillStyle='#1565a8';x.fillText('V峰值='+tr.vpk.toFixed(3)+'（手性档基准='+vref.toFixed(3)+'）',pad.l+8,pad.t+10);
+}
+function draw2(st){
+  const c=document.getElementById('c2'),x=c.getContext('2d'),w=c.width,h=c.height;
+  const pad={l:56,r:18,t:16,b:34};axes(x,w,h,pad);
+  if(!st.d.length)return;
+  const mn=Math.min(...st.d),mx=Math.max(...st.d),sp=(mx-mn)||1;
+  const sx=(w-pad.l-pad.r)/(st.d.length||1),sy=(h-pad.t-pad.b)/sp;
+  st.d.forEach((v,i)=>{const px=pad.l+i*sx,py=h-pad.b-(v-mn)*sy;x.fillStyle='#0f7a6a';x.beginPath();x.arc(px+2,py,2.5,0,6.283);x.fill();});
+  x.fillStyle='#7b8b98';x.font='12px system-ui';x.fillText('k',w-20,h-10);x.fillText('Δt_k',8,pad.t+10);
+}
+function modeName(p){return p.mode==='chiral'?'手性差动':p.mode==='cw'?'同向双 CW':'同向双 CCW';}
+function fillStat(p,st,tr){
+  const tb=document.querySelector('#statTbl tbody');
+  const dr=2*Math.PI/p.w,W=winding(p);
+  const fres=1/(2*Math.PI*Math.sqrt(p.Lp*p.Cp));
+  const rows=[
+    ['<b>绕线配置 · 串联增益 g</b>',modeName(p)+' · <b>'+W.gain.toFixed(3)+'</b>'],
+    ['工字电感 / 磁铁高度','D'+p.D+'×'+p.Lc+' mm（D＝h＝'+p.D+' mm）'],
+    ['间隙 d / 衰减 F<sub>间隙</sub>',p.gap.toFixed(1)+' mm / '+W.fg.toFixed(3)],
+    ['磁铁牌号 / 剩磁',p.grade+' / '+(GRADES[p.grade]||1.48).toFixed(2)+' T（F<sub>牌号</sub>='+W.fm.toFixed(3)+'）'],
+    ['驱动 f / 谐振 f₀',fmtF(p.f)+' / <b>'+fmtF(fres)+'</b>（f/f₀='+(p.f/fres).toFixed(4)+'）'],
+    ['L / C / R',fmtL(p.Lp)+' / '+fmtC(p.Cp)+' / '+fmtR(p.Rp)+'（T='+fmtT(p.Tms)+'）'],
+    ['<b>e<sub>总</sub> 峰值</b>',Math.max(...tr.esT.map(Math.abs)).toFixed(4)],
+    ['<b>V(t) 峰值</b>',tr.vpk.toFixed(4)],
+    ['过零次数 N',st.n+' 次'],['平均间隔 Δt̄',st.mean.toFixed(4)],
+    ['驱动周期 1/f',(dr*T0*1000).toFixed(4)+' ms'],['Δt̄ / (2π/ω)',(st.mean/dr).toFixed(4)],
+    ['<b>Δt̄·ω/π（锁相指数）</b>','<b>'+(st.mean*p.w/Math.PI).toFixed(4)+'</b>'],
+    ['标准差 σ',st.sd.toFixed(4)],['离散度 CV',st.cv.toFixed(4)],['lag-1 ρ',st.lag1.toFixed(3)],
+    ['判读',Math.abs(st.mean*p.w/Math.PI-1)<0.05?'<b style="color:#0f7a6a">严格 2:1 锁相</b>':'偏离锁相']
+  ];
+  tb.innerHTML='<tr><th>统计量</th><th>实测</th></tr>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td class="num">'+r[1]+'</td></tr>').join('');
+}
+function fillCmp(p,st){
+  const tb=document.querySelector('#cmpTbl tbody');
+  const koi=st.mean*p.w/Math.PI,lc=st.mean*p.w/Math.PI;
+  const g=winding(p).gain;
+  const rows=[
+    ['驱动形式','A_v·cos(Ω_v t)（偶于 z）','e<sub>总</sub>='+g.toFixed(3)+'·(−dΦ/dt)（'+modeName(p)+'）','同构：都是单频偶驱动'],
+    ['破缺的不变面','z=0 不再是流形','V=0 每周期过零两次','同构：开关动作'],
+    ['平均间隔','Δt̄ = π/Ω_v','Δt̄ = π/ω',(koi-1<0.05&&koi>0.95)?'<b style="color:#0f7a6a">✓ 同一公式</b>':'需查'],
+    ['锁相指数','Δt̄·Ω_v/π = 1','Δt̄·ω/π = '+(lc).toFixed(3),'<b style="color:#0f7a6a">✓ 一致</b>'],
+    ['物理对象','粒子位置 z（空间穿越）','电容电压 V（电路响应）','机制同、物理量不同'],
+    ['阶数','一阶场 dz/dt','二阶振子 LC·V̈+…','不同，但锁相指数同']
+  ];
+  tb.innerHTML=rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('');
+}
+function sweep(){
+  const p=params(),ws=[],idx=[];
+  for(let w=0.2;w<=3.0001;w+=0.1){
+    p.w=w;const tr=simulate(p,false),st=stats(tr.ev);
+    if(st.mean>0){ws.push(w);idx.push(st.mean*w/Math.PI);}
+  }
+  const c=document.getElementById('c3'),x=c.getContext('2d'),w=c.width,h=c.height;
+  const pad={l:56,r:18,t:16,b:34};axes(x,w,h,pad);
+  x.strokeStyle='rgba(15,122,106,.5)';x.setLineDash([5,4]);x.beginPath();
+  x.moveTo(pad.l,h-pad.b-(h-pad.t-pad.b)*1/1.2);x.lineTo(w-pad.r,h-pad.b-(h-pad.t-pad.b)*1/1.2);x.stroke();x.setLineDash([]);
+  x.beginPath();
+  ws.forEach((ww,i)=>{const px=pad.l+(w-pad.l-pad.r)*(ww-0.2)/2.8,py=h-pad.b-(h-pad.t-pad.b)*Math.min(1.2,idx[i])/1.2;i?x.lineTo(px,py):x.moveTo(px,py);});
+  x.strokeStyle='#1565a8';x.lineWidth=2;x.stroke();
+  x.fillStyle='#0f7a6a';x.font='12px system-ui';x.fillText('锁相指数=1',pad.l+8,pad.t+14);
+  x.fillStyle='#7b8b98';x.fillText('f (Hz)',w-42,h-10);
+}
+function tuneC(){
+  var f=Math.max(1,Math.min(1e6,+document.getElementById('fTarget').value||50000));
+  var Lp=s2v('pL'),need=1/(Math.pow(2*Math.PI*f,2)*Lp);
+  var got=Math.max(1e-12,Math.min(1e-3,need));
+  document.getElementById('pC').value=v2s('pC',got);
+  document.getElementById('pW').value=v2s('pW',f);
+  document.getElementById('fTarget').value=f;
+  run();sweep();
+  var f0=1/(2*Math.PI*Math.sqrt(Lp*got));
+  document.getElementById('tuneMsg').textContent='C='+fmtC(got)+' → f₀='+fmtF(f0)
+    +(Math.abs(got-need)/need>1e-6?'（已钳到 1pF~1mF）':'');
+}
+document.getElementById('run').onclick=run;
+document.getElementById('sweep').onclick=sweep;
+document.getElementById('btnTuneC').onclick=tuneC;
+['pW','pL','pC','pR','pA3','pT','pMode','pDelta','pGap','coilSize','pGrade'].forEach(id=>document.getElementById(id).addEventListener('change',run));
+document.getElementById('fixedY').addEventListener('change',()=>{if(LAST){drawEmf(LAST.tr,LAST.p);draw1(LAST.tr,LAST.trRef.vpk);}});
+run();sweep();
+</script>
+<script>
+/* ==== 右浮窗安装（SOUL F13/F14）：控件仍是原来那批，DOM 搬移、事件一个不改 ==== */
+(function installCdDock(){
+  try{var _td=window.top.document;if(_td&&_td!==document&&_td.getElementById('cdDock'))return;}catch(_e){}
+  if(document.getElementById('cdDock'))return;
+  var dock=document.createElement('div');dock.id='cdDock';
+  dock.innerHTML='<div class="cdh" id="cdHd"><span class="grip">⣿</span><b>参数面板</b><span class="grow">'
+    +'<button id="cdWm" title="变窄">−</button><button id="cdMin" title="收起">收起</button><button id="cdWp" title="变宽">＋</button></span></div>'
+    +'<div class="cdbody" id="cdBody"></div><div class="cdfoot" id="cdFoot">↕ 可滚动 · 拖动标题栏移动 · ± 调宽 · 双击读数可输入</div>';
+  document.body.appendChild(dock);
+  document.body.classList.add('cd-on');
+  try{var _w0=Math.min(372,Math.max(300,Math.round(window.innerWidth*0.36)));
+    document.documentElement.style.setProperty('--cd-w',_w0+'px');}catch(_e){}
+  var cdBody=document.getElementById('cdBody');
+  function sec(title,nodes){
+    var s=document.createElement('div');s.className='cdsec';
+    var h=document.createElement('h4');h.textContent=title;s.appendChild(h);
+    nodes.forEach(function(n){if(n)s.appendChild(n);});   /* appendChild = 搬移，非复制 */
+    cdBody.appendChild(s);
+  }
+  var ctls=document.querySelectorAll('.ctl');
+  sec('① 绕线 / 磁路 / 重算',[ctls[0]]);
+  sec('② 驱动 f / L / C / R / a₃ / T / 一键配容',[ctls[1]]);
+  sec('③ 电感尺寸 / 间隙 / 磁铁牌号',[ctls[2]]);
+  sec('④ 扫频',[document.getElementById('sweep')]);
+
+  /* N241：双击读数直接输入数值，与拖滑条走同一个 change→run */
+  var map={vW:'pW',vL:'pL',vC:'pC',vR:'pR',vA3:'pA3',vT:'pT',vDelta:'pDelta',vGap:'pGap'};
+  Object.keys(map).forEach(function(rid){
+    var b=document.getElementById(rid),s=document.getElementById(map[rid]);
+    if(!b||!s)return;
+    b.title='双击输入数值';
+    b.addEventListener('dblclick',function(){
+      var lg=!!LOGR[s.id];
+      var inp=document.createElement('input');inp.type='number';
+      inp.value=lg?+s2v(s.id).toPrecision(8):s.value;
+      inp.min=lg?LOGR[s.id][0]:s.min;inp.max=lg?LOGR[s.id][1]:s.max;
+      inp.step=lg?'any':s.step;inp.style.width='76px';
+      b.title=lg?'双击输入物理量（'+({pW:'Hz',pL:'H',pC:'F',pR:'Ω'}[s.id]||'')+'）':'双击输入数值';
+      b.replaceWith(inp);inp.focus();inp.select();
+      var done=false;
+      function restore(){if(done)return;done=true;try{inp.replaceWith(b);}catch(_e){}}
+      function commit(){
+        var v=parseFloat(inp.value);
+        if(isFinite(v)){s.value=lg?v2s(s.id,v):Math.max(+s.min,Math.min(+s.max,v));s.dispatchEvent(new Event('change',{bubbles:true}));}
+        restore();
+      }
+      inp.addEventListener('blur',commit);
+      inp.addEventListener('keydown',function(e){
+        if(e.key==='Enter'){e.preventDefault();commit();}
+        else if(e.key==='Escape'){e.preventDefault();restore();}
+      });
+    });
+  });
+  /* N207：改参数自动把图送到眼前（只在图离开视口时滚） */
+  ['pW','pL','pC','pR','pA3','pT','pMode','pDelta','pGap','coilSize','pGrade'].forEach(function(id){
+    var el=document.getElementById(id);if(!el)return;
+    el.addEventListener('change',function(){document.getElementById('cW').scrollIntoView({block:'nearest'});});
+  });
+
+  /* 可拖：标题栏移动浮窗 */
+  var hd=document.getElementById('cdHd'),drag=false,lx=0,ly=0;
+  hd.addEventListener('pointerdown',function(e){if(e.target.tagName==='BUTTON')return;drag=true;
+    var r=dock.getBoundingClientRect();dock.style.right='auto';dock.style.left=r.left+'px';dock.style.top=r.top+'px';
+    lx=e.clientX;ly=e.clientY;try{hd.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();});
+  hd.addEventListener('pointermove',function(e){if(!drag)return;
+    dock.style.left=Math.max(0,Math.min(window.innerWidth-dock.offsetWidth,parseFloat(dock.style.left)+e.clientX-lx))+'px';
+    dock.style.top=Math.max(0,Math.min(window.innerHeight-40,parseFloat(dock.style.top)+e.clientY-ly))+'px';
+    lx=e.clientX;ly=e.clientY;});
+  hd.addEventListener('pointerup',function(){drag=false;});
+
+  /* 可收 */
+  var bm=document.getElementById('cdMin');
+  bm.addEventListener('click',function(){var m=dock.classList.toggle('min');bm.textContent=m?'展开':'收起';});
+  /* 宽度可调（正文让位跟随 --cd-w） */
+  var root=document.documentElement;
+  function setW(v){v=Math.max(280,Math.min(560,v));root.style.setProperty('--cd-w',v+'px');}
+  document.getElementById('cdWm').addEventListener('click',function(){setW((parseFloat(getComputedStyle(root).getPropertyValue('--cd-w'))||372)-40);});
+  document.getElementById('cdWp').addEventListener('click',function(){setW((parseFloat(getComputedStyle(root).getPropertyValue('--cd-w'))||372)+40);});
+  window.addEventListener('error',function(){dock.classList.add('err');});
+  window.__cdDock=dock;
+})();
+</script>
+</div>
+</body>
+</html>

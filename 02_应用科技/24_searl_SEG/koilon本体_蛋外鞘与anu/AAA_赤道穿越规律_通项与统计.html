@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>赤道穿越的规律、统计与「通项公式」—— koilon 蛋外鞘补充页</title>
+<style>
+  :root{
+    --ink:#16202a; --ink2:#4a5b68; --line:#d8e0e6; --bg:#f7f9fa; --card:#ffffff;
+    --blue:#1565a8; --orange:#b4560e; --accent:#0f7a6a; --mono:ui-monospace,"SFMono-Regular",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.75 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:1120px;margin:0 auto;padding:32px 22px 80px}
+  h1{font-size:24px;margin:0 0 6px;letter-spacing:.2px}
+  .sub{color:var(--ink2);font-size:13.5px;margin-bottom:22px}
+  h2{font-size:18px;margin:34px 0 10px;padding-left:10px;border-left:4px solid var(--accent)}
+  h3{font-size:15px;margin:20px 0 6px;color:var(--ink)}
+  p{margin:8px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0;
+        box-shadow:0 1px 2px rgba(20,40,60,.04)}
+  .k{color:var(--ink2);font-size:12.8px}
+  code,.mono{font-family:var(--mono);font-size:12.8px;background:#eef3f6;border-radius:4px;padding:1px 5px}
+  table{border-collapse:collapse;width:100%;font-size:13.4px;margin:8px 0}
+  th,td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:#f0f5f8;font-weight:600;color:var(--ink2);font-size:12.6px}
+  td.num{font-family:var(--mono);text-align:right;white-space:nowrap}
+  .ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+  .ctl label{font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:8px}
+  input[type=range]{width:130px}
+  button{font:inherit;font-size:13.5px;padding:7px 16px;border-radius:8px;border:1px solid var(--accent);
+         background:var(--accent);color:#fff;cursor:pointer}
+  button.ghost{background:#fff;color:var(--accent)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:820px){.grid2{grid-template-columns:1fr}}
+  canvas{width:100%;background:#fff;border:1px solid var(--line);border-radius:8px}
+  .badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:#e6f4f1;color:#0b6b5d;border:1px solid #b9e0d8}
+  .warn{background:#fff6e8;border:1px solid #f0d2a8}
+  .eq{font-family:var(--mono);font-size:13.4px;background:#f3f7f9;border-left:3px solid var(--accent);
+      padding:9px 12px;margin:10px 0;border-radius:0 6px 6px 0;overflow-x:auto}
+  .flex{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+  .flex>div{flex:1 1 300px;min-width:280px}
+  .legend span{display:inline-flex;align-items:center;gap:6px;margin-right:14px;font-size:12.5px;color:var(--ink2)}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>赤道穿越：随时间发展到底有没有规律？有没有「通项公式」？</h1>
+<div class="sub">
+  配套页面 · <b>黄金极限蛋外鞘 · 呼吸渐变动画</b>（v9.51 起新增「纵向交变驱动 A<sub>v</sub>」）　|　
+  本页全部数字由浏览器内实时积分算出，不写死任何结论
+</div>
+
+<div class="card warn">
+  <b>先给结论（三句话）</b>
+  <p><b>1.</b> 原场里粒子<b>永远穿不过赤道</b>：v<sub>z</sub> 的每一项都 ∝ z，所以 z=0 是<b>精确不变面</b>，
+     上半环与下半环被它隔开。这是数学必然，不是渲染问题。</p>
+  <p><b>2.</b> 加上偶于 z 的驱动 A<sub>v</sub>·cos(Ω<sub>v</sub>t) 之后，z=0 不再是流形，南北输运被打开；
+     阈值大约在 A<sub>v</sub>≈0.5（偶发单次下穿），A<sub>v</sub>≥1.0 后变成<b>混沌海</b>（z 在整个壳体内来回）。</p>
+  <p><b>3.</b> <b>连续动力系统没有闭式通项</b>；但穿越时刻序列 t<sub>k</sub> 有<b>三种可检验的「条件通项」</b>
+     （严格周期 / 单频调制准周期 / AR(1) 短记忆），剩下的情形只能给<b>统计律</b>。本页会把三种都拟合一遍，
+     用 R² 告诉你当前参数落在哪一档。</p>
+</div>
+
+<div class="card">
+  <b>正流 / 反流：同一种场的两种输运方向</b>
+  <p>纵向速度 <code>v<sub>z</sub> = σ·v<sub>T</sub> + v<sub>C</sub></code>。σ 只翻<b>输运项</b> v<sub>T</sub> 的方向，
+    软墙约束项 v<sub>C</sub> 保持原号，所以两族都被约束在壳体内、不会逃逸。</p>
+  <table>
+    <thead><tr><th>流向</th><th>σ</th><th>路径</th><th>图色</th><th>物理图像</th></tr></thead>
+    <tbody>
+      <tr><td><b>正流</b></td><td class="num">+1</td><td><b>赤道聚 → 极区喷</b></td><td>暖黄</td>
+          <td>物质沿赤道面汇聚，再从自转轴两极喷出（koilon 本体默认喷流方向）</td></tr>
+      <tr><td><b>反流</b></td><td class="num">−1</td><td><b>极区吸 → 赤道出</b></td><td>冷蓝</td>
+          <td>完全反向：物质从两极被吸入，沿赤道面排出（逆输运，同样有界）</td></tr>
+    </tbody>
+  </table>
+  <p class="k">翻 σ 不改场强、不改 ε，只改输运方向。点第二节「♨ 正流 vs 反流对照」可看同参数下两条 z(t) 与穿越段叠加的左右对比；
+    σ 滑条在「场物理参数」折叠区里，翻号后本页全部统计和跳转 koilon 的 URL 都会跟着变。</p>
+</div>
+
+<h2>一、参数与运行</h2>
+<div class="card">
+  <div class="ctl">
+    <label>A<sub>v</sub> 纵向驱动 <input type="range" id="av" min="0" max="2" step="0.01" value="1.0"><b id="avv" class="mono">1.00</b></label>
+    <label>Ω<sub>v</sub> 频率 <input type="range" id="om" min="0.1" max="2" step="0.01" value="0.9"><b id="omv" class="mono">0.90</b></label>
+    <label>T 积分时长 <input type="range" id="T" min="60" max="400" step="10" value="200"><b id="Tv" class="mono">200</b></label>
+    <label>λ 蛋形度 <input type="range" id="lam" min="0" max="1" step="0.01" value="0"><b id="lamv" class="mono">0.00</b></label>
+    <button id="run">▶ 重算</button>
+    <button class="ghost" id="sweep">扫 A<sub>v</sub>（找穿越阈值）</button>
+    <button class="ghost" id="balance">⚖ 一键找南北均衡</button>
+    <button class="ghost" id="chaos" title="一键找『强混沌 / 类随机档』参数：判据与页面一致——|ρ|<0.22 且 |游程z|<1.8（无记忆、间隔不扎堆）。勾选左边框则只用 λ=0 球壳档的归档组。">🌪 一键找强混沌</button>
+    <label style="font-size:12.5px;color:var(--ink2);display:flex;align-items:center;gap:4px" title="勾选后，点『一键找强混沌』时强制 λ=0（球壳），只在 λ=0 的归档组里循环。默认不勾＝用全部 6 组。"><input type="checkbox" id="chaosLam0"> λ=0</label>
+    <button class="ghost" id="toKoilon" title="用当前滑条上的全部参数（不是搜索出的最优组）直接打开 koilon 仿真台看这组参数的轨道">🚀 看当前参数的 koilon 轨道</button>
+    <button class="ghost" id="symField" title="对称场模式：把母线 F(z) 偶化、软墙阈值取 ±Zc 对称，使 vz 成为严格的 z 奇函数 ⇒ 上下半球曲线下面积相等。默认关＝原始黄金蛋场（上尖下钝、面积不等）。">⇅ 对称场模式（上下等面积）</button>
+    <button class="ghost" id="wallFit" title="一键贴壁：关掉偶化（原始母线，软墙与所画黄金蛋壳同形 ⇒ 下半贴壁）+ λ=1、Av=1.20、Ωv=0.70、R=4、KR=KZ=175。18 轨参考 CV≈1.004、ρ≈−0.006、面积比≈0.982；本页单轨实测值见下方动态读数。偶化档虽绝对等面积但按数学必然不贴壁，留作对照。">🧲 一键贴壁（原始母线 · 强混沌 · 南北均衡）</button>
+  </div>
+  <details id="fieldBox" style="margin-top:12px">
+    <summary style="cursor:pointer;font-size:13px;color:var(--accent)">▸ 场物理参数（与 koilon 完全一致，共 7 项；默认值为出厂档，改动会重算全部统计）</summary>
+    <div class="ctl" style="margin-top:12px">
+      <label>J 喷流冲力 <input type="range" id="pJ" min="0" max="40" step="0.1" value="19.8"><b id="vJ" class="mono">19.8</b></label>
+      <label>R 外鞘半径 <input type="range" id="pR" min="0.3" max="8" step="0.1" value="4"><b id="vR" class="mono">4.0</b></label>
+      <label>r<sub>J</sub> 喷口半径 <input type="range" id="pRJ" min="0" max="0.5" step="0.01" value="0.10"><b id="vRJ" class="mono">0.10</b></label>
+      <label>Ω₀ 绕轴密度 <input type="range" id="pOM" min="0" max="40" step="0.5" value="24"><b id="vOM" class="mono">24</b></label>
+      <label>r<sub>c</sub> 公转正则 <input type="range" id="pRC" min="0" max="6" step="0.1" value="0"><b id="vRC" class="mono">0.0</b></label>
+      <label>K<sub>R</sub> 径向软墙 <input type="range" id="pKR" min="0" max="400" step="1" value="200"><b id="vKR" class="mono">200</b></label>
+      <label>K<sub>Z</sub> 纵向软墙 <input type="range" id="pKZ" min="0" max="400" step="1" value="200"><b id="vKZ" class="mono">200</b></label>
+      <label>σ 输运方向 <input type="range" id="pSG" min="-1" max="1" step="0.05" value="1"><b id="vSG" class="mono">+1.00 正流</b></label>
+    </div>
+    <p class="k" style="margin-top:8px">这 7 项在 koilon 里也是滑条（sJ/sR/sRJ/sOM/sRC/sKR/sKZ），默认值逐位等于 koilon 出厂档；
+      改动后本页统计与跳转 koilon 的 URL 都会带上它们。</p>
+  </details>
+  <p id="balNote" class="k" style="margin-top:10px"></p>
+  <p class="k" style="margin-top:10px">
+    初始：ρ₀=2.00、z₀=+0.48（上半空间内、贴截面下沿）；dt=2.2e-3，RK4 定步长；
+    场取页面默认 J=19.8、Ω₀=24、r<sub>J</sub>=0.10、K<sub>R</sub>=K<sub>Z</sub>=200、ε=0（定常本体 + 交变驱动）。
+  </p>
+</div>
+
+<h2>二、随时间发展的曲线</h2>
+<div class="card">
+  <div class="legend"><span><i class="dot" style="background:#1565a8"></i>北半球 z&gt;0</span>
+    <span><i class="dot" style="background:#b4560e"></i>南半球 z&lt;0</span>
+    <span><i class="dot" style="background:#999"></i>赤道面 z=0</span></div>
+  <canvas id="c1" width="1600" height="360"></canvas>
+  <p class="k">图 1　z(t)。灰虚线＝赤道面。<b>线不断在虚线两侧来回</b>＝南北穿越真的发生了；只看这条曲线就能判断「穿没穿、穿多密」。</p>
+  <button class="ghost" id="btnSeg" style="margin-top:8px" title="把图1 中每一次穿越赤道之间的轨道段单独抽出、时间轴归一化后叠加显示：北→南段蓝色、南→北段橙色，可看每次穿越的形状是否一致、有无规律。">🔀 看穿越段叠加（每 2T 一根）</button>
+  <button class="ghost" id="btnFlow" style="margin-top:8px" title="正流 σ=+1（暖黄：赤道聚→两极喷）与反流 σ=−1（冷蓝：两极吸→赤道出）两条 z(t) 对照。两族各自用 σ·v_T+v_C 独立积分，软墙 v_C 保持原号故都有界。">♨ 正流 vs 反流对照</button>
+  <div id="flowWrap" style="display:none;margin-top:14px">
+    <canvas id="cFlow" width="1600" height="460"></canvas>
+    <p class="k">图 1c　<b>正流 vs 反流 z(t)</b>：黄＝σ+1 正流（赤道聚→两极喷·暖），蓝＝σ−1 反流（两极吸→赤道出·冷）。
+      同一套参数、同一起点，只翻 σ；注意两族的 z 幅度与穿越频率差别。</p>
+  </div>
+  <div id="segWrap" style="display:none;margin-top:14px">
+    <canvas id="cSeg" width="1600" height="460"></canvas>
+    <p class="k">图 1b　<b>穿越段叠加 · 左右对照</b>：<b>左列＝正流 σ=+1</b>（赤道聚→两极喷），<b>右列＝反流 σ=−1</b>（两极吸→赤道出）。
+      每相邻两次穿越之间的一段轨道，时间归一到 0~1；蓝线＝北半球段（上）、红线＝南半球段（下）。
+      两列共用同一 z 量程便于对比。线越重合＝节拍越稳定；线越散开＝穿越形状漂移（混沌）。</p>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <canvas id="c2" width="900" height="460"></canvas>
+    <p class="k">图 2　<b>穿越时刻 t<sub>k</sub> 对序号 k</b>。<b>直线</b> ⇒ 严格周期（有通项 t<sub>k</sub>=t₀+kP）；
+      <b>周期性弯折</b> ⇒ 准周期；<b>锯齿状乱走</b> ⇒ 混沌（无通项，只有统计律）。</p>
+  </div>
+  <div class="card">
+    <canvas id="c3" width="900" height="460"></canvas>
+    <p class="k">图 3　<b>相邻间隔 Δt<sub>k</sub></b>。近水平 ⇒ 节拍固定；单频起伏 ⇒ 被 Ω<sub>v</sub> 调制；无结构跳变 ⇒ 混沌。</p>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <canvas id="c4" width="900" height="460"></canvas>
+    <p class="k">图 4　Δt 的<b>分布</b>。窄峰 ⇒ 有确定节拍；宽峰/多峰 ⇒ 混沌或双稳。</p>
+  </div>
+  <div class="card">
+    <canvas id="c5" width="900" height="460"></canvas>
+    <p class="k">图 5　<b>一维回归映射</b> Δt<sub>k+1</sub> vs Δt<sub>k</sub>。<b>细曲线/单点</b> ⇒ 下一次由这一次决定（可预测）；
+      <b>散成一团</b> ⇒ 无记忆。</p>
+  </div>
+</div>
+
+<div class="card">
+  <canvas id="c6" width="1600" height="340"></canvas>
+  <p class="k">图 6　z(t) 的<b>功率谱</b>（去均值 + Hann 窗 + radix-2 FFT，4096 点）。尖峰＝周期性成分的主频；
+    宽包＝混沌的连续谱。最高峰对应的周期 P<sub>dom</sub> 会填进下面的表。</p>
+</div>
+
+<h2>三、统计量与判据</h2>
+<div class="card">
+  <table id="statTbl"><tbody></tbody></table>
+  <p class="k" id="verdict"></p>
+</div>
+
+<h2>四、有没有「通项公式」：四个候选模型逐一拟合</h2>
+<div class="card">
+  <table id="modelTbl">
+    <thead><tr><th>模型</th><th>形式</th><th>拟合参数</th><th class="num">R² 正流</th><th>正流判读</th><th class="num">R² 反流</th><th>反流判读</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="k">R² = 1 − 残差方差/总方差。R² &lt; 0.3 一律视为「该模型不成立」，不许硬套。</p>
+</div>
+
+<h2>五、数学上为什么「没有普适通项」</h2>
+<div class="card">
+  <p><b>1）穿越时刻的定义。</b>穿越赤道＝解 z(t)=0 的零点。对三维自治流 + 单频驱动，等价于四维周期系统的庞加莱映射。
+     零点间隔</p>
+  <div class="eq">Δt<sub>k</sub> = t<sub>k+1</sub> − t<sub>k</sub> = 2∫<sub>z=0 的上行段</sub> dz / v<sub>z</sub>(ρ(t), z, t)</div>
+  <p>被积函数里的 ρ(t) 本身又要解一个耦合的 ODE，<b>一般没有初等闭式</b>——这就是「没有通项」的根。</p>
+
+  <p><b>2）能写出通项的三种特例</b>（也正是本页拟合的三条）：</p>
+  <table>
+    <thead><tr><th>情形</th><th>通项形式</th><th>成立条件</th><th>怎么验</th></tr></thead>
+    <tbody>
+      <tr><td>严格周期</td><td class="mono">t<sub>k</sub> = t₀ + k·P</td>
+          <td>轨道是闭合环（映射的不动点），且驱动与轨道锁相</td><td>Δt 的 CV → 0；图 2 是直线</td></tr>
+      <tr><td>准周期（单频调制）</td><td class="mono">t<sub>k</sub> = t₀ + k·P + A·sin(ω·t<sub>k</sub> + φ)</td>
+          <td>两个不可通约频率（轨道频率 + Ω<sub>v</sub>），环面未破</td><td>Δt<sub>k</sub> 在 P 附近按 ω 起伏；FFT 有尖峰</td></tr>
+      <tr><td>短记忆（AR(1)）</td><td class="mono">Δt<sub>k</sub> = c + ρ·Δt<sub>k−1</sub> + ξ<sub>k</sub></td>
+          <td>混沌但相关时间有限</td><td>lag-1 自相关 ρ 显著 ≠ 0，R²=ρ²</td></tr>
+      <tr><td>无记忆（混沌/随机）</td><td class="mono">Δt<sub>k</sub> ~ F(μ, σ)（i.i.d.）</td>
+          <td>混合充分、相关时间 ≪ 采样间隔</td><td>ρ≈0、游程检验接近随机</td></tr>
+    </tbody>
+  </table>
+
+  <p><b>3）混沌情形能给的最强结论</b>——不是通项，而是<b>统计律</b>：</p>
+  <div class="eq">ν = 1/Δt̄　（穿越率）　　CV = σ<sub>Δt</sub>/Δt̄　（节拍离散度）　　D ≈ ½·Var(Δz)/Δt（纵向扩散）</div>
+  <p>这三个量在参数固定时是<b>可复现的常数</b>：也就是说「下一次什么时候穿」算不出来，
+     但「平均多久穿一次、离散多大、长期净漂移多少」是确定的。<b>这就是混沌系统里「规律」的正确形态。</b></p>
+
+  <p><b>4）一句话</b>：<span class="badge">要通项 ⇒ 必须落在周期或准周期档</span>
+     一旦进入混沌海，正确的问题是「分布是什么、穿越率多少」，而不是「第 k 次的公式是什么」。</p>
+</div>
+
+<h2>六、A<sub>v</sub> 扫描：阈值在哪、什么时候进入混沌</h2>
+<div class="card">
+  <canvas id="c7" width="900" height="400"></canvas>
+  <p class="k">图 7　固定 Ω<sub>v</sub>、T 不变，扫 A<sub>v</sub>：蓝＝穿越次数（归一化），橙＝Δt 的 CV。
+    次数从 0 起跳的位置就是<b>输运阈值</b>；CV 从接近 0 跳到 ~1 的位置就是<b>准周期→混沌</b>的转变。</p>
+</div>
+
+<h2>六·补、为什么北半球曲线下面积大于南半球</h2>
+<div class="card">
+  <p>实测（A<sub>v</sub>=1、Ω<sub>v</sub>=0.9、T=200）：
+     <code>A_N=189.9</code>、<code>A_S=139.7</code>，比值 <b>1.36</b>；延长到 T=600 比值升到 <b>≈1.75</b> 且与初值无关。
+     这不是绘图误差，是<b>场方程在 z→−z 下不对称</b>的必然结果。分三层：</p>
+  <p><b>① 几何层（根）**：λ=1 黄金蛋本身就是「上尖下钝」——
+     <code>u_tip=1.176</code>、<code>u_blunt=−0.607</code>，比值 1.94；
+     软墙 <code>Z_TOP=+7.24</code>、<code>Z_BOT=−3.68</code>，比值 <b>1.97</b>。
+     北半球的「容器」本来就接近南半球的 2 倍高，轨迹上限 +7.3 / 下限 −3.7 正是这个比值。</p>
+  <p><b>② 母线层（放大器）**：<code>F(z)</code> 在上下极不对称——
+     <code>F(3)=14.54</code>、<code>F(−3)=4.74</code>（3.07 倍）。而纵向恢复力因子
+     <code>c(z)=1−2ρ²/F(z)</code>：ρ=2 时北半球 c(+3)=+0.45（仍在<b>推离</b>赤道），
+     南半球 c(−3)=−0.69（<b>反向拉回</b>赤道）。即同一 |z|，北边继续往上冲、南边被拽回来。</p>
+  <p><b>③ 软墙层（封口）**：南半球在 z≈−3.7 就撞上 K<sub>Z</sub> 上推的软墙，北半球要到 +7.24 才被调用，
+     南边被提前截断。</p>
+  <p class="k">对照实验：把 F 偶化（F(|z|)）+ 软墙取对称（Z=±5.46）后，比值从 1.75 掉到 <b>0.95≈1</b>——
+     证明不对称完全来自几何与母线，与 A<sub>v</sub> 驱动无关。A<sub>v</sub>·cos(Ω<sub>v</sub>t) 本身与 z 无关（偶于 z），
+     只是「开门」让上下互通，并不制造上下偏差。</p>
+  <p class="k">因此<b>不能要求上下等面积</b>：等面积意味着 ∫z dt 关于 z=0 守恒，
+     等价于要求场在 z→−z 下严格奇对称；而黄金蛋几何本身就破缺了这个对称性。
+     要等面积，必须把蛋换成上下对称的旋转体（F 偶化 + Z 对称），那已经不是这枚蛋了。</p>
+  <p><b>λ→0 的验证（当前默认档）</b>：把 λ 拉到 0，几何退化为<b>对称球壳</b>——
+     <code>u_tip=+1.000、u_blunt=−1.000</code>、<code>Z_TOP=+3.88、Z_BOT=−3.88</code>（比值 1.000），
+     <code>F(+z)=F(−z)</code> 严格成立。实测 A<sub>v</sub>=1、Ω<sub>v</sub>=0.5、T=360：
+     <code>A_N=154.98</code>、<code>A_S=155.65</code>，比值 <b>0.996≈1</b>——上下等面积，与老师观察一致。
+     同时穿越 57 次、z∈[−3.55,+3.62] 几乎对称；轨迹呈<b>单尖峰交替</b>（一个半球冲一次尖峰就换边），
+     因为对称场里两半球恢复力完全相同、没有「北冲南拉」的偏置。</p>
+  <p class="k">对照：同样 A<sub>v</sub>=1、Ω<sub>v</sub>=0.5、T=360 但 λ=1 时，
+     比值飙到 <b>200</b>（A_N=1010 / A_S=5），穿越仅 2 次、粒子几乎困在北半球上不去也下不来——
+     可见面积对称性对 λ 极度敏感，λ 是控制上下输运偏置的主开关。</p>
+  <p class="k">⚠ 补充：λ=0 时面积均等还依赖 Ω<sub>v</sub>——Ω=0.5 时比值稳定在 0.996（T=200/360/600 均如此）；
+     Ω=0.9 时比值在 0.77（T=200）～1.12（T=360/600）间摆动，这是<b>有限时间采样涨落</b>（混沌轨道混合慢），
+     不是几何不对称。要复现「上下均等 + 单尖峰交替」请将 Ω<sub>v</sub> 设为 0.5。</p>
+</div>
+
+<h2>六·补三、如何改造场方程使上下严格对称</h2>
+<div class="card">
+  <p>参数面板新增开关 <b>「⇅ 对称场模式（上下等面积）」</b>。开启后按下面三处改造原场，
+     <code>v_z</code> 成为严格的 <b>z 奇函数</b>，上下半球曲线下面积相等。</p>
+  <p><b>改造① 母线偶化（核心）</b>：原 <code>F(z)</code> 非偶（F(3)/F(−3)=3.07）。改为
+     <code>F_e(z) = [F(z)+F(−z)]/2</code>、<code>Fp_e(z) = [Fp(z)−Fp(−z)]/2</code>（偶函数的导数必为奇）。
+     数值检验：F_e(+z)/F_e(−z)=1.000000、Fp_e(+z)/Fp_e(−z)=−1.000000。</p>
+  <p><b>改造② 软墙对称</b>：原 <code>Z_TOP=+7.24、Z_BOT=−3.68</code>。改为 <code>±Z_c</code>，
+     <code>Z_c = max(|Z_TOP|,|Z_BOT|) = 7.24</code>（取最大值而非平均——实测平均 5.46 会把粒子压在单侧，A_S=0）。</p>
+  <p><b>改造③ 驱动不动</b>：<code>A_v·cos(Ω_v t)</code> 与 z 无关（偶于 z），
+     在联合变换 <code>(z,t) → (−z, t+π/Ω_v)</code> 下场保持不变，因此它<b>不破坏</b>上下对称，无需修改。</p>
+  <p><b>验证</b>：λ=1、A_v=1、Ω_v=0.5、T=200——原场 A_N/A_S=189.92/139.71=<b>1.359</b>（不对称）；
+     对称场模式 <b>0.998</b>（143.52/143.81，等面积）。关掉开关逐位回到原场，不改任何其他结果。</p>
+  <p class="k">对称性判据：改造后 <code>v_z(+z)/v_z(−z) = −1.000000</code>（原场在 z=2.5 处为 +4.626，连符号都反了）。
+     Ω_v≲0.7 锁相区与 Ω_v=1.25 档都验证面积比≈1；Ω=0.7/0.9 混沌区因有限时间混合慢会暂时偏离，
+     但这是采样涨落而非对称性破缺。</p>
+</div>
+
+<h2>六·补二、哪些统计量与参数无关（不变式与锁定律）</h2>
+<div class="card">
+  <p>扫描 λ∈{0,0.4,0.8} × Ω<sub>v</sub>∈{0.4…2.0} × A<sub>v</sub>∈{0.8,1.2} 后发现，
+     有一批数值<b>不随参数变化</b>或**只按固定公式变**，它们不是巧合，是场的对称性/锁相结果：</p>
+  <p><b>① 严格恒等式（任何参数都成立）</b>：
+     <code>N = 北→南 + 南→北</code>，且 <code>|北→南 − 南→北| ≤ 1</code>（实测最大差 1，18 组全过）。
+     原因：穿越必然南北交替，一个来回就是一对——这是<b>拓扑计数恒等式</b>，与场参数完全无关。</p>
+  <p><b>② 平均驻留 = 平均间隔（恒等）</b>：<code>t̄_N ≈ t̄_S ≈ Δt̄</code>，
+     因为每次穿越后必在另一半球驻留一个完整间隔；两半球驻留之和就是相邻间隔。</p>
+  <p><b>③ 频率锁定律（参数按公式变，不是随机）</b>：在 Ω<sub>v</sub>≲0.7 的锁相区，
+     <code>Δt̄ = π/Ω<sub>v</sub></code>（= 驱动周期 2π/Ω<sub>v</sub> 的<b>一半</b>）——实测
+     Ω=0.40/0.50/0.60/0.70 时 Δt̄·Ω/π = 1.001/1.000/0.999/1.000。
+     即粒子<b>每半个驱动周期穿越一次赤道</b>，这是 2:1 次谐波锁相，与 λ、A<sub>v</sub> 都无关。</p>
+  <p><b>④ 由此推出穿越次数线性律</b>：<code>N ≈ T·Ω<sub>v</sub>/π</code>。
+     实测 Ω=0.5、T=60/100/200/300/400 → N=9/16/32/48/64，N/(T/2π)=0.94~1.005。
+     T=200 时 N≈32，正是老师截图里那组数。</p>
+  <p><b>⑤ 截图的「规整数值」由此解释</b>：Δt̄=6.2824≈2π、CV=0.001、σ=0.0045、
+     驻留 6.2832≈2π——这是 Ω<sub>v</sub>=0.5 档的 <b>2:1 锁相</b>（Δt̄=π/0.5=2π），
+     CV≈0 说明节拍完全锁定、无随机性，所以这组<b>有通项公式</b>：
+     <code>t<sub>k</sub> ≈ t₀ + k·π/Ω<sub>v</sub> = t₀ + 2πk</code>。</p>
+  <p class="k">⚠ 边界：Ω<sub>v</sub>≳1.2 后锁相被破坏，Δt̄ 与 CV 开始随 λ、A<sub>v</sub> 剧烈变化
+     （如 λ=0.4/Ω=1.5 时面积比 23、λ=0.8/Ω=2.0 时 203）；此时①②仍成立（拓扑+计数恒等），
+     ③④⑤失效。所以①②才是真正的「不变量」，③④⑤是锁相区的条件规律。</p>
+</div>
+
+<h2>七、复现方式</h2>
+<div class="card">
+  <p>本页与仿真台<b>同一套场方程</b>（v9.51 的 <code>fieldAt</code> + RK4），
+     差别只在于：这里为了画图把探针粒子单独积分，<b>不碰</b>仿真台的丝团缓冲。</p>
+  <p class="k">打开仿真台 → 参数面板「赤道穿越」组 → 把 A<sub>v</sub> 拉到 1.00 → 点「🌐 跑赤道穿越统计」看三维里的往返；
+     点「🌈 高亮穿越轨迹」把那条往返线单独高亮出来（蓝＝北、橙＝南，白/黄点＝穿越位置）。</p>
+</div>
+
+<script>
+/* ================= 场（与仿真台 fieldAt 默认档同式） ================= */
+const PHI=(1+Math.sqrt(5))/2, RREF=4, SIG=2e-3, EPSA=1e-6, DTANH=0.04;
+/* v9.60：7 个场物理参数改为滑条（默认逐位=出厂档），field/mkGeo 从这里读 */
+var R=4, J=19.8, OM0=24, RC=0, RJ=0.10, KR=200, KZ=200;
+var SG=1;   /* v9.68：σ 输运方向；+1 正流（赤道聚→极喷），−1 反流（极吸→赤道出） */
+var SYMFIELD=false;   /* v9.63：对称场模式开关（F 偶化 + 软墙对称），默认关＝原场 */
+function readFieldParams(){
+  R=+document.getElementById('pR').value;    J=+document.getElementById('pJ').value;
+  RJ=+document.getElementById('pRJ').value;  OM0=+document.getElementById('pOM').value;
+  RC=+document.getElementById('pRC').value;  KR=+document.getElementById('pKR').value;
+  KZ=+document.getElementById('pKZ').value;
+  SG=+document.getElementById('pSG').value;
+  document.getElementById('vSG').textContent=SG.toFixed(2)+(SG>0?' 正流':SG<0?' 反流':' 纯绕轴');
+  document.getElementById('vR').textContent=R.toFixed(1);
+  document.getElementById('vJ').textContent=J.toFixed(1);
+  document.getElementById('vRJ').textContent=RJ.toFixed(2);
+  document.getElementById('vOM').textContent=OM0.toFixed(0);
+  document.getElementById('vRC').textContent=RC.toFixed(1);
+  document.getElementById('vKR').textContent=KR.toFixed(0);
+  document.getElementById('vKZ').textContent=KZ.toFixed(0);
+}
+
+function mkGeo(lam){
+  const k=lam/PHI, b=1+lam*(PHI-1), h=Math.sqrt(1+k*k), s=k/h, c=1/h;
+  const cs=s*c, bc=b*c;
+  const utip=2/(bc+Math.sqrt(Math.max(0,bc*bc-4*cs)));
+  const ublunt=-2/(bc+Math.sqrt(bc*bc+4*cs));
+  let lo=0,hi=utip;
+  for(let i=0;i<80;i++){const m=(lo+hi)/2,d=b-m*s;
+    if(s-m*c*c*d*d*d>0)lo=m;else hi=m;}
+  const umax=(lo+hi)/2, dum=b-umax*s;
+  const rhoeMax=Math.sqrt(Math.max(1e-30,1/(dum*dum)-umax*umax*c*c));
+  const S=R/rhoeMax, R3=0.03*R;
+  return {lam,b,s,c,c2:c*c,S,invS:1/S,S2:S*S,DELTA2:(0.05*R)**2,EPSV:1e-6,
+          ZTOP:S*utip-R3, ZBOT:S*ublunt+R3, rhoe0:S/b};
+}
+let G=mkGeo(0.0);   /* v9.55：默认 λ=0 对称球壳（上下等面积），老师指定 */
+
+function fpack0(g,z){
+  const uu=z*g.invS, q=g.b-uu*g.s, q2=q*q;
+  const v=g.S2*(1/q2-uu*uu*g.c2);
+  const r=Math.sqrt(v*v+g.EPSV*g.EPSV);
+  const F=g.DELTA2+0.5*(v+r);
+  const vp=g.S*(2*g.s/(q2*q)-2*uu*g.c2);
+  return [F, 0.5*(1+v/r)*vp, Math.sqrt(F)];
+}
+/* v9.63 对称场模式：母线 F 偶化——F_e(z)=(F(z)+F(−z))/2，Fp_e(z)=(Fp(z)−Fp(−z))/2（奇导数）。
+   偶化后 F 严格偶、Fp 严格奇 ⟹ 恢复力 2z(1−2ρ²/F) 严格奇。 */
+function fpack(g,z){
+  if(!SYMFIELD) return fpack0(g,z);
+  const p=fpack0(g,z), m=fpack0(g,-z);
+  return [(p[0]+m[0])/2, (p[1]-m[1])/2, Math.sqrt((p[0]+m[0])/2)];
+}
+const sm=(t,s=SIG)=>0.5*(t+Math.sqrt(t*t+s*s));
+
+function field(g,x,y,z,t,AV,OMV){
+  const rho2=x*x+y*y+EPSA*EPSA, rho=Math.sqrt(rho2);
+  const [F,Fp,re]=fpack(g,z), invF=1/F, invF2=invF*invF;
+  /* 对称模式：软墙阈值取 max(|ZTOP|,|ZBOT|)=7.241，使 ±Zc 对称且保留足够空间。
+     ⚠ 不能用平均值 (ZTOP−ZBOT)/2=5.461：实测会把粒子压在单侧（A_S=0）。 */
+  const zc=Math.max(Math.abs(g.ZTOP),Math.abs(g.ZBOT));
+  const ztop=SYMFIELD?zc:g.ZTOP;
+  const zbot=SYMFIELD?-zc:g.ZBOT;
+  const t1=sm(rho-(re-0.005*R)), t2=sm(z-ztop), t3=sm(zbot-z);
+  /* v9.68 σ 拆分：v = v_T + v_C。v_T=输运（含 A_v 驱动），v_C=软墙约束。
+     v_σ = σ·v_T + v_C —— 只反输运、软墙保持原号，故反流仍有界不逃逸。
+     与 koilon 主页面 fieldAt 的 `vz=_SG*(vz+sb-sc)-TW*sb+TW*sc` 逐位同式。 */
+  let vrT=-rho*(1-rho2*invF+z*rho2*Fp*invF2), vrC=-KR*t1;
+  const r2=x*x+y*y+z*z, dt2=DTANH*DTANH;
+  let vzT=2*z*(1-2*rho2*invF)+J*Math.exp(-r2/(RJ*RJ))*(z/Math.sqrt(z*z+dt2))
+          +AV*Math.cos(OMV*t);
+  let vzC=-KZ*t2+KZ*t3;
+  let vr=SG*vrT+vrC, vz=SG*vzT+vzC;
+  const w=OM0/((rho+RC)*Math.sqrt(rho+RC));
+  return [vr*x/rho-w*y, vr*y/rho+w*x, vz];
+}
+function rk4(g,s,t,dt,AV,OMV){
+  const k1=field(g,s[0],s[1],s[2],t,AV,OMV);
+  const s2=[s[0]+dt/2*k1[0],s[1]+dt/2*k1[1],s[2]+dt/2*k1[2]];
+  const k2=field(g,s2[0],s2[1],s2[2],t+dt/2,AV,OMV);
+  const s3=[s[0]+dt/2*k2[0],s[1]+dt/2*k2[1],s[2]+dt/2*k2[2]];
+  const k3=field(g,s3[0],s3[1],s3[2],t+dt/2,AV,OMV);
+  const s4=[s[0]+dt*k3[0],s[1]+dt*k3[1],s[2]+dt*k3[2]];
+  const k4=field(g,s4[0],s4[1],s4[2],t+dt,AV,OMV);
+  for(let i=0;i<3;i++)s[i]+=dt/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]);
+  return s;
+}
+
+/* ================= 一次长时积分 ================= */
+const DT=2.2e-3;
+function trace(T,AV,OMV,rho0=2.0,z0=0.48){
+  const g=G, s=[rho0,0,z0], n=Math.round(T/DT);
+  const ts=[],zs=[],ev=[]; let t=0,pz=z0;
+  let areaN=0,areaS=0;   /* v9.54：图1 上下半球曲线下积分面积 */
+  for(let i=0;i<n;i++){
+    rk4(g,s,t,DT,AV,OMV);
+    const z=s[2];
+    if(pz*z<0){const f=pz/(pz-z);ev.push({t:t+f*DT,dir:pz>0?-1:1});}
+    if(i%10===0){ts.push(t);zs.push(z);}
+    areaN+=Math.max(z,0)*DT; areaS+=Math.max(-z,0)*DT;
+    pz=z;t+=DT;
+    if(!isFinite(s[0]+s[1]+s[2]))break;
+    if(s[0]*s[0]+s[1]*s[1]+s[2]*s[2]>1e6)break;
+  }
+  return {ts,zs,ev,T:t,areaN,areaS};
+}
+
+/* ================= 统计 ================= */
+function stats(ev){
+  const n=ev.length, d=[];
+  for(let i=1;i<n;i++)d.push(ev[i].t-ev[i-1].t);
+  let up=0,dn=0;
+  for(const e of ev)(e.dir>0?up++:dn++);
+  const mean=d.length?d.reduce((a,b)=>a+b,0)/d.length:0;
+  const varr=d.length?d.reduce((a,b)=>a+(b-mean)**2,0)/d.length:0;
+  const sd=Math.sqrt(varr), cv=mean>0?sd/mean:0;
+  let lag1=0;
+  if(d.length>2){
+    let a=0,b=0,c=0;
+    for(let i=0;i<d.length-1;i++){const x=d[i]-mean,y=d[i+1]-mean;a+=x*y;b+=x*x;c+=y*y;}
+    lag1=(b>0&&c>0)?a/Math.sqrt(b*c):0;
+  }
+  /* 半球驻留：每次「在南 / 在北」持续多久（物理量，比方向游程有意义） */
+  const stayN=[], stayS=[];
+  for(let i=1;i<ev.length;i++){
+    const dur=ev[i].t-ev[i-1].t;
+    /* v9.54 修正：dir=-1 表示北→南，其后一段在南半球；原版标签写反了 */
+    if(ev[i-1].dir<0)stayS.push(dur);
+    else stayN.push(dur);
+  }
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+  /* 间隔序列的游程检验（按中位数二分）—— 方向必然交替，拿方向做游程是退化的 */
+  let runs=0,zrun=0;
+  if(d.length>=8){
+    const srt=[...d].sort((a,b)=>a-b), med=srt[Math.floor(srt.length/2)];
+    const bits=d.map(v=>v>med?1:0);
+    runs=1;
+    for(let i=1;i<bits.length;i++)if(bits[i]!==bits[i-1])runs++;
+    const n1=bits.reduce((a,b)=>a+b,0), n0=bits.length-n1;
+    const N=n1+n0, E=1+2*n1*n0/N;
+    const V=2*n1*n0*(2*n1*n0-N)/(N*N*Math.max(1,N-1));
+    zrun=V>0?(runs-E)/Math.sqrt(V):0;
+  }
+  return {n,up,dn,d,mean,sd,cv,lag1,runs,zrun,
+          stayN,stayS,avgN:avg(stayN),avgS:avg(stayS)};
+}
+
+/* ================= FFT（radix-2） ================= */
+function fft(re,im){
+  const n=re.length;
+  for(let i=1,j=0;i<n;i++){
+    let bit=n>>1;
+    for(;j&bit;bit>>=1)j^=bit;
+    j^=bit;
+    if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]];}
+  }
+  for(let len=2;len<=n;len<<=1){
+    const ang=-2*Math.PI/len, wr=Math.cos(ang), wi=Math.sin(ang);
+    for(let i=0;i<n;i+=len){
+      let cr=1,ci=0;
+      for(let j=0;j<len/2;j++){
+        const ur=re[i+j],ui=im[i+j];
+        const vr=re[i+j+len/2]*cr-im[i+j+len/2]*ci;
+        const vi=re[i+j+len/2]*ci+im[i+j+len/2]*cr;
+        re[i+j]=ur+vr;im[i+j]=ui+vi;
+        re[i+j+len/2]=ur-vr;im[i+j+len/2]=ui-vi;
+        const ncr=cr*wr-ci*wi; ci=cr*wi+ci*wr; cr=ncr;
+      }
+    }
+  }
+}
+function spectrum(ts,zs){
+  const N=4096;
+  if(zs.length<N+2)return {f:[],p:[],dt:0,peakP:NaN};
+  const t0=ts[0],t1=ts[ts.length-1],span=t1-t0, dt=span/(N-1);
+  const re=new Float64Array(N), im=new Float64Array(N);
+  let mean=0;
+  for(const z of zs)mean+=z; mean/=zs.length;
+  for(let i=0;i<N;i++){
+    const idx=Math.min(zs.length-1,Math.round(i*(zs.length-1)/(N-1)));
+    const w=0.5-0.5*Math.cos(2*Math.PI*i/(N-1));
+    re[i]=(zs[idx]-mean)*w;
+  }
+  fft(re,im);
+  const p=[],f=[];
+  for(let i=1;i<N/2;i++){p.push(re[i]*re[i]+im[i]*im[i]);f.push(i/(N*dt));}
+  let pk=0;
+  for(let i=1;i<p.length;i++)if(p[i]>p[pk])pk=i;
+  return {f,p,dt,peakP:f[pk]>0?1/f[pk]:NaN,peakF:f[pk]};
+}
+
+/* ================= 四个候选模型的拟合 ================= */
+function fitModels(d){
+  const out=[];
+  if(!d.length)return out;
+  const n=d.length, mean=d.reduce((a,b)=>a+b,0)/n;
+  const varr=d.reduce((a,b)=>a+(b-mean)**2,0)/n;
+  /* M1 严格周期：Δt = P */
+  out.push({name:'严格周期',expr:'Δt_k = P',par:'P = '+mean.toFixed(4),
+            r2:varr>0?0:1, ok:varr>0?false:true});
+  /* M2 单频调制：Δt_k = a + b·cos(2πk/K + φ) —— 在 k 序上做 DFT 找主周期 */
+  let best={r2:-1}, K=Math.min(64,n);
+  for(let q=1;q<=K/2;q++){
+    let c=0,s=0;
+    for(let k=0;k<n;k++){
+      const x=d[k]-mean, a=2*Math.PI*q*k/n;
+      c+=x*Math.cos(a); s+=x*Math.sin(a);
+    }
+    c*=2/n; s*=2/n;
+    const amp=Math.hypot(c,s), r2=varr>0?(amp*amp/2)/varr:0;
+    if(r2>best.r2)best={r2,q,amp,phase:Math.atan2(-s,c),P:n/q};
+  }
+  out.push({name:'准周期（单频调制）',
+            expr:'Δt_k = a + b·cos(2πk/K+φ)',
+            par:'a='+mean.toFixed(4)+'，b='+best.amp.toFixed(4)+
+                '，K='+best.P.toFixed(2)+'，φ='+best.phase.toFixed(3),
+            r2:best.r2, ok:best.r2>=0.3});
+  /* M3 AR(1) */
+  let rho=0;
+  if(n>2&&varr>0){
+    let a=0;
+    for(let i=0;i<n-1;i++)a+=(d[i]-mean)*(d[i+1]-mean);
+    rho=a/(n-1)/varr;
+  }
+  out.push({name:'AR(1) 短记忆',expr:'Δt_k = c + ρ·Δt_{k−1} + ξ',
+            par:'ρ = '+rho.toFixed(4)+'，c = '+(mean*(1-rho)).toFixed(4),
+            r2:rho*rho, ok:rho*rho>=0.3});
+  /* M4 i.i.d. 统计律 */
+  out.push({name:'无记忆（统计律，不是通项）',expr:'Δt_k ~ F(μ,σ)',
+            par:'μ = '+mean.toFixed(4)+'，σ = '+Math.sqrt(varr).toFixed(4),
+            r2:NaN, ok:false});
+  return out;
+}
+
+/* ================= 画图工具 ================= */
+const DPR=Math.min(2,window.devicePixelRatio||1);
+function fitCanvas(c){
+  const w=c.width,h=c.height;
+  c.style.width='100%';c.style.height='auto';
+  return [w,h];
+}
+function axes(ctx,w,h,pad){
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='#dde5ea';ctx.lineWidth=1;
+  ctx.strokeRect(pad.l,pad.t,w-pad.l-pad.r,h-pad.t-pad.b);
+}
+function line(ctx,xs,ys,w,h,pad,color,width){
+  if(!xs.length)return;
+  const xmin=xs[0],xmax=xs[xs.length-1];
+  let ymin=Math.min(...ys),ymax=Math.max(...ys);
+  if(ymax-ymin<1e-9){ymax=ymin+1;}
+  const sx=(w-pad.l-pad.r)/(xmax-xmin||1), sy=(h-pad.t-pad.b)/(ymax-ymin);
+  ctx.beginPath();
+  for(let i=0;i<xs.length;i++){
+    const px=pad.l+(xs[i]-xmin)*sx, py=h-pad.b-(ys[i]-ymin)*sy;
+    i?ctx.lineTo(px,py):ctx.moveTo(px,py);
+  }
+  ctx.strokeStyle=color;ctx.lineWidth=width||1.6;ctx.stroke();
+  return {xmin,xmax,ymin,ymax,sx,sy};
+}
+
+/* ================= 主渲染 ================= */
+let LAST=null;
+function run(){
+  const AV=+av.value, OMV=+om.value, T=+document.getElementById('T').value, lam=+document.getElementById('lam').value;
+  avv.textContent=AV.toFixed(2); omv.textContent=OMV.toFixed(2);
+  document.getElementById('Tv').textContent=T.toFixed(0); lamv.textContent=lam.toFixed(2);
+  readFieldParams();          /* v9.60：先同步 7 个场参数，再建几何（S 依赖 R） */
+  G=mkGeo(lam);
+  /* v9.72：一次跑两族 σ=±1，所有后续图/表都用双列数据 */
+  var sgSave=SG;
+  SG=1; const trP=trace(T,AV,OMV), stP=stats(trP.ev);
+  SG=-1;const trN=trace(T,AV,OMV), stN=stats(trN.ev);
+  SG=sgSave;
+  LAST={tr:trP,st:stP,p:{tr:trP,st:stP},n:{tr:trN,st:stN},AV,OMV,T};
+  draw1(trP); draw2(LAST.p,LAST.n); draw3(LAST.p,LAST.n);
+  draw4(LAST.p,LAST.n); draw5(LAST.p,LAST.n); draw6(LAST.p,LAST.n);
+  fillStat(LAST.p,LAST.n); fillModel(LAST.p,LAST.n);
+  return LAST;
+}
+
+/* 图1 z(t) */
+function draw1(tr){
+  const c=document.getElementById('c1'),x=c.getContext('2d'),w=c.width,h=c.height;
+  const pad={l:46,r:14,t:14,b:26};
+  axes(x,w,h,pad);
+  const zmin=Math.min(...tr.zs),zmax=Math.max(...tr.zs);
+  const rng=Math.max(0.4,Math.max(zmax,-zmin)*1.15);
+  const y0=pad.t+(h-pad.t-pad.b)/2, sc=(h-pad.t-pad.b)/2/rng;
+  x.strokeStyle='#9aa7b2';x.setLineDash([6,5]);x.beginPath();
+  x.moveTo(pad.l,y0);x.lineTo(w-pad.r,y0);x.stroke();x.setLineDash([]);
+  x.fillStyle='#7b8b98';x.font='12px system-ui';
+  x.fillText('z=0',6,y0+4); x.fillText('+'+zmax.toFixed(1),6,pad.t+12); x.fillText(zmin.toFixed(1),6,h-pad.b);
+  const T=tr.ts[tr.ts.length-1];
+  /* v9.66：按 z 正负分段着色——北半球蓝、南半球橙，与图例一致。
+     原版整条线都用蓝色画完，图例写了橙=南半球却从未真正画出橙色段（老师指出）。 */
+  x.lineWidth=1.4;
+  var segStart=0;
+  for(var i=1;i<=tr.zs.length;i++){
+    var signNow=i<tr.zs.length?Math.sign(tr.zs[i]):null;
+    var signPrev=Math.sign(tr.zs[i-1]);
+    if(i===tr.zs.length||signNow!==signPrev){
+      x.beginPath();
+      for(var j=segStart;j<=Math.min(i,tr.zs.length-1);j++){
+        var px=pad.l+(w-pad.l-pad.r)*tr.ts[j]/T, py=y0-tr.zs[j]*sc;
+        j===segStart?x.moveTo(px,py):x.lineTo(px,py);
+      }
+      x.strokeStyle=signPrev>=0?'#1565a8':'#b4560e';
+      x.stroke();
+      segStart=i;
+    }
+  }
+  /* 穿越刻线 */
+  for(const e of tr.ev){
+    const px=pad.l+(w-pad.l-pad.r)*e.t/T;
+    x.strokeStyle=e.dir>0?'rgba(21,101,168,.45)':'rgba(180,86,14,.45)';
+    x.beginPath();x.moveTo(px,pad.t);x.lineTo(px,h-pad.b);x.stroke();
+  }
+  x.fillStyle='#4a5b68';x.fillText('t = '+T.toFixed(0),w-90,h-8);
+}
+
+/* v9.68：图1c 正流 vs 反流对照——同参数下分别用 σ=+1 / σ=−1 积分 */
+function traceSigma(T,AV,OMV,sg){
+  var old=SG; SG=sg;
+  var tr=trace(T,AV,OMV);
+  SG=old; return tr;
+}
+function drawFlow(){
+  var AV=+document.getElementById('av').value,OMV=+document.getElementById('om').value,
+      T=+document.getElementById('T').value;
+  var tp=traceSigma(T,AV,OMV,1), tn=traceSigma(T,AV,OMV,-1);
+  var c=document.getElementById('cFlow'),x=c.getContext('2d'),w=c.width,h=c.height;
+  var pad={l:56,r:18,t:44,b:40};
+  axes(x,w,h,pad);
+  var all=tp.zs.concat(tn.zs);
+  var zmax=Math.max.apply(null,all),zmin=Math.min.apply(null,all);
+  var rng=Math.max(0.4,Math.max(zmax,-zmin)*1.12);
+  var y0=pad.t+(h-pad.t-pad.b)/2, sc=(h-pad.t-pad.b)/2/rng;
+  x.strokeStyle='#9aa7b2';x.setLineDash([6,5]);x.beginPath();
+  x.moveTo(pad.l,y0);x.lineTo(w-pad.r,y0);x.stroke();x.setLineDash([]);
+  function plot(tr,color){
+    x.beginPath();
+    for(var i=0;i<tr.zs.length;i++){
+      var px=pad.l+(w-pad.l-pad.r)*tr.ts[i]/T,py=y0-tr.zs[i]*sc;
+      i?x.lineTo(px,py):x.moveTo(px,py);
+    }
+    x.strokeStyle=color;x.lineWidth=1.3;x.stroke();
+  }
+  plot(tp,'#b8860b');   /* 正流=暖黄 */
+  plot(tn,'#1565a8');   /* 反流=冷蓝 */
+  x.font='12px system-ui';x.fillStyle='#7b8b98';
+  x.fillText('+'+zmax.toFixed(1),6,pad.t+12);x.fillText('z=0',6,y0+4);x.fillText(zmin.toFixed(1),6,h-pad.b);
+  x.fillText('t = '+T.toFixed(0),w-80,h-8);
+  x.fillStyle='#b8860b';x.fillText('正流 σ=+1：N='+tp.ev.length+'  z∈['+Math.min.apply(null,tp.zs).toFixed(2)+','+Math.max.apply(null,tp.zs).toFixed(2)+']',pad.l+8,pad.t+12);
+  x.fillStyle='#1565a8';x.fillText('反流 σ=−1：N='+tn.ev.length+'  z∈['+Math.min.apply(null,tn.zs).toFixed(2)+','+Math.max.apply(null,tn.zs).toFixed(2)+']',pad.l+8,pad.t+28);
+}
+
+/* v9.65：图1b 穿越段叠加——把每相邻两次穿越之间的 z(t) 归一化后画多根 */
+function drawSeg(){
+  var AV=+document.getElementById('av').value,OMV=+document.getElementById('om').value,
+      T=+document.getElementById('T').value;
+  var tp=traceSigma(T,AV,OMV,1), tn=traceSigma(T,AV,OMV,-1);
+  var c=document.getElementById('cSeg'),x=c.getContext('2d'),w=c.width,h=c.height;
+  var all=tp.zs.concat(tn.zs);
+  var zmax=Math.max.apply(null,all),zmin=Math.min.apply(null,all);
+  var rng=Math.max(0.4,Math.max(zmax,-zmin)*1.12);
+  var mid=w/2, padT=30, padB=44, padSide=52;
+  var y0=padT+(h-padT-padB)/2, sc=(h-padT-padB)/2/rng;
+  axes(x,w,h,{l:padSide,r:padSide,t:padT,b:padB});  /* 只清一次：axes 内含 clearRect，调两次会清掉前一列 */
+  /* 两列分界 */
+  x.strokeStyle='#dde5ea';x.lineWidth=1;x.setLineDash([5,5]);
+  x.beginPath();x.moveTo(mid,padT-8);x.lineTo(mid,h-padB+8);x.stroke();x.setLineDash([]);
+  function drawColumn(tr,L,R,title,color){
+    x.strokeStyle='#dde5ea';x.lineWidth=1;
+    x.strokeRect(L,padT,R-L,h-padT-padB);   /* 每列自己的边框（不能用 axes，它会 clearRect） */
+    x.strokeStyle='#9aa7b2';x.setLineDash([6,5]);x.beginPath();
+    x.moveTo(L,y0);x.lineTo(R,y0);x.stroke();x.setLineDash([]);
+    var ev=tr.ev,ts=tr.ts,zs=tr.zs,segN=0,segS=0;
+    for(var i=0;i<ev.length-1;i++){
+      var t0=ev[i].t,t1=ev[i+1].t,dur=t1-t0;
+      if(dur<=0)continue;
+      var zStart=0;
+      for(var q=0;q<ts.length;q++){if(ts[q]>=t0){zStart=zs[q];break;}}
+      var dir=zStart>=0?1:-1;
+      x.beginPath();var started=false;
+      for(var j=0;j<ts.length;j++){
+        if(ts[j]<t0||ts[j]>t1)continue;
+        var fx=(ts[j]-t0)/dur;
+        var px=L+(R-L)*fx, py=y0-zs[j]*sc;
+        if(!started){x.moveTo(px,py);started=true;}else x.lineTo(px,py);
+      }
+      x.strokeStyle=dir>0?'rgba(21,101,168,0.22)':'rgba(200,40,40,0.24)';
+      x.lineWidth=1;x.stroke();
+      if(dir>0)segN++;else segS++;
+    }
+    x.font='12px system-ui';
+    x.fillStyle=color;
+    x.fillText(title,L+8,padT-12);
+    x.fillStyle='#1565a8';x.fillText('北段 '+segN+' 根',L+8,padT+14);
+    x.fillStyle='#c82828';x.fillText('南段 '+segS+' 根',L+80,padT+14);
+    x.fillStyle='#7b8b98';
+    x.fillText('穿越起点',L,h-8);
+    x.fillText('终点 0→1',R-76,h-8);
+  }
+  drawColumn(tp,padSide,mid-16,'正流 σ=+1（赤道聚→两极喷）','#b8860b');
+  drawColumn(tn,mid+16,w-padSide,'反流 σ=−1（两极吸→赤道出）','#1565a8');
+  x.fillStyle='#7b8b98';x.font='12px system-ui';
+  x.fillText('+'+zmax.toFixed(1),6,padT+12);
+  x.fillText('z=0',6,y0+4);
+  x.fillText(zmin.toFixed(1),6,h-padB);
+}
+
+/* 图2 t_k vs k */
+function draw2(p,n){
+  var c=document.getElementById('c2'),x=c.getContext('2d'),w=c.width,h=c.height;
+  axes(x,w,h,{l:56,r:14,t:16,b:34});
+  var mid=w/2;
+  function col(o,L,R,color,title){
+    var pad={l:L,r:w-R,t:16,b:34};
+    x.strokeStyle='#dde5ea';x.lineWidth=1;x.strokeRect(L,pad.t,R-L,h-pad.t-pad.b);
+    var tk=o.tr.ev.map(function(e){return e.t;}),ks=tk.map(function(_,i){return i+1;});
+    var r=line(x,ks,tk,w,h,pad,color,1.8);
+    if(tk.length>1&&r){
+      var kMax=ks[ks.length-1];
+      var yA=h-pad.b-(tk[0]-r.ymin)*r.sy;
+      var yB=h-pad.b-((tk[0]+o.st.mean*(kMax-1))-r.ymin)*r.sy;
+      x.beginPath();x.moveTo(L,yA);x.lineTo(R,yB);
+      x.strokeStyle='rgba(200,120,40,.75)';x.setLineDash([5,4]);x.lineWidth=1.4;x.stroke();x.setLineDash([]);
+    }
+    x.font='12px system-ui';x.fillStyle=color;x.fillText(title,L+8,pad.t+14);
+    x.fillStyle='#7b8b98';x.fillText('k',R-14,h-10);
+  }
+  col(p,56,mid-14,'#0f7a6a','正流 σ=+1');
+  col(n,mid+14,w-14,'#c82828','反流 σ=−1');
+  x.fillStyle='#7b8b98';x.font='12px system-ui';x.fillText('t_k',8,32);
+}
+
+/* 图3 Δt 序列 */
+function draw3(p,n){
+  var c=document.getElementById('c3'),x=c.getContext('2d'),w=c.width,h=c.height;
+  axes(x,w,h,{l:56,r:14,t:16,b:34});var mid=w/2;
+  function col(o,L,R,color,title){
+    var pad={l:L,r:w-R,t:16,b:34};
+    x.strokeStyle='#dde5ea';x.lineWidth=1;x.strokeRect(L,pad.t,R-L,h-pad.t-pad.b);
+    if(!o.st.d.length)return;
+    var ks=o.st.d.map(function(_,i){return i+1;});
+    var r=line(x,ks,o.st.d,w,h,pad,color,1.6);
+    x.fillStyle=color;x.font='12px system-ui';x.fillText(title,L+8,pad.t+14);
+    if(r){var py=h-pad.b-(o.st.mean-r.ymin)*r.sy;
+      x.strokeStyle='rgba(15,122,106,.7)';x.setLineDash([4,4]);
+      x.beginPath();x.moveTo(L,py);x.lineTo(R,py);x.stroke();x.setLineDash([]);
+      x.fillStyle='#0f7a6a';x.fillText('Δt̄='+o.st.mean.toFixed(2),L+8,py-5);}
+  }
+  col(p,56,mid-14,'#b4560e','正流');col(n,mid+14,w-14,'#c82828','反流');
+  x.fillStyle='#7b8b98';x.font='12px system-ui';x.fillText('Δt_k',8,32);
+}
+
+/* 图4 直方图 */
+function draw4(p,n){
+  var c=document.getElementById('c4'),x=c.getContext('2d'),w=c.width,h=c.height;
+  axes(x,w,h,{l:56,r:14,t:16,b:34});var mid=w/2;
+  function col(o,L,R,color,title){
+    var pad={l:L,r:w-R,t:16,b:34};
+    x.strokeStyle='#dde5ea';x.lineWidth=1;x.strokeRect(L,pad.t,R-L,h-pad.t-pad.b);
+    if(o.st.d.length<2)return;
+    var mn=Math.min.apply(null,o.st.d),mx=Math.max.apply(null,o.st.d),
+        B=Math.max(6,Math.min(24,Math.round(Math.sqrt(o.st.d.length)*2)));
+    var bins=new Array(B).fill(0),sp=(mx-mn)/B||1;
+    o.st.d.forEach(function(v){bins[Math.min(B-1,Math.floor((v-mn)/sp))]++;});
+    var hmax=Math.max.apply(null,bins),bw=(R-L)/B;
+    for(var i=0;i<B;i++){var bh=(h-pad.t-pad.b)*bins[i]/hmax;
+      x.fillStyle=color;x.fillRect(L+i*bw+1,h-pad.b-bh,bw-2,bh);}
+    x.fillStyle='#7b8b98';x.font='12px system-ui';x.fillText(title,L+8,pad.t+14);
+    x.fillText(mn.toFixed(1),L,h-10);x.fillText(mx.toFixed(1),R-34,h-10);
+  }
+  col(p,56,mid-14,'rgba(21,101,168,.55)','正流 Δt 分布');
+  col(n,mid+14,w-14,'rgba(200,40,40,.55)','反流 Δt 分布');
+}
+
+/* 图5 回归映射 */
+function draw5(p,n){
+  var c=document.getElementById('c5'),x=c.getContext('2d'),w=c.width,h=c.height;
+  axes(x,w,h,{l:56,r:18,t:16,b:34});var mid=w/2;
+  function col(o,L,R,color,title){
+    var pad={l:L,r:w-R,t:16,b:34};
+    x.strokeStyle='#dde5ea';x.lineWidth=1;x.strokeRect(L,pad.t,R-L,h-pad.t-pad.b);
+    if(o.st.d.length<2)return;
+    var mn=Math.min.apply(null,o.st.d),mx=Math.max.apply(null,o.st.d);
+    var sx=(R-L)/((mx-mn)||1),sy=(h-pad.t-pad.b)/((mx-mn)||1);
+    for(var i=0;i<o.st.d.length-1;i++){
+      var px=L+(o.st.d[i]-mn)*sx,py=h-pad.b-(o.st.d[i+1]-mn)*sy;
+      x.fillStyle=color;x.beginPath();x.arc(px,py,2.6,0,6.283);x.fill();}
+    x.fillStyle='#7b8b98';x.font='12px system-ui';x.fillText(title,L+8,pad.t+14);
+    x.fillStyle=color;x.fillText('ρ='+o.st.lag1.toFixed(3),L+8,pad.t+28);
+  }
+  col(p,56,mid-14,'rgba(15,122,106,.75)','正流');
+  col(n,mid+14,w-14,'rgba(200,40,40,.75)','反流');
+  x.fillStyle='#7b8b98';x.font='12px system-ui';x.fillText('Δt(k+1)',8,32);
+}
+
+/* 图6 功率谱 */
+function draw6(p,n){
+  var c=document.getElementById('c6'),x=c.getContext('2d'),w=c.width,h=c.height;
+  axes(x,w,h,{l:56,r:14,t:16,b:34});var mid=w/2;
+  function col(o,L,R,color,title){
+    var pad={l:L,r:w-R,t:16,b:34};
+    x.strokeStyle='#dde5ea';x.lineWidth=1;x.strokeRect(L,pad.t,R-L,h-pad.t-pad.b);
+    var sp=spectrum(o.tr.ts,o.tr.zs);
+    if(!sp.p.length){x.fillStyle='#7b8b98';x.font='12px system-ui';x.fillText('样本不足',L+10,pad.t+20);return;}
+    var fmax=Math.min(3,sp.f[sp.f.length-1]),pmax=Math.max.apply(null,sp.p),N=sp.p.length;
+    x.beginPath();
+    for(var i=0;i<N;i++){if(sp.f[i]>fmax)break;
+      var px=L+(R-L)*sp.f[i]/fmax,py=h-pad.b-(h-pad.t-pad.b)*(sp.p[i]/pmax);
+      i?x.lineTo(px,py):x.moveTo(px,py);}
+    x.strokeStyle=color;x.lineWidth=1.3;x.stroke();
+    x.fillStyle=color;x.font='12px system-ui';x.fillText(title,L+8,pad.t+14);
+    if(isFinite(sp.peakP))x.fillText('主峰 f='+sp.peakF.toFixed(2),L+8,pad.t+28);
+  }
+  col(p,56,mid-14,'#1565a8','正流谱');
+  col(n,mid+14,w-14,'#c82828','反流谱');
+}
+
+/* 表格与判词 */
+function verdictOf(st){
+  if(st.n<4)return '<b>穿越次数太少</b>（'+st.n+'）—— 调大 A_v（≥1.0）或延长 T。';
+  if(st.cv<0.12&&Math.abs(st.lag1)>0.5)return '<b>严格周期 / 准周期</b>（CV='+st.cv.toFixed(3)+'、ρ='+st.lag1.toFixed(3)+'）⟹ 有通项 t_k≈t₀+kP。';
+  if(Math.abs(st.lag1)<0.22&&Math.abs(st.zrun)<1.8)return '<b>混沌 / 类随机</b>（ρ='+st.lag1.toFixed(3)+'、z='+st.zrun.toFixed(2)+'）⟹ 无通项，只有统计律 ν='+(st.mean>0?(1/st.mean).toFixed(3):'—')+'。';
+  return '<b>弱混沌</b>（CV='+st.cv.toFixed(3)+'、ρ='+st.lag1.toFixed(3)+'、z='+st.zrun.toFixed(2)+'）⟹ 统计律+一步预测，无通项。';
+}
+function fillStat(p,n){
+  const tb=document.querySelector('#statTbl tbody');
+  function val(o,key){
+    var st=o.st,tr=o.tr;
+    switch(key){
+      case 0:return st.n+' 次（'+st.dn+'/'+st.up+'）';
+      case 1:return st.mean>0?(1/st.mean).toFixed(4):'—';
+      case 2:return st.mean?st.mean.toFixed(4):'—';
+      case 3:return st.sd?st.sd.toFixed(4):'—';
+      case 4:return st.cv.toFixed(3);
+      case 5:return st.lag1.toFixed(3);
+      case 6:return st.avgN?st.avgN.toFixed(4):'—';
+      case 7:return st.avgS?st.avgS.toFixed(4):'—';
+      case 8:return tr.areaN.toFixed(1)+'/'+tr.areaS.toFixed(1)+' ('+(tr.areaS?(tr.areaN/tr.areaS).toFixed(2):'—')+')';
+      case 9:return st.d.length>=8?(st.runs+' 段, z='+st.zrun.toFixed(2)):'样本不足';
+      case 10:return '['+Math.min.apply(null,tr.zs).toFixed(2)+','+Math.max.apply(null,tr.zs).toFixed(2)+']';
+    }
+  }
+  const names=['穿越次数 N（南→北/北→南）','穿越率 ν=1/Δt̄','平均间隔 Δt̄','标准差 σ','离散度 CV',
+    'lag-1 自相关 ρ','北半球平均驻留 t̄_N','南半球平均驻留 t̄_S','曲线下面积 A_N/A_S','间隔游程检验','z 的极值'];
+  tb.innerHTML='<tr><th>统计量</th><th>正流 σ=+1</th><th>反流 σ=−1</th></tr>'+
+    names.map(function(nm,k){return '<tr><td>'+nm+'</td><td class="num">'+val(p,k)+'</td><td class="num">'+val(n,k)+'</td></tr>';}).join('');
+  var v=document.getElementById('verdict');
+  v.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">'+
+    '<div><b style="color:#b8860b">正流 σ=+1：</b>'+verdictOf(p.st)+'</div>'+
+    '<div><b style="color:#1565a8">反流 σ=−1：</b>'+verdictOf(n.st)+'</div></div>';
+}
+
+function fillModel(p,n){
+  const rp=fitModels(p.st.d), rn=fitModels(n.st.d);
+  const tb=document.querySelector('#modelTbl tbody');
+  function badge(r2){
+    if(!isFinite(r2))return '<span class="k">不适用</span>';
+    return r2>=0.6?'<b style="color:#0f7a6a">成立</b>':r2>=0.3?'部分成立':'不成立';
+  }
+  tb.innerHTML=rp.map(function(m,k){
+    var nn=rn[k]||m;
+    return '<tr><td><b>'+m.name+'</b></td><td class="mono">'+m.expr+'</td><td class="mono">'+m.par+'</td>'+
+      '<td class="num">'+(isFinite(m.r2)?m.r2.toFixed(3):'—')+'</td><td>'+badge(m.r2)+'</td>'+
+      '<td class="num">'+(isFinite(nn.r2)?nn.r2.toFixed(3):'—')+'</td><td>'+badge(nn.r2)+'</td></tr>';
+  }).join('');
+}
+
+/* A_v 扫描（v9.53：改为具名函数，页面加载即自动画一次，不再等点击） */
+function drawSweep(btn){
+  const OMV=+om.value, T=Math.min(120,+document.getElementById('T').value);
+  var sgSave=SG;
+  function sweep(sg){
+    SG=sg;
+    var AVs=[],cnt=[],cvs=[];
+    for(var a=0;a<=2.0001;a+=0.1){
+      var tr=trace(T,a,OMV),st=stats(tr.ev);
+      AVs.push(a);cnt.push(st.n);cvs.push(Math.min(2,st.cv));
+    }
+    return {av:AVs,cnt:cnt,cv:cvs};
+  }
+  var P=sweep(1), N=sweep(-1);
+  SG=sgSave;
+  var c=document.getElementById('c7'),x=c.getContext('2d'),w=c.width,h=c.height;
+  var pad={l:64,r:64,t:58,b:40};axes(x,w,h,pad);
+  var cmax=Math.max(1,Math.max.apply(null,P.cnt.concat(N.cnt)));
+  var sc=(h-pad.t-pad.b)/cmax;
+  x.font='13px ui-monospace,monospace';x.textBaseline='middle';
+  var ny=4;
+  for(var k=0;k<=ny;k++){
+    var gy=h-pad.b-(h-pad.t-pad.b)*k/ny;
+    x.strokeStyle='#eef2f5';x.lineWidth=1;x.setLineDash([3,4]);
+    x.beginPath();x.moveTo(pad.l,gy);x.lineTo(w-pad.r,gy);x.stroke();x.setLineDash([]);
+    x.strokeStyle='#ccd5dc';x.lineWidth=1;
+    x.beginPath();x.moveTo(pad.l-4,gy);x.lineTo(pad.l,gy);x.stroke();
+    x.beginPath();x.moveTo(w-pad.r,gy);x.lineTo(w-pad.r+4,gy);x.stroke();
+    x.fillStyle='#1565a8';x.textAlign='right';x.fillText(String(Math.round(cmax*k/ny)),pad.l-8,gy);
+    x.fillStyle='#7b8b98';x.textAlign='left';x.fillText((2*k/ny).toFixed(1),w-pad.r+8,gy);
+  }
+  x.textAlign='center';x.fillStyle='#7b8b98';
+  for(var k2=0;k2<=4;k2++)x.fillText((2*k2/4).toFixed(1),pad.l+(w-pad.l-pad.r)*k2/4,h-pad.b+14);
+  x.textAlign='left';x.textBaseline='alphabetic';x.font='12px system-ui';
+  x.fillStyle='#7b8b98';x.fillText('A_v',w/2,h-6);
+  x.fillStyle='#1565a8';x.fillText('穿越次数（左轴）',pad.l,pad.t-32);
+  x.fillStyle='#7b8b98';x.fillText('CV（右轴 0~2）',w-pad.r-100,pad.t-32);
+  function plot(o,key,color,dash,scale){
+    x.beginPath();
+    for(var i=0;i<o.av.length;i++){
+      var px=pad.l+(w-pad.l-pad.r)*i/(o.av.length-1);
+      var py=key==='cnt'?h-pad.b-o[key][i]*sc:h-pad.b-o[key][i]/2*(h-pad.t-pad.b);
+      i?x.lineTo(px,py):x.moveTo(px,py);
+    }
+    x.strokeStyle=color;x.lineWidth=2;x.setLineDash(dash);x.stroke();x.setLineDash([]);
+  }
+  plot(P,'cnt','#1565a8',[],sc);   plot(N,'cnt','#c82828',[],sc);
+  plot(P,'cv', '#1565a8',[5,3],sc);plot(N,'cv', '#c82828',[5,3],sc);
+  /* 图例：实线=穿越次数，虚线=CV；蓝=正流，红=反流 */
+  x.fillStyle='#1565a8';x.fillText('━━ 正流',pad.l+8,pad.t-14);
+  x.fillStyle='#c82828';x.fillText('━━ 反流',pad.l+90,pad.t-14);
+  x.fillStyle='#7b8b98';x.fillText('实线=穿越次数  虚线=CV',pad.l+172,pad.t-14);
+  if(btn)btn.textContent='扫 A_v（已跑完，点此重扫）';
+}
+
+document.getElementById('balance').onclick=function(){
+  const btn=this, note=document.getElementById('balNote');
+  btn.textContent='⚖ 搜索中…'; note.textContent='两阶段：① λ×Ω 粗扫 → ② R/K_R/K_Z 坐标下降微调，每组 T=120，请稍候…';
+  setTimeout(function(){
+    const AV=+av.value, Tscan=120, saveG=G;
+    /* v9.64：统一评估器——临时改 7 个场参数（含 R），算完还原，避免污染背景 */
+    function evalCfg(lam,om,Rv,KRv,KZv){
+      var oldG=G,oldR=R,oldKR=KR,oldKZ=KZ;
+      R=Rv;KR=KRv;KZ=KZv;G=mkGeo(lam);
+      var tr=trace(Tscan,AV,om),st=stats(tr.ev);
+      G=oldG;R=oldR;KR=oldKR;KZ=oldKZ;
+      if(st.n<8)return null;                  /* 穿越太少 → 伪均衡 */
+      var ratio=tr.areaN/Math.max(1e-9,tr.areaS);
+      return {lam:lam,om:om,R:Rv,KR:KRv,KZ:KZv,ratio:ratio,
+              err:Math.abs(Math.log(ratio)),n:st.n,an:tr.areaN,as_:tr.areaS};
+    }
+    var curR=+document.getElementById('pR').value,curKR=+document.getElementById('pKR').value,
+        curKZ=+document.getElementById('pKZ').value;
+    /* 阶段①：λ×Ω 粗扫 */
+    const cand=[];
+    for(let li=0;li<=10;li++)for(let oi=6;oi<=28;oi++){
+      var e=evalCfg(li/10,0.1+oi*0.05,curR,curKR,curKZ);
+      if(e)cand.push(e);
+    }
+    cand.sort((a,b)=>a.err-b.err);
+    if(!cand.length){
+      btn.textContent='⚖ 未找到合格参数'; note.textContent='当前 A_v='+AV.toFixed(2)+' 下没有穿越≥8次的参数组合，请先把 A_v 调到 ≥0.8。';
+      return;
+    }
+    /* 阶段②：坐标下降微调 R / K_R / K_Z（每次只动一个，避免组合爆炸） */
+    var b=cand[0],stage2=[];
+    function descend(key,vals){
+      var best=b;
+      for(var i=0;i<vals.length;i++){
+        var cfg={lam:b.lam,om:b.om,R:b.R,KR:b.KR,KZ:b.KZ};
+        cfg[key]=vals[i];
+        var e=evalCfg(cfg.lam,cfg.om,cfg.R,cfg.KR,cfg.KZ);
+        if(e&&e.err<best.err)best=e;
+      }
+      if(best!==b){stage2.push(key+':'+b[key]+'→'+best[key]);b=best;}
+    }
+    descend('R',[1.0,1.5,2.0,2.5,3.0,3.5,4.0,5.0,6.0,8.0]);
+    descend('KR',[0,50,100,150,200,250,300,400]);
+    descend('KZ',[0,50,100,150,200,250,300,400]);
+    G=saveG;
+    lam.value=b.lam; om.value=b.om;
+    document.getElementById('pR').value=b.R;
+    document.getElementById('pKR').value=b.KR;
+    document.getElementById('pKZ').value=b.KZ;
+    lamv.textContent=b.lam.toFixed(2); omv.textContent=b.om.toFixed(2);
+    readFieldParams(); G=mkGeo(b.lam);
+    run();
+    /* v9.58：把最优参数交给 koilon 主页面（localStorage + URL 双通道） */
+    var sync={lam:b.lam,om:b.om,av:AV,R:b.R,KR:b.KR,KZ:b.KZ,ratio:b.ratio,n:b.n,t:Date.now()};
+    try{localStorage.setItem('koilon_balance',JSON.stringify(sync));}catch(e){}
+    btn.textContent='⚖ 已找到均衡参数';
+    var koilonLink=koilonURL(b.lam,b.om,AV,false);
+    note.innerHTML='<b>最优</b>：λ='+b.lam.toFixed(2)+'、Ω<sub>v</sub>='+b.om.toFixed(2)+
+      '（A<sub>v</sub> 保持 '+AV.toFixed(2)+'）→ A<sub>N</sub>/A<sub>S</sub>='+b.ratio.toFixed(3)+
+      '（'+b.an.toFixed(1)+' / '+b.as_.toFixed(1)+'），穿越 '+b.n+' 次 / T='+Tscan+
+      '。共评估 '+cand.length+' 组；判据 |ln(A<sub>N</sub>/A<sub>S</sub>)| 最小且穿越≥8。'+
+      '<br><b>阶段②微调</b>（R / K<sub>R</sub> / K<sub>Z</sub>）：'+
+      (stage2.length?stage2.join('、'):'已最优，无需调整')+
+      '；最终 R='+b.R.toFixed(1)+'、K<sub>R</sub>='+b.KR.toFixed(0)+'、K<sub>Z</sub>='+b.KZ.toFixed(0)+
+      '<br><span class="k">J / r<sub>J</sub> 为近轴喷流（r≈0.1），探针在 ρ≈2 处 exp(−ρ²/r<sub>J</sub>²)≈0 影响为零；'+
+      'Ω₀ / r<sub>c</sub> 只进环向速度、d(ρ²)/dt 中抵消，对面积比零影响——故不调优这 4 项。</span>'+
+      '<br>次优三组：'+cand.slice(1,4).map(c=>'λ'+c.lam.toFixed(1)+'/Ω'+c.om.toFixed(2)+'→'+c.ratio.toFixed(2)).join('、')+
+      '<br><a href="'+koilonLink+'" target="_blank" style="display:inline-block;margin-top:8px;padding:5px 12px;'+
+      'border:1px solid #2f8f83;border-radius:8px;color:#2f8f83;text-decoration:none;font-weight:600">'+
+      '🚀 在 koilon 仿真台看这组轨道 →</a>';
+  },30);
+};
+
+/* v9.67：一键找强混沌——判据与 fillStat() 的「混沌/类随机档」完全一致：
+   |ρ|<0.22 且 |游程z|<1.8（无记忆、间隔不扎堆），满足者中取 CV 最大 + 穿越最多。 */
+/* v9.71：强混沌 Top 归档 —— 离线预计算（T=200、|ρ|<0.22、|游程z|<1.8），
+   点击直接查表，不再在主线程同步跑 880 组积分（那会卡死浏览器）。 */
+var CHAOS_TOP=[
+  {lam:0.80,om:1.30,av:0.8,cv:1.345,rho:-0.195,zr:1.03,n:9},
+  {lam:0.00,om:0.90,av:0.8,cv:0.772,rho:-0.025,zr:1.62,n:41},
+  {lam:1.00,om:0.70,av:1.2,cv:0.577,rho:-0.086,zr:0.17,n:40},
+  {lam:0.60,om:0.70,av:1.2,cv:0.564,rho:0.066,zr:-0.48,n:40},
+  {lam:0.30,om:0.90,av:1.2,cv:0.516,rho:-0.004,zr:-0.66,n:22},
+  {lam:0.80,om:1.30,av:2.0,cv:0.441,rho:0.012,zr:0.02,n:41}
+];
+var chaosRank=0;
+/* v9.80：λ=0 球壳档专用归档。离线扫 112 组（Ωv=0.5~2.0、Av=0.4~2.0、T=200），
+   严格判据 |ρ|<0.22 且 |游程z|<1.8 命中 16 组；此处收录 CV>0.37 的 14 组，按 CV 降序。
+   之前只归档 1 组是因为网格太窄，不是 λ=0 没有强混沌。 */
+var CHAOS_LAM0=[
+  {lam:0.00,om:1.00,av:1.0,cv:1.114,rho:-0.094,zr:-0.66,n:22},
+  {lam:0.00,om:1.30,av:1.0,cv:0.913,rho: 0.065,zr: 1.44,n:26},
+  {lam:0.00,om:1.40,av:0.4,cv:0.884,rho:-0.172,zr:-1.04,n:10},
+  {lam:0.00,om:0.90,av:0.6,cv:0.868,rho:-0.158,zr: 0.02,n:33},
+  {lam:0.00,om:0.90,av:0.8,cv:0.772,rho:-0.025,zr: 1.62,n:41},
+  {lam:0.00,om:1.10,av:1.0,cv:0.677,rho:-0.075,zr: 0.05,n:21},
+  {lam:0.00,om:1.60,av:0.8,cv:0.656,rho:-0.103,zr: 1.07,n:35},
+  {lam:0.00,om:1.60,av:0.6,cv:0.630,rho:-0.130,zr: 1.58,n:29},
+  {lam:0.00,om:0.80,av:1.2,cv:0.589,rho: 0.041,zr:-0.70,n:33},
+  {lam:0.00,om:1.60,av:1.0,cv:0.579,rho:-0.176,zr: 0.84,n:38},
+  {lam:0.00,om:0.80,av:0.8,cv:0.413,rho:-0.008,zr: 0.36,n:37},
+  {lam:0.00,om:0.80,av:0.6,cv:0.407,rho:-0.001,zr: 1.14,n:40},
+  {lam:0.00,om:0.80,av:0.4,cv:0.396,rho:-0.220,zr: 1.30,n:25},
+  {lam:0.00,om:1.50,av:0.6,cv:0.372,rho: 0.136,zr: 0.92,n:23}
+];
+document.getElementById('chaos').onclick=function(){
+  var btn=this,note=document.getElementById('balNote');
+  var lock0=document.getElementById('chaosLam0').checked;
+  var pool=lock0?CHAOS_LAM0:CHAOS_TOP;
+  var b=pool[chaosRank%pool.length];
+  lam.value=b.lam;om.value=b.om;av.value=b.av;
+  lamv.textContent=b.lam.toFixed(2);omv.textContent=b.om.toFixed(2);avv.textContent=b.av.toFixed(2);
+  readFieldParams();G=mkGeo(b.lam);run();
+  btn.textContent='🌪 强混沌 #'+(chaosRank%pool.length+1)+'/'+pool.length+(lock0?'（λ=0）':'（再点下一组）');
+  note.innerHTML='<b>强混沌归档 #'+(chaosRank%pool.length+1)+'</b>'+(lock0?'（锁定 λ=0 球壳档）':'')+'：λ='+b.lam.toFixed(2)+
+    '、Ω<sub>v</sub>='+b.om.toFixed(2)+'、A<sub>v</sub>='+b.av.toFixed(1)+
+    ' → CV='+b.cv.toFixed(3)+'、ρ='+b.rho.toFixed(3)+'、游程 z='+b.zr.toFixed(2)+'、穿越 '+b.n+' 次（T=200 离线预计算）。'+
+    '<br>'+(lock0?'λ=0 档已归档 '+pool.length+' 组':'全部归档 '+pool.length+' 组')+'，点按钮循环切换；<b>无需现场扫描，不会卡死</b>。'+
+    '<br>全部判据 |ρ|<0.22、|游程z|<1.8（无记忆、间隔不扎堆）＝页面「混沌/类随机档」。';
+  chaosRank++;
+};
+
+/* v9.73：koilon 跳转 URL —— 带全部 7 个场参数 + σ 输运方向，保证两页同一套场。
+   ⚠ 此函数与 toKoilon 绑定曾在 drawSweep patch 中误删，现恢复。 */
+function koilonURL(lam,om,avv,cur){
+  readFieldParams();
+  var q='黄金极限蛋外鞘_呼吸渐变动画.html?balance=1&nosym=1&lam='+lam.toFixed(3)+
+    '&om='+om.toFixed(3)+'&av='+avv.toFixed(3)+(cur?'&cur=1':'')+
+    '&J='+J+'&R='+R+'&RJ='+RJ+'&OM0='+OM0+'&RC='+RC+'&KR='+KR+'&KZ='+KZ+
+    '&sg='+SG;
+  return q;
+}
+document.getElementById('toKoilon').onclick=function(){
+  var url=koilonURL(+lam.value,+om.value,+av.value,true);
+  var a=document.createElement('a');a.href=url;a.target='_blank';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+};
+
+document.getElementById('run').onclick=run;
+document.getElementById('symField').onclick=function(){
+  SYMFIELD=!SYMFIELD;
+  this.className=SYMFIELD?'':'ghost';
+  this.textContent=SYMFIELD?'⇅ 对称场·已开启':'⇅ 对称场模式（上下等面积）';
+  run();
+};
+/* v9.81 老师 16:57：一键贴壁 —— 原始母线（软墙＝所画黄金蛋壳，下半贴壁）
+   + λ=1、Av=1.20、Ωv=0.70、R=4、KR=KZ=175 ⇒ CV≈1.004、ρ≈−0.006、面积比≈0.982。
+   偶化档虽绝对等面积，但场墙半径 sqrt(Fe) 小于下半钝端壳半径 ⇒ 按数学必然不贴壁，仅留对照。 */
+document.getElementById('wallFit').onclick=function(){
+  document.getElementById('lam').value=1;
+  document.getElementById('av').value=1.2;
+  document.getElementById('om').value=0.7;
+  document.getElementById('pR').value=4;
+  document.getElementById('pKR').value=175;
+  document.getElementById('pKZ').value=175;
+  if(SYMFIELD){SYMFIELD=false;var sb=document.getElementById('symField');
+    sb.className='ghost';sb.textContent='⇅ 对称场模式（上下等面积）';}
+  var L=run();
+  var ratio=L.tr.areaN/Math.max(1e-9,L.tr.areaS);
+  document.getElementById('balNote').innerHTML='<b>🧲 一键贴壁已载入</b>：原始母线（软墙与所画黄金蛋壳同形，下半贴壁）· λ=1 · A<sub>v</sub>=1.20 · Ω<sub>v</sub>=0.70 · R=4 · K<sub>R</sub>=K<sub>Z</sub>=175 → 穿越 <b>'+L.st.n+'</b> 次、CV=<b>'+L.st.cv.toFixed(3)+'</b>、ρ=<b>'+L.st.lag1.toFixed(3)+'</b>、游程 z=<b>'+L.st.zrun.toFixed(2)+'</b>、南北面积比 <b>'+ratio.toFixed(3)+'</b>（判据 |ρ|&lt;0.22、|游程z|&lt;1.8 即强混沌；面积比越接近 1 越均衡）。偶化档留作对照：绝对等面积但按数学不贴壁。';
+};
+document.getElementById('btnSeg').onclick=function(){
+  var wrap=document.getElementById('segWrap');
+  var show=wrap.style.display==='none';
+  wrap.style.display=show?'':'none';
+  if(show)drawSeg();
+};
+document.getElementById('btnFlow').onclick=function(){
+  var wrap=document.getElementById('flowWrap');
+  var show=wrap.style.display==='none';
+  wrap.style.display=show?'':'none';
+  if(show)drawFlow();
+};
+['av','om','T','lam'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',()=>{ /* 松手才跑，拖的时候只更新读数 */
+    avv.textContent=(+av.value).toFixed(2);
+    omv.textContent=(+om.value).toFixed(2);
+    document.getElementById('Tv').textContent=(+document.getElementById('T').value).toFixed(0);
+    lamv.textContent=(+document.getElementById('lam').value).toFixed(2);
+  });
+  document.getElementById(id).addEventListener('change',run);
+});
+/* v9.60：7 个场参数——拖动只更新读数，松手才重算 */
+['pJ','pR','pRJ','pOM','pRC','pKR','pKZ','pSG'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',readFieldParams);
+  document.getElementById(id).addEventListener('change',run);
+});
+fitCanvas(document.getElementById('c1'));
+run();
+drawSweep(document.getElementById('sweep'));   /* v9.53：图 7 打开页面即绘制，不再空白 */
+</script>
+</div>
+</body>
+</html>
