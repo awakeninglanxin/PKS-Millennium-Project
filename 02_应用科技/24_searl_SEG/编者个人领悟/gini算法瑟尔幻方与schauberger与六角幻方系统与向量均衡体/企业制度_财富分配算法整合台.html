@@ -68,6 +68,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--accent);margin-top:6
 .badge{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11px;margin-left:6px}
 .badge.real{background:#e8f4ee;color:#1f7a4d;border:1px solid #b9dfca}
 .badge.demo{background:#fdf4e3;color:#9a6b00;border:1px solid #ecd9a8}
+.badge.design{background:#f2ecfb;color:#5b3a99;border:1px solid #d6c7f0}
 .map{background:var(--panel);border-left:3px solid var(--accent2);padding:9px 11px;
   font-size:12.5px;color:#33404f;border-radius:0 5px 5px 0;margin:8px 0}
 .hl{color:var(--accent);font-weight:600}
@@ -92,6 +93,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--accent);margin-top:6
   <aside class="side">
     <div class="card">
       <h2>① 企业模式</h2>
+      <div class="small" style="margin-bottom:6px">前 4 个是<b>明锜系列</b>：用 ⑦ 的创新算法族（B12/B13/B14/B15）在固定最优参数下生成的<b>自创模式</b>（标「自创设计」，不是真实企业数据）；后 5 个是企业映射，算法互不重复。</div>
       <div class="tabs" id="caseTabs"></div>
       <div class="map" id="caseMap"></div>
     </div>
@@ -111,13 +113,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--accent);margin-top:6
       <div class="row2">
         <div class="fld"><label>第 <select id="layerPick" title="这一栏算第几阶层的人数，可改成 1/2/3/4…" style="display:inline-block;width:auto;padding:1px 5px;font-size:12px;font-weight:600;vertical-align:baseline"></select> 阶层 · 家人总数</label>
           <div style="display:flex;gap:6px"><input type="number" id="layer2" value="100" min="1" step="1" readonly style="background:#f2f4f7;font-weight:600">
-          <select id="layer2Algo" title="选择由哪套算法决定家人总数" style="width:auto">
-            <option value="a005901">按 A005901</option>
-            <option value="hex">按 六角幻方</option>
-            <option value="hexgrid">按 六角网格</option>
-            <option value="searl">按 Searl 幻方</option>
-            <option value="schauberger">按 Schauberger</option>
-          </select></div></div>
+          <span class="small" id="layer2AlgoTag" style="align-self:center;white-space:nowrap"></span></div></div>
         <div class="fld"><label>或者：直接输阳格</label><input type="text" id="yangManual" placeholder="如 358 / 37101 / 29112 / 39123"></div>
       </div>
       <div class="small" id="layer2Note" style="margin-top:4px"></div>
@@ -182,13 +178,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--accent);margin-top:6
     <div class="card">
       <h2>⑤ 动态招人规划器 · 招人数 → 推荐阶层 → 股权联动</h2>
       <div class="row2">
-        <div class="fld"><label>选择算法</label><select id="plAlgo">
-          <option value="a005901">向量均衡体 A005901</option>
-          <option value="hex">六角幻方</option>
-          <option value="hexgrid">六角幻方网格生成器</option>
-          <option value="searl">幻方真理表 Searl</option>
-          <option value="schauberger">Schauberger 双系统</option>
-        </select></div>
+        <div class="fld"><label>当前算法（统一在 ⑦ 选择）</label><div class="kv" id="plAlgoTag" style="margin-top:0"></div></div>
         <div class="fld"><label>实际招人数 N</label><input type="number" id="plN" value="561" min="1" step="1"></div>
       </div>
       <div class="row2">
@@ -511,6 +501,50 @@ const CASES={
       const tier=cnt.map((x,i)=>({label:"A卡第"+(i+1)+"阶",c:x,w:w[i],wealth:w[i]}));
       const m=pack(cnt,w,tier,{scale:"A卡区间相对财富",source:"女A卡奇数累加示意"});
       return m;}
+  },
+  /* ---------- 明锜系列（老师 12-06）：用创新算法族设计的自创企业模式 ----------
+     数据由各族固定最优参数生成（不跟随 ⑦ 的临时调参，避免「一改参数就改了企业」）；
+     proof:"design" 表示自创设计，不是真实企业数据。 */
+  mingqi_b12:{
+    name:"明锜 · 同心同德",algo:"b12",core:12,proof:"design",
+    map:"<b>自创模式</b>：B12 同心均衡 —— 12 人治理核（A005901 的 12 人不变）+ 其余 N−12 人在 n−1 层尽量均分 + 幂律权重 w_j=1−(1−s)(j/(n−1))^α。<b>固定膝点 s=0.29 / α=0.25</b>：顶/底人均 3.45 倍，八维最弱维 0.7084（集中度 0.80 的数学硬边界下已近满）。",
+    facts:"这是<b>制度设计</b>，不是真实企业数据：收入只差 3.45 倍这一档，其余差别落在责任、决策、成长；文化侧补「共愿 + 跨级建议 + 基层提案」三条。",
+    build(){const m=b12Model(561,12,0.29,0.25);
+      m.extra.scale="层人均相对权重";m.extra.source="明锜 · 自创模式（B12 膝点 s=0.29 / α=0.25）";return m;}
+  },
+  mingqi_b13:{
+    name:"明锜 · 黄金自洽",algo:"b13",core:12,proof:"design",
+    map:"<b>自创模式</b>：B13 黄金自相似（OEIS A000045，φ=1.6182）—— 人数 ∝ φ^λj、权重 = φ^−λj，<b>同一个 λ 同时管两头</b>，于是 c_j·w_j ≈ 常数：每层总份额近似相等。λ=0.21。",
+    facts:"自创设计：适合「层级分明、但每层总额公平」的组织；代价是人数曲线也被 φ 拉开，层级对称与公平性下降（八维最弱维 0.640）。",
+    build(){const P=(1+Math.sqrt(5))/2,lam=0.21,N=561,n=12,core=12,rem=N-core;
+      const raw=Array.from({length:n-1},(_,j)=>Math.pow(P,lam*j));
+      const c=[core].concat(scaleTo(raw,rem));
+      const w=Array.from({length:n},(_,j)=>Math.pow(P,-lam*j));
+      const tier=c.map((x,i)=>({label:"第"+(i+1)+"层("+x+"人)",c:x,w:w[i],wealth:x*w[i]}));
+      const m=pack(c,w,tier,{fam:"b13",N:N,n:n,lam:lam});
+      m.extra.scale="层人均相对权重";m.extra.source="明锜 · 自创模式（B13 黄金自相似 λ=0.21）";return m;}
+  },
+  mingqi_b14:{
+    name:"明锜 · 白银承接",algo:"b14",core:12,proof:"design",
+    map:"<b>自创模式</b>：B14 白银递降（OEIS A000129，δ=1+√2=2.4142）—— 与 B13 同一守恒式但更陡，<b>适合层数少</b>的组织。λ=0.12。",
+    facts:"自创设计：12 层时顶/底会拉到百倍以上，层级对称明显下降（八维最弱维 0.628）；≤6 层时才顺，层多不宜。",
+    build(){const Dv=1+Math.sqrt(2),lam=0.12,N=561,n=12,core=12,rem=N-core;
+      const raw=Array.from({length:n-1},(_,j)=>Math.pow(Dv,lam*j));
+      const c=[core].concat(scaleTo(raw,rem));
+      const w=Array.from({length:n},(_,j)=>Math.pow(Dv,-lam*j));
+      const tier=c.map((x,i)=>({label:"第"+(i+1)+"层("+x+"人)",c:x,w:w[i],wealth:x*w[i]}));
+      const m=pack(c,w,tier,{fam:"b14",N:N,n:n,lam:lam});
+      m.extra.scale="层人均相对权重";m.extra.source="明锜 · 自创模式（B14 白银递降 λ=0.12）";return m;}
+  },
+  mingqi_b15:{
+    name:"明锜 · 调和共济",algo:"b15",core:12,proof:"design",
+    map:"<b>自创模式</b>：B15 调和阶梯（OEIS A001008，调和数 H_n 的分子）—— 权重 w_j=(j+1)^(−κ)、人数近均分，是「底重顶轻」的经典形态（κ=1 即 1/j 阶梯）。κ=0.50。",
+    facts:"自创设计：适合强调基层保障、相邻层差距均匀的组织；八维最弱维 0.685，介于 B12 与 B13 之间。",
+    build(){const kap=0.50,N=561,n=12;
+      const c=b12Counts(N,n),w=Array.from({length:n},(_,j)=>Math.pow(j+1,-kap));
+      const tier=c.map((x,i)=>({label:"第"+(i+1)+"层("+x+"人)",c:x,w:w[i],wealth:x*w[i]}));
+      const m=pack(c,w,tier,{fam:"b15",N:N,n:n,kap:kap});
+      m.extra.scale="层人均相对权重";m.extra.source="明锜 · 自创模式（B15 调和阶梯 κ=0.50）";return m;}
   }
 };
 
@@ -701,15 +735,15 @@ const COST_ITEMS=[
 let COST={venue:12,people:32,material:28,equip:10,profit:18};
 
 /* ---------- 状态 ---------- */
-let CUR="pangdonglai";
+let CUR="mingqi_b12";
 let CTX={}; // 每个案例的局部参数
 let PALACE={yang:"1358",main:"8",phase:"阳格2",palace:8,why:"主魂=8（完整阳格越界，回退源码末位）→ 8 号宫",layer2:37101,layerL:2};
-const RADAR_ON={pangdonglai:1,ali18:1,huawei:1,haidilao:0,xiaomi:0,jd:0,wellness:0,toyota:0};
+const RADAR_ON={mingqi_b12:1,mingqi_b13:0,mingqi_b14:0,mingqi_b15:0,pangdonglai:1,ali18:1,huawei:1,haidilao:0,xiaomi:0,jd:0,wellness:0,toyota:0};
 /* 老师 12-06：企业按钮按「算法模式」去重，重复模式只留一个。
    hex ×2（华为 c_j=6j α=1 / 京东 α=0.35）、a005901 ×2（胖东来真实数据 / 社区健康馆 α=1.2）、
    schauberger ×2（海底捞双轨 / 丰田女 A 卡）→ 各留一个，共 5 个按钮。
    被合并的 3 个案例数据仍留在 CASES 里（不删证据），在案例说明里标注「同算法已合并」。 */
-const TAB_KEYS=["pangdonglai","ali18","huawei","haidilao","xiaomi"];
+const TAB_KEYS=["mingqi_b12","mingqi_b13","mingqi_b14","mingqi_b15","pangdonglai","ali18","huawei","haidilao","xiaomi"];
 const MERGED={huawei:"京东 · 一线保障（同为六角 c_j=6j，只差 α=0.35）",
   pangdonglai:"社区健康馆 · 免租金（同为 A005901，只差 α=1.2 与成本账本）",
   haidilao:"丰田 · 年功序列（同为 Schauberger 女 A 卡奇数累加）"};
@@ -925,15 +959,29 @@ function dimsOf(m,key,tau){
     "晋升平滑":clamp(1-(rr.length>1?cv(rr):0)/1.5,0,1)
   };
 }
-function seriesName(k){
-  if(k==="b12"){const F=(typeof FAMILY!=="undefined")?FAMILY[CURFAM]:null;
-    return F?F.short+"（当前算法）":"B12 · 同心均衡";}
-  return CASES[k]?CASES[k].name:k;
+/* 名字/配色统一入口。k==="b12" 是雷达里「创新算法」那个固定槽，要跟随当前族；
+   其余 k 按「族 → 案例 → 原算法」依次查（⑤ 现在会把 CURFAM 原值直接传进来，
+   传 "hex" 时如果只查 CASES 就会显示成 "hex" 这种机器名）。 */
+function seriesName(k,plain){
+  if(k==="b12"){
+    const F=(typeof FAMILY!=="undefined")?FAMILY[CURFAM]:null;
+    if(!F)return "B12 · 同心均衡";
+    return plain?F.short:F.short+"（当前算法）";
+  }
+  if(typeof FAMILY!=="undefined"&&FAMILY[k])return FAMILY[k].short;
+  if(CASES[k])return CASES[k].name;
+  if(typeof ALGORITHMS!=="undefined"&&ALGORITHMS[k])return ALGORITHMS[k].name;
+  return k;
 }
 function seriesColor(k){
-  if(k==="b12"){const F=(typeof FAMILY!=="undefined")?FAMILY[CURFAM]:null;
-    return F?F.color:"#0f766e";}
-  return caseColor(k);
+  if(k==="b12"){
+    const F=(typeof FAMILY!=="undefined")?FAMILY[CURFAM]:null;
+    return F?F.color:"#0f766e";
+  }
+  if(typeof FAMILY!=="undefined"&&FAMILY[k])return FAMILY[k].color;
+  if(CASES[k])return caseColor(k);
+  if(typeof ALGORITHMS!=="undefined"&&ALGORITHMS[k])return ALGORITHMS[k].color;
+  return "#666";
 }
 function b12Live(){return famLive();}   // 雷达取「当前选中算法族」的模型
 function drawRadar(cv,models,dimsMap){
@@ -1160,15 +1208,22 @@ function initUI(){
   const b8=document.getElementById("btnFam8");
   if(b8)b8.onclick=()=>{FAMV.b12.s=0.29;FAMV.b12.a=0.25;renderFam();};
   document.getElementById("algoPick").onchange=e=>{CURFAM=e.target.value;renderFam();};
-  document.getElementById("layer2Algo").onchange=()=>{syncLayer2();runPalace();};
+  /* 左栏原有的 layer2Algo 下拉已并入 ⑦，监听随之移除 */
   const lp=document.getElementById("layerPick");
   if(lp)lp.onchange=()=>{syncLayer2();runPalace();};
-  ["plAlgo","plN","plAlpha","plMode","plNn"].forEach(id=>{
+  ["plN","plAlpha","plMode","plNn"].forEach(id=>{
     const el=document.getElementById(id);
     el.addEventListener(el.type==="range"?"input":"change",()=>{
-      if(id==="plAlgo"||id==="plN"){ // 算法或人数变 → 重算推荐 n 并回填
-        document.getElementById("plNn").value=recommendN(document.getElementById("plAlgo").value,
-          Math.max(1,Math.floor(+document.getElementById("plN").value||1)));
+      const kk=(typeof CURFAM==="string"&&CURFAM)?CURFAM:"a005901";
+      if(id==="plN"){
+        if(FAMV[kk]){                       // 族模式：⑤ 的招人数就是族的 N，写回并刷新 ⑦
+          FAMV[kk].N=clamp(Math.floor(+document.getElementById("plN").value||561),13,100000);
+          const fn=document.getElementById("famN");if(fn)fn.value=FAMV[kk].N;
+          renderFam();
+        }else{                              // 原五算法：照旧重算推荐 n
+          document.getElementById("plNn").value=recommendN(kk,
+            Math.max(1,Math.floor(+document.getElementById("plN").value||1)));
+        }
       }
       renderPlanner();
       fillLayerPick(clamp(Math.floor(+document.getElementById("plNn").value||2),1,20));
@@ -1218,8 +1273,8 @@ function selectCase(k){
   document.querySelectorAll("#caseTabs .tab").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
   const C=CASES[k];
   document.getElementById("caseMap").innerHTML=
-    '<span class="badge '+(C.proof==="real"?"real":"demo")+'">'+
-    (C.proof==="real"?"公开披露":"示意映射")+'</span><br>'+C.map+
+    '<span class="badge '+(C.proof==="real"?"real":(C.proof==="design"?"design":"demo"))+'">'+
+    (C.proof==="real"?"公开披露":(C.proof==="design"?"自创设计 · 非真实企业数据":"示意映射"))+'</span><br>'+C.map+
     '<div class="small" style="margin-top:6px">'+C.facts+'</div>'+
     (MERGED[k]?'<div class="small" style="margin-top:6px;color:#8a6500"><b>同算法已合并</b>：'+MERGED[k]+
       '——算法模式重复的按钮已按老师要求去掉，数据仍留在源码里不删。</div>':'');
@@ -1408,7 +1463,14 @@ function allocate(algo,n,N,mode){
   return c.map(x=>Math.max(0,x));
 }
 function planModel(){
-  const algo=document.getElementById("plAlgo").value;
+  /* 老师 12-06：左栏 / ⑤ / ⑦ 原本三个算法下拉，现统一由 ⑦ 的 CURFAM 决定。
+     族（B12~B15）直接返回族模型（人数、逐层权重、N、n 全来自 ⑦），
+     原五算法仍走 plN / plAlpha / plMode / plNn 这套旧口径。 */
+  const algo=(typeof CURFAM==="string"&&CURFAM)?CURFAM:"a005901";
+  if(FAMILY[algo]&&["b12","b13","b14","b15"].indexOf(algo)>=0){
+    const m=famModel();
+    return {m:m,algo:algo,rec:m.c.length,n:m.c.length,N:m.N,alpha:0,mode:"fam",fam:true};
+  }
   const N=Math.max(1,Math.floor(+document.getElementById("plN").value||1));
   const alpha=clamp(+document.getElementById("plAlpha").value||0,0,3);
   const mode=document.getElementById("plMode").value;
@@ -1423,12 +1485,25 @@ function planModel(){
 function renderPlanner(){
   const P0=planModel(),m=P0.m,c=m.c,w=m.w,n=P0.n,N=P0.N,alpha=P0.alpha;
   document.getElementById("plAlphaV").textContent=alpha.toFixed(2);
+  /* 族模式下：层数/权重由 ⑦ 决定，⑤ 的 α / 分配方式 / 层数三个控件没有意义 → 隐藏（A12 连带条款） */
+  const fam=!!P0.fam;
+  ["plAlpha","plMode","plNn"].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    const box=el.closest(".fld");if(box)box.style.display=fam?"none":"";
+  });
+  const tag=document.getElementById("plAlgoTag");
+  if(tag)tag.innerHTML='<div class="k">算法</div><div class="v">'+escSub(seriesName(P0.algo,true))+'</div>'+
+    '<div class="k">来源</div><div class="v">'+(fam?"⑦ 族模型 · 逐层权重 w_j 由 s/α 决定":"⑦ · 原五算法口径")+'</div>';
+  const ltag=document.getElementById("layer2AlgoTag");
+  if(ltag)ltag.textContent="（按 "+seriesName(P0.algo,true)+"）";
+  const pnEl=document.getElementById("plN");
+  if(pnEl&&fam)pnEl.value=P0.N;      // 族的总人数以 ⑦ 为准，⑤ 只读显示
   const rec=document.getElementById("plRecommend");
-  rec.innerHTML='<div class="k">推荐 n</div><div class="v">'+(P0.algo==="schauberger"?"n/a（撒点总数恒定）":"宫 "+P0.rec)+'</div>'+
+  rec.innerHTML='<div class="k">推荐 n</div><div class="v">'+(fam?"族模型 · "+P0.n+" 层":(P0.algo==="schauberger"?"n/a（撒点总数恒定）":"宫 "+P0.rec))+'</div>'+
     '<div class="k">当前 n</div><div class="v">'+n+' 层</div>';
   const W=m.W||c.reduce((s,x,i)=>s+x*w[i],0);
   document.getElementById("plKV").innerHTML=
-    '<div class="k">算法</div><div class="v">'+escSub(ALGORITHMS[P0.algo].name)+'</div>'+
+    '<div class="k">算法</div><div class="v">'+escSub(seriesName(P0.algo,true))+'</div>'+
     '<div class="k">实际招人数</div><div class="v">'+fmtInt(N)+' 人</div>'+
     '<div class="k">层数 n</div><div class="v">'+n+'（推荐 '+(P0.algo==="schauberger"?"不随人数变":P0.rec)+'）</div>'+
     '<div class="k">Gini</div><div class="v">'+m.gini.toFixed(4)+'</div>'+
@@ -1440,7 +1515,7 @@ function renderPlanner(){
   let cum=0;
   c.forEach((v,i)=>{
     const h=v/(N||1)*ph,Y=y0+ph-h,X=x0+i*(bw+gap);
-    x.fillStyle=ALGORITHMS[P0.algo].color;x.globalAlpha=.78;x.fillRect(X,Y,bw,h);x.globalAlpha=1;
+    x.fillStyle=seriesColor(P0.algo);x.globalAlpha=.78;x.fillRect(X,Y,bw,h);x.globalAlpha=1;
     x.fillStyle="#2b3440";x.font="10px Segoe UI,Microsoft YaHei,sans-serif";x.textAlign="center";
     x.fillText(fmtInt(v),X+bw/2,Y-5);
     x.fillStyle="#5b6470";x.fillText("L"+(i+1),X+bw/2,y0+ph+15);
@@ -1454,14 +1529,20 @@ function renderPlanner(){
   w.forEach((v,i)=>{const px=x0+i*(bw+gap)+bw/2,py=y0+ph-(v/wmax)*ph*.8;
     if(i===0)x.moveTo(px,py);else x.lineTo(px,py);});x.stroke();
   x.fillStyle="#b0392f";x.textAlign="left";x.font="10.5px Segoe UI,Microsoft YaHei,sans-serif";
-  x.fillText("红线＝股权权重 w_j=(n−j)^α（左高右低，顶层权重最大）",x0,y0+ph+32);
+  x.fillText(fam
+      ? "红线＝族权重 w_j（"+seriesName(P0.algo,true)+" 的公式给出，左高右低，顶层权重最大）"
+      : "红线＝股权权重 w_j=(n−j)^α（左高右低，顶层权重最大）",x0,y0+ph+32);
   const eq=w.map(v=>v/(sum(w)||1)).map(v=>(v*100).toFixed(2)+"%");
   document.getElementById("plTable").innerHTML=
     '<table><thead><tr><th>层</th><th>人数</th><th>占比</th><th>股权权重 w_j</th><th>股权份额</th></tr></thead><tbody>'+
     c.map((v,i)=>'<tr><td>第 '+(i+1)+' 层</td><td>'+fmtInt(v)+'</td><td>'+(100*v/(N||1)).toFixed(2)+'%</td>'+
       '<td>'+w[i].toFixed(3)+'</td><td>'+eq[i]+'</td></tr>').join('')+'</tbody></table>';
   const note=document.getElementById("plNote");
-  if(P0.algo==="schauberger")
+  if(P0.fam)
+    note.innerHTML="<b>族模型口径</b>：当前算法是 ⑦ 的创新族（"+escSub(seriesName(P0.algo,true))+"），"+
+      "各层人数与逐层权重都由族公式直接给出，<b>⑤ 不再二次分配</b>（所以 α / 分配方式 / 层数三个控件已隐藏）。"+
+      "要改层数或陡度，去 ⑦ 改 n、s、α——改完这里与左栏「第 N 阶层」会一起跟着变。";
+  else if(P0.algo==="schauberger")
     note.innerHTML="<b>算法边界</b>：Schauberger 双系统按 2000 点撒入男 B／女 A 区间分箱，<b>总样本恒为 3998</b>，n 只是分箱粒度，<b>不随招人数 N 变</b>；此处把 3998 摊到 n 层后按 N 缩放，仅为联动演示，非算法原生反推。";
   else if(P0.algo==="searl")
     note.innerHTML="<b>算法口径</b>：Searl 按幻方阶数 m 展开，每阶 m² 宫×2 人（3 阶＝18 罗汉）。推荐 n 取累计人数不超过 N 的最大阶数。";
@@ -1634,9 +1715,7 @@ function fillLayerPick(n){
   el.value=String(cur);
 }
 function syncLayer2(){
-  const algo=document.getElementById("layer2Algo").value;
-  const N=Math.max(1,Math.floor(+document.getElementById("plN").value||1));
-  const n=recommendN(algo,N),c=allocate(algo,n,N,"scale");
+  const P0=planModel(),c=P0.m.c,N=P0.N;   // 算法唯一源＝⑦，此处不再单独选
   fillLayerPick(c.length);
   const L=clamp(layerL(),1,c.length);
   const v=c[L-1]||c[0]||N;
@@ -1699,8 +1778,8 @@ const FAMILY={
 };
 let CURFAM="b12",RENDERED_FAM=null;
 
-function famModel(){
-  const k=CURFAM,v=FAMV[k]||{};
+function famModelOf(k){
+  const v=FAMV[k]||{};
   const N=clamp(Math.floor(+v.N||561),13,100000),n=clamp(Math.floor(+v.n||12),2,30);
   if(k==="b12")return b12Model(N,n,clamp(+v.s,0.10,1),clamp(+v.a,0.25,2));
   if(k==="b13"||k==="b14"){
@@ -1720,6 +1799,7 @@ function famModel(){
   }
   return ALGORITHMS[k].build();
 }
+function famModel(){return famModelOf(CURFAM);}
 function famLive(){const m=famModel();return {m:m,d:dimsOf(m,CURFAM,0)};}
 function famStats(m){const d=dimsOf(m,CURFAM,0),v=DIM8.map(k=>d[k]);
   return {d:d,min:Math.min.apply(null,v),avg:mean(v)};}
@@ -1780,6 +1860,8 @@ function renderFam(){
     RENDERED_FAM=CURFAM;
     bindFamParams();
   }
+  const pnSync=document.getElementById("plN");
+  if(pnSync&&FAMV[CURFAM]&&FAMV[CURFAM].N)pnSync.value=FAMV[CURFAM].N;   // ⑦ 改 N → ⑤ 跟着变
   const m=famModel(),d=dimsOf(m,CURFAM,0),F=FAMILY[CURFAM],maxd=famMaxDims();
   const vals=DIM8.map(k=>d[k]),mn=Math.min.apply(null,vals),avg=mean(vals);
   const relMin=Math.min.apply(null,DIM8.map(k=>maxd[k]?clamp(d[k]/maxd[k],0,1):0));
@@ -1819,6 +1901,9 @@ function renderFam(){
     '<br><b>硬边界（不因换算法改变）</b>：集中度 = 1-顶20% 而顶 20% 至少占 20% ⇒ <b>集中度 ≤ 0.80</b>；'+
     '八维原始值不可能全部等于 1，max-min 的数学上限是 0.80。';
   drawB12(document.getElementById("cvB12"),m,d,maxd);
+  /* 老师 12-06：⑦ 是唯一算法源 ⇒ 切族、改 n/s/α 都要把 ⑤ 规划器与左栏一起带过去。
+     之前只刷了 ⑦ 自己，出现「切到六角幻方，⑤ 还写着 B12」的脱节。 */
+  if(typeof renderPlannerAll==="function")renderPlannerAll();
   if(typeof renderRadar==="function")renderRadar();
 }
 
