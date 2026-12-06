@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gini 算法整合台 · 五模型切换 · 多图表 · 雷达多维优势</title>
+<style>
+:root{
+  --bg:#ffffff; --fg:#1a1a1a; --muted:#5b6470; --line:#d9dee6; --panel:#f7f9fc;
+  --accent:#2b5d8a; --accent2:#8e44ad; --ok:#1f7a4d; --warn:#b8860b; --red:#b0392f;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);
+  font-family:"Segoe UI","Microsoft YaHei",Arial,sans-serif;line-height:1.55;font-size:14px}
+header{padding:18px 26px 12px;border-bottom:1px solid var(--line);background:#fff}
+h1{margin:0 0 4px;font-size:21px;letter-spacing:.2px}
+h1 .sub{font-size:12px;color:var(--muted);font-weight:400;margin-left:10px}
+.tag{display:inline-block;padding:2px 8px;border:1px solid var(--line);border-radius:10px;
+  font-size:11px;color:var(--muted);margin-left:6px}
+.note{font-size:12px;color:var(--muted);margin-top:6px}
+.wrap{display:flex;gap:18px;padding:18px 26px;align-items:flex-start}
+.side{width:326px;flex:0 0 326px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.main{flex:1;min-width:0}
+.card{border:1px solid var(--line);border-radius:8px;background:#fff;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:14px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:7px 10px;
+  cursor:pointer;font-size:12.5px;color:var(--fg)}
+.tab:hover{border-color:var(--accent)}
+.tab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.fld{margin:9px 0}
+.fld label{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px}
+.fld label b{color:var(--accent);font-variant-numeric:tabular-nums}
+.fld input[type=range]{width:100%;margin:0}
+.fld input[type=number],.fld select{width:100%;padding:5px 7px;border:1px solid var(--line);
+  border-radius:5px;font-size:13px;background:#fff;color:var(--fg)}
+.row2{display:flex;gap:8px}.row2>*{flex:1;min-width:0}
+.btn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:6px;
+  padding:8px 10px;cursor:pointer;font-size:13px;width:100%;margin-top:6px}
+.btn.ghost{background:#fff;color:var(--accent)}
+.btn:hover{filter:brightness(1.06)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px}
+.kv .k{color:var(--muted)}.kv .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.formula{background:var(--panel);border-left:3px solid var(--accent);padding:8px 10px;
+  font-size:12px;color:#33404f;border-radius:0 5px 5px 0;margin-top:8px;white-space:pre-wrap}
+.checks{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:12.5px}
+.checks label{display:flex;align-items:center;gap:4px;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;margin:6px 0 2px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.chartbox{border:1px solid var(--line);border-radius:8px;background:#fff;padding:10px 12px 12px;margin-bottom:14px}
+.chartbox h3{margin:0 0 4px;font-size:13.5px}
+.chartbox .cap{font-size:11.5px;color:var(--muted);margin:0 0 6px}
+.chartbox canvas{display:block;width:100%;height:auto;background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:1240px){.grid2{grid-template-columns:1fr}}
+@media(max-width:900px){.wrap{flex-direction:column}.side{width:100%;flex:auto;position:static;max-height:none}}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border:1px solid var(--line);padding:5px 7px;text-align:right;font-variant-numeric:tabular-nums}
+th{background:var(--panel);font-weight:600}td:first-child,th:first-child{text-align:left}
+.err{color:var(--red);font-size:12px;min-height:16px}
+details summary{cursor:pointer;font-size:12.5px;color:var(--accent);margin-top:6px}
+.small{font-size:11.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Gini 算法整合台 <span class="sub">五模型切换 · 八类图表 · 六维雷达优势对比</span>
+    <span class="tag">离线可用</span><span class="tag">原生 Canvas</span></h1>
+  <div class="note">整合原 5 个独立网页：幻方真理表 Searl / Schauberger 双系统 / 六角幻方 / 向量均衡体 A005901 / 六角网格生成器。所有算法归一为「层人数 c_j + 层相对权重 w_j」模型，共用一套 Gini 与洛伦兹计算。</div>
+</header>
+
+<div class="wrap">
+  <aside class="side">
+    <div class="card">
+      <h2>① 选择算法</h2>
+      <div class="tabs" id="algTabs"></div>
+      <div class="formula" id="formula"></div>
+    </div>
+    <div class="card">
+      <h2>② 参数</h2>
+      <div id="params"></div>
+      <button class="btn" id="btnRun">重新计算并绘制</button>
+      <div class="err" id="err"></div>
+    </div>
+    <div class="card">
+      <h2>③ 当前模型指标</h2>
+      <div class="kv" id="kv"></div>
+    </div>
+    <div class="card">
+      <h2>④ 显示图表</h2>
+      <div class="checks" id="chartChecks"></div>
+      <details open><summary>六维雷达 · 勾选对比对象</summary>
+        <div class="checks" id="radarChecks" style="margin-top:6px"></div>
+      </details>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="card">
+      <h2>算法摘要对照（同一参数口径）</h2>
+      <div id="summaryTable"></div>
+      <div class="small">注：不同算法的「层」含义不同（幻方=整数阶 n；Schauberger=区间；六角/向量=几何层）；Gini 均按各自原始定义计算，雷达六维做了 0–1 归一化以便横向比较。</div>
+    </div>
+
+    <div class="grid2" id="chartGrid"></div>
+
+    <div class="chartbox" id="radarBox">
+      <h3>六维雷达 · 多维优势对比</h3>
+      <p class="cap">公平性=1−Gini；集中度=1−顶20%财富份额；底层保障=底20%财富份额×5；规模稳健=1−|∂Gini/∂规模|·10；参数可控=1−|∂Gini/∂参数|·5；结构对称=1−人数变异系数/2。越靠外越优。</p>
+      <canvas id="radar" width="1180" height="560"></canvas>
+      <div class="legend" id="radarLegend"></div>
+    </div>
+
+    <div class="card">
+      <h2>方法与口径</h2>
+      <div class="small" id="method"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* =========================================================================
+   Gini 算法整合台 —— 纯 stdlib / 原生 Canvas，无外部依赖
+   ========================================================================= */
+"use strict";
+
+/* ---------- 通用数学 ---------- */
+function sum(a){let s=0;for(const x of a)s+=x;return s;}
+function mean(a){return a.length?sum(a)/a.length:0;}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function fmt(v,d){d=d===undefined?2:d;if(!isFinite(v))return "—";
+  return Math.abs(v)>=1e6?(v/1e6).toFixed(d)+"M":Math.abs(v)>=1e4?(v/1e3).toFixed(d)+"k":v.toFixed(d);}
+function fmtInt(v){return Math.round(v).toLocaleString("zh-CN");}
+
+// 从「层人数 + 层权重」直接算闭式 Gini（对应原页 computeG）
+function giniTiers(c,w){
+  const N=sum(c), W=c.reduce((s,x,i)=>s+x*w[i],0);
+  if(!N||!W)return 0;
+  const mu=W/N; let d=0;
+  for(let i=0;i<c.length;i++)for(let j=0;j<c.length;j++)d+=c[i]*c[j]*Math.abs(w[i]-w[j]);
+  return clamp(d/(2*N*N*mu),0,1);
+}
+// 洛伦兹点集（升序按权重）
+function lorenzTiers(c,w){
+  const N=sum(c), W=c.reduce((s,x,i)=>s+x*w[i],0);
+  const ord=c.map((x,i)=>({c:x,w:w[i]})).sort((a,b)=>a.w-b.w);
+  const pts=[{x:0,y:0}];let cp=0,cw=0;
+  for(const t of ord){cp+=t.c;cw+=t.c*t.w;pts.push({x:N?cp/N:0,y:W?cw/W:0});}
+  if(pts[pts.length-1].x<1)pts.push({x:1,y:pts[pts.length-1].y});
+  return pts;
+}
+// 由洛伦兹点求：中位财富比例 yMed(x=0.5)、均值人口比例 xMean(y=0.5)
+function lorenzMarks(pts){
+  const inter=(key,target,outKey)=>{
+    for(let i=1;i<pts.length;i++){
+      const a=pts[i-1],b=pts[i];
+      if(target>=a[key]&&target<=b[key]){
+        const t=(b[key]-a[key])? (target-a[key])/(b[key]-a[key]):0;
+        return a[outKey]+t*(b[outKey]-a[outKey]);
+      }
+    }
+    return pts.length?pts[pts.length-1][outKey]:0;
+  };
+  return {yMed:inter("x",0.5,"y"), xMean:inter("y",0.5,"x")};
+}
+// 把「层」展开成逐人财富序列（用于顶/底 20% 份额、直方图）
+function expandSeq(c,w){
+  const s=[];
+  for(let i=0;i<c.length;i++)for(let k=0;k<c[i];k++)s.push(w[i]);
+  return s.sort((a,b)=>a-b);
+}
+function shares(seq){
+  if(!seq.length)return{top:0,bottom:0};
+  const tot=sum(seq)||1, m=Math.max(1,Math.floor(seq.length*0.2));
+  return{top:sum(seq.slice(-m))/tot, bottom:sum(seq.slice(0,m))/tot};
+}
+function cv(a){const m=mean(a);if(!m)return 0;
+  return Math.sqrt(mean(a.map(x=>(x-m)*(x-m))))/m;}
+
+/* ---------- 五个算法：统一签名 (P) -> model ----------
+   model = {c,w,N,W,gini,lorenz,seq,shares,tiers:[{label,c,w,wealth}],extra:{...}}  */
+const ALGORITHMS = {
+ searl:{
+   name:"幻方真理表 Searl", color:"#2b5d8a",
+   formula:"L(n) = 0.5 − 0.5·n² + S/n（取整数解）\n人口 c_j = n² ；权重 w_j = S/n（人均财富）\n能量 E_j = n·S ；线和 S 可调",
+   params:[
+     {k:"S",label:"线和 S",min:1,max:21756735,step:1,val:4410},
+     {k:"n0",label:"起始 n",min:1,max:200,step:1,val:3}
+   ],
+   run(P){
+     const S=P.S||4410,n0=P.n0||3;
+     const nInit=Math.sqrt(S/0.5);let n=nInit;
+     for(let i=0;i<12;i++){const f=0.5-0.5*n*n+S/n,df=-n-S/(n*n);
+       const nx=n-f/df;if(!(nx>0)||!isFinite(nx)){n=nInit;break;}n=nx;}
+     const maxN=Math.floor(n)+3;
+     const tier=[];
+     for(let j=n0;j<=maxN;j++){
+       const L=0.5-0.5*j*j+S/j;
+       if(L<=0)break;
+       if(Math.abs(L-Math.round(L))<1e-4)tier.push({label:"n="+j,c:j*j,w:S/j,energy:j*S,L:Math.round(L)});
+     }
+     const c=tier.map(t=>t.c),w=tier.map(t=>t.w);
+     return pack(c,w,tier.map(t=>({label:t.label,c:t.c,w:t.w,wealth:t.w,
+       energy:t.energy,L:t.L})),{maxN,S,n0});
+   }
+ },
+ schauberger:{
+   name:"Schauberger 双系统", color:"#b0392f",
+   formula:"男(B卡) 区间 b_i = 2^i·π (i=2..n+1)\n女(A卡) 区间 a_i = 2π + Σ(2i−1)·2π\n区间内均分撒点计数 → 每区间财富均分\n两系统各算 Gini，对比洛伦兹曲线",
+   params:[
+     {k:"num",label:"撒点数",min:100,max:20000,step:100,val:2000},
+     {k:"nInt",label:"区间数 n",min:2,max:40,step:1,val:6},
+     {k:"W",label:"总财富",min:100,max:9999999,step:100,val:3396815}
+   ],
+   run(P){
+     const num=P.num||2000,n=P.nInt||6,W=P.W||3396815;
+     const male=[];for(let i=2;i<3+n;i++)male.push(Math.pow(2,i)*Math.PI);
+     const female=[2*Math.PI];
+     for(let i=1;i<=n;i++)female.push(female[female.length-1]+(2*i-1)*2*Math.PI);
+     const spread=(iv)=>{const a=iv[0],b=iv[iv.length-1];
+       const t=[];for(let i=0;i<num;i++)t.push(a+(b-a)*i/Math.max(1,num-1));return t;};
+     const counts=(iv)=>{
+       const pts=spread(iv),cnt=new Array(iv.length-1).fill(0);
+       for(const v of pts)for(let i=0;i<iv.length-1;i++)
+         if(v>=iv[i]&&v<iv[i+1]){cnt[i]++;break;}
+       return cnt;
+     };
+     const cm=counts(male),cf=counts(female);
+     const wm=cm.map(x=>x>0?Math.floor((W/cm.length)/x):0);
+     const wf=cf.map(x=>x>0?Math.floor((W/cf.length)/x):0);
+     // 合并两系统为一个 model：层 = 男区间 + 女区间
+     const c=cm.concat(cf),w=wm.concat(wf);
+     const tier=c.map((x,i)=>({label:(i<cm.length?"男B":"女A")+" 区间"+(i<cm.length?i+1:i-cm.length+1),
+       c:x,w:w[i],wealth:w[i]}));
+     const m=pack(c,w,tier,{maleGini:giniTiers(cm,wm),femaleGini:giniTiers(cf,wf),
+       maleLorenz:lorenzTiers(cm,wm),femaleLorenz:lorenzTiers(cf,wf)});
+     return m;
+   }
+ },
+ hex:{
+   name:"六角幻方", color:"#1f7a4d",
+   formula:"层人数 c_0=1, c_j=6j\n层权重 w_j=(n−j+1)^α\nG = Σ c_i c_j |w_i−w_j| / (2 N² μ)\n推荐 α：二分使 G→0.3",
+   params:[
+     {k:"n",label:"阶层数 n",min:2,max:60,step:1,val:6},
+     {k:"a",label:"幂指数 α",min:0,max:2,step:0.05,val:1},
+     {k:"W",label:"总财富",min:100,max:9999999,step:100,val:1000000}
+   ],
+   run(P){
+     const n=P.n||6,a=(P.a===undefined?1:P.a),W=P.W||1000000;
+     const c=Array.from({length:n},(_,j)=>j===0?1:6*j);
+     const w=c.map((_,i)=>Math.pow(n-i,a));
+     let lo=0,hi=2,mid=1;
+     for(let k=0;k<24;k++){mid=(lo+hi)/2;
+       const ww=c.map((_,i)=>Math.pow(n-i,mid));
+       giniTiers(c,ww)>0.3?hi=mid:lo=mid;}
+     const Wrel=c.reduce((s,x,i)=>s+x*w[i],0);
+     const tier=c.map((x,i)=>({label:"第"+(i+1)+"层("+x+"人)",c:x,w:w[i],wealth:w[i]*W/Wrel}));
+     return pack(c,w,tier,{alphaRec:mid,a:a});
+   }
+ },
+ a005901:{
+   name:"向量均衡体 A005901", color:"#8e44ad",
+   formula:"层人数 c_0=1, c_j=10j²+2（A005901）\n层权重 w_j=(n−j+1)^α\n同闭式 G；人数增长快于六角模型",
+   params:[
+     {k:"n",label:"阶层数 n",min:2,max:60,step:1,val:6},
+     {k:"a",label:"幂指数 α",min:0,max:2,step:0.05,val:2},
+     {k:"W",label:"总财富",min:100,max:9999999,step:100,val:1000000}
+   ],
+   run(P){
+     const n=P.n||6,a=(P.a===undefined?2:P.a),W=P.W||1000000;
+     const c=Array.from({length:n},(_,j)=>j===0?1:10*j*j+2);
+     const w=c.map((_,i)=>Math.pow(n-i,a));
+     const Wrel=c.reduce((s,x,i)=>s+x*w[i],0);
+     const tier=c.map((x,i)=>({label:"第"+(i+1)+"层("+x+"人)",c:x,w:w[i],wealth:w[i]*W/Wrel}));
+     return pack(c,w,tier,{a:a});
+   }
+ },
+ hexgrid:{
+   name:"六角网格生成器", color:"#b8860b",
+   formula:"三轴整数坐标 (i,j,k) 满足 i+j+k=0\n第 L 层遍历 i,j,k ∈ [−L,L]\n屏幕坐标 x=(i−k)·(hw+gap)/2, y=j·(hh+gap)\n几何发生器：无财富分配，各层等权",
+   params:[
+     {k:"L",label:"层数 L",min:1,max:12,step:1,val:4},
+     {k:"size",label:"六边形半径",min:10,max:40,step:1,val:24}
+   ],
+   run(P){
+     const L=P.L||4,size=P.size||24;
+     const cells=[];
+     for(let layer=0;layer<L;layer++)
+       for(let i=-layer;i<=layer;i++)for(let j=-layer;j<=layer;j++)for(let k=-layer;k<=layer;k++)
+         if(i+j+k===0)cells.push({layer,i,j,k});
+     // 以层为「阶层」：每层单元数即人数，权重恒 1
+     const byLayer=[];
+     for(let l=0;l<L;l++)byLayer.push(cells.filter(x=>x.layer===l).length);
+     const c=byLayer,w=byLayer.map(()=>1);
+     const tier=c.map((x,i)=>({label:"环"+(i+1),c:x,w:1,wealth:1}));
+     const m=pack(c,w,tier,{cells:cells,L:L,size:size});
+     return m;
+   }
+ }
+};
+
+// 统一打包
+function pack(c,w,tier,extra){
+  const N=sum(c), W=c.reduce((s,x,i)=>s+x*w[i],0);
+  const seq=expandSeq(c,w),sh=shares(seq);
+  const pts=lorenzTiers(c,w),mk=lorenzMarks(pts);
+  return {c:c,w:w,tier:tier,N:N,W:W,gini:giniTiers(c,w),seq:seq,
+    shares:sh,lorenz:pts,yMed:mk.yMed,xMean:mk.xMean,extra:extra||{}};
+}
+
+/* ---------- 六维评分（0..1，越大越优） ---------- */
+function radarDims(mod,key,P){
+  const g=mod.gini;
+  let sens=0;
+  // 对主参数做 ±1 档扰动，测 Gini 漂移
+  try{
+    const P2=Object.assign({},P);
+    if(key==="hex"||key==="a005901")P2.a=clamp((P.a===undefined?1:P.a)+0.25,0,2);
+    else if(key==="searl")P2.S=Math.max(1,Math.round((P.S||4410)*1.1));
+    else if(key==="schauberger")P2.num=Math.min(20000,(P.num||2000)+500);
+    else P2.L=clamp((P.L||4)+1,1,12);
+    const m2=ALGORITHMS[key].run(P2);
+    sens=Math.abs(m2.gini-g);
+  }catch(e){sens=0;}
+  return {
+    "公平性":clamp(1-g,0,1),
+    "集中度":clamp(1-mod.shares.top,0,1),
+    "底层保障":clamp(mod.shares.bottom*5,0,1),
+    "规模稳健":clamp(1-sens*10,0,1),
+    "参数可控":clamp(1-sens*5,0,1),
+    "结构对称":clamp(1-cv(mod.c)/2,0,1)
+  };
+}
+
+/* =========================================================================
+   Canvas 绘图工具（离线、无依赖）
+   ========================================================================= */
+function hiDPI(cv,W,H){
+  const dpr=window.devicePixelRatio||1;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  cv.style.width=W+"px";cv.style.height=H+"px";
+  const x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);
+  x.clearRect(0,0,W,H);x.fillStyle="#fff";x.fillRect(0,0,W,H);
+  return x;
+}
+function axes(x,b,xlabel,ylabel,title){
+  const {x0,y0,w,h}=b;
+  x.strokeStyle="#e3e8ef";x.lineWidth=1;
+  for(let i=0;i<=5;i++){
+    const gx=x0+w*i/5,gy=y0+h*i/5;
+    x.beginPath();x.moveTo(gx,y0);x.lineTo(gx,y0+h);x.stroke();
+    x.beginPath();x.moveTo(x0,gy);x.lineTo(x0+w,gy);x.stroke();
+  }
+  x.strokeStyle="#7c8796";x.strokeRect(x0,y0,w,h);
+  x.fillStyle="#5b6470";x.font="11px Segoe UI,Microsoft YaHei,sans-serif";
+  x.textAlign="center";x.fillText("0",x0,y0+h+15);x.fillText(xlabel,x0+w,y0+h+15);
+  x.textAlign="right";x.fillText("0",x0-6,y0+h+4);x.fillText(ylabel,x0-6,y0-5);
+  if(title){x.textAlign="center";x.fillStyle="#2b3440";x.font="12px Segoe UI,Microsoft YaHei,sans-serif";
+    x.fillText(title,x0+w*0.56,y0-12);}
+}
+const COL=["#2b5d8a","#b0392f","#1f7a4d","#8e44ad","#b8860b","#2c3e50"];
+function mkdir(chartId){}
+
+/* 1) 洛伦兹曲线 */
+function drawLorenz(cv,mod,extra){
+  const W=560,H=360,x=hiDPI(cv,W,H),b={x0:56,y0:28,w:W-92,h:H-72};
+  axes(x,b,"累计人口","累计财富","洛伦兹曲线（含平等线·中位点·均值点）");
+  const px=v=>b.x0+v*b.w,py=v=>b.y0+b.h-v*b.h;
+  const series=extra&&extra.series?extra.series:[{pts:mod.lorenz,color:COL[0],name:"当前算法"}];
+  x.lineWidth=2;
+  x.strokeStyle="#9aa3ad";x.setLineDash([5,5]);x.beginPath();
+  x.moveTo(px(0),py(0));x.lineTo(px(1),py(1));x.stroke();x.setLineDash([]);
+  for(const s of series){
+    x.strokeStyle=s.color;x.lineWidth=2.2;x.beginPath();
+    s.pts.forEach((p,i)=>i?x.lineTo(px(p.x),py(p.y)):x.moveTo(px(p.x),py(p.y)));
+    x.stroke();
+  }
+  x.fillStyle=COL[0];x.beginPath();x.arc(px(0.5),py(mod.yMed),5,0,7);x.fill();
+  x.fillStyle="#1f7a4d";x.beginPath();x.arc(px(mod.xMean),py(0.5),5,0,7);x.fill();
+  x.fillStyle="#5b6470";x.font="11px Segoe UI,Microsoft YaHei,sans-serif";x.textAlign="left";
+  x.fillText("中位 ("+mod.yMed.toFixed(3)+")",px(0.5)+7,py(mod.yMed)-4);
+  x.fillText("均值 ("+mod.xMean.toFixed(3)+")",px(mod.xMean)+7,py(0.5)+14);
+  x.fillStyle="#b0392f";x.textAlign="right";
+  x.fillText("Gini = "+mod.gini.toFixed(4),b.x0+b.w,b.y0+14);
+}
+
+/* 2) 分层柱状（人数 & 权重双轴） */
+function drawTierBar(cv,mod){
+  const W=560,H=360,x=hiDPI(cv,W,H),b={x0:52,y0:30,w:W-80,h:H-78};
+  axes(x,b,"层","人数 / 权重","各层人数与相对权重（双轴归一）");
+  const c=mod.c,w=mod.w,n=c.length,bw=b.w/Math.max(1,n)*0.62;
+  const mxC=Math.max(...c,1),mxW=Math.max(...w,1);
+  for(let i=0;i<n;i++){
+    const cx=b.x0+(i+0.5)*b.w/n;
+    const hc=b.h*c[i]/mxC,hw=b.h*w[i]/mxW;
+    x.fillStyle="rgba(43,93,138,.75)";x.fillRect(cx-bw/2,b.y0+b.h-hc,bw*0.46,hc);
+    x.fillStyle="rgba(176,57,47,.75)";x.fillRect(cx+bw*0.04,b.y0+b.h-hw,bw*0.46,hw);
+  }
+  x.fillStyle="#2b5d8a";x.fillRect(b.x0,b.y0-10,10,10);x.fillStyle="#5b6470";x.textAlign="left";
+  x.fillText("人数",b.x0+14,b.y0-1);
+  x.fillStyle="#b0392f";x.fillRect(b.x0+60,b.y0-10,10,10);x.fillStyle="#5b6470";
+  x.fillText("权重",b.x0+74,b.y0-1);
+}
+
+/* 3) 财富漏斗（居中条形） */
+function drawFunnel(cv,mod){
+  const W=560,H=360,x=hiDPI(cv,W,H),b={x0:52,y0:30,w:W-80,h:H-78};
+  axes(x,b,"平均财富","阶层","各层平均财富漏斗（最富在底）");
+  const vals=mod.tier.map(t=>t.wealth),labels=mod.tier.map(t=>t.label);
+  const n=vals.length,row=b.h/Math.max(1,n),mx=Math.max(...vals,1);
+  for(let i=0;i<n;i++){
+    const v=vals[n-1-i],lab=labels[n-1-i];
+    const bw=Math.max(2,b.w*v/mx),cx=b.x0+(b.w-bw)/2,yy=b.y0+row*i+row*0.18;
+    x.fillStyle=COL[i%COL.length];x.globalAlpha=.82;
+    x.fillRect(cx,yy,bw,row*0.62);x.globalAlpha=1;
+    x.fillStyle="#2b3440";x.font="10px Segoe UI,Microsoft YaHei,sans-serif";x.textAlign="center";
+    if(row>16)x.fillText(fmt(v,1),b.x0+b.w/2,yy+row*0.48);
+  }
+  x.fillStyle="#5b6470";x.textAlign="left";x.font="10px Segoe UI,Microsoft YaHei,sans-serif";
+  // 层标签绘在条形内部左侧（若条太窄则省略），不再在底部重叠堆叠
+  for(let i=0;i<n;i++){
+    const v=vals[n-1-i],lab=labels[n-1-i];
+    if(v/mx>0.12){
+      const bw=Math.max(2,b.w*v/mx),cx=b.x0+(b.w-bw)/2,yy=b.y0+row*i+row*0.18;
+      x.save();x.beginPath();x.rect(cx,yy,bw,row*0.62);x.clip();
+      x.fillStyle="#fff";x.fillText(lab,cx+4,yy+row*0.48);x.restore();
+    }
+  }
+}
+
+/* 4) 财富占比环形图 */
+function drawDonut(cv,mod){
+  const W=520,H=360,x=hiDPI(cv,W,H);
+  const vals=mod.tier.map(t=>t.c*t.w),tot=sum(vals)||1;
+  const cx=W*0.36,cy=H*0.5,R=122,r=68;
+  let ang=-Math.PI/2;
+  vals.forEach((v,i)=>{
+    const a2=ang+2*Math.PI*v/tot;
+    x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,ang,a2);x.closePath();
+    x.fillStyle=COL[i%COL.length];x.globalAlpha=.85;x.fill();x.globalAlpha=1;ang=a2;
+  });
+  x.globalCompositeOperation="destination-out";x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
+  x.globalCompositeOperation="source-over";
+  x.fillStyle="#2b3440";x.textAlign="center";x.font="13px Segoe UI,Microsoft YaHei,sans-serif";
+  x.fillText("总相对财富",cx,cy-6);x.fillText(fmt(mod.W,2),cx,cy+14);
+  x.textAlign="left";x.font="11px Segoe UI,Microsoft YaHei,sans-serif";
+  mod.tier.slice(0,12).forEach((t,i)=>{
+    const yy=30+i*24;
+    x.fillStyle=COL[i%COL.length];x.fillRect(W*0.7,yy-9,10,10);
+    x.fillStyle="#33404f";x.fillText(t.label+" "+(100*vals[i]/tot).toFixed(1)+"%",W*0.7+15,yy);
+  });
+}
+
+/* 5) 财富分布直方图（逐人财富分箱） */
+function drawHist(cv,mod){
+  const W=560,H=340,x=hiDPI(cv,W,H),b={x0:52,y0:28,w:W-80,h:H-70};
+  const seq=mod.seq.length?mod.seq:[0];
+  const lo=seq[0],hi=seq[seq.length-1],NB=24;
+  const bins=new Array(NB).fill(0);
+  for(const v of seq){let k=hi>lo?Math.floor((v-lo)/(hi-lo)*NB):0;k=clamp(k,0,NB-1);bins[k]++;}
+  const mx=Math.max(...bins,1);
+  axes(x,b,"个人财富","人数","逐人财富分布直方图");
+  x.fillStyle="rgba(43,93,138,.78)";
+  bins.forEach((v,i)=>{
+    const bh=b.h*v/mx,bw=b.w/NB;
+    x.fillRect(b.x0+i*bw+1,b.y0+b.h-bh,bw-2,bh);
+  });
+  x.fillStyle="#5b6470";x.font="10px Segoe UI,Microsoft YaHei,sans-serif";x.textAlign="left";
+  x.fillText("最贫 "+fmt(lo,2),b.x0,b.y0+b.h+26);
+  x.textAlign="right";x.fillText("最富 "+fmt(hi,2),b.x0+b.w,b.y0+b.h+26);
+}
+
+/* 6) Gini 敏感性曲线（扫主参数） */
+function drawSensitivity(cv,key,P,cur){
+  const W=560,H=340,x=hiDPI(cv,W,H),b={x0:52,y0:28,w:W-80,h:H-70};
+  axes(x,b,"主参数","Gini","Gini 随主参数变化（敏感性）");
+  let xs=[],gs=[];
+  const A=ALGORITHMS[key];
+  try{
+    if(key==="hex"||key==="a005901"){
+      for(let a=0;a<=2.0001;a+=0.1){const p=Object.assign({},P,{a:+a.toFixed(2)});
+        xs.push(a);gs.push(A.run(p).gini);}
+    }else if(key==="searl"){
+      const base=P.S||4410;
+      for(let f=0.4;f<=2.0001;f+=0.1){const p=Object.assign({},P,{S:Math.round(base*f)});
+        xs.push(f);gs.push(A.run(p).gini);}
+    }else if(key==="schauberger"){
+      for(let nn=100;nn<=5000;nn+=200){const p=Object.assign({},P,{num:nn});
+        xs.push(nn);gs.push(A.run(p).gini);}
+    }else{
+      for(let L=1;L<=12;L++){const p=Object.assign({},P,{L:L});
+        xs.push(L);gs.push(A.run(p).gini);}
+    }
+  }catch(e){}
+  if(xs.length<2){x.fillStyle="#b0392f";x.fillText("该算法无连续敏感性曲线",b.x0+20,b.y0+40);return;}
+  const xlo=xs[0],xhi=xs[xs.length-1],glo=Math.min(...gs,0),ghi=Math.max(...gs,1);
+  const px=v=>b.x0+(v-xlo)/(xhi-xlo||1)*b.w,py=v=>b.y0+b.h-(v-glo)/(ghi-glo||1)*b.h;
+  x.strokeStyle=COL[0];x.lineWidth=2.2;x.beginPath();
+  gs.forEach((g,i)=>i?x.lineTo(px(xs[i]),py(g)):x.moveTo(px(xs[i]),py(g)));x.stroke();
+  x.fillStyle="#b0392f";x.beginPath();x.arc(px(cur),py(cur.gini),5,0,7);x.fill();
+  x.fillStyle="#5b6470";x.font="10px Segoe UI,Microsoft YaHei,sans-serif";x.textAlign="left";
+  x.fillText(fmt(xlo,1),b.x0,b.y0+b.h+26);x.textAlign="right";x.fillText(fmt(xhi,1),b.x0+b.w,b.y0+b.h+26);
+}
+
+/* 7) 六角网格（三轴坐标） */
+function drawHexGrid(cv,mod){
+  const W=560,H=400,x=hiDPI(cv,W,H);
+  const cells=mod.extra.cells||[],size=mod.extra.size||24,L=mod.extra.L||4;
+  const hw=size*Math.sqrt(3),hh=size*1.2,gap=6;
+  const cx=W/2,cy=H/2;
+  x.strokeStyle="#e3e8ef";x.lineWidth=1;
+  for(let i=0;i<cells.length;i++){
+    const c=cells[i],gx=cx+(c.i-c.k)*(hw+gap)*0.5,gy=cy+c.j*(hh+gap);
+    x.beginPath();
+    for(let k=0;k<6;k++){
+      const a=Math.PI/180*(60*k-30);
+      const px=gx+size*Math.cos(a),py=gy+size*Math.sin(a);
+      k?x.lineTo(px,py):x.moveTo(px,py);
+    }
+    x.closePath();x.fillStyle=COL[c.layer%COL.length];x.globalAlpha=.16;x.fill();
+    x.globalAlpha=1;x.strokeStyle="#7c8796";x.stroke();
+  }
+  x.fillStyle="#5b6470";x.font="11px Segoe UI,Microsoft YaHei,sans-serif";x.textAlign="left";
+  x.fillText("层数 L="+L+" · 单元数="+cells.length+" · 三轴 i+j+k=0",16,22);
+  x.fillText("每层单元数："+mod.c.join(" / "),16,40);
+}
+
+/* 8) 六维雷达（多算法叠加） */
+function drawRadar(cv,models){
+  const W=1180,H=560,x=hiDPI(cv,W,H);
+  const keys=Object.keys(models);
+  const dims=["公平性","集中度","底层保障","规模稳健","参数可控","结构对称"];
+  const cx=W*0.30,cy=H*0.52,R=Math.min(H*0.38,190);
+  const N=dims.length;
+  const pos=k=>{
+    const a=-Math.PI/2+2*Math.PI*k/N;
+    return [cx+R*Math.cos(a),cy+R*Math.sin(a)];
+  };
+  // 网格
+  for(let ring=1;ring<=4;ring++){
+    x.beginPath();
+    for(let k=0;k<N;k++){const [px,py]=pos(k);
+      const gx=cx+(px-cx)*ring/4,gy=cy+(py-cy)*ring/4;
+      k?x.lineTo(gx,gy):x.moveTo(gx,gy);}
+    x.closePath();x.strokeStyle="#e3e8ef";x.stroke();
+  }
+  for(let k=0;k<N;k++){
+    const [px,py]=pos(k);
+    x.beginPath();x.moveTo(cx,cy);x.lineTo(px,py);x.strokeStyle="#d9dee6";x.stroke();
+    x.fillStyle="#33404f";x.font="12px Segoe UI,Microsoft YaHei,sans-serif";
+    const a=-Math.PI/2+2*Math.PI*k/N;
+    x.textAlign=Math.cos(a)>0.2?"left":(Math.cos(a)<-0.2?"right":"center");
+    x.fillText(dims[k],cx+(R+22)*Math.cos(a),cy+(R+22)*Math.sin(a)+4);
+  }
+  // 每个算法一个多边形
+  keys.forEach((key,ki)=>{
+    const d=models[key].dims;
+    x.beginPath();
+    for(let k=0;k<N;k++){
+      const [px,py]=pos(k),v=clamp(d[dims[k]],0,1);
+      const gx=cx+(px-cx)*v,gy=cy+(py-cy)*v;
+      k?x.lineTo(gx,gy):x.moveTo(gx,gy);
+    }
+    x.closePath();x.strokeStyle=COL[ki%COL.length];x.lineWidth=2.2;x.stroke();
+    x.fillStyle=COL[ki%COL.length];x.globalAlpha=.09;x.fill();x.globalAlpha=1;
+  });
+  // 右侧数值表
+  const tx=W*0.62,ty=60,colW=(W-tx-30)/N;
+  x.font="10.5px Segoe UI,Microsoft YaHei,sans-serif";
+  x.fillStyle="#5b6470";x.textAlign="left";
+  dims.forEach((d,k)=>{
+    x.fillText(d.slice(0,3),tx+k*colW,ty);
+  });
+  keys.forEach((key,ki)=>{
+    const yy=ty+22+ki*30;
+    x.fillStyle=COL[ki%COL.length];x.fillRect(tx,yy-9,9,9);
+    x.fillStyle="#2b3440";x.textAlign="left";
+    x.fillText(ALGORITHMS[key].name.slice(0,13),tx+13,yy);
+    dims.forEach((d,k)=>{
+      x.fillStyle="#33404f";x.textAlign="center";
+      x.fillText(models[key].dims[d].toFixed(2),tx+k*colW+colW/2,yy);
+    });
+  });
+}
+
+/* =========================================================================
+   UI 绑定
+   ========================================================================= */
+let CUR="searl";                 // 当前算法 key
+let PARAMS={};                   // 当前算法参数值
+let MODELS={};                   // 已计算的五模型 { [key]: mod }
+let SHOW={lorenz:1,tier:1,funnel:1,donut:1,hist:1,sens:1,hex:1};
+let RADARS={searl:1,schauberger:1,hex:1,a005901:1,hexgrid:0};
+const CHART_DEFS=[
+  ["lorenz","洛伦兹曲线"],["tier","分层人数/权重"],["funnel","财富漏斗"],
+  ["donut","财富占比环形"],["hist","逐人财富分布"],["sens","Gini 敏感性"],["hex","六角网格"]
+];
+
+function initUI(){
+  // tabs
+  const tabs=document.getElementById("algTabs");
+  Object.keys(ALGORITHMS).forEach(k=>{
+    const b=document.createElement("button");
+    b.className="tab"+(k===CUR?" on":"");b.textContent=ALGORITHMS[k].name;
+    b.onclick=()=>selectAlg(k);tabs.appendChild(b);
+  });
+  // chart checks
+  const cc=document.getElementById("chartChecks");
+  CHART_DEFS.forEach(([k,label])=>{
+    const l=document.createElement("label");
+    l.innerHTML='<input type="checkbox" data-chart="'+k+'"'+(SHOW[k]?" checked":"")+'>'+label;
+    l.querySelector("input").onchange=e=>{SHOW[k]=e.target.checked?1:0;renderCharts();};
+    cc.appendChild(l);
+  });
+  // radar checks
+  const rc=document.getElementById("radarChecks");
+  Object.keys(ALGORITHMS).forEach(k=>{
+    const l=document.createElement("label");
+    l.innerHTML='<input type="checkbox" data-radar="'+k+'"'+(RADARS[k]?" checked":"")+'>'+ALGORITHMS[k].name;
+    l.querySelector("input").onchange=e=>{RADARS[k]=e.target.checked?1:0;renderRadar();};
+    rc.appendChild(l);
+  });
+  // chart grid
+  const grid=document.getElementById("chartGrid");
+  CHART_DEFS.forEach(([k,label])=>{
+    const box=document.createElement("div");
+    box.className="chartbox";box.id="box_"+k;
+    box.innerHTML='<h3>'+label+'</h3><p class="cap" id="cap_'+k+'"></p><canvas id="cv_'+k+'"></canvas>';
+    grid.appendChild(box);
+  });
+  document.getElementById("btnRun").onclick=computeAll;
+  document.getElementById("method").innerHTML=
+    "五模型统一为「层人数 c_j + 层相对权重 w_j」。Gini 用闭式 G=Σc_i c_j|w_i−w_j|/(2N²μ)（幻方页按逐人序列梯形积分，结果等价）。"+
+    "洛伦兹曲线按权重升序累积人口与财富。六维雷达全部由当前模型实时计算：扰动主参数测 Gini 漂移得稳健/可控维，人数变异系数得结构对称维，顶/底 20% 财富份额得集中度/底层保障维。"+
+    "纯原生 Canvas 绘制，不加载任何 CDN，双击即可离线运行。原始 5 页与对应 py 见同目录 README 与 01_基础理论/25_gini财富分配/。";
+  selectAlg(CUR);
+}
+
+function selectAlg(k){
+  CUR=k;
+  document.querySelectorAll("#algTabs .tab").forEach(b=>b.classList.toggle("on",b.textContent===ALGORITHMS[k].name));
+  const A=ALGORITHMS[k];
+  document.getElementById("formula").textContent=A.formula;
+  const pc=document.getElementById("params");pc.innerHTML="";
+  A.params.forEach(p=>{
+    const d=document.createElement("div");d.className="fld";
+    const val=(PARAMS[k]&&PARAMS[k][p.k]!==undefined)?PARAMS[k][p.k]:p.val;
+    d.innerHTML='<label>'+p.label+' <b id="v_'+p.k+'">'+fmtInt(val)+'</b></label>'+
+      '<input type="range" id="r_'+p.k+'" min="'+p.min+'" max="'+p.max+'" step="'+p.step+'" value="'+val+'">'+
+      '<div class="row2" style="margin-top:4px"><input type="number" id="n_'+p.k+'" min="'+p.min+'" max="'+p.max+'" step="'+p.step+'" value="'+val+'"></div>';
+    const r=d.querySelector("#r_"+p.k),n=d.querySelector("#n_"+p.k),v=d.querySelector("#v_"+p.k);
+    const sync=(src)=>{
+      let x=+src.value;if(!isFinite(x))x=p.val;
+      x=clamp(x,p.min,p.max);
+      r.value=x;n.value=x;v.textContent=fmtInt(x);
+      PARAMS[k]=PARAMS[k]||{};PARAMS[k][p.k]=x;
+      computeAll();
+    };
+    r.oninput=()=>sync(r);n.onchange=()=>sync(n);
+    pc.appendChild(d);
+  });
+  computeAll();
+}
+
+function computeAll(){
+  const err=document.getElementById("err");err.textContent="";
+  try{
+    const P=Object.assign({},PARAMS[CUR]||{});
+    ALGORITHMS[CUR].params.forEach(p=>{if(P[p.k]===undefined)P[p.k]=p.val;});
+    MODELS[CUR]=ALGORITHMS[CUR].run(P);
+    // 计算全部算法（用各自默认或已调参数）用于对照与雷达
+    Object.keys(ALGORITHMS).forEach(k=>{
+      if(k===CUR)return;
+      const Pk=Object.assign({},PARAMS[k]||{});
+      ALGORITHMS[k].params.forEach(p=>{if(Pk[p.k]===undefined)Pk[p.k]=p.val;});
+      try{MODELS[k]=ALGORITHMS[k].run(Pk);}catch(e){}
+    });
+    // 六维
+    const radar={};
+    Object.keys(MODELS).forEach(k=>{
+      const Pk=Object.assign({},PARAMS[k]||{});
+      ALGORITHMS[k].params.forEach(p=>{if(Pk[p.k]===undefined)Pk[p.k]=p.val;});
+      radar[k]={mod:MODELS[k],dims:radarDims(MODELS[k],k,Pk)};
+    });
+    window.__GINI={models:MODELS,radar:radar,cur:CUR,params:PARAMS};
+    updateKV();updateSummary();renderCharts();renderRadar(radar);
+  }catch(e){err.textContent="计算异常："+e.message;console.error(e);}
+}
+
+function updateKV(){
+  const m=MODELS[CUR],box=document.getElementById("kv");
+  const rows=[
+    ["算法",ALGORITHMS[CUR].name],
+    ["总人口 N",fmtInt(m.N)],
+    ["总相对财富 W",fmt(m.W,3)],
+    ["Gini 系数",m.gini.toFixed(4)],
+    ["中位财富比",m.yMed.toFixed(4)],
+    ["均值人口比",m.xMean.toFixed(4)],
+    ["顶 20% 财富份额",(m.shares.top*100).toFixed(1)+"%"],
+    ["底 20% 财富份额",(m.shares.bottom*100).toFixed(1)+"%"],
+    ["层数",m.c.length]
+  ];
+  if(m.extra.maleGini!==undefined){
+    rows.push(["Schauberger 男 Gini",m.extra.maleGini.toFixed(4)]);
+    rows.push(["Schauberger 女 Gini",m.extra.femaleGini.toFixed(4)]);
+  }
+  if(m.extra.alphaRec!==undefined)rows.push(["推荐 α",m.extra.alphaRec.toFixed(3)]);
+  if(m.extra.cells)rows.push(["六角单元数",m.extra.cells.length]);
+  box.innerHTML=rows.map(([k,v])=>'<div class="k">'+k+'</div><div class="v">'+v+'</div>').join("");
+}
+
+function updateSummary(){
+  const rows=[];
+  Object.keys(MODELS).forEach(k=>{
+    const m=MODELS[k];
+    rows.push("<tr><td>"+ALGORITHMS[k].name+"</td><td>"+fmtInt(m.N)+"</td><td>"+
+      m.gini.toFixed(4)+"</td><td>"+(m.shares.top*100).toFixed(1)+"%</td><td>"+
+      (m.shares.bottom*100).toFixed(1)+"%</td><td>"+m.c.length+"</td></tr>");
+  });
+  document.getElementById("summaryTable").innerHTML=
+    "<table><thead><tr><th>算法</th><th>人口</th><th>Gini</th><th>顶20%</th><th>底20%</th><th>层数</th></tr></thead><tbody>"+
+    rows.join("")+"</tbody></table>";
+}
+
+function renderCharts(){
+  const m=MODELS[CUR],P=Object.assign({},PARAMS[CUR]||{});
+  ALGORITHMS[CUR].params.forEach(p=>{if(P[p.k]===undefined)P[p.k]=p.val;});
+  CHART_DEFS.forEach(([k,label])=>{
+    const box=document.getElementById("box_"+k),cv=document.getElementById("cv_"+k);
+    if(!box||!cv)return;
+    box.style.display=SHOW[k]?"":"none";
+    if(!SHOW[k])return;
+    const cap=document.getElementById("cap_"+k);
+    try{
+      if(k==="lorenz"){
+        const extra={series:[{pts:m.lorenz,color:COL[0],name:"当前"}],
+          pts:m.lorenz,color:COL[0],name:"当前算法"};
+        drawLorenz(cv,m,extra);
+        cap.textContent="Gini="+m.gini.toFixed(4)+" · 中位财富 "+m.yMed.toFixed(3)+" · 均值人口 "+m.xMean.toFixed(3);
+      }else if(k==="tier"){drawTierBar(cv,m);cap.textContent="蓝=人数，红=相对权重（各自归一化到最大值）";}
+      else if(k==="funnel"){drawFunnel(cv,m);cap.textContent="最富层在底部，条宽∝平均财富";}
+      else if(k==="donut"){drawDonut(cv,m);cap.textContent="按 c_j·w_j 计算各层相对财富占比";}
+      else if(k==="hist"){drawHist(cv,m);cap.textContent="逐人财富升序分箱（样本="+fmtInt(m.seq.length)+"）";}
+      else if(k==="sens"){drawSensitivity(cv,CUR,P,m);cap.textContent="红点=当前参数位置";}
+      else if(k==="hex"){
+        if(m.extra.cells){drawHexGrid(cv,m);cap.textContent="三轴整数格 i+j+k=0";}
+        else{cv.getContext("2d").clearRect(0,0,cv.width,cv.height);
+          const x=hiDPI(cv,560,400);x.fillStyle="#5b6470";x.font="13px Segoe UI,Microsoft YaHei,sans-serif";
+          x.fillText("仅「六角网格生成器」算法有几何图；请切换到该算法。",20,40);
+          cap.textContent="几何发生器专属图表";}
+      }
+    }catch(e){cap.textContent="绘制失败："+e.message;}
+  });
+}
+
+function renderRadar(radar){
+  const sel={};
+  Object.keys(RADARS).forEach(k=>{if(RADARS[k]&&radar&&radar[k])sel[k]=radar[k];});
+  if(!Object.keys(sel).length&&window.__GINI&&window.__GINI.radar){
+    Object.keys(window.__GINI.radar).forEach(k=>{if(RADARS[k]&&window.__GINI.radar[k])sel[k]=window.__GINI.radar[k];});
+  }
+  drawRadar(document.getElementById("radar"),sel);
+  const lg=document.getElementById("radarLegend");
+  lg.innerHTML=Object.keys(sel).map((k,i)=>'<span><i style="background:'+COL[i%COL.length]+'"></i>'+ALGORITHMS[k].name+'</span>').join("");
+  if(!Object.keys(sel).length)lg.textContent="请至少勾选一个算法";
+}
+
+document.addEventListener("DOMContentLoaded",initUI);
+window.__giniDebug={ALGORITHMS,giniTiers,lorenzTiers,radarDims,getState:()=>window.__GINI};
+</script>
+</body>
+</html>

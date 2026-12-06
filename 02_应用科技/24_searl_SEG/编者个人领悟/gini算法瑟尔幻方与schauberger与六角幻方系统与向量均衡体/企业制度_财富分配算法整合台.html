@@ -1,0 +1,1764 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>企业制度 × 财富分配算法 · 整合台（含十二宫天赋定位）</title>
+<style>
+:root{
+  --bg:#ffffff;--fg:#1a1a1a;--muted:#5b6470;--line:#d9dee6;--panel:#f7f9fc;
+  --accent:#2b5d8a;--accent2:#8e44ad;--ok:#1f7a4d;--warn:#b8860b;--red:#b0392f;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);
+  font-family:"Segoe UI","Microsoft YaHei",Arial,sans-serif;line-height:1.55;font-size:14px}
+header{padding:18px 26px 12px;border-bottom:1px solid var(--line);background:#fff}
+h1{margin:0 0 4px;font-size:21px;letter-spacing:.2px}
+h1 .sub{font-size:12px;color:var(--muted);font-weight:400;margin-left:10px}
+.tag{display:inline-block;padding:2px 8px;border:1px solid var(--line);border-radius:10px;
+  font-size:11px;color:var(--muted);margin-left:6px}
+.note{font-size:12px;color:var(--muted);margin-top:6px;max-width:1080px}
+.principle{margin-top:10px;padding:9px 12px;border-left:3px solid var(--ok);background:#f2f8f4;
+  font-size:12.5px;color:#264a37;border-radius:0 5px 5px 0;max-width:1080px}
+.wrap{display:flex;gap:18px;padding:18px 26px;align-items:flex-start}
+.side{width:350px;flex:0 0 350px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.main{flex:1;min-width:0}
+.card{border:1px solid var(--line);border-radius:8px;background:#fff;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:14px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:7px 10px;
+  cursor:pointer;font-size:12.5px;color:var(--fg)}
+.tab:hover{border-color:var(--accent)}
+.tab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.fld{margin:9px 0}
+.fld label{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px}
+.fld label b{color:var(--accent);font-variant-numeric:tabular-nums}
+.fld input[type=range]{width:100%;margin:0}
+.fld input[type=number],.fld select,.fld input[type=text],.fld input[type=date]{width:100%;padding:5px 7px;
+  border:1px solid var(--line);border-radius:5px;font-size:13px;background:#fff;color:var(--fg)}
+.row2{display:flex;gap:8px}.row2>*{flex:1;min-width:0}
+.row3{display:flex;gap:6px}.row3>*{flex:1;min-width:0}
+.btn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:6px;
+  padding:8px 10px;cursor:pointer;font-size:13px;width:100%;margin-top:6px}
+.btn.ghost{background:#fff;color:var(--accent)}
+.btn:hover{filter:brightness(1.06)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px}
+.kv .k{color:var(--muted)}.kv .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.formula{background:var(--panel);border-left:3px solid var(--accent);padding:8px 10px;
+  font-size:12px;color:#33404f;border-radius:0 5px 5px 0;margin-top:8px;white-space:pre-wrap}
+.checks{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:12.5px}
+.checks label{display:flex;align-items:center;gap:4px;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;margin:6px 0 2px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.chartbox{border:1px solid var(--line);border-radius:8px;background:#fff;padding:10px 12px 12px;margin-bottom:14px}
+.chartbox h3{margin:0 0 4px;font-size:13.5px}
+.chartbox .cap{font-size:11.5px;color:var(--muted);margin:0 0 6px}
+.chartbox canvas{display:block;width:100%;height:auto;background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:1240px){.grid2{grid-template-columns:1fr}}
+@media(max-width:900px){.wrap{flex-direction:column}.side{width:100%;flex:auto;position:static;max-height:none}}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border:1px solid var(--line);padding:5px 7px;text-align:right;font-variant-numeric:tabular-nums}
+th{background:var(--panel);font-weight:600}td:first-child,th:first-child{text-align:left}
+.err{color:var(--red);font-size:12px;min-height:16px}
+details summary{cursor:pointer;font-size:12.5px;color:var(--accent);margin-top:6px}
+.small{font-size:11.5px;color:var(--muted)}
+.badge{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11px;margin-left:6px}
+.badge.real{background:#e8f4ee;color:#1f7a4d;border:1px solid #b9dfca}
+.badge.demo{background:#fdf4e3;color:#9a6b00;border:1px solid #ecd9a8}
+.map{background:var(--panel);border-left:3px solid var(--accent2);padding:9px 11px;
+  font-size:12.5px;color:#33404f;border-radius:0 5px 5px 0;margin:8px 0}
+.hl{color:var(--accent);font-weight:600}
+.warnbox{background:#fdf4e3;border-left:3px solid var(--warn);padding:8px 10px;
+  font-size:12px;color:#6b5300;border-radius:0 5px 5px 0;margin:8px 0}
+.costbar{display:flex;height:26px;border-radius:5px;overflow:hidden;border:1px solid var(--line);margin:8px 0}
+.costbar div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;white-space:nowrap}
+.pill{display:inline-block;padding:2px 8px;border:1px solid var(--line);border-radius:12px;
+  font-size:11.5px;margin:2px 4px 2px 0;background:#fff}
+.pill.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <h1>企业制度 × 财富分配算法 <span class="sub">五种企业模式（算法不重复） · 八套算法族 · 八维评估 · 十二宫天赋定位 · 透明成本账本</span>
+    <span class="tag">离线可用</span><span class="tag">原生 Canvas</span></h1>
+  <div class="note">把「层人数 + 层权重」的财富分配算法落到公司治理：核心层人数决定算法档位，岗位份额决定层权重。所有映射均标注 <b>公开披露</b> 或 <b>示意映射</b>，不把示意当事实。<br><b>12-06 三处升级</b>：① 阶层编号可改（第 1/2/3… 阶层，不再是写死的「第 2 层」）；② §⑦ 变成算法族选择器，<b>默认就是 B12 创新算法</b>，另有 B13/B14/B15 三个 OEIS 族与五套原算法；③ 雷达由六维扩到<b>八维</b>（新增激励梯度、晋升平滑）——因为六维对「2% 岗位差」和「3 倍岗位差」给不出区别，最优点会退化到完全等权。</div>
+  <div class="principle"><b>透明原则（对应老师给图）</b>：场地不收租金，只交物业管理费与空调费；场地、人员、原材料、设备、利润五项成本全部公开。喜欢明明白白，不喜欢藏着掖着——公开透明本身给顾客与团队安全感。注意：元宝核实胖东来是<b>营利法人 + 利润共享</b>，不是公益组织；公益是「赚钱不分钱」，胖东来是「赚了钱不只给股东」（利润 50% 团队奖金 + 50% 股东收益，于东来自留约 5%）。</div>
+</header>
+
+<div class="wrap">
+  <aside class="side">
+    <div class="card">
+      <h2>① 企业模式</h2>
+      <div class="tabs" id="caseTabs"></div>
+      <div class="map" id="caseMap"></div>
+    </div>
+    <div class="card">
+      <h2>② 组织参数</h2>
+      <div id="params"></div>
+      <div class="err" id="err"></div>
+    </div>
+    <div class="card">
+      <h2>③ 十二宫天赋定位（卢先生体系）</h2>
+      <div class="small">主魂 = 取格串<b>第 3、4 位</b>（老师 12-06 口径：358/268→8、37101/29101→10、29112→11、39123→12）；宫位 1–12。生日排盘算出的完整阳格（如 1358）该段越界时回退源码末位口径。<br><b>功能天赋替补</b>：某宫找不到主魂恰好对应的人（如没有 39123 → 宫 12），可指定功能天赋最接近者代替，页面一律标「替补·非主魂匹配」。天赋功能：宫 1–10 据「卢先生经典语录资料包」逐字补全（金刚手／服务官／大心神…），宫 11＝情感指令、宫 12＝量子共振为老师给定。下方「十二宫天赋字典」列优点／负面／功课／出处。</div>
+      <div class="fld" style="margin-top:8px"><label>公历生日</label><input type="date" id="birth" value="2012-12-21"></div>
+      <div class="row2">
+        <div class="fld"><label>性别</label><select id="gender"><option value="male">男</option><option value="female">女</option></select></div>
+        <div class="fld"><label>时辰</label><select id="shichen"><option>巳时</option><option>子时</option><option>午时</option><option>寅时</option><option>卯时</option><option>申时</option><option>酉时</option><option>亥时</option><option>辰时</option><option>戌时</option><option>丑时</option><option>未时</option><option>未知时辰</option></select></div>
+      </div>
+      <div class="row2">
+        <div class="fld"><label>第 <select id="layerPick" title="这一栏算第几阶层的人数，可改成 1/2/3/4…" style="display:inline-block;width:auto;padding:1px 5px;font-size:12px;font-weight:600;vertical-align:baseline"></select> 阶层 · 家人总数</label>
+          <div style="display:flex;gap:6px"><input type="number" id="layer2" value="100" min="1" step="1" readonly style="background:#f2f4f7;font-weight:600">
+          <select id="layer2Algo" title="选择由哪套算法决定家人总数" style="width:auto">
+            <option value="a005901">按 A005901</option>
+            <option value="hex">按 六角幻方</option>
+            <option value="hexgrid">按 六角网格</option>
+            <option value="searl">按 Searl 幻方</option>
+            <option value="schauberger">按 Schauberger</option>
+          </select></div></div>
+        <div class="fld"><label>或者：直接输阳格</label><input type="text" id="yangManual" placeholder="如 358 / 37101 / 29112 / 39123"></div>
+      </div>
+      <div class="small" id="layer2Note" style="margin-top:4px"></div>
+      <button class="btn" id="btnPalace">排盘并定位十二宫</button>
+      <div class="fld" style="margin-top:8px"><label>功能天赋替补（主魂缺位时）</label></div>
+      <div class="row2">
+        <div class="fld"><label>目标宫</label><select id="subPalace"></select></div>
+        <div class="fld"><label>替补人</label><input type="text" id="subName" placeholder="姓名"></div>
+      </div>
+      <div class="fld"><label>该人天赋 / 性格</label><input type="text" id="subTalent" placeholder="如 量子共振 / 情感指令 / 自述"></div>
+      <div class="fld"><label>替补依据（为什么最接近）</label><input type="text" id="subWhy" placeholder="人工判断，页面不自动裁定"></div>
+      <div class="row2">
+        <button class="btn" id="btnSub">指定功能天赋替补</button>
+        <button class="btn" id="btnSubClear">清除该宫替补</button>
+      </div>
+      <div class="kv" id="palaceKV" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <h2>④ 透明账本</h2>
+      <label class="checks"><input type="checkbox" id="noRent" checked>免租金（只交物业管理费 + 空调费）</label>
+      <div id="costSliders"></div>
+      <div class="small">五项成本比例实时归一到 100%，条形图与明细表同步。</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="card">
+      <h2>模式摘要 · 核心层 ↔ 算法结构</h2>
+      <div id="summaryTable"></div>
+    </div>
+
+    <div class="chartbox">
+      <h3>核心层结构 · 岗位份额分配</h3>
+      <p class="cap" id="capCore"></p>
+      <canvas id="cvCore"></canvas>
+      <div id="coreTable"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="chartbox">
+        <h3>洛伦兹曲线 · 制度公平性</h3>
+        <p class="cap" id="capLorenz"></p>
+        <canvas id="cvLorenz"></canvas>
+      </div>
+      <div class="chartbox">
+        <h3>透明成本账本（五项公开）</h3>
+        <p class="cap" id="capCost"></p>
+        <canvas id="cvCost"></canvas>
+        <div class="costbar" id="costBar"></div>
+        <div id="costTable"></div>
+      </div>
+    </div>
+
+    <div class="chartbox">
+      <h3>十二宫盘 · 核心层天赋定位 + 第 2 层余数落宫</h3>
+      <p class="cap" id="capPalace"></p>
+      <canvas id="cvPalace"></canvas>
+      <div id="palaceTable"></div>
+      <div id="talentDict"></div>
+    </div>
+
+    <div class="card">
+      <h2>⑤ 动态招人规划器 · 招人数 → 推荐阶层 → 股权联动</h2>
+      <div class="row2">
+        <div class="fld"><label>选择算法</label><select id="plAlgo">
+          <option value="a005901">向量均衡体 A005901</option>
+          <option value="hex">六角幻方</option>
+          <option value="hexgrid">六角幻方网格生成器</option>
+          <option value="searl">幻方真理表 Searl</option>
+          <option value="schauberger">Schauberger 双系统</option>
+        </select></div>
+        <div class="fld"><label>实际招人数 N</label><input type="number" id="plN" value="561" min="1" step="1"></div>
+      </div>
+      <div class="row2">
+        <div class="fld"><label>幂指数 α</label><input type="range" id="plAlpha" min="0" max="3" step="0.05" value="2"><b id="plAlphaV">2.00</b></div>
+        <div class="fld"><label>人数分配方式</label><select id="plMode">
+          <option value="scale">① 按算法比例缩放到 N</option>
+          <option value="tail">② 前 n−1 层固定，末层吸收余数</option>
+          <option value="core12">③ 核心层固定 12 人，其余按比例</option>
+        </select></div>
+      </div>
+      <div class="row2">
+        <div class="fld"><label>阶层 n（自动推荐，可手动覆盖）</label><input type="number" id="plNn" min="1" max="20" value="6"></div>
+        <div class="fld"><label>自动推荐结果</label><div id="plRecommend" class="kv" style="margin-top:0"></div></div>
+      </div>
+      <div id="plKV" class="kv"></div>
+      <canvas id="cvPlanner"></canvas>
+      <div id="plTable"></div>
+      <div class="small" id="plNote" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card">
+      <h2>⑥ 全员分层排盘 · 所有人按同一算法定位天赋使命</h2>
+      <div class="small">每位成员都用同一套算法定位：<b>生日 → 阳格串 → 主魂（第 3–4 位）→ 宫位 → 天赋字典</b>，并叠加<b>阴阳格生命周期</b>看当前值令格（阳格 / 换魂 / 阴格）。所有阶层通用，不限第 2 层。每行一条，支持两种格式（自动识别）：</div>
+      <div class="small" style="margin-top:4px">
+        ① <code>姓名,生日,性别,时辰[,阶层]</code>　例：<code>张三,1991-08-16,男,巳时,3</code>（第 3 阶层）<br>
+        ② <code>姓名,阳格串[,阶层]</code>　例：<code>李四,39123,3</code>（生命周期无法推算，标「阳格手工·周期未知」）<br>
+        性别／时辰／阶层可省略（默认男／巳时／按算法自动）。<b>员工工号</b>＝<code>L阶层-S主魂</code>（如 <code>L3-S08</code>＝第 3 阶层、主魂 8），内含「第几阶层 + 主魂」信息。
+      </div>
+      <div class="fld" style="margin-top:8px"><label>成员名单（每行一人）</label>
+        <textarea id="rosterText" rows="6" placeholder="张三,1991-08-16,男,巳时&#10;李四,39123&#10;王五,2002-02-11,女,午时">张三,1991-08-16,男,巳时,3
+李四,39123,3
+王五,2002-02-11,女,午时,2
+赵六,1988-05-20,男,巳时,1</textarea></div>
+      <div class="row2">
+        <div class="fld"><label>排盘基准年</label><input type="number" id="rosterYear" value="2026" min="1900" max="2100"></div>
+        <div class="fld"><label>分层依据（用规划器的层数 n）</label><button class="btn" id="btnRoster">全员排盘</button></div>
+      </div>
+      <div id="rosterKV" class="kv"></div>
+      <div id="rosterTable"></div>
+      <div class="small" id="rosterNote" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card" id="b12Card">
+      <h2>⑦ 创新算法实验室 · 算法族（<b>默认 B12 同心均衡</b>）</h2>
+      <div class="row2">
+        <div class="fld"><label>选择算法（第 1 项＝创新算法，默认选中）</label>
+          <select id="algoPick">
+            <option value="b12" selected>B12 · 同心均衡（幂律 α）—— 创新算法 · 默认</option>
+            <option value="b13">B13 · 黄金自相似（OEIS A000045 · φ=1.618）</option>
+            <option value="b14">B14 · 白银递降（OEIS A000129 · δ=1+√2=2.414）</option>
+            <option value="b15">B15 · 调和阶梯（OEIS A001008 · w∝j^−κ）</option>
+            <option value="a005901">对照 · A005901 向量均衡体</option>
+            <option value="hex">对照 · 六角幻方</option>
+            <option value="searl">对照 · 幻方真理表 Searl</option>
+            <option value="schauberger">对照 · Schauberger 双系统</option>
+            <option value="hexgrid">对照 · 六角网格生成器</option>
+          </select></div>
+        <div class="fld"><label>当前评估口径（雷达同步）</label><div class="kv" id="dimsTag" style="margin-top:0"></div></div>
+      </div>
+      <div class="small">
+        <b>B12</b> 把 <b>A005901 的 12 人治理核</b> + <b>六角网格的等层权利</b> + <b>Searl 的对称层级</b> + 现有算法的<b>幂指数 α</b> 合成一个可调族：
+        <code>c₁=12</code>，其余 <code>N−12</code> 在 <code>n−1</code> 层尽量均分；
+        <code>w_j = 1 − (1−s)·(j/(n−1))^α</code>（顶层 1，底层 s）。<br>
+        <b>先看硬边界</b>：集中度 = 1−顶20%，而顶 20% 至少占 20%，所以 <b>集中度 ≤ 0.80</b>；八维原始值不可能全部等于 1。本算法求的是「最弱维尽量高」的 max-min 解，并同时给出「相对可达度」（满分 = 该维理论上限）。
+      </div>
+      <div class="principle" style="margin-top:8px">
+        <b>文化约束 · 有阶层，也有共愿（不折成数学权重）</b><br>
+        ① <b>共愿公开</b>：推进人类文明、实现世界大同；愿所有与公司有缘的人健康长寿。<br>
+        ② <b>跨级建议直达</b>：任何员工可越级给任何高层发邮件（老师举黄仁勋为例），建议须登记、限期回应，不允许“收到但不处理”。<br>
+        ③ <b>高层重视基层</b>：基层提案进入议程，有采纳/驳回理由，不能只做文化墙。<br>
+        <b>算法管钱，文化管话</b>：六维雷达再满，也不能替代这三条真实治理；把“共愿”折成权重，只会变成漂亮参数。
+      </div>
+      <div id="algoParams"></div>
+      <div class="row2">
+        <button class="btn" id="btnB12Opt">自动寻优（八维 max-min 膝点）</button>
+        <button class="btn ghost" id="btnB12Reset">六维膝点（s=1 · 完全等权）</button>
+        <button class="btn ghost" id="btnFam8">八维膝点（s=0.29 · 顶/底 3.45 倍）</button>
+      </div>
+      <div class="kv" id="b12KV" style="margin-top:8px"></div>
+      <canvas id="cvB12"></canvas>
+      <div class="small" id="b12Note" style="margin-top:6px"></div>
+    </div>
+
+    <div class="chartbox">
+      <h3>八维雷达 · 五种企业模式（算法不重复） + 当前创新算法</h3>
+      <p class="cap">公平性=1−Gini；集中度=1−顶20%份额；底层保障=底20%份额×5；结构稳健=1−|∂Gini/∂规模|·10；岗位可控=1−|∂Gini/∂份额|·5；层级对称=1−人数变异系数/2；'
+      '<b>激励梯度</b>=1−|ln(顶底人均倍数/5)|/ln4（5 倍记满分，过平或过陡都扣分）；<b>晋升平滑</b>=1−相邻层倍数变异系数/1.5。越外越优，全部由当前模型实时算。</p>
+      <canvas id="cvRadar"></canvas>
+      <div class="legend" id="radarLegend"></div>
+      <div class="checks" id="radarChecks" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card">
+      <h2>口径与边界（先读再用）</h2>
+      <div class="small" id="method"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* =========================================================================
+   企业制度 × 财富分配算法整合台 —— 纯 stdlib / 原生 Canvas，无外部依赖
+   ========================================================================= */
+"use strict";
+
+/* ---------- 通用数学（与 gini算法整合_多算法多维对比台.html 同源） ---------- */
+function sum(a){let s=0;for(const x of a)s+=x;return s;}
+function mean(a){return a.length?sum(a)/a.length:0;}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function fmt(v,d){d=d===undefined?2:d;if(!isFinite(v))return "—";
+  return Math.abs(v)>=1e8?(v/1e8).toFixed(d)+"亿":Math.abs(v)>=1e4?(v/1e4).toFixed(d)+"万":v.toFixed(d);}
+function fmtInt(v){return Math.round(v).toLocaleString("zh-CN");}
+function giniTiers(c,w){
+  const N=sum(c),W=c.reduce((s,x,i)=>s+x*w[i],0);
+  if(!N||!W)return 0;
+  const mu=W/N;let d=0;
+  for(let i=0;i<c.length;i++)for(let j=0;j<c.length;j++)d+=c[i]*c[j]*Math.abs(w[i]-w[j]);
+  return clamp(d/(2*N*N*mu),0,1);
+}
+function lorenzTiers(c,w){
+  const N=sum(c),W=c.reduce((s,x,i)=>s+x*w[i],0);
+  const ord=c.map((x,i)=>({c:x,w:w[i]})).sort((a,b)=>a.w-b.w);
+  const pts=[{x:0,y:0}];let cp=0,cw=0;
+  for(const t of ord){cp+=t.c;cw+=t.c*t.w;pts.push({x:N?cp/N:0,y:W?cw/W:0});}
+  if(pts[pts.length-1].x<1)pts.push({x:1,y:pts[pts.length-1].y});
+  return pts;
+}
+function expandSeq(c,w){const s=[];
+  for(let i=0;i<c.length;i++)for(let k=0;k<c[i];k++)s.push(w[i]);return s.sort((a,b)=>a-b);}
+function shares(seq){
+  if(!seq.length)return{top:0,bottom:0};
+  const tot=sum(seq)||1,m=Math.max(1,Math.floor(seq.length*0.2));
+  return{top:sum(seq.slice(-m))/tot,bottom:sum(seq.slice(0,m))/tot};
+}
+function cv(a){const m=mean(a);if(!m)return 0;
+  return Math.sqrt(mean(a.map(x=>(x-m)*(x-m))))/m;}
+function pack(c,w,tier,extra){
+  const N=sum(c),W=c.reduce((s,x,i)=>s+x*w[i],0);
+  const seq=expandSeq(c,w),sh=shares(seq);
+  return {c:c,w:w,tier:tier,N:N,W:W,gini:giniTiers(c,w),seq:seq,shares:sh,
+    lorenz:lorenzTiers(c,w),extra:extra||{}};
+}
+
+/* ---------- 五套算法（保留原页签名，供模式调用与对照） ---------- */
+const ALGORITHMS={
+  a005901:{
+    name:"向量均衡体 A005901",color:"#8e44ad",
+    formula:"c_0=1, c_j=10j²+2（A005901）\nw_j=(n−j+1)^α\n首层 c_1 = 10·1²+2 = 12 人",
+    build(n,a){
+      n=n||6;a=(a===undefined?2:a);
+      const c=Array.from({length:n},(_,j)=>j===0?1:10*j*j+2);
+      const w=c.map((_,i)=>Math.pow(n-i,a));
+      const tier=c.map((x,i)=>({label:"第"+(i+1)+"层("+x+"人)",c:x,w:w[i],wealth:w[i]}));
+      return pack(c,w,tier,{alpha:a});
+    }
+  },
+  searl:{
+    name:"幻方真理表 Searl",color:"#2b5d8a",
+    formula:"L(n)=0.5−0.5n²+S/n（取整数解）\n3 阶幻方：9 宫，洛书数 1–9，幻和 15\n十八罗汉 = 9 宫 × 2 人",
+    build(S,n0){
+      S=S||4410;n0=n0||3;
+      const nInit=Math.sqrt(S/0.5);let n=nInit;
+      for(let i=0;i<12;i++){const f=0.5-0.5*n*n+S/n,df=-n-S/(n*n);
+        const nx=n-f/df;if(!(nx>0)||!isFinite(nx)){n=nInit;break;}n=nx;}
+      const tier=[];
+      for(let j=n0;j<=Math.floor(n)+3;j++){
+        const L=0.5-0.5*j*j+S/j;
+        if(L<=0)break;
+        if(Math.abs(L-Math.round(L))<1e-4)tier.push({label:"n="+j+" ("+j*j+"人)",c:j*j,w:S/j,wealth:S/j});
+      }
+      return pack(tier.map(t=>t.c),tier.map(t=>t.w),tier,{S:S,n0:n0});
+    }
+  },
+  hex:{
+    name:"六角幻方",color:"#1f7a4d",
+    formula:"c_0=1, c_j=6j\nw_j=(n−j+1)^α\n中心 1 + 首环 6 = 7 人治理核",
+    build(n,a){
+      n=n||6;a=(a===undefined?1:a);
+      const c=Array.from({length:n},(_,j)=>j===0?1:6*j);
+      const w=c.map((_,i)=>Math.pow(n-i,a));
+      const tier=c.map((x,i)=>({label:"第"+(i+1)+"层("+x+"人)",c:x,w:w[i],wealth:w[i]}));
+      return pack(c,w,tier,{alpha:a});
+    }
+  },
+  schauberger:{
+    name:"Schauberger 双系统",color:"#b0392f",
+    formula:"男(B卡) 区间 b_i=2^i·π\n女(A卡) 区间 a_i=2π+Σ(2i−1)·2π\n双轨并行 → 两系统各算 Gini",
+    build(pairN){
+      const n=pairN||6,W=1000000;
+      const male=[];for(let i=2;i<3+n;i++)male.push(Math.pow(2,i)*Math.PI);
+      const female=[2*Math.PI];
+      for(let i=1;i<=n;i++)female.push(female[female.length-1]+(2*i-1)*2*Math.PI);
+      const spread=iv=>{const a=iv[0],b=iv[iv.length-1];
+        return Array.from({length:2000},(_,i)=>a+(b-a)*i/1999);};
+      const counts=iv=>{const pts=spread(iv),cnt=new Array(iv.length-1).fill(0);
+        for(const v of pts)for(let i=0;i<iv.length-1;i++)
+          if(v>=iv[i]&&v<iv[i+1]){cnt[i]++;break;}return cnt;};
+      const cm=counts(male),cf=counts(female);
+      const wm=cm.map(x=>x>0?Math.floor(W/cm.length/x):0);
+      const wf=cf.map(x=>x>0?Math.floor(W/cf.length/x):0);
+      const c=cm.concat(cf),w=wm.concat(wf);
+      const tier=c.map((x,i)=>({label:(i<cm.length?"男B":"女A")+"轨"+(i<cm.length?i+1:i-cm.length+1),
+        c:x,w:w[i],wealth:w[i]}));
+      return pack(c,w,tier,{maleGini:giniTiers(cm,wm),femaleGini:giniTiers(cf,wf)});
+    }
+  },
+  hexgrid:{
+    name:"六角网格生成器",color:"#b8860b",
+    formula:"三轴整数坐标 (i,j,k) 满足 i+j+k=0\n第 L 层遍历 i,j,k∈[−L,L]\n三轴互相约束：任一轴变动必由另两轴补偿",
+    build(L){
+      L=L||4;const cells=[];
+      for(let layer=0;layer<L;layer++)
+        for(let i=-layer;i<=layer;i++)for(let j=-layer;j<=layer;j++)for(let k=-layer;k<=layer;k++)
+          if(i+j+k===0)cells.push({layer,i,j,k});
+      const c=Array.from({length:L},(_,l)=>cells.filter(x=>x.layer===l).length);
+      const w=c.map(()=>1);
+      const tier=c.map((x,i)=>({label:"环"+(i+1),c:x,w:1,wealth:1}));
+      return pack(c,w,tier,{cells:cells,L:L});
+    }
+  }
+};
+
+/* ---------- 案例：公开披露用真实数据，示意映射明确标注 ----------
+   胖东来岗位股本表（元宝公开披露，单位 万元）
+   店长12×2000 / 店助+15×1000 / 店助49×500 / 处长+23×350 / 处长73×300 /
+   处助137×200 / 课长355×80 / 课助54×40 / 技术563人(6档,1000→40) /
+   班长280×30 / 普通员工8633×20
+   人数合计 10194 ✓  股本合计 379290 ✓
+   技术档各档人数未公开 → 用总额 379290 减去其余 10 档后按 563 人均摊，实时倒推（≈83.16 万），页面明确标注「倒推」。 */
+const PDL_TOTAL_SHARES=379290;
+const PDL_ROWS=[
+  ["店长（核心层）",12,2000,"公开"],
+  ["店助+",15,1000,"公开"],
+  ["店助",49,500,"公开"],
+  ["处长+",23,350,"公开"],
+  ["处长",73,300,"公开"],
+  ["处助",137,200,"公开"],
+  ["课长",355,80,"公开"],
+  ["课助",54,40,"公开"],
+  ["技术（技8→技1 · 6档）",563,null,"倒推"],
+  ["班长",280,30,"公开"],
+  ["普通员工",8633,20,"公开"]
+];
+function pdlRows(){
+  let known=0;
+  PDL_ROWS.forEach(r=>{if(r[2]!==null)known+=r[1]*r[2];});
+  const techN=PDL_ROWS.find(r=>r[2]===null)[1];
+  const techAvg=(PDL_TOTAL_SHARES-known)/techN;
+  return PDL_ROWS.map(r=>[r[0],r[1],r[2]===null?techAvg:r[2],r[3]]);
+}
+
+const CASES={
+  pangdonglai:{
+    name:"胖东来 · 利润共享",algo:"a005901",core:12,proof:"real",
+    map:"A005901 首层 c₁=10·1²+2=<b>12</b>，恰对应公开披露的 <b>12 位店长</b>。11 档岗位股本 10194 人 / 379290 万元，最高与最低差 100 倍——「共享 ≠ 平均」。利润 50% 团队奖金 + 50% 股东收益。",
+    facts:"2025 销售额 235.31 亿；基层月均约 9886 元；店长约 7.8 万；2026 年 37.93 亿资产折股，于东来自留约 5%；帮扶同行直接投入 8300 万（含毛利损失 4.6 亿）；历年捐赠超 1.1 亿。",
+    build(){const rows=pdlRows();const c=rows.map(r=>r[1]),w=rows.map(r=>r[2]);
+      const tier=rows.map(r=>({label:r[0],c:r[1],w:r[2],wealth:r[2]*r[1],src:r[3]}));
+      return pack(c,w,tier,{scale:"岗位股本（万元）",source:"元宝公开披露 + 技术档按总额倒推",
+        totalShares:rows.reduce((s,r)=>s+r[1]*r[2],0)});}
+  },
+  ali18:{
+    name:"阿里 · 十八罗汉",algo:"searl",core:18,proof:"real",
+    map:"3 阶幻方 9 宫，洛书数 1–9（幻和 15），每宫 2 人 = <b>18 罗汉</b>。用宫位数字作权重：九宫份额不同但合计恒定，对应「九人各领一宫、两两搭档」。",
+    facts:"历史公开称谓「十八罗汉」；本页把 9 宫 × 2 人作为结构映射，宫位权重取洛书数，非阿里真实持股比例。",
+    build(){
+      const LUOSHU=[4,9,2,3,5,7,8,1,6]; // 洛书九宫，每行/列/对角和=15
+      const names=["坎一","坤二","震三","巽四","中五","乾六","兑七","艮八","离九"];
+      const c=new Array(9).fill(2),w=LUOSHU.slice();
+      const tier=c.map((x,i)=>({label:names[i]+"·2人",c:x,w:w[i],wealth:x*w[i]}));
+      return pack(c,w,tier,{scale:"洛书宫数（幻和15）",source:"3阶幻方结构映射",magic:15});
+    }
+  },
+  huawei:{
+    name:"华为 · 轮值治理",algo:"hex",core:7,proof:"demo",
+    map:"六角幻方中心 1 + 首环 6 = <b>7 人治理核</b>，对应轮值董事长与常务委员会的「中心＋环绕」结构。第 j 环 6j 人向外扩张。",
+    facts:"示意映射：用六角层结构表达治理半径，不代表华为真实持股或决策规则。",
+    build(){const m=ALGORITHMS.hex.build(6,1);
+      m.extra.scale="相对权重";m.extra.source="六角层结构示意";return m;}
+  },
+  haidilao:{
+    name:"海底捞 · 师徒双轨",algo:"schauberger",core:12,proof:"demo",
+    map:"Schauberger 男 B 卡按 2^i·π 指数扩张、女 A 卡按奇数累加 (2i−1)·2π，两条曲线并行——对应「管理晋升轨」与「师徒利益绑定轨」双轨分配。",
+    facts:"示意映射：双系统曲线用于表达双轨制，不引用海底捞真实薪酬数据。",
+    build(){const m=ALGORITHMS.schauberger.build(6);
+      m.extra.scale="区间相对财富";m.extra.source="Schauberger 双系统示意";return m;}
+  },
+  jd:{
+    name:"京东 · 一线保障",algo:"hex",core:7,proof:"demo",
+    map:"六角模型 c_j=6j 线性扩张、α 调低时底层份额显著上升，适合表达「一线员工占比高、保障优先」的制度取向。",
+    facts:"示意映射：参数 α=0.35（低幂）使层间差缩小，不代表京东真实薪酬结构。",
+    build(){const m=ALGORITHMS.hex.build(6,0.35);
+      m.extra.scale="相对权重 α=0.35";m.extra.source="六角低幂档 · 底层保障示意";return m;}
+  },
+  xiaomi:{
+    name:"小米 · 合伙三轴",algo:"hexgrid",core:12,proof:"demo",
+    map:"六角网格三轴约束 i+j+k=0：任一轴变动必须由另两轴补偿——对应合伙人「互相制衡、任一决策需两方背书」的隐喻。",
+    facts:"示意映射：只取几何约束的数学性质，不对应小米真实合伙人名单。",
+    build(){const m=ALGORITHMS.hexgrid.build(4);
+      m.extra.scale="各环等权";m.extra.source="三轴约束示意";return m;}
+  },
+  wellness:{
+    name:"社区健康馆 · 免租金",algo:"a005901",core:12,proof:"demo",
+    map:"老师给图场景：<b>不交租金，只交物业管理费 + 空调费</b>；场地/人员/原材料/设备/利润五项公开。核心 12 人按 A005901 首层配置，其余按层扩张。",
+    facts:"这是「成本透明型」制度示意：账本五项比例可在左栏实时调，公开给顾客看，安全感来自明明白白。",
+    build(){const m=ALGORITHMS.a005901.build(5,1.2);
+      m.extra.scale="相对权重 α=1.2";m.extra.source="社区健康馆 · 透明账本示意";return m;}
+  },
+  toyota:{
+    name:"丰田 · 年功序列",algo:"schauberger",core:7,proof:"demo",
+    map:"Schauberger 女 A 卡按奇数累加 (2i−1)·2π 稳步增长，接近年功序列「逐年小幅累加」的形态；与 B 卡指数档并列可对比两种晋升哲学。",
+    facts:"示意映射：只取 A 卡累加曲线形态，不引用丰田真实工资表。",
+    build(){const n=6,W=1000000;
+      const iv=[2*Math.PI];for(let i=1;i<=n;i++)iv.push(iv[iv.length-1]+(2*i-1)*2*Math.PI);
+      const cnt=iv.slice(0,-1).map((_,i)=>Math.max(1,Math.round(60*(iv[i+1]-iv[i])/Math.PI)));
+      const w=cnt.map(x=>Math.floor(W/cnt.length/x));
+      const tier=cnt.map((x,i)=>({label:"A卡第"+(i+1)+"阶",c:x,w:w[i],wealth:w[i]}));
+      const m=pack(cnt,w,tier,{scale:"A卡区间相对财富",source:"女A卡奇数累加示意"});
+      return m;}
+  }
+};
+
+/* ---------- 卢先生九宫格：从 nine_palace_core_v5.py 精确移植 ---------- */
+function ds(n){return String(n).split("").reduce((s,c)=>s+(parseInt(c,10)||0),0);}
+function rds(n){while(n>=10)n=ds(n);return n;}
+function yangCalcJS(y,m,d){
+  const po=String(y).split("").map(Number)
+    .concat(String(m).padStart(2,"0").split("").map(Number))
+    .concat(String(d).padStart(2,"0").split("").map(Number));
+  const tot=sum(po);
+  const cnt0={};po.forEach(x=>cnt0[x]=(cnt0[x]||0)+1);
+  const up=[];Object.keys(cnt0).map(Number).sort((a,b)=>a-b).forEach(x=>{
+    for(let i=0;i<Math.floor(cnt0[x]/3);i++)up.push(x);});
+  const addNew=(parts,main)=>{
+    const s=parts.map(String).join(""),c2={};
+    s.split("").forEach(ch=>c2[ch]=(c2[ch]||0)+1);
+    const extra=Object.keys(c2).map(Number).filter(x=>c2[x]>=3&&x!==main);
+    return parts.concat(extra);
+  };
+  if(tot<10){
+    const main=tot,base=[ds(y),ds(m),ds(d)];
+    return {yang:addNew(up.concat(base,[main]),main).map(String).join(""),po:po,up:up,route:"B"};
+  }
+  const main=rds(tot),ivs=[tot];let s=tot;
+  while(s>=10){s=ds(s);if(s>=10)ivs.push(s);}
+  if(tot===10&&up.length>=2){
+    const day1=parseInt(String(d).padStart(2,"0")[0],10);
+    const ivF=parseInt(String(ivs[0])[0],10)||0;
+    const res=[up[0],up[1],ds(y),ds(m),day1,main,up[0],ivF,ds(d)].map(String).join("");
+    return {yang:res,po:po,up:up,route:"MultiSoul"};
+  }
+  const parts=addNew(up.concat(ivs,[main]),main);
+  return {yang:parts.map(String).join(""),po:po,up:up,route:"A"};
+}
+function lifeCycleJS(by,gender,nowYear){
+  const P=gender==="male"?{y:11.9,i:9.7}:{y:9.7,i:11.9},T=2.3;
+  const age=(nowYear||new Date().getFullYear())-by;
+  const cycles=[];let cur=0,k=0;
+  while(cur<120){
+    cycles.push({name:"阳格"+(k+1),type:"阳格",s:cur,e:cur+P.y});cur+=P.y;
+    cycles.push({name:"换魂"+(k+1),type:"换魂",s:cur,e:cur+T});cur+=T;
+    cycles.push({name:"阴格"+(k+1),type:"阴格",s:cur,e:cur+P.i});cur+=P.i;
+    cycles.push({name:"换魂"+(k+2),type:"换魂",s:cur,e:cur+T});cur+=T;k++;
+  }
+  const now=cycles.find(c=>c.s<=age&&age<c.e)||{name:"未知",type:"未知",s:0,e:0};
+  const next=cycles.find(c=>c.type==="换魂"&&c.s>age);
+  return {age:age,phase:now.name,type:now.type,start:now.s,end:now.e,
+    next:next?next.name:"无",nextAge:next?next.s:0,params:P};
+}
+/* 主魂取法（老师 2026-12-06 口径）：取格串第 3、4 位。
+   逐例核验：358→8 / 268→8 / 37101→10 / 29101→10 / 29112→11 / 39123→12，六例全中。
+   边界：生日排盘算出的完整阳格（如 1358→58 / 0242282→42 / 336→6）第 3、4 位常超出 1–12，
+   此时回退源码 nine_palace_core_v5.py::calc_soul_detail 的末位口径，不自行编造。 */
+function mainSoulOf(grid){
+  if(!grid)return"";
+  const seg=String(grid).slice(2,4);
+  const p=parseInt(seg,10);
+  if(isFinite(p)&&p>=1&&p<=12)return String(p);   // 老师口径：格串第 3–4 位
+  return String(grid).slice(-1);                   // 回退：完整阳格按源码末位
+}
+function palaceOf(yang,mainSoul){
+  if(!yang)return{palace:null,why:"无阳格"};
+  const m=mainSoul||mainSoulOf(yang);
+  const p=parseInt(m,10);
+  if(isFinite(p)&&p>=1&&p<=12)
+    return{palace:p,why:"主魂="+m+"（格串第 3–4 位）→ "+p+" 号宫"};
+  return{palace:null,why:"主魂 "+m+" 不在 1–12，待老师定义"};
+}
+
+/* 功能天赋替补（老师 2026-12-06 口径）：
+   某宫找不到主魂恰好对应的人（如没有 39123 → 宫 12），可指定功能天赋最接近者代替。
+   天赋标签只写老师明确给定的两条；两条 ima 分享笔记正文需客户端渲染，未能抓取，
+   故不引用未核实内容。其余宫位天赋留空由老师后续给定，页面不自行编造。 */
+/* 十二宫天赋：1-10 据「卢先生经典语录资料包」逐字提取（九宫格数字 1-9 与 0=10）；
+   宫 11=情感指令、宫 12=量子共振为老师 12-06 口述给定。
+   ⚠ 编号层差异：资料库「心≈3/6/12 量子共振」「3（心）定中生慧」「9（膀胱）急中生智」属九宫格 1-9 数字层，
+   与本页十二宫编号层的宫 12/宫 3/宫 9 不是同一编号，不混用、不互相绑定。 */
+const TALENT={
+  1:"金刚手·疗愈者",2:"服务官",3:"大心神",4:"独裁者·高效执行",5:"中正官",
+  6:"法官·千里耳",7:"仓禀官·承载",8:"统帅·管理显化",9:"天使·通松果体",
+  10:"道·转化直觉",11:"情感指令",12:"量子共振"
+};
+function talentOf(k){return TALENT[k]||"";}
+/* grade: 资料库逐字 / 老师口述 / 编号层差异 */
+const TALENT_INFO={
+  1:{god:"玉皇大帝",organ:"肺金",fn:"金刚手疗愈者（针灸、技术方向）",
+     good:"自信独立、阳刚领导力、为大众服务；创造性、号召力、果断、原创、进取、乐观可信任",
+     bad:"执着、顽固、专横、轴；为自我服务（发心偏了）",
+     lesson:"由「为自我服务」转向「为大众服务」；放掉对抗权威的执着",
+     fix:"A杯＋等离子蒲公英、律动、小白瓶",
+     src:"基础入门学习.pptx / 道医天赋数字解读.pdf / 九宫格相关内容汇总.docx",grade:"资料库逐字"},
+  2:{god:"服务官",organ:"大肠金",fn:"服务意识、同理心、细节与时间秩序；纳气为其他脏腑充能",
+     good:"和人热络、文字语言组织好、有耐心、储存中子能量",
+     bad:"服务过量、啰嗦、传递负面能量、敏感情绪化",
+     lesson:"服务三忌：不过量、不强加、不越授权；带着爱建立在谦卑尊重慈悲上，顺道、让人欢喜自在，无操纵对抗",
+     fix:"忌过量物质性食物，下午三点后不宜吃肉（资料库口径）",
+     src:"2.九宫解译历史人物2026.02.26.pdf / 基础入门学习.pptx",grade:"资料库逐字"},
+  3:{god:"大心神",organ:"心火",fn:"大心神、心想事成、慈悲；跨维度、远程疗育、读心术",
+     good:"慈悲宽恕、善解人意；聪明热情、想象丰富、创意幽默、善社交、多才多艺",
+     bad:"斤斤计较、算计、小心眼、财迷",
+     lesson:"守慈悲与宽恕，避免落入算计；7 岁后魂由心入松果体开启特异功能",
+     fix:"等离子锌（小白瓶）",
+     src:"基础入门学习.pptx / 九宫格相关内容汇总.docx",grade:"资料库逐字"},
+  4:{god:"独裁者",organ:"肝木",fn:"高效率执行、雷厉风行；商品行业龙头管理人",
+     good:"独断有效率、执行力强；地球修慈悲心",
+     bad:"不讲道理、愤怒指责、缺乏耐心、容易怒、独裁",
+     lesson:"凡事商量着来；修慈悲心（资料库原话）",
+     fix:"忌口红肉与血制品、不能饮酒；A杯、蔬菜配方、小白瓶小绿瓶",
+     src:"2.九宫解译历史人物2026.02.26.pdf / 基础入门学习.pptx",grade:"资料库逐字"},
+  5:{god:"中正官",organ:"胆木",fn:"上通下达、执行力；政治法律、中层管理、语言类",
+     good:"胆量中正决断、敢冒险、博学多才、反传统、坚持自我、智慧活力、独创视野",
+     bad:"焦虑、优柔寡断、太爱讲道理、要结果忽略过程、忽略情感；胆过强则胆大包天不顾感受",
+     lesson:"兼顾过程与情感，避免只讲道理要结果；胆大包天时收摄",
+     fix:"饭前 15 分钟酿造的醋、闭嘴吃饭；忌坚果油脂",
+     src:"基础入门学习.pptx / 九宫格相关内容汇总.docx",grade:"资料库逐字"},
+  6:{god:"法官·执行官",organ:"肾水",fn:"千里耳、松果体成像；耳朵通松果体，配合 9 启动松果体翻译",
+     good:"可信忠实、爱和平、同情心、可承担助人、亲和体贴、治疗他人、公正、奉献荣誉感、有担当、直觉负责",
+     bad:"恐惧、害怕、色、无法控制情绪",
+     lesson:"适合做老师、精通技巧；修定力以摄恐惧与情绪",
+     fix:"慈海腰带、补气床贴、动功与熊经鸟伸、A杯、枸杞桑葚黄精",
+     src:"基础入门学习.pptx / 九宫格相关内容汇总.docx",grade:"资料库逐字"},
+  7:{god:"仓禀官·牛魔王",organ:"胃土",fn:"仓禀之官、度量承载、风控；物质资源·财富",
+     good:"目标性强、负责风控；精密分析、有深度、求知欲强、内省自修、智慧直觉",
+     bad:"达到自己标准才执行、满足小我条件才合作；和 1 一样轴、难沟通",
+     lesson:"放开「满足条件才合作」的小我门槛；克制情感钻牛角尖",
+     fix:"小绿瓶 12–21 天，21 天后配小白瓶调整情绪体、稳定亲密关系",
+     src:"基础入门学习.pptx / 道医天赋数字解读.pdf",grade:"资料库逐字"},
+  8:{god:"统帅",organ:"脾土",fn:"统帅、管理、显化；人力资源管理",
+     good:"统筹规划、喜欢指挥、音乐；领导力、决断勇敢、专注魄力、智谋商业头脑、洞察雄心",
+     bad:"抱怨、委屈；过量使用头脑二进制、只想当王、分析停在果里",
+     lesson:"停下分析、用直觉干活；组建团队把分析交给团队；家和万事兴；多练呼吸",
+     fix:"闭嘴吃饭细嚼慢咽至口中生唾液；铁棍山药、青稞含胚芽食物",
+     src:"九宫格相关内容汇总.docx / 2.九宫解译历史人物2026.02.26.pdf",grade:"资料库逐字"},
+  9:{god:"天使",organ:"膀胱土",fn:"天才、通松果体、下载信息、发明创造",
+     good:"单纯、服务他人、自愈强、化繁为简；智慧博爱、付出爱心、公益慈悲、想象丰富、正义慷慨",
+     bad:"爱炫耀、太务虚、看他人眼色、做事不落地、飘在天上",
+     lesson:"把想法落地、想法与行动一致；要么不想，要么做出来",
+     fix:"律动、A杯、小白瓶",
+     src:"基础入门学习.pptx / 九宫格相关内容汇总.docx",grade:"资料库逐字"},
+  10:{god:"0·道·灵（三魂七魄完整配置）",organ:"小肠水",fn:"道、转化、先天认知能力、直觉、方向感；哲学教育",
+     good:"先天自我学习不用老师、理解精准、归纳总结、判断力强、隐忍；轻柔灵巧、滋润滋养、预见顺应、穿越转换",
+     bad:"哀悯过度、精于算计、太刨根问底、强迫症、怨气",
+     lesson:"处于负面时不要总埋怨别人；有意识地把一切修成 0 随时调用",
+     fix:"碱式碳酸锌＋动功、小白瓶",
+     src:"九宫格相关内容汇总.docx（10 小肠水）/ 基础入门学习.pptx（生命数字详解-0）",grade:"资料库逐字"},
+  11:{god:"—（老师口述给定）",organ:"—",fn:"情感指令",
+     good:"资料库未见逐字条目，不自行编造优点",
+     bad:"资料库未见逐字条目，不自行编造负面",
+     lesson:"老师口述给定天赋名；优缺点与功课待老师补充口径",
+     fix:"—",
+     src:"老师 12-06 口述；资料库仅见「情绪体矩阵需要心≈3/6/12 量子共振＋纠缠」等关联句（九宫格 1-9 数字层，非本页宫 11）",grade:"老师口述"},
+  12:{god:"—（老师口述给定）",organ:"—",fn:"量子共振",
+     good:"资料库未见十二宫编号层逐字条目，不自行编造优点",
+     bad:"资料库未见十二宫编号层逐字条目，不自行编造负面",
+     lesson:"老师口述给定天赋名；资料库「心≈3/6/12 量子共振」属九宫格数字层，与宫 12 编号层不同，不混用",
+     fix:"—",
+     src:"老师 12-06 口述；排调养等底层基础知识.pdf「心≈3/6/12 量子共振＋纠缠」（编号层差异）",grade:"编号层差异"}
+};
+function talentInfo(k){return TALENT_INFO[k]||null;}
+const SUBS={};   // 宫号 -> {name, talent, why}
+function setSub(k,name,talent,why){
+  k=parseInt(k,10);
+  if(!(k>=1&&k<=12))return{palace:k,ok:false};
+  SUBS[k]={name:String(name||"").trim()||"待定",
+           talent:String(talent||"").trim(),why:String(why||"").trim()};
+  return{palace:k,ok:true};
+}
+function clearSub(k){k=parseInt(k,10);if(SUBS[k])delete SUBS[k];}
+function escSub(v){return String(v==null?"":v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));}
+function subTableHtml(){
+  const ks=Object.keys(SUBS).map(Number).sort((a,b)=>a-b);
+  if(!ks.length)return "当前无替补；宫 1–10 天赋据资料库补全、宫 11=情感指令、宫 12=量子共振（老师给定）。";
+  return '<table><thead><tr><th>宫</th><th>替补人</th><th>天赋 / 性格</th><th>替补依据</th></tr></thead><tbody>'+
+    ks.map(k=>{const s=SUBS[k];
+      return '<tr><td>'+k+'</td><td>'+escSub(s.name)+'</td><td>'+escSub(s.talent||"未填")+
+             '</td><td>'+escSub(s.why||"—")+'（非主魂匹配）</td></tr>';}).join("")+'</tbody></table>';
+}
+
+/* ---------- 透明账本五项 ---------- */
+const COST_ITEMS=[
+  {k:"venue",name:"场地费用",color:"#2b5d8a",val:12},
+  {k:"people",name:"工作人员费用",color:"#8e44ad",val:32},
+  {k:"material",name:"原材料",color:"#1f7a4d",val:28},
+  {k:"equip",name:"设备费用",color:"#b8860b",val:10},
+  {k:"profit",name:"利润",color:"#b0392f",val:18}
+];
+let COST={venue:12,people:32,material:28,equip:10,profit:18};
+
+/* ---------- 状态 ---------- */
+let CUR="pangdonglai";
+let CTX={}; // 每个案例的局部参数
+let PALACE={yang:"1358",main:"8",phase:"阳格2",palace:8,why:"主魂=8（完整阳格越界，回退源码末位）→ 8 号宫",layer2:37101,layerL:2};
+const RADAR_ON={pangdonglai:1,ali18:1,huawei:1,haidilao:0,xiaomi:0,jd:0,wellness:0,toyota:0};
+/* 老师 12-06：企业按钮按「算法模式」去重，重复模式只留一个。
+   hex ×2（华为 c_j=6j α=1 / 京东 α=0.35）、a005901 ×2（胖东来真实数据 / 社区健康馆 α=1.2）、
+   schauberger ×2（海底捞双轨 / 丰田女 A 卡）→ 各留一个，共 5 个按钮。
+   被合并的 3 个案例数据仍留在 CASES 里（不删证据），在案例说明里标注「同算法已合并」。 */
+const TAB_KEYS=["pangdonglai","ali18","huawei","haidilao","xiaomi"];
+const MERGED={huawei:"京东 · 一线保障（同为六角 c_j=6j，只差 α=0.35）",
+  pangdonglai:"社区健康馆 · 免租金（同为 A005901，只差 α=1.2 与成本账本）",
+  haidilao:"丰田 · 年功序列（同为 Schauberger 女 A 卡奇数累加）"};
+let RADAR_B12=1;
+const CASE_KEYS=Object.keys(CASES);
+const COL=["#2b5d8a","#8e44ad","#1f7a4d","#b0392f","#b8860b","#2c3e50","#168a8a","#c05a8a"];
+function caseColor(k){return COL[CASE_KEYS.indexOf(k)%COL.length];}
+
+/* ---------- Canvas 基础 ---------- */
+function hiDPI(cv,W,H){
+  const dpr=window.devicePixelRatio||1;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  cv.style.width=W+"px";cv.style.height=H+"px";
+  const x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);
+  x.clearRect(0,0,W,H);x.fillStyle="#fff";x.fillRect(0,0,W,H);
+  return x;
+}
+function axes(x,b,xlabel,ylabel,title){
+  const {x0,y0,w,h}=b;
+  x.strokeStyle="#e3e8ef";x.lineWidth=1;
+  for(let i=0;i<=5;i++){
+    const gx=x0+w*i/5,gy=y0+h*i/5;
+    x.beginPath();x.moveTo(gx,y0);x.lineTo(gx,y0+h);x.stroke();
+    x.beginPath();x.moveTo(x0,gy);x.lineTo(x0+w,gy);x.stroke();
+  }
+  x.strokeStyle="#7c8796";x.strokeRect(x0,y0,w,h);
+  x.fillStyle="#5b6470";x.font="11px Segoe UI,Microsoft YaHei,sans-serif";
+  x.textAlign="center";x.fillText("0",x0,y0+h+15);x.fillText(xlabel,x0+w,y0+h+15);
+  x.textAlign="right";x.fillText("0",x0-6,y0+h+4);x.fillText(ylabel,x0-6,y0-5);
+  if(title){x.textAlign="center";x.fillStyle="#2b3440";x.font="12px Segoe UI,Microsoft YaHei,sans-serif";
+    x.fillText(title,x0+w*0.55,y0-12);}
+}
+
+/* ---------- 通用重调：w → w^(1+τ)，τ>0 拉大岗位差，τ<0 压缩 ---------- */
+function retune(m,tau){
+  if(!tau)return m;
+  const w=m.w.map(v=>Math.pow(Math.max(1e-9,v),1+tau));
+  const tier=m.tier.map((t,i)=>Object.assign({},t,{w:w[i],wealth:(t.c!==undefined?t.c:1)*w[i]}));
+  return pack(m.c,w,tier,m.extra);
+}
+
+/* ---------- 1) 核心层岗位份额（横向条形） ---------- */
+function drawCore(cv,m,key){
+  const tier=m.tier.slice(0,14);
+  const rowH=27,W=1120,H=Math.max(300,tier.length*rowH+70),x=hiDPI(cv,W,H);
+  const b={x0:196,y0:26,w:W-330,h:H-64};
+  const mx=Math.max(...tier.map(t=>Math.max(t.w||0,0)),1);
+  x.fillStyle="#5b6470";x.font="11px Segoe UI,Microsoft YaHei,sans-serif";x.textAlign="right";
+  x.fillText("岗位 / 层",b.x0-10,b.y0-6);
+  x.textAlign="left";x.fillText("人均份额（横向对数刻度）",b.x0,b.y0-6);
+  tier.forEach((t,i)=>{
+    const yy=b.y0+i*rowH;
+    x.fillStyle="#2b3440";x.font="11.5px Segoe UI,Microsoft YaHei,sans-serif";x.textAlign="right";
+    x.fillText(t.label,b.x0-10,yy+rowH*0.62);
+    const v=Math.max(0,t.w||0);
+    const frac=Math.log10(1+v*9)/Math.log10(1+mx*9);
+    x.fillStyle=caseColor(key);x.globalAlpha=.82;
+    x.fillRect(b.x0,yy+rowH*0.18,Math.max(2,b.w*frac),rowH*0.54);x.globalAlpha=1;
+    x.fillStyle="#2b3440";x.textAlign="left";x.font="11px Segoe UI,Microsoft YaHei,sans-serif";
+    x.fillText("人数 "+fmtInt(t.c||0)+" · 人均 "+fmt(v,2)+
+      (t.src==="倒推"?"（倒推）":""),b.x0+Math.max(2,b.w*frac)+8,yy+rowH*0.62);
+  });
+  x.fillStyle="#5b6470";x.textAlign="left";x.font="10.5px Segoe UI,Microsoft YaHei,sans-serif";
+  x.fillText("注：横轴为 log(1+9w) 归一化，仅用于同图显示 20万～2000万 的百倍跨度；Gini 仍按原值计算。",16,H-14);
+}
+
+/* ---------- 2) 洛伦兹曲线 ---------- */
+function drawLorenz(cv,m,key){
+  const W=560,H=360,x=hiDPI(cv,W,H),b={x0:56,y0:30,w:W-96,h:H-74};
+  axes(x,b,"累计人数","累计份额","洛伦兹曲线 · "+CASES[key].name);
+  const px=v=>b.x0+v*b.w,py=v=>b.y0+b.h-v*b.h;
+  x.strokeStyle="#9aa3ad";x.setLineDash([5,5]);x.beginPath();
+  x.moveTo(px(0),py(0));x.lineTo(px(1),py(1));x.stroke();x.setLineDash([]);
+  x.strokeStyle=caseColor(key);x.lineWidth=2.2;x.beginPath();
+  m.lorenz.forEach((p,i)=>i?x.lineTo(px(p.x),py(p.y)):x.moveTo(px(p.x),py(p.y)));x.stroke();
+  x.fillStyle=caseColor(key);x.beginPath();x.arc(px(0.2),py(sharesAt(m.lorenz,0.2)),5,0,7);x.fill();
+  x.fillStyle="#b0392f";x.textAlign="right";x.font="12px Segoe UI,Microsoft YaHei,sans-serif";
+  x.fillText("Gini = "+m.gini.toFixed(4),b.x0+b.w,b.y0+14);
+}
+function sharesAt(pts,q){
+  for(let i=1;i<pts.length;i++){
+    const a=pts[i-1],b=pts[i];
+    if(q>=a.x&&q<=b.x){
+      const t=(b.x-a.x)?(q-a.x)/(b.x-a.x):0;
+      return a.y+t*(b.y-a.y);
+    }
+  }
+  return pts.length?pts[pts.length-1].y:0;
+}
+
+/* ---------- 3) 透明成本环形 + 明细 ---------- */
+function costVals(){
+  const raw=COST_ITEMS.map(it=>Math.max(0,+COST[it.k]||0));
+  const tot=sum(raw)||1;
+  return COST_ITEMS.map((it,i)=>({name:it.name,color:it.color,val:raw[i],pct:raw[i]/tot*100}));
+}
+function drawCost(cv){
+  const vals=costVals(),W=560,H=360,x=hiDPI(cv,W,H);
+  const cx=W*0.36,cy=H*0.5,R=122,r=68;
+  let ang=-Math.PI/2;
+  vals.forEach(v=>{
+    const a2=ang+2*Math.PI*v.pct/100;
+    x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,ang,a2);x.closePath();
+    x.fillStyle=v.color;x.globalAlpha=.85;x.fill();x.globalAlpha=1;ang=a2;
+  });
+  x.globalCompositeOperation="destination-out";x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
+  x.globalCompositeOperation="source-over";
+  x.fillStyle="#2b3440";x.textAlign="center";x.font="13px Segoe UI,Microsoft YaHei,sans-serif";
+  x.fillText("五项成本",cx,cy-6);x.fillText("100% 公开",cx,cy+14);
+  x.textAlign="left";x.font="11px Segoe UI,Microsoft YaHei,sans-serif";
+  vals.forEach((v,i)=>{
+    const yy=42+i*42;
+    x.fillStyle=v.color;x.fillRect(W*0.68,yy-10,10,10);
+    x.fillStyle="#33404f";x.fillText(v.name+" "+v.pct.toFixed(1)+"%",W*0.68+15,yy);
+    x.fillStyle="#5b6470";x.font="10px Segoe UI,Microsoft YaHei,sans-serif";
+    x.fillText((document.getElementById("noRent").checked&&i===0)?"其中：物业管理费 + 空调费（无租金）":"",W*0.68+15,yy+14);
+    x.font="11px Segoe UI,Microsoft YaHei,sans-serif";
+  });
+}
+
+/* ---------- 4) 十二宫盘 ---------- */
+function drawPalace(cv){
+  const W=1120,H=452,x=hiDPI(cv,W,H);
+  const core=PALACE.palace;
+  const mod=((Math.floor(PALACE.layer2)%12)+12)%12;
+  const l2=mod===0?12:mod;
+  const L=PALACE.layerL||2;   // 「第 N 阶层」的 N，可在左栏下拉里改
+  const gx0=24,gy0=40,cw=140,ch=100,gap=10;
+  x.fillStyle="#2b3440";x.font="13px Segoe UI,Microsoft YaHei,sans-serif";x.textAlign="left";
+  x.fillText("第一层 · 核心成员 12 人：主魂 → 宫位代号（琥珀框 = 功能天赋替补）",gx0,24);
+  for(let k=1;k<=12;k++){
+    const col=(k-1)%4,row=Math.floor((k-1)/4);
+    const X=gx0+col*(cw+gap),Y=gy0+row*(ch+gap);
+    const isCore=k===core,isL2=k===l2,sub=SUBS[k];
+    x.fillStyle=sub?"#fff5e0":(isCore?"#fdeaea":(isL2?"#e8f0f8":"#f7f9fc"));
+    x.fillRect(X,Y,cw,ch);
+    x.strokeStyle=sub?"#b8860b":(isCore?"#b0392f":(isL2?"#2b5d8a":"#d9dee6"));
+    x.lineWidth=sub||isCore||isL2?2:1;x.strokeRect(X,Y,cw,ch);
+    x.textAlign="center";
+    x.fillStyle=sub?"#8a6500":(isCore?"#b0392f":"#2b3440");
+    x.font="15px Segoe UI,Microsoft YaHei,sans-serif";x.fillText("宫 "+k,X+cw/2,Y+24);
+    x.font="10.5px Segoe UI,Microsoft YaHei,sans-serif";x.fillStyle="#5b6470";
+    x.fillText("主魂 "+k+(k===10?"·三魂七魄":""),X+cw/2,Y+42);
+    const tl=talentOf(k);
+    x.fillStyle=tl?"#7d3c98":"#98a1ad";
+    x.fillText(tl?("天赋 "+tl):"天赋待定义",X+cw/2,Y+59);
+    if(sub){
+      x.fillStyle="#8a6500";x.font="11px Segoe UI,Microsoft YaHei,sans-serif";
+      x.fillText("替补 "+String(sub.name).slice(0,8),X+cw/2,Y+74);
+      x.font="9px Segoe UI,Microsoft YaHei,sans-serif";x.fillStyle="#9a7b2e";
+      x.fillText("非主魂匹配",X+cw/2,Y+91);
+    }else{
+      const marks=[];if(isCore)marks.push("核心层");if(isL2)marks.push("第"+L+"层");
+      if(marks.length){
+        x.fillStyle=isCore?"#b0392f":"#2b5d8a";
+        x.font="10.5px Segoe UI,Microsoft YaHei,sans-serif";
+        x.fillText(marks.join("+"),X+cw/2,Y+82);
+      }
+    }
+  }
+  const tx=gx0+4*(cw+gap)+22;
+  x.textAlign="left";x.fillStyle="#2b3440";x.font="13px Segoe UI,Microsoft YaHei,sans-serif";
+  x.fillText("排盘与定位过程",tx,30);
+  const lines=[
+    "阳格："+(PALACE.yang||"—"),
+    "主魂："+(PALACE.main||"—")+"（格串第 3–4 位 / 越界回退末位）",
+    "生命周期当前阶段："+(PALACE.phase||"—"),
+    "核心层定位："+(PALACE.why||"—"),
+    "第 "+L+" 层总人数："+fmtInt(PALACE.layer2),
+    "余数 = "+fmtInt(PALACE.layer2)+" mod 12 = "+mod+" → 宫 "+l2+(mod===0?"（整除归宫 12）":""),
+    "",
+    "口径示例（老师给定 · 格串第 3–4 位）：",
+    "  358 / 268 → 8；37101 / 29101 → 10",
+    "  29112 → 11；39123 → 12",
+    "天赋字典：宫1-10=资料库逐字，宫11/12=老师口述",
+    "优点/负面/功课/出处见下方「十二宫天赋字典」"
+  ];
+  const sk=Object.keys(SUBS).map(Number).sort((a,b)=>a-b);
+  sk.slice(0,4).forEach(k=>{
+    const sb=SUBS[k];
+    lines.push("替补 宫"+k+" ← "+sb.name+"（天赋："+(sb.talent||"未填")+"）"+(sb.why?"；依据："+sb.why:""));
+  });
+  if(sk.length>4)lines.push("…另有 "+(sk.length-4)+" 条替补见下表");
+  x.font="11.5px Segoe UI,Microsoft YaHei,sans-serif";
+  lines.slice(0,17).forEach((ln,ii)=>{
+    x.fillStyle=(ii>=7&&ii<12)?"#8e44ad":(ii>=12?"#8a6500":"#33404f");
+    x.fillText(String(ln).slice(0,68),tx,56+ii*22);
+  });
+  x.fillStyle="#5b6470";x.font="10.5px Segoe UI,Microsoft YaHei,sans-serif";
+  x.fillText("琥珀框 = 功能天赋替补（非主魂匹配），由老师人工判定最接近天赋；余数 0 归宫 12 待确认。",tx,H-12);
+}
+/* ---------- 5) 八模式六维雷达 ---------- */
+function dimsOf(m,key,tau){
+  const g=m.gini;
+  let sens=0;
+  try{const m2=retune(m,tau+0.15);sens=Math.abs(m2.gini-g);}catch(e){sens=0;}
+  /* 老师 12-06：六维看不出「激励」，2% 岗位差与 3 倍岗位差在六维里几乎同分，
+     于是最优点退化到完全等权。加两维把「阶层感」纳入评估：
+     ① 激励梯度 = 顶/底人均倍数 g 偏离 5 倍的程度（5 倍满分，过平或过陡都扣分，半衰 4 倍）
+     ② 晋升平滑 = 相邻层加权倍数 r_j=w_j/w_{j+1} 的变异系数（逐级可攀 → 平滑 → 高分） */
+  const wmax=Math.max.apply(null,m.w),wmin=Math.max(1e-9,Math.min.apply(null,m.w));
+  const grad=wmax/wmin;
+  const rr=[];
+  for(let i=0;i<m.w.length-1;i++)rr.push(Math.max(1e-9,m.w[i])/Math.max(1e-9,m.w[i+1]));
+  return {
+    "公平性":clamp(1-g,0,1),
+    "集中度":clamp(1-m.shares.top,0,1),
+    "底层保障":clamp(m.shares.bottom*5,0,1),
+    "结构稳健":clamp(1-sens*10,0,1),
+    "岗位可控":clamp(1-sens*5,0,1),
+    "层级对称":clamp(1-cv(m.c)/2,0,1),
+    "激励梯度":clamp(1-Math.abs(Math.log(grad/5))/Math.log(4),0,1),
+    "晋升平滑":clamp(1-(rr.length>1?cv(rr):0)/1.5,0,1)
+  };
+}
+function seriesName(k){
+  if(k==="b12"){const F=(typeof FAMILY!=="undefined")?FAMILY[CURFAM]:null;
+    return F?F.short+"（当前算法）":"B12 · 同心均衡";}
+  return CASES[k]?CASES[k].name:k;
+}
+function seriesColor(k){
+  if(k==="b12"){const F=(typeof FAMILY!=="undefined")?FAMILY[CURFAM]:null;
+    return F?F.color:"#0f766e";}
+  return caseColor(k);
+}
+function b12Live(){return famLive();}   // 雷达取「当前选中算法族」的模型
+function drawRadar(cv,models,dimsMap){
+  const W=1180,H=580,x=hiDPI(cv,W,H);
+  cv.style.width="100%";cv.style.height="auto";
+  const keys=Object.keys(models);
+  const dims=DIM8;
+  const cx=W*0.30,cy=H*0.52,R=Math.min(H*0.37,195),N=dims.length;
+  const pos=k=>{const a=-Math.PI/2+2*Math.PI*k/N;
+    return[cx+R*Math.cos(a),cy+R*Math.sin(a)];};
+  for(let ring=1;ring<=4;ring++){
+    x.beginPath();
+    for(let k=0;k<N;k++){const [px,py]=pos(k);
+      const gx=cx+(px-cx)*ring/4,gy=cy+(py-cy)*ring/4;
+      k?x.lineTo(gx,gy):x.moveTo(gx,gy);}
+    x.closePath();x.strokeStyle="#e3e8ef";x.stroke();
+  }
+  for(let k=0;k<N;k++){
+    const [px,py]=pos(k);
+    x.beginPath();x.moveTo(cx,cy);x.lineTo(px,py);x.strokeStyle="#d9dee6";x.stroke();
+    x.fillStyle="#33404f";x.font="12px Segoe UI,Microsoft YaHei,sans-serif";
+    const a=-Math.PI/2+2*Math.PI*k/N;
+    x.textAlign=Math.cos(a)>0.2?"left":(Math.cos(a)<-0.2?"right":"center");
+    x.fillText(dims[k],cx+(R+22)*Math.cos(a),cy+(R+22)*Math.sin(a)+4);
+  }
+  keys.forEach(key=>{
+    const d=dimsMap[key];x.beginPath();
+    for(let k=0;k<N;k++){
+      const [px,py]=pos(k),v=clamp(d[dims[k]],0,1);
+      const gx=cx+(px-cx)*v,gy=cy+(py-cy)*v;
+      k?x.lineTo(gx,gy):x.moveTo(gx,gy);
+    }
+    x.closePath();x.strokeStyle=seriesColor(key);x.lineWidth=2.2;x.stroke();
+    x.fillStyle=seriesColor(key);x.globalAlpha=.08;x.fill();x.globalAlpha=1;
+  });
+  const tx=W*0.62,ty=56,colW=(W-tx-30)/N;
+  x.font="10.5px Segoe UI,Microsoft YaHei,sans-serif";x.fillStyle="#5b6470";x.textAlign="left";
+  const shortDims=["公平","集中","底层","稳健","可控","对称","激励","晋升"];
+  dims.forEach((d,k)=>x.fillText(shortDims[k],tx+k*colW,ty));
+  keys.forEach((key,ki)=>{
+    const yy=ty+30+ki*46;
+    // 案例名单独占一行，避免与第一列数值重叠
+    x.fillStyle=seriesColor(key);x.fillRect(tx,yy-18,9,9);
+    x.fillStyle="#2b3440";x.textAlign="left";
+    x.font="10px Segoe UI,Microsoft YaHei,sans-serif";
+    x.fillText(seriesName(key).slice(0,16),tx+13,yy-11);
+    x.font="10.5px Segoe UI,Microsoft YaHei,sans-serif";
+    dims.forEach((d,k)=>{
+      x.fillStyle="#33404f";x.textAlign="center";
+      x.fillText(dimsMap[key][d].toFixed(2),tx+k*colW+colW/2,yy+7);
+    });
+  });
+}
+
+/* =========================================================================
+   6) B12 同心均衡：12 人治理核 + 近等员层级 + 可调底/顶差与幂曲线
+   目标：max-min（先把最弱维抬高），而不是追求某个单维第一。
+   ========================================================================= */
+const DIM8=["公平性","集中度","底层保障","结构稳健","岗位可控","层级对称","激励梯度","晋升平滑"];
+const B12_DIMS=DIM8;   // 兼容旧名
+
+function b12Counts(N,n){
+  N=Math.max(1,Math.floor(N));n=Math.max(2,Math.floor(n));
+  const core=Math.min(12,N),rem=Math.max(0,N-core),k=n-1;
+  const base=Math.floor(rem/k),extra=rem-base*k;
+  return [core].concat(Array.from({length:k},(_,i)=>base+(i<extra?1:0)));
+}
+function b12Weights(n,s,a){
+  n=Math.max(2,Math.floor(n));a=Math.max(0,a);
+  return Array.from({length:n},(_,j)=>{
+    const u=j/(n-1);
+    return 1-(1-s)*Math.pow(u,a);
+  });
+}
+function b12Model(N,n,s,a){
+  const c=b12Counts(N,n),w=b12Weights(n,s,a);
+  const tier=c.map((x,i)=>({label:"第"+(i+1)+"层("+x+"人)",c:x,w:w[i],wealth:x*w[i]}));
+  return pack(c,w,tier,{b12:true,N:N,n:n,s:s,alpha:a});
+}
+function b12MaxDims(N,n){
+  const c=b12Counts(N,n);
+  /* 激励梯度满分可达（把顶/底做成 5 倍即可）；晋升平滑满分＝相邻倍数恒定（全等比或全等权）。 */
+  return {"公平性":1,"集中度":0.8,"底层保障":1,"结构稳健":1,"岗位可控":1,
+    "层级对称":clamp(1-cv(c)/2,0,1),"激励梯度":1,"晋升平滑":1};
+}
+function b12Stats(m){
+  const d=dimsOf(m,"b12",0);
+  const vals=B12_DIMS.map(k=>d[k]);
+  return {d:d,min:Math.min.apply(null,vals),avg:mean(vals)};
+}
+function b12Optimize(N,n){
+  let bestMin=-1;const cand=[];
+  for(let s=0.10;s<=1.0001;s+=0.01){
+    for(let a=0.25;a<=2.0001;a+=0.05){
+      const m=b12Model(N,n,s,a),st=b12Stats(m);
+      if(st.min>bestMin)bestMin=st.min;
+      cand.push({s:s,a:a,min:st.min,avg:st.avg});
+    }
+  }
+  // 膝点：允许比最优最弱维低 0.0015（0.15 个百分点），在此范围内保留尽可能大的岗位差（s 最小），再取平均最高者。
+  const pool=cand.filter(x=>x.min>=bestMin-0.0015);
+  pool.sort((p,q)=>p.s-q.s||q.avg-p.avg||p.a-q.a);
+  return pool.length?pool[0]:{s:1,a:0.25,min:bestMin,avg:bestMin};
+}
+function drawB12(cv,m,d,maxd){
+  const W=1180,H=540,x=hiDPI(cv,W,H);
+  cv.style.width="100%";cv.style.height="auto";
+  const cx=W*0.29,cy=H*0.53,R=Math.min(H*0.34,176),N=B12_DIMS.length;
+  const pos=k=>{const a=-Math.PI/2+2*Math.PI*k/N;
+    return[cx+R*Math.cos(a),cy+R*Math.sin(a)];};
+  for(let ring=1;ring<=4;ring++){
+    x.beginPath();
+    for(let k=0;k<N;k++){const [px,py]=pos(k);
+      const gx=cx+(px-cx)*ring/4,gy=cy+(py-cy)*ring/4;
+      k?x.lineTo(gx,gy):x.moveTo(gx,gy);}
+    x.closePath();x.strokeStyle="#e3e8ef";x.stroke();
+  }
+  for(let k=0;k<N;k++){
+    const [px,py]=pos(k);
+    x.beginPath();x.moveTo(cx,cy);x.lineTo(px,py);x.strokeStyle="#d9dee6";x.stroke();
+    const a=-Math.PI/2+2*Math.PI*k/N;
+    x.fillStyle="#33404f";x.font="12px Segoe UI,Microsoft YaHei,sans-serif";
+    x.textAlign=Math.cos(a)>0.2?"left":(Math.cos(a)<-0.2?"right":"center");
+    x.fillText(B12_DIMS[k],cx+(R+24)*Math.cos(a),cy+(R+24)*Math.sin(a)+4);
+  }
+  const poly=(vals,color,alpha,dash,width)=>{
+    x.beginPath();
+    for(let k=0;k<N;k++){
+      const [px,py]=pos(k),v=clamp(vals[B12_DIMS[k]]||0,0,1);
+      const gx=cx+(px-cx)*v,gy=cy+(py-cy)*v;
+      k?x.lineTo(gx,gy):x.moveTo(gx,gy);
+    }
+    x.closePath();
+    if(alpha){x.fillStyle=color;x.globalAlpha=alpha;x.fill();x.globalAlpha=1;}
+    x.strokeStyle=color;x.lineWidth=width||2;if(dash)x.setLineDash(dash);
+    x.stroke();x.setLineDash([]);
+  };
+  poly(maxd,"#8a94a3",null,[6,4],1.4);
+  poly(d,"#0f766e",0.10,null,2.4);
+  B12_DIMS.forEach((k,i)=>{
+    const [px,py]=pos(i),v=clamp(d[k],0,1);
+    const gx=cx+(px-cx)*v,gy=cy+(py-cy)*v;
+    x.beginPath();x.arc(gx,gy,2.8,0,Math.PI*2);x.fillStyle="#0f766e";x.fill();
+  });
+  const tx=W*0.58,ty=78,colW=86;
+  x.fillStyle="#2b3440";x.font="12px Segoe UI,Microsoft YaHei,sans-serif";x.textAlign="left";
+  x.fillText("八维 · 原始值 / 可达上限 / 达成度",tx,ty-26);
+  const heads=["维度","原始","上限","达成度"];
+  heads.forEach((h,k)=>{x.fillStyle="#5b6470";x.font="10.5px Segoe UI,Microsoft YaHei,sans-serif";
+    x.textAlign=k===0?"left":"right";x.fillText(h,tx+k*colW+(k===0?0:colW),ty);});
+  B12_DIMS.forEach((k,i)=>{
+    const y=ty+26+i*34,rel=maxd[k]?clamp(d[k]/maxd[k],0,1.2):0;
+    x.fillStyle="#33404f";x.font="11.5px Segoe UI,Microsoft YaHei,sans-serif";x.textAlign="left";
+    x.fillText(k,tx,y);
+    x.textAlign="right";x.fillStyle="#1f2937";x.fillText(d[k].toFixed(3),tx+colW+colW,y);
+    x.fillStyle="#5b6470";x.fillText(maxd[k].toFixed(3),tx+colW*2+colW,y);
+    x.fillStyle=rel>=0.995?"#1f7a4d":(rel>=0.98?"#9a6b00":"#b0392f");
+    x.font="600 11.5px Segoe UI,Microsoft YaHei,sans-serif";
+    x.fillText((rel*100).toFixed(1)+"%",tx+colW*3+colW,y);
+  });
+  x.strokeStyle="#d9dee6";x.beginPath();x.moveTo(tx,ty+18);x.lineTo(tx+colW*4,ty+18);x.stroke();
+  x.fillStyle="#5b6470";x.font="10.5px Segoe UI,Microsoft YaHei,sans-serif";x.textAlign="left";
+  const yf=ty+26+B12_DIMS.length*34+12;
+  x.fillText("虚线灰 = 该模型族的理论上限（集中度 0.80、层级对称为当前 c 的最大值、激励/晋升满分 1）",tx,yf);
+  x.fillText("绿点 = 当前参数；相对达成度 ≥99.5% 记绿，≥98% 记黄，其余红。",tx,yf+18);
+}
+function renderB12(){renderFam();}   // 兼容旧名，实现见文件末尾「算法族」段
+
+/* =========================================================================
+   UI 绑定
+   ========================================================================= */
+let MODELS={},DIMSMAP={};
+function paramForCase(key){
+  const C=CASES[key];
+  if(C.algo==="a005901"||C.algo==="hex")
+    return [{k:"tau",label:"岗位差调节 τ（w→w^(1+τ)）",min:-0.6,max:0.6,step:0.05,val:0}];
+  if(C.algo==="schauberger")
+    return [{k:"tau",label:"双轨差调节 τ",min:-0.6,max:0.6,step:0.05,val:0}];
+  if(C.algo==="searl")
+    return [{k:"tau",label:"宫位差调节 τ",min:-0.6,max:0.6,step:0.05,val:0}];
+  return [{k:"tau",label:"层级差调节 τ",min:-0.6,max:0.6,step:0.05,val:0}];
+}
+function baseOf(key){return CASES[key].build();}
+function modelOf(key){return retune(baseOf(key),CTX[key]?CTX[key].tau:0);}
+
+function initUI(){
+  const tabs=document.getElementById("caseTabs");
+  TAB_KEYS.forEach(k=>{
+    const b=document.createElement("button");
+    b.className="tab"+(k===CUR?" on":"");b.textContent=CASES[k].name;b.dataset.k=k;
+    b.onclick=()=>selectCase(k);tabs.appendChild(b);
+  });
+  const rc=document.getElementById("radarChecks");
+  TAB_KEYS.forEach(k=>{
+    const l=document.createElement("label");
+    l.innerHTML='<input type="checkbox" data-radar="'+k+'"'+(RADAR_ON[k]?" checked":"")+'>'+CASES[k].name;
+    l.querySelector("input").onchange=e=>{RADAR_ON[k]=e.target.checked?1:0;renderRadar();};
+    rc.appendChild(l);
+  });
+  const lb=document.createElement("label");
+  lb.innerHTML='<input type="checkbox" data-radar="b12"'+(RADAR_B12?" checked":"")+'>创新算法（当前所选）';
+  lb.querySelector("input").onchange=e=>{RADAR_B12=e.target.checked?1:0;renderRadar();};
+  rc.appendChild(lb);
+  const cs=document.getElementById("costSliders");
+  COST_ITEMS.forEach(it=>{
+    const d=document.createElement("div");d.className="fld";
+    d.innerHTML='<label>'+it.name+' <b id="cv_'+it.k+'">'+COST[it.k]+'%</b></label>'+
+      '<input type="range" min="0" max="60" step="1" value="'+COST[it.k]+'" id="cr_'+it.k+'">';
+    const r=d.querySelector("#cr_"+it.k),v=d.querySelector("#cv_"+it.k);
+    r.oninput=()=>{COST[it.k]=+r.value;v.textContent=COST[it.k]+"%";renderCost();};
+    cs.appendChild(d);
+  });
+  document.getElementById("noRent").onchange=renderCost;
+  document.getElementById("btnPalace").onclick=runPalace;
+  document.getElementById("btnRoster").onclick=runRoster;
+  /* 算法族参数控件由 renderFam() 按族重建（见文件末尾），此处不再静态绑定；
+     旧代码在这里找 #b12N/#b12n/#b12s/#b12a，控件改成动态生成后 getElementById 得 null，
+     `el.type` 会抛 TypeError 把 initUI 后半段（规划器/排盘/寻优接线）整段中断——已移除。 */
+  document.getElementById("btnB12Opt").onclick=()=>{famOptimize();};
+  document.getElementById("btnB12Reset").onclick=()=>{ // 六维膝点＝完全等权
+    FAMV.b12.s=1;FAMV.b12.a=0.25;renderFam();
+  };
+  const b8=document.getElementById("btnFam8");
+  if(b8)b8.onclick=()=>{FAMV.b12.s=0.29;FAMV.b12.a=0.25;renderFam();};
+  document.getElementById("algoPick").onchange=e=>{CURFAM=e.target.value;renderFam();};
+  document.getElementById("layer2Algo").onchange=()=>{syncLayer2();runPalace();};
+  const lp=document.getElementById("layerPick");
+  if(lp)lp.onchange=()=>{syncLayer2();runPalace();};
+  ["plAlgo","plN","plAlpha","plMode","plNn"].forEach(id=>{
+    const el=document.getElementById(id);
+    el.addEventListener(el.type==="range"?"input":"change",()=>{
+      if(id==="plAlgo"||id==="plN"){ // 算法或人数变 → 重算推荐 n 并回填
+        document.getElementById("plNn").value=recommendN(document.getElementById("plAlgo").value,
+          Math.max(1,Math.floor(+document.getElementById("plN").value||1)));
+      }
+      renderPlanner();
+      fillLayerPick(clamp(Math.floor(+document.getElementById("plNn").value||2),1,20));
+      syncLayer2();
+    });
+  });
+  const sp=document.getElementById("subPalace");
+  for(let k=1;k<=12;k++){const o=document.createElement("option");o.value=k;
+    o.textContent="宫 "+k+(talentOf(k)?"（"+talentOf(k)+"）":"");sp.appendChild(o);}
+  document.getElementById("btnSub").onclick=()=>{
+    const r=setSub(sp.value,document.getElementById("subName").value,
+      document.getElementById("subTalent").value,document.getElementById("subWhy").value);
+    if(!r.ok){document.getElementById("err").textContent="替补宫位须在 1–12";return;}
+    document.getElementById("err").textContent="";renderPalace();
+    const d=document.getElementById("subNote");
+    if(d)d.innerHTML="<b>功能天赋替补</b>（非主魂匹配）："+subTableHtml();
+  };
+  document.getElementById("btnSubClear").onclick=()=>{
+    clearSub(sp.value);renderPalace();
+    const d=document.getElementById("subNote");
+    if(d)d.innerHTML="<b>功能天赋替补</b>（非主魂匹配）："+subTableHtml();
+  };
+  document.getElementById("method").innerHTML=
+    "<b>算法映射</b>：五套分配算法归一为「层人数 c_j + 层权重 w_j」，共用闭式 Gini G=Σc_i c_j|w_i−w_j|/(2N²μ)；"+
+    "胖东来用公开披露的 11 档岗位股本表直接还原（人数合计 10194、股本合计 379290 万，技术档 6 档人数未公开故按总额倒推人均约 83.16 万，不是手填常数）；"+
+    "阿里十八罗汉用 3 阶幻方洛书 9 宫 × 2 人，宫位权重取 1–9（幻和 15）。<br>"+
+    "<b>事实边界</b>：标注「公开」的数据来自元宝回答所引公开披露；标注「示意映射」的只是用算法结构表达制度取向，<b>不是</b>该企业真实薪酬或股权数据。"+
+    "胖东来经元宝核实为营利法人（有限责任公司），利润 50% 团队奖金 + 50% 股东收益，于东来自留约 5%；它不是公益组织。<br>"+
+    "<b>十二宫</b>：主魂取格串<b>第 3、4 位</b>（老师 12-06 口径，逐例核验：358/268→8、37101/29101→10、29112→11、39123→12），宫位编号 1–12；"+
+    "生日排盘算出的完整阳格（如 1358 / 0242282 / 336）该段越出 1–12 时，回退源码 <code>calc_soul_detail</code> 末位口径，不自行编造。"+
+    "阳格算法 yangCalc 与生命周期（男阳 11.9 / 阴 9.7，女相反，换魂 2.3 年）同源移植。"+
+    "第 2 层按「总数 mod 12」取余数落宫；余数 0 归宫 12 为待确认推断。"+
+    "<b>功能天赋替补</b>：老师 12-06 口径——某宫找不到主魂恰好对应的人（如无 39123 → 宫 12），可找功能天赋最接近者代替。天赋名目前仅宫 11=情感指令、宫 12=量子共振有老师给定，其余宫留空待定义；替补一律标「非主魂匹配」，是否可接受由老师人工裁定，页面不自动判定相似度。<br>"+
+    "<b>天赋证据链（ima 卢先生经典语录资料包，2026-12-06 检索）</b>：宫 12＝量子共振 — 《排调养等底层基础知识.pdf》原文「情绪体矩阵需要『心≈3/6/12』量子共振+纠缠」；另有答疑「3（心）是量子共振点对点（定中生慧）」，那是九宫格 1–9 数字层，与本项目十二宫 1–12 编号层不同，不混用。宫 11＝情感指令为老师口述给定，资料库检索未见逐字原文，如实标注。「急中生智」资料原文归 9（膀胱）「导入觉知+空性」，释义为「松果体接入以太、快速妥善处理事件的能力构建」，可作替补判断的参考术语，但本页不把它绑定宫号。<br>"+
+    "<b>未定义边界</b>：12 人核心层若出现两人主魂相同（同宫冲突），老师规则尚未给出改宫或并列裁决，本页不替老师决定；"+
+    "只如实显示该宫被点名，并由老师人工裁定。<br>"+
+    "<b>透明账本</b>：对应老师给图的场景——不收租金、只交物业管理费与空调费；五项成本公开。比例可调，归一只影响显示，不改写任何企业事实。";
+  selectCase(CUR);
+  runPalace();
+  renderPlannerAll();
+  runRoster();
+  renderB12();
+}
+
+function selectCase(k){
+  CUR=k;
+  document.querySelectorAll("#caseTabs .tab").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
+  const C=CASES[k];
+  document.getElementById("caseMap").innerHTML=
+    '<span class="badge '+(C.proof==="real"?"real":"demo")+'">'+
+    (C.proof==="real"?"公开披露":"示意映射")+'</span><br>'+C.map+
+    '<div class="small" style="margin-top:6px">'+C.facts+'</div>'+
+    (MERGED[k]?'<div class="small" style="margin-top:6px;color:#8a6500"><b>同算法已合并</b>：'+MERGED[k]+
+      '——算法模式重复的按钮已按老师要求去掉，数据仍留在源码里不删。</div>':'');
+  const pc=document.getElementById("params");pc.innerHTML="";
+  paramForCase(k).forEach(p=>{
+    const d=document.createElement("div");d.className="fld";
+    const val=(CTX[k]&&CTX[k][p.k]!==undefined)?CTX[k][p.k]:p.val;
+    d.innerHTML='<label>'+p.label+' <b>'+val.toFixed(2)+'</b></label>'+
+      '<input type="range" min="'+p.min+'" max="'+p.max+'" step="'+p.step+'" value="'+val+'">';
+    const r=d.querySelector("input"),v=d.querySelector("b");
+    r.oninput=()=>{CTX[k]=CTX[k]||{};CTX[k][p.k]=+r.value;v.textContent=(+r.value).toFixed(2);computeAll();};
+    pc.appendChild(d);
+  });
+  computeAll();
+}
+
+function computeAll(){
+  const err=document.getElementById("err");err.textContent="";
+  try{
+    CASE_KEYS.forEach(k=>{MODELS[k]=modelOf(k);});
+    CASE_KEYS.forEach(k=>{
+      DIMSMAP[k]=dimsOf(MODELS[k],k,CTX[k]?CTX[k].tau:0);
+    });
+    const m=MODELS[CUR],C=CASES[CUR];
+    window.__ENT={models:MODELS,dims:DIMSMAP,cur:CUR,palace:PALACE,cost:COST,
+      getCase:()=>CUR,getModel:()=>MODELS[CUR]};
+    updateSummary();
+    document.getElementById("capCore").textContent=
+      C.name+" · 核心层 "+C.core+" 人 · 总人数 "+fmtInt(m.N)+" · Gini "+m.gini.toFixed(4)+
+      " · 份额单位："+(m.extra.scale||"相对权重");
+    drawCore(document.getElementById("cvCore"),m,CUR);
+    const rows=m.tier.slice(0,14).map(t=>"<tr><td>"+t.label+"</td><td>"+fmtInt(t.c||0)+
+      "</td><td>"+fmt(t.w||0,2)+"</td><td>"+(t.src==="倒推"?"倒推":"公开/结构")+"</td></tr>");
+    document.getElementById("coreTable").innerHTML=
+      '<table><thead><tr><th>岗位 / 层</th><th>人数</th><th>人均份额</th><th>来源</th></tr></thead><tbody>'+
+      rows.join("")+"</tbody></table>";
+    document.getElementById("capLorenz").textContent=
+      "Gini="+m.gini.toFixed(4)+" · 顶20%份额="+(m.shares.top*100).toFixed(1)+
+      "% · 底20%份额="+(m.shares.bottom*100).toFixed(1)+"%";
+    drawLorenz(document.getElementById("cvLorenz"),m,CUR);
+    renderCost();renderPalace();renderRadar();
+  }catch(e){err.textContent="计算异常："+e.message;console.error(e);}
+}
+
+function updateSummary(){
+  const rows=CASE_KEYS.map(k=>{
+    const m=MODELS[k],C=CASES[k];
+    return "<tr><td>"+C.name+"</td><td>"+C.algo+"</td><td>"+C.core+"</td><td>"+
+      fmtInt(m.N)+"</td><td>"+m.gini.toFixed(4)+"</td><td>"+
+      (m.shares.top*100).toFixed(1)+"%</td><td>"+
+      '<span class="badge '+(C.proof==="real"?"real":"demo")+'">'+
+      (C.proof==="real"?"公开":"示意")+"</span></td></tr>";
+  });
+  document.getElementById("summaryTable").innerHTML=
+    '<table><thead><tr><th>企业模式</th><th>算法</th><th>核心层</th><th>模型人数</th><th>Gini</th>'+
+    '<th>顶20%</th><th>证据</th></tr></thead><tbody>'+rows.join("")+"</tbody></table>";
+}
+
+function renderCost(){
+  const vals=costVals();
+  drawCost(document.getElementById("cvCost"));
+  document.getElementById("capCost").textContent=
+    (document.getElementById("noRent").checked?"免租金：场地费=物业管理费+空调费；":"含租金；")+
+    "五项比例实时归一到 100%";
+  document.getElementById("costBar").innerHTML=vals.map(v=>
+    '<div style="width:'+v.pct.toFixed(2)+'%;background:'+v.color+'">'+v.pct.toFixed(1)+'%</div>').join("");
+  document.getElementById("costTable").innerHTML=
+    '<table><thead><tr><th>成本项</th><th>占比</th><th>说明</th></tr></thead><tbody>'+
+    vals.map((v,i)=>"<tr><td>"+v.name+"</td><td>"+v.pct.toFixed(1)+"%</td><td>"+
+      ((i===0&&document.getElementById("noRent").checked)?"物业管理费 + 空调费（无租金）":"公开项")+
+      "</td></tr>").join("")+"</tbody></table>";
+}
+
+function runPalace(){
+  const err=document.getElementById("err");
+  try{
+    const birth=document.getElementById("birth").value;
+    const gender=document.getElementById("gender").value;
+    const sc=document.getElementById("shichen").value;
+    const manual=document.getElementById("yangManual").value.trim();
+    let yang,main,phase,why,palace;
+    if(manual){
+      yang=manual;main=mainSoulOf(yang);phase="手工指定";
+      const p=palaceOf(yang,main);palace=p.palace;why=p.why;
+    }else{
+      const [Y,M,D]=birth.split("-").map(Number);
+      const r=yangCalcJS(Y,M,D);
+      yang=r.yang;main=mainSoulOf(yang);
+      const lc=lifeCycleJS(Y,gender);
+      phase=lc.phase+"（年龄 "+lc.age+"，"+lc.start.toFixed(1)+"–"+lc.end.toFixed(1)+" 岁）";
+      const p=palaceOf(yang,main);palace=p.palace;why=p.why;
+    }
+    const layer2=syncLayer2(),LL=layerL();
+    PALACE={yang:yang,main:main,phase:phase,palace:palace,why:why,layer2:layer2,layerL:LL};
+    const mod=layer2%12,l2=mod===0?12:mod;
+    document.getElementById("palaceKV").innerHTML=
+      '<div class="k">阳格</div><div class="v">'+yang+'</div>'+
+      '<div class="k">主魂</div><div class="v">'+main+'</div>'+
+      '<div class="k">周期阶段</div><div class="v">'+phase+'</div>'+
+      '<div class="k">核心层宫位</div><div class="v">宫 '+palace+'</div>'+
+      '<div class="k">第'+LL+'层余数</div><div class="v">'+layer2+' mod 12 = '+mod+' → 宫 '+l2+'</div>';
+    document.getElementById("capPalace").textContent=
+      "核心 12 人按主魂（格串第 3–4 位）落宫；第 "+LL+" 层按总数 mod 12 = "+mod+" → 宫 "+l2+"。红框=核心层，蓝框=第"+LL+"层，琥珀框=功能天赋替补（非主魂匹配）。";
+    document.getElementById("palaceTable").innerHTML=
+      '<table><thead><tr><th>示例格 / 阳格</th><th>主魂</th><th>宫位</th><th>依据</th></tr></thead><tbody>'+
+      '<tr><td>358</td><td>8</td><td>8</td><td>第 3–4 位 = 8</td></tr>'+
+      '<tr><td>268</td><td>8</td><td>8</td><td>第 3–4 位 = 8</td></tr>'+
+      '<tr><td>37101</td><td>10</td><td>10</td><td>第 3–4 位 = 10</td></tr>'+
+      '<tr><td>29101</td><td>10</td><td>10</td><td>第 3–4 位 = 10</td></tr>'+
+      '<tr><td>29112</td><td>11</td><td>11</td><td>第 3–4 位 = 11（老师新例）</td></tr>'+
+      '<tr><td>39123</td><td>12</td><td>12</td><td>第 3–4 位 = 12（老师新例）</td></tr>'+
+      '<tr><td>'+yang+'</td><td>'+main+'</td><td>'+palace+'</td><td>'+why+'</td></tr>'+
+      '</tbody></table>'+
+      '<div class="small" id="subNote" style="margin-top:8px"><b>功能天赋替补</b>（非主魂匹配）：'+subTableHtml()+'</div>';
+    renderPalace();
+    renderTalentDict();
+    if(window.__ENT)window.__ENT.palace=PALACE;
+    err.textContent="";
+  }catch(e){err.textContent="排盘异常："+e.message;console.error(e);}
+}
+
+function renderTalentDict(){
+  const d=document.getElementById("talentDict");if(!d)return;
+  const head='<h3 style="margin-top:14px">十二宫天赋字典 · 天赋功能 / 优点 / 负面 / 功课 / 出处</h3>'+
+    '<p class="cap">宫 1–10 据「卢先生经典语录资料包」逐字提取（九宫格数字 1–9 与 0＝10）；'+
+    '宫 11 情感指令、宫 12 量子共振为老师 12-06 口述给定，资料库无对应逐字条目。'+
+    '资料库「心≈3/6/12 量子共振」「3（心）定中生慧」「9（膀胱）急中生智」属九宫格 1–9 数字层，'+
+    '与本页十二宫编号层不同层，不混用。</p>';
+  const rows=[];
+  for(let k=1;k<=12;k++){
+    const t=talentInfo(k);if(!t)continue;
+    const col=(k===PALACE.palace?"#b0392f":(SUBS[k]?"#b8860b":"#7d3c98"));
+    rows.push('<tr>'+
+      '<td style="white-space:nowrap"><b style="color:'+col+'">宫 '+k+'</b><br><span class="small">'+escSub(talentOf(k))+'</span></td>'+
+      '<td>'+escSub(t.fn)+'<div class="small">'+escSub(t.god)+' · '+escSub(t.organ)+'</div></td>'+
+      '<td style="color:#1e7a46">'+escSub(t.good)+'</td>'+
+      '<td style="color:#b0392f">'+escSub(t.bad)+'</td>'+
+      '<td>'+escSub(t.lesson)+'</td>'+
+      '<td class="small">'+escSub(t.fix)+'</td>'+
+      '<td class="small">'+escSub(t.src)+'<br><b>证据等级：'+escSub(t.grade)+'</b></td></tr>');
+  }
+  d.innerHTML=head+'<table><thead><tr><th>宫位</th><th>天赋功能</th><th>优点</th>'+
+    '<th>负面 / 缺点</th><th>功课</th><th>修正方法</th><th>出处 · 证据等级</th></tr></thead><tbody>'+
+    rows.join('')+'</tbody></table>';
+}
+/* ---------- 4b) 动态招人规划器 ----------
+   五套算法的「层人数序列」均按各原页 build() 逐字实现：
+   a005901: c0=1, c_j=10j²+2;  hex: c0=1, c_j=6j;
+   hexgrid: 环 l 格数 = 3l²+3l+1（实测 1,7,19,37…累计 l³）;
+   searl: 3 阶幻方 9 宫×2 人=18 罗汉，按阶数 m 的 m²×2 人逐阶展开;
+   schauberger: 男 B 2^i·π / 女 A 奇数累加 2π，2000 点撒在区间 → 分箱计数（总数恒 3998，n 仅分箱数，不随 N 变）。
+   推荐 n = 累计人数不超过 N 的最大 n（老师 12-06 口径）。 */
+function layerCounts(algo,n){
+  n=Math.max(1,Math.floor(n));
+  if(algo==="a005901")return Array.from({length:n},(_,j)=>j===0?1:10*j*j+2);
+  if(algo==="hex")return Array.from({length:n},(_,j)=>j===0?1:6*j);
+  if(algo==="hexgrid")return Array.from({length:n},(_,l)=>3*l*l+3*l+1);
+  if(algo==="searl")return Array.from({length:n},(_,m)=>(m+1)*(m+1)*2); // 1阶=2人, 3阶=18人
+  if(algo==="schauberger"){
+    const male=[];for(let i=2;i<3+n;i++)male.push(Math.pow(2,i)*Math.PI);
+    const fem=[2*Math.PI];for(let i=1;i<=n;i++)fem.push(fem[fem.length-1]+(2*i-1)*2*Math.PI);
+    const cnt=iv=>{const a=iv[0],z=iv[iv.length-1],o=new Array(iv.length-1).fill(0);
+      for(let s=0;s<2000;s++){const v=a+(z-a)*s/1999;for(let i=0;i<iv.length-1;i++)if(v>=iv[i]&&v<iv[i+1]){o[i]++;break;}}return o;};
+    return cnt(male).concat(cnt(fem));
+  }
+  return [1];
+}
+function recommendN(algo,N){
+  if(algo==="schauberger")return 6; // 撒点总数恒 3998，n 与 N 无关，固定默认分箱 6
+  for(let n=1;n<=20;n++){if(sum(layerCounts(algo,n))>N)return Math.max(1,n-1);}
+  return 20;
+}
+function allocate(algo,n,N,mode){
+  const base=layerCounts(algo,n),bs=sum(base);
+  let c;
+  if(mode==="tail"){
+    c=base.slice(0,n-1).slice();c.push(Math.max(0,N-sum(c)));
+  }else if(mode==="core12"){
+    const rest=Math.max(0,N-12),rb=sum(base.slice(1))||1;
+    c=[Math.min(12,N)].concat(base.slice(1).map(x=>Math.round(rest*x/rb)));
+    c[c.length-1]+=N-sum(c);
+  }else{ // scale
+    c=base.map(x=>Math.round(N*x/(bs||1)));
+    c[c.length-1]+=N-sum(c);
+  }
+  return c.map(x=>Math.max(0,x));
+}
+function planModel(){
+  const algo=document.getElementById("plAlgo").value;
+  const N=Math.max(1,Math.floor(+document.getElementById("plN").value||1));
+  const alpha=clamp(+document.getElementById("plAlpha").value||0,0,3);
+  const mode=document.getElementById("plMode").value;
+  const rec=recommendN(algo,N);
+  const manual=document.getElementById("plNn").value;
+  const n=clamp(Math.floor(+manual||rec),1,20);
+  const c=allocate(algo,n,N,mode);
+  const w=c.map((_,i)=>Math.pow(n-i,alpha));
+  const m=pack(c,w,c.map((x,i)=>({label:"第"+(i+1)+"层",c:x,w:w[i],wealth:w[i]})),{algo:algo,n:n,N:N,alpha:alpha,mode:mode});
+  return{m:m,algo:algo,rec:rec,n:n,N:N,alpha:alpha,mode:mode};
+}
+function renderPlanner(){
+  const P0=planModel(),m=P0.m,c=m.c,w=m.w,n=P0.n,N=P0.N,alpha=P0.alpha;
+  document.getElementById("plAlphaV").textContent=alpha.toFixed(2);
+  const rec=document.getElementById("plRecommend");
+  rec.innerHTML='<div class="k">推荐 n</div><div class="v">'+(P0.algo==="schauberger"?"n/a（撒点总数恒定）":"宫 "+P0.rec)+'</div>'+
+    '<div class="k">当前 n</div><div class="v">'+n+' 层</div>';
+  const W=m.W||c.reduce((s,x,i)=>s+x*w[i],0);
+  document.getElementById("plKV").innerHTML=
+    '<div class="k">算法</div><div class="v">'+escSub(ALGORITHMS[P0.algo].name)+'</div>'+
+    '<div class="k">实际招人数</div><div class="v">'+fmtInt(N)+' 人</div>'+
+    '<div class="k">层数 n</div><div class="v">'+n+'（推荐 '+(P0.algo==="schauberger"?"不随人数变":P0.rec)+'）</div>'+
+    '<div class="k">Gini</div><div class="v">'+m.gini.toFixed(4)+'</div>'+
+    '<div class="k">顶 20% 份额</div><div class="v">'+(m.shares.top*100).toFixed(1)+'%</div>'+
+    '<div class="k">底 20% 份额</div><div class="v">'+(m.shares.bottom*100).toFixed(1)+'%</div>';
+  const cv=document.getElementById("cvPlanner"),x=hiDPI(cv,1120,360);
+  x.fillStyle="#fff";x.fillRect(0,0,1120,360);
+  const x0=44,y0=26,pw=1000,ph=250,gap=8,bw=(pw/n)-gap;
+  let cum=0;
+  c.forEach((v,i)=>{
+    const h=v/(N||1)*ph,Y=y0+ph-h,X=x0+i*(bw+gap);
+    x.fillStyle=ALGORITHMS[P0.algo].color;x.globalAlpha=.78;x.fillRect(X,Y,bw,h);x.globalAlpha=1;
+    x.fillStyle="#2b3440";x.font="10px Segoe UI,Microsoft YaHei,sans-serif";x.textAlign="center";
+    x.fillText(fmtInt(v),X+bw/2,Y-5);
+    x.fillStyle="#5b6470";x.fillText("L"+(i+1),X+bw/2,y0+ph+15);
+    cum+=v;
+  });
+  x.fillStyle="#33404f";x.font="11px Segoe UI,Microsoft YaHei,sans-serif";x.textAlign="center";
+  x.fillText("第 j 层人数（蓝色＝人数；N="+fmtInt(N)+"，合计 "+fmtInt(cum)+"）",x0+pw/2,y0-8);
+  // 股权权重复线（右轴）
+  const wmax=Math.max.apply(null,w)||1;
+  x.strokeStyle="#b0392f";x.lineWidth=2;x.beginPath();
+  w.forEach((v,i)=>{const px=x0+i*(bw+gap)+bw/2,py=y0+ph-(v/wmax)*ph*.8;
+    if(i===0)x.moveTo(px,py);else x.lineTo(px,py);});x.stroke();
+  x.fillStyle="#b0392f";x.textAlign="left";x.font="10.5px Segoe UI,Microsoft YaHei,sans-serif";
+  x.fillText("红线＝股权权重 w_j=(n−j)^α（左高右低，顶层权重最大）",x0,y0+ph+32);
+  const eq=w.map(v=>v/(sum(w)||1)).map(v=>(v*100).toFixed(2)+"%");
+  document.getElementById("plTable").innerHTML=
+    '<table><thead><tr><th>层</th><th>人数</th><th>占比</th><th>股权权重 w_j</th><th>股权份额</th></tr></thead><tbody>'+
+    c.map((v,i)=>'<tr><td>第 '+(i+1)+' 层</td><td>'+fmtInt(v)+'</td><td>'+(100*v/(N||1)).toFixed(2)+'%</td>'+
+      '<td>'+w[i].toFixed(3)+'</td><td>'+eq[i]+'</td></tr>').join('')+'</tbody></table>';
+  const note=document.getElementById("plNote");
+  if(P0.algo==="schauberger")
+    note.innerHTML="<b>算法边界</b>：Schauberger 双系统按 2000 点撒入男 B／女 A 区间分箱，<b>总样本恒为 3998</b>，n 只是分箱粒度，<b>不随招人数 N 变</b>；此处把 3998 摊到 n 层后按 N 缩放，仅为联动演示，非算法原生反推。";
+  else if(P0.algo==="searl")
+    note.innerHTML="<b>算法口径</b>：Searl 按幻方阶数 m 展开，每阶 m² 宫×2 人（3 阶＝18 罗汉）。推荐 n 取累计人数不超过 N 的最大阶数。";
+  else
+    note.innerHTML="<b>推荐口径</b>：n = 累计人数不超过 "+fmtInt(N)+" 的最大层数；切换分配方式只改各层人数与股权权重，不改推荐 n。";
+}
+/* ---------- 4c) 全员分层排盘 ----------
+   逐人：生日/阳格串 → yangCalcJS → mainSoulOf（格串第 3–4 位，越界回退末位）
+   → palaceOf → talentOf（天赋字典）→ lifeCycleJS 当前值令格（阳格/换魂/阴格）。
+   分层归属：用规划器当前 c[] 的累计区间把第 i 人映射到第 j 层（按人数比例分摊）。 */
+function parseRoster(text){
+  const out=[];
+  String(text||"").split(/\r?\n/).forEach((ln,i)=>{
+    const t=ln.trim();if(!t||t.startsWith("#"))return;
+    const parts=t.split(/[,，]/).map(x=>x.trim()).filter(x=>x!=="");
+    if(!parts.length)return;
+    const name=parts[0]||("成员"+(i+1));
+    const isGrid=/^\d{2,}$/.test(parts[1]||"")&&!/[-/]/.test(parts[1]||"");
+    if(isGrid){
+      // 手工阳格：姓名,阳格串[,阶层]；兼容 姓名,阳格串,性别,时辰,阶层。
+      const layers=parts.slice(2).filter(x=>/^\d+$/.test(x));
+      const layer5=layers.length?parseInt(layers[layers.length-1],10):null;
+      out.push({name:name,yang:parts[1],gender:parts[2]||"male",sc:parts[3]||"巳时",
+        layer5:layer5,mode:"grid"});return;}
+    const bd=parts[1]||"";
+    const m=/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/.exec(bd);
+    if(!m){out.push({name:name,err:"生日格式错（须 YYYY-MM-DD）或阳格串非法",raw:t});return;}
+    out.push({name:name,y:+m[1],mo:+m[2],d:+m[3],gender:/女|f|female/i.test(parts[2]||"")?"female":"male",
+      sc:parts[3]||"巳时",layer5:parts[4]?parseInt(parts[4],10):null,mode:"birth"});
+  });
+  return out;
+}
+function rosterPerson(p,year){
+  if(p.err)return{name:p.name,err:p.err};
+  let yang,phase,type,age,start,end,why,palace,main;
+  if(p.mode==="grid"){
+    yang=p.yang;main=mainSoulOf(yang);
+    const r=palaceOf(yang,main);palace=r.palace;why=r.why;
+    phase="阳格手工·周期未知";type="未知";age=null;start=end=null;
+  }else{
+    const r=yangCalcJS(p.y,p.mo,p.d);yang=r.yang;
+    main=mainSoulOf(yang);
+    const lc=lifeCycleJS(p.y,p.gender,year);
+    phase=lc.phase;type=lc.type;age=lc.age;start=lc.start;end=lc.end;
+    const pp=palaceOf(yang,main);palace=pp.palace;why=pp.why;
+  }
+  return{name:p.name,yang:yang,main:main,palace:palace,why:why,
+    talent:talentOf(palace)||"—",phase:phase,type:type,age:age,start:start,end:end,
+    layer5:(isFinite(p.layer5)&&p.layer5>=1)?p.layer5:null,
+    date:p.mode==="birth"?(p.y+"-"+String(p.mo).padStart(2,"0")+"-"+String(p.d).padStart(2,"0")):"手工阳格"};
+}
+/* 员工工号：L{阶层}-S{主魂(2位补零)}，含「第几阶层 + 主魂」信息 */
+function empId(layer,main){
+  const L=Math.max(1,Math.floor(+layer||1)),S=String(main||"—").padStart(2,"0");
+  return "L"+L+"-S"+S;
+}
+function rosterLayerOf(idx,total,c){
+  const frac=total>1?idx/(total-1):0,acc=[];let s=0;
+  c.forEach(x=>{s+=x;acc.push(s);});
+  const T=sum(c)||1;
+  for(let j=0;j<acc.length;j++)if(frac<=acc[j]/T)return j+1;
+  return c.length;
+}
+function runRoster(){
+  const people=parseRoster(document.getElementById("rosterText").value);
+  const year=+document.getElementById("rosterYear").value||2026;
+  const P0=planModel(),c=P0.m.c;
+  const rows=people.map(p=>rosterPerson(p,year));
+  const typeCount={};rows.forEach(r=>{if(!r.err)typeCount[r.type]=(typeCount[r.type]||0)+1;});
+  const palaceCount={};rows.forEach(r=>{if(r.palace)palaceCount[r.palace]=(palaceCount[r.palace]||0)+1;});
+  document.getElementById("rosterKV").innerHTML=
+    '<div class="k">总人数</div><div class="v">'+people.length+' 人</div>'+
+    '<div class="k">分层 n</div><div class="v">'+P0.n+' 层</div>'+
+    Object.keys(typeCount).map(t=>'<div class="k">'+escSub(t)+'</div><div class="v">'+typeCount[t]+' 人</div>').join('')+
+    '<div class="k">已占宫位</div><div class="v">'+Object.keys(palaceCount).length+' / 12</div>'+
+    '<div class="k">工号规则</div><div class="v">L阶层-S主魂（如 L3-S08）</div>';
+  document.getElementById("rosterTable").innerHTML=
+    '<table><thead><tr><th>姓名</th><th>生日/阳格</th><th>阳格串</th><th>主魂</th><th>宫位</th><th>天赋使命</th>'+
+    '<th>当前值令格</th><th>年龄</th><th>周期区间</th><th>所属阶层</th><th>员工工号</th><th>定位依据</th></tr></thead><tbody>'+
+    rows.map((r,i)=>'<tr>'+
+      '<td>'+escSub(r.name)+'</td><td>'+escSub(r.date||"")+'</td><td>'+escSub(r.yang||"—")+'</td>'+
+      '<td>'+escSub(r.main||"—")+'</td><td>'+(r.palace?"宫 "+r.palace:"—")+'</td>'+
+      '<td style="color:#7d3c98">'+escSub(r.talent||"—")+'</td>'+
+      '<td>'+escSub(r.phase||"—")+'</td><td>'+(r.age===null||r.age===undefined?"—":r.age)+'</td>'+
+      '<td>'+(r.start===null||r.start===undefined?"—":r.start.toFixed(1)+"–"+r.end.toFixed(1))+'</td>'+
+      '<td>'+(r.layer5||rosterLayerOf(i,rows.length,c))+(r.layer5?"（名单指定）":"")+'</td>'+
+      '<td style="font-family:monospace;font-weight:600">'+escSub(empId(r.layer5||rosterLayerOf(i,rows.length,c),r.main))+'</td>'+
+      '<td class="small">'+escSub(r.why||r.err||"")+'</td></tr>').join('')+'</tbody></table>';
+  document.getElementById("rosterNote").innerHTML=
+    '<b>口径</b>：阳格串取第 3、4 位为主魂（越界回退源码末位）；生命周期男阳 11.9 / 阴 9.7，女相反，换魂 2.3 年，'+
+    '当前值令格按基准年年龄落在这套周期的哪一段。<b>分层归属</b>按规划器当前各层人数比例把名单顺序映射，'+
+    '名单可指定所属阶层（第 5 字段），未指定则按算法自动映射。<b>员工工号</b>＝<code>L阶层-S主魂</code>，'+
+    '内含「第几阶层 + 主魂」双重信息，如 <code>L3-S08</code>＝第 3 阶层、主魂 8。仅用于演示，非真实组织任命。手工阳格串无生日，不推算周期。';
+}
+/* 第 N 阶层家人总数（老师 12-06）：层号「N」可改（1/2/3/4…），人数仍由选定算法 + 规划器 N/分层自动算。
+   改层号只换「看第几层」，不改算法；层号上限随规划器的层数 n 自动重建。 */
+function layerL(){
+  const el=document.getElementById("layerPick");
+  return el?clamp(Math.floor(+el.value||2),1,20):2;
+}
+function fillLayerPick(n){
+  const el=document.getElementById("layerPick");if(!el)return;
+  n=clamp(Math.floor(n||2),1,20);
+  if(el.options.length===n)return;
+  const cur=clamp(Math.floor(+el.value||2),1,n);
+  el.innerHTML=Array.from({length:n},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join("");
+  el.value=String(cur);
+}
+function syncLayer2(){
+  const algo=document.getElementById("layer2Algo").value;
+  const N=Math.max(1,Math.floor(+document.getElementById("plN").value||1));
+  const n=recommendN(algo,N),c=allocate(algo,n,N,"scale");
+  fillLayerPick(c.length);
+  const L=clamp(layerL(),1,c.length);
+  const v=c[L-1]||c[0]||N;
+  document.getElementById("layer2").value=Math.max(1,Math.round(v));
+  const note=document.getElementById("layer2Note");
+  if(note)note.innerHTML='「第 <b>'+L+'</b> 阶层 · 家人总数」<b>不需手输</b>：层号可在标签里直接改（1～'+c.length+
+    '），人数由右侧选定算法按下方规划器的招人数 N 与分层自动算出第 '+L+' 层人数（算法一变即联动），'+
+    '用于 mod 12 落宫；与九宫格数字／阳格串无关。阳格请填右侧「直接输阳格」或由生日排盘得出。';
+  return Math.max(1,Math.round(v));
+}
+function renderPlannerAll(){renderPlanner();syncLayer2();}
+
+function renderPalace(){drawPalace(document.getElementById("cvPalace"));}
+function renderRadar(){
+  const sel={};
+  CASE_KEYS.forEach(k=>{if(RADAR_ON[k]&&MODELS[k])sel[k]=MODELS[k];});
+  const ds={};CASE_KEYS.forEach(k=>{if(sel[k])ds[k]=DIMSMAP[k];});
+  if(RADAR_B12){try{const L=b12Live();sel.b12=L.m;ds.b12=L.d;}catch(e){}}
+  if(!Object.keys(sel).length){return;}
+  drawRadar(document.getElementById("cvRadar"),sel,ds);
+  document.getElementById("radarLegend").innerHTML=Object.keys(sel).map(k=>
+    '<span><i style="background:'+seriesColor(k)+'"></i>'+seriesName(k)+'</span>').join("");
+}
+
+/* =========================================================================
+   7) 算法族（老师 12-06 追加）
+   - 默认选中 B12（创新算法），可切 B13/B14/B15 三个 OEIS 族与五套原算法做对照。
+   - 参数面板随算法重建（A12 连带条款：哪些参数在数学上还生效取决于选择，选择变了必须重建面板）。
+   ========================================================================= */
+const PHI=(1+Math.sqrt(5))/2, DELTA=1+Math.sqrt(2);
+function fibN(k){let a=0,b=1;for(let i=0;i<k;i++){const t=a+b;a=b;b=t;}return a;}     /* OEIS A000045 */
+function pellN(k){let a=0,b=1;for(let i=0;i<k;i++){const t=2*b+a;a=b;b=t;}return a;}  /* OEIS A000129 */
+function scaleTo(seq,total){
+  const s0=sum(seq)||1;
+  const c=seq.map(x=>Math.max(0,Math.round(total*x/s0)));
+  c[c.length-1]+=total-sum(c);
+  return c.map(x=>Math.max(0,x));
+}
+const FAMV={b12:{N:561,n:12,s:0.29,a:0.25},b13:{N:561,n:12,lam:0.21},
+            b14:{N:561,n:12,lam:0.12},b15:{N:561,n:12,kap:0.50}};
+const FAMILY={
+  b12:{short:"B12 · 同心均衡",color:"#0f766e",
+    note:"人数：<code>c1=12</code> 治理核，其余 <code>N-12</code> 在 <code>n-1</code> 层均分；权重：<code>w_j=1-(1-s)(j/(n-1))^α</code>。八维膝点 <code>s=0.29 / α=0.25</code>。"},
+  b13:{short:"B13 · 黄金自相似",color:"#a16207",
+    note:"OEIS <b>A000045</b>（Fibonacci，相邻比 → φ=1.6182）：人数 ∝ φ^(λj)、权重 = φ^(-λj)，<b>同一个 λ 同时管两头</b>，于是 <code>c_j·w_j≈常数</code>——每层总份额近似相等（自相似守恒）。λ 越大越陡。"},
+  b14:{short:"B14 · 白银递降",color:"#7c3aed",
+    note:"OEIS <b>A000129</b>（Pell 数，相邻比 → 1+√2=2.4142 白银比）：同一守恒式，比 B13 更陡，<b>适合 ≤6 层</b>；12 层时顶/底会到百倍以上。"},
+  b15:{short:"B15 · 调和阶梯",color:"#b0392f",
+    note:"OEIS <b>A001008</b>（调和数 <code>H_n=Σ1/i</code> 的分子）：权重 <code>w_j=(j+1)^(-κ)</code>、人数近均分。κ=1 即经典 1/j 阶梯，底重顶轻。"},
+  a005901:{short:"A005901 向量均衡体",color:"#8e44ad",
+    note:"原页口径：<code>c0=1, c_j=10j²+2</code>，<code>w_j=(n-j+1)^α</code>（α 取原默认 2）。首层恰好 12 人。"},
+  hex:{short:"六角幻方",color:"#1f7a4d",
+    note:"原页口径：<code>c0=1, c_j=6j</code>，中心 1 + 首环 6 = 7 人治理核。"},
+  searl:{short:"幻方真理表 Searl",color:"#2b5d8a",
+    note:"原页口径：<code>L(n)=0.5-0.5n²+S/n</code> 取整数解，3 阶幻方 9 宫 × 2 人。"},
+  schauberger:{short:"Schauberger 双系统",color:"#b0392f",
+    note:"原页口径：男 B 卡 2^i·π / 女 A 卡奇数累加 (2i-1)·2π，2000 点撒点分箱（总数恒 3998）。"},
+  hexgrid:{short:"六角网格生成器",color:"#b8860b",
+    note:"原页口径：三轴 <code>i+j+k=0</code> 约束，环 l 格数 3l²+3l+1。"}
+};
+let CURFAM="b12",RENDERED_FAM=null;
+
+function famModel(){
+  const k=CURFAM,v=FAMV[k]||{};
+  const N=clamp(Math.floor(+v.N||561),13,100000),n=clamp(Math.floor(+v.n||12),2,30);
+  if(k==="b12")return b12Model(N,n,clamp(+v.s,0.10,1),clamp(+v.a,0.25,2));
+  if(k==="b13"||k==="b14"){
+    const base=(k==="b13"?PHI:DELTA),lam=clamp(+v.lam,0,1);
+    const core=Math.min(12,N),rem=Math.max(0,N-core);
+    const raw=Array.from({length:n-1},(_,j)=>Math.pow(base,lam*j));
+    const c=[core].concat(scaleTo(raw,rem));
+    const w=Array.from({length:n},(_,j)=>Math.pow(base,-lam*j));
+    const tier=c.map((x,i)=>({label:"第"+(i+1)+"层("+x+"人)",c:x,w:w[i],wealth:x*w[i]}));
+    return pack(c,w,tier,{fam:k,N:N,n:n,lam:lam});
+  }
+  if(k==="b15"){
+    const kap=clamp(+v.kap,0.05,3);
+    const c=b12Counts(N,n),w=Array.from({length:n},(_,j)=>Math.pow(j+1,-kap));
+    const tier=c.map((x,i)=>({label:"第"+(i+1)+"层("+x+"人)",c:x,w:w[i],wealth:x*w[i]}));
+    return pack(c,w,tier,{fam:k,N:N,n:n,kap:kap});
+  }
+  return ALGORITHMS[k].build();
+}
+function famLive(){const m=famModel();return {m:m,d:dimsOf(m,CURFAM,0)};}
+function famStats(m){const d=dimsOf(m,CURFAM,0),v=DIM8.map(k=>d[k]);
+  return {d:d,min:Math.min.apply(null,v),avg:mean(v)};}
+function famMaxDims(){
+  if(CURFAM==="b12"){const v=FAMV.b12;return b12MaxDims(v.N,v.n);}
+  const m=famModel();
+  return {"公平性":1,"集中度":0.8,"底层保障":1,"结构稳健":1,"岗位可控":1,
+    "层级对称":clamp(1-cv(m.c)/2,0,1),"激励梯度":1,"晋升平滑":1};
+}
+function famParamsHtml(){
+  const v=FAMV[CURFAM]||{N:561,n:12};
+  const nn='<div class="row2">'+
+    '<div class="fld"><label>总人数 N</label><input type="number" id="famN" min="13" max="100000" value="'+(+v.N||561)+'"></div>'+
+    '<div class="fld"><label>层数 n</label><input type="number" id="famNn" min="2" max="30" value="'+(+v.n||12)+'"></div></div>';
+  if(CURFAM==="b12")return nn+
+    '<div class="row2">'+
+    '<div class="fld"><label>底/顶权重 s <b id="b12sV">'+(+v.s).toFixed(2)+'</b></label><input type="range" id="b12s" min="0.10" max="1" step="0.01" value="'+v.s+'"></div>'+
+    '<div class="fld"><label>幂指数 α <b id="b12aV">'+(+v.a).toFixed(2)+'</b></label><input type="range" id="b12a" min="0.25" max="2" step="0.05" value="'+v.a+'"></div></div>';
+  if(CURFAM==="b13"||CURFAM==="b14")return nn+
+    '<div class="fld"><label>自相似标度 λ <b id="famLamV">'+(+v.lam).toFixed(2)+'</b>（0=等权，1=纯'+(CURFAM==="b13"?"φ":"δ")+'递增）</label><input type="range" id="famLam" min="0" max="1" step="0.01" value="'+v.lam+'"></div>';
+  if(CURFAM==="b15")return nn+
+    '<div class="fld"><label>调和指数 κ <b id="famKapV">'+(+v.kap).toFixed(2)+'</b>（κ=1 即经典 1/j 阶梯）</label><input type="range" id="famKap" min="0.05" max="3" step="0.05" value="'+v.kap+'"></div>';
+  return '<div class="small">该族为原页固定口径，参数不可调；要调参请切到 B12/B13/B14/B15。</div>';
+}
+function bindFamParams(){
+  const v=FAMV[CURFAM];
+  const on=(id,key,cast)=>{
+    const el=document.getElementById(id);if(!el)return;
+    el.addEventListener(el.type==="range"?"input":"change",()=>{
+      v[key]=cast?cast(el.value):el.value;renderFam();
+    });
+  };
+  on("famN","N",x=>clamp(Math.floor(+x||561),13,100000));
+  on("famNn","n",x=>clamp(Math.floor(+x||12),2,30));
+  on("b12s","s",x=>clamp(+x,0.10,1));
+  on("b12a","a",x=>clamp(+x,0.25,2));
+  on("famLam","lam",x=>clamp(+x,0,1));
+  on("famKap","kap",x=>clamp(+x,0.05,3));
+}
+function famOptimize(){
+  const v=FAMV[CURFAM];
+  if(CURFAM==="b12"){const r=b12Optimize(v.N,v.n);v.s=+r.s.toFixed(2);v.a=+r.a.toFixed(2);}
+  else if(CURFAM==="b13"||CURFAM==="b14"){
+    let best=-1,bl=v.lam;
+    for(let i=0;i<=100;i++){v.lam=i/100;if(famStats(famModel()).min>best){best=famStats(famModel()).min;bl=v.lam;}}
+    v.lam=bl;
+  }else if(CURFAM==="b15"){
+    let best=-1,bk=v.kap;
+    for(let i=1;i<=60;i++){v.kap=i*0.05;if(famStats(famModel()).min>best){best=famStats(famModel()).min;bk=v.kap;}}
+    v.kap=bk;
+  }
+  renderFam();
+}
+function renderFam(){
+  if(RENDERED_FAM!==CURFAM){
+    const box=document.getElementById("algoParams");
+    if(box)box.innerHTML=famParamsHtml();
+    RENDERED_FAM=CURFAM;
+    bindFamParams();
+  }
+  const m=famModel(),d=dimsOf(m,CURFAM,0),F=FAMILY[CURFAM],maxd=famMaxDims();
+  const vals=DIM8.map(k=>d[k]),mn=Math.min.apply(null,vals),avg=mean(vals);
+  const relMin=Math.min.apply(null,DIM8.map(k=>maxd[k]?clamp(d[k]/maxd[k],0,1):0));
+  const min6=Math.min.apply(null,DIM8.slice(0,6).map(k=>d[k]));
+  const grad=Math.max.apply(null,m.w)/Math.max(1e-9,Math.min.apply(null,m.w));
+  const v=FAMV[CURFAM]||{};
+  const setT=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
+  setT("b12sV",(+v.s||0).toFixed(2));setT("b12aV",(+v.a||0).toFixed(2));
+  setT("famLamV",(+v.lam||0).toFixed(2));setT("famKapV",(+v.kap||0).toFixed(2));
+  const dt=document.getElementById("dimsTag");
+  if(dt)dt.innerHTML='<div class="k">维度</div><div class="v">8 维（六维 + 激励梯度 + 晋升平滑）</div>'+
+    '<div class="k">当前算法</div><div class="v">'+escSub(F.short)+'</div>';
+  const kv=document.getElementById("b12KV");
+  if(kv)kv.innerHTML=
+    '<div class="k">算法</div><div class="v">'+escSub(F.short)+'</div>'+
+    '<div class="k">总人数 / 层数</div><div class="v">'+fmtInt(m.N)+' 人 / '+m.c.length+' 层</div>'+
+    '<div class="k">Gini</div><div class="v">'+m.gini.toFixed(4)+'</div>'+
+    '<div class="k">顶 20% 份额</div><div class="v">'+(m.shares.top*100).toFixed(2)+'%</div>'+
+    '<div class="k">底 20% 份额</div><div class="v">'+(m.shares.bottom*100).toFixed(2)+'%</div>'+
+    '<div class="k">顶/底人均倍数</div><div class="v">'+grad.toFixed(2)+' 倍</div>'+
+    '<div class="k">八维最小值</div><div class="v">'+mn.toFixed(4)+'</div>'+
+    '<div class="k">八维原始平均</div><div class="v">'+avg.toFixed(4)+'</div>'+
+    '<div class="k">六维最小值（对照）</div><div class="v">'+min6.toFixed(4)+'</div>'+
+    '<div class="k">相对最小达成度</div><div class="v">'+(relMin*100).toFixed(1)+'%</div>';
+  const nt=document.getElementById("b12Note");
+  if(nt)nt.innerHTML=F.note+
+    '<br><b>本族实测</b>：八维最弱维 <b>'+mn.toFixed(3)+'</b>（同参数六维口径 '+min6.toFixed(3)+
+    '，相对最小达成度 '+(relMin*100).toFixed(1)+'%）；顶/底人均 '+grad.toFixed(2)+' 倍。'+
+    (CURFAM==="b12"
+      ? '<br><b>为什么默认从 s=0.98 改成 s=0.29</b>：s=0.98 时顶/底只差 2%，<b>激励梯度按定义直接是 0 分</b>'+
+        '（|ln(1.02/5)|/ln4 早已越界），八维最弱维从六维的 0.799 掉到 0。要把八维最弱维拉回 0.708，顶/底必须做到约 3.45 倍。'+
+        '这不是算法坏了，是<b>六维一直没测「激励」这一项</b>。'
+      : '<br><b>横向对照（同 N=561、n=12）</b>：B12 八维膝点 <b>0.708</b>；本族最优 <b>'+mn.toFixed(3)+
+        '</b>。OEIS 三族全部低于 B12（B13 λ=0.21→0.640、B14 λ=0.12→0.628、B15 κ=0.50→0.685），'+
+        '八万次随机单调权重搜索也只到 0.698 —— <b>「八维 max-min」口径下 B12 仍是实测最优</b>，'+
+        '新族的价值在性质（等层总额 / 白银比 / 底重顶轻），不在分数。')+
+    '<br><b>硬边界（不因换算法改变）</b>：集中度 = 1-顶20% 而顶 20% 至少占 20% ⇒ <b>集中度 ≤ 0.80</b>；'+
+    '八维原始值不可能全部等于 1，max-min 的数学上限是 0.80。';
+  drawB12(document.getElementById("cvB12"),m,d,maxd);
+  if(typeof renderRadar==="function")renderRadar();
+}
+
+document.addEventListener("DOMContentLoaded",initUI);
+window.__entDebug={CASES,ALGORITHMS,yangCalcJS,lifeCycleJS,mainSoulOf,palaceOf,retune,TALENT,TALENT_INFO,SUBS,talentOf,talentInfo,setSub,clearSub,subTableHtml,renderTalentDict,layerCounts,recommendN,allocate,planModel,renderPlanner,parseRoster,rosterPerson,rosterLayerOf,runRoster,syncLayer2,empId,
+  DIM8,famModel,famLive,famStats,famMaxDims,famOptimize,famParamsHtml,renderFam,layerL,fillLayerPick,FAMILY,FAMV,
+  getFam:()=>CURFAM,setFam:k=>{CURFAM=k;renderFam();},
+  b12Counts,b12Weights,b12Model,b12MaxDims,b12Stats,b12Optimize,b12Live,renderB12,
+  getState:()=>window.__ENT};
+</script>
+</body>
+</html>
