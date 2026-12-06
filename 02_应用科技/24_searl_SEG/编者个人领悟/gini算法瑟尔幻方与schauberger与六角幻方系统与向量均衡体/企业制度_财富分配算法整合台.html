@@ -36,6 +36,8 @@ h1 .sub{font-size:12px;color:var(--muted);font-weight:400;margin-left:10px}
 .fld input[type=range]{width:100%;margin:0}
 .fld input[type=number],.fld select,.fld input[type=text],.fld input[type=date]{width:100%;padding:5px 7px;
   border:1px solid var(--line);border-radius:5px;font-size:13px;background:#fff;color:var(--fg)}
+/* 名单框：默认 textarea 只有 ~20 字符宽，wrap=off 后每行被截断 ⇒ 强制占满父宽，横向滚动看整行 */
+#rosterText{width:100%;min-height:104px;font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:12.5px;line-height:1.55;white-space:pre;overflow-x:auto;padding:6px 8px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--fg);resize:vertical}
 .row2{display:flex;gap:8px}.row2>*{flex:1;min-width:0}
 .row3{display:flex;gap:6px}.row3>*{flex:1;min-width:0}
 .btn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:6px;
@@ -211,12 +213,15 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--accent);margin-top:6
       <h2>⑥ 全员分层排盘 · 所有人按同一算法定位天赋使命</h2>
       <div class="small">每位成员都用同一套算法定位：<b>生日 → 阳格串 → 主魂（第 3–4 位）→ 宫位 → 天赋字典</b>，并叠加<b>阴阳格生命周期</b>看当前值令格（阳格 / 换魂 / 阴格）。所有阶层通用，不限第 2 层。每行一条，支持两种格式（自动识别）：</div>
       <div class="small" style="margin-top:4px">
-        ① <code>姓名,生日,性别,时辰[,阶层]</code>　例：<code>张三,1991-08-16,男,巳时,3</code>（第 3 阶层）<br>
+        ① <code>姓名,生日,性别,时辰[,阶层]</code>　例：<code>张三,1991-8-10,男,巳时,3</code>（第 3 阶层）<br>
         ② <code>姓名,阳格串[,阶层]</code>　例：<code>李四,39123,3</code>（生命周期无法推算，标「阳格手工·周期未知」）<br>
         性别／时辰／阶层可省略（默认男／巳时／按算法自动）。<b>员工工号</b>＝<code>L阶层-S主魂</code>（如 <code>L3-S08</code>＝第 3 阶层、主魂 8），内含「第几阶层 + 主魂」信息。
       </div>
-      <div class="fld" style="margin-top:8px"><label>成员名单（每行一人）</label>
-        <textarea id="rosterText" rows="6" placeholder="张三,1991-08-16,男,巳时&#10;李四,39123&#10;王五,2002-02-11,女,午时">张三,1991-08-16,男,巳时,3
+      <div class="fld" style="margin-top:8px"><label style="justify-content:flex-start;gap:6px;align-items:center">成员名单（每行一人）
+        <button class="btn ghost" id="btnRosterFile" title="选择 .txt / .csv 文件，按行导入（UTF-8 或 GBK 自动识别）" style="display:inline-block;width:auto;padding:1px 8px;font-size:12px;font-weight:600;vertical-align:baseline;margin-left:4px">导入 txt</button>
+        <span id="rosterFileTip" style="font-weight:400;margin-left:6px;color:#0f766e"></span></label>
+        <input type="file" id="rosterFile" accept=".txt,.csv,.tsv,text/plain" style="display:none">
+        <textarea id="rosterText" rows="6" wrap="off" placeholder="张三,1991-8-10,男,巳时&#10;李四,39123&#10;王五,2002-02-11,女,午时">张三,1991-8-10,男,巳时,3
 李四,39123,3
 王五,2002-02-11,女,午时,2
 赵六,1988-05-20,男,巳时,1</textarea></div>
@@ -1144,6 +1149,7 @@ function initUI(){
   document.getElementById("noRent").onchange=renderCost;
   document.getElementById("btnPalace").onclick=runPalace;
   document.getElementById("btnRoster").onclick=runRoster;
+  bindRosterFile();   // 导入 txt 按钮 + 拖拽丢文件
   /* 算法族参数控件由 renderFam() 按族重建（见文件末尾），此处不再静态绑定；
      旧代码在这里找 #b12N/#b12n/#b12s/#b12a，控件改成动态生成后 getElementById 得 null，
      `el.type` 会抛 TypeError 把 initUI 后半段（规划器/排盘/寻优接线）整段中断——已移除。 */
@@ -1550,6 +1556,69 @@ function runRoster(){
     '名单可指定所属阶层（第 5 字段），未指定则按算法自动映射。<b>员工工号</b>＝<code>L阶层-S主魂</code>，'+
     '内含「第几阶层 + 主魂」双重信息，如 <code>L3-S08</code>＝第 3 阶层、主魂 8。仅用于演示，非真实组织任命。手工阳格串无生日，不推算周期。';
 }
+/* =========================================================================
+   6b) 导入 txt / csv（老师 12-06 追加）
+   名单文件里常是 Windows 记事本存出来的 GBK，也可能是 UTF-8(BOM)：
+   所以按「字节」读，先 UTF-8 严格解码，抛错再回退 GBK，最后才宽松 UTF-8。
+   行尾 CRLF / CR 统一成 LF；剥掉 BOM；导入后立刻重排盘。
+   ========================================================================= */
+function decodeRosterBytes(buf){
+  const bytes=new Uint8Array(buf);
+  let txt=null,enc="utf-8";
+  try{ txt=new TextDecoder("utf-8",{fatal:true}).decode(bytes); }
+  catch(e1){
+    try{ txt=new TextDecoder("gbk").decode(bytes); enc="GBK"; }
+    catch(e2){ txt=new TextDecoder("utf-8").decode(bytes); enc="UTF-8(容错)"; }
+  }
+  txt=String(txt||"").replace(/^\uFEFF/,"");
+  return {text:txt,enc:enc};
+}
+function importRosterText(text,enc,fileName){
+  const el=document.getElementById("rosterText");
+  if(!el)return {lines:0,enc:enc};
+  el.value=String(text||"").replace(/\r\n?/g,"\n").replace(/[ \t]+$/gm,"").replace(/\n+$/,"");
+  let people=[];
+  try{ people=parseRoster(el.value); }catch(e){ people=[]; }
+  const bad=people.filter(x=>x.err).length;
+  const tip=document.getElementById("rosterFileTip");
+  if(tip)tip.innerHTML="已导入 <b>"+escSub(fileName||"文件")+"</b>（"+escSub(enc)+"）：<b>"+people.length+"</b> 行"+
+    (bad?"，其中 <b style='color:#b0392f'>"+bad+"</b> 行格式有误":"");
+  runRoster();
+  return {lines:people.length,bad:bad,enc:enc};
+}
+function bindRosterFile(){
+  const inp=document.getElementById("rosterFile"),btn=document.getElementById("btnRosterFile");
+  const tip=document.getElementById("rosterFileTip");
+  const load=function(file){
+    if(!file)return;
+    if(file.size>4*1024*1024){
+      if(tip)tip.innerHTML="<b style='color:#b0392f'>文件过大 "+ (file.size/1048576).toFixed(1) +" MB</b>，名单请控制在 4 MB 内。";
+      return;
+    }
+    const fr=new FileReader();
+    fr.onload=function(){
+      const r=decodeRosterBytes(fr.result);
+      importRosterText(r.text,r.enc,file.name);
+      if(inp)inp.value="";          // 清空才能重复导入同一个文件
+    };
+    fr.onerror=function(){
+      if(tip)tip.innerHTML="<b style='color:#b0392f'>读取失败</b>，请确认是纯文本 .txt / .csv。";
+      if(inp)inp.value="";
+    };
+    fr.readAsArrayBuffer(file);
+  };
+  if(btn&&inp)btn.onclick=function(){inp.click();};
+  if(inp)inp.onchange=function(){const fs=inp.files;if(fs&&fs[0])load(fs[0]);};
+  const ta=document.getElementById("rosterText");
+  if(ta){
+    ta.addEventListener("dragover",function(e){e.preventDefault();ta.style.outline="2px dashed #0f766e";});
+    ta.addEventListener("dragleave",function(){ta.style.outline="";});
+    ta.addEventListener("drop",function(e){
+      e.preventDefault();ta.style.outline="";
+      const fs=e.dataTransfer&&e.dataTransfer.files;if(fs&&fs[0])load(fs[0]);
+    });
+  }
+}
 /* 第 N 阶层家人总数（老师 12-06）：层号「N」可改（1/2/3/4…），人数仍由选定算法 + 规划器 N/分层自动算。
    改层号只换「看第几层」，不改算法；层号上限随规划器的层数 n 自动重建。 */
 function layerL(){
@@ -1756,6 +1825,7 @@ function renderFam(){
 document.addEventListener("DOMContentLoaded",initUI);
 window.__entDebug={CASES,ALGORITHMS,yangCalcJS,lifeCycleJS,mainSoulOf,palaceOf,retune,TALENT,TALENT_INFO,SUBS,talentOf,talentInfo,setSub,clearSub,subTableHtml,renderTalentDict,layerCounts,recommendN,allocate,planModel,renderPlanner,parseRoster,rosterPerson,rosterLayerOf,runRoster,syncLayer2,empId,
   DIM8,famModel,famLive,famStats,famMaxDims,famOptimize,famParamsHtml,renderFam,layerL,fillLayerPick,FAMILY,FAMV,
+  decodeRosterBytes,importRosterText,bindRosterFile,
   getFam:()=>CURFAM,setFam:k=>{CURFAM=k;renderFam();},
   b12Counts,b12Weights,b12Model,b12MaxDims,b12Stats,b12Optimize,b12Live,renderB12,
   getState:()=>window.__ENT};
