@@ -134,6 +134,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--accent);margin-top:6
         <button class="btn" id="btnSubClear">清除该宫替补</button>
       </div>
       <div class="kv" id="palaceKV" style="margin-top:8px"></div>
+      <div id="searlBox"></div>
       <div id="gridCombos"></div>
     </div>
     <div class="card">
@@ -173,7 +174,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--accent);margin-top:6
     </div>
 
     <div class="chartbox">
-      <h3>十二宫盘 · 核心层天赋定位 + 第 N 阶层家人按宫落位（12 的倍数 ⇒ 本宫均分）</h3>
+      <h3>十二宫盘 · 核心层天赋定位 + 第 N 阶层家人按宫落位（人数按各模式层结构：Searl 子阶幻方团 n²×m / 本模式数列）</h3>
       <p class="cap" id="capPalace"></p>
       <canvas id="cvPalace"></canvas>
       <div style="margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)">
@@ -355,6 +356,29 @@ function shares(seq){
 }
 function cv(a){const m=mean(a);if(!m)return 0;
   return Math.sqrt(mean(a.map(x=>(x-m)*(x-m))))/m;}
+/* ---------- Searl 真理表 · 共享线与「共享子阶幻方团」（老师 12-07） ----------
+   书载：SQUARE n · LEVEL L · LINE VALUE V = n(L−1) + T(n)，T(n)=n(n²−1)/2。
+   一条线和 S 能被某阶 n 共享 ⟺ S ≥ T(n) 且 (S−T(n)) mod n = 0
+   （n 为偶数时等价于 S ≡ n/2 (mod n)）。
+   满足同一条 S 的那些阶，就是同一个「共享子阶幻方团」；
+   团里每一阶算一层，层人数 = n² × 平行团数 m（细胞裂变：1 团裂成 2 团就 ×2）。 */
+const SEARL_NMAX = 15;
+function searlT(n){ return n*(n*n-1)/2; }
+function searlLevelOf(S,n){
+  if(!(n>=3)) return 0;
+  const t=searlT(n), d=S-t;
+  if(d<0) return 0;
+  if(d % n !== 0) return 0;
+  return d/n + 1;
+}
+function searlGroupOf(S,nmax){
+  const g=[], top=Math.max(3, Math.floor(nmax||SEARL_NMAX));
+  for(let n=3;n<=top;n++){
+    const L=searlLevelOf(S,n);
+    if(L>0) g.push({n:n, L:L, sq:n*n});
+  }
+  return g;
+}
 function pack(c,w,tier,extra){
   const N=sum(c),W=c.reduce((s,x,i)=>s+x*w[i],0);
   const seq=expandSeq(c,w),sh=shares(seq);
@@ -482,14 +506,17 @@ const CASES={
   },
   ali18:{
     name:"阿里 · 十八罗汉",algo:"searl",core:18,proof:"real",
-    map:"3 阶幻方 9 宫，洛书数 1–9（幻和 15），每宫 2 人 = <b>18 罗汉</b>。用宫位数字作权重：九宫份额不同但合计恒定，对应「九人各领一宫、两两搭档」。",
-    facts:"历史公开称谓「十八罗汉」；本页把 9 宫 × 2 人作为结构映射，宫位权重取洛书数，非阿里真实持股比例。",
+    map:"Searl 3 阶幻方 <b>9 人／团</b>，十八罗汉 = 9 × 2 <b>两团</b>；往上一层换 4 阶（<b>16 人／团</b>），再上 5 阶 25、7 阶 49、9 阶 81。这几阶同属<b>共享线 630</b>（3·4·5·7·9 的最小共享线）——即瑟尔真理表里的同一个<b>共享子阶幻方团</b>。",
+    facts:"历史公开称谓「十八罗汉」；层结构按 Searl 真理表的共享线团（3/4/5/7/9 阶）展开，核心 18 人＝两团 9 人，层权重取 3/n，非阿里真实持股比例。",
     build(){
-      const LUOSHU=[4,9,2,3,5,7,8,1,6]; // 洛书九宫，每行/列/对角和=15
-      const names=["坎一","坤二","震三","巽四","中五","乾六","兑七","艮八","离九"];
-      const c=new Array(9).fill(2),w=LUOSHU.slice();
-      const tier=c.map((x,i)=>({label:names[i]+"·2人",c:x,w:w[i],wealth:x*w[i]}));
-      return pack(c,w,tier,{scale:"洛书宫数（幻和15）",source:"3阶幻方结构映射",magic:15});
+      const S=630, ORD=[3,4,5,7,9], CORE_M=2;
+      const c=ORD.map((n,i)=>n*n*(i===0?CORE_M:1));   // 3阶→18(2团) 4阶→16 5阶→25 7阶→49 9阶→81
+      const w=ORD.map(n=>3/n);                          // 越核心权重越高
+      const g=searlGroupOf(S,15);
+      const tier=ORD.map((n,i)=>({label:"第"+(i+1)+"层 · "+n+" 阶 ("+c[i]+" 人)",c:c[i],w:w[i],wealth:c[i]*w[i],order:n}));
+      return pack(c,w,tier,{scale:"层人均相对权重（3/n）",
+        source:"Searl 真理表 · 共享线 630（子阶幻方团 3/4/5/7/9 阶）",
+        searl:{S:S,orders:ORD,group:g,coreM:CORE_M,magic:15}});
     }
   },
   huawei:{
@@ -1088,7 +1115,7 @@ function drawPalace(cv){
   const L=PALACE.layerL||2;   // 「第 N 阶层」的 N，可在左栏下拉里改
   const gx0=24,gy0=40,cw=140,ch=100,gap=10;
   x.fillStyle="#2b3440";x.font="13px Segoe UI,Microsoft YaHei,sans-serif";x.textAlign="left";
-  x.fillText("第一层 · 核心成员 12 人：主魂 → 宫位代号（琥珀框 = 功能天赋替补）",gx0,24);
+  x.fillText("第一层 · 核心成员 "+(PALACE.coreN||12)+" 人：主魂 → 宫位代号（琥珀框 = 功能天赋替补）",gx0,24);
   for(let k=1;k<=12;k++){
     const col=(k-1)%4,row=Math.floor((k-1)/4);
     const X=gx0+col*(cw+gap),Y=gy0+row*(ch+gap);
@@ -1111,8 +1138,9 @@ function drawPalace(cv){
       x.font="9px Segoe UI,Microsoft YaHei,sans-serif";x.fillStyle="#9a7b2e";
       x.fillText("非主魂匹配",X+cw/2,Y+91);
     }else{
-      const marks=[];if(isCore)marks.push("核心层");
-      if(exact)marks.push("本宫 "+perPalace+" 人");
+      const marks=[];
+      if(isCore){marks.push("核心层 "+(PALACE.coreN||12)+" 人");}
+      else if(exact)marks.push("本宫 "+perPalace+" 人");
       else if(isL2)marks.push("本宫 "+(qBase+mod)+" 人（含余数）");
       else marks.push("本宫 "+qBase+" 人");
       if(marks.length){
@@ -1153,7 +1181,7 @@ function drawPalace(cv){
     x.fillText(String(ln).slice(0,68),tx,56+ii*22);
   });
   x.fillStyle="#5b6470";x.font="10.5px Segoe UI,Microsoft YaHei,sans-serif";
-  x.fillText("琥珀框 = 功能天赋替补（非主魂匹配），由老师人工判定最接近天赋；层人数为 12 的倍数时每宫人数相等，不再有「余数归宫」。",tx,H-12);
+  x.fillText("琥珀框 = 功能天赋替补（非主魂匹配）；本宫人数 = 本阶层人数 ÷ 12 取整，余数并入宫 "+l2+"（余数落宫）。",tx,H-12);
 }
 /* ---------- 4b) 十二宫子午流注圆盘（老师 12-07：加一种环形展现方式） ---------- */
 function drawPalaceDisc(cv){
@@ -1221,8 +1249,7 @@ function drawPalaceDisc(cv){
     x.fillText(tl?String(tl).slice(0,9):"天赋待定义",cx+ux*ri,cy+uy*ri-11);
     let mk="";
     if(sub)mk="替补 "+String(sub.name||"").slice(0,6);
-    else if(isCore&&exact)mk="核心层 · 本宫 "+perPalace+" 人";
-    else if(isCore)mk="核心层 · 本宫 "+(exact?perPalace:(isL2?qBase+mod:qBase))+" 人";
+    else if(isCore)mk="核心层 "+(PALACE.coreN||12)+" 人";
     else if(exact)mk="本宫 "+perPalace+" 人";
     else if(isL2)mk="本宫 "+(qBase+mod)+" 人（含余数）";
     else mk="本宫 "+qBase+" 人";
@@ -1578,14 +1605,14 @@ function initUI(){
   document.getElementById("method").innerHTML=
     "<b>算法映射</b>：五套分配算法归一为「层人数 c_j + 层权重 w_j」，共用闭式 Gini G=Σc_i c_j|w_i−w_j|/(2N²μ)；"+
     "胖东来用公开披露的 11 档岗位股本表直接还原（人数合计 10194、股本合计 379290 万，技术档 6 档人数未公开故按总额倒推人均约 83.16 万，不是手填常数）；"+
-    "阿里十八罗汉用 3 阶幻方洛书 9 宫 × 2 人，宫位权重取 1–9（幻和 15）。<br>"+
+    "阿里十八罗汉用 Searl 真理表的<b>共享子阶幻方团</b>：共享线 630 下的 3/4/5/7/9 阶，层人数 = n²×平行团数（核心 3 阶两团 = 18 人，其上 4 阶 16、5 阶 25、7 阶 49、9 阶 81）。<br>"+
     "<b>事实边界</b>：标注「公开」的数据来自元宝回答所引公开披露；标注「示意映射」的只是用算法结构表达制度取向，<b>不是</b>该企业真实薪酬或股权数据。"+
     "胖东来经元宝核实为营利法人（有限责任公司），利润 50% 团队奖金 + 50% 股东收益，于东来自留约 5%；它不是公益组织。<br>"+
     "<b>十二宫</b>：主魂按<b>结构</b>读（老师 2026-12-07 口径，与「慈海九宫格_即时解读.html」的 10/12 进制一致）——阳格串＝<b>辅魂 + 结构层 + 末位 + 追加</b>，结构层是数根链上仍 ≥10 的两位数，<b>12 进制主魂 = ds(合计)</b>（链只一段时等于末位）；宫位编号 1–12。"+
     "逐例：358→8、37101→10、29112→11、39123→12、<b>1291121→11</b>、<b>0937101→10</b>、02114→4（路线 B）。"+
     "<b>为何废弃「取第 3、4 位」</b>：那个读法只在无辅魂时与结构等价，而 1900–2101 有 54.4% 的日子会升出辅魂；全区间实测 7,305 天（9.90%）错位，且 10/11/12 三档几乎全被吞成末位 —— 十二宫的高位宫会系统性缺人。"+
     "阳格算法 yangCalc 与生命周期（男阳 11.9 / 阴 9.7，女相反，换魂 2.3 年）同源移植。"+
-    "层人数一律取 <b>12 的整数倍</b>（12 人一组）：层人数是 12 的倍数时，十二宫各 c/12 人、落点整齐可核；不是倍数时 mod 12 只剩一条「除不尽的尾巴」，没有制度含义（老师 2026-12-07）。当前默认 N=540=12×45：核心 12 人 + 其余 11 层各 48 人（=12×4，每宫 4 人）。这条只强制 B12/B15 两个<b>近等员族</b>；B13/B14 是 φ/δ 梯度族，层人数按 φ^λj 比例分配、本来就不整除，仍走余数落宫。"
+    "层人数<b>不再一律取 12 的整数倍</b>（老师 12-07 晚订正）：核心层人数由各模式自己的算法给出——Searl 模式是 3 阶 9 人 × m 团（十八罗汉 = 9×2 = 18），明锜·同心同德（B12）与胖东来（A005901 首层 c₁=12）的数列里本来就有 12 人；B13/B14 是 φ/δ 梯度族。十二宫只按真实层人数做 c÷12 取整 + 余数落宫，不再反向强制层人数去凑 12。"
     "<b>功能天赋替补</b>：老师 12-06 口径——某宫找不到主魂恰好对应的人（如无 39123 → 宫 12），可找功能天赋最接近者代替。天赋名目前仅宫 11=情感指令、宫 12=量子共振有老师给定，其余宫留空待定义；替补一律标「非主魂匹配」，是否可接受由老师人工裁定，页面不自动判定相似度。<br>"+
     "<b>天赋证据链（ima 卢先生经典语录资料包，2026-12-06 检索）</b>：宫 12＝量子共振 — 《排调养等底层基础知识.pdf》原文「情绪体矩阵需要『心≈3/6/12』量子共振+纠缠」；另有答疑「3（心）是量子共振点对点（定中生慧）」，那是九宫格 1–9 数字层，与本项目十二宫 1–12 编号层不同，不混用。宫 11＝情感指令为老师口述给定，资料库检索未见逐字原文，如实标注。「急中生智」资料原文归 9（膀胱）「导入觉知+空性」，释义为「松果体接入以太、快速妥善处理事件的能力构建」，可作替补判断的参考术语，但本页不把它绑定宫号。<br>"+
     "<b>未定义边界</b>：12 人核心层若出现两人主魂相同（同宫冲突），老师规则尚未给出改宫或并列裁决，本页不替老师决定；"+
@@ -1709,7 +1736,8 @@ function runPalace(){
       const p=palaceOf(yang,main,r.up.length);palace=p.palace;why=p.why;
     }
     const layer2=syncLayer2(),LL=layerL();
-    PALACE={yang:yang,main:main,phase:phase,palace:palace,why:why,layer2:layer2,layerL:LL,combos:combo};
+    const P0=palaceSourceModel(),coreN=(P0.m&&P0.m.c&&P0.m.c[0])||12;
+    PALACE={yang:yang,main:main,phase:phase,palace:palace,why:why,layer2:layer2,layerL:LL,combos:combo,coreN:coreN};
     const mod=layer2%12,l2=mod===0?12:mod;
     document.getElementById("palaceKV").innerHTML=
       '<div class="k">阳格</div><div class="v">'+yang+'</div>'+
@@ -1720,7 +1748,7 @@ function runPalace(){
       layer2+' = 12 × '+Math.round(layer2/12)+' → 每宫 '+Math.round(layer2/12)+' 人（整除，无余数）':
       layer2+' mod 12 = '+mod+' → 宫 '+l2)+'</div>';
     document.getElementById("capPalace").textContent=
-      CASES[CUR].name+" · 核心 12 人按主魂（12 进制·结构层 = ds(合计)）落宫；第 "+LL+" 阶层人数 "+(mod===0?
+      CASES[CUR].name+" · 核心 "+coreN+" 人按主魂（12 进制·结构层 = ds(合计)）落宫；第 "+LL+" 阶层人数 "+(mod===0?
       "= 12 × "+Math.round(layer2/12)+"，十二宫各 "+Math.round(layer2/12)+" 人（整除，落点整齐）":
       "按总数 mod 12 = "+mod+" → 宫 "+l2)+"（该模式按自身层人数，未做 12 人组量化）。红框=核心层，蓝框=余数落宫，琥珀框=功能天赋替补（非主魂匹配）。";
     document.getElementById("palaceTable").innerHTML=
@@ -1737,6 +1765,17 @@ function runPalace(){
       '<tr><td>'+yang+'</td><td>'+main+'</td><td>'+palace+'</td><td>'+why+'</td></tr>'+
       '</tbody></table>'+
       '<div class="small" id="subNote" style="margin-top:8px"><b>功能天赋替补</b>（非主魂匹配）：'+subTableHtml()+'</div>';
+    const sbox=document.getElementById("searlBox");
+    if(sbox){
+      const E=P0.m&&P0.m.extra&&P0.m.extra.searl;
+      if(E){
+        sbox.innerHTML='<div class="small" style="margin-top:8px;padding:7px 9px;border:1px solid #d7e2ee;border-radius:6px;background:#f6f9fd">'+
+          '<b>Searl 共享线团</b>：线和 <b>'+E.S+'</b>　同一共享线下可共享的阶 = '+
+          E.group.map(g=>'<b>'+g.n+' 阶</b>(L'+g.L+')').join(' · ')+
+          '<br>本模式取 '+E.orders.join(' / ')+' 阶做层级，<b>层人数 = n² × 平行团数</b>（核心 '+E.coreM+' 团 = '+
+          E.coreM*9+' 人）；合计 <b>'+fmtInt(P0.m.N)+'</b> 人。</div>';
+      }else{sbox.innerHTML='';}
+    }
     renderGridCombos(combo);
     renderPalace();
     renderTalentDict();
@@ -2083,7 +2122,8 @@ function syncLayer2(){
   const note=document.getElementById("layer2Note");
   if(note)note.innerHTML='「第 <b>'+L+'</b> 阶层 · 家人总数」<b>不需手输</b>：层号可在标签里直接改（1～'+c.length+
     '），人数取<b>当前选中的企业模式</b>（左栏 ①）自身的第 '+L+' 阶层人数——换模式即换数（明锜四个自创模式跟随 ⑦ 的族参数），'+
-    '用于十二宫落位：层人数恒取 <b>12 的整数倍</b>（12 人一组），因此每宫人数 = c/12 是整数；与九宫格数字／阳格串无关。阳格请填右侧「直接输阳格」或由生日排盘得出。';
+    '每层人数按<b>该模式自己的层结构</b>取：Searl 模式（十八罗汉）用<b>共享线下的子阶幻方团</b>——3 阶 9 人／团（核心可为 9 的 m 倍）、4 阶 16、5 阶 25、7 阶 49、9 阶 81；'+
+    '明锜·同心同德（B12）、胖东来（A005901 首层 12）则按<b>自身算法数列</b>，数列里有 12 才有 12 人核心。与九宫格数字／阳格串无关。阳格请填右侧「直接输阳格」或由生日排盘得出。';
   return Math.max(1,Math.round(v));
 }
 function renderPlannerAll(){renderPlanner();syncLayer2();}
@@ -2126,7 +2166,7 @@ const FAMV={b12:{N:540,n:12,s:0.29,a:0.25,giniTarget:0.382},b13:{N:540,n:12,lam:
             b14:{N:540,n:12,lam:0.12,giniTarget:null},b15:{N:540,n:12,kap:0.50,giniTarget:null}};
 const FAMILY={
   b12:{short:"B12 · 同心均衡",color:"#0f766e",
-    note:"人数：<code>c1=12</code> 治理核，其余 <code>N-12</code> 在 <code>n-1</code> 层<b>尽量均分</b>（人数刻意不做梯度，梯度全放在权重上）；权重：<code>w_j=1-(1-s)(j/(n-1))^α</code>。八维膝点 <code>s=0.29 / α=0.25</code>；<b>当前默认按目标 Gini=0.382 取 s≈0.046</b>。层人数另按<b>12 的整数倍</b>量化（12 人一组，默认 540 = 12 + 11×48），使十二宫每宫人数整除。"},
+    note:"人数：<code>c1=12</code> 治理核，其余 <code>N-12</code> 在 <code>n-1</code> 层<b>尽量均分</b>（人数刻意不做梯度，梯度全放在权重上）；权重：<code>w_j=1-(1-s)(j/(n-1))^α</code>。八维膝点 <code>s=0.29 / α=0.25</code>；<b>当前默认按目标 Gini=0.382 取 s≈0.046</b>。B12 族内层人数按 <b>12 人一组</b>量化（默认 540 = 12 + 11×48）——这是 B12 算法自己的 12 进制，不是所有模式的通则。"},
   b13:{short:"B13 · 黄金自相似",color:"#a16207",
     note:"OEIS <b>A000045</b>（Fibonacci，相邻比 → φ=1.6182）：人数 ∝ φ^(λj)、权重 = φ^(-λj)，<b>同一个 λ 同时管两头</b>，于是 <code>c_j·w_j≈常数</code>——每层总份额近似相等（自相似守恒）。λ 越大越陡。"},
   b14:{short:"B14 · 白银递降",color:"#7c3aed",
