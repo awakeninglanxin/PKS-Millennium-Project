@@ -79,6 +79,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--accent);margin-top:6
 .pill{display:inline-block;padding:2px 8px;border:1px solid var(--line);border-radius:12px;
   font-size:11.5px;margin:2px 4px 2px 0;background:#fff}
 .pill.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.sm{width:auto;padding:5px 9px;font-size:12px;margin-top:0}
 </style>
 </head>
 <body>
@@ -105,7 +106,10 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--accent);margin-top:6
     <div class="card">
       <h2>③ 十二宫天赋定位（卢先生体系）</h2>
       <div class="small">主魂按<b>结构</b>读，不按字符位置读：阳格串＝<b>辅魂 + 结构层 + 末位 + 追加</b>，结构层是数根链上仍 ≥10 的两位数，<b>12 进制主魂 = ds(合计)</b>（链只一段时等于末位）。逐例：358→8、37101→10、29112→11、39123→12、<b>1291121→11</b>、<b>0937101→10</b>；宫位 1–12。（旧口径「取第 3、4 位」只在无辅魂时等价，实测 9.90% 的日子会错位，已废弃。）<br><b>功能天赋替补</b>：某宫找不到主魂恰好对应的人（如没有 39123 → 宫 12），可指定功能天赋最接近者代替，页面一律标「替补·非主魂匹配」。天赋功能：宫 1–10 据「卢先生经典语录资料包」逐字补全（金刚手／服务官／大心神…），宫 11＝情感指令、宫 12＝量子共振为老师给定。下方「十二宫天赋字典」列优点／负面／功课／出处。</div>
-      <div class="fld" style="margin-top:8px"><label>公历生日</label><input type="date" id="birth" value="2012-12-21"></div>
+      <div class="row2" style="margin-top:8px">
+        <div class="fld"><label>姓名（可留空）</label><input type="text" id="pName" placeholder="如 李小李"></div>
+        <div class="fld"><label>公历生日</label><input type="date" id="birth" value="2012-12-21"></div>
+      </div>
       <div class="row2">
         <div class="fld"><label>性别</label><select id="gender"><option value="male">男</option><option value="female">女</option></select></div>
         <div class="fld"><label>时辰</label><select id="shichen"><option>巳时</option><option>子时</option><option>前子时</option><option>后子时</option><option>午时</option><option>寅时</option><option>卯时</option><option>申时</option><option>酉时</option><option>亥时</option><option>辰时</option><option>戌时</option><option>丑时</option><option>未时</option><option>未知时辰</option></select></div>
@@ -275,6 +279,33 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--accent);margin-top:6
       <div class="checks" id="radarChecks" style="margin-top:8px"></div>
     </div>
 
+    <div class="card" id="ehCard">
+      <h2>⑧ 历史档案 · 生辰排盘数据表</h2>
+      <div class="small"><b>写入时机（老师 12-07 口径）：只有点「排盘并定位十二宫」才写一条。</b>
+        开页自动试算、改动生辰参数、从本表点「载入」重算，<b>都不写</b>（对应慈海九宫格页 <code>histLoad</code> 的 <code>suppressSave</code> 做法）。
+        同一个人的判定：<b>同名 + 同生日 + 同时辰 + 同性别 + 同手工阳格</b>，重复排盘只累加「次数」并刷新时间，不新增行。
+        上限 500 条，最旧的淘汰。</div>
+      <div class="row2" style="align-items:center;margin-top:8px">
+        <label class="checks" style="align-items:center"><input type="checkbox" id="ehAuto" checked> 允许写入本表（取消后点「排盘」也不写）</label>
+        <div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap">
+          <button class="btn ghost sm" id="ehCsv" type="button">导出 CSV</button>
+          <button class="btn ghost sm" id="ehJson" type="button">导出 JSON</button>
+          <label class="btn ghost sm" for="ehImport" style="display:inline-flex;align-items:center;cursor:pointer">导入 JSON</label>
+          <input type="file" id="ehImport" accept=".json,application/json" style="display:none">
+          <button class="btn ghost sm" id="ehClear" type="button">清空</button>
+        </div>
+      </div>
+      <div class="small" id="ehStat" style="margin-top:4px"></div>
+      <div style="margin-top:6px;overflow-x:auto">
+        <table id="ehTable"><thead><tr>
+          <th>操作</th><th>查询时间</th><th>姓名</th><th>阳历生日</th><th>时辰</th><th>性别</th>
+          <th>阳格</th><th>阴格</th><th>主魂</th><th>宫位</th><th>天赋功能</th><th>阶层 / 人数</th><th>次数</th>
+        </tr></thead><tbody id="ehBody"></tbody></table>
+      </div>
+      <div class="small" style="margin-top:6px"><b>隐私（C8）：</b>本表只存在本机浏览器 localStorage（键 <code>ent_sys_records_v1</code>），
+        <b>不上传任何服务器</b>；导出的 CSV / JSON 含私人信息，<b>请勿上传到 GitHub、网盘或分享链接</b>。
+        清缓存会丢，跨设备请「导出 JSON → 导入」迁移。</div>
+    </div>
     <div class="card">
       <h2>口径与边界（先读再用）</h2>
       <div class="small" id="method"></div>
@@ -910,6 +941,9 @@ let COST={venue:12,people:32,material:28,equip:10,profit:18};
 /* ---------- 状态 ---------- */
 let CUR="mingqi_b12";
 let CTX={}; // 每个案例的局部参数
+/* ⑧ 历史档案：状态对象必须在 initUI→runPalace 之前就存在（var，非 const —— TDZ 会炸） */
+var EHST={saveNext:false,suppressSave:false,ok:true};
+var EH_KEY="ent_sys_records_v1",EH_AUTO_KEY="ent_sys_autosave_v1",EH_MAX=500;
 let PALACE={yang:"1358",main:"8",phase:"阳格2",palace:8,why:"主魂=8（完整阳格越界，回退源码末位）→ 8 号宫",layer2:37101,layerL:2};
 const RADAR_ON={mingqi_b12:1,mingqi_b13:0,mingqi_b14:0,mingqi_b15:0,pangdonglai:1,ali18:1,huawei:1,haidilao:0,xiaomi:0,jd:0,wellness:0,toyota:0};
 /* 老师 12-06：企业按钮按「算法模式」去重，重复模式只留一个。
@@ -1382,7 +1416,8 @@ function initUI(){
     cs.appendChild(d);
   });
   document.getElementById("noRent").onchange=renderCost;
-  document.getElementById("btnPalace").onclick=runPalace;
+  /* 老师 12-07：只有点这个按钮才写 ⑧ 历史档案；开页自动试算仍走 runPalace()，不写 */
+  document.getElementById("btnPalace").onclick=userPalace;
   document.getElementById("btnRoster").onclick=runRoster;
   bindRosterFile();   // 导入 txt 按钮 + 拖拽丢文件
   /* 算法族参数控件由 renderFam() 按族重建（见文件末尾），此处不再静态绑定；
@@ -1589,6 +1624,7 @@ function runPalace(){
     renderPalace();
     renderTalentDict();
     if(window.__ENT)window.__ENT.palace=PALACE;
+    if(EHST.saveNext&&!EHST.suppressSave)ehSave();
     err.textContent="";
   }catch(e){err.textContent="排盘异常："+e.message;console.error(e);}
 }
@@ -2240,7 +2276,213 @@ window.__entDebug={CASES,ALGORITHMS,yangCalcJS,yinCalcJS,gridCombosJS,solar2luna
   decodeRosterBytes,importRosterText,bindRosterFile,
   getFam:()=>CURFAM,setFam:k=>{CURFAM=k;renderFam();},
   b12Counts,b12Weights,b12Model,b12MaxDims,b12Stats,b12Optimize,b12Live,renderB12,
-  getState:()=>window.__ENT};
+  getState:()=>window.__ENT,
+  ehRead,ehSave,ehRender,ehLoad,ehDel,ehClear,ehForm,ehKey,EHST,EH_KEY};
+
+/* ══════════ ⑧ 历史档案 · 生辰排盘数据表（localStorage；点「排盘」才写） ══════════
+   与慈海页 11 历史档案同一套口径：唯一写盘入口 ehSave()，由 EHST.saveNext 把关；
+   saveNext 只有 userPalace() 会置 true。开页 initUI→runPalace()、参数 change、
+   ehLoad() 回填重算都不会写。老师 2026-12-07 明确：「点排盘才留档」。 */
+/* 常量与状态对象 EHST 已在脚本早期用 var 声明（这里不能再用 const：
+   initUI→runPalace 会早于本模块执行，const 的 TDZ 会让 runPalace 抛
+   ReferenceError 并被自身 try/catch 吞掉，整个脚本尾部也随之中断）。 */
+function ehOn(){try{return localStorage.getItem(EH_AUTO_KEY)!=="0";}catch(e){return false;}}
+function ehRead(){
+  try{const raw=localStorage.getItem(EH_KEY);if(!raw)return [];
+    const a=JSON.parse(raw);return Array.isArray(a)?a:[];}catch(e){return [];}
+}
+function ehWrite(a){
+  try{localStorage.setItem(EH_KEY,JSON.stringify(a));EHST.ok=true;return true;}
+  catch(e){EHST.ok=false;console.error("localStorage 写入失败",e);return false;}
+}
+function ehKey(f){
+  return [f&&f.name||"",f&&f.birth||"",f&&f.shichen||"",f&&f.gender||"",f&&f.yangManual||""].join("|");
+}
+function ehVal(id){const el=document.getElementById(id);return el?String(el.value==null?"":el.value):"";}
+function ehForm(){
+  return {name:ehVal("pName").trim(),birth:ehVal("birth"),shichen:ehVal("shichen"),
+    gender:ehVal("gender"),yangManual:ehVal("yangManual").trim(),
+    layer2:PALACE?PALACE.layer2:null,layerL:PALACE?PALACE.layerL:null};
+}
+function ehYinOf(combo){
+  if(!combo||!combo.list)return "";
+  for(let i=0;i<combo.list.length;i++){const x=combo.list[i];if(x&&x.kind==="阴")return x.grid||"";}
+  return "";
+}
+function ehPad(n){return String(n).padStart(2,"0");}
+function ehFmtTs(iso){
+  if(!iso)return "";
+  const d=new Date(iso);if(isNaN(d.getTime()))return String(iso);
+  return d.getFullYear()+"-"+ehPad(d.getMonth()+1)+"-"+ehPad(d.getDate())+" "+ehPad(d.getHours())+":"+ehPad(d.getMinutes());
+}
+function ehToday(){const d=new Date();return d.getFullYear()+ehPad(d.getMonth()+1)+ehPad(d.getDate());}
+function ehSave(){
+  if(!ehOn()||EHST.suppressSave)return;
+  if(!PALACE)return;
+  const f=ehForm(),a=ehRead(),k=ehKey(f),now=new Date().toISOString();
+  const ti=(typeof talentInfo==="function")?talentInfo(PALACE.palace):null;
+  const s={yang:PALACE.yang||"",main:PALACE.main||"",palace:PALACE.palace,
+    talent:ti?(ti.fn||""):"",phase:PALACE.phase||"",yin:ehYinOf(PALACE.combos)};
+  let idx=-1;
+  for(let i=0;i<a.length;i++){
+    if((a[i].key||ehKey(a[i].f||{}))===k){idx=i;break;}
+  }
+  if(idx>=0){
+    const rec=a.splice(idx,1)[0];
+    rec.ts=now;rec.hits=(rec.hits||1)+1;rec.f=f;rec.s=s;rec.key=k;rec.v=1;
+    a.unshift(rec);
+  }else{
+    a.unshift({id:"e"+Date.now()+Math.random().toString(36).slice(2,6),
+      key:k,ts:now,hits:1,f:f,s:s,v:1});
+  }
+  if(a.length>EH_MAX)a.length=EH_MAX;
+  EHST.ok=ehWrite(a);
+  ehRender();
+}
+function ehRender(){
+  const tb=document.getElementById("ehBody");
+  const a=ehRead();
+  if(tb){
+    if(!a.length){
+      tb.innerHTML='<tr><td colspan="13"><div class="small">暂无记录。填好生辰参数后点「排盘并定位十二宫」，本表才会写入一条。</div></td></tr>';
+    }else{
+      tb.innerHTML=a.map(function(r){
+        const f=r.f||{},s=r.s||{};
+        return '<tr>'+
+          '<td style="white-space:nowrap">'+
+            '<button class="btn ghost sm" style="padding:2px 7px;font-size:11.5px;margin:0 4px 0 0" type="button" data-eh-load="'+escSub(r.id||"")+'">载入</button>'+
+            '<button class="btn ghost sm" style="padding:2px 7px;font-size:11.5px;margin:0" type="button" data-eh-del="'+escSub(r.id||"")+'">删除</button></td>'+
+          '<td style="white-space:nowrap">'+escSub(ehFmtTs(r.ts))+'</td>'+
+          '<td>'+escSub(f.name||"—")+'</td>'+
+          '<td style="white-space:nowrap">'+escSub(f.birth||"")+'</td>'+
+          '<td style="white-space:nowrap">'+escSub(f.shichen||"")+'</td>'+
+          '<td>'+(f.gender==="female"?"女":"男")+'</td>'+
+          '<td><code>'+escSub(s.yang||"")+'</code></td>'+
+          '<td><code>'+escSub(s.yin||"—")+'</code></td>'+
+          '<td>'+escSub(s.main==null?"":s.main)+'</td>'+
+          '<td style="white-space:nowrap">宫 '+escSub(s.palace==null?"":s.palace)+'</td>'+
+          '<td class="small">'+escSub(s.talent||"—")+'</td>'+
+          '<td style="white-space:nowrap">第 '+escSub(f.layerL==null?"?":f.layerL)+' 层 · '+escSub(f.layer2==null?"":f.layer2)+' 人</td>'+
+          '<td>'+(r.hits||1)+'</td>'+
+        '</tr>';
+      }).join("");
+    }
+  }
+  const st=document.getElementById("ehStat");
+  if(st){
+    st.innerHTML=(EHST.ok?"":"<b style='color:#b0392f'>localStorage 写入失败（可能已满或被禁用），本次未保存。</b> ")+
+      "共 <b>"+a.length+"</b> 条"+(a.length>=EH_MAX?"（已达上限 "+EH_MAX+" 条，最旧的会被淘汰）":"")+
+      "　记录口径：同名 + 同生日 + 同时辰 + 同性别 + 同手工阳格 ⇒ 视为同一人，重复排盘只累加次数。";
+  }
+}
+function ehLoad(id){
+  const rec=ehRead().filter(function(r){return r.id===id;})[0];
+  if(!rec)return;
+  const f=rec.f||{};
+  const set=function(i,v){const el=document.getElementById(i);if(el&&v!=null)el.value=v;};
+  set("pName",f.name||"");set("birth",f.birth||"");set("shichen",f.shichen||"");
+  set("gender",f.gender||"male");set("yangManual",f.yangManual||"");
+  EHST.suppressSave=true;
+  try{runPalace();}finally{EHST.suppressSave=false;}
+  const c=document.getElementById("pName");
+  if(c&&c.scrollIntoView)c.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function ehDel(id){ehWrite(ehRead().filter(function(r){return r.id!==id;}));ehRender();}
+function ehClear(){
+  if(!window.confirm("确定清空全部排盘档案？此操作不可撤销，建议先导出 JSON 备份。"))return;
+  ehWrite([]);ehRender();
+}
+function ehDownload(text,mime,fn){
+  const b=new Blob([text],{type:mime}),u=URL.createObjectURL(b);
+  const a=document.createElement("a");a.href=u;a.download=fn;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(u);},2000);
+}
+function ehQ(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';}
+function ehCsv(){
+  const a=ehRead();
+  const head=["查询时间","姓名","阳历生日","时辰","性别","手工阳格","阳格","阴格","12进制主魂","宫位","天赋功能","周期阶段","阶层","该层人数","次数"];
+  const rows=[head.map(ehQ).join(",")];
+  a.forEach(function(r){
+    const f=r.f||{},s=r.s||{};
+    rows.push([ehFmtTs(r.ts),f.name,f.birth,f.shichen,(f.gender==="female"?"女":"男"),
+      f.yangManual,s.yang,s.yin,s.main,s.palace,s.talent,s.phase,f.layerL,f.layer2,r.hits||1].map(ehQ).join(","));
+  });
+  ehDownload("\ufeff"+rows.join("\r\n")+"\r\n","text/csv;charset=utf-8","企业制度_排盘档案_"+ehToday()+".csv");
+}
+function ehJson(){
+  ehDownload(JSON.stringify({v:1,app:"企业制度 × 财富分配算法 · 整合台",exportedAt:new Date().toISOString(),records:ehRead()},null,2),
+    "application/json;charset=utf-8","企业制度_排盘档案_"+ehToday()+".json");
+}
+function ehImport(file){
+  const fr=new FileReader();
+  fr.onload=function(){
+    try{
+      const obj=JSON.parse(String(fr.result));
+      const inc=Array.isArray(obj)?obj:(obj&&Array.isArray(obj.records)?obj.records:null);
+      if(!inc)throw new Error("文件里没有 records 数组");
+      const a=ehRead(),seen={},now=new Date().toISOString();
+      a.forEach(function(r){seen[r.key||ehKey(r.f||{})]=1;});
+      let added=0,dup=0;
+      inc.forEach(function(r){
+        if(!r||!r.f||typeof r.f!=="object"||!r.f.birth)return;
+        const k=ehKey(r.f);
+        if(seen[k]){dup++;return;}
+        seen[k]=1;
+        a.push({id:r.id||("e"+Date.now()+Math.random().toString(36).slice(2,6)),
+          key:k,ts:r.ts||now,hits:r.hits||1,f:r.f,s:r.s||{},v:1});
+        added++;
+      });
+      a.sort(function(x,y){return String(y.ts).localeCompare(String(x.ts));});
+      if(a.length>EH_MAX)a.length=EH_MAX;
+      EHST.ok=ehWrite(a);ehRender();
+      window.alert("导入完成：新增 "+added+" 条，跳过重复 "+dup+" 条，当前共 "+a.length+" 条。");
+    }catch(e){window.alert("导入失败："+e.message);}
+  };
+  fr.readAsText(file,"utf-8");
+}
+/* 开机清理历史遗留重复（同 key 只留最新），不新增记录 */
+function ehDedupOnce(){
+  const a=ehRead();
+  if(a.length<2)return;
+  const seen={},out=[];
+  a.slice().sort(function(x,y){return String(y.ts).localeCompare(String(x.ts));}).forEach(function(r){
+    const k=r.key||ehKey(r.f||{});
+    if(seen[k])return;
+    seen[k]=1;r.key=k;out.push(r);
+  });
+  if(out.length!==a.length)ehWrite(out);
+}
+function bindEh(){
+  const q=function(i){return document.getElementById(i);};
+  const auto=q("ehAuto");
+  if(auto){
+    auto.checked=ehOn();
+    auto.onchange=function(){try{localStorage.setItem(EH_AUTO_KEY,auto.checked?"1":"0");}catch(e){}};
+  }
+  const csv=q("ehCsv");if(csv)csv.onclick=ehCsv;
+  const jj=q("ehJson");if(jj)jj.onclick=ehJson;
+  const cl=q("ehClear");if(cl)cl.onclick=ehClear;
+  const imp=q("ehImport");
+  if(imp)imp.onchange=function(e){
+    const f=e.target.files&&e.target.files[0];if(f)ehImport(f);e.target.value="";
+  };
+  const tb=q("ehTable");
+  if(tb)tb.onclick=function(e){
+    const b=e.target&&e.target.closest?e.target.closest("button"):null;
+    if(!b)return;
+    const l=b.getAttribute("data-eh-load"),d=b.getAttribute("data-eh-del");
+    if(l)ehLoad(l);else if(d)ehDel(d);
+  };
+  ehDedupOnce();
+  ehRender();
+}
+/* 调试/核查用：把历史档案 API 单独挂一份（window.__entDebug 里也有一份，但那对象在模块之前就求值，容易被误读） */
+window.__EH={read:ehRead,save:ehSave,render:ehRender,load:ehLoad,del:ehDel,clear:ehClear,form:ehForm,key:ehKey,ST:EHST,KEY:EH_KEY,MAX:EH_MAX,csv:ehCsv,json:ehJson,imp:ehImport,dedup:ehDedupOnce};
+/* 唯一把 saveNext 置 true 的入口 */
+function userPalace(){EHST.saveNext=true;try{runPalace();}finally{EHST.saveNext=false;}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bindEh);
+else setTimeout(bindEh,0);
 </script>
 </body>
 </html>

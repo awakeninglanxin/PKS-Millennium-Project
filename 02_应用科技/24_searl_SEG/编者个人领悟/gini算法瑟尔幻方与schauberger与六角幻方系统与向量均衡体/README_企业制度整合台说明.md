@@ -569,6 +569,86 @@ B13/B14 是 φ/δ 梯度族，人数按 `φ^{λj}` / `δ^{λj}` 比例分配，*
 - 截图目视 2 张：阴阳格 4 行表（`_shot_grid.png`）、十二宫盘（`_shot_palace.png`，12 宫全标「第2层 4人」、宫 2 为「核心层+第2层 4人」）。
   首次截图只出标题不出表 —— 根因是 `position:absolute` 被侧栏 `overflow` 裁剪，改 `fixed` 后正常（`getBoundingClientRect` 实测 `top=0 / w=1180` 才认定拍到了目标）。
 
+## 四·十一补 ⑧ 历史档案 · 生辰排盘数据表（老师 12-07 追加）
+
+老师原话：「注意这个网站：慈海九宫格_即时解读.html，当我填完数据后，点击『开始解读』，你才会把数据存入 11 历史档案」
+→ 追问「要不要给它也做同款『点排盘才留档』」→ 答「要」。
+
+### ① 写入时机（本页与慈海页的**刻意差异**）
+
+| 入口 | 慈海九宫格页 | 本页 |
+|---|---|---|
+| 点主按钮（开始解读 / 排盘并定位十二宫） | ✅ 写 | ✅ 写 |
+| 生辰参数 **change**（失焦） | ✅ 也写（L9129-9131） | ❌ **不写** |
+| 生日框按回车 | ✅ 写（L9136） | ❌ 不写（本页无此绑定） |
+| 点「示例」 | ❌ 不写（直接 `run()`） | ❌ 不写 |
+| 开页自动试算 `initUI()` | ❌ 不写 | ❌ 不写 |
+| 历史档案「载入」 | ❌ 不写（`suppressSave`） | ❌ 不写（`EHST.suppressSave`） |
+
+**为什么本页不让 change 写**：老师这次的口径是「点排盘才留档」，字面就是按钮；本页一排排滑块与下拉（阶层、算法族、人数）失焦频繁，
+若 change 也写会瞬间刷屏。这一处差异已在页面说明里写明，等老师要「跟慈海完全一致」时再把 change 接上。
+
+### ② 实现（唯一写盘入口 + 单一门槛，与慈海同构）
+
+```js
+var EHST={saveNext:false,suppressSave:false,ok:true};   // 必须在脚本早期声明
+function ehSave(){ if(!ehOn()||EHST.suppressSave)return; ... }
+function userPalace(){ EHST.saveNext=true; try{ runPalace(); } finally{ EHST.saveNext=false; } }
+document.getElementById("btnPalace").onclick=userPalace;   // 只有这里置 true
+// runPalace() 成功末尾：if(EHST.saveNext&&!EHST.suppressSave)ehSave();
+```
+
+- 存储键：`ent_sys_records_v1`（记录）、`ent_sys_autosave_v1`（开关，默认开）。
+- 上限 500 条，超出淘汰最旧；开页做一次 `ehDedupOnce()` 清历史遗留重复（不新增）。
+- **同一个人判定**：`name|birth|shichen|gender|yangManual` 全等 —— 重复排盘只 `hits+1`、刷新时间、提到最前，不新增行。
+  （慈海页用「仅名单」同名即合并；本页是人事档案，同名不同生日不能吞，故按参数全集。）
+- 记录内容：`f`＝7 项生辰参数 + 当时的 `layer2`（该层人数）与 `layerL`（第几层）；`s`＝阳格、阴格（当天）、
+  12 进制主魂、宫位、天赋功能、周期阶段。
+
+### ③ 界面
+
+- ③ 卡片顶部新增「姓名（可留空）」并与「公历生日」同行（`row2`），因为历史档案需要人名字段。
+- 新增 ⑧ 卡片（位于 ⑦ 之后、「口径与边界」之前）：勾选框「允许写入本表」+ 导出 CSV / 导出 JSON / 导入 JSON / 清空，
+  13 列表格（操作 · 查询时间 · 姓名 · 阳历生日 · 时辰 · 性别 · 阳格 · 阴格 · 主魂 · 宫位 · 天赋功能 · 阶层/人数 · 次数），
+  每行「载入 / 删除」；底部统计行写明条数与记录口径。
+- 隐私提示（C8）：只存本机 localStorage、不上传；导出文件含私人信息，不得上传 GitHub / 分享链接。
+
+### ④ 踩坑：const 的 TDZ 把整段脚本尾部打死
+
+第一版把 `const EHST={...}` 写在脚本**末尾**（历史档案模块里）。但 `initUI()` 在脚本中间就调 `runPalace()`，
+执行到 `if(EHST.saveNext...)` 时 `EHST` 还在 TDZ ⟹ `ReferenceError: Cannot access 'EHST' before initialization`。
+更糟的是：这个错被 `runPalace` 自己的 `try/catch` 吞掉，只在页面上显示成「排盘异常：…」，
+且脚本尾部（`window.__entDebug` 对象字面量引用 `EHST`）再次抛错，**导致 bindEh 根本没注册** ——
+表头在、tbody 空、点按钮无反应，现象像「功能没写」，实际是「一个 const 放晚了」。
+
+**修法**：状态对象与键名提前到脚本早期，改用 `var`（`var` 无 TDZ，函数提升即可访问）；模块里只留注释说明为什么不能再用 const。
+**判据**：页面 `#err` 必须为空 —— 只看「表格有行」会漏，因为空表也有一行「暂无记录」占位。
+
+### ⑤ 验收
+
+| 组 | 断言 | 结果 |
+|---|---|---|
+| A | 开页初始 0 条 | 0 |
+| A | 改 4 项参数并触发 change 后仍 0 条 | 0 |
+| A | 点「排盘」→ 1 条、hits=1 | ✅ |
+| A | 同参数再点 → 仍 1 条、hits=2 | ✅ |
+| A | 换姓名再点 → 2 条 | ✅ |
+| A | 点「载入」→ 仍 2 条，输入框回填 | ✅ |
+| A | 取消「允许写入」后点排盘 → 仍 2 条 | ✅ |
+| A | 恢复后点 → 3 条 | ✅ |
+| A | CSV 4 行（表头+3）、15 列、带 BOM | ✅ |
+| A | JSON `records` = 3 | ✅ |
+| A | 删除一行 → 2 条 | ✅ |
+| A | localStorage 只有 `ent_sys_records_v1` / `ent_sys_autosave_v1` | ✅ |
+| B | 505 条 → 写入后截断为 500 | ✅ |
+| B | 同 key 3 条 → 去重后 1 条 | ✅ |
+| B | 导出 → 清空 → 导入，条数恢复、alert 汇总正确 | ✅ |
+| B | `#err` 为空、`palaceKV` 有内容、`#gridCombos` 2 行、无 JS 错误 | ✅ |
+
+浏览器实测方式：页面复制到 `E:/Temp/ent_eh/`（独立副本），Chrome `--headless=new --user-data-dir=<独立 profile>`，
+夹具注入真点击（`btnPalace.click()`、`[data-eh-load]`、`[data-eh-del]`），不碰老师真实浏览器数据。
+截图目视 2 张：⑧ 卡片（3 行数据、13 列、`top=0 / w=1180`）、③ 卡片（姓名与生日同行等宽，无重叠）。
+
 ## 五、验收记录
 
 - 目标 Gini 可调版：`node --check` PASS；CDP 探针 **19 OK / 0 FAIL**（见四·八补）。首轮 2 FAIL 均为探针自身问题：range value 会被 step 量化（应按 0.005 容差比）、目标值 `toFixed(3)` 截断导致断言过严——后者顺带暴露了真问题（目标存全精度才对），已修。
