@@ -173,9 +173,14 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--accent);margin-top:6
     </div>
 
     <div class="chartbox">
-      <h3>十二宫盘 · 核心层天赋定位 + 第 N 层人数落位（12 的倍数 ⇒ 每宫均分）</h3>
+      <h3>十二宫盘 · 核心层天赋定位 + 第 N 阶层家人按宫落位（12 的倍数 ⇒ 本宫均分）</h3>
       <p class="cap" id="capPalace"></p>
       <canvas id="cvPalace"></canvas>
+      <div style="margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)">
+        <h4 style="margin:0 0 2px;font-size:13px">同一份数据的环形视图 · 十二宫子午流注盘</h4>
+        <p class="cap" id="capPalaceDisc"></p>
+        <canvas id="cvPalaceDisc"></canvas>
+      </div>
       <div id="palaceTable"></div>
       <div id="talentDict"></div>
     </div>
@@ -1107,11 +1112,11 @@ function drawPalace(cv){
       x.fillText("非主魂匹配",X+cw/2,Y+91);
     }else{
       const marks=[];if(isCore)marks.push("核心层");
-      if(exact)marks.push("第"+L+"层 "+perPalace+"人");else if(isL2)marks.push("第"+L+"层");
+      if(exact)marks.push("本宫 "+perPalace+" 人");else if(isL2)marks.push("余数落宫");
       if(marks.length){
         x.fillStyle=isCore?"#b0392f":"#2b5d8a";
         x.font="10.5px Segoe UI,Microsoft YaHei,sans-serif";
-        x.fillText(marks.join("+"),X+cw/2,Y+82);
+        x.fillText(marks.join(" · "),X+cw/2,Y+82);
       }
     }
   }
@@ -1125,7 +1130,7 @@ function drawPalace(cv){
     "核心层定位："+(PALACE.why||"—"),
     "第 "+L+" 层总人数："+fmtInt(PALACE.layer2),
     (mod===0
-      ? "第 "+L+" 层 = 12 × "+Math.round(PALACE.layer2/12)+" → 每宫 "+Math.round(PALACE.layer2/12)+" 人（整除，无余数）"
+      ? "第 "+L+" 阶层 = 12 × "+Math.round(PALACE.layer2/12)+" → 本宫 "+Math.round(PALACE.layer2/12)+" 人（整除，无余数）"
       : "余数 = "+fmtInt(PALACE.layer2)+" mod 12 = "+mod+" → 宫 "+l2),
     "",
     "口径示例（结构层 · 12 进制）：",
@@ -1147,6 +1152,105 @@ function drawPalace(cv){
   });
   x.fillStyle="#5b6470";x.font="10.5px Segoe UI,Microsoft YaHei,sans-serif";
   x.fillText("琥珀框 = 功能天赋替补（非主魂匹配），由老师人工判定最接近天赋；层人数为 12 的倍数时每宫人数相等，不再有「余数归宫」。",tx,H-12);
+}
+/* ---------- 4b) 十二宫子午流注圆盘（老师 12-07：加一种环形展现方式） ---------- */
+function drawPalaceDisc(cv){
+  const W=1000,H=940;
+  const x=hiDPI(cv,W,H);
+  cv.style.width="100%";cv.style.height="auto";
+  const cx=W/2,cy=H/2+4,R=428,Ri=R*0.42,SEG=Math.PI*2/12,A0=-Math.PI/2-SEG/2; // 宫 1 居中于正上方
+  const core=PALACE.palace;
+  const mod=((Math.floor(PALACE.layer2)%12)+12)%12;
+  const exact=(mod===0),perPalace=exact?Math.round(PALACE.layer2/12):0;
+  const l2=mod===0?12:mod,L=PALACE.layerL||2;
+
+  /* 外圈 60 小格刻度：子午流注盘的分刻感（每 5 格加粗＝宫位分界） */
+  for(let i=0;i<60;i++){
+    const a=A0+i*Math.PI*2/60,major=(i%5===0);
+    x.beginPath();
+    x.moveTo(cx+Math.cos(a)*(R+4),cy+Math.sin(a)*(R+4));
+    x.lineTo(cx+Math.cos(a)*(R+(major?15:8)),cy+Math.sin(a)*(R+(major?15:8)));
+    x.strokeStyle=major?"#c6d0db":"#e4e9ef";x.lineWidth=major?1.6:1;x.stroke();
+  }
+
+  /* 12 扇区 */
+  for(let k=1;k<=12;k++){
+    const a0=A0+(k-1)*SEG,a1=a0+SEG,ac=a0+SEG/2;
+    const isCore=k===core,isL2=(!exact)&&k===l2,sub=SUBS[k];
+    x.beginPath();
+    x.moveTo(cx+Math.cos(a0)*Ri,cy+Math.sin(a0)*Ri);
+    x.arc(cx,cy,R,a0,a1);
+    x.arc(cx,cy,Ri,a1,a0,true);
+    x.closePath();
+    x.fillStyle=sub?"#fdf0d8":(isCore?"#fae3e3":(isL2?"#e2ecf7":"#f2f6fb"));
+    x.fill();
+    x.strokeStyle="#e6ebf1";x.lineWidth=1;x.stroke();
+    if(isCore||sub){x.strokeStyle=sub?"#b8860b":"#b0392f";x.lineWidth=2.4;x.stroke();}
+  }
+  /* 两道同心环：外环＝宫号/主魂，内环＝天赋/人数口径 */
+  [Ri,R*0.775,R].forEach(r=>{
+    x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);
+    x.strokeStyle="#dde4ee";x.lineWidth=1;x.stroke();
+  });
+  /* 扇区分界（从内环拉到外缘） */
+  for(let k=0;k<12;k++){
+    const a=A0+k*SEG;
+    x.beginPath();
+    x.moveTo(cx+Math.cos(a)*Ri,cy+Math.sin(a)*Ri);
+    x.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);
+    x.strokeStyle="#fff";x.lineWidth=2.2;x.stroke();
+  }
+
+  /* 文字：外带 宫号+主魂；内带 天赋+人数口径 */
+  x.textAlign="center";x.textBaseline="middle";
+  for(let k=1;k<=12;k++){
+    const ac=A0+(k-1)*SEG+SEG/2;
+    const ux=Math.cos(ac),uy=Math.sin(ac);
+    const isCore=k===core,isL2=(!exact)&&k===l2,sub=SUBS[k];
+    const ro=R*0.895,ri=R*0.648;
+    x.fillStyle=sub?"#8a6500":(isCore?"#b0392f":"#2b3440");
+    x.font="600 17px Segoe UI,Microsoft YaHei,sans-serif";
+    x.fillText("宫 "+k,cx+ux*ro,cy+uy*ro-9);
+    x.font="10.5px Segoe UI,Microsoft YaHei,sans-serif";x.fillStyle="#6b7581";
+    x.fillText("主魂 "+k,cx+ux*ro,cy+uy*ro+12);
+    const tl=talentOf(k)||"";
+    x.fillStyle=tl?"#7d3c98":"#98a1ad";
+    x.font="10.5px Segoe UI,Microsoft YaHei,sans-serif";
+    x.fillText(tl?String(tl).slice(0,9):"天赋待定义",cx+ux*ri,cy+uy*ri-11);
+    let mk="";
+    if(sub)mk="替补 "+String(sub.name||"").slice(0,6);
+    else if(isCore&&exact)mk="核心层 · 本宫 "+perPalace+" 人";
+    else if(isCore)mk="核心层";
+    else if(exact)mk="本宫 "+perPalace+" 人";
+    else if(isL2)mk="余数落宫";
+    x.fillStyle=sub?"#8a6500":(isCore?"#b0392f":"#2b5d8a");
+    x.font="10px Segoe UI,Microsoft YaHei,sans-serif";
+    if(mk)x.fillText(mk,cx+ux*ri,cy+uy*ri+8);
+  }
+
+  /* 环心：核心层定位摘要 */
+  x.beginPath();x.arc(cx,cy,Ri*0.985,0,Math.PI*2);
+  x.fillStyle="#fff";x.fill();
+  x.strokeStyle=core?"#e2b3b3":"#dfe5ec";x.lineWidth=1.4;x.stroke();
+  x.textAlign="center";x.textBaseline="alphabetic";
+  x.fillStyle="#8b95a1";x.font="11.5px Segoe UI,Microsoft YaHei,sans-serif";
+  x.fillText("十二宫 · 子午流注盘",cx,cy-Ri*0.52);
+  x.fillStyle="#b0392f";x.font="600 38px Segoe UI,Microsoft YaHei,sans-serif";
+  x.fillText("宫 "+core,cx,cy-Ri*0.14);
+  x.fillStyle="#2b3440";x.font="13px Segoe UI,Microsoft YaHei,sans-serif";
+  x.fillText("主魂 "+PALACE.main+"　阳格 "+(PALACE.yang||"—"),cx,cy+Ri*0.06);
+  x.fillStyle="#6b7581";x.font="11.5px Segoe UI,Microsoft YaHei,sans-serif";
+  x.fillText(String(PALACE.phase||""),cx,cy+Ri*0.22);
+  x.fillStyle="#2b3440";x.font="12.5px Segoe UI,Microsoft YaHei,sans-serif";
+  x.fillText("第 "+L+" 阶层家人 "+fmtInt(PALACE.layer2)+" 人",cx,cy+Ri*0.43);
+  x.fillStyle="#2b5d8a";x.font="11.5px Segoe UI,Microsoft YaHei,sans-serif";
+  x.fillText(exact?("12 宫均分 → 本宫 "+perPalace+" 人"):("mod 12 = "+mod+" → 宫 "+l2),cx,cy+Ri*0.60);
+
+  const cp=document.getElementById("capPalaceDisc");
+  if(cp)cp.innerHTML="宫 1 在正上方、顺时针排满 12 宫（每宫 30°）；外环＝宫号与主魂，内环＝天赋与人数口径。"+
+    "<b style=\"color:#b0392f\">红</b>＝核心层，"+
+    "<b style=\"color:#b8860b\">琥珀</b>＝功能天赋替补（非主魂匹配）"+
+    (exact?"；本阶层人数为 12 的倍数，十二宫人数相同。":"；蓝＝余数落宫。");
 }
 /* ---------- 5) 八模式八维雷达 ---------- */
 function dimsOf(m,key,tau){
@@ -1605,7 +1709,7 @@ function runPalace(){
     document.getElementById("capPalace").textContent=
       "核心 12 人按主魂（12 进制·结构层 = ds(合计)）落宫；第 "+LL+" 层人数 "+(mod===0?
       "= 12 × "+Math.round(layer2/12)+"，十二宫各 "+Math.round(layer2/12)+" 人（整除，落点整齐）":
-      "按总数 mod 12 = "+mod+" → 宫 "+l2)+"。红框=核心层，蓝框=第"+LL+"层，琥珀框=功能天赋替补（非主魂匹配）。";
+      "按总数 mod 12 = "+mod+" → 宫 "+l2)+"。红框=核心层，蓝框=余数落宫，琥珀框=功能天赋替补（非主魂匹配）。";
     document.getElementById("palaceTable").innerHTML=
       '<table><thead><tr><th>示例格 / 阳格</th><th>主魂</th><th>宫位</th><th>依据</th></tr></thead><tbody>'+
       '<tr><td>358</td><td>8</td><td>8</td><td>链 [35]，单段 ⇒ 主魂=末位 8</td></tr>'+
@@ -1961,7 +2065,11 @@ function syncLayer2(){
 }
 function renderPlannerAll(){renderPlanner();syncLayer2();}
 
-function renderPalace(){drawPalace(document.getElementById("cvPalace"));}
+function renderPalace(){
+  drawPalace(document.getElementById("cvPalace"));
+  const dv=document.getElementById("cvPalaceDisc");
+  if(dv)drawPalaceDisc(dv);
+}
 function renderRadar(){
   const sel={};
   CASE_KEYS.forEach(k=>{if(RADAR_ON[k]&&MODELS[k])sel[k]=MODELS[k];});
