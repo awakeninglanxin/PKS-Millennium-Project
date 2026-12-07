@@ -174,7 +174,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--accent);margin-top:6
     </div>
 
     <div class="chartbox">
-      <h3 id="palaceTitle">十二宫盘 · 核心层天赋定位 + 第 N 阶层家人按宫落位（人数按各模式层结构：Searl 子阶幻方团 n²×m / 本模式数列）</h3>
+      <h3 id="palaceTitle">十二宫盘 · 核心层天赋定位（只排第一阶层 · 第 2 阶层起不排盘）</h3>
       <p class="cap" id="capPalace"></p>
       <canvas id="cvPalace"></canvas>
       <div id="nineWrap" style="display:none;margin-top:6px">
@@ -1008,6 +1008,7 @@ const NINE_INK={水:"#1f4e79",木:"#1f7a4d",火:"#b0392f",土:"#8a6500",金:"#46
 /* 12 进制主魂 → 九宫位：数不过九，((k−1) mod 9)+1 ⇒ 10→1、11→2、12→3 */
 function nineOf(k){k=Math.floor(+k||0);if(k<1)return 0;return ((k-1)%9)+1;}
 /* 定位体系裁决：核心团是 3 阶幻方（9 人/团）⇒ 九宫 9 型；其余 ⇒ 十二宫 12 进制。
+   老师 12-07 追加：宫位排盘只服务「第一阶层 ＝ 核心团」，第 2 阶层起不排盘。
    coreN 可外部传入（runPalace 里 PALACE 尚在重建时用参数，不读旧值）。 */
 function palaceSystem(coreN){
   const n=(coreN===undefined)?((PALACE&&PALACE.coreN)||0):coreN;
@@ -1016,11 +1017,21 @@ function palaceSystem(coreN){
   if(n>0&&n%9===0&&n%12!==0)return "nine";
   return "twelve";
 }
-function nineCounts(coreN,tot){
-  const m=Math.max(1,Math.round((Math.max(1,Math.floor(coreN||9)))/9));
-  const t=Math.max(0,Math.floor(tot||0)),q=Math.floor(t/9),r=t%9;
-  const per={};for(let k=1;k<=9;k++)per[k]=q+((r&&k<=r)?1:0);
-  return {m:m,q:q,r:r,per:per,tot:t};
+/* 核心团在 9 型上的分配：18 = 9×2 ⇒ 每型 2 人；不足 9 人时前 n 型各 1 人。
+   第 2 阶层起不再均分（老师 12-07），故这里只吃核心人数，不再接层人数。 */
+function nineCounts(coreN){
+  const n=Math.max(1,Math.floor(coreN||9));
+  const m=Math.floor(n/9),r=n%9,per={};
+  for(let k=1;k<=9;k++)per[k]=m+((r&&k<=r)?1:0);
+  return {n:n,m:m,r:r,per:per};
+}
+/* 核心团编制：取各模式声明的 CASES.core（胖东来 12 店长 / 阿里 18 罗汉 / 华为 7 = 六角 1+6）。
+   算法数列首项不能当核心人数——六角首项是中心 1、Schauberger 是采样点数 32/120。 */
+function coreOfMode(){
+  const C=CASES[CUR];
+  if(C&&C.core)return Math.max(1,Math.floor(C.core));
+  const m=MODELS[CUR];
+  return (m&&m.c&&m.c[0])||12;
 }
 
 /* ---------- 透明账本五项 ---------- */
@@ -1166,27 +1177,23 @@ function drawCost(cv){
   });
 }
 
-/* ---------- 4) 十二宫盘 ---------- */
+/* ---------- 4) 十二宫盘（只排核心层 · 老师 12-07） ---------- */
 function drawPalace(cv){
-  const W=1120,H=452,x=hiDPI(cv,W,H);
+  const W=1120,H=430,x=hiDPI(cv,W,H);
   const core=PALACE.palace;
-  const mod=((Math.floor(PALACE.layer2)%12)+12)%12;
-  /* 层人数为 12 的倍数时（老师 2026-12-07 口径）：这一层不是「余数落在某一宫」，
-     而是十二宫各 c/12 人 —— 此时不给单宫描框，改用每宫标注人数，否则十二宫永远框在宫 12。 */
-  const exact=(mod===0),perPalace=exact?Math.round(PALACE.layer2/12):0;
-  const l2=mod===0?12:mod;
-  const L=PALACE.layerL||2;   // 「第 N 阶层」的 N，可在左栏下拉里改
+  const coreN=Math.max(1,Math.floor(PALACE.coreN||12));
+  const full=(coreN%12===0),per=full?Math.round(coreN/12):0;
   const gx0=24,gy0=40,cw=140,ch=100,gap=10;
   x.fillStyle="#2b3440";x.font="13px Segoe UI,Microsoft YaHei,sans-serif";x.textAlign="left";
-  x.fillText("第一层 · 核心成员 "+(PALACE.coreN||12)+" 人：主魂 → 宫位代号（琥珀框 = 功能天赋替补）",gx0,24);
+  x.fillText("第一层 · 核心成员 "+coreN+" 人：主魂 → 宫位代号（只排核心层，第 2 阶层起不排盘）",gx0,24);
   for(let k=1;k<=12;k++){
     const col=(k-1)%4,row=Math.floor((k-1)/4);
     const X=gx0+col*(cw+gap),Y=gy0+row*(ch+gap);
-    const isCore=k===core,isL2=(!exact)&&k===l2,sub=SUBS[k],qBase=Math.floor(PALACE.layer2/12);
-    x.fillStyle=sub?"#fff5e0":(isCore?"#fdeaea":(isL2?"#e8f0f8":"#f7f9fc"));
+    const isCore=k===core,sub=SUBS[k];
+    x.fillStyle=sub?"#fff5e0":(isCore?"#fdeaea":"#f7f9fc");
     x.fillRect(X,Y,cw,ch);
-    x.strokeStyle=sub?"#b8860b":(isCore?"#b0392f":(isL2?"#2b5d8a":"#d9dee6"));
-    x.lineWidth=sub||isCore||isL2?2:1;x.strokeRect(X,Y,cw,ch);
+    x.strokeStyle=sub?"#b8860b":(isCore?"#b0392f":"#d9dee6");
+    x.lineWidth=sub||isCore?2:1;x.strokeRect(X,Y,cw,ch);
     x.textAlign="center";
     x.fillStyle=sub?"#8a6500":(isCore?"#b0392f":"#2b3440");
     x.font="15px Segoe UI,Microsoft YaHei,sans-serif";x.fillText("宫 "+k,X+cw/2,Y+24);
@@ -1200,17 +1207,10 @@ function drawPalace(cv){
       x.fillText("替补 "+String(sub.name).slice(0,8),X+cw/2,Y+74);
       x.font="9px Segoe UI,Microsoft YaHei,sans-serif";x.fillStyle="#9a7b2e";
       x.fillText("非主魂匹配",X+cw/2,Y+91);
-    }else{
-      const marks=[];
-      if(isCore){marks.push("核心层 "+(PALACE.coreN||12)+" 人");}
-      else if(exact)marks.push("本宫 "+perPalace+" 人");
-      else if(isL2)marks.push("本宫 "+(qBase+mod)+" 人（含余数）");
-      else marks.push("本宫 "+qBase+" 人");
-      if(marks.length){
-        x.fillStyle=isCore?"#b0392f":"#2b5d8a";
-        x.font="10.5px Segoe UI,Microsoft YaHei,sans-serif";
-        x.fillText(marks.join(" · "),X+cw/2,Y+82);
-      }
+    }else if(full){
+      x.fillStyle=isCore?"#b0392f":"#2b5d8a";
+      x.font="10.5px Segoe UI,Microsoft YaHei,sans-serif";
+      x.fillText("核心 "+per+" 人",X+cw/2,Y+82);
     }
   }
   const tx=gx0+4*(cw+gap)+22;
@@ -1221,10 +1221,10 @@ function drawPalace(cv){
     "主魂："+(PALACE.main||"—")+"（12 进制·结构层；阳格串＝辅魂+结构层+末位+追加）",
     "生命周期当前阶段："+(PALACE.phase||"—"),
     "核心层定位："+(PALACE.why||"—"),
-    "第 "+L+" 层总人数："+fmtInt(PALACE.layer2),
-    (mod===0
-      ? "第 "+L+" 阶层 = 12 × "+Math.round(PALACE.layer2/12)+" → 本宫 "+Math.round(PALACE.layer2/12)+" 人（整除，无余数）"
-      : "余数 = "+fmtInt(PALACE.layer2)+" mod 12 = "+mod+" → 宫 "+l2),
+    "核心团编制："+coreN+" 人"+(full?("（12 宫各 "+per+" 人）"):("（12 宫中最多占 "+Math.min(coreN,12)+" 宫）")),
+    "",
+    "只排核心层：第 2 阶层起不做宫位排盘（老师 12-07）",
+    "  各阶层人数看 ⑦ 招人规划器，不进本盘",
     "",
     "口径示例（结构层 · 12 进制）：",
     "  358 → 8（链 35）；37101 → 10（链 37|10）",
@@ -1233,29 +1233,28 @@ function drawPalace(cv){
     "优点/负面/功课/出处见下方「十二宫天赋字典」"
   ];
   const sk=Object.keys(SUBS).map(Number).sort((a,b)=>a-b);
-  sk.slice(0,4).forEach(k=>{
+  sk.slice(0,3).forEach(k=>{
     const sb=SUBS[k];
     lines.push("替补 宫"+k+" ← "+sb.name+"（天赋："+(sb.talent||"未填")+"）"+(sb.why?"；依据："+sb.why:""));
   });
-  if(sk.length>4)lines.push("…另有 "+(sk.length-4)+" 条替补见下表");
+  if(sk.length>3)lines.push("…另有 "+(sk.length-3)+" 条替补见下表");
   x.font="11.5px Segoe UI,Microsoft YaHei,sans-serif";
   lines.slice(0,17).forEach((ln,ii)=>{
-    x.fillStyle=(ii>=7&&ii<12)?"#8e44ad":(ii>=12?"#8a6500":"#33404f");
-    x.fillText(String(ln).slice(0,68),tx,56+ii*22);
+    x.fillStyle=(ii>=10&&ii<13)?"#8e44ad":(ii>=13?"#8a6500":"#33404f");
+    x.fillText(String(ln).slice(0,44),tx,56+ii*22);
   });
   x.fillStyle="#5b6470";x.font="10.5px Segoe UI,Microsoft YaHei,sans-serif";
-  x.fillText("琥珀框 = 功能天赋替补（非主魂匹配）；本宫人数 = 本阶层人数 ÷ 12 取整，余数并入宫 "+l2+"（余数落宫）。",tx,H-12);
+  x.fillText("琥珀框 = 功能天赋替补（非主魂匹配）；红框 = 本命宫（核心成员本人的主魂位）。",tx,H-12);
 }
-/* ---------- 4b) 十二宫子午流注圆盘（老师 12-07：加一种环形展现方式） ---------- */
+/* ---------- 4b) 十二宫子午流注圆盘（老师 12-07：加一种环形展现方式 · 只排核心层） ---------- */
 function drawPalaceDisc(cv){
   const W=1000,H=940;
   const x=hiDPI(cv,W,H);
   cv.style.width="100%";cv.style.height="auto";
   const cx=W/2,cy=H/2+4,R=428,Ri=R*0.42,SEG=Math.PI*2/12,A0=-Math.PI/2-SEG/2; // 宫 1 居中于正上方
   const core=PALACE.palace;
-  const mod=((Math.floor(PALACE.layer2)%12)+12)%12;
-  const exact=(mod===0),perPalace=exact?Math.round(PALACE.layer2/12):0;
-  const l2=mod===0?12:mod,L=PALACE.layerL||2;
+  const coreN=Math.max(1,Math.floor(PALACE.coreN||12));
+  const full=(coreN%12===0),per=full?Math.round(coreN/12):0;
 
   /* 外圈 60 小格刻度：子午流注盘的分刻感（每 5 格加粗＝宫位分界） */
   for(let i=0;i<60;i++){
@@ -1268,14 +1267,14 @@ function drawPalaceDisc(cv){
 
   /* 12 扇区 */
   for(let k=1;k<=12;k++){
-    const a0=A0+(k-1)*SEG,a1=a0+SEG,ac=a0+SEG/2;
-    const isCore=k===core,isL2=(!exact)&&k===l2,sub=SUBS[k];
+    const a0=A0+(k-1)*SEG,a1=a0+SEG;
+    const isCore=k===core,sub=SUBS[k];
     x.beginPath();
     x.moveTo(cx+Math.cos(a0)*Ri,cy+Math.sin(a0)*Ri);
     x.arc(cx,cy,R,a0,a1);
     x.arc(cx,cy,Ri,a1,a0,true);
     x.closePath();
-    x.fillStyle=sub?"#fdf0d8":(isCore?"#fae3e3":(isL2?"#e2ecf7":"#f2f6fb"));
+    x.fillStyle=sub?"#fdf0d8":(isCore?"#fae3e3":"#f2f6fb");
     x.fill();
     x.strokeStyle="#e6ebf1";x.lineWidth=1;x.stroke();
     if(isCore||sub){x.strokeStyle=sub?"#b8860b":"#b0392f";x.lineWidth=2.4;x.stroke();}
@@ -1294,12 +1293,12 @@ function drawPalaceDisc(cv){
     x.strokeStyle="#fff";x.lineWidth=2.2;x.stroke();
   }
 
-  /* 文字：外带 宫号+主魂；内带 天赋+人数口径 */
+  /* 文字：外带 宫号+主魂；内带 天赋+编制口径 */
   x.textAlign="center";x.textBaseline="middle";
   for(let k=1;k<=12;k++){
     const ac=A0+(k-1)*SEG+SEG/2;
     const ux=Math.cos(ac),uy=Math.sin(ac);
-    const isCore=k===core,isL2=(!exact)&&k===l2,sub=SUBS[k],qBase=Math.floor(PALACE.layer2/12);
+    const isCore=k===core,sub=SUBS[k];
     const ro=R*0.895,ri=R*0.648;
     x.fillStyle=sub?"#8a6500":(isCore?"#b0392f":"#2b3440");
     x.font="600 17px Segoe UI,Microsoft YaHei,sans-serif";
@@ -1312,10 +1311,9 @@ function drawPalaceDisc(cv){
     x.fillText(tl?String(tl).slice(0,9):"天赋待定义",cx+ux*ri,cy+uy*ri-11);
     let mk="";
     if(sub)mk="替补 "+String(sub.name||"").slice(0,6);
-    else if(isCore)mk="核心层 "+(PALACE.coreN||12)+" 人";
-    else if(exact)mk="本宫 "+perPalace+" 人";
-    else if(isL2)mk="本宫 "+(qBase+mod)+" 人（含余数）";
-    else mk="本宫 "+qBase+" 人";
+    else if(full)mk="核心 "+per+" 人";
+    else if(isCore)mk="核心层 "+coreN+" 人";
+    else mk="";
     x.fillStyle=sub?"#8a6500":(isCore?"#b0392f":"#2b5d8a");
     x.font="10px Segoe UI,Microsoft YaHei,sans-serif";
     if(mk)x.fillText(mk,cx+ux*ri,cy+uy*ri+8);
@@ -1335,17 +1333,17 @@ function drawPalaceDisc(cv){
   x.fillStyle="#6b7581";x.font="11.5px Segoe UI,Microsoft YaHei,sans-serif";
   x.fillText(String(PALACE.phase||""),cx,cy+Ri*0.22);
   x.fillStyle="#2b3440";x.font="12.5px Segoe UI,Microsoft YaHei,sans-serif";
-  x.fillText("第 "+L+" 阶层家人 "+fmtInt(PALACE.layer2)+" 人",cx,cy+Ri*0.43);
+  x.fillText("核心层 "+coreN+" 人",cx,cy+Ri*0.43);
   x.fillStyle="#2b5d8a";x.font="11.5px Segoe UI,Microsoft YaHei,sans-serif";
-  x.fillText(exact?("12 宫均分 → 本宫 "+perPalace+" 人"):("mod 12 = "+mod+" → 宫 "+l2),cx,cy+Ri*0.60);
+  x.fillText(full?("12 宫各 "+per+" 人"):("12 宫最多占 "+Math.min(coreN,12)+" 宫"),cx,cy+Ri*0.60);
 
   const cp=document.getElementById("capPalaceDisc");
-  if(cp)cp.innerHTML="宫 1 在正上方、顺时针排满 12 宫（每宫 30°）；外环＝宫号与主魂，内环＝天赋与人数口径。"+
-    "<b style=\"color:#b0392f\">红</b>＝核心层，"+
-    "<b style=\"color:#b8860b\">琥珀</b>＝功能天赋替补（非主魂匹配）"+
-    (exact?"；本阶层人数为 12 的倍数，十二宫人数相同。":"；蓝＝余数落宫。");
+  if(cp)cp.innerHTML="宫 1 在正上方、顺时针排满 12 宫（每宫 30°）；外环＝宫号与主魂，内环＝天赋与编制口径。"+
+    "<b style=\"color:#b0392f\">红</b>＝本命宫（核心成员本人），"+
+    "<b style=\"color:#b8860b\">琥珀</b>＝功能天赋替补（非主魂匹配）。"+
+    "只排第一阶层（核心团）：第 2 阶层起不做宫位排盘，层人数见 ⑦ 招人规划器。";
 }
-/* ---------- 4c) 传统洛书九宫盘（9 型人格 · Searl 3 阶 9 人/团 专用） ---------- */
+/* ---------- 4c) 传统洛书九宫盘（9 型人格 · 只排核心层 · Searl 3 阶 9 人/团） ---------- */
 function drawPalaceNine(cv){
   if(!cv)return;
   const W=1120,H=612;
@@ -1353,9 +1351,8 @@ function drawPalaceNine(cv){
   cv.style.width="100%";cv.style.height="auto";
   const F="Segoe UI,Microsoft YaHei,sans-serif";
   const coreN=Math.max(1,Math.floor(PALACE.coreN||9));
-  const cnt=nineCounts(coreN,PALACE.layer2);
+  const cnt=nineCounts(coreN);
   const main=Math.floor(+PALACE.main||0),hit=main?nineOf(main):0;
-  const L=PALACE.layerL||2;
   const x0=28,y0=78,cw=152,ch=152,gap=8;
   x.textAlign="left";x.textBaseline="alphabetic";
   x.fillStyle="#2b3440";x.font="13px "+F;
@@ -1384,9 +1381,7 @@ function drawPalaceNine(cv){
     x.fillStyle="#b0392f";x.font="10px "+F;
     x.fillText(String(d.bad).slice(0,14),X+cw/2,Y+108);
     x.fillStyle=isHit?"#b0392f":"#2b5d8a";x.font="600 11.5px "+F;
-    x.fillText("核心 "+cnt.m+" 人",X+cw/2,Y+130);
-    x.fillStyle="#2b5d8a";x.font="10.5px "+F;
-    x.fillText("第"+L+"层 "+cnt.per[k]+" 人",X+cw/2,Y+146);
+    x.fillText("本型 "+cnt.per[k]+" 人",X+cw/2,Y+136);
   }
 
   const rx=x0+3*(cw+gap)+40;
@@ -1395,15 +1390,15 @@ function drawPalaceNine(cv){
   const lines=[
     ["体系：传统洛书九宫 · 9 型人格","#b0392f"],
     ["核心团阶数：Searl 3 阶幻方 = 9 人／团","#2b5d8a"],
-    ["已算：核心 "+coreN+" 人 = 9 × "+cnt.m+" 团 ⇒ 每型 "+cnt.m+" 人（无余数）","#33404f"],
+    ["已算：核心 "+coreN+" 人 = 9 × "+cnt.m+" 团 ⇒ 每型 "+cnt.m+" 人"+(cnt.r?"（另 "+cnt.r+" 型各 +1）":"（无余数）"),"#33404f"],
     ["",""],
     ["阳格："+(PALACE.yang||"—"),"#33404f"],
     ["主魂："+(PALACE.main||"—")+"（12 进制算出）","#33404f"],
     ["归数："+(hit?("九宫 "+hit+" · "+NINE[hit].name+"（"+NINE[hit].gua+"·"+NINE[hit].wx+"·"+NINE[hit].dir+"）"):"主魂不可归数"),"#b0392f"],
     ["归数式 ((主魂−1) mod 9)+1 ⇒ 10→1、11→2、12→3","#6b7581"],
     ["",""],
-    ["第 "+L+" 阶层 "+cnt.tot+" 人 = 9 × "+cnt.q+(cnt.r?(" + "+cnt.r):"")+" ⇒ 每型 "+cnt.q+" 人","#2b5d8a"],
-    [cnt.r?("余 "+cnt.r+" 按洛书数序补前 "+cnt.r+" 型各 +1"):"整除，九型人数相同","#6b7581"],
+    ["只排核心层：第 2 阶层起不做宫位排盘","#b0392f"],
+    ["各阶层人数见 ⑦ 招人规划器，不进本盘","#5b6470"],
     ["",""],
     ["为何十八罗汉不套十二宫：","#b0392f"],
     ["① 18 ÷ 12 = 1 余 6 ⇒ 十二宫只能给余数落一宫","#5b6470"],
@@ -1411,39 +1406,38 @@ function drawPalaceNine(cv){
     ["③ 十二宫是卢先生 12 进制体系，只配 12 人核的模式","#5b6470"],
     ["",""],
     ["两套编号不互绑：十二宫 1–12（含 10/11/12），九宫 1–9。","#33404f"],
-    ["九型＝坎 / 坤 / 震 / 巽 / 中 / 乾 / 兑 / 艮 / 离，","#33404f"],
-    ["洛书三行、三列、两对角之和恒为 15。","#33404f"]
+    ["九型＝坎 / 坤 / 震 / 巽 / 中 / 乾 / 兑 / 艮 / 离","#33404f"]
   ];
   x.font="11.5px "+F;
   lines.forEach(function(ln,i){
     if(!ln[0])return;
     x.fillStyle=ln[1]||"#33404f";
-    x.fillText(String(ln[0]).slice(0,40),rx,110+i*21);
+    x.fillText(String(ln[0]).slice(0,42),rx,110+i*21);
   });
   x.fillStyle="#5b6470";x.font="10.5px "+F;
-  x.fillText("红框＝本命格（主魂归数位）；人数两行分别＝核心层每型人数 / 第 "+L+" 阶层每型人数。九型只做人格归类，不替代十二宫天赋字典。",x0,H-14);
+  x.fillText("红框＝本命格（主魂归数位）；每格人数＝核心团在该型的编制（同格可多人）。九型只做人格归类，不替代十二宫天赋字典。",x0,H-14);
 
   const cp=document.getElementById("capPalaceNine");
   if(cp)cp.innerHTML="<b>洛书九宫盘</b>：4-9-2 / 3-5-7 / 8-1-6 是九宫的固定方位（数字＝洛书本数，不是十二宫编号）。"+
     "核心 <b>"+coreN+"</b> 人 = 9 型 × <b>"+cnt.m+"</b> 团；主魂 <b>"+(PALACE.main||"—")+"</b> 归数到 <b>九宫 "+hit+"</b>（12 进制 10/11/12 归 1/2/3）。"+
-    '<b style="color:#b0392f">红框</b>＝本命格。第 '+L+' 阶层 '+cnt.tot+' 人按 9 均分'+(cnt.r?('（余 '+cnt.r+' 补前 '+cnt.r+' 型）'):'（整除）')+'。';
+    '<b style="color:#b0392f">红框</b>＝本命格。只排第一阶层（核心团），第 2 阶层起不做宫位排盘。';
 }
 
 function renderNineDict(){
   const d=document.getElementById("nineDict");if(!d)return;
   const coreN=Math.max(1,Math.floor(PALACE.coreN||9));
-  const cnt=nineCounts(coreN,PALACE.layer2);
+  const cnt=nineCounts(coreN);
   const main=Math.floor(+PALACE.main||0),hit=main?nineOf(main):0;
-  const L=PALACE.layerL||2;
   const head='<h3 style="margin-top:14px">九型人格字典 · 传统洛书九宫（九宫格 1–9）</h3>'+
     '<p class="cap">用在<b>核心团＝Searl 3 阶幻方（9 人/团）</b>的模式（十八罗汉 18 = 9×2）。'+
     '九型取自洛书九宫的卦象／五行／方位：坎坤震巽中乾兑艮离，一宫一型，不增不减。'+
     '<b>与卢先生十二宫不是一套</b>：十二宫按 12 进制主魂落 1–12 宫、配「金刚手／服务官／量子共振」等天赋；'+
     '九宫只按 9 型归类，两套编号不互绑、不互相替补。'+
-    '12 进制主魂 → 九宫位的归数：<code>((主魂−1) mod 9)+1</code>，即 1–9→1–9、10→1、11→2、12→3（数不过九）。</p>';
+    '12 进制主魂 → 九宫位的归数：<code>((主魂−1) mod 9)+1</code>，即 1–9→1–9、10→1、11→2、12→3（数不过九）。'+
+    '<b>本盘只排第一阶层（核心团）</b>，第 2 阶层起不做宫位排盘。</p>';
   const rows=[];
   for(let k=1;k<=9;k++){
-    const t=NINE[k],col="NINE_INK";
+    const t=NINE[k];
     const isHit=(k===hit);
     rows.push('<tr'+(isHit?' style="background:#fdf0ee"':'')+'>'+
       '<td style="white-space:nowrap"><b style="color:'+(isHit?"#b0392f":"#2b3440")+'">九宫 '+k+'</b>'+
@@ -1458,11 +1452,10 @@ function renderNineDict(){
   }
   d.innerHTML=head+
     '<table><thead><tr><th>九宫</th><th>卦·五行·方位</th><th>型名</th><th>优点</th><th>盲点</th>'+
-    '<th>功课</th><th>适配岗位</th><th>第'+L+'层</th></tr></thead><tbody>'+rows.join("")+'</tbody></table>'+
-    '<div class="small" style="margin-top:8px">核心层 '+coreN+' 人 = 9 型 × '+cnt.m+' 团 ⇒ <b>每型 '+cnt.m+' 人</b>；'+
-    '第 '+L+' 阶层 '+cnt.tot+' 人 = 9 × '+cnt.q+(cnt.r?(' + '+cnt.r):'')+' ⇒ 每型 '+cnt.q+' 人'+
-    (cnt.r?('，余数按洛书数序 1→9 补齐前 '+cnt.r+' 型'):'（整除）')+'。'+
-    '九型是「人」的属性，不随阶层变；阶层只改人数分配。</div>';
+    '<th>功课</th><th>适配岗位</th><th>核心层人数</th></tr></thead><tbody>'+rows.join("")+'</tbody></table>'+
+    '<div class="small" style="margin-top:8px">核心层 '+coreN+' 人 = 9 型 × '+cnt.m+' 团 ⇒ <b>每型 '+cnt.m+' 人</b>'+
+    (cnt.r?('（余 '+cnt.r+' 型各 +1）'):'（整除）')+'。'+
+    '九型是「人」的属性，不随阶层变；本盘只排核心团，后续阶层不做宫位排盘。</div>';
 }
 
 /* ---------- 5) 八模式八维雷达 ---------- */
@@ -1795,7 +1788,8 @@ function initUI(){
     "逐例：358→8、37101→10、29112→11、39123→12、<b>1291121→11</b>、<b>0937101→10</b>、02114→4（路线 B）。"+
     "<b>为何废弃「取第 3、4 位」</b>：那个读法只在无辅魂时与结构等价，而 1900–2101 有 54.4% 的日子会升出辅魂；全区间实测 7,305 天（9.90%）错位，且 10/11/12 三档几乎全被吞成末位 —— 十二宫的高位宫会系统性缺人。"+
     "阳格算法 yangCalc 与生命周期（男阳 11.9 / 阴 9.7，女相反，换魂 2.3 年）同源移植。"+
-    "层人数<b>不再一律取 12 的整数倍</b>（老师 12-07 晚订正）：核心层人数由各模式自己的算法给出——Searl 模式是 3 阶 9 人 × m 团（十八罗汉 = 9×2 = 18），明锜·同心同德（B12）与胖东来（A005901 首层 c₁=12）的数列里本来就有 12 人；B13/B14 是 φ/δ 梯度族。十二宫只按真实层人数做 c÷12 取整 + 余数落宫，不再反向强制层人数去凑 12。"
+    "层人数<b>不再一律取 12 的整数倍</b>：核心人数由各模式自己的算法或公开编制给出——Searl 模式是 3 阶 9 人 × m 团（十八罗汉 = 9×2 = 18），明锜·同心同德（B12）与胖东来（A005901 首层 c₁=12）的数列里本来就有 12 人。六角模式首项是中心 1、Schauberger 首项是采样点数，<b>都不能当核心人数</b>，故核心编制一律读各模式的 <code>core</code> 声明（华为 7 = 6+1、海底捞 12、小米 12）。"+
+    "<b>排盘只服务第一阶层（老师 12-07 追加）</b>：九宫／十二宫只给<b>核心团</b>定位，<b>第 2 阶层起不再排盘</b>、不再按 12 或 9 均分——后续阶层的人数只归 ⑦ 招人规划器，不再硬塞进宫位。"+
     "<b>定位体系随核心团阶数切换（老师 12-07）</b>：核心团＝Searl 3 阶幻方（9 人/团，如十八罗汉 18 = 9×2）时，定位改走<b>传统洛书九宫 · 9 型人格</b>（坎坤震巽中乾兑艮离，幻和 15 = Searl 线值 15），不再套 12 进制十二宫；其余模式仍用十二宫。两套编号不互绑，九型只做人格归类、不替代十二宫天赋字典。"+
     "<b>功能天赋替补</b>：老师 12-06 口径——某宫找不到主魂恰好对应的人（如无 39123 → 宫 12），可找功能天赋最接近者代替。天赋名目前仅宫 11=情感指令、宫 12=量子共振有老师给定，其余宫留空待定义；替补一律标「非主魂匹配」，是否可接受由老师人工裁定，页面不自动判定相似度。<br>"+
     "<b>天赋证据链（ima 卢先生经典语录资料包，2026-12-06 检索）</b>：宫 12＝量子共振 — 《排调养等底层基础知识.pdf》原文「情绪体矩阵需要『心≈3/6/12』量子共振+纠缠」；另有答疑「3（心）是量子共振点对点（定中生慧）」，那是九宫格 1–9 数字层，与本项目十二宫 1–12 编号层不同，不混用。宫 11＝情感指令为老师口述给定，资料库检索未见逐字原文，如实标注。「急中生智」资料原文归 9（膀胱）「导入觉知+空性」，释义为「松果体接入以太、快速妥善处理事件的能力构建」，可作替补判断的参考术语，但本页不把它绑定宫号。<br>"+
@@ -1920,11 +1914,11 @@ function runPalace(){
       const p=palaceOf(yang,main,r.up.length);palace=p.palace;why=p.why;
     }
     const layer2=syncLayer2(),LL=layerL();
-    const P0=palaceSourceModel(),coreN=(P0.m&&P0.m.c&&P0.m.c[0])||12;
+    const P0=palaceSourceModel(),coreN=coreOfMode();
     PALACE={yang:yang,main:main,phase:phase,palace:palace,why:why,layer2:layer2,layerL:LL,combos:combo,coreN:coreN};
     const sys=palaceSystem(coreN);
-    const mod=layer2%12,l2=mod===0?12:mod;
-    const nk=palace?nineOf(palace):0, ncnt=nineCounts(coreN,layer2);
+    const nk=palace?nineOf(palace):0, ncnt=nineCounts(coreN);
+    const full=(coreN%12===0),per=full?Math.round(coreN/12):0;
     document.getElementById("palaceKV").innerHTML=
       '<div class="k">阳格</div><div class="v">'+yang+'</div>'+
       '<div class="k">主魂</div><div class="v">'+main+'</div>'+
@@ -1932,19 +1926,15 @@ function runPalace(){
       (sys==="nine"
         ? '<div class="k">定位体系</div><div class="v">传统洛书九宫 · 9 型（核心团＝3 阶 9 人/团）</div>'+
           '<div class="k">九宫位（归数）</div><div class="v">'+(nk?("九宫 "+nk+" · "+NINE[nk].name+"（主魂 "+palace+" → 归数 "+nk+"）"):"主魂不可归数")+'</div>'+
-          '<div class="k">第'+LL+'层人数 / 九宫均分</div><div class="v">'+layer2+' = 9 × '+ncnt.q+(ncnt.r?(" + "+ncnt.r):"")+
-            ' → 每型 '+ncnt.q+' 人'+(ncnt.r?('，前 '+ncnt.r+' 型各 +1'):'（整除，无余数）')+'</div>'
+          '<div class="k">核心团编制</div><div class="v">'+coreN+' 人 = 9 × '+ncnt.m+' 团 ⇒ 每型 '+ncnt.m+' 人'+(ncnt.r?('（另 '+ncnt.r+' 型各 +1）'):'（整除）')+'</div>'
         : '<div class="k">核心层宫位</div><div class="v">宫 '+palace+'</div>'+
-          '<div class="k">第'+LL+'层人数 / 落宫</div><div class="v">'+(mod===0?
-          layer2+' = 12 × '+Math.round(layer2/12)+' → 每宫 '+Math.round(layer2/12)+' 人（整除，无余数）':
-          layer2+' mod 12 = '+mod+' → 宫 '+l2)+'</div>');
+          '<div class="k">核心团编制</div><div class="v">'+coreN+' 人'+(full?('（12 宫各 '+per+' 人）'):('（12 宫中最多占 '+Math.min(coreN,12)+' 宫）'))+'</div>');
     document.getElementById("capPalace").textContent=sys==="nine"
       ? (CASES[CUR].name+" · 核心 "+coreN+" 人 = 九宫 9 型 × "+ncnt.m+" 团（每型 "+ncnt.m+" 人）；主魂 "+palace+
-         " 按 12 进制算出后归数到九宫 "+nk+"（((主魂−1) mod 9)+1，10→1 / 11→2 / 12→3）；第 "+LL+" 阶层 "+layer2+
-         " 人按 9 均分（每型 "+ncnt.q+" 人"+(ncnt.r?("，前 "+ncnt.r+" 型各 +1"):"")+"）。红框=本命格，不作十二宫解读。")
-      : (CASES[CUR].name+" · 核心 "+coreN+" 人按主魂（12 进制·结构层 = ds(合计)）落宫；第 "+LL+" 阶层人数 "+(mod===0?
-        "= 12 × "+Math.round(layer2/12)+"，十二宫各 "+Math.round(layer2/12)+" 人（整除，落点整齐）":
-        "按总数 mod 12 = "+mod+" → 宫 "+l2)+"（该模式按自身层人数，未做 12 人组量化）。红框=核心层，蓝框=余数落宫，琥珀框=功能天赋替补（非主魂匹配）。");
+         " 按 12 进制算出后归数到九宫 "+nk+"（((主魂−1) mod 9)+1，10→1 / 11→2 / 12→3）。只排第一阶层（核心团），第 2 阶层起不排盘。红框=本命格，不作十二宫解读。")
+      : (CASES[CUR].name+" · 核心 "+coreN+" 人按主魂（12 进制·结构层 = ds(合计)）落宫"+
+        (full?("，12 宫各 "+per+" 人"):("，12 宫中最多占 "+Math.min(coreN,12)+" 宫"))+
+        "。只排第一阶层（核心团），第 2 阶层起不排盘，各阶层人数见 ⑦ 招人规划器。红框=本命宫，琥珀框=功能天赋替补（非主魂匹配）。");
     document.getElementById("palaceTable").innerHTML=
       '<table><thead><tr><th>示例格 / 阳格</th><th>主魂</th><th>宫位</th><th>依据</th></tr></thead><tbody>'+
       '<tr><td>358</td><td>8</td><td>8</td><td>链 [35]，单段 ⇒ 主魂=末位 8</td></tr>'+
@@ -2327,8 +2317,8 @@ function renderPlannerAll(){renderPlanner();syncLayer2();}
 
 /* 定位体系切换（老师 12-07）：核心团 3 阶幻方 ⇒ 洛书九宫 9 型；其余 ⇒ 十二宫 12 进制。
    两套画布与两套字典互斥显示，避免「18 人硬塞 12 宫」的错位。 */
-const PALACE_TITLE_12='十二宫盘 · 核心层天赋定位 + 第 N 阶层家人按宫落位（人数按各模式层结构：Searl 子阶幻方团 n²×m / 本模式数列）';
-const PALACE_TITLE_9='洛书九宫盘 · 9 型人格定位（核心团＝Searl 3 阶幻方 9 人/团，每型 m 人）+ 第 N 阶层按九宫均分';
+const PALACE_TITLE_12='十二宫盘 · 核心层天赋定位（只排第一阶层 · 第 2 阶层起不排盘）';
+const PALACE_TITLE_9='洛书九宫盘 · 9 型人格定位（核心团＝Searl 3 阶 9 人/团，每型 m 人；只排第一阶层）';
 function renderPalace(){
   const sys=palaceSystem();
   const nine=(sys==="nine");
