@@ -108,7 +108,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--accent);margin-top:6
       <div class="fld" style="margin-top:8px"><label>公历生日</label><input type="date" id="birth" value="2012-12-21"></div>
       <div class="row2">
         <div class="fld"><label>性别</label><select id="gender"><option value="male">男</option><option value="female">女</option></select></div>
-        <div class="fld"><label>时辰</label><select id="shichen"><option>巳时</option><option>子时</option><option>午时</option><option>寅时</option><option>卯时</option><option>申时</option><option>酉时</option><option>亥时</option><option>辰时</option><option>戌时</option><option>丑时</option><option>未时</option><option>未知时辰</option></select></div>
+        <div class="fld"><label>时辰</label><select id="shichen"><option>巳时</option><option>子时</option><option>前子时</option><option>后子时</option><option>午时</option><option>寅时</option><option>卯时</option><option>申时</option><option>酉时</option><option>亥时</option><option>辰时</option><option>戌时</option><option>丑时</option><option>未时</option><option>未知时辰</option></select></div>
       </div>
       <div class="row2">
         <div class="fld"><label>第 <select id="layerPick" title="这一栏算第几阶层的人数，可改成 1/2/3/4…" style="display:inline-block;width:auto;padding:1px 5px;font-size:12px;font-weight:600;vertical-align:baseline"></select> 阶层 · 家人总数</label>
@@ -130,6 +130,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--accent);margin-top:6
         <button class="btn" id="btnSubClear">清除该宫替补</button>
       </div>
       <div class="kv" id="palaceKV" style="margin-top:8px"></div>
+      <div id="gridCombos"></div>
     </div>
     <div class="card">
       <h2>④ 透明账本</h2>
@@ -168,7 +169,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--accent);margin-top:6
     </div>
 
     <div class="chartbox">
-      <h3>十二宫盘 · 核心层天赋定位 + 第 2 层余数落宫</h3>
+      <h3>十二宫盘 · 核心层天赋定位 + 第 N 层人数落位（12 的倍数 ⇒ 每宫均分）</h3>
       <p class="cap" id="capPalace"></p>
       <canvas id="cvPalace"></canvas>
       <div id="palaceTable"></div>
@@ -179,7 +180,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--accent);margin-top:6
       <h2>⑤ 动态招人规划器 · 招人数 → 推荐阶层 → 股权联动</h2>
       <div class="row2">
         <div class="fld"><label>当前算法（统一在 ⑦ 选择）</label><div class="kv" id="plAlgoTag" style="margin-top:0"></div></div>
-        <div class="fld"><label>实际招人数 N</label><input type="number" id="plN" value="561" min="1" step="1"></div>
+        <div class="fld"><label>实际招人数 N</label><input type="number" id="plN" value="540" min="1" step="1"></div>
       </div>
       <div class="row2">
         <div class="fld"><label>幂指数 α</label><input type="range" id="plAlpha" min="0" max="3" step="0.05" value="2"><b id="plAlphaV">2.00</b></div>
@@ -507,16 +508,16 @@ const CASES={
      proof:"design" 表示自创设计，不是真实企业数据。 */
   mingqi_b12:{
     name:"明锜 · 同心同德",algo:"b12",core:12,proof:"design",
-    map:"<b>自创模式</b>：B12 同心均衡 —— 12 人治理核（A005901 的 12 人不变）+ 其余 N−12 人在 n−1 层尽量均分 + 幂律权重 w_j=1−(1−s)(j/(n−1))^α。<b>固定膝点 s=0.29 / α=0.25</b>：顶/底人均 3.45 倍，八维最弱维 0.7084（集中度 0.80 的数学硬边界下已近满）。",
+    map:"<b>自创模式</b>：B12 同心均衡 —— 12 人治理核（A005901 的 12 人不变）+ 其余 N−12 人在 n−1 层尽量均分 + 幂律权重 w_j=1−(1−s)(j/(n−1))^α。<b>固定膝点 s=0.29 / α=0.25</b>：顶/底人均 3.45 倍，八维最弱维 0.7073（集中度 0.80 的数学硬边界下已近满）。",
     facts:"这是<b>制度设计</b>，不是真实企业数据：收入只差 3.45 倍这一档，其余差别落在责任、决策、成长；文化侧补「共愿 + 跨级建议 + 基层提案」三条。",
-    build(){const m=b12Model(561,12,0.29,0.25);
+    build(){const m=b12Model(540,12,0.29,0.25);
       m.extra.scale="层人均相对权重";m.extra.source="明锜 · 自创模式（B12 膝点 s=0.29 / α=0.25）";return m;}
   },
   mingqi_b13:{
     name:"明锜 · 黄金自洽",algo:"b13",core:12,proof:"design",
     map:"<b>自创模式</b>：B13 黄金自相似（OEIS A000045，φ=1.6182）—— 人数 ∝ φ^λj、权重 = φ^−λj，<b>同一个 λ 同时管两头</b>，于是 c_j·w_j ≈ 常数：每层总份额近似相等。λ=0.21。",
-    facts:"自创设计：适合「层级分明、但每层总额公平」的组织；代价是人数曲线也被 φ 拉开，层级对称与公平性下降（八维最弱维 0.640）。",
-    build(){const P=(1+Math.sqrt(5))/2,lam=0.21,N=561,n=12,core=12,rem=N-core;
+    facts:"自创设计：适合「层级分明、但每层总额公平」的组织；代价是人数曲线也被 φ 拉开，层级对称与公平性下降（八维最弱维 0.641）。",
+    build(){const P=(1+Math.sqrt(5))/2,lam=0.21,N=540,n=12,core=12,rem=N-core;
       const raw=Array.from({length:n-1},(_,j)=>Math.pow(P,lam*j));
       const c=[core].concat(scaleTo(raw,rem));
       const w=Array.from({length:n},(_,j)=>Math.pow(P,-lam*j));
@@ -528,7 +529,7 @@ const CASES={
     name:"明锜 · 白银承接",algo:"b14",core:12,proof:"design",
     map:"<b>自创模式</b>：B14 白银递降（OEIS A000129，δ=1+√2=2.4142）—— 与 B13 同一守恒式但更陡，<b>适合层数少</b>的组织。λ=0.12。",
     facts:"自创设计：12 层时顶/底会拉到百倍以上，层级对称明显下降（八维最弱维 0.628）；≤6 层时才顺，层多不宜。",
-    build(){const Dv=1+Math.sqrt(2),lam=0.12,N=561,n=12,core=12,rem=N-core;
+    build(){const Dv=1+Math.sqrt(2),lam=0.12,N=540,n=12,core=12,rem=N-core;
       const raw=Array.from({length:n-1},(_,j)=>Math.pow(Dv,lam*j));
       const c=[core].concat(scaleTo(raw,rem));
       const w=Array.from({length:n},(_,j)=>Math.pow(Dv,-lam*j));
@@ -539,8 +540,8 @@ const CASES={
   mingqi_b15:{
     name:"明锜 · 调和共济",algo:"b15",core:12,proof:"design",
     map:"<b>自创模式</b>：B15 调和阶梯（OEIS A001008，调和数 H_n 的分子）—— 权重 w_j=(j+1)^(−κ)、人数近均分，是「底重顶轻」的经典形态（κ=1 即 1/j 阶梯）。κ=0.50。",
-    facts:"自创设计：适合强调基层保障、相邻层差距均匀的组织；八维最弱维 0.685，介于 B12 与 B13 之间。",
-    build(){const kap=0.50,N=561,n=12;
+    facts:"自创设计：适合强调基层保障、相邻层差距均匀的组织；八维最弱维 0.684，介于 B12 与 B13 之间。",
+    build(){const kap=0.50,N=540,n=12;
       const c=b12Counts(N,n),w=Array.from({length:n},(_,j)=>Math.pow(j+1,-kap));
       const tier=c.map((x,i)=>({label:"第"+(i+1)+"层("+x+"人)",c:x,w:w[i],wealth:x*w[i]}));
       const m=pack(c,w,tier,{fam:"b15",N:N,n:n,kap:kap});
@@ -579,6 +580,93 @@ function yangCalcJS(y,m,d){
   }
   const parts=addNew(up.concat(ivs,[main]),main);
   return {yang:parts.map(String).join(""),po:po,up:up,route:"A"};
+}
+
+/* ---------- 农历表 + 阴格：与「慈海九宫格_即时解读.html」逐字同源 ----------
+   阳格 = yangCalcJS(公历生日)。
+   阴格 = 先把公历转农历，再把【农历年月日】当生日跑同一套阳格算法；
+          原引擎 yin_calc 就是这样，且闰月不加前缀（lunarcalendar.month 恒正，原判据恒假）。
+   子时 = 原书口径：前子时换日 +1 天、后子时（含泛指「子时」）换日 −1 天；
+          当天与换日各出阴阳两格 ⇒ 子时 4 格，非子时 2 格。 */
+var B36="0123456789abcdefghijklmnopqrstuvwxyz";
+var LUNAR_TAB={y0:1899,n:2499,s:"c0u10t20u30t40t50u60t70u80u81t90ua0ub0tc0u10t20u30t40t50u60t70u80t90ua0ub0uc0t10u20t30u40t50t60u70t80u90ta0ub0uc0u10t20u30t40u50t51t60u70t80t90ua0ub0tc0u10u20u30t40u50t60t70u80t90ta0ub0uc0t10u20u30t40u50u60t70t80u90ta0ub0tc0u10t20u30u40t41u50t60u70t80u90ta0ub0tc0u10t20u30t40u50t60u70u80t90ua0tb0uc0t10u20t30t40u50u60t70u80t90ua0ub0tc0u10t20u21t30t40u50t60u70t80u90ua0ub0tc0u10t20u30t40t50u60t70u80t90ua0ub0uc0t10u20t30u40t50t60u61t70t80u90ua0tb0uc0u10u20t30u40t50t60u70t80t90ua0ub0tc0u10u20u30t40u50t60t70u80t90ta0ub0tc0u10u20u30t40u50t51u60t70u80t90ta0ub0tc0u10u20t30u40u50t60u70t80u90ta0ub0tc0t10u20u30t40u50t60u70u80t90ua0tb0uc0t10u20t21t30u40t50u60u70t80u90ua0tb0uc0t10u20t30t40u50t60u70t80u90ua0tb0uc0u10t20u30t40t50u60t70t71u80u90ta0ub0uc0u10t20u30t40t50u60t70t80u90ta0ub0uc0u10u20t30u40t50t60u70t80t90ua0tb0uc0u10u20t30u40u50t51t60u70t80t90ua0tb0uc0u10t20u30u40t50u60t70u80t90ta0ub0tc0u10t20u30u40t50u60u70t80u90ta0ub0tc0t10u20t30u40t41u50u60t70u80u90ta0ub0tc0u10t20t30u40t50u60t70u80u90ta0ub0uc0t10u20t30t40u50t60u70t80u90ta0ub0uc0u10t20u21t30t40u50t60t70u80t90ua0ub0uc0u10t20u30t40t50u60t70t80u90ta0ub0uc0u10t20u30u40t50t60u61t70t80u90ta0ub0uc0t10u20u30t40u50t60u70t80t90ua0tb0uc0t10u20u30u40t50u60t70u80t90ta0ub0tc0u10t20u30u40t50u51u60t70u80t90ua0tb0tc0u10t20u30t40u50u60t70u80t90ua0ub0tc0u10t20t30u40t50u60t70u80u90ta0ub0uc0t10u20t30t31u40t50t60u70u80t90ua0ub0uc0t10u20t30t40u50t60t70u80t90ua0ub0uc0t10u20u30t40t50u60t70t71u80t90ua0ub0tc0u10u20u30t40t50u60t70t80u90ta0ub0tc0u10u20u30t40u50t60u70t80t90ua0tb0uc0t10u20u30t40u50u60t61u70t80t90ua0tb0uc0t10u20t30u40u50t60u70t80u90ta0ub0tc0u10t20u30t40u50t60u70u80t90ua0tb0uc0t10u20t30u40t41u50t60u70t80u90ua0tb0uc0u10t20t30u40t50t60u70t80u90ua0ub0tc0u10u20t30t40u50t60t70u80t90ua0ub0tc0u10u20u21t30t40u50t60t70u80t90ua0tb0uc0u10u20t30u40t50u60t70t80u90ta0ub0tc0u10u20t30u40u50t60u70t71t80u90ta0ub0tc0u10t20u30u40t50u60u70t80t90ua0tb0uc0t10u20t30u40u50t60u70t80u90ta0ub0tc0u10t20u30t40u50t51u60t70u80u90ta0ub0tc0u10t20u30t40t50u60u70t80u90ua0tb0uc0t10u20t30u40t50t60u70t80u90ua0tb0uc0u10t20u30t31u40t50t60u70t80u90ta0ub0uc0u10t20u30t40u50t60t70u80t90ua0tb0uc0u10u20t30u40t50u60t70t80u81t90ua0tb0uc0t10u20u30u40t50u60t70t80u90ta0ub0tc0u10t20u30u40t50u60t70u80t90ua0tb0uc0t10u20t30u40t50u60u61t70u80t90ua0tb0uc0t10u20t30u40t50u60t70u80u90ta0ub0tc0u10t20u30t40t50u60t70u80u90ta0ub0uc0t10u20t30u40t41t50u60t70u80t90ua0ub0uc0t10u20t30u40t50t60u70t80u90ta0ub0uc0u10t20u30t40u50t60t70u80t90ta0ub0uc0t10u20u30u31t40u50t60t70u80t90ta0ub0uc0t10u20u30t40u50u60t70t80u90ta0ub0tc0u10t20u30t40u50u60t70u71t80u90ta0ub0tc0u10t20u30t40u50t60u70u80t90ua0tb0uc0t10u20t30t40u50t60u70u80t90ua0ub0tc0u10t20u30t40t50u51t60u70t80u90ua0ub0tc0u10t20u30t40t50u60t70u80t90ua0ub0tc0u10u20t30u40t50t60u70t80t90ua0ub0tc0u10u20u30t40u41t50t60u70t80t90ua0ub0tc0u10u20u30t40u50t60t70u80t90ta0ub0tc0u10u20u30t40u50t60u70t80u81t90ta0ub0tc0u10u20t30u40u50t60u70t80u90ta0ub0tc0t10u20t30u40u50t60u70u80t90ua0tb0uc0t10u20t30t40u50t60u61u70t80u90ua0tb0uc0t10u20t30t40u50t60u70t80u90ua0tb0uc0u10t20u30t40t50u60t70t80u90ua0tb0uc0u10u20t30u40t41t50u60t70t80u90ta0ub0uc0u10u20t30u40t50t60u70t80t90ua0tb0uc0u10u20t30u40u50t60t70u80t90ta0ua1tb0uc0u10t20u30u40t50u60t70u80t90ta0ub0tc0u10t20u30u40t50u60u70t80u90ta0ub0tc0t10u20t30u40t50u60u61t70u80u90ta0ub0tc0t10u20t30u40t50u60t70u80u90ta0ub0uc0t10u20t30t40u50t60u70t80u90ta0ub0uc0u10t20u30t40t50u51t60t70u80t90ua0ub0uc0u10t20u30t40t50u60t70t80u90ta0ub0uc0u10t20u30u40t50t60u70t80t90ua0tb0uc0u10t20u30u31t40u50t60u70t80t90ua0tb0uc0t10u20u30u40t50u60t70u80t90ta0ub0tc0u10t20u30u40t50u60t70u80u81t90ta0ub0tc0u10t20u30t40u50u60t70u80t90ua0ub0tc0t10u20t30u40t50u60t70u80u90ta0ub0uc0t10u20t30t40u50t51t60u70u80t90ua0ub0tc0u10u20t30t40u50t60t70u80t90ua0ub0uc0t10u20u30t40t50u60t70t80u90ta0ub0uc0t10u20u30t40u41t50u60t70t80u90ta0ub0tc0u10u20u30t40u50t60u70t80t90ua0tb0uc0t10u20u30t40u50u60t70u80t90ta0ub0tc0u10t20u21t30u40u50t60u70t80u90ta0ub0tc0u10t20u30t40u50t60u70u80t90ua0tb0uc0t10u20t30u40t50u60t70u71t80u90ua0tb0uc0u10t20t30u40t50t60u70t80u90ua0ub0tc0u10u20t30t40u50t60t70u80t90ua0ub0tc0u10u20u30t40t50u51t60t70u80t90ua0tb0uc0u10u20t30u40t50u60t70t80u90ta0ub0tc0u10u20t30u40u50t60u70t80t90ua0tb0uc0t10u20t30u40u41t50u60t70u80t90ua0tb0uc0t10u20t30u40t50u60u70t80u90ta0ub0tc0u10t20u30t40u50t60u70t80u90u91ta0ub0tc0u10t20u30t40t50u60t70u80u90ua0tb0uc0t10u20t30u40t50t60u70t80u90ua0tb0uc0u10t20u30t40u50t60t61u70t80u90ta0ub0uc0u10t20u30t40u50t60t70u80t90ua0tb0uc0u10u20t30u40t50u60t70t80u90ta0tb0uc0u10t20u30u40u41t50u60t70t80u90ta0ub0tc0u10t20u30u40t50u60t70u80t90ua0tb0uc0t10u20t30u40t50u60u70t80u90ta0ub0tc0u10t20u21t30t40u50u60t70u80u90ta0ub0tc0u10t20u30t40t50u60t70u80u90ta0ub0uc0t10u20t30u40t50t60u61t70u80t90ua0ub0uc0t10u20t30u40t50t60u70t80t90ua0ub0uc0t10u20u30t40u50t60t70u80t90ta0ub0uc0t10u20u30u40t50u51t60t70u80t90ta0ub0uc0t10u20u30t40u50t60u70t80u90ta0tb0uc0u10t20u30t40u50u60t70u80t90ua0tb0uc0t10t20u30u31t40u50t60u70u80t90ua0tb0uc0t10u20t30t40u50t60u70u80t90ua0ub0tc0u10t20u30t40t50u60t70u80t90ua0ub0ub1tc0u10t20u30t40t50u60t70u80t90ua0ub0tc0u10u20t30u40t50t60u70t80t90ua0ub0tc0u10u20u30t40u50t60t61u70t80t90ua0tb0uc0u10u20u30t40u50t60t70u80t90ta0ub0tc0u10u20u30t40u50t60u70t80u90ta0tb0uc0t10u20u30t40u50u51t60u70t80u90ta0ub0tc0t10u20t30u40u50t60u70t80u90ua0tb0uc0t10t20u30t40u50t60u70u80t90ua0ub0tc0u10t20u21t30t40u50t60u70t80u90ua0tb0uc0u10t20u30t40t50u60t70t80u90ua0tb0uc0u10u20t30u40t50t60u70t71t80u90ta0ub0uc0u10u20t30u40t50t60u70t80t90ua0tb0uc0u10u20t30u40t50u60t70u80t90ta0ub0tc0u10u20t30u40u50t51u60t70u80t90ta0ub0tc0u10t20u30u40t50u60u70t80u90ta0tb0uc0t10u20t30u40t50u60u70t80u90ua0tb0uc0t10t20u30t31u40t50u60t70u80u90ta0ub0uc0t10u20t30t40u50t60t70u80u90ta0ub0uc0u10t20u30t40t50u60t70t80u81t90ua0ub0uc0u10t20u30t40t50u60t70t80u90ta0ub0uc0u10t20u30u40t50t60u70t80t90ua0tb0uc0u10t20u30u40t50u60t61u70t80t90ua0tb0uc0t10u20u30u40t50u60t70u80t90ta0ub0tc0u10t20u30u40t50u60t70u80u90ta0tb0uc0t10u20t30u40t41u50t60u70u80t90ua0ub0tc0t10u20t30u40t50u60t70u80t90ua0ub0uc0t10u20t30t40u50t60t70u80t90ua0ub0uc0t10u20u30t31t40u50t60t70u80t90ua0ub0uc0t10u20u30t40t50u60t70t80u90ta0ub0uc0t10u20u30t40u50t60u70t71t80u90ta0ub0tc0u10u20u30t40u50t60u70t80t90ua0tb0uc0t10u20u30t40u50u60t70u80t90ta0ub0tc0u10t20u30t40u50u51t60u70t80u90ta0ub0tc0u10t20u30t40u50t60u70u80t90ua0tb0uc0t10u20t30u40t50t60u70u80t90ua0ub0tc0u10t20u30t40u41t50t60u70t80u90ua0ub0tc0u10t20u30t40u50t60t70u80t90ua0ub0tc0u10u20t30u40t50u60t70t80u81t90ua0tb0uc0u10u20t30u40t50u60t70t80u90ta0ub0tc0u10u20t30u40u50t60u70t80t90ua0tb0uc0t10u20t30u40u50t60u61t70u80t90ua0tb0uc0t10u20t30u40t50u60u70t80u90ta0ub0tc0u10t20u30t40u50t60u70t80u90ua0tb0uc0t10u20t30u40t41t50u60t70u80u90ua0tb0uc0t10u20t30u40t50t60u70t80u90ua0tb0uc0u10t20u30t40u50t60t70u80t90ua0tb0uc0u10u20t30u31t40u50t60t70u80t90ta0ub0uc0u10t20u30u40t50u60t70t80u90ta0tb0uc0u10t20u30u40u50t60t70u71t80u90ta0tb0uc0u10t20u30u40t50u60t70u80t90ua0tb0uc0t10u20t30u40t50u60u70t80u90ta0ub0tc0u10t20u30t40t50u51u60t70u80u90ta0ub0tc0u10t20u30t40t50u60t70u80u90ta0ub0uc0t10u20t30u40t50t60u70t80u90ta0ub0uc0u10t20u30t40u41t50t60u70t80t90ua0ub0uc0t10u20u30t40u50t60t70u80t90ta0ub0uc0t10u20u30u40t50u60t70t80u81t90ta0ub0uc0t10u20u30t40u50t60u70t80u90ta0tb0uc0t10u20u30t40u50u60t70u80t90ua0tb0uc0t10t20u30u40t50u60t61u70u80t90ua0tb0uc0t10t20u30t40u50t60u70u80t90ua0ub0tc0u10t20u30t40t50u60t70u80t90ua0ub0uc0t10u20t30u40t41t50u60t70t80u90ua0ub0tc0u10u20t30u40t50t60u70t80t90ua0ub0tc0u10u20u30t40u50t60t70t80u90ta0ub0tc0u10u20u21t30u40u50t60t70u80t90ta0ub0tc0u10u20u30t40u50t60u70t80u90ta0tb0uc0t10u20u30t40u50u60t70u71t80u90ta0tb0c"};
+var LUN={start:[],ly:[],lm:[],leap:[],ok:false,total:0};
+(function(){
+  var s=LUNAR_TAB.s,n=LUNAR_TAB.n,ly=LUNAR_TAB.y0,cur=0;
+  LUN.start=new Array(n);LUN.ly=new Array(n);LUN.lm=new Array(n);LUN.leap=new Array(n);
+  for(var i=0;i<n;i++){
+    var mo=B36.indexOf(s.charAt(i*3)),lp=s.charAt(i*3+1)==="1",len=B36.indexOf(s.charAt(i*3+2));
+    if(i>0&&mo===1&&!lp)ly+=1;
+    LUN.start[i]=cur;LUN.ly[i]=ly;LUN.lm[i]=mo;LUN.leap[i]=lp;cur+=len;
+  }
+  LUN.total=cur;LUN.ok=true;
+})();
+function ordJS(y,m,d){return Math.round((Date.UTC(y,m-1,d)-Date.UTC(1900,0,1))/86400000);}
+function solar2lunarJS(y,m,d){
+  if(!LUN.ok)return null;
+  var o=ordJS(y,m,d);
+  if(o<0||o>=LUN.total)return null;
+  var lo=0,hi=LUN.start.length-1,idx=0;
+  while(lo<=hi){var mid=(lo+hi)>>1;if(LUN.start[mid]<=o){idx=mid;lo=mid+1;}else hi=mid-1;}
+  return {y:LUN.ly[idx],m:LUN.lm[idx],d:o-LUN.start[idx]+1,leap:LUN.leap[idx]};
+}
+function yinCalcJS(y,m,d){
+  var lu=solar2lunarJS(y,m,d);
+  if(!lu)return {grid:"0",po:[],lu:null};
+  var po=String(lu.y).split("").map(Number)
+    .concat(String(lu.m).padStart(2,"0").split("").map(Number))
+    .concat(String(lu.d).padStart(2,"0").split("").map(Number));
+  return {grid:yangCalcJS(lu.y,lu.m,lu.d).yang,po:po,lu:lu};
+}
+function addDaysJS(o,n){
+  var dt=new Date(Date.UTC(o.y,o.m-1,o.d)+n*86400000);
+  return {y:dt.getUTCFullYear(),m:dt.getUTCMonth()+1,d:dt.getUTCDate()};
+}
+function zishiShiftJS(sc){
+  var s=sc==null?"":String(sc);
+  if(s.indexOf("子时")<0)return {isZishi:false,shift:0,label:"非子时：不换日"};
+  if(s.indexOf("前子时")>=0)return {isZishi:true,shift:1,label:"前子时（23:00–24:00）→ 另一套取后一天（+1）"};
+  if(s==="子时")return {isZishi:true,shift:-1,label:"子时（泛指）→ 按后子时口径，另一套取前一天（−1）"};
+  return {isZishi:true,shift:-1,label:"后子时（00:00–01:00）→ 另一套取前一天（−1）"};
+}
+function pad2JS(v){return String(v).padStart(2,"0");}
+function dateStrJS(o){return o.y+"-"+pad2JS(o.m)+"-"+pad2JS(o.d);}
+/* 返回 {zishi:{...}, list:[{name,kind,tag,grid,basis,lu}]} */
+function gridCombosJS(y,m,d,sc){
+  var z=zishiShiftJS(sc),out=[];
+  function one(yy,mm,dd,tag){
+    var r=yangCalcJS(yy,mm,dd),ig=yinCalcJS(yy,mm,dd);
+    out.push({name:"阳格",kind:"阳",tag:tag,grid:r.yang,basis:"公历 "+dateStrJS({y:yy,m:mm,d:dd})});
+    out.push({name:"阴格",kind:"阴",tag:tag,grid:ig.grid,
+      basis:ig.lu?("农历 "+ig.lu.y+"-"+pad2JS(ig.lu.m)+"-"+pad2JS(ig.lu.d)):"农历超出表范围（1900–2100）"});
+  }
+  if(z.isZishi){
+    one(y,m,d,"当天");
+    var adj=addDaysJS({y:y,m:m,d:d},z.shift);
+    one(adj.y,adj.m,adj.d,z.shift>0?"换日 +1 天":"换日 −1 天");
+  }else{
+    one(y,m,d,"本日");
+  }
+  return {zishi:z,list:out};
+}
+function renderGridCombos(box){
+  var d=document.getElementById("gridCombos");if(!d)return;
+  if(!box||!box.list||!box.list.length){d.innerHTML="";return;}
+  var z=box.zishi,rows="";
+  for(var i=0;i<box.list.length;i++){
+    var t=box.list[i],ms=mainSoulOf(t.grid);
+    var col=t.kind==="阳"?"#b0392f":"#1d5fa8";
+    rows+="<tr><td style=\"white-space:nowrap;color:"+col+";font-weight:600\">"+t.name+
+      "<div class=\"small\" style=\"color:#6b7280;font-weight:400\">"+t.tag+"</div></td>"+
+      "<td style=\"font-family:ui-monospace,Consolas,monospace;font-size:14px;letter-spacing:1.5px\"><b>"+t.grid+"</b></td>"+
+      "<td class=\"small\">"+t.basis+"</td><td>"+ms+"</td></tr>";
+  }
+  d.innerHTML="<h3 style=\"margin:12px 0 4px\">九宫格 · 简易阴阳格数字组合（"+(z.isZishi?"子时 4 格":"非子时 2 格")+"）</h3>"+
+    "<p class=\"cap\" style=\"margin:0 0 6px\">原版算法：阳格＝公历生日跑 yangCalcJS；阴格＝公历换农历后，用<b>农历年月日</b>再跑同一套算法（闰月不加前缀）。"+
+    "串结构＝<b>辅魂 + 结构层 + 末位 + 追加</b>。"+z.label+"。"+(z.isZishi?"当天与换日各出阴阳两格。":"非子时只有阴阳两格。")+"</p>"+
+    "<table><thead><tr><th>格</th><th>数字组合</th><th>生辰依据</th><th>12 进制主魂</th></tr></thead><tbody>"+rows+"</tbody></table>"+
+    "<div class=\"small\" style=\"margin-top:6px\">落宫以<b>阳格·当天</b>的主魂为准；其余格为对照（阴格主魂＝该农历日期的阳格主魂，仅参考，不参与落宫）。"+
+    "子时换日方向按原书口径（前子时 +1 / 后子时 −1），与「慈海九宫格_即时解读.html」默认一致。</div>";
 }
 function lifeCycleJS(by,gender,nowYear){
   const P=gender==="male"?{y:11.9,i:9.7}:{y:9.7,i:11.9},T=2.3;
@@ -954,6 +1042,9 @@ function drawPalace(cv){
   const W=1120,H=452,x=hiDPI(cv,W,H);
   const core=PALACE.palace;
   const mod=((Math.floor(PALACE.layer2)%12)+12)%12;
+  /* 层人数为 12 的倍数时（老师 2026-12-07 口径）：这一层不是「余数落在某一宫」，
+     而是十二宫各 c/12 人 —— 此时不给单宫描框，改用每宫标注人数，否则十二宫永远框在宫 12。 */
+  const exact=(mod===0),perPalace=exact?Math.round(PALACE.layer2/12):0;
   const l2=mod===0?12:mod;
   const L=PALACE.layerL||2;   // 「第 N 阶层」的 N，可在左栏下拉里改
   const gx0=24,gy0=40,cw=140,ch=100,gap=10;
@@ -962,7 +1053,7 @@ function drawPalace(cv){
   for(let k=1;k<=12;k++){
     const col=(k-1)%4,row=Math.floor((k-1)/4);
     const X=gx0+col*(cw+gap),Y=gy0+row*(ch+gap);
-    const isCore=k===core,isL2=k===l2,sub=SUBS[k];
+    const isCore=k===core,isL2=(!exact)&&k===l2,sub=SUBS[k];
     x.fillStyle=sub?"#fff5e0":(isCore?"#fdeaea":(isL2?"#e8f0f8":"#f7f9fc"));
     x.fillRect(X,Y,cw,ch);
     x.strokeStyle=sub?"#b8860b":(isCore?"#b0392f":(isL2?"#2b5d8a":"#d9dee6"));
@@ -981,7 +1072,8 @@ function drawPalace(cv){
       x.font="9px Segoe UI,Microsoft YaHei,sans-serif";x.fillStyle="#9a7b2e";
       x.fillText("非主魂匹配",X+cw/2,Y+91);
     }else{
-      const marks=[];if(isCore)marks.push("核心层");if(isL2)marks.push("第"+L+"层");
+      const marks=[];if(isCore)marks.push("核心层");
+      if(exact)marks.push("第"+L+"层 "+perPalace+"人");else if(isL2)marks.push("第"+L+"层");
       if(marks.length){
         x.fillStyle=isCore?"#b0392f":"#2b5d8a";
         x.font="10.5px Segoe UI,Microsoft YaHei,sans-serif";
@@ -998,7 +1090,9 @@ function drawPalace(cv){
     "生命周期当前阶段："+(PALACE.phase||"—"),
     "核心层定位："+(PALACE.why||"—"),
     "第 "+L+" 层总人数："+fmtInt(PALACE.layer2),
-    "余数 = "+fmtInt(PALACE.layer2)+" mod 12 = "+mod+" → 宫 "+l2+(mod===0?"（整除归宫 12）":""),
+    (mod===0
+      ? "第 "+L+" 层 = 12 × "+Math.round(PALACE.layer2/12)+" → 每宫 "+Math.round(PALACE.layer2/12)+" 人（整除，无余数）"
+      : "余数 = "+fmtInt(PALACE.layer2)+" mod 12 = "+mod+" → 宫 "+l2),
     "",
     "口径示例（结构层 · 12 进制）：",
     "  358 → 8（链 35）；37101 → 10（链 37|10）",
@@ -1018,7 +1112,7 @@ function drawPalace(cv){
     x.fillText(String(ln).slice(0,68),tx,56+ii*22);
   });
   x.fillStyle="#5b6470";x.font="10.5px Segoe UI,Microsoft YaHei,sans-serif";
-  x.fillText("琥珀框 = 功能天赋替补（非主魂匹配），由老师人工判定最接近天赋；余数 0 归宫 12 待确认。",tx,H-12);
+  x.fillText("琥珀框 = 功能天赋替补（非主魂匹配），由老师人工判定最接近天赋；层人数为 12 的倍数时每宫人数相等，不再有「余数归宫」。",tx,H-12);
 }
 /* ---------- 5) 八模式六维雷达 ---------- */
 function dimsOf(m,key,tau){
@@ -1128,11 +1222,19 @@ function drawRadar(cv,models,dimsMap){
 const DIM8=["公平性","集中度","底层保障","结构稳健","岗位可控","层级对称","激励梯度","晋升平滑"];
 const B12_DIMS=DIM8;   // 兼容旧名
 
+/* 老师 2026-12-07：明锜·同心同德（含 B12 族）每层人数必须是 12 的整数倍。
+   原因：落宫是 mod 12，层人数不是 12 的倍数时，余数只是「除不尽的尾巴」，没有制度含义；
+   是 12 的倍数才意味着「每宫正好 c/12 人」，十二宫落点整齐可核。
+   做法：核心层固定 12（=12×1），其余 n−1 层按「12 人一组」分配单位数，
+   于是 c_j = 12·m_j（m_j≥1），总人数 = 12·Σm_j。N 不是 12 的倍数时，实排会略少于 N，
+   差额不摊派（页面显示「实排」人数，不偷偷把余数塞给最后一层）。 */
+const LAYER_UNIT=12;
 function b12Counts(N,n){
   N=Math.max(1,Math.floor(N));n=Math.max(2,Math.floor(n));
-  const core=Math.min(12,N),rem=Math.max(0,N-core),k=n-1;
-  const base=Math.floor(rem/k),extra=rem-base*k;
-  return [core].concat(Array.from({length:k},(_,i)=>base+(i<extra?1:0)));
+  const core=Math.min(LAYER_UNIT,N),k=n-1;
+  const units=Math.max(0,Math.floor((N-core)/LAYER_UNIT));
+  const base=Math.floor(units/k),extra=units-base*k;
+  return [core].concat(Array.from({length:k},(_,i)=>LAYER_UNIT*(base+(i<extra?1:0))));
 }
 function b12Weights(n,s,a){
   n=Math.max(2,Math.floor(n));a=Math.max(0,a);
@@ -1302,7 +1404,7 @@ function initUI(){
       const kk=(typeof CURFAM==="string"&&CURFAM)?CURFAM:"a005901";
       if(id==="plN"){
         if(FAMV[kk]){                       // 族模式：⑤ 的招人数就是族的 N，写回并刷新 ⑦
-          FAMV[kk].N=clamp(Math.floor(+document.getElementById("plN").value||561),13,100000);
+          FAMV[kk].N=clamp(Math.floor(+document.getElementById("plN").value||540),13,100000);
           const fn=document.getElementById("famN");if(fn)fn.value=FAMV[kk].N;
           renderFam();
         }else{                              // 原五算法：照旧重算推荐 n
@@ -1341,7 +1443,7 @@ function initUI(){
     "逐例：358→8、37101→10、29112→11、39123→12、<b>1291121→11</b>、<b>0937101→10</b>、02114→4（路线 B）。"+
     "<b>为何废弃「取第 3、4 位」</b>：那个读法只在无辅魂时与结构等价，而 1900–2101 有 54.4% 的日子会升出辅魂；全区间实测 7,305 天（9.90%）错位，且 10/11/12 三档几乎全被吞成末位 —— 十二宫的高位宫会系统性缺人。"+
     "阳格算法 yangCalc 与生命周期（男阳 11.9 / 阴 9.7，女相反，换魂 2.3 年）同源移植。"+
-    "第 2 层按「总数 mod 12」取余数落宫；余数 0 归宫 12 为待确认推断。"+
+    "层人数一律取 <b>12 的整数倍</b>（12 人一组）：层人数是 12 的倍数时，十二宫各 c/12 人、落点整齐可核；不是倍数时 mod 12 只剩一条「除不尽的尾巴」，没有制度含义（老师 2026-12-07）。当前默认 N=540=12×45：核心 12 人 + 其余 11 层各 48 人（=12×4，每宫 4 人）。这条只强制 B12/B15 两个<b>近等员族</b>；B13/B14 是 φ/δ 梯度族，层人数按 φ^λj 比例分配、本来就不整除，仍走余数落宫。"
     "<b>功能天赋替补</b>：老师 12-06 口径——某宫找不到主魂恰好对应的人（如无 39123 → 宫 12），可找功能天赋最接近者代替。天赋名目前仅宫 11=情感指令、宫 12=量子共振有老师给定，其余宫留空待定义；替补一律标「非主魂匹配」，是否可接受由老师人工裁定，页面不自动判定相似度。<br>"+
     "<b>天赋证据链（ima 卢先生经典语录资料包，2026-12-06 检索）</b>：宫 12＝量子共振 — 《排调养等底层基础知识.pdf》原文「情绪体矩阵需要『心≈3/6/12』量子共振+纠缠」；另有答疑「3（心）是量子共振点对点（定中生慧）」，那是九宫格 1–9 数字层，与本项目十二宫 1–12 编号层不同，不混用。宫 11＝情感指令为老师口述给定，资料库检索未见逐字原文，如实标注。「急中生智」资料原文归 9（膀胱）「导入觉知+空性」，释义为「松果体接入以太、快速妥善处理事件的能力构建」，可作替补判断的参考术语，但本页不把它绑定宫号。<br>"+
     "<b>未定义边界</b>：12 人核心层若出现两人主魂相同（同宫冲突），老师规则尚未给出改宫或并列裁决，本页不替老师决定；"+
@@ -1441,29 +1543,34 @@ function runPalace(){
     const gender=document.getElementById("gender").value;
     const sc=document.getElementById("shichen").value;
     const manual=document.getElementById("yangManual").value.trim();
-    let yang,main,phase,why,palace;
+    let yang,main,phase,why,palace,combo=null;
     if(manual){
-      yang=manual;main=mainSoulOf(yang);phase="手工指定";
+      yang=manual;main=mainSoulOf(yang);phase="手工指定";combo=null;
       const p=palaceOf(yang,main);palace=p.palace;why=p.why;
     }else{
       const [Y,M,D]=birth.split("-").map(Number);
       const r=yangCalcJS(Y,M,D);
+      combo=gridCombosJS(Y,M,D,sc);
       yang=r.yang;main=mainSoulOf(yang,r.up.length);
       const lc=lifeCycleJS(Y,gender);
       phase=lc.phase+"（年龄 "+lc.age+"，"+lc.start.toFixed(1)+"–"+lc.end.toFixed(1)+" 岁）";
       const p=palaceOf(yang,main,r.up.length);palace=p.palace;why=p.why;
     }
     const layer2=syncLayer2(),LL=layerL();
-    PALACE={yang:yang,main:main,phase:phase,palace:palace,why:why,layer2:layer2,layerL:LL};
+    PALACE={yang:yang,main:main,phase:phase,palace:palace,why:why,layer2:layer2,layerL:LL,combos:combo};
     const mod=layer2%12,l2=mod===0?12:mod;
     document.getElementById("palaceKV").innerHTML=
       '<div class="k">阳格</div><div class="v">'+yang+'</div>'+
       '<div class="k">主魂</div><div class="v">'+main+'</div>'+
       '<div class="k">周期阶段</div><div class="v">'+phase+'</div>'+
       '<div class="k">核心层宫位</div><div class="v">宫 '+palace+'</div>'+
-      '<div class="k">第'+LL+'层余数</div><div class="v">'+layer2+' mod 12 = '+mod+' → 宫 '+l2+'</div>';
+      '<div class="k">第'+LL+'层人数 / 落宫</div><div class="v">'+(mod===0?
+      layer2+' = 12 × '+Math.round(layer2/12)+' → 每宫 '+Math.round(layer2/12)+' 人（整除，无余数）':
+      layer2+' mod 12 = '+mod+' → 宫 '+l2)+'</div>';
     document.getElementById("capPalace").textContent=
-      "核心 12 人按主魂（12 进制·结构层 = ds(合计)）落宫；第 "+LL+" 层按总数 mod 12 = "+mod+" → 宫 "+l2+"。红框=核心层，蓝框=第"+LL+"层，琥珀框=功能天赋替补（非主魂匹配）。";
+      "核心 12 人按主魂（12 进制·结构层 = ds(合计)）落宫；第 "+LL+" 层人数 "+(mod===0?
+      "= 12 × "+Math.round(layer2/12)+"，十二宫各 "+Math.round(layer2/12)+" 人（整除，落点整齐）":
+      "按总数 mod 12 = "+mod+" → 宫 "+l2)+"。红框=核心层，蓝框=第"+LL+"层，琥珀框=功能天赋替补（非主魂匹配）。";
     document.getElementById("palaceTable").innerHTML=
       '<table><thead><tr><th>示例格 / 阳格</th><th>主魂</th><th>宫位</th><th>依据</th></tr></thead><tbody>'+
       '<tr><td>358</td><td>8</td><td>8</td><td>链 [35]，单段 ⇒ 主魂=末位 8</td></tr>'+
@@ -1478,6 +1585,7 @@ function runPalace(){
       '<tr><td>'+yang+'</td><td>'+main+'</td><td>'+palace+'</td><td>'+why+'</td></tr>'+
       '</tbody></table>'+
       '<div class="small" id="subNote" style="margin-top:8px"><b>功能天赋替补</b>（非主魂匹配）：'+subTableHtml()+'</div>';
+    renderGridCombos(combo);
     renderPalace();
     renderTalentDict();
     if(window.__ENT)window.__ENT.palace=PALACE;
@@ -1812,7 +1920,7 @@ function syncLayer2(){
   const note=document.getElementById("layer2Note");
   if(note)note.innerHTML='「第 <b>'+L+'</b> 阶层 · 家人总数」<b>不需手输</b>：层号可在标签里直接改（1～'+c.length+
     '），人数由右侧选定算法按下方规划器的招人数 N 与分层自动算出第 '+L+' 层人数（算法一变即联动），'+
-    '用于 mod 12 落宫；与九宫格数字／阳格串无关。阳格请填右侧「直接输阳格」或由生日排盘得出。';
+    '用于十二宫落位：层人数恒取 <b>12 的整数倍</b>（12 人一组），因此每宫人数 = c/12 是整数；与九宫格数字／阳格串无关。阳格请填右侧「直接输阳格」或由生日排盘得出。';
   return Math.max(1,Math.round(v));
 }
 function renderPlannerAll(){renderPlanner();syncLayer2();}
@@ -1844,14 +1952,14 @@ function scaleTo(seq,total){
   return c.map(x=>Math.max(0,x));
 }
 /* 老师 12-07：Gini 做成可调项目标，默认 0.382 = 1-φ（小黄金比）。
-   B12 的 giniTarget 一开始就是 0.382，首次渲染时反解 s（约 0.045，顶/底约 22 倍）；
+   B12 的 giniTarget 一开始就是 0.382，首次渲染时反解 s（约 0.046，顶/底约 21.6 倍）；
    其余族 giniTarget 留 null，首次渲染时取「当前实际值」，于是目标=实际（不显示红字），
    老师拖动才反解 —— 这样不会悄悄改掉各族已核定的八维膝点参数。 */
-const FAMV={b12:{N:561,n:12,s:0.29,a:0.25,giniTarget:0.382},b13:{N:561,n:12,lam:0.21,giniTarget:null},
-            b14:{N:561,n:12,lam:0.12,giniTarget:null},b15:{N:561,n:12,kap:0.50,giniTarget:null}};
+const FAMV={b12:{N:540,n:12,s:0.29,a:0.25,giniTarget:0.382},b13:{N:540,n:12,lam:0.21,giniTarget:null},
+            b14:{N:540,n:12,lam:0.12,giniTarget:null},b15:{N:540,n:12,kap:0.50,giniTarget:null}};
 const FAMILY={
   b12:{short:"B12 · 同心均衡",color:"#0f766e",
-    note:"人数：<code>c1=12</code> 治理核，其余 <code>N-12</code> 在 <code>n-1</code> 层<b>尽量均分</b>（人数刻意不做梯度，梯度全放在权重上）；权重：<code>w_j=1-(1-s)(j/(n-1))^α</code>。八维膝点 <code>s=0.29 / α=0.25</code>；<b>当前默认按目标 Gini=0.382 取 s≈0.045</b>。"},
+    note:"人数：<code>c1=12</code> 治理核，其余 <code>N-12</code> 在 <code>n-1</code> 层<b>尽量均分</b>（人数刻意不做梯度，梯度全放在权重上）；权重：<code>w_j=1-(1-s)(j/(n-1))^α</code>。八维膝点 <code>s=0.29 / α=0.25</code>；<b>当前默认按目标 Gini=0.382 取 s≈0.046</b>。层人数另按<b>12 的整数倍</b>量化（12 人一组，默认 540 = 12 + 11×48），使十二宫每宫人数整除。"},
   b13:{short:"B13 · 黄金自相似",color:"#a16207",
     note:"OEIS <b>A000045</b>（Fibonacci，相邻比 → φ=1.6182）：人数 ∝ φ^(λj)、权重 = φ^(-λj)，<b>同一个 λ 同时管两头</b>，于是 <code>c_j·w_j≈常数</code>——每层总份额近似相等（自相似守恒）。λ 越大越陡。"},
   b14:{short:"B14 · 白银递降",color:"#7c3aed",
@@ -1873,7 +1981,7 @@ let CURFAM="b12",RENDERED_FAM=null;
 
 function famModelOf(k){
   const v=FAMV[k]||{};
-  const N=clamp(Math.floor(+v.N||561),13,100000),n=clamp(Math.floor(+v.n||12),2,30);
+  const N=clamp(Math.floor(+v.N||540),13,100000),n=clamp(Math.floor(+v.n||12),2,30);
   /* s 下限从 0.10 放宽到 0：s≥0.10 时 Gini 最大只到 0.3009，够不到 0.382。
      s=0 表示底层权重为 0（不分配），是数学端点，页面会在提示里如实标出。 */
   if(k==="b12")return b12Model(N,n,clamp(+v.s,0,1),clamp(+v.a,0.25,2));
@@ -1939,9 +2047,9 @@ function famMaxDims(){
     "层级对称":clamp(1-cv(m.c)/2,0,1),"激励梯度":1,"晋升平滑":1};
 }
 function famParamsHtml(){
-  const v=FAMV[CURFAM]||{N:561,n:12};
+  const v=FAMV[CURFAM]||{N:540,n:12};
   const nn='<div class="row2">'+
-    '<div class="fld"><label>总人数 N</label><input type="number" id="famN" min="13" max="100000" value="'+(+v.N||561)+'"></div>'+
+    '<div class="fld"><label>总人数 N</label><input type="number" id="famN" min="13" max="100000" value="'+(+v.N||540)+'"></div>'+
     '<div class="fld"><label>层数 n</label><input type="number" id="famNn" min="2" max="30" value="'+(+v.n||12)+'"></div></div>';
   /* 目标 Gini（老师 12-07 追加，各族通用，放在最上面） */
   const gt=(v.giniTarget==null?null:+v.giniTarget);
@@ -1972,7 +2080,7 @@ function bindFamParams(){
       v[key]=cast?cast(el.value):el.value;renderFam();
     });
   };
-  on("famN","N",x=>clamp(Math.floor(+x||561),13,100000));
+  on("famN","N",x=>clamp(Math.floor(+x||540),13,100000));
   on("famNn","n",x=>clamp(Math.floor(+x||12),2,30));
   on("b12s","s",x=>clamp(+x,0,1));
   on("b12a","a",x=>clamp(+x,0.25,2));
@@ -2104,16 +2212,16 @@ function renderFam(){
     '<br><b>本族实测</b>：八维最弱维 <b>'+mn.toFixed(3)+'</b>（同参数六维口径 '+min6.toFixed(3)+
     '，相对最小达成度 '+(relMin*100).toFixed(1)+'%）；顶/底人均 '+grad.toFixed(2)+' 倍。'+
     (CURFAM==="b12"
-      ? '<br><b>Gini 目标与八维分数是两条相反的轴（老师 12-07 追加）</b>：默认 Gini=0.382 时 s≈0.045、顶/底 <b>22 倍</b>，'+
+      ? '<br><b>Gini 目标与八维分数是两条相反的轴（老师 12-07 追加）</b>：默认 Gini=0.382 时 s≈0.046、顶/底 <b>21.6 倍</b>，'+
         '此时「激励梯度」按 <code>|ln(倍数/5)|/ln4</code> 已越界 ⇒ <b>该维归 0，八维最小值直接掉到 0.0000</b>。'+
-        '反过来 s=0.29（顶/底 3.45 倍）时八维最弱维 0.708，但 Gini 只有 0.151。'+
+        '反过来 s=0.29（顶/底 3.45 倍）时八维最弱维 0.707，但 Gini 只有 0.152。'+
         '<b>二者不能同时最优</b>：要金比例 0.382 就得放弃八维评分，要八维 0.708 就得放弃 0.382。'+ 
         '页面把两个旋钮都留着，谁动谁生效，不替老师选。'+
         '<br><b>为什么当初从 s=0.98 改成 s=0.29</b>：s=0.98 时顶/底只差 2%，<b>激励梯度按定义直接是 0 分</b>'+
-        '（|ln(1.02/5)|/ln4 早已越界），八维最弱维从六维的 0.799 掉到 0。要把八维最弱维拉回 0.708，顶/底必须做到约 3.45 倍。'+
+        '（|ln(1.02/5)|/ln4 早已越界），八维最弱维从六维的 0.799 掉到 0。要把八维最弱维拉回 0.707，顶/底必须做到约 3.45 倍。'+
         '这不是算法坏了，是<b>六维一直没测「激励」这一项</b>。'
-      : '<br><b>横向对照（同 N=561、n=12）</b>：B12 八维膝点 <b>0.708</b>；本族最优 <b>'+mn.toFixed(3)+
-        '</b>。OEIS 三族全部低于 B12（B13 λ=0.21→0.640、B14 λ=0.12→0.628、B15 κ=0.50→0.685），'+
+      : '<br><b>横向对照（同 N=540、n=12）</b>：B12 八维膝点 <b>0.707</b>；本族最优 <b>'+mn.toFixed(3)+
+        '</b>。OEIS 三族全部低于 B12（B13 λ=0.21→0.641、B14 λ=0.12→0.628、B15 κ=0.50→0.684），'+
         '八万次随机单调权重搜索也只到 0.698 —— <b>「八维 max-min」口径下 B12 仍是实测最优</b>，'+
         '新族的价值在性质（等层总额 / 白银比 / 底重顶轻），不在分数。')+
     '<br><b>硬边界（不因换算法改变）</b>：集中度 = 1-顶20% 而顶 20% 至少占 20% ⇒ <b>集中度 ≤ 0.80</b>；'+
@@ -2126,7 +2234,7 @@ function renderFam(){
 }
 
 document.addEventListener("DOMContentLoaded",initUI);
-window.__entDebug={CASES,ALGORITHMS,yangCalcJS,lifeCycleJS,mainSoulOf,palaceOf,parseGridStruct,structNote,retune,TALENT,TALENT_INFO,SUBS,talentOf,talentInfo,setSub,clearSub,subTableHtml,renderTalentDict,layerCounts,recommendN,allocate,planModel,renderPlanner,parseRoster,rosterPerson,rosterLayerOf,runRoster,syncLayer2,empId,
+window.__entDebug={CASES,ALGORITHMS,yangCalcJS,yinCalcJS,gridCombosJS,solar2lunarJS,zishiShiftJS,lifeCycleJS,mainSoulOf,palaceOf,parseGridStruct,structNote,retune,TALENT,TALENT_INFO,SUBS,talentOf,talentInfo,setSub,clearSub,subTableHtml,renderTalentDict,layerCounts,recommendN,allocate,planModel,renderPlanner,parseRoster,rosterPerson,rosterLayerOf,runRoster,syncLayer2,empId,
   DIM8,famModel,famLive,famStats,famMaxDims,famOptimize,famParamsHtml,renderFam,layerL,fillLayerPick,FAMILY,FAMV,
   famGiniWith,famGiniSolve,applyFamGini,syncFamControls,GINI_INITED,
   decodeRosterBytes,importRosterText,bindRosterFile,
