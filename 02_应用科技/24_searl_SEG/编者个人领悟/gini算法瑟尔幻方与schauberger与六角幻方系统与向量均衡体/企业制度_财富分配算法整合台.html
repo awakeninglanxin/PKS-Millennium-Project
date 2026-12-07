@@ -1843,11 +1843,15 @@ function scaleTo(seq,total){
   c[c.length-1]+=total-sum(c);
   return c.map(x=>Math.max(0,x));
 }
-const FAMV={b12:{N:561,n:12,s:0.29,a:0.25},b13:{N:561,n:12,lam:0.21},
-            b14:{N:561,n:12,lam:0.12},b15:{N:561,n:12,kap:0.50}};
+/* 老师 12-07：Gini 做成可调项目标，默认 0.382 = 1-φ（小黄金比）。
+   B12 的 giniTarget 一开始就是 0.382，首次渲染时反解 s（约 0.045，顶/底约 22 倍）；
+   其余族 giniTarget 留 null，首次渲染时取「当前实际值」，于是目标=实际（不显示红字），
+   老师拖动才反解 —— 这样不会悄悄改掉各族已核定的八维膝点参数。 */
+const FAMV={b12:{N:561,n:12,s:0.29,a:0.25,giniTarget:0.382},b13:{N:561,n:12,lam:0.21,giniTarget:null},
+            b14:{N:561,n:12,lam:0.12,giniTarget:null},b15:{N:561,n:12,kap:0.50,giniTarget:null}};
 const FAMILY={
   b12:{short:"B12 · 同心均衡",color:"#0f766e",
-    note:"人数：<code>c1=12</code> 治理核，其余 <code>N-12</code> 在 <code>n-1</code> 层均分；权重：<code>w_j=1-(1-s)(j/(n-1))^α</code>。八维膝点 <code>s=0.29 / α=0.25</code>。"},
+    note:"人数：<code>c1=12</code> 治理核，其余 <code>N-12</code> 在 <code>n-1</code> 层<b>尽量均分</b>（人数刻意不做梯度，梯度全放在权重上）；权重：<code>w_j=1-(1-s)(j/(n-1))^α</code>。八维膝点 <code>s=0.29 / α=0.25</code>；<b>当前默认按目标 Gini=0.382 取 s≈0.045</b>。"},
   b13:{short:"B13 · 黄金自相似",color:"#a16207",
     note:"OEIS <b>A000045</b>（Fibonacci，相邻比 → φ=1.6182）：人数 ∝ φ^(λj)、权重 = φ^(-λj)，<b>同一个 λ 同时管两头</b>，于是 <code>c_j·w_j≈常数</code>——每层总份额近似相等（自相似守恒）。λ 越大越陡。"},
   b14:{short:"B14 · 白银递降",color:"#7c3aed",
@@ -1870,7 +1874,9 @@ let CURFAM="b12",RENDERED_FAM=null;
 function famModelOf(k){
   const v=FAMV[k]||{};
   const N=clamp(Math.floor(+v.N||561),13,100000),n=clamp(Math.floor(+v.n||12),2,30);
-  if(k==="b12")return b12Model(N,n,clamp(+v.s,0.10,1),clamp(+v.a,0.25,2));
+  /* s 下限从 0.10 放宽到 0：s≥0.10 时 Gini 最大只到 0.3009，够不到 0.382。
+     s=0 表示底层权重为 0（不分配），是数学端点，页面会在提示里如实标出。 */
+  if(k==="b12")return b12Model(N,n,clamp(+v.s,0,1),clamp(+v.a,0.25,2));
   if(k==="b13"||k==="b14"){
     const base=(k==="b13"?PHI:DELTA),lam=clamp(+v.lam,0,1);
     const core=Math.min(12,N),rem=Math.max(0,N-core);
@@ -1889,6 +1895,40 @@ function famModelOf(k){
   return ALGORITHMS[k].build();
 }
 function famModel(){return famModelOf(CURFAM);}
+
+/* ── 目标 Gini 反解（老师 12-07）────────────────────────────────────────
+   G 对各族「幅度参数」单调：B12 随 s 递减（s 是底层权重，越大越平），
+   B13/B14 随 λ 递增，B15 随 κ 递增。故给一个目标值就能二分出唯一幅度参数。
+   只解幅度、不动形状（B12 的 α 保持不变）—— 两个未知一个方程是欠定的，
+   硬要同时解 s 和 α 只会得到无穷多组解，所以这里明确只调一个。          */
+const FAM_AMP={b12:"s",b13:"lam",b14:"lam",b15:"kap"};
+const FAM_AMP_RANGE={b12:[0,1],b13:[0,1],b14:[0,1],b15:[0.01,3]};
+function famGiniWith(k,patch){
+  const v=FAMV[k];if(!v)return 0;
+  const bak={};for(const q in patch){bak[q]=v[q];v[q]=patch[q];}
+  let g=0;
+  try{g=famModelOf(k).gini;}finally{for(const q in bak)v[q]=bak[q];}
+  return g;
+}
+function famGiniSolve(k,target){
+  const key=FAM_AMP[k];if(!key)return{ok:false,reason:"该族无可调幅度参数"};
+  const rg=FAM_AMP_RANGE[k];
+  target=clamp(+target,0,0.99);
+  const f=x=>famGiniWith(k,{[key]:x});
+  const glo=f(rg[0]),ghi=f(rg[1]);
+  const gmin=Math.min(glo,ghi),gmax=Math.max(glo,ghi);
+  if(target<gmin-1e-9||target>gmax+1e-9)
+    return{ok:false,key:key,gmin:gmin,gmax:gmax,
+      reason:"本族在当前 N/n 与形状参数下，Gini 只能落在 "+gmin.toFixed(4)+"–"+gmax.toFixed(4)+" 之间"};
+  const inc=(k!=="b12");                 // 除 B12 外都是「参数越大 G 越大」
+  let lo=rg[0],hi=rg[1];
+  for(let i=0;i<70;i++){
+    const mid=(lo+hi)/2,v=f(mid);
+    if((v<target)===inc)lo=mid;else hi=mid;
+  }
+  const val=(lo+hi)/2;
+  return{ok:true,key:key,val:val,gini:f(val),gmin:gmin,gmax:gmax};
+}
 function famLive(){const m=famModel();return {m:m,d:dimsOf(m,CURFAM,0)};}
 function famStats(m){const d=dimsOf(m,CURFAM,0),v=DIM8.map(k=>d[k]);
   return {d:d,min:Math.min.apply(null,v),avg:mean(v)};}
@@ -1903,13 +1943,24 @@ function famParamsHtml(){
   const nn='<div class="row2">'+
     '<div class="fld"><label>总人数 N</label><input type="number" id="famN" min="13" max="100000" value="'+(+v.N||561)+'"></div>'+
     '<div class="fld"><label>层数 n</label><input type="number" id="famNn" min="2" max="30" value="'+(+v.n||12)+'"></div></div>';
-  if(CURFAM==="b12")return nn+
-    '<div class="row2">'+
-    '<div class="fld"><label>底/顶权重 s <b id="b12sV">'+(+v.s).toFixed(2)+'</b></label><input type="range" id="b12s" min="0.10" max="1" step="0.01" value="'+v.s+'"></div>'+
+  /* 目标 Gini（老师 12-07 追加，各族通用，放在最上面） */
+  const gt=(v.giniTarget==null?null:+v.giniTarget);
+  const curG=famGiniWith(CURFAM,{});
+  const gRow='<div class="fld" style="margin-top:8px;padding-top:8px;border-top:1px dashed #dfe4ea" title="拖动即可反解本族的幅度参数">'+
+    '<label>目标 Gini <b id="famGiniV">'+(gt==null?"跟随实际":gt.toFixed(3))+'</b>'+
+    '　<span class="small">当前实际 <b id="famGiniNow">'+curG.toFixed(4)+'</b></span>'+
+    '　<span class="small" id="famGiniDelta"></span></label>'+
+    '<input type="range" id="famGini" min="0" max="0.6" step="0.001" value="'+(gt==null?curG.toFixed(3):gt)+'">'+
+    '<div class="small" style="margin-top:3px">0.382 = 1−φ（小黄金比）· 0.5 ≈ 中国官方基尼口径 · 0 = 完全均等</div>'+
+    '<div style="margin-top:5px"><button class="btn ghost" id="famGiniApply" style="padding:4px 10px;font-size:12px">按目标反解参数</button>'+
+    ' <span class="small" id="famGiniTip"></span></div></div>';
+  if(CURFAM==="b12")return nn+gRow+
+    '<div class="row2" style="margin-top:6px">'+
+    '<div class="fld"><label>底/顶权重 s <b id="b12sV">'+(+v.s).toFixed(3)+'</b></label><input type="range" id="b12s" min="0" max="1" step="0.005" value="'+v.s+'"></div>'+
     '<div class="fld"><label>幂指数 α <b id="b12aV">'+(+v.a).toFixed(2)+'</b></label><input type="range" id="b12a" min="0.25" max="2" step="0.05" value="'+v.a+'"></div></div>';
-  if(CURFAM==="b13"||CURFAM==="b14")return nn+
+  if(CURFAM==="b13"||CURFAM==="b14")return nn+gRow+
     '<div class="fld"><label>自相似标度 λ <b id="famLamV">'+(+v.lam).toFixed(2)+'</b>（0=等权，1=纯'+(CURFAM==="b13"?"φ":"δ")+'递增）</label><input type="range" id="famLam" min="0" max="1" step="0.01" value="'+v.lam+'"></div>';
-  if(CURFAM==="b15")return nn+
+  if(CURFAM==="b15")return nn+gRow+
     '<div class="fld"><label>调和指数 κ <b id="famKapV">'+(+v.kap).toFixed(2)+'</b>（κ=1 即经典 1/j 阶梯）</label><input type="range" id="famKap" min="0.05" max="3" step="0.05" value="'+v.kap+'"></div>';
   return '<div class="small">该族为原页固定口径，参数不可调；要调参请切到 B12/B13/B14/B15。</div>';
 }
@@ -1923,13 +1974,63 @@ function bindFamParams(){
   };
   on("famN","N",x=>clamp(Math.floor(+x||561),13,100000));
   on("famNn","n",x=>clamp(Math.floor(+x||12),2,30));
-  on("b12s","s",x=>clamp(+x,0.10,1));
+  on("b12s","s",x=>clamp(+x,0,1));
   on("b12a","a",x=>clamp(+x,0.25,2));
   on("famLam","lam",x=>clamp(+x,0,1));
   on("famKap","kap",x=>clamp(+x,0.05,3));
+  /* 目标 Gini：拖动 → 立刻反解该族的幅度参数（老师要的「可调」） */
+  const gEl=document.getElementById("famGini");
+  if(gEl){
+    gEl.addEventListener("input",()=>{
+      v.giniTarget=clamp(+gEl.value,0,0.6);
+      applyFamGini(false);
+    });
+    gEl.addEventListener("change",()=>applyFamGini(false));
+  }
+  const gb=document.getElementById("famGiniApply");
+  if(gb)gb.addEventListener("click",()=>applyFamGini(true));
+}
+/* 把目标 Gini 反解结果写回族参数，并把滑条与标签一起同步。
+   loud=true 时即使不可达也把原因留在提示里（点按钮的情形）；拖动时只在不可达才提示。 */
+function applyFamGini(loud){
+  const v=FAMV[CURFAM];if(!v)return;
+  const t=clamp(+v.giniTarget,0,0.6);
+  const r=famGiniSolve(CURFAM,t);
+  const tip=document.getElementById("famGiniTip");
+  if(!r.ok){
+    if(tip)tip.innerHTML='<span style="color:#b0392f">'+r.reason+'；请调 α 或换族</span>';
+    return;
+  }
+  v[r.key]=r.val;
+  renderFam();
+  syncFamControls();
+  const g2=famGiniWith(CURFAM,{});
+  if(tip)tip.innerHTML='<span style="color:#1f7a4d">已设 '+
+    (r.key==="s"?"s":(r.key==="kap"?"κ":"λ"))+' = <b>'+r.val.toFixed(4)+
+    '</b>，实际 Gini <b>'+g2.toFixed(4)+'</b></span>';
+}
+/* 族参数被程序改过时（反解/寻优），把滑条与数值标签拉回与 FAMV 一致 */
+function syncFamControls(){
+  const v=FAMV[CURFAM]||{};
+  const put=(id,val,dec)=>{
+    const e=document.getElementById(id);
+    if(e&&val!=null&&isFinite(+val)){e.value=val;
+      const lb=document.getElementById(id+"V");
+      if(lb)lb.textContent=(dec==null?val:(+val).toFixed(dec));}
+  };
+  if(CURFAM==="b12"){put("b12s",v.s,3);put("b12a",v.a,2);}
+  else if(CURFAM==="b13"||CURFAM==="b14")put("famLam",v.lam,2);
+  else if(CURFAM==="b15")put("famKap",v.kap,2);
+  const gEl=document.getElementById("famGini");
+  if(gEl&&v.giniTarget!=null)gEl.value=v.giniTarget;
+  const gv=document.getElementById("famGiniV");
+  if(gv&&v.giniTarget!=null)gv.textContent=(+v.giniTarget).toFixed(3);
 }
 function famOptimize(){
   const v=FAMV[CURFAM];
+  /* 寻优追的是「八维 max-min」，与 Gini 目标不同向：寻完把目标重置成实际值，
+     免得页面一边说「目标 0.382」一边显示 0.151 的红字，让人以为寻优失败了。 */
+  const RESET_GINI=()=>{v.giniTarget=famGiniWith(CURFAM,{});syncFamControls();};
   if(CURFAM==="b12"){const r=b12Optimize(v.N,v.n);v.s=+r.s.toFixed(2);v.a=+r.a.toFixed(2);}
   else if(CURFAM==="b13"||CURFAM==="b14"){
     let best=-1,bl=v.lam;
@@ -1940,9 +2041,21 @@ function famOptimize(){
     for(let i=1;i<=60;i++){v.kap=i*0.05;if(famStats(famModel()).min>best){best=famStats(famModel()).min;bk=v.kap;}}
     v.kap=bk;
   }
+  RESET_GINI();
   renderFam();
 }
+const GINI_INITED={};
 function renderFam(){
+  /* 首次进入某族：B12 按 0.382 反解 s；其余族取「当前实际值」当目标（目标=实际，不留红字）。
+     每族只做一次，之后老师手动怎么调都不再被动覆盖。 */
+  const v0=FAMV[CURFAM];
+  if(v0&&!GINI_INITED[CURFAM]){
+    GINI_INITED[CURFAM]=1;
+    /* 存全精度，不 toFixed(3)：截断会让「目标=实际」时仍差 0.0005，页面上冒出红字，
+       看着像没对齐。显示层才做 toFixed。 */
+    if(v0.giniTarget==null)v0.giniTarget=famModelOf(CURFAM).gini;
+    else{const r0=famGiniSolve(CURFAM,v0.giniTarget);if(r0.ok)v0[r0.key]=r0.val;}
+  }
   if(RENDERED_FAM!==CURFAM){
     const box=document.getElementById("algoParams");
     if(box)box.innerHTML=famParamsHtml();
@@ -1958,7 +2071,18 @@ function renderFam(){
   const grad=Math.max.apply(null,m.w)/Math.max(1e-9,Math.min.apply(null,m.w));
   const v=FAMV[CURFAM]||{};
   const setT=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
-  setT("b12sV",(+v.s||0).toFixed(2));setT("b12aV",(+v.a||0).toFixed(2));
+  setT("b12sV",(+v.s||0).toFixed(3));setT("b12aV",(+v.a||0).toFixed(2));
+  /* 目标 vs 实际：差值写在控件标题里，超过 0.002 标红，提醒「目标是目标、当前是当前」 */
+  const gNow=document.getElementById("famGiniNow"),gDel=document.getElementById("famGiniDelta");
+  if(gNow)gNow.textContent=m.gini.toFixed(4);
+  if(gDel){
+    if(v.giniTarget==null){gDel.innerHTML="";}
+    else{
+      const d=m.gini-(+v.giniTarget);
+      gDel.innerHTML='<span style="color:'+(Math.abs(d)<0.002?"#1f7a4d":"#b0392f")+'">差 '+
+        (d>=0?"+":"")+d.toFixed(4)+(Math.abs(d)<0.002?" ✓":"（按目标反解可消除）")+'</span>';
+    }
+  }
   setT("famLamV",(+v.lam||0).toFixed(2));setT("famKapV",(+v.kap||0).toFixed(2));
   const dt=document.getElementById("dimsTag");
   if(dt)dt.innerHTML='<div class="k">维度</div><div class="v">8 维（六维 + 激励梯度 + 晋升平滑）</div>'+
@@ -1980,7 +2104,12 @@ function renderFam(){
     '<br><b>本族实测</b>：八维最弱维 <b>'+mn.toFixed(3)+'</b>（同参数六维口径 '+min6.toFixed(3)+
     '，相对最小达成度 '+(relMin*100).toFixed(1)+'%）；顶/底人均 '+grad.toFixed(2)+' 倍。'+
     (CURFAM==="b12"
-      ? '<br><b>为什么默认从 s=0.98 改成 s=0.29</b>：s=0.98 时顶/底只差 2%，<b>激励梯度按定义直接是 0 分</b>'+
+      ? '<br><b>Gini 目标与八维分数是两条相反的轴（老师 12-07 追加）</b>：默认 Gini=0.382 时 s≈0.045、顶/底 <b>22 倍</b>，'+
+        '此时「激励梯度」按 <code>|ln(倍数/5)|/ln4</code> 已越界 ⇒ <b>该维归 0，八维最小值直接掉到 0.0000</b>。'+
+        '反过来 s=0.29（顶/底 3.45 倍）时八维最弱维 0.708，但 Gini 只有 0.151。'+
+        '<b>二者不能同时最优</b>：要金比例 0.382 就得放弃八维评分，要八维 0.708 就得放弃 0.382。'+ 
+        '页面把两个旋钮都留着，谁动谁生效，不替老师选。'+
+        '<br><b>为什么当初从 s=0.98 改成 s=0.29</b>：s=0.98 时顶/底只差 2%，<b>激励梯度按定义直接是 0 分</b>'+
         '（|ln(1.02/5)|/ln4 早已越界），八维最弱维从六维的 0.799 掉到 0。要把八维最弱维拉回 0.708，顶/底必须做到约 3.45 倍。'+
         '这不是算法坏了，是<b>六维一直没测「激励」这一项</b>。'
       : '<br><b>横向对照（同 N=561、n=12）</b>：B12 八维膝点 <b>0.708</b>；本族最优 <b>'+mn.toFixed(3)+
@@ -1999,6 +2128,7 @@ function renderFam(){
 document.addEventListener("DOMContentLoaded",initUI);
 window.__entDebug={CASES,ALGORITHMS,yangCalcJS,lifeCycleJS,mainSoulOf,palaceOf,parseGridStruct,structNote,retune,TALENT,TALENT_INFO,SUBS,talentOf,talentInfo,setSub,clearSub,subTableHtml,renderTalentDict,layerCounts,recommendN,allocate,planModel,renderPlanner,parseRoster,rosterPerson,rosterLayerOf,runRoster,syncLayer2,empId,
   DIM8,famModel,famLive,famStats,famMaxDims,famOptimize,famParamsHtml,renderFam,layerL,fillLayerPick,FAMILY,FAMV,
+  famGiniWith,famGiniSolve,applyFamGini,syncFamControls,GINI_INITED,
   decodeRosterBytes,importRosterText,bindRosterFile,
   getFam:()=>CURFAM,setFam:k=>{CURFAM=k;renderFam();},
   b12Counts,b12Weights,b12Model,b12MaxDims,b12Stats,b12Optimize,b12Live,renderB12,
