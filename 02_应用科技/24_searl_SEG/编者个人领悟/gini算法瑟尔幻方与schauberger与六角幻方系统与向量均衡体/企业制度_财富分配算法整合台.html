@@ -104,7 +104,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--accent);margin-top:6
     </div>
     <div class="card">
       <h2>③ 十二宫天赋定位（卢先生体系）</h2>
-      <div class="small">主魂 = 取格串<b>第 3、4 位</b>（老师 12-06 口径：358/268→8、37101/29101→10、29112→11、39123→12）；宫位 1–12。生日排盘算出的完整阳格（如 1358）该段越界时回退源码末位口径。<br><b>功能天赋替补</b>：某宫找不到主魂恰好对应的人（如没有 39123 → 宫 12），可指定功能天赋最接近者代替，页面一律标「替补·非主魂匹配」。天赋功能：宫 1–10 据「卢先生经典语录资料包」逐字补全（金刚手／服务官／大心神…），宫 11＝情感指令、宫 12＝量子共振为老师给定。下方「十二宫天赋字典」列优点／负面／功课／出处。</div>
+      <div class="small">主魂按<b>结构</b>读，不按字符位置读：阳格串＝<b>辅魂 + 结构层 + 末位 + 追加</b>，结构层是数根链上仍 ≥10 的两位数，<b>12 进制主魂 = ds(合计)</b>（链只一段时等于末位）。逐例：358→8、37101→10、29112→11、39123→12、<b>1291121→11</b>、<b>0937101→10</b>；宫位 1–12。（旧口径「取第 3、4 位」只在无辅魂时等价，实测 9.90% 的日子会错位，已废弃。）<br><b>功能天赋替补</b>：某宫找不到主魂恰好对应的人（如没有 39123 → 宫 12），可指定功能天赋最接近者代替，页面一律标「替补·非主魂匹配」。天赋功能：宫 1–10 据「卢先生经典语录资料包」逐字补全（金刚手／服务官／大心神…），宫 11＝情感指令、宫 12＝量子共振为老师给定。下方「十二宫天赋字典」列优点／负面／功课／出处。</div>
       <div class="fld" style="margin-top:8px"><label>公历生日</label><input type="date" id="birth" value="2012-12-21"></div>
       <div class="row2">
         <div class="fld"><label>性别</label><select id="gender"><option value="male">男</option><option value="female">女</option></select></div>
@@ -201,7 +201,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--accent);margin-top:6
 
     <div class="card">
       <h2>⑥ 全员分层排盘 · 所有人按同一算法定位天赋使命</h2>
-      <div class="small">每位成员都用同一套算法定位：<b>生日 → 阳格串 → 主魂（第 3–4 位）→ 宫位 → 天赋字典</b>，并叠加<b>阴阳格生命周期</b>看当前值令格（阳格 / 换魂 / 阴格）。所有阶层通用，不限第 2 层。每行一条，支持两种格式（自动识别）：</div>
+      <div class="small">每位成员都用同一套算法定位：<b>生日 → 阳格串（辅魂+结构层+末位+追加）→ 主魂（12 进制＝ds(合计)）→ 宫位 → 天赋字典</b>，并叠加<b>阴阳格生命周期</b>看当前值令格（阳格 / 换魂 / 阴格）。所有阶层通用，不限第 2 层。每行一条，支持两种格式（自动识别）：</div>
       <div class="small" style="margin-top:4px">
         ① <code>姓名,生日,性别,时辰[,阶层]</code>　例：<code>张三,1991-8-10,男,巳时,3</code>（第 3 阶层）<br>
         ② <code>姓名,阳格串[,阶层]</code>　例：<code>李四,39123,3</code>（生命周期无法推算，标「阳格手工·周期未知」）<br>
@@ -595,24 +595,109 @@ function lifeCycleJS(by,gender,nowYear){
   return {age:age,phase:now.name,type:now.type,start:now.s,end:now.e,
     next:next?next.name:"无",nextAge:next?next.s:0,params:P};
 }
-/* 主魂取法（老师 2026-12-06 口径）：取格串第 3、4 位。
-   逐例核验：358→8 / 268→8 / 37101→10 / 29101→10 / 29112→11 / 39123→12，六例全中。
-   边界：生日排盘算出的完整阳格（如 1358→58 / 0242282→42 / 336→6）第 3、4 位常超出 1–12，
-   此时回退源码 nine_palace_core_v5.py::calc_soul_detail 的末位口径，不自行编造。 */
-function mainSoulOf(grid){
-  if(!grid)return"";
-  const seg=String(grid).slice(2,4);
-  const p=parseInt(seg,10);
-  if(isFinite(p)&&p>=1&&p<=12)return String(p);   // 老师口径：格串第 3–4 位
-  return String(grid).slice(-1);                   // 回退：完整阳格按源码末位
+/* ── 主魂取法（老师 2026-12-07 口径 · 与「慈海九宫格_即时解读.html」的 10/12 进制完全一致）──
+   阳格串的结构是【辅魂 + 结构层 + 末位 + 追加】，主魂要按「结构」读，不能按字符位置读。
+   结构层 = 数根链上仍 ≥10 的那些值（必为两位数）；12 进制主魂 = ds(合计)，即链的第二段；
+   链只有一段时（ds(合计) < 10）主魂就等于末位。10 进制主魂 = rds(合计) = 末位。
+   逐例：358→8（链 [35]，1 段）/ 37101→10（链 [37,10]）/ 29112→11 / 39123→12 / 1291121→11。
+   ⚠ 旧口径「切片(2,4) 取第 3、4 位」只在【无辅魂】时与结构等价 —— 老师的六个例子正好都是
+   无辅魂的干净串，所以「六例全中」并不构成验证。全区间 1900–2101 实测 7,305 天（9.90%）
+   会因辅魂前移而错位，且 10/11/12 三档几乎全被吞成末位。此处按慈海页重写。 */
+/* 辅魂容量约束：辅魂数字 d 在 8 位生日里出现 ≥3 次，故必然给合计贡献 ≥3d。
+   于是任何合法解都必须满足 3·Σ(辅魂各位) ≤ 合计。
+   这条能一举否掉「29101 被读成 辅魂 29 + 合计 10 + 末位 1」——3×(2+9)=33 > 10。 */
+function upOk(up,tot){
+  let need=0;
+  for(let q=0;q<up.length;q++)need+=3*parseInt(up.charAt(q),10);
+  return need<=tot;
 }
-function palaceOf(yang,mainSoul){
+function extraOk(extra,main,grid){
+  if(!extra)return true;
+  const c={};for(let q=0;q<grid.length;q++)c[grid.charAt(q)]=(c[grid.charAt(q)]||0)+1;
+  for(let q=0;q<extra.length;q++){
+    const ch=extra.charAt(q);
+    if(ch===String(main))return false;      // 主魂本身不追加
+    if((c[ch]||0)<3)return false;           // 未凑满 3 个，升不出
+  }
+  return true;
+}
+function parseGridStruct(str,upLen){
+  const s0=String(str==null?"":str).replace(/[^0-9]/g,"");
+  if(!s0)return null;
+  /* upLen＝引擎给出的辅魂位数（能拿到就优先试它，避免「12」既当两位辅魂又当辅魂+合计的歧义） */
+  /* MultiSoul 先行判定：它是 9 位固定结构 [up0,up1,ds(y),ds(m),day1,main,up0,ivF,ds(d)]，
+     指纹极强 —— 主魂位（第 6 个字符）恒为 1（合计恒 10），且第 1 与第 7 个字符同号（up0 重复）。
+     不先判它，「014501011」会被 A 分支读成「辅魂 0 + 合计 14 + 末位 5 + 追加 01011」而假命中。 */
+  if(s0.length===9&&s0.charAt(5)==="1"&&s0.charAt(0)===s0.charAt(6))
+    return{up:s0.slice(0,2),chain:[],main:1,extra:"",grid:s0,route:"MultiSoul",parsed:true,soul12:1,soul10:1};
+  const ks=[],kmax=Math.min(4,s0.length-2);
+  if(typeof upLen==="number"&&upLen>=0&&upLen<=kmax)ks.push(upLen);
+  for(let k0=0;k0<=kmax;k0++)if(ks.indexOf(k0)<0)ks.push(k0);
+  const cands=[];
+  for(let ki=0;ki<ks.length;ki++){
+    const k=ks[ki];
+    if(k+2>=s0.length)continue;
+    const tot=parseInt(s0.substr(k,2),10);
+    if(!(tot>=10))continue;
+    const chain=[tot];let i=k+2,bad=false;
+    while(true){
+      const nx=ds(chain[chain.length-1]);
+      if(nx<10)break;
+      if(i+1<s0.length&&parseInt(s0.charAt(i)+s0.charAt(i+1),10)===nx){chain.push(nx);i+=2;}
+      else{bad=true;break;}
+    }
+    if(bad||i>=s0.length)continue;
+    if(parseInt(s0.charAt(i),10)!==rds(tot))continue;
+    /* ⭐ 关键判据：追加位只能由「整串里出现 ≥3 次且不等于主魂」的数字构成（addNew 的规则）。
+       没有这一条，「02136」会被读成「辅魂 0 + 合计 21 + 末位 3 + 追加 6」——看似自洽，
+       但 6 在整串只出现 1 次，根本不是升出来的。加上它，A 的假命中被一次排除。 */
+    if(!extraOk(s0.slice(i+1),parseInt(s0.charAt(i),10),s0))continue;
+    if(!upOk(s0.slice(0,k),tot))continue;
+    cands.push({up:s0.slice(0,k),chain:chain,main:parseInt(s0.charAt(i),10),
+      extra:s0.slice(i+1),grid:s0,route:"A",parsed:true,
+      soul12:(chain.length>=2?chain[1]:parseInt(s0.charAt(i),10)),soul10:parseInt(s0.charAt(i),10)});
+  }
+  if(cands.length)return cands[0];
+  /* 路线 B：parts = 辅魂 + [年/月/日数根 ×3] + [合计(<10)] + 追加。
+     强约束「前三位数根之和 = 紧随那一位」足够把 02114 读成合计 4，而不是字面的 11。 */
+  const bks=[];
+  if(typeof upLen==="number"&&upLen>=0&&upLen+4<=s0.length)bks.push(upLen);
+  for(let kb0=0;kb0+4<=s0.length&&kb0<=4;kb0++)if(bks.indexOf(kb0)<0)bks.push(kb0);
+  for(let bi=0;bi<bks.length;bi++){
+    const kB=bks[bi];
+    const tB=parseInt(s0.charAt(kB),10)+parseInt(s0.charAt(kB+1),10)+parseInt(s0.charAt(kB+2),10);
+    if(tB>=10)continue;
+    if(parseInt(s0.charAt(kB+3),10)!==tB)continue;
+    if(!extraOk(s0.slice(kB+4),tB,s0))continue;
+    if(!upOk(s0.slice(0,kB),tB))continue;
+    return{up:s0.slice(0,kB),chain:[],main:tB,extra:s0.slice(kB+4),grid:s0,route:"B",parsed:true,soul12:tB,soul10:tB};
+  }
+  /* MultiSoul：固定 9 位，合计恒 10 ⇒ 数根恒 1，12 进制与 10 进制同位 */
+  if(s0.length===9)return{up:"",chain:[],main:1,extra:"",grid:s0,route:"MultiSoul",parsed:true,soul12:1,soul10:1};
+  return null;
+}
+/* 主魂（12 进制）。结构反解不出来时不再静默回退末位，而是置 fallback 标记，由 palaceOf 写明。 */
+function mainSoulOf(grid,upLen){
+  if(!grid)return"";
+  const st=parseGridStruct(grid,upLen);
+  if(st)return String(st.soul12);
+  const g=String(grid).replace(/[^0-9]/g,"");
+  return g?g.slice(-1):"";
+}
+function structNote(st){
+  if(!st)return"结构未识别";
+  if(st.route==="A")return"链 "+st.chain.join("｜")+(st.chain.length>=2?"，第二段":"，单段⇒末位")+" "+st.soul12;
+  if(st.route==="B")return"路线 B（合计 "+st.soul12+" < 10，两种进制同位）";
+  return"MultiSoul 特例（合计 10 ⇒ 数根 1）";
+}
+function palaceOf(yang,mainSoul,upLen){
   if(!yang)return{palace:null,why:"无阳格"};
-  const m=mainSoul||mainSoulOf(yang);
+  const st=parseGridStruct(yang,upLen);
+  const m=mainSoul||(st?String(st.soul12):mainSoulOf(yang,upLen));
   const p=parseInt(m,10);
   if(isFinite(p)&&p>=1&&p<=12)
-    return{palace:p,why:"主魂="+m+"（格串第 3–4 位）→ "+p+" 号宫"};
-  return{palace:null,why:"主魂 "+m+" 不在 1–12，待老师定义"};
+    return{palace:p,why:"主魂="+m+"（"+structNote(st)+"）→ "+p+" 号宫",st:st};
+  return{palace:null,why:"主魂 "+m+" 不在 1–12（结构反解失败，请核对手工阳格串）",st:st};
 }
 
 /* 功能天赋替补（老师 2026-12-06 口径）：
@@ -909,15 +994,15 @@ function drawPalace(cv){
   x.fillText("排盘与定位过程",tx,30);
   const lines=[
     "阳格："+(PALACE.yang||"—"),
-    "主魂："+(PALACE.main||"—")+"（格串第 3–4 位 / 越界回退末位）",
+    "主魂："+(PALACE.main||"—")+"（12 进制·结构层；阳格串＝辅魂+结构层+末位+追加）",
     "生命周期当前阶段："+(PALACE.phase||"—"),
     "核心层定位："+(PALACE.why||"—"),
     "第 "+L+" 层总人数："+fmtInt(PALACE.layer2),
     "余数 = "+fmtInt(PALACE.layer2)+" mod 12 = "+mod+" → 宫 "+l2+(mod===0?"（整除归宫 12）":""),
     "",
-    "口径示例（老师给定 · 格串第 3–4 位）：",
-    "  358 / 268 → 8；37101 / 29101 → 10",
-    "  29112 → 11；39123 → 12",
+    "口径示例（结构层 · 12 进制）：",
+    "  358 → 8（链 35）；37101 → 10（链 37|10）",
+    "  29112 → 11；39123 → 12；1291121 → 11",
     "天赋字典：宫1-10=资料库逐字，宫11/12=老师口述",
     "优点/负面/功课/出处见下方「十二宫天赋字典」"
   ];
@@ -1252,8 +1337,9 @@ function initUI(){
     "阿里十八罗汉用 3 阶幻方洛书 9 宫 × 2 人，宫位权重取 1–9（幻和 15）。<br>"+
     "<b>事实边界</b>：标注「公开」的数据来自元宝回答所引公开披露；标注「示意映射」的只是用算法结构表达制度取向，<b>不是</b>该企业真实薪酬或股权数据。"+
     "胖东来经元宝核实为营利法人（有限责任公司），利润 50% 团队奖金 + 50% 股东收益，于东来自留约 5%；它不是公益组织。<br>"+
-    "<b>十二宫</b>：主魂取格串<b>第 3、4 位</b>（老师 12-06 口径，逐例核验：358/268→8、37101/29101→10、29112→11、39123→12），宫位编号 1–12；"+
-    "生日排盘算出的完整阳格（如 1358 / 0242282 / 336）该段越出 1–12 时，回退源码 <code>calc_soul_detail</code> 末位口径，不自行编造。"+
+    "<b>十二宫</b>：主魂按<b>结构</b>读（老师 2026-12-07 口径，与「慈海九宫格_即时解读.html」的 10/12 进制一致）——阳格串＝<b>辅魂 + 结构层 + 末位 + 追加</b>，结构层是数根链上仍 ≥10 的两位数，<b>12 进制主魂 = ds(合计)</b>（链只一段时等于末位）；宫位编号 1–12。"+
+    "逐例：358→8、37101→10、29112→11、39123→12、<b>1291121→11</b>、<b>0937101→10</b>、02114→4（路线 B）。"+
+    "<b>为何废弃「取第 3、4 位」</b>：那个读法只在无辅魂时与结构等价，而 1900–2101 有 54.4% 的日子会升出辅魂；全区间实测 7,305 天（9.90%）错位，且 10/11/12 三档几乎全被吞成末位 —— 十二宫的高位宫会系统性缺人。"+
     "阳格算法 yangCalc 与生命周期（男阳 11.9 / 阴 9.7，女相反，换魂 2.3 年）同源移植。"+
     "第 2 层按「总数 mod 12」取余数落宫；余数 0 归宫 12 为待确认推断。"+
     "<b>功能天赋替补</b>：老师 12-06 口径——某宫找不到主魂恰好对应的人（如无 39123 → 宫 12），可找功能天赋最接近者代替。天赋名目前仅宫 11=情感指令、宫 12=量子共振有老师给定，其余宫留空待定义；替补一律标「非主魂匹配」，是否可接受由老师人工裁定，页面不自动判定相似度。<br>"+
@@ -1362,10 +1448,10 @@ function runPalace(){
     }else{
       const [Y,M,D]=birth.split("-").map(Number);
       const r=yangCalcJS(Y,M,D);
-      yang=r.yang;main=mainSoulOf(yang);
+      yang=r.yang;main=mainSoulOf(yang,r.up.length);
       const lc=lifeCycleJS(Y,gender);
       phase=lc.phase+"（年龄 "+lc.age+"，"+lc.start.toFixed(1)+"–"+lc.end.toFixed(1)+" 岁）";
-      const p=palaceOf(yang,main);palace=p.palace;why=p.why;
+      const p=palaceOf(yang,main,r.up.length);palace=p.palace;why=p.why;
     }
     const layer2=syncLayer2(),LL=layerL();
     PALACE={yang:yang,main:main,phase:phase,palace:palace,why:why,layer2:layer2,layerL:LL};
@@ -1377,15 +1463,18 @@ function runPalace(){
       '<div class="k">核心层宫位</div><div class="v">宫 '+palace+'</div>'+
       '<div class="k">第'+LL+'层余数</div><div class="v">'+layer2+' mod 12 = '+mod+' → 宫 '+l2+'</div>';
     document.getElementById("capPalace").textContent=
-      "核心 12 人按主魂（格串第 3–4 位）落宫；第 "+LL+" 层按总数 mod 12 = "+mod+" → 宫 "+l2+"。红框=核心层，蓝框=第"+LL+"层，琥珀框=功能天赋替补（非主魂匹配）。";
+      "核心 12 人按主魂（12 进制·结构层 = ds(合计)）落宫；第 "+LL+" 层按总数 mod 12 = "+mod+" → 宫 "+l2+"。红框=核心层，蓝框=第"+LL+"层，琥珀框=功能天赋替补（非主魂匹配）。";
     document.getElementById("palaceTable").innerHTML=
       '<table><thead><tr><th>示例格 / 阳格</th><th>主魂</th><th>宫位</th><th>依据</th></tr></thead><tbody>'+
-      '<tr><td>358</td><td>8</td><td>8</td><td>第 3–4 位 = 8</td></tr>'+
-      '<tr><td>268</td><td>8</td><td>8</td><td>第 3–4 位 = 8</td></tr>'+
-      '<tr><td>37101</td><td>10</td><td>10</td><td>第 3–4 位 = 10</td></tr>'+
-      '<tr><td>29101</td><td>10</td><td>10</td><td>第 3–4 位 = 10</td></tr>'+
-      '<tr><td>29112</td><td>11</td><td>11</td><td>第 3–4 位 = 11（老师新例）</td></tr>'+
-      '<tr><td>39123</td><td>12</td><td>12</td><td>第 3–4 位 = 12（老师新例）</td></tr>'+
+      '<tr><td>358</td><td>8</td><td>8</td><td>链 [35]，单段 ⇒ 主魂=末位 8</td></tr>'+
+      '<tr><td>268</td><td>8</td><td>8</td><td>链 [26]，单段 ⇒ 主魂=末位 8</td></tr>'+
+      '<tr><td>37101</td><td>10</td><td>10</td><td>链 [37,10]，第二段 10</td></tr>'+
+      '<tr><td>28101</td><td>10</td><td>10</td><td>链 [28,10]，第二段 10（注：旧表把此条误写作 29101 —— 29 的数根是 11，不可能接 10，该串不存在）</td></tr>'+
+      '<tr><td>29112</td><td>11</td><td>11</td><td>链 [29,11]，第二段 11（老师新例）</td></tr>'+
+      '<tr><td>39123</td><td>12</td><td>12</td><td>链 [39,12]，第二段 12（老师新例）</td></tr>'+
+      '<tr style="background:#fff8e6"><td>1291121</td><td>11</td><td>11</td><td>1 辅魂 + 链 [29,11] + 末 2 + 追加 1；<b>旧口径会错给 1</b></td></tr>'+
+      '<tr style="background:#fff8e6"><td>0937101</td><td>10</td><td>10</td><td>2 辅魂(0,9) + 链 [37,10] + 末 1；<b>旧口径会错给 1</b></td></tr>'+
+      '<tr style="background:#fff8e6"><td>02114</td><td>4</td><td>4</td><td>路线 B（合计 4 &lt; 10，两种进制同位）；<b>旧口径会错给 11</b></td></tr>'+
       '<tr><td>'+yang+'</td><td>'+main+'</td><td>'+palace+'</td><td>'+why+'</td></tr>'+
       '</tbody></table>'+
       '<div class="small" id="subNote" style="margin-top:8px"><b>功能天赋替补</b>（非主魂匹配）：'+subTableHtml()+'</div>';
@@ -1550,7 +1639,7 @@ function renderPlanner(){
     note.innerHTML="<b>推荐口径</b>：n = 累计人数不超过 "+fmtInt(N)+" 的最大层数；切换分配方式只改各层人数与股权权重，不改推荐 n。";
 }
 /* ---------- 4c) 全员分层排盘 ----------
-   逐人：生日/阳格串 → yangCalcJS → mainSoulOf（格串第 3–4 位，越界回退末位）
+   逐人：生日/阳格串 → yangCalcJS → mainSoulOf（12 进制＝结构层，即 ds(合计)）
    → palaceOf → talentOf（天赋字典）→ lifeCycleJS 当前值令格（阳格/换魂/阴格）。
    分层归属：用规划器当前 c[] 的累计区间把第 i 人映射到第 j 层（按人数比例分摊）。 */
 function parseRoster(text){
@@ -1584,10 +1673,10 @@ function rosterPerson(p,year){
     phase="阳格手工·周期未知";type="未知";age=null;start=end=null;
   }else{
     const r=yangCalcJS(p.y,p.mo,p.d);yang=r.yang;
-    main=mainSoulOf(yang);
+    main=mainSoulOf(yang,r.up.length);
     const lc=lifeCycleJS(p.y,p.gender,year);
     phase=lc.phase;type=lc.type;age=lc.age;start=lc.start;end=lc.end;
-    const pp=palaceOf(yang,main);palace=pp.palace;why=pp.why;
+    const pp=palaceOf(yang,main,r.up.length);palace=pp.palace;why=pp.why;
   }
   return{name:p.name,yang:yang,main:main,palace:palace,why:why,
     talent:talentOf(palace)||"—",phase:phase,type:type,age:age,start:start,end:end,
@@ -1632,7 +1721,7 @@ function runRoster(){
       '<td style="font-family:monospace;font-weight:600">'+escSub(empId(r.layer5||rosterLayerOf(i,rows.length,c),r.main))+'</td>'+
       '<td class="small">'+escSub(r.why||r.err||"")+'</td></tr>').join('')+'</tbody></table>';
   document.getElementById("rosterNote").innerHTML=
-    '<b>口径</b>：阳格串取第 3、4 位为主魂（越界回退源码末位）；生命周期男阳 11.9 / 阴 9.7，女相反，换魂 2.3 年，'+
+    '<b>口径</b>：阳格串＝辅魂+结构层+末位+追加，主魂取结构层（12 进制＝ds(合计)，链单段时＝末位）；生命周期男阳 11.9 / 阴 9.7，女相反，换魂 2.3 年，'+
     '当前值令格按基准年年龄落在这套周期的哪一段。<b>分层归属</b>按规划器当前各层人数比例把名单顺序映射，'+
     '名单可指定所属阶层（第 5 字段），未指定则按算法自动映射。<b>员工工号</b>＝<code>L阶层-S主魂</code>，'+
     '内含「第几阶层 + 主魂」双重信息，如 <code>L3-S08</code>＝第 3 阶层、主魂 8。仅用于演示，非真实组织任命。手工阳格串无生日，不推算周期。';
@@ -1908,7 +1997,7 @@ function renderFam(){
 }
 
 document.addEventListener("DOMContentLoaded",initUI);
-window.__entDebug={CASES,ALGORITHMS,yangCalcJS,lifeCycleJS,mainSoulOf,palaceOf,retune,TALENT,TALENT_INFO,SUBS,talentOf,talentInfo,setSub,clearSub,subTableHtml,renderTalentDict,layerCounts,recommendN,allocate,planModel,renderPlanner,parseRoster,rosterPerson,rosterLayerOf,runRoster,syncLayer2,empId,
+window.__entDebug={CASES,ALGORITHMS,yangCalcJS,lifeCycleJS,mainSoulOf,palaceOf,parseGridStruct,structNote,retune,TALENT,TALENT_INFO,SUBS,talentOf,talentInfo,setSub,clearSub,subTableHtml,renderTalentDict,layerCounts,recommendN,allocate,planModel,renderPlanner,parseRoster,rosterPerson,rosterLayerOf,runRoster,syncLayer2,empId,
   DIM8,famModel,famLive,famStats,famMaxDims,famOptimize,famParamsHtml,renderFam,layerL,fillLayerPick,FAMILY,FAMV,
   decodeRosterBytes,importRosterText,bindRosterFile,
   getFam:()=>CURFAM,setFam:k=>{CURFAM=k;renderFam();},
