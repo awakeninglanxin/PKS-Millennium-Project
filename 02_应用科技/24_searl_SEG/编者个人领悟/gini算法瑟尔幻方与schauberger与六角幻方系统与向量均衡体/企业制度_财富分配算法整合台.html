@@ -84,7 +84,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--accent);margin-top:6
 </head>
 <body>
 <header>
-  <h1>企业制度 × 财富分配算法 <span class="sub">五种企业模式（算法不重复） · 八套算法族 · 八维评估 · 十二宫天赋定位 · 透明成本账本</span>
+  <h1>企业制度 × 财富分配算法 <span class="sub">九种企业模式（算法不重复） · 九套算法族 · 八维评估 · 十二宫天赋定位 · 透明成本账本</span>
     <span class="tag">离线可用</span><span class="tag">原生 Canvas</span></h1>
   <div class="note">把「层人数 + 层权重」的财富分配算法落到公司治理：核心层人数决定算法档位，岗位份额决定层权重。所有映射均标注 <b>公开披露</b> 或 <b>示意映射</b>，不把示意当事实。<br><b>12-06 三处升级</b>：① 阶层编号可改（第 1/2/3… 阶层，不再是写死的「第 2 层」）；② §⑦ 变成算法族选择器，<b>默认就是 B12 创新算法</b>，另有 B13/B14/B15 三个 OEIS 族与五套原算法；③ 雷达由六维扩到<b>八维</b>（新增激励梯度、晋升平滑）——因为六维对「2% 岗位差」和「3 倍岗位差」给不出区别，最优点会退化到完全等权。</div>
   <div class="principle"><b>透明原则（对应老师给图）</b>：场地不收租金，只交物业管理费与空调费；场地、人员、原材料、设备、利润五项成本全部公开。喜欢明明白白，不喜欢藏着掖着——公开透明本身给顾客与团队安全感。注意：元宝核实胖东来是<b>营利法人 + 利润共享</b>，不是公益组织；公益是「赚钱不分钱」，胖东来是「赚了钱不只给股东」（利润 50% 团队奖金 + 50% 股东收益，于东来自留约 5%）。</div>
@@ -257,12 +257,12 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--accent);margin-top:6
         ① <b>共愿公开</b>：推进人类文明、实现世界大同；愿所有与公司有缘的人健康长寿。<br>
         ② <b>跨级建议直达</b>：任何员工可越级给任何高层发邮件（老师举黄仁勋为例），建议须登记、限期回应，不允许“收到但不处理”。<br>
         ③ <b>高层重视基层</b>：基层提案进入议程，有采纳/驳回理由，不能只做文化墙。<br>
-        <b>算法管钱，文化管话</b>：六维雷达再满，也不能替代这三条真实治理；把“共愿”折成权重，只会变成漂亮参数。
+        <b>算法管钱，文化管话</b>：八维雷达再满，也不能替代这三条真实治理；把“共愿”折成权重，只会变成漂亮参数。
       </div>
       <div id="algoParams"></div>
       <div class="row2">
         <button class="btn" id="btnB12Opt">自动寻优（八维 max-min 膝点）</button>
-        <button class="btn ghost" id="btnB12Reset">六维膝点（s=1 · 完全等权）</button>
+        <button class="btn ghost" id="btnB12Reset">完全等权（s=1 · 旧六维膝点）</button>
         <button class="btn ghost" id="btnFam8">八维膝点（s=0.29 · 顶/底 3.45 倍）</button>
       </div>
       <div class="kv" id="b12KV" style="margin-top:8px"></div>
@@ -271,7 +271,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--accent);margin-top:6
     </div>
 
     <div class="chartbox">
-      <h3>八维雷达 · 五种企业模式（算法不重复） + 当前创新算法</h3>
+      <h3>八维雷达 · 九种企业模式（算法不重复） + 当前创新算法</h3>
       <p class="cap">公平性=1−Gini；集中度=1−顶20%份额；底层保障=底20%份额×5；结构稳健=1−|∂Gini/∂规模|·10；岗位可控=1−|∂Gini/∂份额|·5；层级对称=1−人数变异系数/2；'
       '<b>激励梯度</b>=1−|ln(顶底人均倍数/5)|/ln4（5 倍记满分，过平或过陡都扣分）；<b>晋升平滑</b>=1−相邻层倍数变异系数/1.5。越外越优，全部由当前模型实时算。</p>
       <canvas id="cvRadar"></canvas>
@@ -1148,7 +1148,7 @@ function drawPalace(cv){
   x.fillStyle="#5b6470";x.font="10.5px Segoe UI,Microsoft YaHei,sans-serif";
   x.fillText("琥珀框 = 功能天赋替补（非主魂匹配），由老师人工判定最接近天赋；层人数为 12 的倍数时每宫人数相等，不再有「余数归宫」。",tx,H-12);
 }
-/* ---------- 5) 八模式六维雷达 ---------- */
+/* ---------- 5) 八模式八维雷达 ---------- */
 function dimsOf(m,key,tau){
   const g=m.gini;
   let sens=0;
@@ -1424,7 +1424,7 @@ function initUI(){
      旧代码在这里找 #b12N/#b12n/#b12s/#b12a，控件改成动态生成后 getElementById 得 null，
      `el.type` 会抛 TypeError 把 initUI 后半段（规划器/排盘/寻优接线）整段中断——已移除。 */
   document.getElementById("btnB12Opt").onclick=()=>{famOptimize();};
-  document.getElementById("btnB12Reset").onclick=()=>{ // 六维膝点＝完全等权
+  document.getElementById("btnB12Reset").onclick=()=>{ // 旧六维口径的膝点就是完全等权（s=1），保留作对照
     FAMV.b12.s=1;FAMV.b12.a=0.25;renderFam();
   };
   const b8=document.getElementById("btnFam8");
@@ -2229,7 +2229,7 @@ function renderFam(){
   }
   setT("famLamV",(+v.lam||0).toFixed(2));setT("famKapV",(+v.kap||0).toFixed(2));
   const dt=document.getElementById("dimsTag");
-  if(dt)dt.innerHTML='<div class="k">维度</div><div class="v">8 维（六维 + 激励梯度 + 晋升平滑）</div>'+
+  if(dt)dt.innerHTML='<div class="k">维度</div><div class="v">8 维（原六维 + 激励梯度 + 晋升平滑）</div>'+
     '<div class="k">当前算法</div><div class="v">'+escSub(F.short)+'</div>';
   const kv=document.getElementById("b12KV");
   if(kv)kv.innerHTML=
