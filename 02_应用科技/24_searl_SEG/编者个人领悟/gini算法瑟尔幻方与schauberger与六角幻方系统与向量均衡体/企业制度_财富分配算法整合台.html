@@ -105,7 +105,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--accent);margin-top:6
     </div>
     <div class="card">
       <h2>③ 十二宫天赋定位（卢先生体系）</h2>
-      <div class="small">主魂按<b>结构</b>读，不按字符位置读：阳格串＝<b>辅魂 + 结构层 + 末位 + 追加</b>，结构层是数根链上仍 ≥10 的两位数，<b>12 进制主魂 = ds(合计)</b>（链只一段时等于末位）。逐例：358→8、37101→10、29112→11、39123→12、<b>1291121→11</b>、<b>0937101→10</b>；宫位 1–12。（旧口径「取第 3、4 位」只在无辅魂时等价，实测 9.90% 的日子会错位，已废弃。）<br><b>功能天赋替补</b>：某宫找不到主魂恰好对应的人（如没有 39123 → 宫 12），可指定功能天赋最接近者代替，页面一律标「替补·非主魂匹配」。天赋功能：宫 1–10 据「卢先生经典语录资料包」逐字补全（金刚手／服务官／大心神…），宫 11＝情感指令、宫 12＝量子共振为老师给定。下方「十二宫天赋字典」列优点／负面／功课／出处。</div>
+      <div class="small">主魂按<b>结构</b>读，不按字符位置读：阳格串＝<b>辅魂 + 结构层 + 末位 + 追加</b>，结构层是数根链上仍 ≥10 的两位数，<b>12 进制主魂 = ds(合计)</b>（链只一段时等于末位）。逐例：358→8、37101→10、29112→11、39123→12、<b>1291121→11</b>、<b>0937101→10</b>；宫位 1–12。<br><b>功能天赋替补</b>：某宫找不到主魂恰好对应的人（如没有 39123 → 宫 12），可指定功能天赋最接近者代替，页面一律标「替补·非主魂匹配」。天赋功能：宫 1–10 据「卢先生经典语录资料包」逐字补全（金刚手／服务官／大心神…），宫 11＝情感指令、宫 12＝量子共振为老师给定。下方「十二宫天赋字典」列优点／负面／功课／出处。</div>
       <div class="row2" style="margin-top:8px">
         <div class="fld"><label>姓名（可留空）</label><input type="text" id="pName" placeholder="如 李小李"></div>
         <div class="fld"><label>公历生日</label><input type="date" id="birth" value="2012-12-21"></div>
@@ -1092,7 +1092,7 @@ function drawPalace(cv){
   for(let k=1;k<=12;k++){
     const col=(k-1)%4,row=Math.floor((k-1)/4);
     const X=gx0+col*(cw+gap),Y=gy0+row*(ch+gap);
-    const isCore=k===core,isL2=(!exact)&&k===l2,sub=SUBS[k];
+    const isCore=k===core,isL2=(!exact)&&k===l2,sub=SUBS[k],qBase=Math.floor(PALACE.layer2/12);
     x.fillStyle=sub?"#fff5e0":(isCore?"#fdeaea":(isL2?"#e8f0f8":"#f7f9fc"));
     x.fillRect(X,Y,cw,ch);
     x.strokeStyle=sub?"#b8860b":(isCore?"#b0392f":(isL2?"#2b5d8a":"#d9dee6"));
@@ -1112,7 +1112,9 @@ function drawPalace(cv){
       x.fillText("非主魂匹配",X+cw/2,Y+91);
     }else{
       const marks=[];if(isCore)marks.push("核心层");
-      if(exact)marks.push("本宫 "+perPalace+" 人");else if(isL2)marks.push("余数落宫");
+      if(exact)marks.push("本宫 "+perPalace+" 人");
+      else if(isL2)marks.push("本宫 "+(qBase+mod)+" 人（含余数）");
+      else marks.push("本宫 "+qBase+" 人");
       if(marks.length){
         x.fillStyle=isCore?"#b0392f":"#2b5d8a";
         x.font="10.5px Segoe UI,Microsoft YaHei,sans-serif";
@@ -1206,7 +1208,7 @@ function drawPalaceDisc(cv){
   for(let k=1;k<=12;k++){
     const ac=A0+(k-1)*SEG+SEG/2;
     const ux=Math.cos(ac),uy=Math.sin(ac);
-    const isCore=k===core,isL2=(!exact)&&k===l2,sub=SUBS[k];
+    const isCore=k===core,isL2=(!exact)&&k===l2,sub=SUBS[k],qBase=Math.floor(PALACE.layer2/12);
     const ro=R*0.895,ri=R*0.648;
     x.fillStyle=sub?"#8a6500":(isCore?"#b0392f":"#2b3440");
     x.font="600 17px Segoe UI,Microsoft YaHei,sans-serif";
@@ -1220,9 +1222,10 @@ function drawPalaceDisc(cv){
     let mk="";
     if(sub)mk="替补 "+String(sub.name||"").slice(0,6);
     else if(isCore&&exact)mk="核心层 · 本宫 "+perPalace+" 人";
-    else if(isCore)mk="核心层";
+    else if(isCore)mk="核心层 · 本宫 "+(exact?perPalace:(isL2?qBase+mod:qBase))+" 人";
     else if(exact)mk="本宫 "+perPalace+" 人";
-    else if(isL2)mk="余数落宫";
+    else if(isL2)mk="本宫 "+(qBase+mod)+" 人（含余数）";
+    else mk="本宫 "+qBase+" 人";
     x.fillStyle=sub?"#8a6500":(isCore?"#b0392f":"#2b5d8a");
     x.font="10px Segoe UI,Microsoft YaHei,sans-serif";
     if(mk)x.fillText(mk,cx+ux*ri,cy+uy*ri+8);
@@ -1597,6 +1600,14 @@ function initUI(){
 
 function selectCase(k){
   CUR=k;
+  /* 明锜四个自创模式各自就是 b12/b13/b14/b15：点它就同步 ⑦ 的族，
+     否则四个按钮的十二宫人数会一模一样。真实企业模式不动 ⑦。 */
+  const A0=CASES[k]&&CASES[k].algo;
+  if(/^b1[2-5]$/.test(String(A0||""))){
+    CURFAM=A0;
+    const ap=document.getElementById("algoPick");if(ap)ap.value=A0;
+    try{renderFam();}catch(e){}
+  }
   document.querySelectorAll("#caseTabs .tab").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
   const C=CASES[k];
   document.getElementById("caseMap").innerHTML=
@@ -1616,6 +1627,8 @@ function selectCase(k){
     pc.appendChild(d);
   });
   computeAll();
+  /* 换模式后把十二宫的人数一起刷新（PALACE.layer2 由新模式的第 L 阶层决定） */
+  try{syncLayer2();runPalace();}catch(e){}
 }
 
 function computeAll(){
@@ -1707,20 +1720,20 @@ function runPalace(){
       layer2+' = 12 × '+Math.round(layer2/12)+' → 每宫 '+Math.round(layer2/12)+' 人（整除，无余数）':
       layer2+' mod 12 = '+mod+' → 宫 '+l2)+'</div>';
     document.getElementById("capPalace").textContent=
-      "核心 12 人按主魂（12 进制·结构层 = ds(合计)）落宫；第 "+LL+" 层人数 "+(mod===0?
+      CASES[CUR].name+" · 核心 12 人按主魂（12 进制·结构层 = ds(合计)）落宫；第 "+LL+" 阶层人数 "+(mod===0?
       "= 12 × "+Math.round(layer2/12)+"，十二宫各 "+Math.round(layer2/12)+" 人（整除，落点整齐）":
-      "按总数 mod 12 = "+mod+" → 宫 "+l2)+"。红框=核心层，蓝框=余数落宫，琥珀框=功能天赋替补（非主魂匹配）。";
+      "按总数 mod 12 = "+mod+" → 宫 "+l2)+"（该模式按自身层人数，未做 12 人组量化）。红框=核心层，蓝框=余数落宫，琥珀框=功能天赋替补（非主魂匹配）。";
     document.getElementById("palaceTable").innerHTML=
       '<table><thead><tr><th>示例格 / 阳格</th><th>主魂</th><th>宫位</th><th>依据</th></tr></thead><tbody>'+
       '<tr><td>358</td><td>8</td><td>8</td><td>链 [35]，单段 ⇒ 主魂=末位 8</td></tr>'+
       '<tr><td>268</td><td>8</td><td>8</td><td>链 [26]，单段 ⇒ 主魂=末位 8</td></tr>'+
       '<tr><td>37101</td><td>10</td><td>10</td><td>链 [37,10]，第二段 10</td></tr>'+
-      '<tr><td>28101</td><td>10</td><td>10</td><td>链 [28,10]，第二段 10（注：旧表把此条误写作 29101 —— 29 的数根是 11，不可能接 10，该串不存在）</td></tr>'+
+      '<tr><td>28101</td><td>10</td><td>10</td><td>链 [28,10]，第二段 10</td></tr>'+
       '<tr><td>29112</td><td>11</td><td>11</td><td>链 [29,11]，第二段 11（老师新例）</td></tr>'+
       '<tr><td>39123</td><td>12</td><td>12</td><td>链 [39,12]，第二段 12（老师新例）</td></tr>'+
-      '<tr style="background:#fff8e6"><td>1291121</td><td>11</td><td>11</td><td>1 辅魂 + 链 [29,11] + 末 2 + 追加 1；<b>旧口径会错给 1</b></td></tr>'+
-      '<tr style="background:#fff8e6"><td>0937101</td><td>10</td><td>10</td><td>2 辅魂(0,9) + 链 [37,10] + 末 1；<b>旧口径会错给 1</b></td></tr>'+
-      '<tr style="background:#fff8e6"><td>02114</td><td>4</td><td>4</td><td>路线 B（合计 4 &lt; 10，两种进制同位）；<b>旧口径会错给 11</b></td></tr>'+
+      '<tr><td>1291121</td><td>11</td><td>11</td><td>1 辅魂 + 链 [29,11] + 末 2 + 追加 1</td></tr>'+
+      '<tr><td>0937101</td><td>10</td><td>10</td><td>2 辅魂(0,9) + 链 [37,10] + 末 1</td></tr>'+
+      '<tr><td>02114</td><td>4</td><td>4</td><td>路线 B（合计 4 &lt; 10，两种进制同位）</td></tr>'+
       '<tr><td>'+yang+'</td><td>'+main+'</td><td>'+palace+'</td><td>'+why+'</td></tr>'+
       '</tbody></table>'+
       '<div class="small" id="subNote" style="margin-top:8px"><b>功能天赋替补</b>（非主魂匹配）：'+subTableHtml()+'</div>';
@@ -2051,15 +2064,25 @@ function fillLayerPick(n){
   el.innerHTML=Array.from({length:n},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join("");
   el.value=String(cur);
 }
+/* 老师 12-07：换企业模式，十二宫的人数必须跟着该模式的层结构走。
+   明锜四个自创模式（mingqi_*）本身就是 b12–b15，跟随 ⑦ 的族参数（改 s/α 立刻联动）；
+   其余五个模式各有一段真实/设计的层人数 c，直接取它自己的第 L 阶层。 */
+function palaceSourceModel(){
+  const C=CASES[CUR];
+  if(C&&/^mingqi/.test(CUR))return planModel();
+  const m=MODELS[CUR];
+  if(m&&Array.isArray(m.c)&&m.c.length)return {m:m,algo:CUR,fam:false,N:m.N,n:m.c.length};
+  return planModel();
+}
 function syncLayer2(){
-  const P0=planModel(),c=P0.m.c,N=P0.N;   // 算法唯一源＝⑦，此处不再单独选
+  const P0=palaceSourceModel(),c=P0.m.c,N=P0.N;   // 算法唯一源＝⑦，此处不再单独选
   fillLayerPick(c.length);
   const L=clamp(layerL(),1,c.length);
   const v=c[L-1]||c[0]||N;
   document.getElementById("layer2").value=Math.max(1,Math.round(v));
   const note=document.getElementById("layer2Note");
   if(note)note.innerHTML='「第 <b>'+L+'</b> 阶层 · 家人总数」<b>不需手输</b>：层号可在标签里直接改（1～'+c.length+
-    '），人数由右侧选定算法按下方规划器的招人数 N 与分层自动算出第 '+L+' 层人数（算法一变即联动），'+
+    '），人数取<b>当前选中的企业模式</b>（左栏 ①）自身的第 '+L+' 阶层人数——换模式即换数（明锜四个自创模式跟随 ⑦ 的族参数），'+
     '用于十二宫落位：层人数恒取 <b>12 的整数倍</b>（12 人一组），因此每宫人数 = c/12 是整数；与九宫格数字／阳格串无关。阳格请填右侧「直接输阳格」或由生日排盘得出。';
   return Math.max(1,Math.round(v));
 }
