@@ -282,7 +282,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--accent);margin-top:6
     <div class="card" id="ehCard">
       <h2>⑧ 历史档案 · 生辰排盘数据表</h2>
       <div class="small"><b>写入时机（老师 12-07 口径）：只有点「排盘并定位十二宫」才写一条。</b>
-        开页自动试算、改动生辰参数、从本表点「载入」重算，<b>都不写</b>（对应慈海九宫格页 <code>histLoad</code> 的 <code>suppressSave</code> 做法）。
+        开页自动试算、改动生辰参数、从本表点「载入」重算，<b>都不写</b>（慈海九宫格页 12-07 晚已同口径：改参数 change、钟点／出生地联动、生日框回车都不写，只有点「开始解读」写；其 <code>histLoad</code> 载入仍靠 <code>suppressSave</code> 抑制不写）。
         同一个人的判定：<b>同名 + 同生日 + 同时辰 + 同性别 + 同手工阳格</b>，重复排盘只累加「次数」并刷新时间，不新增行。
         上限 500 条，最旧的淘汰。</div>
       <div class="row2" style="align-items:center;margin-top:8px">
@@ -696,7 +696,7 @@ function renderGridCombos(box){
     "<p class=\"cap\" style=\"margin:0 0 6px\">原版算法：阳格＝公历生日跑 yangCalcJS；阴格＝公历换农历后，用<b>农历年月日</b>再跑同一套算法（闰月不加前缀）。"+
     "串结构＝<b>辅魂 + 结构层 + 末位 + 追加</b>。"+z.label+"。"+(z.isZishi?"当天与换日各出阴阳两格。":"非子时只有阴阳两格。")+"</p>"+
     "<table><thead><tr><th>格</th><th>数字组合</th><th>生辰依据</th><th>12 进制主魂</th></tr></thead><tbody>"+rows+"</tbody></table>"+
-    "<div class=\"small\" style=\"margin-top:6px\">落宫以<b>阳格·当天</b>的主魂为准；其余格为对照（阴格主魂＝该农历日期的阳格主魂，仅参考，不参与落宫）。"+
+    "<div class=\"small\" style=\"margin-top:6px\">落宫以<b>阳格·当天</b>的主魂为准；其余格为对照：<b>阴格主魂＝把农历年月日当输入再跑一次同一套 yangCalc 得到的主魂</b>（即<b>阴格自身</b>的主魂，<b>不是</b>阳格的主魂），仅参考，不参与落宫。"+
     "子时换日方向按原书口径（前子时 +1 / 后子时 −1），与「慈海九宫格_即时解读.html」默认一致。</div>";
 }
 function lifeCycleJS(by,gender,nowYear){
