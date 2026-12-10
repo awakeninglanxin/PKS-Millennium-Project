@@ -312,6 +312,8 @@
   /* ── ⅩⅤ 集总账画布 ── */
   .lgrbox{margin:14px 0 4px;border:1px solid var(--line);border-radius:10px;background:#fbfdff;padding:11px 12px 10px}
   .lgrbox canvas{display:block;width:100%;height:auto}
+  .lgrbox .cv-lost{margin:8px 0 2px;padding:9px 11px;border:1px solid #e7c9a0;border-radius:8px;
+    background:#fff8ec;color:#8a5300;font-size:12.2px;line-height:1.65}
   .lgrhd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 7px;
     font-size:12.6px;color:#2c3e55}
   .lgrhd span{font-size:11.5px;color:var(--dim2);font-family:var(--mono);text-align:right}
@@ -3375,7 +3377,7 @@ n=1: −1/4    n=2: +1/9    n=3: −1/25    n=4: +1/64    n=5: −1/169  …
 (function(){
   var cvs=document.getElementById('torCanvas');
   if(!cvs) return;
-  var ctx=cvs.getContext('2d');
+  var ctx=cvs.getContext('2d',{willReadFrequently:true});
   var G=function(id){return document.getElementById(id);};
   var FONT='-apple-system,"Segoe UI","Microsoft YaHei",sans-serif';
   var MONO='"Consolas","Cascadia Mono",monospace';
@@ -4737,7 +4739,8 @@ n=1: −1/4    n=2: +1/9    n=3: −1/25    n=4: +1/64    n=5: −1/169  …
     <div class="note warn">
       <b>这一页要划掉的三句话</b> —— 划掉它们不损失任何东西，反而把问题逼到可测的那一格：<br>
       · 「若真有 4 K」 —— 2026-11-23 已从结论降级为假言条件。<br>
-      · 「若真有 Π<sub>SEG</sub>」 —— 本轮要划的：它现在只是一个<b>待填的源项</b>，不是一个结论。<br>
+      · 「若真有 Π<sub>SEG</sub>」 —— 本轮要划的：它现在只是一个<b>待填的源项</b>，不是一个结论；
+        连「用拓扑填它」这条路也一并划掉（见 <a href="#v16s3bis">三·补 · 拓扑不是第三格</a>）。<br>
       · 「若测的真是 ω」 —— 最先该被划掉的一格。负载一加重，电流、EMI、相角、电压同时变，
         测速链最容易先崩：VR 磁阻探头在强 EMI 下可虚高 ±10~30%，静止轴都不归零。
     </div>
@@ -4897,6 +4900,237 @@ S = (E×B)/μ₀ ,   u_EM = ε₀E²/2 + B²/(2μ₀)</div>
   </div>
 
   <div class="card">
+    <h3 class="sec" id="v16s3bis">三·补 · 拓扑不是第三格：Kryon 4π 闭合 vs SEG 四相充磁</h3>
+    <p>§三 刚把「第三格」堵死。这里挡一个更漂亮的绕法：<b>不新增能量项，只把账期拉长</b>——
+    声称回路在 2π 处不闭合、要走 4π 才回原态，于是「闭合回路净功为零」就不适用了。
+    这是 Kryon / Bashar 磁动机那条线最漂亮的一手，而<b>拓扑本身是真的</b>：</p>
+    <div class="fmlx">m(θ+2π) = −m(θ)，4π 才回原态　　（自旋 1/2 · AB 效应 · 贝里相位：标准拓扑物理）
+W₄π = −∮₀^{4π} dU = U(0) − U(4π) = 0　　（账期 2π→4π，净功不变）
+γ   = i∮⟨n|∂<sub>R</sub>n⟩·dR ≠ 0，但 E<sub>n</sub> 不变　　（改波函数相位，不改能级）</div>
+    <p>也就是说：莫比乌斯<b>没有消灭闭合回路，只把结算周期拉长一倍</b>。
+    SEG 这一侧的对应物是<b>四阶幻方充磁 + 三环 90° 相差 + 双环电流路径</b>——
+    同样在「让场形在拓扑上闭合」，同样只改了相位与时序。</p>
+    <div class="tw"><table class="spec">
+      <thead><tr><th style="width:250px">说法</th><th>进得去的格（相位账）</th><th>进不去的格（能量账）</th></tr></thead>
+      <tbody>
+        <tr><td>SEG 四相充磁 / 90° 相差</td><td>激励时序、磁纹图样、<code>ω_c</code> 附近的阻尼形状</td>
+          <td><b class="no">B<sub>r</sub> 上限、Π<sub>SEG</sub> 源项</b></td></tr>
+        <tr><td>双环闭合 / 环面共形</td><td>路径绕数、积分路径的拓扑类</td>
+          <td><b class="no">∮dU = 0、R(t) ≡ 0 的账本恒等式</b></td></tr>
+        <tr><td>Kryon 莫比乌斯 4π</td><td>态矢符号、贝里相位 γ = π</td>
+          <td><b class="no">哈密顿量本征值谱、周期净功</b></td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn"><b>对 §四 的直接约束（这才是补这一节的目的）：</b>
+    拓扑量只能进入 <code>g<sub>v</sub></code>、<code>ω<sub>c</sub></code>、相位时序这类<b>阻尼与调度参数</b>，
+    <b>不能写进 Π<sub>SEG</sub></b>。若有人拿「莫比乌斯 4π」或「四相充磁」当源项依据，
+    他就是在本页最显眼的地方开第三格——§三 的两出口恒等式和 §四 的 <code>R(t)≡0</code> 会同时把它判掉。
+    <b>Π<sub>SEG</sub> 仍然只能由实验填，不能由拓扑填。</b></div>
+    <div class="note">关联对照：
+      <a href="AAA_SEG是聚变推进器吗_两份证据与4K冷端十道门槛.html#s7511bis" style="color:var(--blue)">SEG 十道门槛页 §7.5.11-bis（4π 拓扑闭合：同一道墙，换了一张脸）</a> ·
+      <a href="../../../ai母语/Kryon_Bashar磁动机_诚实审计.html#proof" style="color:var(--blue)">Kryon / Bashar 磁动机诚实审计 §2（四堵数学墙逐条过）</a> ·
+      <a href="../../../ai母语/Kryon_Bashar归档/Kryon多维磁场交互示意图_v2.html" style="color:var(--blue)">Kryon 3D 交互台 v2（24 滑杆 + 6 公式，可离线）</a>。
+      本节的 4π 结构是标准拓扑物理，不是新物理主张；Kryon 原话见审计页 §1，未实测项一律 OPEN。<br>
+      <b>量化版在下一节</b>：「它到底落在 M3 的哪个参数上」＋ 相滑移的 Φ₀ 量级账。</div>
+
+    <h3 class="sec" id="v16s3ter">三·补2 · 把 Kryon 的说法摊成公式：三条接口、一条断口</h3>
+    <p>上一节只证了「拓扑不是第三格」，但没说清<b>它到底落在 M3 的哪个参数上</b>。
+    这一节把 Kryon 的三句话逐条译成方程，再拿本页的 M3 与 §二·补 的 P<sub>3</sub>/P<sub>5</sub> 去接。
+    结论先给：<b>三句话里两句是真物理、一句写不出形式；接口只有两条，都在参数上，都不在能量项上。</b></p>
+
+    <div class="tw t3"><table class="spec">
+      <thead><tr><th style="width:146px">原话</th><th style="width:300px">数学内容</th><th>严格性 / 现实对应物</th></tr></thead>
+      <tbody>
+        <tr><td><b>莫比乌斯环</b><br><span class="mini" style="margin:0">「磁绕一圈回来反号」</span></td>
+          <td><code>m(θ+2π) = −m(θ)</code> ⟹ 允许波数变成
+              <code>k<sub>n</sub> = 2π(n+½)/L</code>（不再是 <code>2πn/L</code>）</td>
+          <td><span class="ok">真</span>　旋量 1/2、AB 效应、Casimir 环——全是这个<b>反周期边界</b>。
+              它做的唯一一件事：把<b>整数模数换成半整数</b>，也就是<b>把谱线位置平移半格</b></td></tr>
+        <tr><td><b>磁穿越量子膜</b><br><span class="mini" style="margin:0">「穿过去就到另一层」</span></td>
+          <td>绕数 <code>w</code> 改变 ±1 ＝ 一次<b>相位滑移</b>（phase slip），
+              holonomy 加 π，R ↔ NS 扇区切换</td>
+          <td><span class="ok">真</span>　超导纳米线的相滑移结；<b>SNSPD 就是靠它工作</b>——
+              正好是本页 §七 mK 门槛里那台器件，不是两件事</td></tr>
+        <tr><td><b>从多维宇宙取能</b><br><span class="mini" style="margin:0">「能量从那一侧流过来」</span></td>
+          <td>要求 M3 凭空多出一项 <code>Π<sub>extra</sub>(t)</code></td>
+          <td><b class="no">写不出形式</b>　它既不是 ω 的函数，也不是 L 或 n 的函数，
+              连量纲都定不下来——<b>进不了任何一个可积的方程</b></td></tr>
+      </tbody>
+    </table></div>
+
+    <p><b>第一步：M3 里有没有地方安放它？</b>本页 M3 的全部内容就是 §四 那三行：</p>
+    <div class="fmlx">I·dω/dt = (Π_SEG − P_L)/ω − b·ω − c_ed·ω² − c_hyst　　（T₀ ≡ 0）
+Π_SEG = g_v·ω²　　　　稳态 ω* = (g_v − b)/c_ed</div>
+    <p>这是一条<b>一维自治 ODE</b>：<code>dω/dt = f(ω)</code>。式子里<b>没有 L、没有 n、没有绕数、没有任何边界条件</b>——
+    莫比乌斯在这四个量上一个都碰不到。它只能从<b>外面</b>进来：变成某个<b>系数</b>。这就是「接口」的全部含义。</p>
+
+    <p><b>第二步：它和 P<sub>3</sub> / P<sub>5</sub> 是什么关系？</b>（右边面板那两张图，源码第 10748–10761 行）</p>
+    <div class="tw t3"><table class="spec">
+      <thead><tr><th style="width:70px">模型</th><th style="width:280px">方程（无量纲）</th><th>发散机制——<b>三者不是同一种失败</b></th></tr></thead>
+      <tbody>
+        <tr><td><b>P<sub>3</sub></b></td><td><code>ω̂′ = (â−k̂)ω̂ + ω̂² + ω̂³</code></td>
+          <td><b>没有刹车点</b>：<code>D = 1−4(â−k̂) &lt; 0</code> ⟹ 两个不动点<b>合并消失</b>，
+              连一个可收敛的临界频率都不存在（有限时间飞到 ∞，原文自己判 non-sensible）</td></tr>
+        <tr><td><b>P<sub>5</sub></b></td><td><code>ω̂′ = P<sub>3</sub>·(1 − t̂₀·P<sub>3</sub>′)</code></td>
+          <td><b>自带刹车</b>：<code>t̂₀&gt;0</code> 把发散拉回有限稳态 ω₁₊（默认 0.984）——
+              就是老师截图里那条<b>绿线</b>，τ≈6 后饱和</td></tr>
+        <tr><td><b>M3</b></td><td><code>I·ω′ = (g<sub>v</sub>−b) − c<sub>ed</sub>·ω − c<sub>hyst</sub></code></td>
+          <td><b>刹车片没了</b>：<code>c_ed→0</code> 时阻尼项本身消失，增益无上限 ⟹ 有限时间发散</td></tr>
+      </tbody>
+    </table></div>
+    <p>所以 <b>M3 ≈ P<sub>3</sub> 去掉 ω̂²、ω̂³ 两个增益项、换成一个二次阻尼</b>。
+    两者都会「爆」，但一个死于<b>没地方停车</b>，一个死于<b>没有刹车</b>——
+    论文里混用这两个机制，审稿人一眼就能看出来。</p>
+
+    <p><b>第三步：三条接口，逐条判</b>（上一节那张「进得去/进不去」表的量化版）：</p>
+    <div class="tw t3"><table class="spec">
+      <thead><tr><th style="width:150px">接口</th><th style="width:290px">为什么能进 / 为什么进不去</th><th style="width:140px">判定</th></tr></thead>
+      <tbody>
+        <tr><td><b>ω<sub>c</sub></b><br><span class="mini" style="margin:0">特征频率</span></td>
+          <td>反周期边界把允许模数变成半整数 ⟹ <code>ω<sub>c</sub> = 2πc(n+½)/L</code>。
+              它决定 M3 的巡航点<b>标定在哪</b>（§四 的 gv 正是由「无负载稳态=2000 rpm」反解出来的），
+              但<b>不决定冲多快</b></td>
+          <td><span class="ok">✓ 可进</span><br><span class="mini" style="margin:0">只改标定，不改账</span></td></tr>
+        <tr><td><b>sign(g<sub>v</sub>)</b><br><span class="mini" style="margin:0">负阻尼的方向</span></td>
+          <td>绕数 ±1 决定相滑移<b>往哪边滑</b> ⟹ 决定这一项是「抽」还是「漏」。
+              只有 <code>g<sub>v</sub>&gt;0</code> 才可能有 M3 的自持</td>
+          <td><span class="ok">✓ 可进</span><br><span class="mini" style="margin:0">只定方向，不定量级</span></td></tr>
+        <tr><td><b>g<sub>v</sub> 的量级</b><br><span class="mini" style="margin:0">即 Π<sub>SEG</sub> 本体</span></td>
+          <td>拓扑量是<b>离散整数、不含时间</b>；Π 是<b>连续功率、必然含时间</b>。
+              两者之间唯一的桥是 <code>dn/dt</code>，而 <code>dn/dt≠0</code> 只在相滑移那一瞬——
+              下一段的 Φ₀ 量级账就是量这个桥有多窄</td>
+          <td><b class="no">✗ 进不去</b><br><span class="mini" style="margin:0">必须由实验填</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="note warn"><b>断口只有一处，而它是被尺子量的，不是被嘴说的。</b>
+    相滑移一次，绕数跳 +1，按 Josephson 关系贡献一份电压
+    <code>V<sub>slip</sub> = (h/2e)·ν<sub>s</sub></code>（ν<sub>s</sub> = 每秒滑移次数），
+    所以这条通道最多能给出 <code>P<sub>slip</sub> = Φ₀·ν<sub>s</sub>·I</code>，
+    其中 <code>Φ₀ = h/2e = 2.068×10⁻¹⁵ Wb</code> 是磁通量子。<br>
+    反过来问一句：<b>要靠相滑移供 7 kW，ν<sub>s</sub> 得跳到多大？</b></div>
+    <div class="fmlx">ν_s = P / (Φ₀ · I) = 7000 / (2.0678×10⁻¹⁵ · I)
+  I = 10 µA  ⟹  ν_s = 3.4×10²³ 次/秒
+  I = 1  kA  ⟹  ν_s = 3.4×10¹⁵ 次/秒</div>
+    <p>就算把线圈电流硬拉到 <b>1 kA</b>（导线早烧成蒸汽了），也要每秒 <b>3.4×10¹⁵ 次</b>相滑移——
+    是<b>可见光频率</b>（5×10¹⁴ Hz）的 <b>6.8 倍</b>，是 SEG 机械转频（2000 rpm = 33 Hz）的 <b>10¹⁴ 倍</b>。
+    而在真实器件里这条通道给的功率是 <b>pW 量级</b>（10 µA × 1 GHz ≈ 20 pW）——
+    离 7 kW 差 <b>14 个量级</b>。<br>
+    <b>所以「穿膜取能」不是被哲学否掉的，是被 Φ₀ 这个常数否掉的</b>：绕数每跳一次只值一个磁通量子，
+    而它跳得再快也快不过光。这顺便解释了 SNSPD 为什么<b>必须加偏置电流</b>才能工作——
+    它的能量一直来自偏置电路和光子，从来不是从膜那一侧流过来的。</p>
+
+    <div class="note"><b>给未来留一条可判据（如果哪天真做出莫比乌斯磁路）：</b>
+    它实测的<b>形状</b>应该像「<b>把 P<sub>3</sub> 变成 P<sub>5</sub></b>」——
+    改变稳定性、把发散拉回有限稳态；而<b>不该</b>像「把 â 或 g<sub>v</sub> 调大」——
+    那种形状等于凭空加增益，必须同时看到伴随量：微波/光子、热流 &gt; 电输出，缺一样就退回 M1/M2。<br>
+    <b>一句话记法：拓扑能给的是「刹车」，不是「油门」。</b>
+    这条判据与本页
+    <a href="#v16s5pre" style="color:var(--blue)">五·前 Chung 表观负阻</a> 是同一条逻辑的两面：
+    那边是「负阻要降温才增强」，这边是「拓扑要落到阻尼项才算数」——<b>都只动系数，不动账本。</b></div>
+  </div>
+
+  <div class="card">
+    <h3 class="sec" id="v16s3quater">三·补3 · 黄金比与 Fibonacci：它们是栏杆，不是门</h3>
+    <p>有一条流传很广的说法：<b>「跨维度取能与黄金比、Fibonacci 拓扑有关」</b>。
+    这一节不打算用「伪科学」三个字把它打发掉——因为<b>它引用的那三件数学，一件都没错</b>。
+    错的是<b>三件事被摆在了哪一格</b>：它们全都标记「最稳固」，而「取能」需要的是「最通畅」。
+    把这两个词的位置一换，结论就整个反过来。</p>
+
+    <div class="tw t3"><table class="spec">
+      <thead><tr><th style="width:150px">说法</th><th style="width:300px">真正的数学对象</th><th>严格性 / 它实际标记的是什么</th></tr></thead>
+      <tbody>
+        <tr><td><b>黄金比是「宇宙比例」</b></td>
+          <td>φ 是<b>最坏逼近数</b>：连分数 <code>[1;1,1,1,…]</code>。
+              Hurwitz 定理 <code>|α − p/q| &lt; 1/(√5·q²)</code> 对一切无理数有无穷多解，
+              而常数 √5 <b>不能再改进</b>，取等号的恰好只有 φ 的等价类</td>
+          <td><span class="ok">真</span>　它是<b>最难被分数逼近</b>的无理数——
+              也就是<b>最不容易被任何有限阶共振套住</b>的那个数</td></tr>
+        <tr><td><b>Fibonacci 拓扑</b></td>
+          <td><b>Greene 判据</b>（1979）：判断一条 KAM 环还在不在，就是沿 Fibonacci 序列
+              <code>F<sub>n</sub>/F<sub>n+1</sub></code> 去逼近黄金环，看轨道残差是否收敛到 0</td>
+          <td><span class="ok">真</span>　Fibonacci 是<b>逼近最坚固那道环的路径</b>。
+              它测的是那道墙<b>有多结实</b></td></tr>
+        <tr><td><b>跨维取能</b></td>
+          <td>高维相空间的 <b>Arnold 扩散</b>（沿共振网慢漏）；
+              准晶里 φ 是 <b>Aubry–André / Harper</b> 族扩展↔局域的自对偶临界点
+              （Kraus 等，<i>Nature</i> 2013 已在光子晶体上实测到这个转变）</td>
+          <td><span class="ok">真</span>　φ 确实标记一个<b>临界</b>——
+              但临界的意思是「即将被卡住」，不是「已经通了」</td></tr>
+      </tbody>
+    </table></div>
+
+    <p><b>第一步：拿本页 §十一-1 的方程一算，φ 是「保证失联」的配置。</b>
+    那条方程只有一行，是全页最硬的判据之一：</p>
+    <div class="fmlx">δ̇ = Δ − K·sin δ ,     Δ ≡ N·Ω − ω_b
+锁 定  |Δ| ≤ K   ⟹  δ → δ* 常数  ⟹  sin δ* ≠ 0 恒定  ⟹  <b>有净力矩 / 净功率传递</b>
+失 锁  |Δ| &gt; K   ⟹  δ 匀速漂移        ⟹  sin δ 时间平均 = 0  ⟹  <b>净传递为零</b></div>
+    <p>写成相对失配就是 <code>|ε| ≤ K/N</code>，其中 <code>ε ≡ ω_b/(N·Ω) − 1</code>。
+    <b>「通道」在这里有精确含义</b>：锁相才叫通道打开，失锁就是平均流量为零——
+    不管对面有多少能量，它都只是来回晃，不落账。<br>
+    现在把 φ 代进去。取 <code>ω_b/(N·Ω) = φ</code>，则 <code>ε = φ − 1 = 0.6180</code>。
+    而本页仿真的默认工况是 <code>K = 0.50、N = 4、Ω = 1</code>，即 <code>K/N = 0.125</code>。
+    要锁住这一档，需要</p>
+    <div class="fmlx">ε = 0.6180  ≤  K/N   ⟹   K ≥ 0.618 · N·Ω = 2.472
+本页默认 K = 0.50　⟹　<b>还差 4.9 倍</b>；而 K 已是 O(1) 量级，再往上就是强耦合到失真</div>
+    <p>换句话说：<b>黄金比不是「能锁相」的特殊比例，恰恰是「保证不锁相」的那个比例。</b>
+    要让「另一维」把能量交过来，前提是跟它建立<b>恒定相位差</b>；φ 的全部本领就是让相位<b>永不驻留</b>。
+    它不是打开通道，它是<b>把通道钉死</b>。</p>
+
+    <div class="note warn"><b>Greene 判据的地位也一样：它标记最稳，不标记最通。</b>
+    KAM 环在动力学里的作用是<b>把相空间隔开</b>。Arnold 扩散要跨维慢漏，必须先破环；
+    而按 Greene 判据，<b>φ 比那条环最后才破</b>。<br>
+    所以「用 Fibonacci 拓扑取能」翻译成动力学，等于说：
+    <b>「我要从隔壁房间取东西，所以先把那堵墙砌成全楼最结实的一堵。」</b><br>
+    这条性质在加速器物理里是<b>优点</b>（φ 比能抑制慢泄漏、保住束流），恰恰因为它是屏障。</div>
+
+    <p><b>第二步：那条诚实接口在哪——本页早就写过，只是名字不叫「增益」。</b>
+    第 1839–1843 行讲 SEG 三环为何取非整数比时，写的是：φ 是
+    <b>「最不容易被共振锁住的无理数」</b>，轨道不会几次呼吸后自我重合，一旦重合，
+    「再循环」就退化成普通周期轨道。这段话一个字都不用改，它站得住。
+    但它的物理功能叫 <b>保鲜</b>，不叫 <b>增益</b>：</p>
+    <div class="fmlx">φ 让系统不塌进某个模态（不锁死、不退化）  ⟹  长时间运转的<b>可靠性</b>  ↑
+φ 同时保证没有稳态闭合（永不锁相）          ⟹  持续净能量交换       ↓</div>
+    <p>这两行是同一个性质的<b>两面</b>，不能只取一面。
+    SEG 三环用非整数比有真实工程道理——三环锁频会卡死；但那是<b>调度参数</b>，
+    与 §四 第 5037 行的 <code>Π<sub>SEG</sub></code> 没有一点关系。
+    这与三·补2「拓扑只能给刹车、不能给油门」是同一条逻辑，
+    也是 <a href="#v16s5pre" style="color:var(--blue)">五·前 Chung</a>「只动系数、不动账本」的第三面。</p>
+
+    <p><b>第三步：一个必须先破的工程陷阱——任何实物都实现不了 φ。</b>
+    绕组数是整数，所谓「黄金比线圈」实测只能是它的有理逼近：</p>
+    <div class="tw"><table class="spec">
+      <thead><tr><th style="width:86px">组</th><th style="width:120px">转数比（小/大）</th><th style="width:130px">距 1/φ = 0.618034</th><th>按上面的方程，预测会发生什么</th></tr></thead>
+      <tbody>
+        <tr><td><b>A</b></td><td>8 / 12 = 0.6667</td>
+          <td>0.0486，但<b>严格有理</b>（ε ≡ 0）</td>
+          <td>两频率成整数比 ⟹ 轨道<b>闭合</b>、模态退化；最容易被共振<b>锁死</b>，
+              出现转速平台、卡死。这是「φ 缺失」的对照</td></tr>
+        <tr><td><b>B</b></td><td>8 / 13 = 0.6154</td>
+          <td>0.00265</td>
+          <td>是否锁住取决于 <code>K/N</code> 与 0.00265 的大小；
+              只要 <code>K/N &gt; 0.00265</code> 就<b>照样锁住</b>——
+              所以「黄金比装置永不共振」在工程上是<b>假</b>的</td></tr>
+        <tr><td><b>C</b></td><td>13 / 21 = 0.6190</td>
+          <td>0.00101</td>
+          <td>最接近 φ ⟹ 最不容易锁、最稳、<b>但净输出不会因此更高</b>。
+              真有异常也会随绕组阶数漂移，而不是稳定在某个「φ 效应」上</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="note"><b>这个假说可以变成一个两周做完的实验，判据只有一条。</b>
+    同一线圈骨架、同一驱动、同一负载，<b>只改绕组转数比</b>（A/B/C 三组）。
+    若 B/C 组的 <code>Q</code> 值与输出功率<b>系统性高于</b> A 组 ⟹ 假说成立，φ 是增益参数；
+    若 B/C 组只是「更稳、更少卡死、平台更宽」而<b>功率不变</b> ⟹
+    就证实了它只是<b>保鲜参数</b>，与 <code>Π<sub>SEG</sub></code> 无关。<br>
+    <b>一句话记法：φ 给的是「不锁死」，不是「不漏气」。</b>
+    这三节合起来是一条线：拓扑给刹车（补2）、φ 给保鲜（补3）、负阻要降温才增强（五·前）——
+    <b>三个都只动系数，没有一个动账本。</b><br>
+    <span class="mini" style="margin:0">口径声明：本节不否认该说法的三个数学出处，只把它翻译成方程后指出位置相反；
+    未实测项一律 OPEN，不做结论，只给出可证伪的 A/B/C 判据。</span></div>
+  </div>
+
+  <div class="card">
     <h3 class="sec">四、落地第一步：0 维集总账（本页可跑）</h3>
     <p>别一上来就 PIC-MHD 全 3D。先把整台机器压成<b>一个角速度 + 一本账</b>，
     扫 P<sub>L</sub>、看时间形状。本页这台机器的方程就是下面三行，参数在右侧面板：</p>
@@ -4940,6 +5174,12 @@ R(t)    = ½Iω² − ½Iω₀² + Q + ∫P_L dt − ∫Π_SEG dt   ≡ 0</div>
         <span><i style="background:#7a4bb5"></i>M2 内部储能</span>
         <span><i style="background:#0a7f6b"></i>M3 真 Π<sub>SEG</sub>（手拨即起 → 2000 rpm 巡航 → 加负载再升）</span>
       </div>
+      <p class="mini" style="margin:8px 0 0">
+        纵轴<b>长度固定、永远 7 格</b>，变的只是<b>刻度数字</b>（非线性标定）：0–500 rpm 段等距线性，之上按对数压缩，
+        所以 2000 rpm 巡航线与上万 rpm 的尖峰能同屏看见；图右上写明当前顶格值（默认 2.5k，失控时自动跳到 10k / 20k …）。
+        <b>轴不会伸缩、网格不会跳动</b>，只有旁边的数字换档——这是刻意设计，别当成线性轴读。<br>
+        把 <b>c_ed 拖到 0</b> 时 M3 失去三次阻尼、模型<b>没有有限稳态</b>：发散到 ∞ 的点会<b>钉在顶边</b>（不丢点、不掉底），红字给出峰值下界（≥）。
+      </p>
     </div>
 
     <div class="lgrbox">
@@ -5070,6 +5310,92 @@ R(t)    = ½Iω² − ½Iω₀² + Q + ∫P_L dt − ∫Π_SEG dt   ≡ 0</div>
     P₅ 与 M₃ 的差别是<b>起点完全不同</b>（Z⁰ 磁化 vs 负阻尼），却给出<b>同一个符号</b>的 Δω ——
     这既不是巧合也不是互证：<b>两者都只是「源项随转速变强」的数学后果</b>。
     真正的判决只有一条：<b>加负载那一刻，瞬时效应到底是先降还是直接升</b>（Godin 实测：<b>先骤降</b>）。</div>
+  </div>
+
+  <div class="card" id="v16s5pre">
+    <h3 class="sec">五·前 · 负阻尼有现实原型：Chung 表观负阻实验与 SEG 的诚实接口</h3>
+    <p>上一节把 M3 写成 Π = gv·ω² 的<b>负阻尼</b>，这一格常被质疑为"数学上写出来容易、材料里哪来"。
+    这里补一个<b>真实存在、同行评审过的原型</b>：Tom Bearden《Energy From the Vacuum》系列第 3 集
+    <i>The Chung Experiment</i> 的主角、华裔材料学家 <b>Deborah D. L. Chung</b>（MIT 博士、加州理工最早四位女毕业生之一、
+    纽约州立大学布法罗分校教授）与合作者 Shoukai Wang 1999 年发表在 <span class="mono">Composites Part B 30:579–590</span>
+    的 <i>Apparent negative electrical resistance in carbon fiber composites</i>（DOI 10.1016/S1359-8368(99)00021-9）。
+    本节<b>只摆机制与接口</b>，不替 SEG 下"成立/不成立"的结论。</p>
+
+    <div class="note"><b>出处与身份（可自查）</b>：系列页 <a href="https://teslagenx.com/dvds/eftv_03.html" target="_blank" rel="noopener">teslagenx.com/dvds/eftv_03.html</a>；
+    论文全文 <a href="http://www.acsu.buffalo.edu/~ddlchung/Apparent%20negative%20electrical%20resistance%20in%20carbon%20fiber%20composites.pdf" target="_blank" rel="noopener">UB 作者主页 PDF</a>（本台已归档于 <span class="mono">24_searl_SEG/参考文献/</span>）。
+    Bearden 网站 <span class="mono">cheniere.org/misc/chung.htm</span> 把它称作 "true negative resistor"；<b>论文作者自己的口径是 "apparent"</b>——两种说法并列在此，读者自行分辨。</div>
+
+    <p><b>① 她到底测到了什么（实验事实，不加工）</b></p>
+    <div class="tw"><table class="spec">
+      <thead><tr><th style="width:170px">条件</th><th>观测</th><th style="width:210px">这一条为什么重要</th></tr></thead>
+      <tbody>
+        <tr><td>交叉铺层碳纤维 / 环氧，沿厚度方向</td>
+          <td>电流 A→C、电压 B→D（<b>四点测量，电流端与电压端不同</b>）；I–V 是一条过原点、斜率为负的直线</td>
+          <td>这正是她称为 <b>apparent</b> 的原因：测到的是"表观"电阻，不是同一对端点的欧姆电阻</td></tr>
+        <tr><td>固化压力 <b>1.4 MPa</b>（异常高）</td>
+          <td>负阻出现，量级低到 <b>−8 Ω / cm²</b>（Physics World 1998 现场报道）</td>
+          <td>高压 ⟹ 相邻铺层纤维接触点密集 ⟹ 背流通道打开</td></tr>
+        <tr><td>固化压力 <b>0.13 MPa</b>（常规）</td>
+          <td>电阻回到<b>正值</b></td>
+          <td>同一个材料配方，只改压力就翻转符号 —— <b>压力是开关，不是修饰</b></td></tr>
+        <tr><td>中间压力 <b>0.33 MPa</b></td>
+          <td>正或负<b>取决于电流方向</b>（界面厚度不均匀）</td>
+          <td>非对称界面 ⟹ 有整流样的方向依赖</td></tr>
+        <tr><td>温度升高</td>
+          <td>负阻<b>幅值减小</b>（降温则增强）</td>
+          <td>温度是一根独立的调节杆，后面与 SEG 的"冷"对照要用</td></tr>
+        <tr><td>单丝交叉 / 金属丝</td>
+          <td>单根碳纤维交叉<strong>没有</strong>负阻；14×14 根加压才有；镀银铜线单丝没有、14×14 才出现且弱得多</td>
+          <td>不是"一根导线"的效应，是<b>界面接触网络</b>的集体效应</td></tr>
+      </tbody>
+    </table></div>
+
+    <p><b>② 她给出的机制：漂移 + 熵致背流（原文措辞）</b></p>
+    <p>把电流加在 A→C：电子跨层间界面<b>漂移</b>（需越过激活势垒，从下层跳到上层）；
+    到达上层后，一部分电子沿纤维<b>远离</b>强注入的 AC 象限，再因<b>熵 / 扩散</b>在纤维接触点<b>流回</b>下层（主要发生在 BD 象限）。
+    由于电压是在 B–D 测的，<b>背流主导了读数</b>，于是电压符号反转。原文一句关键话：</p>
+    <div class="fmlx">"The free energy that drives the backflow current is derived from the energy of the drift current and the entropy increase associated with the backflow."
+⟹ 背流的自由能来自【漂移电流的能量 + 熵增】，不是凭空；只是这个能量账记在"电流端 ≠ 电压端"的测量几何里。</div>
+    <div class="tw"><table class="spec">
+      <thead><tr><th style="width:120px"></th><th>专业术语</th><th>大白话</th></tr></thead>
+      <tbody>
+        <tr><td><b>她做的</b></td>
+          <td>通过复合工艺（固化压力、铺层角、结面积、层数串并联）<b>定量控制</b>表观负阻；激活能约 2.1×10<sup>−23</sup> eV，比常规低压正阻小 1–2 个数量级</td>
+          <td>不是偶然撞见的怪现象：她把"负电阻"当成一种可以设计的材料器件，压力调到某一档就出现，调回去就消失</td></tr>
+        <tr><td><b>她说不是的</b></td>
+          <td>论文明确区分：<b>绝对负阻</b>（I–V 过原点负斜率、端对端真正反着走）"due to energy consideration" 不可能；她的是 <b>apparent</b>，且论文"从不声称该器件是能源"</td>
+          <td>她自己先划了线：我量到的是"看起来像负电阻"的读数，不是一台能白供电的机器</td></tr>
+      </tbody>
+    </table></div>
+
+    <p><b>③ 与 SEG 的诚实接口：哪些同构、哪些要另测</b></p>
+    <div class="tw"><table class="spec">
+      <thead><tr><th style="width:180px">Chung 实验里的结构</th><th style="width:200px">SEG 里对应的东西</th><th>接口 / 要测什么</th></tr></thead>
+      <tbody>
+        <tr><td>两层交叉铺层、<b>纤维—纤维接触网络</b></td>
+          <td>多环叠片 / 内外环之间的<b>接触界面</b></td>
+          <td>两者都不是"一整块材料"的体效应，而是<b>界面网络</b>的集体行为；测 SEG 时应分开量"环本体"与"环间接触"的阻抗</td></tr>
+        <tr><td>压力 0.13 ↔ 0.33 ↔ 1.4 MPa 翻转符号</td>
+          <td>充磁压紧力 / 环间隙 / 过盈量</td>
+          <td>如果 SEG 的负阻尼来自接触，那么<b>机械压紧度必须是一个开关量</b>：松开→消失，压紧→出现。这是可以单独做的一道实验</td></tr>
+        <tr><td>电流端 ≠ 电压端的<b>表观</b>读数</td>
+          <td>本页 G 项、Δω、功率进项分表计量</td>
+          <td>提醒：先确认 SEG 的"多出来的功"不是又一次<b>端点错配</b>。断外源、四端分开、同时记热 —— 本页 §六 六道假阳性本来就在做这件事</td></tr>
+        <tr><td>温度升高 ⟹ 负阻减弱；降温增强</td>
+          <td>老师的观测：加负载<b>更冷</b>，同时转得<b>更快</b></td>
+          <td><b>最值得记的一条</b>：两者在符号上都指向"更冷 ⟺ 负阻更强"。这只是一个符号同向，<b>不是互证</b>，但它给出一项可做的交叉测量：把环间接触电阻随温度扫一遍，看符号与幅度是否同向</td></tr>
+        <tr><td>自由能来自漂移电流 + 熵增</td>
+          <td>M3 里的 Π<sub>SEG</sub> 源项</td>
+          <td>这格<b>不跨</b>：她的能量账有明确的付出项（漂移电流）。SEG 若要占住 Π &gt; 0，必须自己给出对应的付出项测值，不能借她的名字免账</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn"><b>保持开放，但把话说全</b>：Chung 实验证明了"<b>负阻尼 / 负阻在真实材料里可以工程化实现，且有压力、温度、方向三个旋钮</b>"——
+    这一点让 M3 的写法不再是纯数学虚构。它<b>没有</b>证明真空在供能；Bearden 把它放进《Energy From the Vacuum》系列是<b>另一层解读</b>，
+    作者本人论文里没有这句话。本页两边都列，<b>不替读者判决</b>。</div>
+
+    <div class="note mini">归档：论文 PDF 存于 <span class="mono">24_searl_SEG/参考文献/Wang_Chung_1999_表观负电阻.pdf</span>；
+    系列第 3 集出处 <span class="mono">teslagenx.com/dvds/eftv_03.html</span>；UB 新闻稿 1998-07-09 发布、07-16 改口（"findings do not indicate that the combination is itself a superconductor"）。
+    Physics World 1998-07-10 与 New Scientist 1998-07-18 的同期报道亦在参考目录。</div>
   </div>
 
   <div class="card">
@@ -5352,7 +5678,7 @@ button.on{background:linear-gradient(145deg,#12496b,#1d3a6e);border-color:#3f7fd
   <div class="sub">不收集工质 · 只偏转介质 · 超导环通电后零功耗<br>磁层顶的磁压与介质动压平衡，介质绕流反弹，动量反作用即推力</div>
 
   <div class="stage">
-    <canvas id="cv" width="800" height="620"></canvas>
+    <canvas id="cvFunnel" width="800" height="620"></canvas>
     <div class="hud" id="hud">
       <button class="hudx" id="hudx">收起</button>
       <div id="hudbody"></div>
@@ -5436,7 +5762,7 @@ button.on{background:linear-gradient(145deg,#12496b,#1d3a6e);border-color:#3f7fd
 (function(){
 "use strict";
 const c = 2.99792458e8, mu0 = 4*Math.PI*1e-7;
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const cv = document.getElementById('cvFunnel'), ctx = cv.getContext('2d',{willReadFrequently:true});
 const W = cv.width, H = cv.height;
 
 const S = {rho:1.67e-21, Vc:0.003, B0:1e-5, R:10e3, Mship:1000, jrho:2e6};
@@ -5834,7 +6160,7 @@ button.on{background:linear-gradient(145deg,#12496b,#1d3a6e);border-color:#3f7fd
   拖拽旋转 · 滚轮/双指缩放 · 双击复位视角</div>
 
   <div class="stage">
-    <canvas id="cv" width="800" height="620"></canvas>
+    <canvas id="cvSail3D" width="800" height="620"></canvas>
     <div class="hud" id="hud">
       <button class="hudx" id="hudx">收起</button>
       <div id="hudbody"></div>
@@ -6046,7 +6372,7 @@ button.on{background:linear-gradient(145deg,#12496b,#1d3a6e);border-color:#3f7fd
 "use strict";
 const c=2.99792458e8, mu0=4*Math.PI*1e-7, YEAR=3.156e7, TC=3.156e7, mH=1.6735575e-27;
 const CD=0.01, ETA0=0.30, DTMAX=60, BETA=1.0, TCF=3600;
-const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const cv=document.getElementById('cvSail3D'), ctx=cv.getContext('2d',{willReadFrequently:true});
 const W=cv.width, H=cv.height, CX=W/2, CY=H/2;
 
 /* ================= 状态 ================= */
@@ -7058,7 +7384,7 @@ button.on{background:linear-gradient(145deg,#12496b,#1d3a6e);border-color:#3f7fd
   鳃部超导环形线圈建立磁层 → 介质绕流偏转 → 尾迹卷成涡环向艉向脱离 → 反作用推载具向艏向</div>
 
   <div class="stage">
-    <canvas id="cv" width="800" height="600"></canvas>
+    <canvas id="cvTrout" width="800" height="600"></canvas>
     <div class="hud" id="hud">
       <button class="hudx" id="hudx">收起</button>
       <div id="hudbody"></div>
@@ -7204,7 +7530,7 @@ button.on{background:linear-gradient(145deg,#12496b,#1d3a6e);border-color:#3f7fd
 (function(){
 "use strict";
 const c=2.99792458e8, mu0=4*Math.PI*1e-7;
-const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const cv=document.getElementById('cvTrout'), ctx=cv.getContext('2d',{willReadFrequently:true});
 const W=cv.width, H=cv.height;
 
 const S={rho:1.67e-21, Vc:3e-3, B0:1e-5, R:1e4, M:1000, Ce:1.0, LD:4.0, F:4.16,
@@ -7791,7 +8117,7 @@ function loop(t){
 });
 
 /* ---------- 形成效率曲线 ---------- */
-const fcv=document.getElementById('fcv'), fctx=fcv.getContext('2d');
+const fcv=document.getElementById('fcv'), fctx=fcv.getContext('2d',{willReadFrequently:true});
 const FW=fcv.width, FH=fcv.height;
 function drawChart(){
   const LDmin=RNG.LD[0], LDmax=Math.max(RNG.LD[1], S.F*1.15);
@@ -7960,7 +8286,7 @@ button.on{background:linear-gradient(145deg,#12496b,#1d3a6e);border-color:#3f7fd
   水被加速向右 ⇒ 反作用把艇推向左（艏向）—— 动量守恒，方向自洽</div>
 
   <div class="stage">
-    <canvas id="cv" width="800" height="600"></canvas>
+    <canvas id="cvSub" width="800" height="600"></canvas>
     <div class="hud" id="hud">
       <button class="hudx" id="hudx">收起</button>
       <div id="hudbody"></div>
@@ -8072,7 +8398,7 @@ button.on{background:linear-gradient(145deg,#12496b,#1d3a6e);border-color:#3f7fd
 (function(){
 "use strict";
 const RHO=1025, PAT=101325, PV=2340, g0=9.80665;
-const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const cv=document.getElementById('cvSub'), ctx=cv.getContext('2d',{willReadFrequently:true});
 const W=cv.width, H=cv.height;
 
 const S={V:20, D:0.40, LD:4.0, ue:40, f:2.0, Ce:1.6, h:20};
@@ -8609,7 +8935,7 @@ button.on{background:linear-gradient(145deg,#12496b,#1d3a6e);border-color:#3f7fd
   <div class="sub">启动阶段剧烈发光 → 通道建立 → 低耗散自持<br>
   负微分电阻能解释"发光减弱"，但解释不了"自加速 + 变冷"</div>
 
-  <div class="stage"><canvas id="cv" width="800" height="420"></canvas></div>
+  <div class="stage"><canvas id="cvIgnit" width="800" height="420"></canvas></div>
 
   <div class="phase">
     <div class="ph" id="ph0">① 升速蓄电</div>
@@ -8718,7 +9044,7 @@ button.on{background:linear-gradient(145deg,#12496b,#1d3a6e);border-color:#3f7fd
 <script type="text/plain" id="src-m6-js">
 (function(){
 "use strict";
-const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const cv=document.getElementById('cvIgnit'), ctx=cv.getContext('2d',{willReadFrequently:true});
 const W=cv.width, H=cv.height;
 
 /* ---------- 常量 ---------- */
@@ -9334,8 +9660,23 @@ function show(v){
   autoDock(v);
   buildDock(v);
   loadFrame(v);
-  /* ⅩⅤ 的 canvas 在隐藏标签页里 clientWidth=0 ⟹ fit() 返回 null，切过来必须补画一次 */
-  if(v === 'v16' && window.FML) FML.redraw();
+  /* ⅩⅤ 的 canvas 在隐藏标签页里 clientWidth=0 ⟹ fit() 返回 null，切过来必须补画一次。
+     🔴 2026-11-26 补：此前只重绘 FML（四·B 公式图），LGR（ⅩⅤ 账引擎的 ω(t)/Δω/局部放大
+     三张图）被漏掉 —— 结果切到 SEG 仿真落地时 canvas 只有底色，看起来像破图/空白。 */
+  if(v === 'v16'){
+    if(window.FML) FML.redraw();
+    if(window.LGR) window.LGR.redraw();
+  }else{
+    /* 切走 ⅩⅤ：把该页 5 张 canvas 的 GPU 纹理缩到 1×1 立刻释放显存（浏览器不会因
+       display:none 就回收 canvas backing store）。回到 ⅩⅤ 时 fit() 会按真实尺寸重设并重绘。
+       老师机器同时开多个交易/3D 标签页，这一步能明显降低 canvas context lost 概率。 */
+    ['cvLgr','cvSweep','cvAfter','cvFmlW','cvFmlSS'].forEach(function(id){
+      var c = document.getElementById(id);
+      /* ⚠ 只缩 width，绝不能动 height：fit() 的 H 来自 getAttribute('height')，
+         把 height 设成 1 会让切回来时画成 1px 细线（已实测踩过）。 */
+      if(c && c.width > 2){ c.width = 1; }
+    });
+  }
   if(history.replaceState) history.replaceState(null, '', '#' + v);
   window.scrollTo(0, 0);
   /* 🔴 只调一次 scrollTo(0,0) 不够：写完 hash 之后浏览器在 load / 片段导航里还会
@@ -9395,19 +9736,33 @@ function mount(v){
   var gate = 'var __ACT=function(){return window.__KOILON_ACTIVE==="' + v + '";};'
     + 'var __RAF=function(cb){ return __ACT() ? window.requestAnimationFrame(cb)'
     + ' : window.setTimeout(function(){ cb(window.performance.now()); }, 260); };'
+    /* 🔴 2026-11-26 六修（老师：很多图都不显示）：
+       ShadowRoot **没有 getElementById** 这个方法（只有 Document 有），原来代理成
+       __R__.getElementById(id) 会抛 TypeError，模块脚本第一行 const cv=document.getElementById(...)
+       就炸掉，整段 JS 不执行 —— 于是每张图都是空白画布、ink=0。
+       改成用 querySelector('[id="..."]')，影子树里可靠命中。 */
     + 'var __DOC=new Proxy(window.document,{get:function(t,k){'
-    + ' if(k==="getElementById") return function(id){ return __R__.getElementById(id); };'
+    + ' if(k==="getElementById") return function(id){ return __R__.querySelector(\'[id="\'+id+\'"]\'); };'
     + ' if(k==="querySelector") return function(s){ return __R__.querySelector(s); };'
     + ' if(k==="querySelectorAll") return function(s){ return __R__.querySelectorAll(s); };'
     + ' var val=t[k]; return (typeof val==="function")? val.bind(t) : val; }});'
     + 'var document=__DOC;';
   var wrapped = '(function(){ "use strict";'
-    + ' var __R__=window.__KOILON_ROOT;'
+    /* 🔴 2026-11-26 七修（老师：很多图都不显示）：
+       原来每个模块都读全局 window.__KOILON_ROOT，但 6 个模块是批量 mount 的，
+       全局值早被最后一个影子根覆盖 —— 于是所有模块都在往最后一个 shadow 里找元素，
+       找不到就整段脚本静默退出，画布全空。改成按视图键各存一份，互不覆盖。 */
+    + ' var __R__=(window.__KOILON_ROOTS||{})["' + v + '"];'
     + gate
+    + 'try{'
     + js.replace(/requestAnimationFrame\s*\(/g, '__RAF(')
+    + '}catch(e){ (window.__MODERR=window.__MODERR||[]).push("' + v + ' :: "+(e&&e.message||e));'
+    + ' if(window.console) console.error("[模块脚本失败] ' + v + '", e); }'
     + '\n})();';
 
   window.__KOILON_ROOT = shadow;
+  window.__KOILON_ROOTS = window.__KOILON_ROOTS || {};
+  window.__KOILON_ROOTS[v] = shadow;
   body.textContent = wrapped;
   try{ shadow.appendChild(body); }
   catch(e){ console.error('模块加载失败：' + v, e); }
@@ -9712,7 +10067,7 @@ var ovCv, ovCtx, ovT = 0, ovRaf = null;
 function ovInit(){
   ovCv = $('cvOv');
   if(!ovCv) return;
-  ovCtx = ovCv.getContext('2d');
+  ovCtx = ovCv.getContext('2d',{willReadFrequently:true});
   if(!ovRaf) ovLoop();
 }
 function ovLoop(){
@@ -10131,14 +10486,53 @@ function sim(model, opt){
 /* ---------- 画布工具 ---------- */
 function fit(cv){
   if(!cv) return null;
-  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  /* 🔴 2026-11-26 三修：GPU 上下文丢失时 Chromium 会在 canvas 上画「悲伤脸」占位符
+     （老师截图里 ω(t) 标题下那个小图标）。克隆一个同 id 的新 canvas 替换它，
+     能强制重建 2D 上下文；不这样做，之后所有绘制都落在已丢的上下文里，永远空白。 */
+  /* 🔴 2026-11-26 四修（老师：四线全显时图显示失败）：
+     这五张分析图不需要 GPU 加速，但默认 2D 上下文走 GPU 光栅，显存/驱动一抖就丢上下文，
+     Chromium 随即在 canvas 位置画「悲伤脸」。加 willReadFrequently 让 Chrome 改用 CPU
+     光栅（软件渲染），从根上避开 GPU 上下文丢失——headless 一直正常、真机才坏，正是这条差异。
+     ⚠ 参数只在首次 getContext 时生效，所以下面两处必须用同一组参数。 */
+  var CGO = { willReadFrequently: true };
+  try{
+    var g0 = cv.getContext('2d', CGO);
+    if(g0 && typeof g0.isContextLost === 'function' && g0.isContextLost()){
+      var box = cv.closest ? cv.closest('.lgrbox') : null;
+      var tries = +(cv.dataset.rebuild || 0);
+      if(tries < 2 && cv.parentNode){
+        /* CPU 光栅下重建基本都能成功：克隆一个同 id 的新 canvas 换掉旧的，再排一次重绘 */
+        var nc = cv.cloneNode(false);
+        nc.dataset.h = cv.dataset.h || ''; nc.dataset.rebuild = tries + 1;
+        cv.parentNode.replaceChild(nc, cv);
+        setTimeout(function(){ try{ if(window.LGR) window.LGR.redraw(); }catch(e){} }, 90);
+        return null;
+      }
+      if(box && !box.querySelector('.cv-lost')){
+        var d = document.createElement('div');
+        d.className = 'cv-lost';
+        d.textContent = '这张图没有渲染出来：浏览器回收了绘图上下文（显存不足时常见）。'
+                      + '请按 Ctrl+Shift+R 硬刷新本页；若仍空白，先关掉几个占显存的标签页（交易 / 3D 页面）再刷新，'
+                      + '或点右侧面板的「重置本页」重新绘制。';
+        box.appendChild(d);
+      }
+      return null;
+    }
+  }catch(e){}
+  /* GPU 显存/上下文数量有限：同页 13 张 canvas，2x 会让本组 5 张的纹理翻 4 倍。
+     1.5x 在清晰度与显存之间取平衡；仍保留高分屏可读性。 */
+  var dpr = Math.min(1.25, window.devicePixelRatio || 1);
   var W = Math.round(cv.clientWidth || cv.parentNode.clientWidth || 640);
-  var H = +cv.getAttribute('height') || 280;
+  /* 🔴 2026-11-26 真凶：原来 H 取 getAttribute('height')，而下面又用 cv.height=ph 覆盖该属性，
+     于是每重绘一次 H 就乘一次 dpr：286→358→448→560…指数膨胀，最终 GPU 纹理超限 → context lost
+     → Chromium 在 canvas 上画「悲伤脸」（老师截图那个小图标）。逻辑高度必须一次锁定在 dataset 里。 */
+  var H = +(cv.dataset.h || cv.getAttribute('height')) || 280;
+  if(!cv.dataset.h) cv.dataset.h = H;
   if(W < 60) return null;
   var pw = Math.round(W * dpr), ph = Math.round(H * dpr);
   if(cv.width !== pw || cv.height !== ph){ cv.width = pw; cv.height = ph; }
   cv.style.height = H + 'px';
-  var g = cv.getContext('2d');
+  var g = cv.getContext('2d', CGO);
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, W, H);
   return { g: g, W: W, H: H };
@@ -10146,9 +10540,80 @@ function fit(cv){
 
 function niceMax(v){
   /* 原来按 1/2/2.5/5/10 取整：46 会被抬到 100，曲线被压成一条扁线。
-     改成「向上取到 10 的整数倍、下限 40」——刻度永远 5 格、步长整十。 */
-  if(!(v > 0)) return 40;
+     改成「向上取到 10 的整数倍、下限 40」——刻度永远 5 格、步长整十。
+     2026-11-26 补：非有限值一律回落到 40，杜绝 NaN/Infinity 喂给网格循环造成死循环。 */
+  if(!isFinite(v) || !(v > 0)) return 40;
   return Math.max(40, Math.ceil(v * 1.05 / 10) * 10);
+}
+
+/* 自适应非线性纵轴（2026-11-26，按老师意见改）：
+   ymax 跟着真实峰值自动跳档（1/1.5/2/2.5/3/4/5/7.5/10 × 10^n），
+   刻度用「低段线性 + 高段对数」的 symlog 形状：0~lin 线性、lin 以上 log。
+   这样 2000 rpm 巡航线与 11679 rpm 的失控尖峰能同屏显示，且网格循环永远有限。
+   ⚠ 非线性刻度会在图上明标，避免被误读成线性轴。 */
+function vWarp(v, lin){
+  /* 2026-11-26 补：+∞（c_ed→0 失控）不能再被当成 0 画到底部。
+     推到画布顶外，由 canvas 自身 clip 成「撞顶」——既丢不了点，也不产生 NaN 网格。 */
+  if(!isFinite(v)) return 1e6;   /* +∞ 与发散后的 NaN 都推到顶外，由 canvas clip 成「撞顶」 */
+  var q = isFinite(v) ? Math.max(0, v) : 0;
+  return q <= lin ? q / lin : 1 + Math.log(q / lin);
+}
+function warpedMax(peak, lin){
+  if(!isFinite(peak) || peak <= 0) return lin * 2;
+  var v = peak * 1.08;
+  if(v <= lin * 2) return Math.max(lin / 2, Math.ceil(v / (lin / 10)) * (lin / 10));
+  var p = Math.pow(10, Math.floor(Math.log(v) / Math.LN10));
+  var m = v / p, mults = [1, 1.5, 2, 2.5, 3, 4, 5, 7.5, 10];
+  for(var i = 0; i < mults.length; i++) if(m <= mults[i]) return mults[i] * p;
+  return 10 * p;
+}
+function warpedTicks(ymax, lin){
+  var a = [], step = lin / 5;
+  for(var v = 0; v <= lin + step * .1; v += step) a.push(v);
+  for(var dec = 1; dec <= 12; dec++){
+    var base = Math.pow(10, dec);
+    if(base <= lin) continue;
+    var mm = [1, 2, 5];
+    for(var j = 0; j < mm.length; j++){
+      var t = base * mm[j];
+      if(t <= ymax) a.push(t);
+    }
+  }
+  a.push(ymax);
+  a.sort(function(x, y){ return x - y; });
+  var out = [];
+  for(var k = 0; k < a.length; k++){
+    if(!out.length || a[k] - out[out.length - 1] > Math.max(1e-6, ymax * 1e-4)) out.push(a[k]);
+  }
+  return out;
+}
+
+/* ── 固定轴长 + 固定网格条数的非线性标定（2026-11-26 五修，老师要求）──────────
+   「纵坐标长度应该固定，让标定值允许非线性变化」：
+   · 轴长（像素高）永远不变 —— 由 pad 与画布高决定，不随量程改；
+   · 网格线永远 YGRID+1 条、位置永远等距固定 —— 换量程时图不会“抽动”；
+   · 只有刻度「数字」按 symlog 反解变化（0 / 220 / 440 / 680 / 1k / 1.6k / 2.5k）。
+   曲线仍按同一 vWarp 映射，所以网格线与曲线严丝合缝。 */
+var YGRID = 6;                 /* 6 段 → 7 条网格线，位置固定 */
+function yTickVal(i, ymax, lin){
+  var wMax = vWarp(ymax, lin);
+  var w = wMax * i / YGRID;
+  return w <= 1 ? w * lin : lin * Math.exp(w - 1);
+}
+function yTickLabel(v){
+  var a = Math.abs(v);
+  if(a < 1e-9) return '0';
+  if(a >= 1000) return (v / 1000).toFixed(a >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k';
+  var p = Math.pow(10, Math.floor(Math.log(a) / Math.LN10) - 1);   /* 2 位有效数字 */
+  var r = Math.round(v / p) * p;
+  if(a >= 10) return String(Math.round(r));
+  return String(Math.round(r * 100) / 100);
+}
+function yTicks(ymax, lin){
+  var out = [];
+  for(var i = 0; i <= YGRID; i++) out.push(yTickVal(i, ymax, lin));
+  out[YGRID] = ymax;           /* 顶刻度锁死为量程值，避免 exp 反解浮点误差 */
+  return out;
 }
 
 /* ---------- ω(t) ---------- */
@@ -10160,30 +10625,44 @@ function drawTime(){
   var pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
   var K = RPM_K;
 
-  var models = ['STD','M1','M2','M3'], data = {}, ymax = 0;
+  var models = ['STD','M1','M2','M3'], data = {}, peak = 0, blow = false;
   for(var i = 0; i < models.length; i++){
     data[models[i]] = sim(models[i]);
     if(S.show[models[i]]){
       var arr = data[models[i]].w;
-      for(var k = 0; k < arr.length; k++) if(arr[k] > ymax) ymax = arr[k];
+      for(var k = 0; k < arr.length; k++){
+        var r = arr[k] * K;
+        if(isFinite(r)){ if(r > peak) peak = r; }
+        else blow = true;   /* +∞ 或发散后的 NaN：都计入换挡，不能被 isFinite 丢掉 */
+      }
     }
   }
-  ymax = niceMax(ymax * K);
+  if(blow) peak = Math.max(peak, 20000);   /* 让 ymax 跳到 2 万 rpm 档，曲线贴顶可见 */
+  var YLIN = 500;                  /* 0–500 rpm 线性，之上对数 */
+  var ymax = warpedMax(peak, YLIN);
+  var wMax = vWarp(ymax, YLIN);
+  var ticks = yTicks(ymax, YLIN);   /* 固定 7 条、位置等距；只有数字随量程非线性变 */
 
   g.fillStyle = '#fbfdff'; g.fillRect(0, 0, W, H);
   var X = function(t){ return pad.l + t / TEND * pw; };
-  var Y = function(v){ return pad.t + ph - v / ymax * ph; };   /* v 单位 rpm */
+  /* symlog 非线性纵轴；坐标夹在画布边缘 4px 内 —— 否则 +∞ 会算出 -1e5 级 Y，
+     部分 GPU 驱动遇到这种超大绘制命令会丢上下文（Chromium 随即画「悲伤脸」）。 */
+  var Y = function(v){
+    var q = vWarp(v, YLIN) / wMax * ph;
+    return pad.t + ph - Math.max(-4, Math.min(ph + 4, q));
+  };
 
-  /* 网格 */
+  /* 网格：刻度值来自 warpedTicks，循环次数有限；数值随 ymax 自动换挡 */
   g.strokeStyle = '#e6edf6'; g.lineWidth = 1;
-  for(var v = 0; v <= ymax + 1e-9; v += ymax / 5){
+  for(var gi = 0; gi < ticks.length; gi++){
+    var v = ticks[gi];
     g.beginPath(); g.moveTo(pad.l, Y(v) + .5); g.lineTo(W - pad.r, Y(v) + .5); g.stroke();
     g.fillStyle = '#5b6e86'; g.font = '11px Consolas,monospace'; g.textAlign = 'right';
-    g.fillText(v.toFixed(0), pad.l - 7, Y(v) + 4);
+    g.fillText(yTickLabel(v), pad.l - 7, Y(v) + 4);
   }
   g.save(); g.translate(14, pad.t + ph / 2); g.rotate(-Math.PI / 2);
   g.fillStyle = '#7b8ca4'; g.font = '10.5px -apple-system,"Microsoft YaHei",sans-serif';
-  g.textAlign = 'center'; g.fillText('rpm', 0, 0); g.restore();
+  g.textAlign = 'center'; g.fillText('rpm · 非线性', 0, 0); g.restore();
 
   for(var t = 0; t <= TEND + 1e-9; t += 1){
     g.beginPath(); g.moveTo(X(t) + .5, pad.t); g.lineTo(X(t) + .5, pad.t + ph); g.stroke();
@@ -10196,8 +10675,9 @@ function drawTime(){
   g.beginPath(); g.moveTo(pad.l, Y(W_CRUISE * K) + .5); g.lineTo(W - pad.r, Y(W_CRUISE * K) + .5); g.stroke();
   g.restore();
   g.fillStyle = '#9aa9bd'; g.font = '10.5px -apple-system,"Microsoft YaHei",sans-serif';
+  g.textAlign = 'right';
+  g.fillText('巡航 2000 rpm', W - pad.r - 4, Y(W_CRUISE * K) + 30);   /* 靠右且下移，避开右上角自动量程文字 */
   g.textAlign = 'left';
-  g.fillText('巡航 2000 rpm', pad.l + 6, Y(W_CRUISE * K) - 6);
 
   /* 手拨 */
   g.fillStyle = '#7b8ca4'; g.textAlign = 'left';
@@ -10211,6 +10691,15 @@ function drawTime(){
   g.restore();
   g.fillStyle = '#a3300c';
   g.fillText('② 最外圈加负载', Math.min(X(S.tadd) + 5, W - pad.r - 86), pad.t + 12);
+  g.font = '10.5px -apple-system,"Microsoft YaHei",sans-serif'; g.textAlign = 'right';
+  g.fillStyle = '#7b8ca4';
+  g.fillText('纵轴 7 格固定 · 非线性标定 · 顶格 ' + yTickLabel(ymax) + ' rpm', W - pad.r - 2, pad.t + 28);
+  if(peak > 5000){
+    /* 峰值红字放左下：发散尖峰在右侧，放右上会压住曲线 */
+    g.fillStyle = '#a3300c'; g.textAlign = 'left';
+    g.fillText('峰值 ' + (blow ? '≥' : '') + peak.toFixed(0) + ' rpm · c_ed→0 无有限稳态', pad.l + 6, pad.t + ph - 8);
+  }
+  g.textAlign = 'left';
 
   /* 曲线 */
   for(var m = 0; m < models.length; m++){
@@ -10246,24 +10735,33 @@ function drawSweep(){
   for(var i = 0; i < N; i++){
     var PL = PLMAX * i / (N - 1);
     for(var q = 0; q < ids.length; q++){
-      var v = (sim(ids[q], { PL: PL, dt: 0.01, tEnd: tE }).wAfter - W_CRUISE) * RPM_K;
+      var so = sim(ids[q], { PL: PL, dt: 0.01, tEnd: tE });
+      var v = (so.wAfter - W_CRUISE) * RPM_K;
+      if(!isFinite(v)) v = 20000;   /* +∞ / NaN 都计入量程，不再压成 0 */
       ser[ids[q]].push(v);
       if(ids[q] === 'M3' && v > ymax) ymax = v;
     }
   }
-  ymax = Math.max(12, Math.ceil(ymax * 1.28 / 10) * 10);
+  var YLIN = 50;                    /* 增量图低段 50 rpm 线性，之上对数 */
+  ymax = warpedMax(ymax, YLIN);
+  var wMax = vWarp(ymax, YLIN);
+  var ticks = yTicks(ymax, YLIN);
   LASTSWEEP = { PLMAX: PLMAX, N: N, M1: ser.M1, M2: ser.M2, M3: ser.M3,
-                cruise: W_CRUISE * RPM_K };
+                 cruise: W_CRUISE * RPM_K, ymax: ymax };
 
   g.fillStyle = '#fbfdff'; g.fillRect(0, 0, W, H);
   var X = function(p){ return pad.l + p / PLMAX * pw; };
-  var Y = function(v){ return pad.t + ph - v / ymax * ph; };
+  var Y = function(v){
+    var q = vWarp(v, YLIN) / wMax * ph;
+    return pad.t + ph - Math.max(-4, Math.min(ph + 4, q));   /* 同上：防超大坐标丢上下文 */
+  };
 
   g.strokeStyle = '#e6edf6'; g.lineWidth = 1;
-  for(var v = 0; v <= ymax + 1e-9; v += ymax / 4){
+  for(var gi = 0; gi < ticks.length; gi++){
+    var v = ticks[gi];
     g.beginPath(); g.moveTo(pad.l, Y(v) + .5); g.lineTo(W - pad.r, Y(v) + .5); g.stroke();
     g.fillStyle = '#5b6e86'; g.font = '11px Consolas,monospace'; g.textAlign = 'right';
-    g.fillText((v > 0 ? '+' : '') + v.toFixed(0), pad.l - 7, Y(v) + 4);
+    g.fillText((v > 0 ? '+' : '') + yTickLabel(v), pad.l - 7, Y(v) + 4);
   }
   for(var p = 0; p <= PLMAX + 1e-9; p += 10){
     g.beginPath(); g.moveTo(X(p) + .5, pad.t); g.lineTo(X(p) + .5, pad.t + ph); g.stroke();
@@ -10292,6 +10790,9 @@ function drawSweep(){
   g.fillText('M1 / M2 的 Δω = −2000 rpm（压根没有巡航，在图外）', W - pad.r - 2, pad.t + 11);
   g.fillStyle = '#0a7f6b'; g.textAlign = 'left';
   g.fillText('M3：负载越大，巡航越高', pad.l + 6, pad.t + 16);
+  g.fillStyle = '#7b8ca4'; g.textAlign = 'right';
+  g.fillText('增量纵轴 7 格固定 · 非线性 · 顶格 ' + yTickLabel(ymax) + ' rpm', W - pad.r - 2, pad.t + 30);
+  g.textAlign = 'left';
 
   g.strokeStyle = '#c8d5e4';
   g.beginPath(); g.moveTo(pad.l, pad.t); g.lineTo(pad.l, pad.t + ph); g.lineTo(W - pad.r, pad.t + ph); g.stroke();
@@ -10312,27 +10813,34 @@ function drawAfter(){
   for(var k = 0; k < d.t.length; k++){
     if(d.t[k] >= t0 && d.t[k] <= t1){
       var v = d.w[k] * K;
+      if(!isFinite(v)){ mx = Math.max(mx, 20000); continue; }  /* +∞ / NaN 都计入局部量程 */
       if(v < mn) mn = v; if(v > mx) mx = v;
     }
   }
-  /* 聚焦：只保证 M3 的变化看得见；跨度不足 40 rpm 时强制撑到 40，免得噪声被放大 */
-  var lo = Math.floor((mn - 12) / 10) * 10, hi = Math.ceil((mx + 18) / 10) * 10;
-  if(hi - lo < 40){ var mid = (hi + lo) / 2; lo = Math.floor(mid - 20); hi = Math.ceil(mid + 20); }
+  /* 局部放大图同样用自适应非线性轴：即便加了极端负载、局部峰值冲到上万 rpm，
+     也用 symlog 换挡显示，不再 W_FOCUS_CAP 硬截把曲线切掉。 */
+  if(!isFinite(mn) || mn < 0) mn = 0;
+  if(!isFinite(mx) || mx <= mn) mx = Math.max(mn + 40, 40);
+  var AFLIN = Math.max(40, Math.ceil(mn / 10) * 10 + 40);   /* 低段线性覆盖到 mn+40 */
+  var afMax = warpedMax(mx, AFLIN), afW = vWarp(afMax, AFLIN), afTicks = yTicks(afMax, AFLIN);
+  var lo = mn, hi = afMax;
 
   g.fillStyle = '#fbfdff'; g.fillRect(0, 0, W, H);
   var X = function(t){ return pad.l + (t - t0) / (t1 - t0) * pw; };
-  var Y = function(v){ return pad.t + ph - (v - lo) / (hi - lo) * ph; };
+  var Y = function(v){ var q=vWarp(v, AFLIN); return pad.t + ph - Math.max(0,Math.min(q,afW))/afW*ph; };
 
   g.strokeStyle = '#e6edf6'; g.lineWidth = 1;
-  for(var q = 0; q <= 4; q++){
-    var vv = lo + (hi - lo) * q / 4;
+  for(var qi=0; qi<afTicks.length; qi++){
+    var vv = afTicks[qi];
     g.beginPath(); g.moveTo(pad.l, Y(vv) + .5); g.lineTo(W - pad.r, Y(vv) + .5); g.stroke();
     g.fillStyle = '#5b6e86'; g.font = '11px Consolas,monospace'; g.textAlign = 'right';
-    g.fillText(vv.toFixed(0), pad.l - 7, Y(vv) + 4);
+    g.fillText(yTickLabel(vv), pad.l - 7, Y(vv) + 4);
   }
   g.save(); g.translate(15, pad.t + ph / 2); g.rotate(-Math.PI / 2);
   g.fillStyle = '#7b8ca4'; g.font = '10.5px -apple-system,"Microsoft YaHei",sans-serif';
-  g.textAlign = 'center'; g.fillText('rpm', 0, 0); g.restore();
+  g.textAlign = 'center'; g.fillText('rpm · 非线性', 0, 0); g.restore();
+  g.fillStyle = '#5b6e86'; g.textAlign = 'left'; g.font = '10px -apple-system,"Microsoft YaHei",sans-serif';
+  g.fillText('纵轴 7 格固定 · 非线性 · 顶格 '+yTickLabel(afMax), pad.l+6, pad.t+13);
 
   for(var t = Math.ceil(t0 * 2) / 2; t <= t1 + 1e-9; t += 0.5){
     g.beginPath(); g.moveTo(X(t) + .5, pad.t); g.lineTo(X(t) + .5, pad.t + ph); g.stroke();
@@ -10466,15 +10974,25 @@ function fDrawW(){
   if(!f) return;
   var g = f.g, W = f.W, H = f.H;
   var pad = { l:56, r:14, t:16, b:42 }, pw = W-pad.l-pad.r, ph = H-pad.t-pad.b;
-  var ymax = 3.0;
+  /* 自适应非线性纵轴：低段 0~1 线性、之上对数。â 调大时 P3 会飞到 6 以上，
+     固定 ymax=3 会把曲线压平；这里让量程自动跳档，稳态虚线与失控尖峰同屏。 */
+  var YLIN = 1.0;
+  var o3 = fRun('P3'), o5 = fRun('P5');     /* 先取数，再定量程；fRun 内部 w>6 截断 */
+  var peak = Math.max(0, F.w0);
+  [o3, o5].forEach(function(o){ for(var j=0;j<o.w.length;j++) if(isFinite(o.w[j]) && o.w[j]>peak) peak=o.w[j]; });
+  var rs0 = fP3Roots(), ss0 = fP5SS();
+  if(rs0.length && isFinite(rs0[0])) peak = Math.max(peak, rs0[0]);
+  if(ss0 !== null && isFinite(ss0)) peak = Math.max(peak, ss0);
+  var ymax = warpedMax(peak, YLIN), wMax = vWarp(ymax, YLIN), ticks = yTicks(ymax, YLIN);
   g.fillStyle = '#fbfdff'; g.fillRect(0,0,W,H);
   var X = function(t){ return pad.l + t/F.tau*pw; };
-  var Y = function(v){ return pad.t + ph - Math.min(v,ymax)/ymax*ph; };
+  var Y = function(v){ var q = vWarp(v, YLIN); return pad.t + ph - Math.max(0,Math.min(q,wMax))/wMax*ph; };
   g.strokeStyle = '#e6edf6'; g.lineWidth = 1;
-  for(var v = 0; v <= ymax+1e-9; v += ymax/6){
+  for(var ti=0; ti<ticks.length; ti++){
+    var v=ticks[ti];
     g.beginPath(); g.moveTo(pad.l, Y(v)+.5); g.lineTo(W-pad.r, Y(v)+.5); g.stroke();
     g.fillStyle = '#5b6e86'; g.font = '11px Consolas,monospace'; g.textAlign = 'right';
-    g.fillText(v.toFixed(1), pad.l-7, Y(v)+4);
+    g.fillText(yTickLabel(v), pad.l-7, Y(v)+4);
   }
   for(var t = 0; t <= F.tau+1e-9; t += 2){
     g.beginPath(); g.moveTo(X(t)+.5, pad.t); g.lineTo(X(t)+.5, pad.t+ph); g.stroke();
@@ -10483,9 +11001,11 @@ function fDrawW(){
   }
   g.save(); g.translate(13, pad.t+ph/2); g.rotate(-Math.PI/2);
   g.fillStyle = '#7b8ca4'; g.font = '10.5px -apple-system,"Microsoft YaHei",sans-serif';
-  g.textAlign = 'center'; g.fillText('ω̂ = ω/ω_cr', 0, 0); g.restore();
+  g.textAlign = 'center'; g.fillText('ω̂ = ω/ω_cr · 非线性', 0, 0); g.restore();
   g.fillStyle = '#7b8ca4'; g.textAlign = 'right'; g.font = '10.5px -apple-system,"Microsoft YaHei",sans-serif';
   g.fillText('τ̂ = b·ω_cr·t', W-pad.r, H-7);
+  g.fillStyle = '#5b6e86'; g.textAlign = 'left'; g.font = '10px -apple-system,"Microsoft YaHei",sans-serif';
+  g.fillText('纵轴 7 格固定 · 非线性 · 顶格 '+yTickLabel(ymax), pad.l+6, pad.t+13);
 
   /* 稳态虚线 */
   var rs = fP3Roots(), ss = fP5SS();
@@ -10505,7 +11025,7 @@ function fDrawW(){
   var key = ['P3','P5'];
   for(var q = 0; q < 2; q++){
     var id = key[q]; if(!F.show[id]) continue;
-    var o = fRun(id);
+    var o = (id === 'P3') ? o3 : o5;   /* 复用定量程时已积分的结果，避免二次发散 */
     g.strokeStyle = FCOL[id]; g.lineWidth = 2.3; g.beginPath();
     for(var j = 0; j < o.t.length; j++){
       var xx = X(o.t[j]), yy = Y(o.w[j]);
@@ -10527,15 +11047,36 @@ function fDrawSS(){
   if(!f) return;
   var g = f.g, W = f.W, H = f.H;
   var pad = { l:56, r:14, t:16, b:44 }, pw = W-pad.l-pad.r, ph = H-pad.t-pad.b;
-  var KLMAX = 0.45, ymax = 1.25, i, N = 46;
+  var KLMAX = 0.45, i, N = 46;
+  /* 自适应非线性纵轴：低段 0~1 线性、之上对数。
+     先扫 kL 全区间求真实峰值（P5 稳态 + P3 不动点 + Godin 带），
+     再换挡；超量程的点不再 continue 丢弃，而是 clip 到顶边并标真值。 */
+  var keep = F.kL;
+  var peak = 0;
+  var ser5 = [], ser3 = [];
+  for(i = 0; i <= N; i++){
+    F.kL = KLMAX*i/N;
+    var sv = fP5SS(); ser5.push(sv);
+    if(sv !== null && isFinite(sv) && sv > peak) peak = sv;
+    var rv = fP3Roots();
+    var r0 = (rv.length && isFinite(rv[0]) && rv[0] > 0) ? rv[0] : null;
+    ser3.push(r0);
+    if(r0 !== null && r0 > peak) peak = r0;
+  }
+  var b0 = 590/F.wcr, b1 = 595/F.wcr;
+  peak = Math.max(peak, b1);
+  F.kL = keep;
+  var YLIN = 1.0;
+  var ymax = warpedMax(peak, YLIN), wMax = vWarp(ymax, YLIN), ticks = yTicks(ymax, YLIN);
   g.fillStyle = '#fbfdff'; g.fillRect(0,0,W,H);
   var X = function(k){ return pad.l + k/KLMAX*pw; };
-  var Y = function(v){ return pad.t + ph - v/ymax*ph; };
+  var Y = function(v){ var q=vWarp(v, YLIN); return pad.t + ph - Math.max(0,Math.min(q,wMax))/wMax*ph; };
   g.strokeStyle = '#e6edf6'; g.lineWidth = 1;
-  for(var v = 0; v <= ymax+1e-9; v += 0.25){
+  for(var ti=0; ti<ticks.length; ti++){
+    var v=ticks[ti];
     g.beginPath(); g.moveTo(pad.l, Y(v)+.5); g.lineTo(W-pad.r, Y(v)+.5); g.stroke();
     g.fillStyle = '#5b6e86'; g.font = '11px Consolas,monospace'; g.textAlign = 'right';
-    g.fillText(v.toFixed(2), pad.l-7, Y(v)+4);
+    g.fillText(yTickLabel(v), pad.l-7, Y(v)+4);
   }
   for(var kk = 0; kk <= KLMAX+1e-9; kk += 0.05){
     g.beginPath(); g.moveTo(X(kk)+.5, pad.t); g.lineTo(X(kk)+.5, pad.t+ph); g.stroke();
@@ -10544,53 +11085,51 @@ function fDrawSS(){
   }
   g.save(); g.translate(13, pad.t+ph/2); g.rotate(-Math.PI/2);
   g.fillStyle = '#7b8ca4'; g.font = '10.5px -apple-system,"Microsoft YaHei",sans-serif';
-  g.textAlign = 'center'; g.fillText('稳态 ω̂', 0, 0); g.restore();
+  g.textAlign = 'center'; g.fillText('稳态 ω̂ · 非线性', 0, 0); g.restore();
   g.fillStyle = '#7b8ca4'; g.textAlign = 'right'; g.font = '10.5px -apple-system,"Microsoft YaHei",sans-serif';
   g.fillText('负载 k̂_L（无量纲）', W-pad.r, H-7);
+  g.fillStyle = '#5b6e86'; g.textAlign = 'left'; g.font = '10px -apple-system,"Microsoft YaHei",sans-serif';
+  g.fillText('纵轴 7 格固定 · 非线性 · 顶格 '+yTickLabel(ymax), pad.l+6, pad.t+13);
 
   /* Godin 平台带 590–595 rpm（按当前 ω_cr 折成 ω̂） */
-  var b0 = 590/F.wcr, b1 = 595/F.wcr;
-  if(b1 <= ymax){
-    g.fillStyle = 'rgba(90,120,160,0.16)';
-    g.fillRect(pad.l, Y(b1), pw, Math.max(2, Y(b0)-Y(b1)));
-    g.fillStyle = '#6b7f99'; g.textAlign = 'left'; g.font = '10.5px -apple-system,"Microsoft YaHei",sans-serif';
-    g.fillText('Godin 实测 590–595 rpm', pad.l+6, Y(b1)-5);
-  }
-  /* P5 稳态曲线（用当前 â/k̂/t̂₀，扫 k̂_L） */
-  var keep = F.kL, pts = [];
+  g.save(); g.beginPath(); g.rect(pad.l, pad.t, pw, ph); g.clip();
+  g.fillStyle = 'rgba(90,120,160,0.16)';
+  g.fillRect(pad.l, Y(b1), pw, Math.max(2, Y(b0)-Y(b1)));
+  g.restore();
+  g.fillStyle = '#6b7f99'; g.textAlign = 'left'; g.font = '10.5px -apple-system,"Microsoft YaHei",sans-serif';
+  g.fillText('Godin 实测 590–595 rpm', pad.l+6, Math.max(pad.t+26, Y(b1)-5));
+
+  /* P5 稳态曲线：不再因超 ymax 丢点，clip 到绘图区顶边 */
+  g.save(); g.beginPath(); g.rect(pad.l, pad.t, pw, ph); g.clip();
   g.strokeStyle = FCOL.P5; g.lineWidth = 2.4; g.beginPath();
   var started = false;
   for(i = 0; i <= N; i++){
-    F.kL = KLMAX*i/N;
-    var s = fP5SS();
-    if(s == null || s > ymax){ started = false; continue; }
-    var xx = X(F.kL), yy = Y(s);
+    var v = ser5[i];
+    if(v === null || !isFinite(v)){ started = false; continue; }
+    var xx = X(KLMAX*i/N), yy = Y(v);
     if(!started){ g.moveTo(xx,yy); started = true; } else g.lineTo(xx,yy);
   }
   g.stroke();
-  /* P3 不动点 ω̂₊（只在 D>0 时存在） */
+  /* P3 不动点 ω̂₊ */
   g.strokeStyle = FCOL.ROOT; g.lineWidth = 1.6; g.beginPath();
   started = false;
   for(i = 0; i <= N; i++){
-    F.kL = KLMAX*i/N;
-    var r = fP3Roots();
-    if(!r.length || r[0] <= 0){ started = false; continue; }
-    if(r[0] > ymax) continue;
-    var xx2 = X(F.kL), yy2 = Y(r[0]);
+    var r = ser3[i];
+    if(r === null){ started = false; continue; }
+    var xx2 = X(KLMAX*i/N), yy2 = Y(r);
     if(!started){ g.moveTo(xx2,yy2); started = true; } else g.lineTo(xx2,yy2);
   }
   g.stroke();
-  F.kL = keep;
   /* 当前负载点 */
   var sc = fP5SS();
-  if(sc != null && sc <= ymax){
+  if(sc !== null && isFinite(sc)){
     g.fillStyle = FCOL.P5; g.beginPath(); g.arc(X(F.kL), Y(sc), 4.4, 0, 7); g.fill();
     g.strokeStyle = '#fff'; g.lineWidth = 1.4; g.stroke();
   }
+  g.restore();
   g.strokeStyle = '#c8d5e4'; g.lineWidth = 1;
   g.beginPath(); g.moveTo(pad.l,pad.t); g.lineTo(pad.l,pad.t+ph); g.lineTo(W-pad.r,pad.t+ph); g.stroke();
-}
-function fSync(){
+}function fSync(){
   function val(id, txt){ var e = document.getElementById(id); if(e) e.textContent = txt; }
   val('fAhN', F.ah.toFixed(2)); val('fKhN', F.kh.toFixed(2));
   val('fT0N', F.t0.toFixed(2)); val('fWcrN', F.wcr.toFixed(0)+' rpm'); val('fKlN', F.kL.toFixed(2));
@@ -10627,7 +11166,9 @@ window.FML = {
   p3: fP3, p5: fP5, dp3: fDP3,
   redraw: fRedraw
 };
-fRedraw();
+/* 只有当前就在 ⅩⅤ 时才首绘；否则等 showView 切过来再画（避免同页 13 张 canvas
+   在加载瞬间一起申请 GPU 纹理，把显存紧张的机器逼到 context lost）。 */
+if(window.__KOILON_ACTIVE === 'v16'){ fRedraw(); redraw(); }
 
 var rz = null;
 window.addEventListener('resize', function(){

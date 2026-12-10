@@ -206,6 +206,54 @@ def sample(dirs, eps, n_chains=2048, burn=150, steps=300, seed=1):
     return P.reshape(-1, 3).astype(np.float64), I.reshape(-1)
 
 
+def sample_pdp(dirs, eps, n_steps=4000, seed=1, rate_scale=1.0):
+    """EEQT 标准 PDP 单轨迹模拟（∫λdt=r 构造），返回 (P, I, T, lam)。
+
+    与 sample() 的区别：sample() 是离散步 chaos game（每步一跳、无时间）；
+    本函数是连续时间 PDP——每步先按率 λ(r) 抽等待时间 Δt~Exp(λ_total)，
+    累积成绝对跳跃时刻 T_k，再按 place-dependent 率选探测器、做 Möbius 更新。
+
+    率模型（候选，非 EEQT 定理，确信度中）：
+        β = 2ε/(1+ε²)  （= 引擎收缩比的速度参数）
+        λ_i(r) = rate_scale · (1 + β · n_i·r)   —— 由引擎 p_i(r)=(1+β n_i·r)/N 的唯一自然推广
+        λ_total(r) = Σ_i λ_i(r)
+    绝对标度 rate_scale 需耦合算符 g_αβ 标定；g 无通用构造（方案书已记），故此标度是外部假设。
+
+    返回：
+        P : (n_steps, 3) 跳跃后状态
+        I : (n_steps,)   探测器索引
+        T : (n_steps,)   绝对跳跃时刻（严格递增）
+        lam : (n_steps,) 每步的总率 λ_total(r)
+    """
+    dirs = np.asarray(dirs, float)
+    N = len(dirs)
+    beta = 2 * eps / (1 + eps * eps)
+    eps2 = eps * eps
+    rng = np.random.default_rng(seed)
+    r = rng.normal(size=3)
+    r /= np.linalg.norm(r)
+    P = np.empty((n_steps, 3))
+    I = np.empty(n_steps, np.int16)
+    T = np.empty(n_steps)
+    lam = np.empty(n_steps)
+    t = 0.0
+    for k in range(n_steps):
+        ndr = dirs @ r
+        rates = rate_scale * (1 + beta * ndr)          # (N,) 各探测器率
+        lam_total = rates.sum()
+        dt = rng.exponential(1.0 / lam_total)          # 等待时间 ~ Exp(λ_total)
+        t += dt
+        prob = rates / lam_total                       # place-dependent 选择概率
+        idx = rng.choice(N, p=prob)
+        nd = ndr[idx]
+        num = (1 - eps2) * r + (2 * eps * (1 + eps * nd)) * dirs[idx]
+        den = 1 + eps2 + 2 * eps * nd
+        r = num / den
+        r /= np.linalg.norm(r)
+        P[k] = r; I[k] = idx; T[k] = t; lam[k] = lam_total
+    return P, I, T, lam
+
+
 # ---------------- 投影 ----------------
 def project(P, kind):
     x, y, z = P[:, 0], P[:, 1], P[:, 2]

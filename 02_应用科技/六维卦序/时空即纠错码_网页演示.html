@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>时空即纠错码 · 交互演示</title>
+<style>
+:root{
+  --bg:#060a13; --bg2:#0a1120; --card:rgba(16,26,46,.78);
+  --line:#22365c; --line2:#2f4d7e;
+  --ink:#e8f2ff; --dim:#93a9c8; --faint:#5f7599;
+  --cyan:#4dd9ff; --cyan2:#7fe8ff; --gold:#ffc46b; --pink:#ff6f9c;
+  --green:#5ce6b0; --violet:#a991ff;
+  --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","WenQuanYi Micro Hei",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1100px 620px at 18% -8%,rgba(46,102,180,.20),transparent 60%),
+    radial-gradient(900px 560px at 92% 12%,rgba(126,72,180,.14),transparent 62%),
+    linear-gradient(180deg,var(--bg),var(--bg2) 55%,#060a13);
+  color:var(--ink); font-family:var(--font); line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; opacity:.28;
+  background-image:linear-gradient(rgba(80,130,200,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(80,130,200,.055) 1px,transparent 1px);
+  background-size:44px 44px;
+}
+.wrap{position:relative;max-width:1160px;margin:0 auto;padding:34px 20px 72px}
+
+/* header */
+.eyebrow{font-size:12px;letter-spacing:.22em;color:var(--cyan);text-transform:uppercase;margin-bottom:12px}
+h1{font-size:clamp(27px,5.2vw,46px);line-height:1.25;margin:0 0 14px;font-weight:700;
+  background:linear-gradient(96deg,#ffffff 6%,var(--cyan2) 48%,var(--gold) 96%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:clamp(14px,2.1vw,16.5px);color:var(--dim);max-width:760px;margin:0}
+.lede b{color:var(--ink);font-weight:600}
+.tagrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.tag{font-size:11.5px;color:var(--faint);border:1px solid var(--line);border-radius:999px;padding:4px 11px;background:rgba(12,22,40,.6)}
+.tag em{font-style:normal;color:var(--cyan)}
+
+/* steps */
+.steps{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;margin:30px 0 20px;scrollbar-width:none}
+.steps::-webkit-scrollbar{display:none}
+.step{flex:0 0 auto;border:1px solid var(--line);background:rgba(12,22,40,.66);color:var(--dim);
+  border-radius:12px;padding:9px 14px;cursor:pointer;font-size:13px;font-family:var(--font);transition:.22s;white-space:nowrap;text-align:left}
+.step .n{display:inline-block;width:20px;color:var(--faint);font-variant-numeric:tabular-nums}
+.step:hover{border-color:var(--line2);color:var(--ink)}
+.step.on{background:linear-gradient(135deg,rgba(77,217,255,.16),rgba(169,145,255,.10));border-color:rgba(77,217,255,.55);color:#fff;box-shadow:0 0 22px rgba(77,217,255,.13)}
+
+/* stage */
+.stage{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:18px;align-items:start}
+figure{margin:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  box-shadow:0 18px 50px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.035);backdrop-filter:blur(8px)}
+.panel-hd{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.panel-hd h2{font-size:14px;margin:0;font-weight:600;letter-spacing:.02em}
+.panel-hd .idx{font-size:11px;color:var(--faint);letter-spacing:.14em}
+.diskbox{padding:8px;background:radial-gradient(circle at 50% 50%,rgba(20,40,78,.5),rgba(4,8,16,.6) 72%)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+figcaption{font-size:12px;color:var(--faint);padding:11px 18px 15px;border-top:1px solid var(--line)}
+
+/* explain */
+.explain{padding:20px 20px 8px}
+.explain .kicker{font-size:11px;letter-spacing:.18em;color:var(--gold);margin-bottom:8px}
+.explain h3{font-size:19px;margin:0 0 12px;line-height:1.4}
+.explain p{font-size:14px;color:var(--dim);margin:0 0 12px}
+.explain p b{color:var(--ink);font-weight:600}
+.explain .hl{color:var(--cyan2)}
+.explain .hl2{color:var(--gold)}
+.formula{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;color:var(--cyan2);
+  background:rgba(6,14,28,.8);border:1px solid var(--line);border-left:2px solid var(--cyan);
+  border-radius:8px;padding:10px 12px;margin:12px 0;overflow-x:auto;white-space:nowrap}
+.mini{font-size:12.5px;color:var(--faint);border-top:1px dashed var(--line);padding-top:12px;margin-top:14px}
+
+/* control */
+.ctrl{padding:16px 20px 20px;border-top:1px solid var(--line)}
+.ctrl h4{font-size:12px;letter-spacing:.14em;color:var(--faint);margin:0 0 14px;font-weight:600}
+.row{margin-bottom:15px}
+.row label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--dim);margin-bottom:7px}
+.row label span{color:var(--cyan2);font-variant-numeric:tabular-nums;font-family:ui-monospace,Menlo,monospace}
+input[type=range]{width:100%;height:5px;border-radius:6px;appearance:none;-webkit-appearance:none;
+  background:linear-gradient(90deg,var(--cyan),var(--violet));outline:none;margin:0}
+input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:17px;height:17px;border-radius:50%;
+  background:#fff;border:3px solid var(--cyan);box-shadow:0 0 12px rgba(77,217,255,.6);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--cyan);cursor:pointer}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+button.act{font-family:var(--font);font-size:12.5px;color:var(--ink);background:rgba(77,217,255,.09);
+  border:1px solid rgba(77,217,255,.35);border-radius:9px;padding:8px 12px;cursor:pointer;transition:.2s}
+button.act:hover{background:rgba(77,217,255,.2);border-color:var(--cyan)}
+button.act.alt{background:rgba(169,145,255,.09);border-color:rgba(169,145,255,.35)}
+button.act.alt:hover{background:rgba(169,145,255,.2)}
+.verdict{margin-top:16px;border-radius:12px;padding:13px 14px;border:1px solid var(--line);
+  background:rgba(6,14,28,.72);display:flex;gap:12px;align-items:flex-start}
+.verdict .sym{font-size:22px;line-height:1.2;flex:0 0 auto}
+.verdict .txt{font-size:12.5px;color:var(--dim);line-height:1.65}
+.verdict .txt b{display:block;font-size:14px;color:var(--ink);margin-bottom:3px}
+.verdict.ok{border-color:rgba(92,230,176,.45);background:rgba(24,58,50,.35)}
+.verdict.ok .sym,.verdict.ok .txt b{color:var(--green)}
+.verdict.no{border-color:rgba(255,111,156,.42);background:rgba(58,22,40,.32)}
+.verdict.no .sym,.verdict.no .txt b{color:var(--pink)}
+.verdict.edge{border-color:rgba(255,196,107,.45);background:rgba(58,44,20,.3)}
+.verdict.edge .sym,.verdict.edge .txt b{color:var(--gold)}
+
+/* static figures */
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.figs .panel-hd h2{font-size:13px}
+.figbody{padding:12px}
+.figbody svg{background:rgba(5,11,22,.5);border-radius:10px}
+.figs figcaption{min-height:66px}
+
+/* table & notes */
+.sec{margin-top:30px}
+.sec > h2{font-size:19px;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.sec > h2::before{content:"";width:3px;height:19px;border-radius:3px;background:linear-gradient(var(--cyan),var(--violet))}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:13.5px}
+.map > div{padding:12px 16px;border-bottom:1px solid var(--line)}
+.map .hd{background:rgba(77,217,255,.08);color:var(--cyan2);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+.map .a{color:var(--ink)}
+.map .b{color:var(--dim);border-left:1px solid var(--line)}
+.map > div:nth-last-child(-n+2){border-bottom:0}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.note{padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:13.5px;color:var(--dim)}
+.note b{color:var(--ink)}
+.note.warn{border-color:rgba(255,196,107,.32);background:rgba(58,44,20,.16)}
+.note.warn b{color:var(--gold)}
+.refs{font-size:12.5px;color:var(--faint);line-height:1.9}
+.refs a{color:var(--cyan);text-decoration:none}
+.refs a:hover{text-decoration:underline}
+.final{margin-top:28px;padding:22px;border-radius:16px;text-align:center;font-size:16px;
+  border:1px solid rgba(77,217,255,.28);
+  background:linear-gradient(120deg,rgba(77,217,255,.09),rgba(169,145,255,.08),rgba(255,196,107,.07))}
+.final b{color:#fff}
+footer{margin-top:26px;text-align:center;font-size:11.5px;color:var(--faint)}
+
+/* svg classes */
+.tile{fill:rgba(30,62,112,.10);stroke:rgba(78,132,205,.45);stroke-width:.9}
+.tile.wedge{fill:rgba(77,217,255,.115);stroke:rgba(90,200,255,.68);stroke-width:1.05}
+.leg{stroke:rgba(88,148,215,.33);stroke-width:.85;fill:none}
+.leg.wedge{stroke:rgba(120,216,255,.60);stroke-width:1;fill:none}
+.node{fill:#2c6d9e;opacity:.9}
+.node.wedge{fill:var(--cyan2);filter:drop-shadow(0 0 3px rgba(77,217,255,.9))}
+.bdot{fill:var(--cyan2);opacity:.85}
+.bdot.in{fill:var(--gold);opacity:1;filter:drop-shadow(0 0 4px rgba(255,196,107,.85))}
+.bdot.out{fill:#43506a;opacity:.55}
+.cut{stroke:var(--pink);stroke-width:2.6;fill:none;filter:drop-shadow(0 0 4px rgba(255,111,156,.75))}
+.bulkpt{fill:var(--gold);stroke:#fff;stroke-width:1.6;filter:drop-shadow(0 0 8px rgba(255,196,107,.95))}
+.bulkpt.off{fill:#56627d;stroke:#8b9ab5;filter:none}
+.rt{fill:none;stroke:var(--pink);stroke-width:2.4;stroke-dasharray:9 6;filter:drop-shadow(0 0 6px rgba(255,111,156,.6))}
+.arcA{fill:none;stroke:var(--gold);stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(255,196,107,.55))}
+.arcBar{fill:none;stroke:#2b3c5c;stroke-width:5}
+.lbl{font-family:var(--font);font-size:13px;fill:var(--dim)}
+.lbl.sm{font-size:11px;fill:var(--faint)}
+.lbl.g{fill:var(--gold)}
+.lbl.p{fill:var(--pink)}
+.lbl.c{fill:var(--cyan2)}
+.pulse{animation:pl 2.2s ease-in-out infinite}
+@keyframes pl{0%,100%{opacity:1}50%{opacity:.42}}
+
+@media(max-width:860px){
+  .stage{grid-template-columns:1fr}
+  .figs{grid-template-columns:1fr}
+  .figs figcaption{min-height:0}
+  .cards{grid-template-columns:1fr}
+  .wrap{padding:24px 14px 56px}
+}
+@media(max-width:430px){
+  .map{grid-template-columns:1fr;font-size:13px}
+  .map .b{border-left:0;border-top:1px dashed var(--line)}
+  .map > div:nth-last-child(2){border-bottom:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">AdS / CFT · Quantum Error Correction · 交互演示</div>
+  <h1>时空本身就是一份纠错码</h1>
+  <p class="lede">
+    你上一轮的设想是「丢掉纠错，去拿时空信息」。2014–15 年的结果把箭头拧了过来：
+    <b>AdS 体时空的局域性，恰好就是量子纠错码的恢复结构</b>。体里的一个点，能从边界上多个不同区域重建出来——
+    正像一个逻辑比特能从部分物理比特恢复。下面这个圆盘可以拖、可以擦，自己试着把体点「救」回来。
+  </p>
+  <div class="tagrow">
+    <span class="tag">Almheiri · Dong · Harlow <em>2014</em></span>
+    <span class="tag">HaPPY code <em>2015</em></span>
+    <span class="tag"><em>{5,4}</em> 双曲铺砖</span>
+    <span class="tag">Ryu–Takayanagi <em>2006</em></span>
+    <span class="tag">纠缠楔重建</span>
+  </div>
+
+  <div class="steps" id="steps"></div>
+
+  <div class="stage">
+    <!-- 主交互图 -->
+    <figure class="panel">
+      <div class="panel-hd"><h2>图 1 · 庞加莱圆盘上的 HaPPY 张量网络</h2><span class="idx">可交互 / 实时计算</span></div>
+      <div class="diskbox"><svg id="disk" viewBox="-400 -400 800 800" aria-label="双曲圆盘张量网络"></svg></div>
+      <figcaption id="cap1">
+        每个五边形是一个 <b style="color:var(--cyan2)">六腿完美张量</b>：5 条腿与邻居缩并，第 6 条腿是体逻辑比特；
+        最外层没配对的腿就是边界物理量子比特。金色弧 = 边界区域 A，粉色虚线 = 连续极限下的 RT 曲面 γ<sub>A</sub>，
+        粉色实线 = 被 γ<sub>A</sub> 切断的腿（离散最小割，粗网格下呈锯齿，网格加密后收敛到虚线），
+        青色区 = 纠缠楔（A 能重建的体区域）。
+      </figcaption>
+    </figure>
+
+    <!-- 讲解 + 控制台 -->
+    <div class="panel">
+      <div class="explain" id="explain"></div>
+      <div class="ctrl">
+        <h4>动手调一调 · 三个滑块</h4>
+        <div class="row">
+          <label>边界区域 A 占比 <span id="vP">62%</span></label>
+          <input type="range" id="sP" min="10" max="90" value="62" step="1">
+        </div>
+        <div class="row">
+          <label>A 的起始方位 <span id="vT">0°</span></label>
+          <input type="range" id="sT" min="0" max="360" value="0" step="2">
+        </div>
+        <div class="row">
+          <label>体点深度（0 = 圆心）<span id="vR">0.00</span></label>
+          <input type="range" id="sR" min="0" max="85" value="0" step="1">
+        </div>
+        <div class="btns">
+          <button class="act" id="bErase">擦除 A 以外的全部边界比特</button>
+          <button class="act alt" id="bMulti">叠加 3 种重建路径</button>
+          <button class="act" id="bReset">复位</button>
+        </div>
+        <div class="verdict" id="verdict"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 三张静态配图 -->
+  <div class="figs">
+    <figure class="panel">
+      <div class="panel-hd"><h2>图 2 · RT 曲面与纠缠楔</h2><span class="idx">几何</span></div>
+      <div class="figbody">
+        <svg viewBox="0 0 320 262" aria-label="纠缠楔几何示意">
+          <defs>
+            <radialGradient id="g2"><stop offset="0%" stop-color="#142c50"/><stop offset="100%" stop-color="#070d1a"/></radialGradient>
+            <linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4dd9ff" stop-opacity=".38"/><stop offset="100%" stop-color="#a991ff" stop-opacity=".16"/></linearGradient>
+          </defs>
+          <!-- 圆心 (160,120) 半径 98；A 为 -110°→110° 的 220° 大弧 -->
+          <circle cx="160" cy="120" r="98" fill="url(#g2)" stroke="#3a6098" stroke-width="1.6"/>
+          <!-- Ā 弧（左侧 140°，被擦除） -->
+          <path d="M 126.5 212.1 A 98 98 0 0 1 126.5 27.9" fill="none" stroke="#2b3c5c" stroke-width="6"/>
+          <!-- 楔 = A 大弧 + γ_A 弧（正交圆：圆心 (-126.5,120)，半径 269.25） -->
+          <path d="M 126.5 27.9 A 98 98 0 1 1 126.5 212.1 A 269.25 269.25 0 0 0 126.5 27.9 Z" fill="url(#wg)" opacity=".9"/>
+          <path d="M 126.5 27.9 A 98 98 0 1 1 126.5 212.1" fill="none" stroke="#ffc46b" stroke-width="7" stroke-linecap="round"/>
+          <!-- RT 曲面 / 极小测地线 -->
+          <path d="M 126.5 27.9 A 269.25 269.25 0 0 1 126.5 212.1" fill="none" stroke="#ff6f9c" stroke-width="2.6" stroke-dasharray="8 6"/>
+          <!-- Ā 侧被擦除的边界比特 -->
+          <g stroke="#ff6f9c" stroke-width="1.6" opacity=".85">
+            <path d="M 59 117 l 6 6 M 65 117 l -6 6"/>
+            <path d="M 82 54 l 6 6 M 88 54 l -6 6"/>
+            <path d="M 82 180 l 6 6 M 88 180 l -6 6"/>
+          </g>
+          <circle cx="160" cy="120" r="4.5" fill="#ffc46b" stroke="#fff" stroke-width="1.4"/>
+          <text x="172" y="116" class="lbl g" style="font-size:12px">体点 O</text>
+          <text x="246" y="58" class="lbl g" style="font-size:12px">A · 61%</text>
+          <text x="12" y="58" class="lbl sm">Ā（被擦除）</text>
+          <text x="152" y="152" class="lbl p" style="font-size:11px;paint-order:stroke;stroke:#060d1c;stroke-width:3px">γ_A</text>
+          <text x="190" y="170" class="lbl c" style="font-size:11px">纠缠楔 E_A</text>
+          <text x="160" y="248" text-anchor="middle" class="lbl sm" style="font-size:10.5px">A 超过半圈 → γ_A 弯向另一侧 → 楔包住圆心</text>
+        </svg>
+      </div>
+      <figcaption>S<sub>A</sub> = |γ<sub>A</sub>| / 4G<sub>N</sub> + S<sub>bulk</sub>。在张量网络里，|γ<sub>A</sub>| 就是被「最小割」切断的腿数 × log χ——图 1 里那串粉色断腿正是它的离散版。</figcaption>
+    </figure>
+
+    <figure class="panel">
+      <div class="panel-hd"><h2>图 3 · 一个张量，多种表示</h2><span class="idx">算符推送</span></div>
+      <div class="figbody">
+        <svg viewBox="0 0 320 262" aria-label="完美张量与算符推送示意">
+          <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#7fe8ff"/></marker></defs>
+          <circle cx="160" cy="118" r="34" fill="#123a5c" stroke="#4dd9ff" stroke-width="1.8"/>
+          <text x="160" y="113" text-anchor="middle" class="lbl c" style="font-size:15px;font-weight:600">T</text>
+          <text x="160" y="133" text-anchor="middle" style="font-size:9.5px;fill:#9ec8ea;font-family:var(--font)">perfect tensor</text>
+          <!-- 6 legs -->
+          <g stroke="#5aa8d8" stroke-width="2">
+            <line x1="160" y1="84" x2="160" y2="42"/><line x1="189" y1="135" x2="226" y2="158"/>
+            <line x1="189" y1="101" x2="226" y2="78"/><line x1="131" y1="101" x2="94" y2="78"/>
+            <line x1="131" y1="135" x2="94" y2="158"/><line x1="160" y1="152" x2="160" y2="188"/>
+          </g>
+          <circle cx="160" cy="42" r="5" fill="#ffc46b"/>
+          <text x="172" y="38" class="lbl g" style="font-size:11px">1 个逻辑比特</text>
+          <g fill="#7fe8ff"><circle cx="226" cy="158" r="5"/><circle cx="226" cy="78" r="5"/><circle cx="94" cy="78" r="5"/><circle cx="94" cy="158" r="5"/><circle cx="160" cy="188" r="5"/></g>
+          <text x="160" y="212" text-anchor="middle" class="lbl c" style="font-size:11px">5 个物理比特 · 抗任意 2 个擦除</text>
+          <path d="M 60 230 L 260 230" stroke="#7fe8ff" stroke-width="1.2" marker-end="url(#ar)" opacity=".65"/>
+          <text x="160" y="248" text-anchor="middle" class="lbl sm" style="font-size:10px">O_体 可沿不同方向「推」到边界上不同的 O_A</text>
+        </svg>
+      </div>
+      <figcaption>HaPPY 用与五比特码等价的六腿完美张量：任意 ≤3 条腿都是等距映射。于是同一个体算符能写成好几个互不相同的边界算符——这就是「冗余」。</figcaption>
+    </figure>
+
+    <figure class="panel">
+      <div class="panel-hd"><h2>图 4 · 箭头反转</h2><span class="idx">概念</span></div>
+      <div class="figbody">
+        <svg viewBox="0 0 320 250" aria-label="原设想与 ADH 结论对比">
+          <rect x="12" y="18" width="296" height="88" rx="12" fill="rgba(255,111,156,.07)" stroke="rgba(255,111,156,.35)"/>
+          <text x="26" y="40" class="lbl sm" style="font-size:10.5px;letter-spacing:.14em">你的设想（反向思考）</text>
+          <text x="26" y="64" class="lbl" style="font-size:12.5px">丢掉纠错 → 直接读背景涨落</text>
+          <text x="26" y="86" class="lbl p" style="font-size:12px">→ 取回「时空 + 未来」的信息</text>
+          <rect x="12" y="118" width="296" height="112" rx="12" fill="rgba(77,217,255,.07)" stroke="rgba(77,217,255,.38)"/>
+          <text x="26" y="140" class="lbl sm" style="font-size:10.5px;letter-spacing:.14em">ADH 2014 / HaPPY 2015</text>
+          <text x="26" y="164" class="lbl" style="font-size:12.5px">边界本来就是一份冗余编码</text>
+          <text x="26" y="186" class="lbl c" style="font-size:12px">→ 体时空（含几何）从编码里涌现</text>
+          <text x="26" y="212" class="lbl g" style="font-size:11.5px">稳固性 = 容错性，不是「不要纠错」</text>
+          <path d="M 160 106 L 160 118" stroke="#a991ff" stroke-width="2" marker-end="url(#ar)" opacity=".8"/>
+        </svg>
+      </div>
+      <figcaption>不是「丢掉纠错去拿时空」，而是<b style="color:var(--cyan2)">时空之所以连续稳固，正因为底层一直在冗余编码</b>。Preskill：这是「由脆弱量子组成的时空为何不塌」最深的解释。</figcaption>
+    </figure>
+  </div>
+
+  <!-- 概念对照 -->
+  <section class="sec">
+    <h2>词典：量子纠错 ↔ 全息时空</h2>
+    <div class="map">
+      <div class="hd">量子纠错码</div><div class="hd">AdS / CFT</div>
+      <div class="a">物理量子比特</div><div class="b">边界 CFT 的自由度</div>
+      <div class="a">逻辑量子比特</div><div class="b">体时空里的局域算符</div>
+      <div class="a">编码等距映射 V</div><div class="b">体 ↔ 边界的对偶字典</div>
+      <div class="a">擦除保护条件：Ā 丢失仍可恢复</div><div class="b">体算符只靠边界子区域 A 就能表示</div>
+      <div class="a">同一逻辑比特有多种恢复子集合</div><div class="b">重叠的边界区域有重叠的纠缠楔</div>
+      <div class="a">码距 / 阈值</div><div class="b">γ<sub>A</sub> 的位置、黑洞内部所需约 3/4 边界</div>
+      <div class="a">纠错带来稳定</div><div class="b">时空几何的鲁棒性</div>
+    </div>
+  </section>
+
+  <!-- 边界说明 -->
+  <section class="sec">
+    <h2>别把玩具模型当宇宙</h2>
+    <div class="cards">
+      <div class="note">
+        <b>这是「玩具模型」。</b> HaPPY 码是双曲空间一张时间切片上的有限维张量网络，它精确重现了 RT 公式、纠缠楔重建和子区域对偶，但<b>没有真实引力动力学、没有时间演化</b>。完整 AdS/CFT 里体时空与边界理论是严格对偶，「涌现」的不对称性仍是哲学争论点。
+      </div>
+      <div class="note warn">
+        <b>「未来」仍被因果性关着。</b> 这套结构给的是<b>空间局域性的冗余编码</b>，不是跨时间线取答案。涨落–耗散定理只给推迟响应；纠缠不能超光速传信息。CMB 涨落谱是过去光锥的档案，纠缠楔里的算符也是同一张时间切片上的算符。
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>出处</h2>
+    <div class="refs">
+      [1] Almheiri, Dong, Harlow, <i>Bulk Locality and Quantum Error Correction in AdS/CFT</i>, JHEP 04 (2015) 163 · arXiv:1411.7041（2014-11 提交）<br>
+      [2] Pastawski, Yoshida, Harlow, Preskill, <i>Holographic quantum error-correcting codes: Toy models for the bulk/boundary correspondence</i>, JHEP 06 (2015) 149 · arXiv:1503.06237<br>
+      [3] Ryu &amp; Takayanagi, <i>Holographic derivation of entanglement entropy</i>, JHEP 08 (2006) 045 · 量子修正与纠缠楔重建：arXiv:1411.7041 / arXiv:1607.03901 / arXiv:1902.02844（Petz map）<br>
+      [4] Harlow, <i>TASI Lectures on the Emergence of Bulk Physics in AdS/CFT</i>, arXiv:1802.01040 · Preskill 评述见 Quanta Magazine 中文选编（中科院理论物理所转载）
+    </div>
+  </section>
+
+  <div class="final">
+    所以最漂亮的反转是：<b>你以为要拆掉纠错才能摸到时空，结果时空本身就是纠错码跑出来的样子。</b><br>
+    <span style="font-size:13px;color:var(--dim)">拖一下 A 的占比，看体点什么时候被「救」回来 —— 那条 50% 的线，就是几何与信息论重合的地方。</span>
+  </div>
+
+  <footer>单页离线演示 · 全部图形由 SVG 按庞加莱圆盘度量实时计算生成 · 无非可信外部依赖</footer>
+</div>
+
+<script>
+/* ============ 几何：{5,4} 双曲五边形铺砖（庞加莱圆盘） ============ */
+const S = 352;                       // 渲染半径
+const DISK = 352;
+const NSTEP = 7;
+
+// cosh(R) = cot(π/5)·cot(π/4) → 顶点欧氏半径 ρ = tanh(R/2)
+const rho = Math.tanh(Math.acosh((1/Math.tan(Math.PI/5))*(1/Math.tan(Math.PI/4)))/2);
+
+function centerOf(v){let x=0,y=0;for(const p of v){x+=p[0];y+=p[1];}return [x/5,y/5];}
+function sortVerts(v){
+  const c=centerOf(v);
+  return v.slice().sort((a,b)=>Math.atan2(a[1]-c[1],a[0]-c[0])-Math.atan2(b[1]-c[1],b[0]-c[0]));
+}
+function keyOf(v){return v.map(p=>p[0].toFixed(4)+','+p[1].toFixed(4)).sort().join('|');}
+function ekey(a,b){const s1=a[0].toFixed(4)+','+a[1].toFixed(4),s2=b[0].toFixed(4)+','+b[1].toFixed(4);return s1<s2?s1+'_'+s2:s2+'_'+s1;}
+function geodCircle(a,b){
+  const c1=(a[0]*a[0]+a[1]*a[1]+1)/2, c2=(b[0]*b[0]+b[1]*b[1]+1)/2;
+  const det=a[0]*b[1]-a[1]*b[0];
+  if(Math.abs(det)<1e-10) return null;
+  const cx=(c1*b[1]-a[1]*c2)/det, cy=(a[0]*c2-c1*b[0])/det;
+  const r=Math.sqrt(Math.max(0,cx*cx+cy*cy-1));
+  return {cx,cy,r};
+}
+function invert(p,g){
+  const dx=p[0]-g.cx, dy=p[1]-g.cy, d2=dx*dx+dy*dy;
+  const f=g.r*g.r/d2;
+  return [g.cx+dx*f, g.cy+dy*f];
+}
+// 返回落在单位圆盘内的那段测地线弧的采样点
+function arcPts(a,b,g){
+  if(!g) return [a,b];
+  const a1=Math.atan2(a[1]-g.cy,a[0]-g.cx), a2=Math.atan2(b[1]-g.cy,b[0]-g.cx);
+  let d=a2-a1;
+  while(d>Math.PI)d-=2*Math.PI;
+  while(d<-Math.PI)d+=2*Math.PI;
+  const cand=[d, d-(d>0?2*Math.PI:-2*Math.PI)];
+  for(const dd of cand){
+    const pts=[];let ok=true;
+    for(let i=0;i<=NSTEP;i++){
+      const t=a1+dd*i/NSTEP;
+      const p=[g.cx+g.r*Math.cos(t), g.cy+g.r*Math.sin(t)];
+      if(Math.hypot(p[0],p[1])>1.002){ok=false;break;}
+      pts.push(p);
+    }
+    if(ok) return pts;
+  }
+  return [a,b];
+}
+function pathOf(pts){return 'M '+pts.map(p=>(S*p[0]).toFixed(1)+' '+(S*p[1]).toFixed(1)).join(' L ');}
+function midOf(pts){return pts[Math.floor(pts.length/2)];}
+
+function buildTiling(maxLayer,maxTiles){
+  const base=[];
+  for(let k=0;k<5;k++){
+    const a=2*Math.PI*k/5-Math.PI/2;
+    base.push([rho*Math.cos(a),rho*Math.sin(a)]);
+  }
+  const tiles=[{v:base,L:0}];
+  const seen=new Set([keyOf(base)]);
+  let h=0;
+  while(h<tiles.length && tiles.length<maxTiles){
+    const t=tiles[h++];
+    if(t.L>=maxLayer) continue;
+    for(let i=0;i<5;i++){
+      const g=geodCircle(t.v[i],t.v[(i+1)%5]);
+      if(!g) continue;
+      let nv=t.v.map(p=>invert(p,g));
+      // 关于正交圆的反射是庞加莱圆盘的等距变换，顶点本就留在盘内；只在真出现浮点越界时跳过
+      if(nv.some(p=>Math.hypot(p[0],p[1])>1.0005)) continue;
+      nv=sortVerts(nv);
+      // 只保留可见区域内的砖：太贴边界的双曲砖在欧氏坐标下已细不可见
+      const cc=centerOf(nv);
+      if(Math.hypot(cc[0],cc[1])>0.996) continue;
+      const k=keyOf(nv);
+      if(seen.has(k)) continue;
+      seen.add(k);
+      tiles.push({v:nv,L:t.L+1});
+      if(tiles.length>=maxTiles) break;
+    }
+  }
+  // 边表：内部腿（2 个中心）/ 边界腿（1 个中心）
+  const emap=new Map();
+  for(const t of tiles){
+    const c=centerOf(t.v);
+    for(let i=0;i<5;i++){
+      const a=t.v[i], b=t.v[(i+1)%5], k=ekey(a,b);
+      let e=emap.get(k);
+      if(!e){e={a,b,cs:[],pts:null};emap.set(k,e);}
+      e.cs.push(c);
+    }
+  }
+  return {tiles,edges:[...emap.values()]};
+}
+
+const TILING=buildTiling(9, 1800);
+const TILES=TILING.tiles, EDGES=TILING.edges;
+const BOUNDARY=EDGES.filter(e=>e.cs.length===1);
+const INNER=EDGES.filter(e=>e.cs.length===2);
+// 边界物理比特：按方位均匀抽样，避免 cutoff 腿过密糊成一圈
+const BND=BOUNDARY.map(e=>{
+  const g=geodCircle(e.a,e.b);
+  return {m:midOf(arcPts(e.a,e.b,g))};
+}).map(o=>({m:o.m,ang:Math.atan2(o.m[1],o.m[0])})).sort((a,b)=>a.ang-b.ang);
+const BSTRIDE=Math.max(1,Math.ceil(BND.length/200));
+
+/* ============ 纠缠楔判定 ============ */
+// A: 边界弧 [t1, t2]，d=(t2-t1)/2, tm=中点
+// γ_A 是与单位圆正交的测地线圆：圆心 (1/cos d)·u(tm)，半径 |tan d|
+function wedgeInfo(t1,t2){
+  const tm=(t1+t2)/2, d=(t2-t1)/2;
+  return {tm,d,cosd:Math.cos(d),ux:Math.cos(tm),uy:Math.sin(tm)};
+}
+function inWedge(x,W){
+  if(Math.hypot(x[0],x[1])>=1) return false;
+  const {d,cosd,ux,uy}=W;
+  if(Math.abs(cosd)<1e-6){ // A 恰为半圈：γ_A 是过原点的直径
+    const n=[-Math.sin(W.tm-Math.PI/2),Math.cos(W.tm-Math.PI/2)]; // 指向 A 弧中点
+    return (x[0]*n[0]+x[1]*n[1])>0;
+  }
+  const c=1/cosd, cx=c*ux, cy=c*uy, r=Math.abs(Math.tan(d));
+  const inside=Math.hypot(x[0]-cx,x[1]-cy)<r;
+  return d<Math.PI/2 ? inside : !inside;
+}
+function rtPath(W){ // γ_A 的 SVG 路径（圆盘内那段）
+  const {d,cosd,ux,uy,tm}=W;
+  const t1=tm-d, t2=tm+d;
+  const p1=[Math.cos(t1),Math.sin(t1)], p2=[Math.cos(t2),Math.sin(t2)];
+  if(Math.abs(cosd)<1e-6){
+    return 'M '+(S*p1[0]).toFixed(1)+' '+(S*p1[1]).toFixed(1)+' L '+(S*p2[0]).toFixed(1)+' '+(S*p2[1]).toFixed(1);
+  }
+  const g={cx:(1/cosd)*ux,cy:(1/cosd)*uy,r:Math.abs(Math.tan(d))};
+  return pathOf(arcPts(p1,p2,g));
+}
+function arcPathR(t1,t2,r,steps=64){
+  let pts=[];
+  for(let i=0;i<=steps;i++){
+    const t=t1+(t2-t1)*i/steps;
+    pts.push((S*r*Math.cos(t)).toFixed(1)+' '+(S*r*Math.sin(t)).toFixed(1));
+  }
+  return 'M '+pts.join(' L ');
+}
+
+/* ============ 状态 ============ */
+const ST={p:0.62,t:0,r:0,erase:false,multi:false,step:0};
+const $=id=>document.getElementById(id);
+
+/* ============ 渲染主图 ============ */
+function render(){
+  const t1=ST.t*Math.PI/180, t2=t1+2*Math.PI*ST.p;
+  const W=wedgeInfo(t1,t2);
+  const bulk=[ST.r*Math.cos(t1+Math.PI*ST.p), ST.r*Math.sin(t1+Math.PI*ST.p)]; // 体点放在 A 弧中点方向
+  const canRecon=inWedge(bulk,W);
+  const degA=(2*ST.p*180/Math.PI);
+  let out=[];
+
+  // 背景与圆盘
+  out.push('<defs>');
+  out.push('<radialGradient id="diskg"><stop offset="0%" stop-color="#16335c"/><stop offset="62%" stop-color="#0b1a34"/><stop offset="100%" stop-color="#060d1c"/></radialGradient>');
+  out.push('<linearGradient id="wedg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4dd9ff" stop-opacity=".30"/><stop offset="100%" stop-color="#a991ff" stop-opacity=".12"/></linearGradient>');
+  out.push('<filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>');
+  out.push('</defs>');
+  out.push('<circle cx="0" cy="0" r="'+DISK+'" fill="url(#diskg)" stroke="#3f6cab" stroke-width="2"/>');
+  out.push('<circle cx="0" cy="0" r="'+(DISK-6)+'" fill="none" stroke="rgba(120,180,255,.18)" stroke-width="1"/>');
+  // 径向参考线（暗示全息径向方向）
+  for(let k=0;k<12;k++){
+    const a=k*Math.PI/6;
+    out.push('<line x1="0" y1="0" x2="'+(S*.97*Math.cos(a)).toFixed(1)+'" y2="'+(S*.97*Math.sin(a)).toFixed(1)+'" stroke="rgba(90,140,210,.07)" stroke-width="1"/>');
+  }
+
+  // 纠缠楔填充（单位圆盘 ∩ γ_A 侧）
+  const p1=[Math.cos(t1),Math.sin(t1)], p2=[Math.cos(t2),Math.sin(t2)];
+  const gRT=(Math.abs(W.cosd)<1e-6)?null:geodCircle(p1,p2);
+  let wedgeD;
+  if(gRT){
+    const pts=arcPts(p1,p2,gRT).slice().reverse(); // 从 A 弧终点沿 γ_A 回到起点，路径才闭合
+    wedgeD='M '+arcPathR(t1,t2,0.995,72).replace(/^M /,'')+' L '+pts.map(p=>(S*p[0]).toFixed(1)+' '+(S*p[1]).toFixed(1)).join(' L ')+' Z';
+  }else{
+    wedgeD=arcPathR(t1,t2,0.995,72)+' L '+(S*p1[0]).toFixed(1)+' '+(S*p1[1]).toFixed(1)+' Z';
+  }
+  out.push('<path d="'+wedgeD+'" fill="url(#wedg)" opacity=".85"/>');
+
+  // 铺砖：上千块砖/腿/节点合并成 6 条路径，避免拖动时重建上千个 DOM 节点
+  const dN=[],dW=[],lN=[],lW=[],nN=[],nW=[],nr=(ST.step>=1?2.5:1.9);
+  for(const t of TILES){
+    const c=centerOf(t.v), isW=inWedge(c,W), arcs=[];
+    const sx=(S*c[0]).toFixed(1), sy=(S*c[1]).toFixed(1);
+    for(let i=0;i<5;i++){
+      const g=geodCircle(t.v[i],t.v[(i+1)%5]);
+      const pts=arcPts(t.v[i],t.v[(i+1)%5],g);
+      arcs.push(pathOf(pts).replace(/^M /,'L '));
+      const m=midOf(pts);
+      (isW?lW:lN).push('M '+sx+' '+sy+' L '+(S*m[0]).toFixed(1)+' '+(S*m[1]).toFixed(1));
+    }
+    (isW?dW:dN).push(arcs.join(' ').replace(/^L /,'M ')+' Z');
+    (isW?nW:nN).push('M '+(S*c[0]-nr).toFixed(1)+' '+sy+' a '+nr+' '+nr+' 0 1 0 '+(2*nr)+' 0 a '+nr+' '+nr+' 0 1 0 '+(-2*nr)+' 0 Z');
+  }
+  if(dN.length) out.push('<path class="tile" d="'+dN.join(' ')+'"/>');
+  if(dW.length) out.push('<path class="tile wedge" d="'+dW.join(' ')+'"/>');
+  if(lN.length) out.push('<path class="leg" d="'+lN.join(' ')+'"/>');
+  if(lW.length) out.push('<path class="leg wedge" d="'+lW.join(' ')+'"/>');
+  if(nN.length) out.push('<path class="node" d="'+nN.join(' ')+'"/>');
+  if(nW.length) out.push('<path class="node wedge" d="'+nW.join(' ')+'"/>');
+
+  // 被 γ_A 切断的内部腿（离散 RT 曲面）
+  let cuts=0;
+  for(const e of INNER){
+    if(inWedge(e.cs[0],W)!==inWedge(e.cs[1],W)){
+      cuts++;
+      const g=geodCircle(e.a,e.b);
+      out.push('<path class="cut" d="'+pathOf(arcPts(e.a,e.b,g))+'"/>');
+    }
+  }
+
+  // 边界物理比特（沿圆周均匀抽样）
+  for(let bi=0;bi<BND.length;bi++){
+    if(bi%BSTRIDE) continue;
+    const m=BND[bi].m;
+    const ang=BND[bi].ang;
+    let da=ang-t1;
+    while(da<0)da+=2*Math.PI; while(da>=2*Math.PI)da-=2*Math.PI;
+    const inA=da<2*Math.PI*ST.p;
+    const rr=0.972, x=S*rr*Math.cos(ang), y=S*rr*Math.sin(ang);
+    let cls='bdot';
+    if(ST.erase){ cls+=inA?' in':' out'; }
+    else if(inA){ cls+=' in'; }
+    out.push('<circle class="'+cls+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(inA?3.6:2.9)+'"/>');
+    // 边界腿
+    out.push('<line class="leg'+(inA?' wedge':'')+'" x1="'+(S*m[0]).toFixed(1)+'" y1="'+(S*m[1]).toFixed(1)+'" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'"/>');
+    if(ST.erase && !inA){
+      out.push('<path d="M '+(x-3)+' '+(y-3)+' l 6 6 M '+(x+3)+' '+(y-3)+' l -6 6" stroke="#ff6f9c" stroke-width="1.5" opacity=".75"/>');
+    }
+  }
+
+  // 边界弧 A / Ā
+  out.push('<path class="arcBar" d="'+arcPathR(t1,t1+2*Math.PI,0.995,120)+'"/>');
+  out.push('<path class="arcA" d="'+arcPathR(t1,t2,0.995,90)+'"/>');
+  // RT 曲面
+  out.push('<path class="rt" d="'+rtPath(W)+'"/>');
+
+  // 多种重建路径（叠加两个不同 A 的楔轮廓）
+  if(ST.multi){
+    for(let k=1;k<=2;k++){
+      const tt=t1+k*2*Math.PI/3, W2=wedgeInfo(tt,tt+2*Math.PI*0.58);
+      const q1=[Math.cos(tt),Math.sin(tt)],q2=[Math.cos(tt+2*Math.PI*0.58),Math.sin(tt+2*Math.PI*0.58)];
+      const g2=geodCircle(q1,q2);
+      const pts=arcPts(q1,q2,g2).slice().reverse();
+      out.push('<path d="M '+arcPathR(tt,tt+2*Math.PI*0.58,0.99,60).replace(/^M /,'')+' L '+pts.map(p=>(S*p[0]).toFixed(1)+' '+(S*p[1]).toFixed(1)).join(' L ')+' Z" fill="none" stroke="'+(k===1?'#a991ff':'#5ce6b0')+'" stroke-width="2" stroke-dasharray="6 5" opacity=".8"/>');
+    }
+  }
+
+  // 体点
+  out.push('<circle class="bulkpt'+(canRecon?' pulse':' off')+'" cx="'+(S*bulk[0]).toFixed(1)+'" cy="'+(S*bulk[1]).toFixed(1)+'" r="7"/>');
+  out.push('<circle cx="'+(S*bulk[0]).toFixed(1)+'" cy="'+(S*bulk[1]).toFixed(1)+'" r="15" fill="none" stroke="'+(canRecon?'#ffc46b':'#56627d')+'" stroke-width="1" opacity=".55"/>');
+
+  // 标注（全部收进 viewBox 内）
+  const lx=S*0.995*Math.cos(W.tm), ly=S*0.995*Math.sin(W.tm);
+  const ax=Math.max(-330,Math.min(300,lx+(W.ux>0?14:-70))), ay=Math.max(-352,Math.min(352,ly-14));
+  const stroke='paint-order:stroke;stroke:#060d1c;stroke-width:3.5px;stroke-linejoin:round';
+  out.push('<text x="'+ax.toFixed(1)+'" y="'+ay.toFixed(1)+'" class="lbl g" style="'+stroke+'">A · '+(ST.p*100).toFixed(0)+'% 边界</text>');
+  const bx=Math.max(-330,Math.min(280,S*bulk[0]+16)), by=Math.max(-352,Math.min(352,S*bulk[1]-14));
+  out.push('<text x="'+bx.toFixed(1)+'" y="'+by.toFixed(1)+'" class="lbl sm" style="fill:#ffc46b;'+stroke+'">体点 O</text>');
+  out.push('<text x="-360" y="366" class="lbl sm">图例：<tspan fill="#4dd9ff">●</tspan> 张量节点　<tspan fill="#7fe8ff">●</tspan> 边界物理比特　<tspan fill="#ffc46b">●</tspan> 体逻辑比特　<tspan fill="#ff6f9c">━</tspan> γ_A / 被切断的腿</text>');
+  out.push('<text x="-360" y="386" class="lbl sm">切腿数 k = '+cuts+' → S_A ≈ k·log χ　|　越靠边缘双曲距离越远，五边形「变小」是度量效果</text>');
+
+  $('disk').innerHTML=out.join('');
+
+  // 判定卡
+  const v=$('verdict'), pct=ST.p*100;
+  let cls,txt;
+  if(Math.abs(pct-50)<0.6){
+    cls='edge'; txt='<b>临界：A 恰好半圈</b>γ<sub>A</sub> 是过圆心的直径，体点正好落在 RT 曲面上。这就是阈值——再多一点点，体点才进楔。';
+  }else if(canRecon){
+    cls='ok'; txt='<b>可以重建 ✓</b>A 占边界 '+pct.toFixed(0)+'%，γ<sub>A</sub> 切过 '+cuts+' 条腿，体点落在纠缠楔内。Ā 哪怕全部擦除，逻辑信息仍可从 A 恢复——这正是擦除保护条件。';
+  }else{
+    cls='no'; txt='<b>无法重建 ✗</b>A 只有 '+pct.toFixed(0)+'%，它的纠缠楔够不到这个体点。想救回它，得把 A 扩到超过半圈，或把体点挪得离边界更近。';
+  }
+  if(ST.step>=4 && ST.erase) txt+=' <span style="color:var(--gold)">已擦除 Ā 的全部比特，恢复依然成立。</span>';
+  v.className='verdict '+cls;
+  v.innerHTML='<div class="sym">'+(cls==='ok'?'✓':cls==='no'?'✗':'◐')+'</div><div class="txt">'+txt+'</div>';
+
+  $('vP').textContent=pct.toFixed(0)+'%';
+  $('vT').textContent=ST.t+'°';
+  $('vR').textContent=ST.r.toFixed(2);
+}
+
+/* ============ 分步讲解 ============ */
+const STEPS=[
+  {n:'01',t:'先看这张圆盘',k:'STEP 01 · 舞台',h:'一个圆盘，装下两个世界',
+   body:'圆盘内部是 <b>AdS 体时空的一张时间切片</b>（双曲几何，越往外距离越远），圆周是一维少了一维的 <b>边界 CFT</b>。径向不是时间，而是「涌现出来的全息方向」。<br><br>圆盘上铺的是 <b>{5,4} 双曲五边形镶嵌</b>——每个顶点有 4 个五边形，内角正好 90°。埃舍尔《圆极限》画的正是这种几何。',
+   f:'cosh(R) = cot(π/5)·cot(π/4) → ρ = tanh(R/2) ≈ 0.398',
+   mini:'提示：三个滑块随时可以拖，不必按顺序；点第 1 步或「复位」回到默认。',
+   preset:{p:0.62,t:0,r:0,erase:false,multi:false}},
+  {n:'02',t:'六腿完美张量',k:'STEP 02 · 积木',h:'一个逻辑比特，摊进五个物理比特',
+   body:'每个青色节点是一个 <b>六腿完美张量</b>（等价于五比特纠错码）：5 条腿与邻居五边形缩并，第 6 条腿空着，就是<span class="hl">体逻辑量子比特</span>。<br><br>「完美」的意思是：任意取 ≤3 条腿，映射都是等距的。所以体算符可以沿不同方向「推」过网络，变成边界上完全不同的算符表示。<br><br>最小的 HaPPY 单元把 <b>1 个逻辑 qudit 编进 5 个物理 qudit，抗任意 2 个擦除</b>。',
+   f:'V : H_bulk → H_bdy　（编码等距映射）',
+   mini:'图 3 画的就是这块积木。',
+   preset:{p:0.62,t:0,r:0,erase:false,multi:false}},
+  {n:'03',t:'冗余：不存一处',k:'STEP 03 · 关键性质',h:'体里的点，不存在体里',
+   body:'这是整个反转的核心：<b>体时空某个点的信息，并不局域地存在那个点</b>，而是被摊到边界一大片自由度之间的纠缠模式里。<br><br>结果就是：边界上<span class="hl2">好几个不同的区域</span>，各自都能把同一个体算符表示出来。按「叠加 3 种重建路径」看那几个重叠的楔——重叠不是bug，正是纠错的标志。<br><br>ADH 2014 指出，这种「同一体算符有多种边界表示」恰恰是 <b>量子秘密共享 / 算子代数纠错</b> 的结构。',
+   f:'O_bulk  ⇄  O_A  ⇄  O_A′  ⇄  O_A″　（不唯一）',
+   mini:'「局域性」是编码的产物，不是基本设定。',
+   preset:{p:0.58,t:0,r:0,erase:false,multi:true}},
+  {n:'04',t:'画一条 RT 曲面',k:'STEP 04 · 几何出场',h:'边界一段弧，决定体里能看见多大一块',
+   body:'金色弧是边界子区域 <b>A</b>。与圆盘边界正交、连接 A 两个端点的测地线（粉色虚线）就是 <b>RT 曲面 γ<sub>A</sub></b>；它和 A 之间夹出的青色区域叫 <b>纠缠楔 E<sub>A</sub></b>——A 能重建的体区域，全在里面。<br><br>在张量网络里，γ<sub>A</sub> 就是一条「最小割」：<span class="hl">被它切断的腿数 × log χ</span> 给出边界熵。图里那些粉色断腿，就是离散版的面积。',
+   f:'S_A = |γ_A| / 4G_N + S_bulk　≈　k · log χ',
+   mini:'拖动「A 占比」：注意 50% 那条线，γ_A 会从鼓出去变成弯回来。',
+   preset:{p:0.62,t:0,r:0,erase:false,multi:false}},
+  {n:'05',t:'把它擦掉试试',k:'STEP 05 · 结论',h:'时空之所以稳固，因为它是容错的',
+   body:'点「擦除 A 以外的全部边界比特」：Ā 全灰掉、打叉。只要 A 超过半圈、纠缠楔还包着体点，<b>那个体逻辑比特照样能恢复</b>——这就是擦除保护条件。<br><br>再把「体点深度」往大拖：越靠边界的体点越容易被小区域重建，越深的体点需要越大的 A（黑洞内部据估算要约 3/4 边界）。<br><br>Preskill 的说法：<span class="hl2">「与量子纠错的联系，是时空具有稳定性的最深层原因。」</span>不是我们小心翼翼保护几何，是几何本来就长在冗余编码上。',
+   f:'A > ½ 边界 ⟺ 体点 ∈ E_A ⟺ 可重建',
+   mini:'注意：这套结构给的是空间局域性，不给跨时间线取答案。因果性仍然关着那扇门。',
+   preset:{p:0.62,t:0,r:0,erase:true,multi:false}}
+];
+
+function buildSteps(){
+  $('steps').innerHTML=STEPS.map((s,i)=>'<button class="step'+(i===0?' on':'')+'" data-i="'+i+'"><span class="n">'+s.n+'</span>'+s.t+'</button>').join('');
+  document.querySelectorAll('.step').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.step').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    go(parseInt(b.dataset.i));
+  }));
+}
+function go(i){
+  ST.step=i;
+  const s=STEPS[i];
+  $('explain').innerHTML='<div class="kicker">'+s.k+'</div><h3>'+s.h+'</h3>'+s.body+
+    '<div class="formula">'+s.f+'</div><div class="mini">'+s.mini+'</div>';
+  if(s.preset){
+    Object.assign(ST,s.preset);
+    syncInputs();
+    $('bErase').textContent=ST.erase?'恢复全部边界比特':'擦除 A 以外的全部边界比特';
+    $('bMulti').textContent=ST.multi?'关掉多路径':'叠加 3 种重建路径';
+  }
+  render();
+}
+function syncInputs(){
+  $('sP').value=Math.round(ST.p*100);$('sT').value=ST.t;$('sR').value=Math.round(ST.r*100);
+}
+
+/* ============ 事件 ============ */
+$('sP').addEventListener('input',e=>{ST.p=+e.target.value/100;render();});
+$('sT').addEventListener('input',e=>{ST.t=+e.target.value;render();});
+$('sR').addEventListener('input',e=>{ST.r=+e.target.value/100;render();});
+$('bErase').addEventListener('click',()=>{ST.erase=!ST.erase;$('bErase').textContent=ST.erase?'恢复全部边界比特':'擦除 A 以外的全部边界比特';render();});
+$('bMulti').addEventListener('click',()=>{ST.multi=!ST.multi;$('bMulti').textContent=ST.multi?'关掉多路径':'叠加 3 种重建路径';render();});
+$('bReset').addEventListener('click',()=>{ST.erase=false;ST.multi=false;$('bErase').textContent='擦除 A 以外的全部边界比特';$('bMulti').textContent='叠加 3 种重建路径';go(0);});
+
+buildSteps();
+go(0);
+</script>
+</body>
+</html>

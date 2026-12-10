@@ -474,11 +474,19 @@ html[data-theme="light"] .mvchip.on{color:#a86b18;border-color:#a86b18;backgroun
 @media(max-width:600px){.mv-h small{display:block;margin-left:0;margin-top:3px}}
 
 /* ===== 置顶起卦台：点击＝就位，空格＝发令 ===== */
-.castbar{position:sticky;top:10px;z-index:60;margin:18px 0 14px;padding:14px 18px 12px;
-  border:1px solid rgba(168,107,24,.45);border-radius:16px;text-align:center;
+.castbar{position:sticky;top:10px;z-index:60;margin:18px 0 14px;padding:11px 18px 10px;
+  border:1px solid rgba(168,107,24,.45);border-radius:16px;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px 16px;
   background:linear-gradient(120deg,rgba(16,26,46,.92),rgba(34,25,14,.88));
   box-shadow:0 10px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.06);
   backdrop-filter:blur(10px)}
+.cast-left,.cast-right{min-width:0;font-size:11.5px;line-height:1.65}
+.cast-left{text-align:right}
+.cast-right{text-align:left}
+.cast-mid{display:flex;flex-direction:column;align-items:center;gap:5px}
+.cast-mid #bBack{font-size:11px;padding:3px 12px;min-width:0;opacity:.82}
+.cast-mid #bBack:hover{opacity:1}
+.touch-pad{grid-column:1/-1}
 html[data-theme="light"] .castbar{
   background:linear-gradient(120deg,rgba(255,253,248,.97),rgba(245,236,220,.97));
   box-shadow:0 10px 30px rgba(90,70,40,.16),inset 0 1px 0 rgba(255,255,255,.85)}
@@ -493,13 +501,21 @@ html[data-theme="light"] .castbar #bCast{
 .castbar #bCast.ready{background:linear-gradient(135deg,rgba(168,107,24,.34),rgba(178,73,107,.24));
   border-color:var(--gold);box-shadow:0 0 0 3px rgba(168,107,24,.18)}
 .castbar #bCast:disabled{opacity:.66;cursor:wait;transform:none;box-shadow:none}
-.cast-vow{margin-top:8px;font-size:12.5px;letter-spacing:.06em;color:var(--gold);font-weight:600}
-.cast-tip{margin-top:3px;font-size:11.5px;color:var(--dim)}
-.cast-state{margin-top:2px;font-size:11.5px;color:var(--dim);min-height:19px}
+.cast-vow{margin:0;font-size:12px;letter-spacing:.04em;color:var(--gold);font-weight:600}
+.cast-tip{margin:0;font-size:11.5px;color:var(--dim)}
+.cast-state{margin:0;font-size:11.5px;color:var(--dim);min-height:0}
 .cast-state kbd{font-family:var(--font);font-size:11px;padding:1px 6px;border:1px solid var(--line2);
   border-radius:5px;background:rgba(255,255,255,.7);color:var(--ink)}
 .cast-state.warn{color:var(--pink)}
-@media(max-width:600px){.castbar{padding:12px 12px 10px}.castbar #bCast{width:100%;min-width:0;font-size:17px}}
+@media(max-width:760px){
+  /* 手机端不常驻：白板弹出后栏高可达 340px（占屏 40%），sticky 会遮住五卦/时空轴/三源卡正文。
+     起卦是页面顶部的一次性动作，发令后往下读，无需常驻；桌面宽屏仍保留 sticky。 */
+  .castbar{position:relative;top:auto;grid-template-columns:1fr;text-align:center;gap:5px;padding:10px 12px 8px}
+  .cast-left,.cast-right{text-align:center}
+  .cast-vow{font-size:11.5px;line-height:1.5}
+  .cast-tip,.cast-state{font-size:10.5px;line-height:1.5}
+  .cast-mid #bCast{width:100%;min-width:0;font-size:17px}
+}
 /* ===== 手机发令白板：代替空格键 ===== */
 .touch-pad{display:none}
 .touch-only{display:none}
@@ -532,10 +548,15 @@ html[data-theme="light"] .castbar #bCast{
 
  <!-- 置顶起卦台：点击表示已就位，按空格才真正起卦 -->
  <section class="castbar" aria-label="起卦">
-  <button class="pri" id="bCast" type="button" aria-pressed="false">🎲 起一卦</button>
-  <div class="cast-vow">至心一处，心诚则灵。起卦前宜沐浴斋戒。</div>
-  <div class="cast-tip">建议左右手各出一指，同时按下 <kbd>空格键</kbd>。</div>
-  <div class="cast-state" id="castState">点按钮＝已就位；左右手双指同按 <kbd>空格</kbd> 发出起卦指令。</div>
+  <div class="cast-left"><div class="cast-vow">至心一处，心诚则灵。<br>起卦前宜沐浴斋戒。</div></div>
+  <div class="cast-mid">
+   <button class="pri" id="bCast" type="button" aria-pressed="false">🎲 起一卦</button>
+   <button class="ghost" id="bBack" type="button" title="点了「点击细看」切到别的卦后，一键回到起卦那一刻的本卦">↩ 回到本卦</button>
+  </div>
+  <div class="cast-right">
+   <div class="cast-tip"><span class="kb-only">建议左右手各出一指，同时按下 <kbd>空格键</kbd>。</span><span class="touch-only">手机无空格键 → 点下方弹出的白色发令板「🙏 发令 · 起卦」。</span></div>
+   <div class="cast-state" id="castState"><span class="kb-only">点按钮＝已就位；左右手双指同按 <kbd>空格</kbd> 发出起卦指令。</span><span class="touch-only">点按钮＝已就位；点下方白板发令。</span></div>
+  </div>
   <div class="touch-pad" id="touchPad" aria-hidden="true">
    <button type="button" id="bFirePad">🙏 发令 · 起卦</button>
    <div class="tp-tip">此白板＝空格键 · 点一下即发出起卦指令</div>
@@ -733,7 +754,7 @@ html[data-theme="light"] .castbar #bCast{
      <tr><td>互</td><td>中间四爻重组</td><td>内部过程</td><td>里头在发生什么</td></tr>
      <tr><td>变</td><td>动爻阴阳变</td><td>结果走向</td><td>往下会变哪去</td></tr>
     </table>
-    <div class="mn-edge"><b>边界</b>：错综互变是传统文化里"换角度看同一件事"的思维工具，<b>不预测吉凶、不作决策依据</b>。八个卦（乾坤坎离颐大过小过中孚）倒转还是自己，综卦与本卦相同，不是显示错误。点击卦卡只是切到该卦浏览它的卦辞与六层，不代表"变成了那一卦"。</div>
+    <div class="mn-edge"><b>边界</b>：错综互变是传统文化里"换角度看同一件事"的思维工具，<b>不预测吉凶、不作决策依据</b>。八个卦（乾坤坎离颐大过小过中孚）倒转还是自己，综卦与本卦相同，不是显示错误。点五卦卡下方的「点击细看 ↗」会把本卦切到那一卦（连同经文、六层、食谱一起换），不是另开一个浏览窗；<b>误点后点顶部「↩ 回到本卦」即可退回起卦那一刻的卦（动爻一并恢复）</b>。切卦只换观察对象，不预测吉凶、也不改动已起的那一卦的客观记录。</div>
    </details>
   </div>
  </section>
@@ -1099,7 +1120,18 @@ function smallGua(svg,code,moving){
 }
 
 /* ============ 状态与渲染 ============ */
-let CUR=null, HIST=[], FLIPPED=false;
+let CUR=null, HIST=[], FLIPPED=false, ORIGIN=null;
+/* 起卦那一刻的本卦快照：点「点击细看」切到错/综/互/变卦后，用它一键回退。
+   只在 doCast / 三源点选 / 首屏默认卦时写入；pickGua（细看/自选）不写，否则回退就失去意义。 */
+function snapOrigin(){ if(CUR) ORIGIN={lines:CUR.lines.slice(),moving:CUR.moving.slice(),coins:(CUR.coins||[]).slice(),source:CUR.source}; }
+function backToOrigin(){
+  if(!ORIGIN){ window.alert('还没有起过卦。先点「🎲 起一卦」，之后点细看切到别的卦就能用「↩ 回到本卦」退回来。'); return; }
+  CUR={lines:ORIGIN.lines.slice(),moving:ORIGIN.moving.slice(),coins:ORIGIN.coins.slice(),source:ORIGIN.source};
+  render(true); syncPick(seqOf(codeOf(CUR.lines)),'cast');
+  $('stamp').textContent='↩ 回到起卦本卦 · '+NAMES[seqOf(codeOf(CUR.lines))-1];
+  if(typeof setRngState==='function') setRngState('已退回起卦那一刻的本卦（动爻一并恢复）；错/综/互/变五卦已随之重算');
+  try{ document.querySelector('.stage').scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){}
+}
 function hexName(code){return nameOf(code)+'（'+seqOf(code)+'）';}
 function trigLabel(code){const t=trigsOf(code);return '上卦 '+TRIG[t.up]+'（'+TNAT[t.up]+'）· 下卦 '+TRIG[t.lo]+'（'+TNAT[t.lo]+'）';}
 
@@ -1223,6 +1255,7 @@ function renderTri(rows,mainKey){
       const key=el.getAttribute('data-key'), r=rows.find(x=>x.key===key);
       if(!r) return;
       CUR={lines:r.c.lines.slice(),moving:r.c.moving.slice(),coins:r.c.coins.slice(),source:'cast'};
+      snapOrigin();
       render(true); syncPick(seqOf(codeOf(CUR.lines)),'cast');
       renderTri(rows,key);
       setRngState('已把 '+r.label+' 的卦设为主卦 · 其余两卦仍可点选');
@@ -1253,6 +1286,7 @@ async function doCast(){
   // 主卦仍取当前选中的源（保持下拉语义）；若该源失败，用它的本机替代卦
   const main=rows.find(r=>r.key===src)||rows[0];
   CUR={lines:main.c.lines.slice(),moving:main.c.moving.slice(),coins:main.c.coins.slice(),source:'cast'};
+  snapOrigin();
   render(true); syncPick(seqOf(codeOf(CUR.lines)),'cast');
   renderTri(rows,main.key);
   const summary=rows.map(r=>r.label+' '+(r.ok?'成功':'失败→本机')).join(' · ');
@@ -1669,10 +1703,12 @@ $('uArrow').addEventListener('click',flipAnim);
 $('b28').addEventListener('click',()=>{
   // 复现对话里那一卦：大过（第28）九五动
   CUR={lines:[0,1,1,1,1,0],moving:[0,0,0,0,1,0],coins:[2,3,3,3,3,2],source:'manual'};
+  snapOrigin();
   render(true);
   $('stamp').textContent='自选 · 大过';
   syncPick(28,'manual');
 });
+$('bBack').addEventListener('click',backToOrigin);
 $('bCopyCare').addEventListener('click',()=>copyText(careText(),$('bCopyCare')));
 $('bClear').addEventListener('click',()=>{document.querySelectorAll('#checks input').forEach(i=>i.checked=false);updProg();});
 
@@ -1681,6 +1717,7 @@ $('wxBody').innerHTML=[["志", "水", "肾", "耳", "发", "原则"], ["魂", "�
 buildChecks();
 // 承接对话：当前卦象 = 大过（第 28 卦 · 九五动），食谱据此起算
 CUR={lines:[0,1,1,1,1,0],moving:[0,0,0,0,1,0],coins:[2,3,3,3,3,2],source:'manual'};
+snapOrigin();
 render(true);
 $('stamp').textContent='自选 · 大过';
 syncPick(28,'manual');
