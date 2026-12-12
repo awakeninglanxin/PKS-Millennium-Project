@@ -590,7 +590,7 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
       </div>
       <div class="ebctl">
         <span class="ebl">视图</span>
-        <span class="ebseg" id="eggView"><button type="button" data-v="q" class="on">¼弧对照</button><button type="button" data-v="p22">22_ 外乘</button><button type="button" data-v="p27">27_ 内化</button></span>
+        <span class="ebseg" id="eggView"><button type="button" data-v="q" class="on">¼弧对照</button><button type="button" data-v="p22">22_ 外乘</button><button type="button" data-v="p22e">22_ 外乘(椭圆)</button><button type="button" data-v="p27">27_ 内化</button><button type="button" data-v="p27e">27_ 内化(椭圆)</button></span>
       </div>
       <!-- ★ 补丁 67（师示 19:45）：「3D＝EGD 相位场 画的图没有用，删除」。
            来回按钮已撤 —— 3D 恒用本框这条子午剖面，换视图（¼ 弧 / 22_ / 27_）就是换源，
@@ -1003,8 +1003,9 @@ CGD = 一族可证伪的场；EGD = <b>把 22 号那条母线的"不对称"变�
 <h2>九 · 本次改动</h2>
 <div class="card">
 <div class="kv" id="kv3">
-<b style="color:#2f6fb5">版本对齐 184（2026-12-12）· 按主题重排，默认参数均经 CDP 实测核对</b><br>
+<b style="color:#2f6fb5">版本对齐 188（2026-12-12）· 新增两套椭圆骨架算法（m=n 直锥斜切）</b><br>
 <i>基线</i><b>本页＝22 号蛋经线 × CGD 相位场；Rhino 同式见 33_双波纹盘_EGD蛋对偶相位场.py</b><br>
+<i>新增</i><b>补丁188：22_/27_ 各加一套「椭圆」骨架 —— 蛋来自 m=1/n 双曲锥斜切，椭圆来自 m=n 直锥斜切；x=sin t/b、y=Hₑ(1/2−m−cos t/2)，两极严格对称，与蛋档同一 (b,k,m) 可直接对照。按钮 22_ 外乘(椭圆) / 27_ 内化(椭圆)。</b><br>
 <i>恒等式</i><b>22 号四条：r₁=1−k、⟨R⟩=(2/π)r₂E(m)、一奇一偶差 90°、b 长大即衰减</b><br>
 <i>新算子</i><b>对偶从「一条 g 取正负」换成「22 号两台发生器」⇒ 两盘不同形且正交；算子 C 为可选叠加（默认开）</b><br>
 <i>当前默认</i><b>r₀=0（无通孔）· H=0.16 · κ₀=κ₁ 入口 1.00 / 外缘 1/φ · µB=µA=0.90 · arm=0（同心环，<span style="color:#b03021">已改正旧文案误写的 12</span>）· D=180 mm · 金 0.4 / 银 0.5 mm</b><br>
@@ -2108,6 +2109,15 @@ function m27m(t){
 function p27sec(t, N, m){
   var TA_ = 2*Math.PI;
   if (!(t > 1e-9)) return null;
+  if (EGG_ELL){
+    /* ★ 补丁188：27_ 内化照样让 b(t),k(t) 随 t 长，只是把骨架换成直锥椭圆。
+       kk=1/2π<1 恒成立 ⇒ 不再有 t<2π 的实数域缺口。 */
+    var bb = 2*t/(TA_*Math.sqrt(t)), kk = 1/TA_, off = p27off(N);
+    var mU = m;
+    if (P27_MAUTO){ var qm = kbMz(bb, kk); if (qm) mU = qm.m; }
+    return { a: TA_*(Math.sin(t)/bb - off),
+             b: TA_*(eggEllH(bb, kk)*(0.5 - mU - 0.5*Math.cos(t)) + off) };
+  }
   var bb = 2*t/(TA_*Math.sqrt(t)), kk = 1/TA_, off = p27off(N);
   var d0 = bb*bb - 4*kk;                       /* t≥2π 才 ≥0 */
   if (!(d0 >= 0)) return null;
@@ -4229,6 +4239,9 @@ var EGG_B2 = 1.90, EGG_K2 = 0.24*1.90*1.90;
          蛋弧过最宽点后 x 会往回卷；这一档按 ρ=t/t_max 归一化，边沿不回卷（补丁 69）。
    注：a 这个"包住余量"已不参与几何计算，只在小框脚注里留档（旧 2D 版用过）。 */
 var EGG_VIEW = 'q';   /* 整蛋档已从界面移除（师示 2026-12-09）⇒ 默认 ¼ 弧对照 */
+/* ★ 补丁188：m=1/n（超双曲锥 ρ=1/Y → 蛋）改成 m=n（直圆锥 ρ=Y → 椭圆）。
+   视图仍归一到 q/p22/p27；EGG_ELL 只切换底层 x(t),y(t) 骨架。 */
+var EGG_ELL = false;
 var EQQ_BT = 5/3, EQQ_BS = 5/3, EQQ_A = 1.08, EQQ_D = (1/100)*(Math.PI/2), EQQ_AX = 0.34, EQQ_MU = 1.00;
 /* ★ 补丁 72：两片关系。0 = 蛋弧·平行（默认，两片各按自己的蛋弧归一化，a 只加宽通道）；
    1 = 直锥·边沿对齐（下盘以自己边沿为不动点整体放大 a，中段张开、端部收口）。
@@ -4747,7 +4760,10 @@ function drawEggQ(cvArg){
     vw.addEventListener('click', function(ev){
       var bv = ev.target && ev.target.closest ? ev.target.closest('button') : null;
       if (!bv) return;
-      EGG_VIEW = bv.getAttribute('data-v') || 'q';
+      var _dv188 = bv.getAttribute('data-v') || 'q';
+      /* ★ 补丁188：椭圆档不是第四/第五个视图，而是同一视图的第二套骨架 */
+      EGG_ELL = (_dv188 === 'p22e' || _dv188 === 'p27e');
+      EGG_VIEW = (_dv188 === 'p22e') ? 'p22' : ((_dv188 === 'p27e') ? 'p27' : _dv188);
       var vs = vw.getElementsByTagName('button'), k2;
       for (k2 = 0; k2 < vs.length; k2++) vs[k2].className = (vs[k2] === bv) ? 'on' : '';
       var qc = document.getElementById('eggQCtl');
@@ -4767,9 +4783,9 @@ function drawEggQ(cvArg){
       if (sb) sb.textContent = (EGG_VIEW === 'q')
         ? '¼ 弧对照 · 锯齿在内 / sin×a 在外'
         : (EGG_VIEW === 'p22'
-            ? ('22_ 外乘 amp · ' + p22Txt(P22_LO) + 'π → ' + p22Txt(P22_T) + 'π')
+            ? ((EGG_ELL ? '22_ 外乘(椭圆) · m=n 直锥' : '22_ 外乘 amp') + ' · ' + p22Txt(P22_LO) + 'π → ' + p22Txt(P22_T) + 'π')
             : (EGG_VIEW === 'p27'
-                ? ('27_ 内化 · ' + p22Txt(P27_LO) + 'π → ' + p22Txt(P27_T) + 'π')
+                ? ((EGG_ELL ? '27_ 内化(椭圆) · m=n 直锥' : '27_ 内化') + ' · ' + p22Txt(P27_LO) + 'π → ' + p22Txt(P27_T) + 'π')
                 : 'x(t),y(t) · 上下盘各一组 b,k'));
       /* 剖面驱动开着时，换视图 = 换 3D 母线 —— 立刻重建，别让人以为没反应 */
       if (PROF_ON){
@@ -5300,8 +5316,8 @@ function drawEggQ(cvArg){
   var st = document.getElementById('profStat');
   function labs(){
     if (!st) return;
-    st.textContent = '3D＝' + (PROF_SRC === 'p27' ? '27_ 剖面'
-                              : (PROF_SRC === 'p22' ? '22_ 剖面' : '¼ 弧剖面'));
+    st.textContent = '3D＝' + (PROF_SRC === 'p27' ? (EGG_ELL ? '27_椭圆 剖面' : '27_ 剖面')
+                              : (PROF_SRC === 'p22' ? (EGG_ELL ? '22_椭圆 剖面' : '22_ 剖面') : '¼ 弧剖面'));
     st.style.color = '#1c7a3e';
   }
   PROF_LABS = labs;
@@ -5448,11 +5464,20 @@ function p22xyE(t){
   if (!isFinite(g) || !(g>0)) return null;
   return { x: c-g/2, y: c+g/2 };
 }
+/* ★ 补丁188：直锥 ρ=Y（m=n）斜切的纵向半幅 H_e。
+   由 (b,k) 解析解归一化到蛋档的首尾高度：k→0 时取极限，k 限幅避免除零。 */
+function eggEllH(b, k){
+  var kk = Math.min(0.98, Math.max(1e-6, k));
+  var r1 = Math.sqrt(Math.max(1e-12, b*b - 4*kk)), r2 = Math.sqrt(Math.max(1e-12, b*b + 4*kk));
+  return Math.sqrt(1 + kk*kk)*(r2 - r1)/(2*kk);
+}
 function p22x(t, b, k, a, tm){
+  if (EGG_ELL) return a*(Math.sin(t)/b - tm);          /* 椭圆横轴：t=π/2 同为 1/b */
   if (P22_AMP === 'eqana'){ var e=p22xyE(t); return e?e.x:NaN; }  /* ★ 补丁164 */
   return a*(2*Math.sin(t)/(b + Math.sqrt(b*b - 4*k*Math.cos(t))) - tm);
 }
 function p22y(t, b, k, a, m, tm){
+  if (EGG_ELL) return a*(eggEllH(b,k)*(0.5 - m - 0.5*Math.cos(t)) + tm);  /* 两极严格对称 */
   if (P22_AMP === 'eqana'){ var e=p22xyE(t); return e?e.y:NaN; }  /* ★ 补丁164 */
   var s1 = Math.sqrt(b*b - 4*k), s2 = Math.sqrt(b*b - 4*k*Math.cos(t)), sq = Math.sqrt(1 + k*k);
   var T1 = -(sq*(-s1 + s2))/(2*k);
@@ -5560,7 +5585,7 @@ function drawEggP22(){
 
   g.textAlign = 'left';
   g.font = '600 13px ui-sans-serif, system-ui';
-  g.fillStyle = '#1b2b40'; g.fillText('22_ 原式（祖先）', LX, ly); ly += 20;
+  g.fillStyle = '#1b2b40'; g.fillText(EGG_ELL ? '22_ 外乘(椭圆) · m=n 直锥' : '22_ 原式（祖先）', LX, ly); ly += 20;
   g.font = '12px ui-monospace, Menlo, Consolas, monospace';
   g.fillStyle = '#8794a4';
   g.fillText('b=' + b.toFixed(3) + '  k=' + k.toFixed(3), LX, ly); ly += 17;
@@ -7213,6 +7238,14 @@ var PRESETS = [
    v:{Dmm:180},
    p27:{N:7,AMP:'eqana'},
    n:'补丁186 七轴最优（CDP 实测）：27_ 内化档仅解析式 eqana 使真实最小缝 clr=0.86mm（其余 off/pow/eqvol 为负=互穿，15 组仅 3 组合格）、P≈22.0mW。N=7。clr>=0.8；D=180 锁定。点击自动切到 27_ 内化视图。'},
+  {t:'对照 · 22_外乘(椭圆)', view:'p22e',
+   v:{Dmm:180},
+   p22:{N:5,B:5/3,K:2/3,AMP:'off'},
+   n:'补丁188：m=n 直锥斜切椭圆骨架，与「★ 七轴最优 · 22_外乘」同一 (B,K,N,amp) 与 D=180，只换底层 x(t),y(t)：两极由尖/钝不对称变为严格对称。'},
+  {t:'对照 · 27_内化(椭圆)', view:'p27e',
+   v:{Dmm:180},
+   p27:{N:7,AMP:'eqana'},
+   n:'补丁188：m=n 直锥斜切椭圆骨架，与「★ 七轴最优 · 27_内化」同一 (N,amp) 与 D=180；b(t),k(t) 仍随 t 内化，只是骨架改为椭圆。'},
 ];
 document.getElementById('presets').innerHTML = PRESETS.map(function(p, i){
   return '<button type="button" data-i="' + i + '"' +
