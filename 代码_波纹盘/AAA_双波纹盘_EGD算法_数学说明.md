@@ -1078,6 +1078,24 @@ thickUp（金 0.4 mm 归一化全厚）= 0.00444 = 0.44% 半径
 - 算子 C 的两台发生器：`u(φ)=(R−⟨R⟩)/S`（偶模，上盘 B），`v(φ)=2sinφ/(b+R)/A`（奇模，下盘 A），`R(φ)=√(b²−4k·cosφ)`。
 - u 峰恒在 φ=π；v 原生峰 φ_v0 随 ρ 变（b,k 随 ρ）。**相位对齐 = 替换 v 的相位变量**：`φ_v=φ+δ`，`δ(ρ)=φ_v0(ρ)−π+align°`，v 写作 `2sin(φ_v)/(b+√(b²−4k·cosφ_v))/A`，u 不动。
 - 性质（独立于 (b,k)）：align=0 ⇒ v 峰在 π = u 峰（峰对峰）；align=180° ⇒ v 峰在 0（反相）；中间线性错开 align。φ_v0 逐圈数值求、按 (b,k) 缓存。
-- 生效前提：算子 C 开（opC=1,mid=0）时 muAuse/muBuse 才非零、align 才进 gapAtR/cellPerf/gapMinBoth 净空；默认 opC=0（同心环）align 不改几何，只改 cvSig 相位图。三寻优勾选「纳入 align」后临时开 C 扫 align 取 gapMinBoth().same 最优，退出恢复。
+- 生效口径（p201 更新）：eggUV 路径仍只在算子 C 开（opC=1,mid=0）时进 `gapAtR/cellPerf/gapMinBoth` 净空与 `cvSig`；但 p200 起非¼弧**几何**另走下盘母线取样相位 `t+geoDnPhase(b,k)`，只要勾选「锁定相位」即改轮廓/剖面/截面/3D，不要求 opC=1。三寻优勾选「纳入 align」后临时开 C 以 `gapMinBoth().same` 评分，退出恢复 opC/mid，并统一重跑三视图与 3D。
 
-<!-- 同步至补丁194b 2026-12-12 -->
+### 补记 · mixScale 归一的适用域（补丁195）
+
+混配档把 22_ 上盘线与 27_ 下盘线各自作为独立盘面，比例尺 `sc=Huse/max(1e-9, max(up−dn))` 只在两线同量级时成立。解析式(eqana)下 27_ 闭式半缝宽未归一（裸值 ~76），22_ 线 ~2，gap 恒负 ⇒ sc 爆炸。**修正**：`den = (mx>1e-9)?mx:ax`，`ax=max(|up|,|dn|)`；gap 失效时改用幅度归一，保证上下盘都落在 ~H 量级，几何有界。这不动单档 p22/p27（它们用同族差归一，本就正确）。
+
+### §20 align 的几何链路修正（补丁200/200b，p198 撤销）
+
+p194 的 `eggUV` 仍是**算子 C 信号/净空口径**：`φ_v = φ + δ(ρ)`，`δ=φ_v0(ρ)−π+align°`，分子 `sin(φ_v)` 与分母 `R(φ_v)` 同步替换，u 不动。它服务 `cvSig` 与 `gapMinBoth().same`。
+
+p198 曾另给 `spiralW` 加 `δ(cosθ−1)`，只在 θ 方向动下盘 3D；`θ=0` 剖面与轮廓图不变，故被 p200 撤销。**最终几何口径不是 θ 波纹，而是下盘母线取样相位平移**：
+
+- 下盘：`t_dn = t + geoDnPhase(b,k)`，`geoDnPhase(b,k)=phShiftV(b,k)=φ_v0(b,k)−π+align°`；
+- 上盘：`t_up = t`，不调用 `geoDnPhase`；
+- p22：`vx=p22x(t+δ)`、`xs=p22x(t+δ)`；`vy/ys` 走原 `p22y(t)`；
+- p27：`p27secTDn(t)` 返回平移后的 `a`（下盘蓝），`b`（上盘绿）仍取 `p27secT(t)`；
+- mix：`q7 = p27secT(t7 + geoDnPhase(bb7,kk7))`，`a7/b7` 都随下盘源平移；上盘仍由 22_ 的 `x2/y2` 提供。
+
+未锁定 ⇒ δ=0 ⇒ 逐位不变；align=0 ⇒ 下盘峰对齐上盘峰；align>0 ⇒ 下盘峰往 `t` 增大方向平移；¼弧 `PROF_SRC==='q'` 不接此链。p201 在 `alignOptPass()` 末尾补 `profSync→drawEgg→drawSection→rebuild`，保证寻优写回 align 后三视图与 3D 同源。
+
+<!-- 同步至补丁201 2026-12-12 -->

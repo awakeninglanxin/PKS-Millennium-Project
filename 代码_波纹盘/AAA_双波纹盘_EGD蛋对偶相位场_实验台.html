@@ -543,6 +543,10 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
         var box = document.getElementById('secMini');
         var bb = document.getElementById('secMiniBtn');
         if (box && EGG_VIEW === 'q'){ box.classList.add('collapsed'); if (bb) bb.textContent = '+'; }
+        /* ★196：首屏默认¼弧⇒隐藏 align 两行 */
+        var ar = document.getElementById('eggPhAlignRow'), ao = document.getElementById('eggAlignOptRow');
+        if (ar) ar.style.display = (EGG_VIEW === 'q') ? 'none' : '';
+        if (ao) ao.style.display = (EGG_VIEW === 'q') ? 'none' : '';
       }
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyDefault);
       else applyDefault();
@@ -627,17 +631,6 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
           <span title="双击修改相位台阶（默认 90°，即 0/90/180/270/360 四档）；改后拖动滑条按新台阶跳。"><span id="eggShiftStepV" style="cursor:text;color:#7a5b9a;font-weight:600;border-bottom:1px dashed #7a5b9a">90°</span><span style="color:#8794a4"> / 台阶</span></span>
           <label class="ebl" title="勾选后一键寻优固定用滑条当前相位（任意角度，非写死），不再搜索相位维度；取消则相位仍作为寻优维度。"><input type="checkbox" id="eggShiftFix" style="width:13px;height:13px;vertical-align:-2px;margin:0 3px 0 8px">固定当前相位寻优</label>
         </div>
-        <div class="ebctl" id="eggPhAlignRow" title="补丁194：算子 C 上下盘相位对齐。0°=波峰对波峰(v 峰对齐 u 峰)，越大越错位，180°=反相。勾选『锁定相位』才生效；C 关时 v 不进几何。">
-          <span class="ebl">对齐角 align</span>
-          <input id="eggPhAlign" type="range" min="0" max="180" step="1" value="0">
-          <b id="eggPhAlignv">0°</b>
-          <label class="ebl" title="勾选后 v 相位按此角度对齐 u；取消则恢复原生错相。"><input type="checkbox" id="eggPhLock" style="width:13px;height:13px;vertical-align:-2px;margin:0 3px 0 8px">锁定相位</label>
-          <span id="eggPhHint" style="color:#8794a4;font-size:11px">未锁定 · 原生错相</span>
-        </div>
-        <div class="ebctl" id="eggAlignOptRow" title="补丁194b：勾上后，三个「一键寻优」会把 align 也作为搜索维度（临时开算子 C，退出恢复）；不勾则寻优完全不考虑 align 相位。">
-          <label class="ebl"><input type="checkbox" id="eggAlignOpt" style="width:13px;height:13px;vertical-align:-2px;margin:0 3px 0 0">寻优纳入 align 相位</label>
-          <span class="ebl" style="color:#8794a4;font-size:11px">（勾上才搜错相角）</span>
-        </div>
         <div class='ebctl' id='eggTriLockRow'>
           <label class='ebl' title='补丁126：勾选后一键寻优固定锯齿（上）内盘 b1/k1 为所选那套，不搜上盘 b/k；滑条与手改框置灰。取消恢复自由寻优。'><input type='checkbox' id='eggTriLock' style='width:13px;height:13px;vertical-align:-2px;margin:0 5px 0 0'>固定锯齿内盘 =</label>
           <span class='ebseg' id='eggTriSet'><button type='button' data-tri='a1'>α₁ 1.382/0.382</button><button type='button' data-tri='a2' class='on'>α₂ 1.667/0.667</button><button type='button' data-tri='a3'>α₃ 1.796/0.796</button><button type='button' data-tri='phi'>φ 1.618/0.618</button></span>
@@ -696,6 +689,17 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
         </div>
         <div class="ebnote" id="eggEarmOut">相位注入：真蛋形螺旋臂，半径+高度一起扭；0＝严格旋转面。θ=0 割面不变。</div>
       </div>
+        <div class="ebctl" id="eggPhAlignRow" title="补丁194：算子 C 上下盘相位对齐。0°=波峰对波峰(v 峰对齐 u 峰)，越大越错位，180°=反相。勾选『锁定相位』才生效；C 关时 v 不进几何。">
+          <span class="ebl">对齐角 align</span>
+          <input id="eggPhAlign" type="range" min="-180" max="180" step="1" value="0">
+          <b id="eggPhAlignv">0°</b>
+          <label class="ebl" title="勾选后 v 相位按此角度对齐 u；取消则恢复原生错相。"><input type="checkbox" id="eggPhLock" style="width:13px;height:13px;vertical-align:-2px;margin:0 3px 0 8px">锁定相位</label>
+          <span id="eggPhHint" style="color:#8794a4;font-size:11px">未锁定 · 原生错相</span>
+        </div>
+        <div class="ebctl" id="eggAlignOptRow" title="补丁194b：勾上后，三个「一键寻优」会把 align 也作为搜索维度（临时开算子 C，退出恢复）；不勾则寻优完全不考虑 align 相位。">
+          <label class="ebl"><input type="checkbox" id="eggAlignOpt" style="width:13px;height:13px;vertical-align:-2px;margin:0 3px 0 0">寻优纳入 align 相位</label>
+          <span class="ebl" style="color:#8794a4;font-size:11px">（勾上才搜错相角）</span>
+        </div>
       <!-- 平面双模截面（22_ 原式）：t=0 盘心进水口，t=π/2 边缘射水出口 -->
       <div id="eggP22Ctl" style="display:none">
         <div class="ebctl">
@@ -1047,7 +1051,7 @@ CGD = 一族可证伪的场；EGD = <b>把 22 号那条母线的"不对称"变�
 <h2>九 · 本次改动</h2>
 <div class="card">
 <div class="kv" id="kv3">
-<b style="color:#2f6fb5">版本对齐 194b（2026-12-12）· 新增两套椭圆骨架算法（m=n 直锥斜切）</b><br>
+<b style="color:#2f6fb5">版本对齐 201（2026-12-12）· 新增两套椭圆骨架算法（m=n 直锥斜切）</b><br>
 <i>基线</i><b>本页＝22 号蛋经线 × CGD 相位场；Rhino 同式见 33_双波纹盘_EGD蛋对偶相位场.py</b><br>
 <i>新增</i><b>补丁188：22_/27_ 各加一套「椭圆」骨架 —— 蛋来自 m=1/n 双曲锥斜切，椭圆来自 m=n 直锥斜切；x=sin t/b、y=Hₑ(1/2−m−cos t/2)，两极严格对称，与蛋档同一 (b,k,m) 可直接对照。按钮 22_ 外乘(椭圆) / 27_ 内化(椭圆)。</b><br>
 <li><b>补丁189 · 跨族混配（新增 4 档）</b>：混绿(蛋/椭)＝上盘 22_绿线 y(t)·amp ＋ 下盘 27_绿线 B(t)；混蓝(蛋/椭)＝上盘 22_蓝线 x(t)·amp ＋ 下盘 27_蓝线 A(t)。两族各按自己的 t 行程在同一 ρ 取样，比例尺沿用 p27「全程最大缝宽→H」，波形与交叉位置原样保留；2D 实线=上盘、虚线=下盘，交叉如实标注为方案固有性质。</li>
@@ -1911,7 +1915,7 @@ function alignOptPass(){
   var sOpC=P.opC, sMid=P.mid, sLock=EGG_PH_LOCK, sAlign=EGG_PH_ALIGN;
   P.opC=1; P.mid=0;                       /* 老师定：临时开算子 C 让 align 进几何 */
   var bestA=0, bestC=-1e9, i, a, g;
-  for (a=0; a<=180; a+=5){
+  for (a=-180; a<=180; a+=5){
     EGG_PH_ALIGN=a; EGG_PH_LOCK=true;
     try { g=gapMinBoth(); } catch(e){ g=null; }
     if (g && isFinite(g.same) && g.same>bestC){ bestC=g.same; bestA=a; }
@@ -1919,8 +1923,16 @@ function alignOptPass(){
   EGG_PH_ALIGN=bestA; EGG_PH_LOCK=true;
   var pa=document.getElementById('eggPhAlign'), pv=document.getElementById('eggPhAlignv'), pl=document.getElementById('eggPhLock'), ph=document.getElementById('eggPhHint');
   if(pa)pa.value=bestA; if(pv)pv.textContent=bestA+'°'; if(pl)pl.checked=true;
-  if(ph)ph.textContent='已锁定 · '+(bestA===0?'峰对峰':(bestA>=180?'反相':('错相 '+bestA+'°')));
+  if(ph)ph.textContent='已锁定 · '+(bestA===0?'峰对峰':(Math.abs(bestA)>=180?'反相':((bestA<0?'反向错相 ':'错相 ')+Math.abs(bestA)+'°')));
   P.opC=sOpC; P.mid=sMid;                 /* 恢复老师原工况 */
+  /* ★201：align 是形状变量。194c 把 alignOptPass() 接在按钮「先同步、后输出」之后，
+     新 align 只进滑条/文字，p22/p27 的 cvSec、PROF_DN、3D 还是旧相位。
+     这里统一补一次全链同步：轮廓 cvEgg → 剖面表 PROF → 截面 cvSec → 3D。
+     放在函数末尾而非三个回调，是为了改一处、全入口受益。 */
+  try { if (typeof profSync === 'function') profSync(); } catch(e){}
+  try { if (typeof drawEgg === 'function') drawEgg(); } catch(e){}
+  try { if (typeof drawSection === 'function') drawSection(); } catch(e){}
+  try { if (typeof rebuild === 'function') rebuild(); } catch(e){}
   return ' · <b style="color:#7a5b9a">align 寻优 '+bestA+'°（同向净空 '+bestC.toFixed(3)+'，已临时开算子C后恢复）</b>';
 }
 
@@ -2371,6 +2383,15 @@ function p27secE(t){
 /* 调参后的两条截面：先平移（±SH），再乘 amp。
    ★ 顺序有意义：先平移后衰减 ⇒ 平移量也随 amp 收窄，和外盘"整段收窄"是同一件事；
      amp 恒正 ⇒ 它只能把交叉按比例缩小，不能把交叉变没有 —— 压交叉只有 SH 一条路。 */
+/* ★200：下盘专用取样 —— a（蓝 A）用平移相位 t+δ，b（绿 B）仍用原 t（绿色不动）。
+   δ 按该 t 处内化 (b(t),k(t)) 逐点求，与 p194 eggUV 同口径；未锁定 δ=0 逐位不变。 */
+function p27secTDn(t){
+  var bb = (t > 1e-9) ? (2*t/(2*Math.PI*Math.sqrt(t))) : 0, kk = 1/(2*Math.PI);
+  var d = geoDnPhase(bb, kk);
+  var qUp = p27secT(t);            if (!qUp) return null;
+  var qDn = d ? p27secT(t + d) : qUp;
+  return { a: qDn ? qDn.a : qUp.a, b: qUp.b };
+}
 function p27secT(t){
   if (P27_AMP === 'eqana') return p27secE(t);   /* ★ 补丁164：解析式截面，amp 不再外乘 */
   var q = p27sec(t, P27_N, P27_M);
@@ -2762,7 +2783,7 @@ function drawEggP27(){
   var NS = 1200, i, t, q, va = [], vb = [], vm = [];
   var mn = 1e9, mx = -1e9, bad = 0, cross = 0, valid = 0;
   for (i = 0; i <= NS; i++){
-    t = TLO + (THI - TLO)*i/NS; q = p27secT(t);
+    t = TLO + (THI - TLO)*i/NS; q = p27secTDn(t);   /* ★200：下盘蓝 A 相位平移，上盘绿 B 不动 */
     if (!q){ va.push(NaN); vb.push(NaN); vm.push(NaN); bad++; continue; }
     valid++;
     va.push(q.a); vb.push(q.b); vm.push((q.a + q.b)/2);
@@ -2904,7 +2925,13 @@ function mixPairAt(f){
   if (P27_AMP !== 'eqana' && tlo7 < 2*Math.PI*(1 + 1e-6)) tlo7 = 2*Math.PI*(1 + 1e-6);
   if (P27_AMP === 'eqana' && tlo7 < 0) tlo7 = 0;
   if (!(thi7 > tlo7 + 0.2)) thi7 = tlo7 + 0.2;
-  var t7 = tlo7 + (thi7 - tlo7)*f, q7 = p27secT(t7);
+  var t7 = tlo7 + (thi7 - tlo7)*f;
+  /* ★200：混配下盘由 27_ 提供（gg 取 B、bb 取 A），只平移它的取样相位；
+     上盘由 22_ 提供（x2/y2）不动 ⇒ 绿色上盘不动。 */
+  /* ★200b：混配下盘恒由 27_ 提供（gg 用 B、bb 用 A），上盘恒由 22_ 提供(x2/y2)。
+     故把 q7 整体取样相位平移（a7/b7 都挪），哪个作下盘就生效；上盘 22_ 不动。 */
+  var bb7 = (t7 > 1e-9) ? (2*t7/(2*Math.PI*Math.sqrt(t7))) : 0, kk7 = 1/(2*Math.PI);
+  var q7 = p27secT(t7 + geoDnPhase(bb7, kk7));
   return {t2:t2, t7:t7, x2:x2, y2:y2, a7:q7?q7.a:NaN, b7:q7?q7.b:NaN};
 }
 function mixRaw(f){
@@ -2914,13 +2941,19 @@ function mixRaw(f){
   return {up:up, dn:dn, t2:q.t2, t7:q.t7};
 }
 function mixScale(){
-  var Huse = (P.H > 1e-4) ? P.H : 0.12, mx = 0, q, gf, i, M = 385;
+  var Huse = (P.H > 1e-4) ? P.H : 0.12, mx = 0, ax = 0, q, gf, i, M = 385;
   for (i = 0; i < M; i++){
     q = mixRaw(i/(M - 1));
     if (!isFinite(q.up) || !isFinite(q.dn)) continue;
     gf = q.up - q.dn; if (gf > mx) mx = gf;
+    /* ★195：两线各自绝对幅度（eqana 跨族量级悬殊时作兜底分母） */
+    if (Math.abs(q.up) > ax) ax = Math.abs(q.up);
+    if (Math.abs(q.dn) > ax) ax = Math.abs(q.dn);
   }
-  return Huse/Math.max(1e-9, mx);
+  /* ★195：正常档仍用缝宽 mx（逐位不变）；gap 口径失效(mx≈0)时回退到幅度 ax 归一，
+     杜绝 sc=Huse/1e-9≈1e8 的顶点爆炸（竖条纹柱体/空白线）。 */
+  var den = (mx > 1e-9) ? mx : ax;
+  return Huse/Math.max(1e-9, den);
 }
 function mixArrays(n){
   var U = new Float64Array(n), D = new Float64Array(n), sc = mixScale(), i, q;
@@ -3022,8 +3055,8 @@ function profBuildP22(){
   for (i = 0; i < n; i++){
     t = tlo + (thi - tlo)*i/(n - 1);
     A = p22amp(t, N);   /* ★ 补丁161：eqvol 时走 p22AmpEq */
-    xs[i] = p22x(t, b, k, a, tm)*A;
-    ys[i] = p22y(t, b, k, a, m, tm)*A;
+    xs[i] = p22x(t + geoDnPhase(b, k), b, k, a, tm)*A;   /* ★200：下盘蓝相位平移 */
+    ys[i] = p22y(t, b, k, a, m, tm)*A;                      /* 上盘绿不动 */
   }
   var Huse = (P.H > 1e-4) ? P.H : 0.12;               /* H=0 时按 0.12 画，否则剖面塌成 0 */
   var sc = Huse/Math.max(1e-6, ys[0] - xs[0]);        /* ρ=0 处缝宽锚到 H */
@@ -3040,7 +3073,7 @@ function profBuildP27(){
   var as = new Float64Array(n), bs = new Float64Array(n);
   var mx = 0, la = 0, lb = 0, got = false, q;
   for (i = 0; i < n; i++){
-    t = tlo + (thi - tlo)*i/(n - 1); q = p27secT(t);
+    t = tlo + (thi - tlo)*i/(n - 1); q = p27secTDn(t);   /* ★200：下盘蓝 A 相位平移，上盘绿 B 不动 */
     if (!q){ as[i] = got ? la : 0; bs[i] = got ? lb : 0; continue; }
     as[i] = q.a; bs[i] = q.b; la = q.a; lb = q.b; got = true;
     var d = q.b - q.a; if (d > mx) mx = d;
@@ -3189,9 +3222,17 @@ function spiralW(rho, th, tri){
      局部臂数随半径线性从 arm 增到 arm+slip ⇒ 从盘心往外圈相位滑移；
      θ=0 时该项恒0 ⇒ 剖面(θ=0)不变；进 θ 系数才不会被 zUp/zDn 的减基准抵消。 */
   var armEff = (P.arm || 0) + (tri ? 0 : (P.slip || 0)*rho);
+  /* ★200：撤销 198 的 θ 注入（只动 3D、不动两个 2D 图 ⇒ 次第错）。
+     align 改在【下盘母线取样相位】上，轮廓/剖面/3D 同源。spiralW 回纯周向波纹。 */
   var w = Math.sin(TAU*EGG_C*rho - armEff*th);
   return tri ? (Math.asin(w)/(Math.PI/2)) : w;
 }
+/* ★200：下盘(蓝)母线的相位平移量（弧度），与 p194 eggUV 的 v 替换同口径：
+   δ=φ_v0(b,k)−π+align°。未锁定 ⇒ 0 ⇒ 逐位不变；align=0 ⇒ 蓝峰对齐绿峰；
+   align>0 ⇒ 下盘峰往 t 增大（老师箭头方向）平移。只用于下盘取样，上盘不调用。 */
+function geoDnPhase(b, k){ return phShiftV(b, k); }
+/* ★198 遗留：曾给 spiralW 用；200 起不再注入 θ，保留空函数避免他处引用报错。 */
+function phGeo(){ return 0; }
 
 /* 波纹幅度：与 2D 剖面同一个数（MU·tap·半缝）。
    H=0 时半缝为 0，若照抄「振幅 ∝ 缝隙」波纹会一起归零（蛋壳变光滑）⇒
@@ -5031,6 +5072,11 @@ function drawEggQ(cvArg){
         PROF_DIRTY = true;
         if (typeof PROF_LABS === 'function') PROF_LABS();
       }
+      /* ★196：align 控件组只在非¼弧视图显示——¼弧几何走 eggPt 不吃 eggUV 的 v 相位 */
+      var ar = document.getElementById('eggPhAlignRow'), or_ = document.getElementById('eggAlignOptRow');
+      var avis = (EGG_VIEW !== 'q') ? '' : 'none';
+      if (ar) ar.style.display = avis;
+      if (or_) or_.style.display = avis;
       drawEgg();
       if (PROF_ON) rebuild();
     });
@@ -5081,7 +5127,7 @@ function drawEggQ(cvArg){
     function phHint(){
       var e = document.getElementById('eggPhHint'); if (!e) return;
       e.textContent = EGG_PH_LOCK
-        ? ('已锁定 · ' + (EGG_PH_ALIGN===0?'峰对峰':(EGG_PH_ALIGN>=180?'反相':('错相 '+EGG_PH_ALIGN+'°'))))
+        ? ('已锁定 · ' + (EGG_PH_ALIGN===0?'峰对峰':(Math.abs(EGG_PH_ALIGN)>=180?'反相':((EGG_PH_ALIGN<0?'反向错相 ':'错相 ')+Math.abs(EGG_PH_ALIGN)+'°'))))
         : '未锁定 · 原生错相';
     }
     if (pa) pa.addEventListener('input', function(){
@@ -5771,7 +5817,7 @@ function drawEggP22(){
   var mn = 1e9, mx = -1e9;
   for (i = 0; i <= NS; i++){
     t = TLO + (THI - TLO)*i/NS; A = p22amp(t, N);
-    vx = p22x(t, b, k, a, tm)*A; vy = p22y(t, b, k, a, m, tm)*A;
+    vx = p22x(t + geoDnPhase(b, k), b, k, a, tm)*A; vy = p22y(t, b, k, a, m, tm)*A;   /* ★200：下盘蓝相位平移，上盘绿不动 */
     X.push(vx); Y.push(vy); M.push((vx + vy)/2);
     if (vx < mn) mn = vx;  if (vy < mn) mn = vy;
     if (vx > mx) mx = vx;  if (vy > mx) mx = vy;
@@ -7516,6 +7562,39 @@ var PRESETS = [
    v:{Dmm:180},
    p27:{N:7,AMP:'eqana'},
    n:'补丁188：m=n 直锥斜切椭圆骨架，与「★ 七轴最优 · 27_内化」同一 (N,amp) 与 D=180；b(t),k(t) 仍随 t 内化，只是骨架改为椭圆。'},
+  /* ★补丁199：align 相位预设 2（切到支持 θ 波纹的 27_ 档，锁相位） */
+  {t:'align · 峰对峰 0°', view:'p27',
+   v:{Dmm:180}, e:{phLock:true,phAlign:0},
+   n:'补丁199：锁定上下盘相位对齐，align=0° ⇒ 下盘波纹与上盘峰对峰。会切到 27_内化视图（该档波纹带 θ 维度，align 可见）。点「锁定相位」勾选可解锁回原生。'},
+  {t:'align · 反相 180°', view:'p27',
+   v:{Dmm:180}, e:{phLock:true,phAlign:180},
+   n:'补丁199：锁定上下盘相位对齐，align=180° ⇒ 下盘波纹与上盘完全反相（谷对峰）。θ 方向波纹错开半周期，3D 可见。'},
+  /* ★补丁199：混配四档对照（同一 D=180 与 ALGO9 固定参数，只换骨架/配色） */
+  {t:'对照 · 混绿·蛋', view:'mxg',
+   v:{Dmm:180}, p22:{N:6,B:5/3,K:2/3,AMP:'pow'}, p27:{N:9,AMP:'off'},
+   n:'补丁199：22_绿线(y·amp)作上盘 + 27_绿线(B)作下盘，蛋形骨架 m=1/n。与九算法横比同工况 D=180。'},
+  {t:'对照 · 混绿·椭', view:'mxge',
+   v:{Dmm:180}, p22:{N:6,B:5/3,K:2/3,AMP:'pow'}, p27:{N:9,AMP:'off'},
+   n:'补丁199：混绿双盘 + 直锥椭圆骨架 m=n（两极严格对称）。与「对照·混绿·蛋」只差骨架。'},
+  {t:'对照 · 混蓝·蛋', view:'mxb',
+   v:{Dmm:180}, p22:{N:6,B:5/3,K:2/3,AMP:'pow'}, p27:{N:9,AMP:'off'},
+   n:'补丁199：22_蓝线(x·amp)作上盘 + 27_蓝线(A)作下盘，蛋形骨架 m=1/n。'},
+  {t:'对照 · 混蓝·椭', view:'mxbe',
+   v:{Dmm:180}, p22:{N:6,B:5/3,K:2/3,AMP:'pow'}, p27:{N:9,AMP:'off'},
+   n:'补丁199：混蓝双盘 + 直锥椭圆骨架 m=n（两极严格对称）。'},
+  /* ★补丁199：七轴最优·混配 4（CDP 实测；如实标注可行/不可行） */
+  {t:'★ 缝最优 · 混绿·蛋', view:'mxg',
+   v:{Dmm:180,H:1.5}, p22:{N:6,B:5/3,K:2/3,AMP:'pow'}, p27:{N:9,AMP:'off'},
+   n:'补丁199 CDP 实测：混绿档即使 H 顶到上限 1.5，出口缝仍为 -76mm（不可行），故只能给缝最优定位、不宣称达标。此按钮把 H=1.5 与工况固定，供横比定位用，勿当合格解。'},
+  {t:'★ 缝最优 · 混绿·椭', view:'mxge',
+   v:{Dmm:180,H:1.5}, p22:{N:6,B:5/3,K:2/3,AMP:'pow'}, p27:{N:9,AMP:'off'},
+   n:'补丁199 CDP 实测：混绿·椭档 H=1.5 上限时出口缝 -95mm（不可行）。椭圆骨架两极对称但净空仍不达标，仅作横比定位。'},
+  {t:'★ 七轴最优 · 混蓝·蛋', view:'mxb',
+   v:{Dmm:180,H:0.0129}, p22:{N:6,B:5/3,K:2/3,AMP:'pow'}, p27:{N:9,AMP:'off'},
+   n:'补丁199 CDP 实测：混蓝·蛋档二分 H=0.0129 使出口缝=0.80mm（四混配档唯一可行区间）。D=180 锁定。真实最小缝由 gapMinBoth 读数核对。'},
+  {t:'★ 七轴最优 · 混蓝·椭', view:'mxbe',
+   v:{Dmm:180,H:0.01294}, p22:{N:6,B:5/3,K:2/3,AMP:'pow'}, p27:{N:9,AMP:'off'},
+   n:'补丁199 CDP 实测：混蓝·椭档二分 H=0.01294 使出口缝=0.80mm。椭圆骨架 m=n，两极严格对称。D=180 锁定。'},
 ];
 document.getElementById('presets').innerHTML = PRESETS.map(function(p, i){
   return '<button type="button" data-i="' + i + '"' +
@@ -7548,6 +7627,17 @@ document.getElementById('presets').innerHTML = PRESETS.map(function(p, i){
       }
     }
     for (k in v) P[k] = v[k];
+    /* ★补丁199：预设可带相位对齐字段（align 2 个按钮） */
+    if (e.phLock !== undefined || e.phAlign !== undefined){
+      EGG_PH_ALIGN = (e.phAlign !== undefined) ? (+e.phAlign) : EGG_PH_ALIGN;
+      EGG_PH_LOCK  = (e.phLock !== undefined) ? (!!e.phLock) : EGG_PH_LOCK;
+      var pa2=document.getElementById('eggPhAlign'), pv2=document.getElementById('eggPhAlignv'),
+          pl2=document.getElementById('eggPhLock'), ph2=document.getElementById('eggPhHint');
+      if (pa2) pa2.value = EGG_PH_ALIGN;
+      if (pv2) pv2.textContent = EGG_PH_ALIGN + '°';
+      if (pl2) pl2.checked = EGG_PH_LOCK;
+      if (ph2 && typeof phHint === 'function') phHint();
+    }
     /* 补丁130：旧预设只写 P.*，蛋形档根本不读 ⇒ 新预设统一写 EQQ_* 并同步面板。 */
     function setR(id, val, dp){
       var el = document.getElementById(id); if (el) el.value = val;
