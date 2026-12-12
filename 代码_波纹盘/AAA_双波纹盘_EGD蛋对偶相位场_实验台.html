@@ -873,7 +873,7 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
 真要让水空化，喉道得压到 2.3&nbsp;kPa 以下（v<sub>th</sub> ≳ 14&nbsp;m/s），本尺度只有 0.3&nbsp;m/s 量级，
 <b>这套模型不会自发空化</b>；想让水空泡得靠入口加压、超声或电解。所以这里量的是「气液界面翻新多快」——
 界面翻得越快，同样的注气 / 电解功率能切出更细、带电量更高的雾；<br>
-<b>⑥ 通道安全</b>（mm）—— 最小通道缝，低于 0.80&nbsp;mm 直接判不合格（一票否决）；<br>
+<b>⑥ 通道安全</b>（mm）—— 最小通道缝。补丁187：页面声明「绝对值不可信、排序可信」，0.80&nbsp;mm 降为<b>红线注记</b>而非绝对否决——只有真互穿（缝≤0）才一票否决；0~0.80&nbsp;mm 仅降权并标黄，综合分仍参与排序。<br>
 <b>⑦ 泵送效率</b> sinβ·cosβ × 库埃特耦合 η —— 把「盘的转动」变成「水的径向速度」的转换率；
 45° 螺旋角最大，太陡（近径向）和太平（近同心）都掉。<br>
 <span style="color:#7d8a98">七根轴先在各组合之间取 min-max，再映射到 20~100 分（0 分会让雷达缩成一个点，看不出差别）；
@@ -895,7 +895,7 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
   <span id="evalNote">左图跟着面板上的几何一起变；右图固定用出厂默认叠加预设，方便横向比。</span>
 </div>
 
-<div class="card"><h5>分数明细<span>按综合分降序 · 第一名绿底 · 缝 &lt; 0.80 mm 红底</span></h5>
+<div class="card"><h5>分数明细<span>按综合分降序 · 第一名绿底 · 缝 ≤ 0 红底（互穿否决）· 0~0.80 mm 黄字注记（红线，不否决）</span></h5>
   <div id="tblEval"></div></div>
 
 <p class="note">怎么读这张表：<b>环律</b>决定「环怎么切」（每环的径向厚度），<b>间隙律</b>决定「缝怎么变」
@@ -7199,7 +7199,20 @@ var PRESETS = [
   {t:'⑧ a = 1.20（放宽外盘）', e:{a:1.20},
    n:'a 是外盘等比放大；越大越包住内盘，但缝变窄。点前先看图上「需 a≥」'},
   {t:'⑨ 剖 90° 看通道', v:{cut:90},
-   n:'只切 90° 扇区露出夹层；看得见水道，不是改几何'}
+   n:'只切 90° 扇区露出夹层；看得见水道，不是改几何'},
+  /* ★ 补丁186：三档「七轴最优」——各档搜自己强项，约束 clr>=0.8（D=180 锁定可比） */
+  {t:'★ 七轴最优 · ¼弧', view:'q',
+   v:{Dmm:180},
+   e:{bt:1.796394671839745,kt:0.796394671839745,bs:1.90,ks:0.8664,a:1.14,d:1,shift:0,triKey:'a3',gKey:'k2',goldOn:false},
+   n:'补丁186 七轴最优（CDP 实测）：¼弧档调上盘 α3 + 外盘第二组 + a=1.14 → 收敛率 en/ex=3.65、出口缝 ex=2.389mm、真实最小缝 clr=0.86mm（D=180 锁定）。硬约束 clr>=0.8 且 ex>=0.8；收敛率越大越好。电荷功率 P≈40.96mW。点击自动切到 ¼弧对照视图。'},
+  {t:'★ 七轴最优 · 22_外乘', view:'p22',
+   v:{Dmm:180},
+   p22:{N:5,B:5/3,K:2/3,AMP:'off'},
+   n:'补丁186 七轴最优（CDP 实测）：22_ 外乘档在 B=5/3、amp=off、N=5 时真实最小缝 clr=0.86mm（该档上限，受 qGapAt 0.86 钳位，36/45 组合并列）、电荷功率 P≈12.0mW。clr>=0.8；D=180 锁定。点击自动切到 22_ 外乘视图。'},
+  {t:'★ 七轴最优 · 27_内化', view:'p27',
+   v:{Dmm:180},
+   p27:{N:7,AMP:'eqana'},
+   n:'补丁186 七轴最优（CDP 实测）：27_ 内化档仅解析式 eqana 使真实最小缝 clr=0.86mm（其余 off/pow/eqvol 为负=互穿，15 组仅 3 组合格）、P≈22.0mW。N=7。clr>=0.8；D=180 锁定。点击自动切到 27_ 内化视图。'},
 ];
 document.getElementById('presets').innerHTML = PRESETS.map(function(p, i){
   return '<button type="button" data-i="' + i + '"' +
@@ -7208,6 +7221,29 @@ document.getElementById('presets').innerHTML = PRESETS.map(function(p, i){
 [].forEach.call(document.querySelectorAll('#presets button'), function(b){
   b.onclick = function(){
     var p = PRESETS[+b.getAttribute('data-i')], v = p.v || {}, e = p.e || {}, k;
+    /* ★ 补丁186：七轴最优按钮——先切视图 + 写档内参数，再走原有 EQQ 与 P 应用链 */
+    if (p.view){
+      var vb = document.querySelector('#eggView button[data-v="'+p.view+'"]');
+      if (vb && !vb.classList.contains('on')) vb.click();
+    }
+    if (p.p22){
+      if (p.p22.N !== undefined) P22_N = p.p22.N;
+      if (p.p22.B !== undefined) P22_B = p.p22.B;
+      if (p.p22.K !== undefined) P22_K = p.p22.K;
+      if (p.p22.AMP !== undefined){
+        P22_AMP = p.p22.AMP;
+        var ab = document.querySelector('#eggP22A button[data-a="'+p.p22.AMP+'"]');
+        if (ab) ab.click();
+      }
+    }
+    if (p.p27){
+      if (p.p27.N !== undefined) P27_N = p.p27.N;
+      if (p.p27.AMP !== undefined){
+        P27_AMP = p.p27.AMP;
+        var a7 = document.querySelector('#eggP27A button[data-a="'+p.p27.AMP+'"]');
+        if (a7) a7.click();
+      }
+    }
     for (k in v) P[k] = v[k];
     /* 补丁130：旧预设只写 P.*，蛋形档根本不读 ⇒ 新预设统一写 EQQ_* 并同步面板。 */
     function setR(id, val, dp){
@@ -7995,7 +8031,10 @@ function evaNormalize(list){
     }
   });
   list.forEach(function(r){
-    if (r.m.clr < 0.80) r.s.saf = 0;                  /* 安全一票否决 */
+    /* ★ 补丁187：0.80mm 从绝对否决降级为相对量——页面声明"绝对值不可信、排序可信"。
+       只有真互穿(clr<=0)才一票否决；0<clr<0.80 只把安全分压到 20~45，不再整组归零。 */
+    if (r.m.clr <= 0) r.s.saf = 0;                     /* 互穿才否决 */
+    else if (r.m.clr < 0.80) r.s.saf = Math.min(r.s.saf, 20 + 31*(r.m.clr/0.80));  /* 红线：降权不否决 */
     var pr = 1, ws = 0;
     EVA_AX.forEach(function(ax){
       var wg = 1;
@@ -8083,7 +8122,8 @@ function evaTable(){
          '<th>v<sub>out</sub><br>m/s</th><th>电荷<br>mW</th><th>界面<br>1/s</th>' +
          '<th>缝<br>mm</th><th>泵效</th><th>综合</th></tr>';
     h += list.map(function(r, i){
-      var bad = r.m.clr < 0.80;
+      var bad = r.m.clr <= 0;                       /* ★ 补丁187：仅互穿红底 */
+      var warn = r.m.clr > 0 && r.m.clr < 0.80;     /* 0.80 红线：注记不否决 */
       return '<tr class="' + (bad ? 'bad' : (i === 0 ? 'top' : '')) + '">' +
         '<td>' + (i === 0 && !bad ? '★ ' : '') + r.n + '</td>' +
         '<td class="num">' + r.m.Q.toFixed(2) + '</td>' +
@@ -8092,7 +8132,8 @@ function evaTable(){
         '<td class="num">' + r.m.vout.toFixed(2) + '</td>' +
         '<td class="num">' + r.m.Pc.toFixed(1) + '</td>' +
         '<td class="num">' + r.m.ifr.toFixed(2) + '</td>' +
-        '<td class="num"' + (bad ? ' style="color:#b03021;font-weight:700"' : '') + '>' + r.m.clr.toFixed(2) + '</td>' +
+        '<td class="num"' + (bad ? ' style="color:#b03021;font-weight:700"' : (warn ? ' style="color:#b8860b"' : '')) + '>' +
+          r.m.clr.toFixed(2) + (warn ? ' <span style="font-size:10px">⚠</span>' : '') + '</td>' +
         '<td class="num">' + r.m.eff.toFixed(3) + '</td>' +
         '<td class="num"><b>' + r.score.toFixed(1) + '</b></td></tr>';
     }).join('');
