@@ -627,6 +627,17 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
           <span title="双击修改相位台阶（默认 90°，即 0/90/180/270/360 四档）；改后拖动滑条按新台阶跳。"><span id="eggShiftStepV" style="cursor:text;color:#7a5b9a;font-weight:600;border-bottom:1px dashed #7a5b9a">90°</span><span style="color:#8794a4"> / 台阶</span></span>
           <label class="ebl" title="勾选后一键寻优固定用滑条当前相位（任意角度，非写死），不再搜索相位维度；取消则相位仍作为寻优维度。"><input type="checkbox" id="eggShiftFix" style="width:13px;height:13px;vertical-align:-2px;margin:0 3px 0 8px">固定当前相位寻优</label>
         </div>
+        <div class="ebctl" id="eggPhAlignRow" title="补丁194：算子 C 上下盘相位对齐。0°=波峰对波峰(v 峰对齐 u 峰)，越大越错位，180°=反相。勾选『锁定相位』才生效；C 关时 v 不进几何。">
+          <span class="ebl">对齐角 align</span>
+          <input id="eggPhAlign" type="range" min="0" max="180" step="1" value="0">
+          <b id="eggPhAlignv">0°</b>
+          <label class="ebl" title="勾选后 v 相位按此角度对齐 u；取消则恢复原生错相。"><input type="checkbox" id="eggPhLock" style="width:13px;height:13px;vertical-align:-2px;margin:0 3px 0 8px">锁定相位</label>
+          <span id="eggPhHint" style="color:#8794a4;font-size:11px">未锁定 · 原生错相</span>
+        </div>
+        <div class="ebctl" id="eggAlignOptRow" title="补丁194b：勾上后，三个「一键寻优」会把 align 也作为搜索维度（临时开算子 C，退出恢复）；不勾则寻优完全不考虑 align 相位。">
+          <label class="ebl"><input type="checkbox" id="eggAlignOpt" style="width:13px;height:13px;vertical-align:-2px;margin:0 3px 0 0">寻优纳入 align 相位</label>
+          <span class="ebl" style="color:#8794a4;font-size:11px">（勾上才搜错相角）</span>
+        </div>
         <div class='ebctl' id='eggTriLockRow'>
           <label class='ebl' title='补丁126：勾选后一键寻优固定锯齿（上）内盘 b1/k1 为所选那套，不搜上盘 b/k；滑条与手改框置灰。取消恢复自由寻优。'><input type='checkbox' id='eggTriLock' style='width:13px;height:13px;vertical-align:-2px;margin:0 5px 0 0'>固定锯齿内盘 =</label>
           <span class='ebseg' id='eggTriSet'><button type='button' data-tri='a1'>α₁ 1.382/0.382</button><button type='button' data-tri='a2' class='on'>α₂ 1.667/0.667</button><button type='button' data-tri='a3'>α₃ 1.796/0.796</button><button type='button' data-tri='phi'>φ 1.618/0.618</button></span>
@@ -913,7 +924,7 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
 正说明这张表没有在讨好「最安全的那个」—— 安全是一票否决项，不是加分项。</p>
 
 <h2>四·B · 九算法横向对比：七把尺子 × 算法形态</h2>
-<div class="okbox"><b>9 种曲线算法放在同一工况下横比</b>：
+<div class="okbox"><b>九种曲线算法放在同一工况下横比</b>（p193 起每档自动二分 H 使出口缝=0.80mm，杜绝负值）：
 ¼弧 / 22_外乘 / 22_外乘(椭) / 27_内化 / 27_内化(椭) / 混绿·蛋 / 混绿·椭 / 混蓝·蛋 / 混蓝·椭。<br>
 <b>左图＝四·组合评估的七把尺子</b>（通量 / 径向速度 / 出口速度 / 电荷 / 界面更新 / 通道安全 / 泵效；
 min-max → 20~100，几何平均，短板拉低）。<b>必须说清</b>：①③④⑤⑦ 五根由 <i>eggUV</i>
@@ -1036,11 +1047,14 @@ CGD = 一族可证伪的场；EGD = <b>把 22 号那条母线的"不对称"变�
 <h2>九 · 本次改动</h2>
 <div class="card">
 <div class="kv" id="kv3">
-<b style="color:#2f6fb5">版本对齐 190（2026-12-12）· 新增两套椭圆骨架算法（m=n 直锥斜切）</b><br>
+<b style="color:#2f6fb5">版本对齐 194b（2026-12-12）· 新增两套椭圆骨架算法（m=n 直锥斜切）</b><br>
 <i>基线</i><b>本页＝22 号蛋经线 × CGD 相位场；Rhino 同式见 33_双波纹盘_EGD蛋对偶相位场.py</b><br>
 <i>新增</i><b>补丁188：22_/27_ 各加一套「椭圆」骨架 —— 蛋来自 m=1/n 双曲锥斜切，椭圆来自 m=n 直锥斜切；x=sin t/b、y=Hₑ(1/2−m−cos t/2)，两极严格对称，与蛋档同一 (b,k,m) 可直接对照。按钮 22_ 外乘(椭圆) / 27_ 内化(椭圆)。</b><br>
 <li><b>补丁189 · 跨族混配（新增 4 档）</b>：混绿(蛋/椭)＝上盘 22_绿线 y(t)·amp ＋ 下盘 27_绿线 B(t)；混蓝(蛋/椭)＝上盘 22_蓝线 x(t)·amp ＋ 下盘 27_蓝线 A(t)。两族各按自己的 t 行程在同一 ρ 取样，比例尺沿用 p27「全程最大缝宽→H」，波形与交叉位置原样保留；2D 实线=上盘、虚线=下盘，交叉如实标注为方案固有性质。</li>
 <li><b>补丁190 · 九算法横向对比（双雷达）</b>：固定同工况 D=180 / r₀=0.18 / arm=4 / opC=1 横比 9 档。左图＝四·组合评估七把尺子（实测 5 轴由 eggUV 全局相位场驱动、同工况逐位重合，仅电荷功率与通道安全随算法变）；右图＝算法形态四轴（两极对称 / 收敛率 en÷ex / 出口缝 / 无交叉度，全取自剖面表）。两张雷达 + 明细表，跑完恢复原视图与参数。</li>
+<li><b>补丁193 · 出口缝自动调优</b>：九档逐档固定 22_/27_ 算法参数（FIX），只二分 H 使出口缝=0.80mm（实测 exmm∝H 严格线性），明细表加「调优H」列与达标标记，杜绝出口缝≤0；跑完恢复老师原面板。</li>
+<li><b>补丁194 · 相位对齐档</b>：¼ 弧「sin 相位」范式的精确版——勾选「锁定相位」后拖 0°~180°，0°=下盘 v 峰对齐上盘 u 峰（峰对峰）、越大越错位、180° 反相。按师示 20:20 从数学公式替换 v 相位变量（分子 sin 与分母 √(b²−4k cos) 同步），逐圈求原生峰位 δ=φ_v0−π+align，不依赖固定错相常数；默认关，逐位不改原行为。</li>
+<li><b>补丁194b · 寻优纳入 align</b>：新增「寻优纳入 align 相位」勾选（默认不勾）——勾上后三个一键寻优（22_/27_、¼弧蛋形、对转自动）都会临时开算子 C、在 0°~180° 搜最优错相角使同向净空最大，退出恢复原工况；不勾则寻优完全不考虑 align。</li>
 <i>恒等式</i><b>22 号四条：r₁=1−k、⟨R⟩=(2/π)r₂E(m)、一奇一偶差 90°、b 长大即衰减</b><br>
 <i>新算子</i><b>对偶从「一条 g 取正负」换成「22 号两台发生器」⇒ 两盘不同形且正交；算子 C 为可选叠加（默认开）</b><br>
 <i>当前默认</i><b>r₀=0（无通孔）· H=0.16 · κ₀=κ₁ 入口 1.00 / 外缘 1/φ · µB=µA=0.90 · arm=0（同心环，<span style="color:#b03021">已改正旧文案误写的 12</span>）· D=180 mm · 金 0.4 / 银 0.5 mm</b><br>
@@ -1865,6 +1879,51 @@ function eggRef(){
   return REF;
 }
 /* 两台发生器在相位 ph（弧度）处的取值 */
+/* ★ 补丁194 A：上下盘相位对齐（照 ¼ 弧 eggShift 范式，按师示 20:20 精确化）
+   u(φ) 偶模峰恒在 φ=π；v(φ)=2sinφ/(b+R) 原生峰 φ_v0(ρ) 随 ρ 变。
+   δ(ρ)=φ_v0(ρ)−π+align°，分子 sin(φ_v) 与分母 R(φ_v) 同步替换。
+   align=0 ⇒ v 峰落在 π = u 峰（峰对峰）；align=180 ⇒ v 峰落在 0（反相）。
+   EGG_PH_LOCK=false（默认）⇒ δ=0 ⇒ 所有曲线逐位不变。 */
+var EGG_PH_LOCK = false, EGG_PH_ALIGN = 0;   /* align ∈ [0,180] 度 */
+var EGG_VP_KEY = '', EGG_VP_VAL = Math.PI/2;
+function eggVPeak(b, k){
+  var key = b.toFixed(6) + ',' + k.toFixed(6);
+  if (key === EGG_VP_KEY) return EGG_VP_VAL;
+  var best = -1e9, at = Math.PI/2, i, ph, R, vv, N = 360;
+  for (i = 0; i < N; i++){
+    ph = TAU*i/N;
+    R = Math.sqrt(Math.max(0, b*b - 4*k*Math.cos(ph)));
+    vv = 2*Math.sin(ph)/(b + R + 1e-12);
+    if (vv > best){ best = vv; at = ph; }
+  }
+  EGG_VP_KEY = key; EGG_VP_VAL = at;
+  return at;
+}
+function phShiftV(b, k){
+  if (!EGG_PH_LOCK) return 0;
+  return eggVPeak(b, k) - Math.PI + EGG_PH_ALIGN*Math.PI/180;
+}
+
+/* ★ 补丁194b：三寻优共用「纳入 align」通道。默认 EGG_ALIGN_OPT=false ⇒ 不介入。 */
+var EGG_ALIGN_OPT = false;
+function alignOptPass(){
+  if (!EGG_ALIGN_OPT) return '';
+  var sOpC=P.opC, sMid=P.mid, sLock=EGG_PH_LOCK, sAlign=EGG_PH_ALIGN;
+  P.opC=1; P.mid=0;                       /* 老师定：临时开算子 C 让 align 进几何 */
+  var bestA=0, bestC=-1e9, i, a, g;
+  for (a=0; a<=180; a+=5){
+    EGG_PH_ALIGN=a; EGG_PH_LOCK=true;
+    try { g=gapMinBoth(); } catch(e){ g=null; }
+    if (g && isFinite(g.same) && g.same>bestC){ bestC=g.same; bestA=a; }
+  }
+  EGG_PH_ALIGN=bestA; EGG_PH_LOCK=true;
+  var pa=document.getElementById('eggPhAlign'), pv=document.getElementById('eggPhAlignv'), pl=document.getElementById('eggPhLock'), ph=document.getElementById('eggPhHint');
+  if(pa)pa.value=bestA; if(pv)pv.textContent=bestA+'°'; if(pl)pl.checked=true;
+  if(ph)ph.textContent='已锁定 · '+(bestA===0?'峰对峰':(bestA>=180?'反相':('错相 '+bestA+'°')));
+  P.opC=sOpC; P.mid=sMid;                 /* 恢复老师原工况 */
+  return ' · <b style="color:#7a5b9a">align 寻优 '+bestA+'°（同向净空 '+bestC.toFixed(3)+'，已临时开算子C后恢复）</b>';
+}
+
 /* 平面双模（最原始的那一档，没有蛋形偏置）—— 它就是蛋双模在 k→0 时的极限，可以现推：
      R(φ) = √(b²−4k cos φ)  k≪b²  ⇒  R ≈ b − (2k/b)cos φ，⟨R⟩ ≈ b，S = (r₂−r₁)/2 ≈ 2k/b
      ⇒ u = (R−⟨R⟩)/S → −cos φ ；v = 2 sinφ/(b+R) 除以盘心峰幅 → sin φ
@@ -1873,13 +1932,16 @@ function eggRef(){
    径向仍走 27 号内化包络 uAmp，两模共用 ⇒ 两档只差一个变量：角度波形。 */
 function planeUV(rho, ph){
   var dec = uAmp(rho) / Math.max(1e-9, uAmp(0));
-  return {u: -Math.cos(ph)*dec, v: Math.sin(ph)*dec, R: 0, b: 0, k: 0};
+  var pv = ph + (EGG_PH_LOCK ? (Math.PI/2 - Math.PI + EGG_PH_ALIGN*Math.PI/180) : 0);  /* ★194 */
+  return {u: -Math.cos(ph)*dec, v: Math.sin(pv)*dec, R: 0, b: 0, k: 0};
 }
 function eggUV(rho, ph){
   if (P.dual !== 'egg') return planeUV(rho, ph);
   var e = eggAt(rho), b = e.b, k = e.k, ref = eggRef();
-  var R = Math.sqrt(Math.max(0, b*b - 4*k*Math.cos(ph)));
-  return {u: (R - eggMeanR(k, b)) / ref.S, v: 2*Math.sin(ph)/(b + R) / ref.A, R: R, b: b, k: k};
+  var pv = ph + phShiftV(b, k);                                  /* ★194：替换 v 相位变量 */
+  var Rv = Math.sqrt(Math.max(0, b*b - 4*k*Math.cos(pv)));       /* ★194：分母同步用 pv */
+  var R  = Math.sqrt(Math.max(0, b*b - 4*k*Math.cos(ph)));       /* u 保持原 ph */
+  return {u: (R - eggMeanR(k, b)) / ref.S, v: 2*Math.sin(pv)/(b + Rv) / ref.A, R: R, b: b, k: k};
 }
 /* 盘心平坦段：只压注入深度，不碰 h ⇒ 不动 θ 平均守恒 */
 function tap(rho){
@@ -5013,6 +5075,32 @@ function drawEggQ(cvArg){
       try { profSync(); } catch (e){}
     });
   })();
+  /* ★ 补丁194：相位对齐滑条 + 锁定勾选（照 eggShift 范式） */
+  (function(){
+    var pa = document.getElementById('eggPhAlign'), pk = document.getElementById('eggPhLock');
+    function phHint(){
+      var e = document.getElementById('eggPhHint'); if (!e) return;
+      e.textContent = EGG_PH_LOCK
+        ? ('已锁定 · ' + (EGG_PH_ALIGN===0?'峰对峰':(EGG_PH_ALIGN>=180?'反相':('错相 '+EGG_PH_ALIGN+'°'))))
+        : '未锁定 · 原生错相';
+    }
+    if (pa) pa.addEventListener('input', function(){
+      EGG_PH_ALIGN = +pa.value; EGG_PH_LOCK = true;
+      if (pk) pk.checked = true;
+      var o = document.getElementById('eggPhAlignv'); if (o) o.textContent = EGG_PH_ALIGN + '°';
+      phHint(); try { drawEgg(); } catch(e){} try { profSync(); } catch(e){}
+    });
+    if (pk) pk.addEventListener('change', function(){
+      EGG_PH_LOCK = !!pk.checked; phHint();
+      try { drawEgg(); } catch(e){} try { profSync(); } catch(e){}
+    });
+    phHint();
+  })();
+  /* ★ 补丁194b：寻优纳入 align 勾选 */
+  (function(){
+    var eo = document.getElementById('eggAlignOpt');
+    if (eo) eo.addEventListener('change', function(){ EGG_ALIGN_OPT = !!eo.checked; });
+  })();
   /* 补丁125：相位台阶 —— 双击「90°」改成 1~360，设置滑条 step；当前相位不变 */
   (function(){
     var lab = document.getElementById('eggShiftStepV'), el = document.getElementById('eggShift');
@@ -5448,6 +5536,7 @@ function drawEggQ(cvArg){
       var r = p22Opt();
       syncP22Geo(); drawEgg(); profSync();
       var o = document.getElementById('eggP22Out');
+      if (EGG_ALIGN_OPT) r += alignOptPass();   /* ★194c：纳入 align（覆盖所有 return 分支） */
       if (o) o.textContent = r;
       try { if (window.__EGD_SNAP__) window.__EGD_SNAP__.save('p22',
         {amp:P22_AMP, p:P22_P, envS:P22_ENVS, txt:r}); } catch (e){}   /* ★ 补丁178 */
@@ -5462,6 +5551,7 @@ function drawEggQ(cvArg){
       var r = p27Opt();
       push();
       var o = document.getElementById('eggP27Out');
+      if (EGG_ALIGN_OPT) r += alignOptPass();   /* ★194c：纳入 align（覆盖所有 return 分支） */
       if (o) o.textContent = r;
       try { if (window.__EGD_SNAP__) window.__EGD_SNAP__.save('p27',
         {amp:P27_AMP, p:P27_P, sh:P27_SH, eq0:P27_EQ0, envS:P27_ENVS, txt:r}); } catch (e){}   /* ★ 补丁178 */   /* ★ 补丁152 */
@@ -5968,6 +6058,7 @@ function eggTune(){
           + '<b style="color:#5a6b80">下盘 b₂ '+r.b2.toFixed(3)+' · k₂ '+r.k2.toFixed(3)
             + (locked ? ('（固定·' + (window.KB4[window.GKEY]||{n:'φ'}).n + '）') : '') + '</b> · a '+r.a.toFixed(2)+'<br>'
           + '<b style="color:#7a5b9a">sin 相位 '+r.shift.toFixed(0)+'°'+(Math.abs(r.shift-90)<1e-6?'（=cos）':'')+(r.shiftFix?'（固定当前值）':'')+'</b><br>'
+          + alignOptPass()
           + '<b style="color:#1c7a3e">入口 '+r.c.en.toFixed(3)+' mm（≤'+r.enMax.toFixed(2)+' ✓）→ 出口 '+r.c.ex.toFixed(3)
             + ' mm（>1.00 ✓）· 收敛度 '+r.c.ratio.toFixed(2)+'</b><br>'
           + '<b style="color:#2e8b57">蓝绿不自交 ✓（a '+r.a.toFixed(3)+' ≥ need '
@@ -6268,7 +6359,8 @@ function costKey(){
   return [P.r0,P.NR,P.arm,P.H,P.b0,P.b1,P.k0,P.k1,P.muB,P.muA,P.q,P.bowl,P.taper,
           P.rho,P.gap,P.dual,P.Dmm,P.tAu,P.tAg,P.priceAu,P.priceAg,
           P.matUp,P.matDn,P.priceUp,P.priceDn,
-          P.mid,P.e1h,P.e2h,P.share,P.rnd,P.e2w,P.opC].join(',');
+          P.mid,P.e1h,P.e2h,P.share,P.rnd,P.e2w,P.opC,
+          (EGG_PH_LOCK?EGG_PH_ALIGN:-1)].join(',');   /* ★194：相位进缓存 key */
 }
 function costIsStale(){ return !COST || COST_KEY !== costKey(); }
 var AREA_CACHE = {key: '', A: 0};
@@ -6812,7 +6904,7 @@ function optApply(){
   if (c.clr < OPT_MARGIN && !cross) bad.push('通道缝 ' + c.clr.toFixed(2) + ' mm 低于 ' + OPT_MARGIN.toFixed(2));
   if (P.armLock && P.arm === 0) bad.push('N_arm=0 同心环：反向≡同向、Q≈0（泵不动水），评分只按电荷与净空');
   d.innerHTML =
-    (cross ? '<b style="color:#b03021">✗ 该解互穿</b>' : '<b style="color:#1c7a3e">✓ 已应用</b>') +
+    alignOptPass() + (cross ? '<b style="color:#b03021">✗ 该解互穿</b>' : '<b style="color:#1c7a3e">✓ 已应用</b>') +
     '　综合 ' + (100*r.s).toFixed(1) + ' / 100' +
     '（流量 ' + (100*r.sQ).toFixed(0) + ' 分 · 电荷 ' + (100*r.sE).toFixed(0) + ' 分）<br>' +
     'H=' + P.H.toFixed(2) + '　N_R=' + P.NR + '　N_arm=' + P.arm +
@@ -8466,6 +8558,27 @@ var ALGO9_AX4 = [
   {k:'clean', t:'无交叉',   u:'交叉越少越高'}
 ];
 
+/* ★ 补丁193：出口缝自动调优 —— 固定算法参数只调 H，二分使 ex=0.8mm。
+   exmm ∝ H 已由 CDP 实测（probe_exitgap.mjs 九档全线性），故二分必收敛。 */
+var ALGO9_FIX = {P22_LO:0.5,P22_T:14,P22_B:5/3,P22_K:2/3,P22_M:2/3,P22_N:6,
+                 P22_AMP:'pow',P22_P:1,P22_ENVS:1,
+                 P27_LO:2.1,P27_T:20,P27_N:9,P27_M:2/3,
+                 P27_AMP:'off',P27_P:1,P27_SH:0,P27_ENVS:1};
+var ALGO9_EX_TARGET = 0.80;
+function algo9ExitMM(){
+  try{ profSync(); var n=PROF_N; return (PROF_UP[n-1]-PROF_DN[n-1])*(P.Dmm/2); }
+  catch(e){ return NaN; }
+}
+function algo9TuneH(){
+  var lo=0.01, hi=1.5, it, mid, e;
+  P.H=hi; e=algo9ExitMM();
+  if(!(e>ALGO9_EX_TARGET)) return {h:hi, ex:isFinite(e)?e:0, ok:false};
+  for(it=0; it<26; it++){ mid=(lo+hi)/2; P.H=mid; e=algo9ExitMM();
+    if(!isFinite(e) || e<ALGO9_EX_TARGET) lo=mid; else hi=mid; }
+  P.H=(lo+hi)/2; e=algo9ExitMM();
+  return {h:P.H, ex:isFinite(e)?e:0, ok:(e>0)};
+}
+
 /* 保存/恢复全部会被横比改动的状态 —— 绝不污染老师当前面板 */
 function algo9Grab(){
   var ks=['EGG_VIEW','EGG_ELL','EGG_MIX','EQQ_BT','EQQ_KT','EQQ_BS','EQQ_KS','EQQ_A','EQQ_D','EQQ_SHIFT',
@@ -8498,6 +8611,8 @@ function algo9Measure(){
       a=ALGO9[i];
       try{ document.querySelector('#eggView button[data-v="'+a.k+'"]').click(); }catch(e){}
       for(k in ALGO9_BASE) P[k]=ALGO9_BASE[k];
+      for(k in ALGO9_FIX)  P[k]=ALGO9_FIX[k];        /* ★ 193：算法参数钉死，只留 H 一档 */
+      var tune=algo9TuneH();                          /* ★ 193：二分 H → 出口缝 0.8mm */
       try{ profSync(); }catch(e){}
       var c=null,m=null;
       try{ c=cellPerf(false); m=evaMetrics(c); }catch(e){}
@@ -8520,7 +8635,8 @@ function algo9Measure(){
       }catch(e){}
       var mm = m ? JSON.parse(JSON.stringify(m)) : null;
       if(mm) mm.clr = c ? c.clr : 0;               /* evaNormalize 的否决口径要它 */
-      rows.push({n:a.n, k:a.k, m:mm, mor:mor, s:{}, s4:{}, score:0, score4:0});
+      rows.push({n:a.n, k:a.k, m:mm, mor:mor, s:{}, s4:{}, score:0, score4:0,
+                 tune:tune});
     }
   } finally { algo9Put(sv); }
   return rows;
@@ -8586,7 +8702,7 @@ function algo9Table(list){
   var host=document.getElementById('tblAlgo9'); if(!host)return;
   var s=list.slice().sort(function(a,b){return b.score-a.score;});
   var h='<table class="evt"><tr><th>算法</th><th>七尺综合</th><th>电荷 P (mW)</th><th>安全缝 (mm)</th>'+
-        '<th>对称</th><th>收敛 en/ex</th><th>出口缝 (mm)</th><th>无交叉</th><th>形态综合</th></tr>';
+        '<th>对称</th><th>收敛 en/ex</th><th>出口缝 (mm)</th><th>调优H</th><th>无交叉</th><th>形态综合</th></tr>';
   s.forEach(function(r){
     var bad=r.m && r.m.clr<=0, warn=r.m && r.m.clr>0 && r.m.clr<0.8;
     h+='<tr'+(bad?' class="bad"':'')+'><td>'+r.n+'</td>'+
@@ -8595,7 +8711,8 @@ function algo9Table(list){
        '<td>'+(r.m?r.m.saf.toFixed(2):'—')+(warn?' <span style="color:#b03021">⚠</span>':'')+'</td>'+
        '<td>'+r.mor.sym.toFixed(3)+'</td>'+
        '<td>'+(isFinite(r.mor.conv)?r.mor.conv.toFixed(2):'—')+'</td>'+
-       '<td>'+r.mor.exmm.toFixed(3)+'</td>'+
+       '<td>'+r.mor.exmm.toFixed(3)+(r.mor.exmm<=0?' <b style="color:#b03021">✗</b>':' <span style="color:#1c7a3e">✓</span>')+'</td>'+
+       '<td>'+(r.tune?r.tune.h.toFixed(4):'—')+(r.tune&&!r.tune.ok?' ⚠':'')+'</td>'+
        '<td>'+r.mor.clean+'</td>'+
        '<td><b>'+r.score4.toFixed(1)+'</b></td></tr>';
   });
@@ -8616,7 +8733,7 @@ function algo9Go(){
       algo9Legend('lgAlgo7', rows, ALGO9_COL, 'score');
       algo9Legend('lgAlgo4', rows, ALGO9_COL, 'score4');
       algo9Table(rows);
-      if(note) note.innerHTML='九算法横比完成 · 工况锁定 D=180 / r₀=0.18 / arm=4 / opC=1（已恢复你的原视图与参数）';
+      if(note) note.innerHTML='九算法横比完成 · 每档二分 H 使出口缝=0.80mm（调优H见列）· D=180 锁定，已恢复你的原视图与参数';
     }catch(e){
       if(note) note.innerHTML='<span style="color:#b03021">九算法对比失败：'+e.message+'</span>';
     }
@@ -8710,6 +8827,13 @@ if(document.getElementById('btnAlgRadar')){
       var r = q.r;
       EQQ_BT=r.b1; EQQ_KT=r.k1; EQQ_BS=r.b2; EQQ_KS=r.k2; EQQ_A=r.a;
       if (typeof r.shift==='number') EQQ_SHIFT=r.shift;
+      /* ★194：相位对齐随预设恢复 */
+      if (typeof r.phLock==='boolean') EGG_PH_LOCK=r.phLock;
+      if (typeof r.phAlign==='number'){ EGG_PH_ALIGN=r.phAlign;
+        var _pa=document.getElementById('eggPhAlign'), _pv=document.getElementById('eggPhAlignv'), _pl=document.getElementById('eggPhLock');
+        if(_pa)_pa.value=EGG_PH_ALIGN; if(_pv)_pv.textContent=EGG_PH_ALIGN+'°'; if(_pl)_pl.checked=EGG_PH_LOCK;
+        var _ph=document.getElementById('eggPhHint'); if(_ph)_ph.textContent=EGG_PH_LOCK?('已锁定 · '+EGG_PH_ALIGN+'°'):'未锁定 · 原生错相';
+      }
       setR2('eggQB',r.b1,3); setR2('eggQK',r.k1,3);
       setR2('eggSB',r.b2,3); setR2('eggSK',r.k2,3); setR2('eggA',r.a,2);
       if (typeof r.shift==='number') setR2('eggShift',r.shift,0);
