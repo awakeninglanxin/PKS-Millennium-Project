@@ -286,6 +286,7 @@ h2.foldable.open .ftag::before{content:'▾ ';}
 .expbox .exhead{display:flex;align-items:center;gap:6px;padding:3px 8px;cursor:pointer;
  border-bottom:1px solid #eef1f6;user-select:none}
 .expbox .exhead:hover{background:#f2f7ff}
+.expbox .exfold{margin-left:auto;font-weight:700;color:#7d8a98;font-size:13px;line-height:1;user-select:none}
 .expbox .ext{font-weight:700;color:#14663a}
 .expbox .exsub{font-weight:400;color:#8b97a6;font-size:10.4px}
 .expbox .exbody{padding:5px 8px 6px}
@@ -483,7 +484,7 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
     <canvas id="gl"></canvas>
     <div class="costbox" id="costBox"></div>
     <div class="expbox" id="expBox">
-      <div class="exhead" id="expHead"><span class="ext">⬇ 导出 3D 文件</span><span class="exsub">obj / stl / dxf</span></div>
+      <div class="exhead" id="expHead"><span class="ext">⬇ 导出 3D 文件</span><span class="exsub">obj / stl / dxf</span><span class="exfold" id="expFold" title="收起 / 展开">−</span></div>
       <div class="exbody">
         <div class="exrow"><span class="exlbl">格式</span><span class="exseg" id="expFmt">
           <button type="button" data-f="obj" class="on">OBJ</button>
@@ -1058,7 +1059,7 @@ CGD = 一族可证伪的场；EGD = <b>把 22 号那条母线的"不对称"变�
 <h2>九 · 本次改动</h2>
 <div class="card">
 <div class="kv" id="kv3">
-<b style="color:#2f6fb5">版本对齐 205（2026-12-12）· 新增两套椭圆骨架算法（m=n 直锥斜切）</b><br>
+<b style="color:#2f6fb5">版本对齐 206（2026-12-12）· 新增两套椭圆骨架算法（m=n 直锥斜切）</b><br>
 <i>基线</i><b>本页＝22 号蛋经线 × CGD 相位场；Rhino 同式见 33_双波纹盘_EGD蛋对偶相位场.py</b><br>
 <i>新增</i><b>补丁188：22_/27_ 各加一套「椭圆」骨架 —— 蛋来自 m=1/n 双曲锥斜切，椭圆来自 m=n 直锥斜切；x=sin t/b、y=Hₑ(1/2−m−cos t/2)，两极严格对称，与蛋档同一 (b,k,m) 可直接对照。按钮 22_ 外乘(椭圆) / 27_ 内化(椭圆)。</b><br>
 <li><b>补丁189 · 跨族混配（新增 4 档）</b>：混绿(蛋/椭)＝上盘 22_绿线 y(t)·amp ＋ 下盘 27_绿线 B(t)；混蓝(蛋/椭)＝上盘 22_蓝线 x(t)·amp ＋ 下盘 27_蓝线 A(t)。两族各按自己的 t 行程在同一 ρ 取样，比例尺沿用 p27「全程最大缝宽→H」，波形与交叉位置原样保留；2D 实线=上盘、虚线=下盘，交叉如实标注为方案固有性质。</li>
@@ -4303,9 +4304,9 @@ canvas.addEventListener('pointerdown', function(e){
 canvas.addEventListener('pointermove', function(e){
   if (pan){
     /* 补丁145：平移量改存屏幕像素位移（右/下为正），在 applyCam 里用相机 right/up 变换。
-       这样不管相机转到哪个 az，都是「鼠标往哪拖、图形往哪走」，不再镜像。 */
+       补丁206：Y 分量取反——老师实测原「下拖⇒图形上移」违反直觉，改为下拖⇒图形下移。 */
     view.panX = (pan.px || 0) + (e.clientX - pan.x);
-    view.panY = (pan.py || 0) + (e.clientY - pan.y);
+    view.panY = (pan.py || 0) - (e.clientY - pan.y);   /* ★206：下拖⇒图形下移 */
     applyCam(); draw(); return;
   }
   if (!drag) return;
@@ -5151,6 +5152,9 @@ function drawEggQ(cvArg){
       if (ar) ar.style.display = avis;
       if (or_) or_.style.display = avis;
       drawEgg();
+      /* ★206c：切视图后刷新两族面板读数（收敛率/收窄/缝宽），清掉加载时 q 档留下的旧值。 */
+      try { syncP22Geo(); } catch (e){}
+      try { syncP27(); } catch (e){}
       if (PROF_ON) rebuild();
     });
   }
@@ -5482,7 +5486,7 @@ function drawEggQ(cvArg){
     }
     e = document.getElementById('eggP22Conv');
     if (e){
-      var cr = convRateCur();
+      var cr = convRate('p22');   /* ★206b：面板固定读本族，不看当前 EGG_VIEW */
       e.textContent = '收敛率 ' + (isFinite(cr.rate) ? cr.rate.toFixed(2)+'×' : '—') +
         '（入口 ' + (isFinite(cr.in)?cr.in.toFixed(2):'—') + ' / 出口 ' +
         (isFinite(cr.out)?cr.out.toFixed(2):'—') + ' mm）';
@@ -5513,6 +5517,9 @@ function drawEggQ(cvArg){
     if (!bv) return;
     P22_AMP = bv.getAttribute('data-a') || 'pow';
     if (typeof P22_ENVS === 'number') P22_ENVS = 1;   /* ★ 补丁178b：切档回原包络 */
+    /* ★206：切换 amp 档自动套用该档内置最优（p/SH/t0/κ/s 全含），再允许手动改滑条覆盖。 */
+    var _b22 = window.__EGD_BEST__ && window.__EGD_BEST__.p22[P22_AMP];
+    if (_b22){ P22_P=_b22.p; P22_SH=_b22.sh; P22_EQ0=_b22.eq0; P22_EK=_b22.ek; P22_ENVS=_b22.envS; }
     syncP22Geo(); drawEgg(); profSync();
   });
   /* 27_ 内化的控件：n 定 t_min 与量程；m 是 B(t) 里 T₁ 的系数；
@@ -5558,7 +5565,7 @@ function drawEggQ(cvArg){
       : (Math.abs(r1.narrow) > 999 ? '>999' : Math.abs(r1.narrow).toFixed(2))) + '×';
     e = document.getElementById('eggP27Conv');
     if (e){
-      var cr7 = convRateCur();
+      var cr7 = convRate('p27');  /* ★206b：面板固定读本族，不看当前 EGG_VIEW */
       e.textContent = '收敛率 ' + (isFinite(cr7.rate) ? cr7.rate.toFixed(2)+'×' : '—') +
         '（入口 ' + (isFinite(cr7.in)?cr7.in.toFixed(2):'—') + ' / 出口 ' +
         (isFinite(cr7.out)?cr7.out.toFixed(2):'—') + ' mm）';
@@ -5636,6 +5643,9 @@ function drawEggQ(cvArg){
       if (!bv) return;
       P27_AMP = bv.getAttribute('data-a') || 'off';
       if (typeof P27_ENVS === 'number') P27_ENVS = 1;   /* ★ 补丁178b：切档回原包络 */
+      /* ★206：切换 amp 档自动套用该档内置最优（p/SH/t0/s 全含）。¼弧不接。 */
+      var _b27 = window.__EGD_BEST__ && window.__EGD_BEST__.p27[P27_AMP];
+      if (_b27){ P27_P=_b27.p; P27_SH=_b27.sh; P27_EQ0=_b27.eq0; P27_ENVS=_b27.envS; }
       push();
     });
   /* 补丁139 v2：全局 N_arm(#s_arm) ⇄ 蛋形独立臂数(#eggEarm) 双向联动。
@@ -5679,7 +5689,7 @@ function drawEggQ(cvArg){
       if (EGG_ALIGN_OPT) r += alignOptPass();   /* ★194c：纳入 align（覆盖所有 return 分支） */
       if (o) o.textContent = r;
       try { if (window.__EGD_SNAP__) window.__EGD_SNAP__.save('p22',
-        {amp:P22_AMP, p:P22_P, envS:P22_ENVS, txt:r}); } catch (e){}   /* ★ 补丁178 */
+        {amp:P22_AMP, p:P22_P, sh:P22_SH, eq0:P22_EQ0, ek:P22_EK, envS:P22_ENVS, txt:r}); } catch (e){}   /* ★ 补丁178 */
       var st = document.getElementById('eggP22St');
       if (st){ var mm = r.match(/最小缝 ([0-9.]+)/);
         if (mm){ st.textContent = '最小缝 '+mm[1];
@@ -8979,8 +8989,31 @@ if(document.getElementById('btnAlgRadar')){
      无快照时用师示 2026-12-11 截图那组结果作内置默认（不是重新计算出来的）。 */
   (function(){
     var KEY = 'egd_tune_v1';
+    /* ★206：各 amp 档内置最优，2026-12-13 CDP 实跑 p22Opt()/p27Opt() 取得（零异常）。
+       pow/exp = p/SH 联搜；eqvol = t0/SH 联搜；eqana = κ/t0（SH 内化无效）；新三档 = s/SH 联搜。 */
+    window.__EGD_BEST__ = {
+      p22:{
+        pow:  {p:1.45, sh:0.50, eq0:1.445, ek:0.72, envS:1},
+        exp:  {p:0.40, sh:8.00, eq0:1.445, ek:0.72, envS:1},
+        eqvol:{p:1,    sh:0,    eq0:1.60,  ek:0.72, envS:1},
+        eqana:{p:1,    sh:0,    eq0:1.58,  ek:0.35, envS:1},
+        oct:  {p:1,    sh:2.00, eq0:1.58,  ek:0.35, envS:0.888},
+        hyp:  {p:1,    sh:4.50, eq0:1.58,  ek:0.35, envS:0.818},
+        step: {p:1,    sh:1.50, eq0:1.58,  ek:0.35, envS:1.874}
+      },
+      p27:{
+        off:  {p:1,    sh:6.89, eq0:3.17,  envS:1},
+        pow:  {p:1.55, sh:8.00, eq0:3.17,  envS:1},
+        exp:  {p:0.25, sh:7.00, eq0:3.17,  envS:1},
+        eqvol:{p:1,    sh:7.00, eq0:19.10, envS:1},
+        eqana:{p:1,    sh:7.00, eq0:3.44,  envS:1},
+        oct:  {p:1,    sh:7.00, eq0:3.44,  envS:0.392},
+        hyp:  {p:1,    sh:6.50, eq0:3.44,  envS:1.164},
+        step: {p:1,    sh:7.00, eq0:3.44,  envS:1.587}
+      }
+    };
     var DEFAULT = {
-      v:1, t:0, builtin:true,
+      v:2, t:0, builtin:true,
       q:{ r:{ok:true, b1:1.400, k1:0.470,
               b2:(1+Math.sqrt(5))/2, k2:(Math.sqrt(5)-1)/2,
               a:1.220, shift:240, need:1.209, enMin:8, enMax:14,
@@ -8992,11 +9025,14 @@ if(document.getElementById('btnAlgRadar')){
              + '<b style="color:#1c7a3e">入口 13.548 mm（≤14.00 ✓）→ 出口 1.040 mm（>1.00 ✓）· 收敛度 13.03</b><br>'
              + '<b style="color:#2e8b57">蓝绿不自交 ✓（a 1.220 ≥ need 1.209）</b>',
           title:'内置默认：师示 2026-12-11 截图那组寻优结果（非本次重新计算）。' },
-      p22:null, p27:null
+      p22:{amp:'pow', p:1.45, sh:0.50, eq0:1.445, ek:0.72, envS:1,
+           txt:'内置最优：幂律 p=1.45 · 间距 SH=0.50 · 水路缝 1.06mm（p/SH 联搜 · 2026-12-13 实算）'},
+      p27:{amp:'pow', p:1.55, sh:8.00, eq0:3.17, envS:1,
+           txt:'内置最优：幂律 p=1.55 · 间距 SH=8.00 · 水路缝 1.01mm（p/SH 联搜 · 2026-12-13 实算）'}
     };
     function load(){
       try { var x = localStorage.getItem(KEY); if (x){ var o = JSON.parse(x);
-        if (o && o.v===1 && o.q) return o; } } catch (e){}
+        if (o && o.v===2 && o.q) return o; } } catch (e){}
       return null;
     }
     window.__EGD_SNAP__ = {
@@ -9004,7 +9040,7 @@ if(document.getElementById('btnAlgRadar')){
       load: load,
       save: function(part, val){
         var o = load() || JSON.parse(JSON.stringify(DEFAULT));
-        o[part] = val; o.v = 1; o.t = Date.now(); o.builtin = false;
+        o[part] = val; o.v = 2; o.t = Date.now(); o.builtin = false;
         try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e){}
       }
     };
@@ -9048,6 +9084,9 @@ if(document.getElementById('btnAlgRadar')){
     function applyP22(s){
       if (!s) return;
       P22_AMP=s.amp; P22_P=s.p;
+      if (typeof s.sh === 'number') P22_SH = s.sh;        /* ★206：SH 入存档 */
+      if (typeof s.eq0 === 'number') P22_EQ0 = s.eq0;     /* ★206：起点 t0 入存档 */
+      if (typeof s.ek === 'number') P22_EK = s.ek;        /* ★206：解析式 κ 入存档 */
       if (typeof s.envS === 'number' && s.envS > 0) P22_ENVS = s.envS;   /* ★ 补丁178 */
       var o=document.getElementById('eggP22Out'); if (o && s.txt) o.textContent=s.txt;
       var ab=document.getElementById('eggP22A');
@@ -9092,7 +9131,8 @@ if(document.getElementById('btnAlgRadar')){
 
   /* 折叠（状态存 class，innerHTML 不重建） */
   var head = document.getElementById('expHead');
-  if (head) head.addEventListener('click', function(){ box.classList.toggle('collapsed'); });
+  var fold=document.getElementById('expFold');
+  if (head) head.addEventListener('click', function(){ var c=box.classList.toggle('collapsed'); if(fold)fold.textContent=c?'+':'−'; });
 
   var fseg = document.getElementById('expFmt'), sseg = document.getElementById('expScope');
   if (fseg) fseg.addEventListener('click', function(ev){

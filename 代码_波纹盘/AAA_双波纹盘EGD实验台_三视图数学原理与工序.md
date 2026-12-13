@@ -381,4 +381,16 @@ PROF_RU/RD[i] = i/(n−1)
 - **p205 三项修复（CDP 实证）**：① `egapMM` 的 `n` 原来只在刷新 min 时 +1，eqvol 联搜后端点把剖面推成单调 ⇒ n=1<8 误判 NaN；改为每个正缝都计数。② p22 eqvol 联搜 `setSH204(v)` 补 `P22_SH=v`，让 `p22AmpEq` 吃当前 SH（原来吃旧值）。③ 寻优文案按档精确：`p/SH`（pow/exp）、`t₀/SH`（eqvol）、`κ/t₀·SH内化无效`（eqana）。
 - **验收（磁盘实读 + CDP）**：产物 **{BYTES:,} B / {LINES:,} 行**；幂等重生成 md5 一致；6 段 script `node --check` 全 PASS；`FIRST_EXC=TOTAL_EXC=0`，PROF 非有限值 0。收敛率随 SH 真变（p27 7.15→4.15×）、随 t₀ 真变（eq0 5→12 时 5.07→23.95×）；单调剖面 `egapMM` 由 NaN 变 1.64；p27/p22 eqvol 寻优后 gap 有限（1.64/1.89mm）；¼弧 p22/p27 面板均 `none`、几何不受影响。截图 `p205_cvEgg.png` 真看右栏两行收敛率完整可见。
 
-<!-- 同步至补丁205 2026-12-13 -->
+<!-- 同步至补丁206 2026-12-13 -->
+
+
+### 补丁206 · 打开即最佳 / 导出面板收起 / 3D 拖动方向（2026-12-13）
+
+- **老师三条请求**：① 网页打开后每一种方案自动出现算好的最优（兼顾 p/SH/t₀）；② 导出 3D 面板右上角点「−」可收起；③ 3D 视图 Shift+右键**往下拖，图形往上挪**要改成往下挪。
+- **① 打开即最佳**：页面本有 `__EGD_SNAP__` 快照机制（`run()` 加载 `DEFAULT.q/p22/p27` 再 apply），但 `DEFAULT.p22/p27=null` ⇒ 非¼弧打开是出厂默认。本补丁把 p22/p27 内置最优写进 `DEFAULT`。最优值来自 **CDP 实跑 `p22Opt()`/`p27Opt()` 各 amp 档（p22 七档 + p27 八档 = 15 组，零异常）**，不是手写编造（SOUL A4/A6）。新增 `window.__EGD_BEST__` 各档最优表（pow/exp = p×SH；eqvol = t₀×SH；eqana = κ×t₀、SH 内化无效；oct/hyp/step = s×SH），**切换 amp 档自动套用该档最优**，之后仍可手动改滑条覆盖。
+- **快照版本 v1→v2**：旧存档失效，否则会盖掉内置最优；本次点寻优后新快照 v2 正常保存。`applyP22`/`save('p22')` 补 `sh/eq0/ek` 字段（原来只存 amp/p/envS，SH 与起点会丢）。¼弧 q 档完全不接（底层 `eggPt/EQQ_SHIFT` 生成原理不同，SOUL A12/A15）。
+- **② 导出面板收起**：`exhead` 右上角加 `−`/`+`（`id=expFold`），原有 `box.classList.toggle('collapsed')` 机制保留，只同步符号；截图真看展开态格式/范围/一键导出齐全、收起态只剩标题栏与 `+`。
+- **③ 3D 拖动方向**：根因在 `applyCam` —— iso 俯视时 up 向量 `Uy=fz·sin az+fx·cos az = −cos(el) < 0`，`panY` 随 `clientY` 增大 ⇒ 相机沿 up 下移 ⇒ 图形上移。反转 `panY` 的 dy 符号（`(pan.py)−(clientY−pan.y)`）后实测：下拖 80px，`panY 0→−80`、`cameraP.y 1.95→2.46`（相机上移 ⇒ 图形下移），方向正确；水平方向不动。
+- **206b/c（截图真看发现）**：切到 p27 后画布右栏收敛率正确（8.56×）但参数面板 DOM 停在旧值（1.83×）。根因 `convRateCur()` 按【当前 EGG_VIEW】选族，加载时是 q 档⇒NaN 定格，切视图回调又不刷 DOM。206b 让两个面板**固定读本族**（`eggP22Conv`→`convRate('p22')`、`eggP27Conv`→`convRate('p27')`）；206c 在视图切换回调 `drawEgg()` 后刷新两族读数。复验 DOM 与画布一致（8.68×，入口 10.50/出口 1.21 mm）。
+- **验收（磁盘实读 + CDP + 截图）**：产物 **{BYTES:,} B / {LINES:,} 行**；幂等重生成 md5 `77f0971...` 一致；6 段 script `node --check` 全 PASS；`FIRST_EXC=TOTAL_EXC=0`、非有限值 0。打开即最佳 `p22 p=1.45/SH=0.5`、`p27 p=1.55/SH=8`；amp 切换 `p22 exp→p0.40/SH8`、`p27 eqvol→SH7/eq0=19.1`；旧 v1 存档被忽略、新 v2 存档恢复；¼弧两面板 `none`、`EQQ_BS` 正常。
+
