@@ -316,7 +316,14 @@ python _gen_egd_page.py                # 生成器用相对路径读 BASE，必�
 - **p205**：新增收敛率读数 `convRate`（入口靠轴前10%/出口盘缘后10%，×R=mm，rate=入口/出口）；p22/p27 面板与 2D 右栏显示两行。修 `egapMM` 假 NaN、p22 eqvol SH 同步、寻优文案按档精度。
 - **当前交付**：**{BYTES:,} B / {LINES:,} 行**（磁盘实读，`count(chr(10))+1` 口径）；幂等重生成 md5 `7177b0c2ae038f3013815e6a73fa7412`；CDP 零异常、零 NaN。
 
-<!-- 同步至补丁209 2026-12-13 -->
+<!-- 同步至补丁210 2026-12-13 -->
+- **补丁209**：align 第二改法 factor（只给三角因式加相位、bb/amp 原 t），做成 UI 下拉可切换。
+- **补丁210（师示「1+2 都做，¼弧仍不接」）**：
+  - 改动1 `alignOptPass` 扫角评分链 `gapMinBoth()→eggUV()`：factor 档 v 的分母 `b+Rv` 用原 ph，
+    只让 sin 因式带 δ；δ=0 时两分支逐位相等，默认行为不变。
+  - 改动2 `p27Opt` 原式档评分：align≠0 且 LOCK 时，factor 用 `_T[2sin(t+δ)/(bb+r3)−off]`（椭圆用 sin/bb），
+    shift 用 `p27sec(t+δ).a`；量纲为「几何缝、无 amp/无 SH」与 p27sec 原式一致。
+  - ¼弧隔离：`PROF_SRC==='q'` 不进 p27Opt；eggUV 改动仅 egg 档且 LOCK 时非零。
 
 
 ### 补丁209 · 新增对齐角因式相位法（2026-12-13）

@@ -381,7 +381,12 @@ PROF_RU/RD[i] = i/(n−1)
 - **p205 三项修复（CDP 实证）**：① `egapMM` 的 `n` 原来只在刷新 min 时 +1，eqvol 联搜后端点把剖面推成单调 ⇒ n=1<8 误判 NaN；改为每个正缝都计数。② p22 eqvol 联搜 `setSH204(v)` 补 `P22_SH=v`，让 `p22AmpEq` 吃当前 SH（原来吃旧值）。③ 寻优文案按档精确：`p/SH`（pow/exp）、`t₀/SH`（eqvol）、`κ/t₀·SH内化无效`（eqana）。
 - **验收（磁盘实读 + CDP）**：产物 **{BYTES:,} B / {LINES:,} 行**；幂等重生成 md5 一致；6 段 script `node --check` 全 PASS；`FIRST_EXC=TOTAL_EXC=0`，PROF 非有限值 0。收敛率随 SH 真变（p27 7.15→4.15×）、随 t₀ 真变（eq0 5→12 时 5.07→23.95×）；单调剖面 `egapMM` 由 NaN 变 1.64；p27/p22 eqvol 寻优后 gap 有限（1.64/1.89mm）；¼弧 p22/p27 面板均 `none`、几何不受影响。截图 `p205_cvEgg.png` 真看右栏两行收敛率完整可见。
 
-<!-- 同步至补丁209 2026-12-13 -->
+<!-- 同步至补丁210 2026-12-13 -->
+- **视图→剖面同源**：¼弧走 egg86Bus/eggPt；其余 8 档走 `profBuildP22/P27/Mix`，`PROF_SRC` 决定源。
+- **★210 寻优相位同源**：align 两种改法（shift 整条 t+δ / factor 因式 sin(t+δ)）现在都进寻优评分——
+  `eggUV` 的 v 分母在 factor 档改用原 ph（非三角项不挪），与剖面链 `p27secDnFactor` 同语义；
+  `p27Opt` 原式档评分 `q.a` 按 mode 注入下盘（factor=sin/cos(t+δ)、bb/r3 原 t；shift=整体 t+δ），
+  上盘 q.b 不动。¼弧 `PROF_SRC==='q'` 全程不接。
 
 
 ### 补丁209 · 对齐角 align 第二改法（因式相位，可选项）

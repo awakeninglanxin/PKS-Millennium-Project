@@ -1078,7 +1078,7 @@ CGD = 一族可证伪的场；EGD = <b>把 22 号那条母线的"不对称"变�
 <h2>九 · 本次改动</h2>
 <div class="card">
 <div class="kv" id="kv3">
-<b style="color:#2f6fb5">版本对齐 209（2026-12-12）· 新增两套椭圆骨架算法（m=n 直锥斜切）</b><br>
+<b style="color:#2f6fb5">版本对齐 210（2026-12-12）· 新增两套椭圆骨架算法（m=n 直锥斜切）</b><br>
 <i>基线</i><b>本页＝22 号蛋经线 × CGD 相位场；Rhino 同式见 33_双波纹盘_EGD蛋对偶相位场.py</b><br>
 <i>新增</i><b>补丁188：22_/27_ 各加一套「椭圆」骨架 —— 蛋来自 m=1/n 双曲锥斜切，椭圆来自 m=n 直锥斜切；x=sin t/b、y=Hₑ(1/2−m−cos t/2)，两极严格对称，与蛋档同一 (b,k,m) 可直接对照。按钮 22_ 外乘(椭圆) / 27_ 内化(椭圆)。</b><br>
 <li><b>补丁189 · 跨族混配（新增 4 档）</b>：混绿(蛋/椭)＝上盘 22_绿线 y(t)·amp ＋ 下盘 27_绿线 B(t)；混蓝(蛋/椭)＝上盘 22_蓝线 x(t)·amp ＋ 下盘 27_蓝线 A(t)。两族各按自己的 t 行程在同一 ρ 取样，比例尺沿用 p27「全程最大缝宽→H」，波形与交叉位置原样保留；2D 实线=上盘、虚线=下盘，交叉如实标注为方案固有性质。</li>
@@ -1980,7 +1980,12 @@ function eggUV(rho, ph){
   if (P.dual !== 'egg') return planeUV(rho, ph);
   var e = eggAt(rho), b = e.b, k = e.k, ref = eggRef();
   var pv = ph + phShiftV(b, k);                                  /* ★194：替换 v 相位变量 */
-  var Rv = Math.sqrt(Math.max(0, b*b - 4*k*Math.cos(pv)));       /* ★194：分母同步用 pv */
+  /* ★210：align 寻优评分跟随改法。shift=分母同步用 pv（整条平移）；
+     factor=只给 sin 因式加 δ，分母 b+Rv 用原 ph —— 与剖面链 p27secDnFactor 同语义。
+     δ=0 时两分支逐位相等，默认行为不变。 */
+  var Rv = (EGG_ALIGN_MODE === 'factor')
+         ? Math.sqrt(Math.max(0, b*b - 4*k*Math.cos(ph)))        /* ★210 非三角项用原 ph */
+         : Math.sqrt(Math.max(0, b*b - 4*k*Math.cos(pv)));       /* ★194 原行为 */
   var R  = Math.sqrt(Math.max(0, b*b - 4*k*Math.cos(ph)));       /* u 保持原 ph */
   return {u: (R - eggMeanR(k, b)) / ref.S, v: 2*Math.sin(pv)/(b + Rv) / ref.A, R: R, b: b, k: k};
 }
@@ -2582,6 +2587,35 @@ function p27Opt(){
     ts.push(t);
     q = (cur === 'eqana') ? p27secE(t) : p27sec(t, P27_N, P27_M);   /* ★ 补丁173：原式缝宽(g 不含 amp，amp 在 tryAmp 里乘)；eqana 已内化 */
     if (!q){ g.push(NaN); continue; }
+    /* ★210：原式档寻优评分把 align 按当前改法注入下盘（上盘 q.b 不动）。
+       仅原式档(cur≠eqana/newAmp)、LOCK、非 q 视图生效；¼弧不进此函数。 */
+    if (cur !== 'eqana' && EGG_PH_LOCK && EGG_PH_ALIGN !== 0){
+      var _bb = (t > 1e-9) ? (2*t/(2*Math.PI*Math.sqrt(t))) : 0, _kk = 1/(2*Math.PI);
+      var _d = geoDnPhase(_bb, _kk);
+      if (_d){
+        /* ★210：g[] 约定「不含 amp、amp 在 tryAmp 里乘」。这里只把下盘几何 a
+           按当前改法注入相位，量纲必须与 p27sec() 原式一致（无 amp/无 SH）。
+           factor: sin/cos 因式用 t+δ、bb/r3 用原 t（同 p27secDnFactor）；
+           shift : 整体 t+δ（同 p27secT 的采样点）。 */
+        var _qa = null;
+        var _off = p27off(P27_N), _T = 2*Math.PI;
+        if (EGG_ALIGN_MODE === 'factor'){
+          if (EGG_ELL){
+            _qa = _T*(Math.sin(t + _d)/_bb - _off);   /* 椭圆：同 p27secDnFactor 的 Av */
+          } else {
+            var _s = _bb*_bb - 4*_kk*Math.cos(t + _d);
+            if (_s > 0){
+              var _r3 = Math.sqrt(_s);
+              _qa = _T*((2*Math.sin(t + _d)/(_bb + _r3)) - _off);
+            }
+          }
+        } else {
+          var _qs = p27sec(t + _d, P27_N, P27_M);
+          if (_qs) _qa = _qs.a;
+        }
+        if (_qa !== null && isFinite(_qa)) q = { a: _qa, b: q.b };
+      }
+    }
     var gv = q.b - q.a;
     g.push(gv); cnt++;
     if (gv < gminRaw) gminRaw = gv;
