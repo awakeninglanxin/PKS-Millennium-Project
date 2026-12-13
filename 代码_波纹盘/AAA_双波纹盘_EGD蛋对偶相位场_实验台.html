@@ -700,6 +700,10 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
           <input id="eggPhAlign" type="range" min="-180" max="180" step="1" value="0">
           <b id="eggPhAlignv">0°</b>
           <label class="ebl" title="勾选后 v 相位按此角度对齐 u；取消则恢复原生错相。"><input type="checkbox" id="eggPhLock" style="width:13px;height:13px;vertical-align:-2px;margin:0 3px 0 8px">锁定相位</label>
+          <select id="eggAlignMode" class="ebl" style="margin-left:6px;font:12px ui-monospace,Menlo,Consolas,monospace" title="★209：整条平移＝下盘取样 t→t+δ（连 bb/amp 一起挪）；因式相位＝只给 sin/cos 加 δ，bb/amp 保留原 t（纯错相、包络不动）。22_ 两法等价。">
+            <option value="shift">整条平移 t+δ</option>
+            <option value="factor">因式相位 sin(t+δ)</option>
+          </select>
           <span id="eggPhHint" style="color:#8794a4;font-size:11px">未锁定 · 原生错相</span>
         </div>
         <div class="ebctl" id="eggAlignOptRow" title="补丁194b：勾上后，三个「一键寻优」会把 align 也作为搜索维度（临时开算子 C，退出恢复）；不勾则寻优完全不考虑 align 相位。">
@@ -1074,7 +1078,7 @@ CGD = 一族可证伪的场；EGD = <b>把 22 号那条母线的"不对称"变�
 <h2>九 · 本次改动</h2>
 <div class="card">
 <div class="kv" id="kv3">
-<b style="color:#2f6fb5">版本对齐 208（2026-12-12）· 新增两套椭圆骨架算法（m=n 直锥斜切）</b><br>
+<b style="color:#2f6fb5">版本对齐 209（2026-12-12）· 新增两套椭圆骨架算法（m=n 直锥斜切）</b><br>
 <i>基线</i><b>本页＝22 号蛋经线 × CGD 相位场；Rhino 同式见 33_双波纹盘_EGD蛋对偶相位场.py</b><br>
 <i>新增</i><b>补丁188：22_/27_ 各加一套「椭圆」骨架 —— 蛋来自 m=1/n 双曲锥斜切，椭圆来自 m=n 直锥斜切；x=sin t/b、y=Hₑ(1/2−m−cos t/2)，两极严格对称，与蛋档同一 (b,k,m) 可直接对照。按钮 22_ 外乘(椭圆) / 27_ 内化(椭圆)。</b><br>
 <li><b>补丁189 · 跨族混配（新增 4 档）</b>：混绿(蛋/椭)＝上盘 22_绿线 y(t)·amp ＋ 下盘 27_绿线 B(t)；混蓝(蛋/椭)＝上盘 22_蓝线 x(t)·amp ＋ 下盘 27_蓝线 A(t)。两族各按自己的 t 行程在同一 ρ 取样，比例尺沿用 p27「全程最大缝宽→H」，波形与交叉位置原样保留；2D 实线=上盘、虚线=下盘，交叉如实标注为方案固有性质。</li>
@@ -1933,6 +1937,8 @@ function phShiftV(b, k){
 
 /* ★ 补丁194b：三寻优共用「纳入 align」通道。默认 EGG_ALIGN_OPT=false ⇒ 不介入。 */
 var EGG_ALIGN_OPT = false;
+/* ★209：对齐角改法 0=整条平移(t→t+δ) / 1=三角因式相位(sin/cos 内加 δ，bb/amp 原 t)。默认 0 保持原行为。 */
+var EGG_ALIGN_MODE = 'shift';
 function alignOptPass(){
   if (!EGG_ALIGN_OPT) return '';
   var sOpC=P.opC, sMid=P.mid, sLock=EGG_PH_LOCK, sAlign=EGG_PH_ALIGN;
@@ -2408,11 +2414,67 @@ function p27secE(t){
      amp 恒正 ⇒ 它只能把交叉按比例缩小，不能把交叉变没有 —— 压交叉只有 SH 一条路。 */
 /* ★200：下盘专用取样 —— a（蓝 A）用平移相位 t+δ，b（绿 B）仍用原 t（绿色不动）。
    δ 按该 t 处内化 (b(t),k(t)) 逐点求，与 p194 eggUV 同口径；未锁定 δ=0 逐位不变。 */
+/* ★209 因式相位法：下盘蓝只给三角因式加 δ，bb(t)/amp(t)/off/t1 全保留原 t。
+   与现法 t→t+δ 的差别就在这些非三角项 —— 现法整条挪，本法则包络不动、纯错相。
+   qUp（上盘绿）恒用原 t，绝不加 δ。 */
+function p27secDnFactor(t, d){
+  if (P27_AMP === 'eqana'){
+    var TA_ = 2*Math.PI, tlo = P27_LO*Math.PI, thi = P27_T*Math.PI;
+    if (tlo < 0) tlo = 0;
+    if (!(thi > tlo+0.2)) thi = tlo+0.2;
+    if (!(t >= 0)) return null;
+    var tR = Math.max(t, 0.05*Math.PI);
+    var bE = 2*Math.sqrt(tR)/TA_, kE = P27_EK*tR/(TA_*TA_);
+    var d0 = bE*bE - 4*kE; if (!(d0>0)) return null;
+    var nEff = Math.max(1/9, Math.min(16/9, P27_N/9));
+    var ss = bE*bE - 4*kE*Math.cos(t*nEff + d); if (!(ss>0)) return null;  /* ★209 δ 只进 cos */
+    var r1 = Math.sqrt(d0), r2 = Math.sqrt(bE*bE+4*kE), r3 = Math.sqrt(ss), sq = Math.sqrt(1+kE*kE);
+    var t1 = -(sq*(r2-r1))/(2*kE);
+    var t2 = (1/(2*sq))*(((kE*kE-1)/kE)*bE + ((kE*kE+1)/kE)*r3)
+           - (bE*(-1+kE*kE)+r1*(1+kE*kE))/(2*kE*sq);
+    var mU = P27_M, qm = kbMz(bE,kE); if (qm && P27_MAUTO) mU = qm.m;
+    var aa = TA_*(2*Math.sin(t*nEff + d)/(bE+r3)), bb2 = TA_*(mU*t1+t2);  /* ★209 δ 只进 sin */
+    var c = (aa+bb2)/2;
+    var t0 = P27_EQ0*Math.PI; if (t0<tlo) t0=tlo; if (t0>thi) t0=thi;
+    var w0 = p27EqW(t0,tlo,thi), ws = p27EqW(t,tlo,thi);
+    var g0 = p27Gap0Raw(t0); if (!(isFinite(g0) && g0>0)) g0 = 10;
+    var g = g0/Math.max(1e-9, Math.max(ws,w0));
+    if (!isFinite(g) || !(g>0)) return null;
+    var A = 1;  /* eqana 内化 amp，与 p27secE 同 */
+    return { a:(c-g/2 - P27_SH)*A, b:(c+g/2 + P27_SH)*A };
+  }
+  var T2_ = 2*Math.PI;
+  var bbt = 2*t/(T2_*Math.sqrt(t)), kk = 1/T2_, off = p27off(P27_N);
+  var q = null;
+  if (EGG_ELL){
+    /* ★209 椭圆：A 蓝的 sin 加 δ；B 绿（含 cos）保留原 t */
+    var mUe = P27_M;
+    if (P27_MAUTO){ var qme = kbMz(bbt, kk); if (qme) mUe = qme.m; }
+    var Av = T2_*(Math.sin(t + d)/bbt - off);
+    var Bv = T2_*(eggEllH(bbt, kk)*(0.5 - mUe - 0.5*Math.cos(t)) + off);
+    q = { a: Av, b: Bv };
+  } else {
+    var d0 = bbt*bbt - 4*kk; if (!(d0>=0)) return null;
+    var s = bbt*bbt - 4*kk*Math.cos(t + d); if (!(s>0)) return null;  /* ★209 δ 只进 cos → r3 */
+    var r1 = Math.sqrt(d0), r2 = Math.sqrt(bbt*bbt + 4*kk), r3 = Math.sqrt(s);
+    var sq = Math.sqrt(1 + kk*kk);
+    var t1 = -(sq*(r2 - r1))/(2*kk);
+    var t2 = (1/(2*sq))*(((kk*kk-1)/kk)*bbt + ((kk*kk+1)/kk)*r3)
+           - (bbt*(-1+kk*kk) + r1*(1+kk*kk))/(2*kk*sq);
+    var mU = P27_M;
+    if (P27_MAUTO){ var qm = kbMz(bbt, kk); if (qm) mU = qm.m; }
+    q = { a: T2_*((2*Math.sin(t + d)/(bbt + r3)) - off),   /* ★209 δ 只进 sin */
+          b: T2_*(mU*t1 + t2 + off) };
+  }
+  var A2 = p27amp(t);  /* ★209 amp 用原 t，不挪 */
+  return { a: (q.a - P27_SH)*A2, b: (q.b + P27_SH)*A2 };
+}
 function p27secTDn(t){
   var bb = (t > 1e-9) ? (2*t/(2*Math.PI*Math.sqrt(t))) : 0, kk = 1/(2*Math.PI);
   var d = geoDnPhase(bb, kk);
   var qUp = p27secT(t);            if (!qUp) return null;
-  var qDn = d ? p27secT(t + d) : qUp;
+  var qDn = qUp;
+  if (d) qDn = (EGG_ALIGN_MODE === 'factor') ? p27secDnFactor(t, d) : p27secT(t + d);  /* ★209 两改法分流 */
   return { a: qDn ? qDn.a : qUp.a, b: qUp.b };
 }
 function p27secT(t){
@@ -3020,7 +3082,8 @@ function mixPairAt(f){
   /* ★200b：混配下盘恒由 27_ 提供（gg 用 B、bb 用 A），上盘恒由 22_ 提供(x2/y2)。
      故把 q7 整体取样相位平移（a7/b7 都挪），哪个作下盘就生效；上盘 22_ 不动。 */
   var bb7 = (t7 > 1e-9) ? (2*t7/(2*Math.PI*Math.sqrt(t7))) : 0, kk7 = 1/(2*Math.PI);
-  var q7 = p27secT(t7 + geoDnPhase(bb7, kk7));
+  var d7 = geoDnPhase(bb7, kk7);
+  var q7 = d7 ? ((EGG_ALIGN_MODE === 'factor') ? p27secDnFactor(t7, d7) : p27secT(t7 + d7)) : p27secT(t7);  /* ★209 混配下盘同样分流 */
   return {t2:t2, t7:t7, x2:x2, y2:y2, a7:q7?q7.a:NaN, b7:q7?q7.b:NaN};
 }
 function mixRaw(f){
@@ -5238,6 +5301,19 @@ function drawEggQ(cvArg){
   (function(){
     var eo = document.getElementById('eggAlignOpt');
     if (eo) eo.addEventListener('change', function(){ EGG_ALIGN_OPT = !!eo.checked; });
+  })();
+  /* ★209：对齐角改法下拉 —— 切换整条平移/因式相位后重画全链（轮廓→剖面→截面→3D） */
+  (function(){
+    var em = document.getElementById('eggAlignMode');
+    if (!em) return;
+    if (em.value !== EGG_ALIGN_MODE) em.value = EGG_ALIGN_MODE;
+    em.addEventListener('change', function(){
+      EGG_ALIGN_MODE = (em.value === 'factor') ? 'factor' : 'shift';
+      try { profSync(); } catch(e){}
+      try { drawEgg(); } catch(e){}
+      try { drawSection(); } catch(e){}
+      try { rebuild(); } catch(e){}
+    });
   })();
   /* 补丁125：相位台阶 —— 双击「90°」改成 1~360，设置滑条 step；当前相位不变 */
   (function(){
@@ -9076,6 +9152,11 @@ if(document.getElementById('btnAlgRadar')){
         var _pa=document.getElementById('eggPhAlign'), _pv=document.getElementById('eggPhAlignv'), _pl=document.getElementById('eggPhLock');
         if(_pa)_pa.value=EGG_PH_ALIGN; if(_pv)_pv.textContent=EGG_PH_ALIGN+'°'; if(_pl)_pl.checked=EGG_PH_LOCK;
         var _ph=document.getElementById('eggPhHint'); if(_ph)_ph.textContent=EGG_PH_LOCK?('已锁定 · '+EGG_PH_ALIGN+'°'):'未锁定 · 原生错相';
+      }
+      /* ★209：对齐角改法随预设恢复 */
+      if (r.alignMode==='factor' || r.alignMode==='shift'){
+        EGG_ALIGN_MODE = r.alignMode;
+        var _em=document.getElementById('eggAlignMode'); if(_em)_em.value=EGG_ALIGN_MODE;
       }
       setR2('eggQB',r.b1,3); setR2('eggQK',r.k1,3);
       setR2('eggSB',r.b2,3); setR2('eggSK',r.k2,3); setR2('eggA',r.a,2);
