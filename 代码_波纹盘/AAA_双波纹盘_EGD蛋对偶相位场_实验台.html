@@ -138,6 +138,11 @@ td.num{font-family:Consolas,"Courier New",monospace;white-space:nowrap}
 .ebhd{font-size:11.5px;color:#12305e;font-weight:600;margin:0 0 4px}
 .ebnote{font:10.5px/1.6 ui-monospace,Menlo,Consolas,monospace;color:#8794a4;margin:1px 2px 3px;word-break:break-word}
 .ebhd i{font-style:normal;font-weight:400;color:#8794a4;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px}
+/* ★207：公式展示行（只展示，不参与计算）。三角因式用 sb-sin 高亮，取样相位改动点用 sb-shift 标。 */
+.fml{font:10.5px/1.65 ui-monospace,Menlo,Consolas,monospace;color:#4a5b6e;background:#f7f9fc;border:1px solid #e4ebf4;border-radius:4px;padding:5px 7px;margin:2px 0 6px;word-break:break-word}
+.fml b.g{color:#2e8b57}.fml b.u{color:#2f6fb5}
+.fml .sin{color:#c0392b;font-weight:600}.fml .shift{color:#7a3fa0;font-weight:600}
+.fml .hint{color:#8794a4}
 #cvEgg{display:block;width:100%;height:auto}
 .ebctl{display:flex;align-items:center;gap:6px;margin:5px 0 2px}
 .ebctl .ebl{font:11px ui-monospace,Menlo,Consolas,monospace;color:#8794a4;flex:0 0 auto}
@@ -704,6 +709,11 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
       <!-- 平面双模截面（22_ 原式）：t=0 盘心进水口，t=π/2 边缘射水出口 -->
       <div id="eggP22Ctl" style="display:none">
         <div class="ebhd">上盘 · 22_ 外乘 <i>混配档＝上盘源(x₂/y₂)；单档 p22：x/y 同族同时定上下两盘</i></div>
+        <div class="fml" id="eggP22Formula">
+          <b class="g">上盘绿 y(t)</b> = a·[ m·T₁ + T₂ + t<sub>m</sub> ] &nbsp;·&nbsp; <b class="u">下盘蓝 x(t)</b> = a·[ 2<span class="sin">sin t</span> / ( b + √(b² − 4k<span class="sin">cos t</span>) ) − t<sub>m</sub> ]<br>
+          <span class="hint">s₁=√(b²−4k)，s₂=√(b²−4k·<span class="sin">cos t</span>)，sq=√(1+k²)；T₁=−sq·(−s₁+s₂)/(2k)；T₂=(1/(2sq))·[((k²−1)/k)b+((k²+1)/k)s₂] − [b(k²−1)+s₁(1+k²)]/(2k·sq)；a=2π，t<sub>m</sub>=2π/(N+1)</span><br>
+          <span class="shift">align 现状</span>：<b class="u">下盘蓝</b>取样 <b class="u">t → t + δ</b>（δ=峰位(b,k)−π+align°，上盘绿 t 不变）。t 只进 sin/cos，故本档「整体平移 t」与「三角因式内加相位 φ」等价。
+        </div>
         <div class="ebctl">
           <span class="ebl">t 下限</span>
           <input id="eggP22Lo" type="range" min="0" max="2" step="0.05" value="0.5">
@@ -769,6 +779,11 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
            截取区间。（z 夸大与厚径比已按师示 18:41 撤掉，理由见补丁 62。） -->
       <div id="eggP27Ctl" style="display:none">
         <div class="ebhd">下盘 · 27_ 内化 <i>混配档＝下盘源(A₇/B₇)；单档 p27：A/B 同族同时定上下两盘</i></div>
+        <div class="fml" id="eggP27Formula">
+          <b class="u">下盘蓝 A(t)</b> = 2π·[ 2<span class="sin">sin t</span> / (bb + r₃) − off ] &nbsp;·&nbsp; <b class="g">上盘绿 B(t)</b> = 2π·[ m·t₁ + t₂ + off ]<br>
+          <span class="hint">bb=2t/(2π√t)，kk=1/(2π)，off=π/(N+1)；r₁=√(bb²−4kk)，r₂=√(bb²+4kk)，r₃=√(bb²−4kk·<span class="sin">cos t</span>)，sq=√(1+kk²)；t₁=−sq·(r₂−r₁)/(2kk)；t₂=(1/(2sq))·[((kk²−1)/kk)bb+((kk²+1)/kk)r₃] − [bb(kk²−1)+r₁(1+kk²)]/(2kk·sq)</span><br>
+          <span class="shift">align 现状</span>：<b class="u">下盘蓝 A</b>取样 <b class="u">t → t + δ</b>（δ 按该点 (bb,kk) 逐点求，B 与上盘绿 t 不变）。注意 bb、r₁、amp(t) 含非三角 t —— 整体平移会连它们一起挪；「三角因式内加相位 φ」只动 sin/cos、保留 bb/r₁/amp 原 t，这是两种改法的差别所在。
+        </div>
         <div class="ebctl">
           <span class="ebl">n</span>
           <input id="eggP27N" type="range" min="1" max="9" step="1" value="9">
@@ -1059,7 +1074,7 @@ CGD = 一族可证伪的场；EGD = <b>把 22 号那条母线的"不对称"变�
 <h2>九 · 本次改动</h2>
 <div class="card">
 <div class="kv" id="kv3">
-<b style="color:#2f6fb5">版本对齐 206（2026-12-12）· 新增两套椭圆骨架算法（m=n 直锥斜切）</b><br>
+<b style="color:#2f6fb5">版本对齐 208（2026-12-12）· 新增两套椭圆骨架算法（m=n 直锥斜切）</b><br>
 <i>基线</i><b>本页＝22 号蛋经线 × CGD 相位场；Rhino 同式见 33_双波纹盘_EGD蛋对偶相位场.py</b><br>
 <i>新增</i><b>补丁188：22_/27_ 各加一套「椭圆」骨架 —— 蛋来自 m=1/n 双曲锥斜切，椭圆来自 m=n 直锥斜切；x=sin t/b、y=Hₑ(1/2−m−cos t/2)，两极严格对称，与蛋档同一 (b,k,m) 可直接对照。按钮 22_ 外乘(椭圆) / 27_ 内化(椭圆)。</b><br>
 <li><b>补丁189 · 跨族混配（新增 4 档）</b>：混绿(蛋/椭)＝上盘 22_绿线 y(t)·amp ＋ 下盘 27_绿线 B(t)；混蓝(蛋/椭)＝上盘 22_蓝线 x(t)·amp ＋ 下盘 27_蓝线 A(t)。两族各按自己的 t 行程在同一 ρ 取样，比例尺沿用 p27「全程最大缝宽→H」，波形与交叉位置原样保留；2D 实线=上盘、虚线=下盘，交叉如实标注为方案固有性质。</li>
@@ -9112,6 +9127,20 @@ if(document.getElementById('btnAlgRadar')){
   })();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();
+
+  /* ★208：参数面板打开即自动滚到「视图」行（#eggView）。
+     只滚 #panel 容器，不动整页滚动、不改视图/算法。延时两帧等布局稳定（公式行 207 会撑高面板）。 */
+  function autoScrollToViewRow(){
+    try {
+      var panel = document.getElementById('panel'), row = document.getElementById('eggView');
+      if (!panel || !row) return;
+      var delta = row.getBoundingClientRect().top - panel.getBoundingClientRect().top - 6;
+      if (isFinite(delta)) panel.scrollTop += delta;
+    } catch (e){}
+  }
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', function(){ setTimeout(autoScrollToViewRow, 60); });
+  else setTimeout(autoScrollToViewRow, 60);
 })();
 </script>
 <script>

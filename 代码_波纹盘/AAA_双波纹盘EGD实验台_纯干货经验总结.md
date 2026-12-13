@@ -296,7 +296,15 @@ for (var i = 0; i < a.length; i++) if (!isFinite(a[i])) nan++;
 - **文案里写的搜索维度必须与实际一致**（p205）：pow/exp 没搜 t₀ 就别写 `p/SH/t₀`；按档写 `p/SH`、`t₀/SH`、`κ/t₀(SH内化无效)`。过度宣称会误导老师判断哪个旋钮有效。
 - **浏览器缓存会造成假异常**（SOUL A2）：同一 URL `navigate` 命中内存缓存拿到旧页面，旧版 SyntaxError 混进 `exceptionThrown`。验证 URL 必须带全新随机参数（`?v=..._'+Date.now()+'_'+Math.random()`），首帧异常才可信。
 
-<!-- 同步至补丁206 2026-12-13 -->
+<!-- 同步至补丁208 2026-12-13 -->
+
+
+### 补丁207/208 经验（2026-12-13）
+
+- **追加型 rep 的幂等判据**（A2）：当 `new = old + 追加内容`、`old` 是 `new` 前缀时，旧判据 `nn>=1 and no==0` 会失效——重跑时 `old` 仍以子串形式存在（no=1），导致二次插入、md5 变化。修法：只要 `new` 整串已出现就跳过。判据修完必须做「干净基线 → patch 一次 → regen → 再 patch」三态 md5 全一致验证。
+- **验收脚本的视口就是被测场景**（A14）：测「面板自动滚动」时 CDP 默认视口太高（clientHeight==scrollHeight，面板无滚动条），scrollTop 恒为 0，看似功能没生效。设 `Emulation.setDeviceMetricsOverride` 到真实笔记本视口 1440×900 后，面板 scrollH=3051 > clientH=618，才验证出 scrollTop 被正确设到 2069、视图行落在面板顶部 6px。
+- **只滚容器不滚整页**：老师要「参数面板滑到这一行」，不是整页跳。用 `panel.scrollTop += delta` 而非 `scrollIntoView`（后者会连带滚动 window），验收必须确认 `window.scrollY=0` 未被改动。
+
 
 
 ### 补丁206 新增经验（2026-12-13）
