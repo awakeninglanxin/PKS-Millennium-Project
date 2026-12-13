@@ -296,7 +296,16 @@ for (var i = 0; i < a.length; i++) if (!isFinite(a[i])) nan++;
 - **文案里写的搜索维度必须与实际一致**（p205）：pow/exp 没搜 t₀ 就别写 `p/SH/t₀`；按档写 `p/SH`、`t₀/SH`、`κ/t₀(SH内化无效)`。过度宣称会误导老师判断哪个旋钮有效。
 - **浏览器缓存会造成假异常**（SOUL A2）：同一 URL `navigate` 命中内存缓存拿到旧页面，旧版 SyntaxError 混进 `exceptionThrown`。验证 URL 必须带全新随机参数（`?v=..._'+Date.now()+'_'+Math.random()`），首帧异常才可信。
 
-<!-- 同步至补丁215 2026-12-13 -->
+<!-- 同步至补丁215g 2026-12-13 -->
+- **★215 装配体硅胶垫口径**：老师指出「硅胶垫是一整片扁平环、面积=法兰、厚1mm」，不是每颗螺丝一小片。
+  判据：看 green 箭头指的是「螺丝上的小垫圈」还是「覆盖整个法兰的连续环」——后者才是工程密封垫。
+- **★215 JS 空值陷阱**：`isFinite(null)===true`（Number(null)=0）；判「可空数字」必须
+  `typeof v==='number' && isFinite(v)`。否则 null 走进数值分支 ⇒ `null.toFixed()` 抛错 ⇒ 整段 script 中断。
+- **★215 初始化顺序**：函数声明提升，但 `var CACHE={}` 的赋值不提升。UI IIFE 里尽早调的函数
+  若间接读 CACHE（本次 shellCost→eggStructPt→egg86Bus→_EGG86_CACHE.key）会 undefined.key。
+  修法：try/catch 回退 + setTimeout(0) 校准（不重排历史 rep 链）。
+- **★215 壳口径方向**：「壳内直径=D+10mm」指内腔（罩住盘的有效空间），不是外壳；外壳=内腔+壁厚。
+  若做成外壳=D+10mm，内腔只剩 D+8mm，虽只差 2mm 但语义错。
 - **★215 数学参数不能硬代零（A6）**：`eggPt` 的 c 同时在分母 `2ck·sq`，
   老师口语「c=0 无波纹」对应源码 **nomod=true**（调制因子摁 1），不是 c 变量代 0；
   硬代 ⇒ P1=NaN ⇒ 8 条 THREE.computeBoundingSphere NaN。**判据**：口语参数→源码不变量先取证。

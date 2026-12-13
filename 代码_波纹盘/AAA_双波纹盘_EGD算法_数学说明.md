@@ -1112,7 +1112,14 @@ p198 曾另给 `spiralW` 加 `δ(cosθ−1)`，只在 θ 方向动下盘 3D；`�
 
 **配套修正（同源剖面表口径）**：`egapMM` 的有效点计数 `n` 原来只在刷新 min 时 +1；eqvol 联搜把 t₀ 推到上界后剖面单调、min 只刷新一次 ⇒ n=1<8 误判 NaN。改为每个正缝都计数后，单调剖面也返回真实最小缝（实测 1.64mm）。
 
-<!-- 同步至补丁215 2026-12-13 -->
+<!-- 同步至补丁215g 2026-12-13 -->
+- **★215i ¼蛋弧壳母线**：`eggStructPt(t,true)`（c_wave 走 nomod=true ⇒ mod=1 纯蛋、已除盘标尺 S），
+  t∈[π/2,π]：t=π/2 最宽点(y≈0，底口)、t=π 钝端(y>0，穹顶)；LatheGeometry 绕 Y 360°。
+- **★215i 旋转壳体积**：`V=∫π(r_out(t)²−r_in(t)²)|dy| × Rref³`（Rref=D/2 mm），
+  240 段离散；区别于半球壳 `(2π/3)(Ro³−Ri³)`。早期 bus 未就绪回退半球公式，setTimeout 校准。
+- **★215k 口径**：内腔半径 Ri=(D+extra)/2、外壳 Ro=Ri+t（t=壁厚）；默认 extra ★215l=2.5mm。
+- **★215g 缩放 a 反解**：target_r=1+(extra+10)/D（蛋壳直径=壳外径+10mm），
+  a=target_r/max(纯蛋 r/S×scale)，缓存键随 D/extra/b/k/c/scale 变。
 - **★215c 无波纹纯蛋形**：`eggPt(t,b,k,c,tri,nomod)` 第 6 参 `nomod=true` ⇒ mod=1 ⇒ 纯蛋形；
   c 硬代 0 会让 `P1=(...)/(2ck·sq)` 分母为 0 ⇒ NaN。骨架 c 仍取 EGG_C。
 - **★215d 结构壳尺度**：盘标尺 S=egg86Bus().S≈0.643；纯蛋最大 r≈0.621；

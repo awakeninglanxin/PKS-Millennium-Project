@@ -673,9 +673,7 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
           <b id="eggBowlv">深 自动</b>
         </div>
         <!-- 补丁94：删「两片关系」选项卡，只保留蛋弧·平行（EQQ_WEDGE=0）；碗形恒沿蛋弧到最宽点 -->
-        <div class="ebctl">
-          <span class="ebl" style="opacity:.55">齿高 <b id="eggAmp" style="color:#1c7a3e">—</b>（受对转净空 0.80 mm 限）</span>
-        </div>
+        <!-- ★215h：齿高读数已删（残余显示，无公式依赖） -->
         <!-- 补丁 61：对转 360° 的互穿校核（不是只量 θ=0） -->
         <div class="ebctl">
           <span class="ebl">相位差 360°</span>
@@ -690,8 +688,8 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
         </div>
         <div class="ebnote" id="eggEarmOut">相位注入：真蛋形螺旋臂，半径+高度一起扭；0＝严格旋转面。θ=0 割面不变。</div>
         <div class="ebctl" id="eggShellRow">
-          <label class="ebl" title="★213：以 2D 蛋坐标原点(中轴绿箭头处)为球心画下半球壳；内半径=D、外半径=D+1cm（壁厚 10mm），完整罩住外波纹盘。默认隐藏，勾选才显示。"><input type="checkbox" id="eggShellOn" style="width:13px;height:13px;vertical-align:-2px;margin:0 5px 0 0">显示半球壳</label>
-          <span class="ebl" style="color:#8794a4;font-size:11px">球心＝2D 原点/中轴 · 外径 D+<b id="eggShellExtra" title="双击直接输入外径增量（mm，2~200），回车确认 / Esc 取消" style="cursor:text;color:#1c7a3e">10mm</b> · 青蓝仅区分显示 · 默认隐藏</span>
+          <label class="ebl" title="★215i：¼ 蛋弧(t=π/2→π,c=0 无波纹)绕中轴成壳，底口在 2D 原点(中轴绿箭头处)；内半径=D、外半径=D+1cm（壁厚 10mm），完整罩住外波纹盘。默认隐藏，勾选才显示。"><input type="checkbox" id="eggShellOn" style="width:13px;height:13px;vertical-align:-2px;margin:0 5px 0 0">显示¼蛋弧壳</label>
+          <span class="ebl" style="color:#8794a4;font-size:11px">¼蛋弧 t=π/2→π · c=0 无波纹 · 底口＝2D 原点 · 内腔直径 D+<b id="eggShellExtra" title="双击直接输入外径增量（mm，2~200），回车确认 / Esc 取消" style="cursor:text;color:#1c7a3e">2.5mm</b> · 青蓝仅区分显示 · 默认隐藏</span>
         </div>
         <div class="ebctl" id="eggShellOpt">
           <span class="ebl" title="★214：半球壳壁厚（mm），默认 1mm；外径固定 D+10mm，壁厚只往内吃。">壳厚</span>
@@ -713,6 +711,11 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
           <span class="ebl" title="★215b：把上钝壳沿中轴抬起，展示内部结构；0＝合拢。">分开</span>
           <input id="eggStructOpen" type="range" min="0" max="1.20" step="0.02" value="0">
           <b id="eggStructOpenv">0.00</b>
+        </div>
+        <div class="ebctl" id="eggStructARow">
+          <span class="ebl" title="★215g：蛋形结构壳整体缩放；自动态＝壳内直径比半球壳外直径大 1cm，拖动后固定。">缩放 a</span>
+          <input id="eggStructA" type="range" min="0.90" max="1.40" step="0.005" value="1.09">
+          <b id="eggStructAv" style="min-width:52px;display:inline-block">自动</b>
         </div>
         <div class="ebctl" id="eggShellGhostRow">
           <label class="ebl" title="★215a：勾选＝始终用淡蓝透明展示壳（不遮挡内部波纹盘）；取消＝按所选材料真实渲染金属度/粗糙度/不透明度。成本始终按材料真算。"><input type="checkbox" id="eggShellGhost" checked style="width:13px;height:13px;vertical-align:-2px;margin:0 5px 0 0">淡蓝透明展示</label>
@@ -1086,7 +1089,7 @@ CGD = 一族可证伪的场；EGD = <b>把 22 号那条母线的"不对称"变�
 <h2>九 · 本次改动</h2>
 <div class="card">
 <div class="kv" id="kv3">
-<b style="color:#2f6fb5">版本对齐 214（2026-12-12）· 新增两套椭圆骨架算法（m=n 直锥斜切）</b><br>
+<b style="color:#2f6fb5">版本对齐 215（2026-12-12）· 新增两套椭圆骨架算法（m=n 直锥斜切）</b><br>
 <i>基线</i><b>本页＝22 号蛋经线 × CGD 相位场；Rhino 同式见 33_双波纹盘_EGD蛋对偶相位场.py</b><br>
 <i>新增</i><b>补丁188：22_/27_ 各加一套「椭圆」骨架 —— 蛋来自 m=1/n 双曲锥斜切，椭圆来自 m=n 直锥斜切；x=sin t/b、y=Hₑ(1/2−m−cos t/2)，两极严格对称，与蛋档同一 (b,k,m) 可直接对照。按钮 22_ 外乘(椭圆) / 27_ 内化(椭圆)。</b><br>
 <li><b>补丁189 · 跨族混配（新增 4 档）</b>：混绿(蛋/椭)＝上盘 22_绿线 y(t)·amp ＋ 下盘 27_绿线 B(t)；混蓝(蛋/椭)＝上盘 22_蓝线 x(t)·amp ＋ 下盘 27_蓝线 A(t)。两族各按自己的 t 行程在同一 ρ 取样，比例尺沿用 p27「全程最大缝宽→H」，波形与交叉位置原样保留；2D 实线=上盘、虚线=下盘，交叉如实标注为方案固有性质。</li>
@@ -3677,7 +3680,7 @@ scene.add(grpUp); scene.add(grpDn); scene.add(grpAux); scene.add(grpSec);
    归一化 1 = D/2 mm ⇒ 1mm = 2/D；故 rout = 1+10/D，rin = rout−2·t/D（t=壁厚 mm，默认 1）。
    上半球（theta 0→π/2）：把 p213 的下半球水平镜像翻转，碗底（穹顶）朝视图上方，赤道开口面在球心 cy。 */
 var EGG_SHELL_ON  = false;
-var EGG_SHELL_EXTRA = 10;   /* ★214c：壳外径比盘外径 D 大的量（mm），双击 UI 可改 */
+var EGG_SHELL_EXTRA = 2.5;  /* ★215l：壳内腔直径比盘外径 D 大的量（mm），默认 2.5，双击 UI 可改 */
 var EGG_SHELL_GHOST_ON = true; /* ★215a：淡蓝透明展示默认开；取消才显示真实材质 */
 var EGG_SHELL_DIST = null;   /* ★214b：上半球比盘高一截，勾选时暂存/拉开视野，取消还原 */
 var EGG_SHELL_T   = 1.0;      /* 壁厚 mm，默认 1mm，可调 */
@@ -3703,8 +3706,20 @@ var EGG_SHELL_MESHMAT = {
 /* 半球壳体积 V=(2/3)π(Ro³−Ri³) mm³；质量= V/1000·ρ g = V·ρ/10⁶ kg；成本=质量·单价 */
 function shellCost(){
   var D = Math.max(40, P.Dmm || 180), t = Math.max(0.2, EGG_SHELL_T);
-  var Ro = (D + EGG_SHELL_EXTRA)/2, Ri = Ro - t;
-  var V  = (2*Math.PI/3)*(Ro*Ro*Ro - Ri*Ri*Ri)/1000;   /* cm³ */
+  var Ri = (D + EGG_SHELL_EXTRA)/2, Ro = Ri + t;   /* ★215k：内腔半径=(D+extra)/2 */
+  /* ★215i：¼ 蛋弧壳体积 = ∫π(r_out²−r_in²)dy（圆盘积分），不再是半球 2/3π(Ro³−Ri³) */
+  var V;
+  try{
+    var Rref = D/2, base = eggStructPt(Math.PI/2, true)[0] || 1e-6;
+    var kO = (Ro/Rref)/base, kI = (Ri/Rref)/base, Vv = 0, NQ = 240;
+    for(var iq=0;iq<NQ;iq++){
+      var t0=Math.PI/2+Math.PI*iq/(2*NQ), t1=Math.PI/2+Math.PI*(iq+1)/(2*NQ);
+      var q0=eggStructPt(t0,true), q1=eggStructPt(t1,true);
+      var ro=0.5*(q0[0]*kO+q1[0]*kO), ri=0.5*(q0[0]*kI+q1[0]*kI);
+      Vv += Math.PI*(ro*ro-ri*ri)*Math.abs(q1[1]-q0[1]);
+    }
+    V = Vv*Rref*Rref*Rref/1000;     /* 归一化³ → mm³ → cm³ */
+  }catch(e){ V = (2*Math.PI/3)*(Ro*Ro*Ro-Ri*Ri*Ri)/1000; }  /* ★215j：早期 bus 未就绪回退 */
   var m  = EGG_SHELL_MATS[EGG_SHELL_MAT] || EGG_SHELL_MATS['316L'];
   var kg = V*m.rho/1000;
   return {Ro:Ro, Ri:Ri, V:V, kg:kg, cost:kg*m.price, mat:m};
@@ -3719,7 +3734,7 @@ function buildShell(){
   var bus = egg86Bus();
   var cy = P.zex * (-(bus.y0 || 0)) / Math.max(1e-9, bus.S || 1);
   var D = Math.max(40, P.Dmm || 180), t = Math.max(0.2, EGG_SHELL_T);
-  var rout = 1 + EGG_SHELL_EXTRA/D, rin = rout - 2*t/D;
+  var rin = 1 + EGG_SHELL_EXTRA/D, rout = rin + 2*t/D;   /* ★215k：内腔直径=D+10mm，外壳=内腔+壁厚 */
   var seg = 72, hseg = 36, TAU2 = Math.PI*2;
   var mm = EGG_SHELL_GHOST_ON ? EGG_SHELL_GHOST
              : (EGG_SHELL_MATS[EGG_SHELL_MAT] || EGG_SHELL_MATS['316L']);
@@ -3730,8 +3745,19 @@ function buildShell(){
   EGG_SHELL_MESHMAT.out.opacity = mm.op;
   EGG_SHELL_MESHMAT.inn.opacity = mm.opIn;
   EGG_SHELL_MESHMAT.rim.opacity = mm.opRim;
-  var so = new THREE.Mesh(new THREE.SphereGeometry(rout, seg, hseg, 0, TAU2, 0, Math.PI/2), EGG_SHELL_MESHMAT.out);
-  var si = new THREE.Mesh(new THREE.SphereGeometry(rin,  seg, hseg, 0, TAU2, 0, Math.PI/2), EGG_SHELL_MESHMAT.inn);
+  /* ★215i：¼ 蛋弧旋转壳（t=π/2 最宽点→t=π 钝顶，c=0 纯蛋 nomod=true）。
+     取 eggStructPt(t,true)（已除盘标尺 S）的纯蛋母线；缩放 kOut 使最宽点半径=rout。 */
+  var base = eggStructPt(Math.PI/2, true)[0] || 1e-6;
+  var kOut = rout/base, kIn = rin/base, NP = 72;
+  function prof(k){
+    var pts=[], j, t, q;
+    for(j=0;j<=NP;j++){ t=Math.PI/2+(Math.PI-Math.PI/2)*j/NP; q=eggStructPt(t,true);
+      pts.push(new THREE.Vector2(Math.max(1e-6,q[0]*k), q[1])); }
+    return pts;
+  }
+  var po=prof(kOut), pi=prof(kIn);
+  var so = new THREE.Mesh(new THREE.LatheGeometry(po, seg), EGG_SHELL_MESHMAT.out);
+  var si = new THREE.Mesh(new THREE.LatheGeometry(pi, seg), EGG_SHELL_MESHMAT.inn);
   var rg = new THREE.Mesh(new THREE.RingGeometry(rin, rout, seg), EGG_SHELL_MESHMAT.rim);
   rg.rotation.x = -Math.PI/2;                 /* XY 环面 → XZ 赤道环，封住壁厚 */
   so.position.y = si.position.y = rg.position.y = cy;
@@ -3769,6 +3795,7 @@ function buildShell(){
     if (typeof reqFinal === 'function') reqFinal(); else rebuild();
   });
   shellCostUI();
+  setTimeout(function(){ try{ shellCostUI(); }catch(e){} }, 0);   /* ★215j：脚本执行完校准 ¼蛋弧体积 */
   /* ★214c：双击「10mm」直接改外径增量（与厚度/材料同一条重建链） */
   (function(){
     var pv = document.getElementById('eggShellExtra');
@@ -3824,12 +3851,29 @@ var EGG_STRUCT_MAT = {
 /* 纯蛋形母线（c_wave=0 用 nomod=true）：除盘标尺 bus.S 后放大到壳外径 D+10mm，
    与波纹盘同一把尺；t=0 尖、t=π/2 最宽(y=0 切分线)、t=π 钝。返回归一化 [r,y]。 */
 function eggStructScale(){ return Math.max(0.1, 1 + 10/Math.max(40, P.Dmm||180)); }
-function eggStructPt(t){
+/* ★215g：整体缩放 a。null=自动：蛋壳直径 = 半球壳外径 + 10mm（内直径比外球壳大 1cm）。 */
+var EGG_STRUCT_A = null;
+var _EGG_A_CACHE = {key:'', val:null};   /* ★215g3：autoA 依赖键缓存，避免每次 181 点重算 */
+function eggStructAutoA(){
+  var D=Math.max(40,P.Dmm||180);
+  var key=[D,EGG_SHELL_EXTRA,EQQ_BS,EQQ_KS,EGG_C,eggStructScale()].join('|');
+  if(_EGG_A_CACHE.key===key && typeof _EGG_A_CACHE.val==='number') return _EGG_A_CACHE.val;
+  try{
+    var target=1+(EGG_SHELL_EXTRA+10)/D;         /* 蛋壳最大半径目标：球壳外半径 + 5mm */
+    var mx=1e-9, i, q;
+    for(i=0;i<=180;i++){ q=eggStructPt(Math.PI*i/180, true); if(q && q[0]>mx) mx=q[0]; }
+    var v=Math.max(0.9, Math.min(1.4, target/Math.max(1e-9,mx)));
+    _EGG_A_CACHE.key=key; _EGG_A_CACHE.val=v; return v;
+  }catch(e){ return 1.09; }                      /* 初始化早期 P/bus 未就绪 → 安全回退 */
+}
+function eggStructA(){ return (typeof EGG_STRUCT_A==='number' && isFinite(EGG_STRUCT_A))?EGG_STRUCT_A:eggStructAutoA(); }  /* ★215g2：isFinite(null)=true，必须 typeof 挡一道 */
+function eggStructPt(t, raw){
   var b=(isFinite(EQQ_BS)&&EQQ_BS>0)?EQQ_BS:5/3, k=(isFinite(EQQ_KS)&&EQQ_KS>0)?EQQ_KS:0.24*b*b;
   var p=eggPt(t, b, k, (isFinite(EGG_C)?EGG_C:7), true, true);  /* ★215c：c 硬代 0 ⇒ P1 分母 0 NaN */
   if(!p) return null;
   var S=Math.max(1e-6, (egg86Bus().S||1));
-  return [Math.max(0,p.x/S)*eggStructScale(), (p.y/S)*eggStructScale()];
+  var sc=eggStructScale()*(raw?1:eggStructA());   /* ★215g：a 只缩放半径，切分高度同比 */
+  return [Math.max(0,p.x/S)*sc, (p.y/S)*sc];
 }
 function eggStructProfile(t0,t1,N){
   var pts=[], i, t, q;
@@ -3863,9 +3907,17 @@ function buildEggStruct(){
     nDn.position.set(bx,cy+ycut-nutH/2,bz); out.push(nDn);
     var nUp=new THREE.Mesh(new THREE.CylinderGeometry(holeR*1.5,holeR*1.5,nutH,6),EGG_STRUCT_MAT.nut);
     nUp.position.set(bx,cy+ycut+lift+nutH/2,bz); out.push(nUp);
-    var sil=new THREE.Mesh(new THREE.RingGeometry(holeR*0.8,holeR*1.6,16),EGG_STRUCT_MAT.silicon);
-    sil.rotation.x=-Math.PI/2; sil.position.set(bx,cy+ycut+lift/2,bz); out.push(sil);
   }
+  /* ★215g：一整片扁平硅胶环 —— 面积＝法兰(rin..rout)、厚 1mm、带 6 个螺丝通孔。 */
+  var hSil=2/D;  /* 归一化半径 1 = D/2 mm ⇒ 1mm = 2/D */
+  var sh=new THREE.Shape(); sh.absarc(0,0,rout,0,Math.PI*2,false);
+  var h0=new THREE.Path(); h0.absarc(0,0,rin,0,Math.PI*2,true); sh.holes.push(h0);
+  for(var j=0;j<NB;j++){
+    var aj=(j/NB)*Math.PI*2, hx=Math.cos(aj)*boltR, hz=Math.sin(aj)*boltR;
+    var hj=new THREE.Path(); hj.absarc(hx,hz,holeR*1.6,0,Math.PI*2,true); sh.holes.push(hj);
+  }
+  var sil=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:hSil,bevelEnabled:false,curveSegments:32}),EGG_STRUCT_MAT.silicon);
+  sil.rotation.x=Math.PI/2; sil.position.y=cy+ycut+lift/2; out.push(sil);
   return out;
 }
 (function(){
@@ -3880,6 +3932,19 @@ function buildEggStruct(){
     EGG_STRUCT_OPEN=+sp.value; if(sv)sv.textContent=EGG_STRUCT_OPEN.toFixed(2);
     if(typeof reqFinal==='function')reqFinal();else rebuild();
   });
+  /* ★215g：缩放 a 滑条；拖动前显示自动反解值，拖动后固定 */
+  var sa=document.getElementById('eggStructA'), sav=document.getElementById('eggStructAv');
+  function syncA(){
+    var a=eggStructA();
+    if(sa && EGG_STRUCT_A===null) sa.value=a.toFixed(3);
+    if(sav) sav.textContent=(EGG_STRUCT_A===null?'自动 ':'')+a.toFixed(3);
+  }
+  if(sa) sa.addEventListener('input',function(){
+    EGG_STRUCT_A=+sa.value; syncA();
+    if(typeof reqFinal==='function')reqFinal();else rebuild();
+  });
+  try{ syncA(); }catch(e){}                  /* ★215g3：首帧可能 bus 未就绪 */
+  setTimeout(function(){ try{ syncA(); }catch(e){} }, 0);   /* 脚本执行完再校准 */
 })();
 /* 视角 */
 var view = {az: -0.95, el: 0.46, dist: 4.40, spin: false};
@@ -4082,26 +4147,13 @@ function egg87Read(){
     }
     return A;
   }
-  /* 齿高：蛋弧 mod=1−asin(sin(cπt))/(2cπ) 注入的径向起伏 —— 3D 同心环齿的来源。
-     用带/不带 mod 的同一 t 半径差最大值的 2 倍（峰-谷），稳定可复现。 */
-  function modTooth(b, k, tend, tri){
-    var mx = 0, p, q, t, xm, j, NJ = 720;
-    for (j = 0; j <= NJ; j++){
-      t = tend*j/NJ;
-      p = eggPt(t, b, k, EGG_C, tri, false);
-      q = eggPt(t, b, k, EGG_C, tri, true);
-      if (p && q){ xm = Math.abs(p.x - q.x); if (xm > mx) mx = xm; }
-    }
-    return 2*mx*mm;
-  }
+  /* ★215h：modTooth 已删（只为齿高只读显示服务） */
   var kt = (isFinite(EQQ_KT) && EQQ_KT > 0) ? EQQ_KT : 0.24*EQQ_BT*EQQ_BT;
   var ks = (isFinite(EQQ_KS) && EQQ_KS > 0) ? EQQ_KS : 0.24*EQQ_BS*EQQ_BS;
   _EGG87 = {
     key: key,
     gap: {min: lo, max: hi, minAt: loI/(n-1), maxAt: hiI/(n-1), center: gaps[0], edge: gaps[n-1]},
-    area: {u: lathe(bus.u), d: lathe(bus.d)},
-    tooth: {u: modTooth(EQQ_BT, kt, Math.PI/2, true), d: modTooth(EQQ_BS, ks, Math.PI/2+EQQ_D, false)}
-  };
+    area: {u: lathe(bus.u), d: lathe(bus.d)}  };
   return _EGG87;
 }
 function egg87IsQ(){ return PROF_SRC === 'q'; }
@@ -7474,13 +7526,7 @@ function optApply(){
 }
 
 function read1(){
-  /* 补丁87：q 档齿高读数 = 蛋弧 mod 注入起伏（22_/27_ 不碰） */
-  if (PROF_SRC === 'q'){
-    try {
-      var _e87a = egg87Read(), _amp = document.getElementById('eggAmp');
-      if (_amp) _amp.textContent = Math.max(_e87a.tooth.u, _e87a.tooth.d).toFixed(2) + ' mm';
-    } catch (e){}
-  }
+  /* ★215h：齿高只读显示已删（无几何/寻优依赖） */
   syncGapText();
   var ref = eggRef(), gp0 = gapPhase(0), gp1 = gapPhase(1);
   var decay = uAmp(1) / Math.max(1e-9, uAmp(0));

@@ -381,7 +381,18 @@ PROF_RU/RD[i] = i/(n−1)
 - **p205 三项修复（CDP 实证）**：① `egapMM` 的 `n` 原来只在刷新 min 时 +1，eqvol 联搜后端点把剖面推成单调 ⇒ n=1<8 误判 NaN；改为每个正缝都计数。② p22 eqvol 联搜 `setSH204(v)` 补 `P22_SH=v`，让 `p22AmpEq` 吃当前 SH（原来吃旧值）。③ 寻优文案按档精确：`p/SH`（pow/exp）、`t₀/SH`（eqvol）、`κ/t₀·SH内化无效`（eqana）。
 - **验收（磁盘实读 + CDP）**：产物 **{BYTES:,} B / {LINES:,} 行**；幂等重生成 md5 一致；6 段 script `node --check` 全 PASS；`FIRST_EXC=TOTAL_EXC=0`，PROF 非有限值 0。收敛率随 SH 真变（p27 7.15→4.15×）、随 t₀ 真变（eq0 5→12 时 5.07→23.95×）；单调剖面 `egapMM` 由 NaN 变 1.64；p27/p22 eqvol 寻优后 gap 有限（1.64/1.89mm）；¼弧 p22/p27 面板均 `none`、几何不受影响。截图 `p205_cvEgg.png` 真看右栏两行收敛率完整可见。
 
-<!-- 同步至补丁215 2026-12-13 -->
+<!-- 同步至补丁215g 2026-12-13 -->
+- **★215g 整片硅胶垫**：原来 6 颗螺丝各一小垫圈是误解；改为一整片 ExtrudeGeometry 实体环，
+  内半径=切点壳半径、外半径=法兰外径（面积与法兰一样）、厚 1mm（归一化 2/D）、带中心孔+6 螺丝孔，
+  位于两法兰之间；分开时随 lift 居中。
+- **★215g 缩放 a**：`EGG_STRUCT_A`（null=自动），默认反解使蛋壳直径=¼蛋弧壳外径+10mm；
+  滑条 0.90~1.40 可固定。依赖键缓存 `[D,extra,EQQ_KS,EQQ_BS,EGG_C,scale]` 避免每次 181 点重算。
+  坑：`isFinite(null)===true` ⇒ 必须 `typeof==='number'` 挡；`syncA()` 首帧 bus 未就绪 ⇒ try/catch+setTimeout 校准。
+- **★215h 删齿高**：`eggAmp`/`_EGG87.tooth`/`modTooth` 全删（取证：只读显示、不进任何几何/寻优公式）。
+- **★215i~l ¼蛋弧壳**：`SphereGeometry(上半球)`→`LatheGeometry(¼蛋弧 t∈[π/2,π], c=0 nomod)`；
+  底口在最宽点(t=π/2)、钝顶 t=π；成本改圆盘积分 ∫π(ro²−ri²)dy。
+  口径 ★215k：内腔直径=D+extra（罩住盘的有效空间），外壳=内腔+壁厚；默认 extra ★215l 由 10→2.5mm。
+  坑：`shellCost()` 早期调用 egg86Bus 缓存未就绪 ⇒ 积分 try/catch 回退半球公式 + setTimeout 校准。
 - **★214c 双击外径增量**：提示行 `D+<b id=eggShellExtra>10mm</b>` 双击转 input，
   限幅 2~200mm，单一变量 `EGG_SHELL_EXTRA` 同时进 `rout=1+extra/D`、`Ro=(D+extra)/2`（几何+成本同源）。
   输入 25mm ⇒ R=1.1389、成本 ¥14.6；999⇒clamp 200；Esc/非法输入恢复。
