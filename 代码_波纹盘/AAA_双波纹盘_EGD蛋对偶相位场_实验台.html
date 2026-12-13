@@ -487,9 +487,9 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
 <div class="lab">
   <div class="stage">
     <canvas id="gl"></canvas>
-    <div class="costbox" id="costBox"></div>
-    <div class="expbox" id="expBox">
-      <div class="exhead" id="expHead"><span class="ext">⬇ 导出 3D 文件</span><span class="exsub">obj / stl / dxf</span><span class="exfold" id="expFold" title="收起 / 展开">−</span></div>
+    <div class="costbox collapsed" id="costBox"></div>
+    <div class="expbox collapsed" id="expBox">
+      <div class="exhead" id="expHead"><span class="ext">⬇ 导出 3D 文件</span><span class="exsub">obj / stl / dxf</span><span class="exfold" id="expFold" title="收起 / 展开">+</span></div>
       <div class="exbody">
         <div class="exrow"><span class="exlbl">格式</span><span class="exseg" id="expFmt">
           <button type="button" data-f="obj" class="on">OBJ</button>
@@ -718,8 +718,8 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
           <b id="eggStructAv" style="min-width:52px;display:inline-block">自动</b>
         </div>
         <div class="ebctl" id="eggShellGhostRow">
-          <label class="ebl" title="★215a：勾选＝始终用淡蓝透明展示壳（不遮挡内部波纹盘）；取消＝按所选材料真实渲染金属度/粗糙度/不透明度。成本始终按材料真算。"><input type="checkbox" id="eggShellGhost" checked style="width:13px;height:13px;vertical-align:-2px;margin:0 5px 0 0">淡蓝透明展示</label>
-          <span class="ebl" style="color:#8794a4;font-size:11px">勾选＝淡蓝透明（默认） · 取消＝真实材质渲染</span>
+          <label class="ebl" title="★215a：勾选＝始终用淡蓝透明展示壳（不遮挡内部波纹盘）；取消＝按所选材料真实渲染金属度/粗糙度/不透明度。成本始终按材料真算。"><input type="checkbox" id="eggShellGhost" style="width:13px;height:13px;vertical-align:-2px;margin:0 5px 0 0">淡蓝透明展示</label>
+          <span class="ebl" style="color:#8794a4;font-size:11px">勾选＝淡蓝透明 · 默认＝真实材质渲染（★216b）</span>
         </div>
       </div>
         <div class="ebctl" id="eggPhAlignRow" title="补丁194：算子 C 上下盘相位对齐。0°=波峰对波峰(v 峰对齐 u 峰)，越大越错位，180°=反相。勾选『锁定相位』才生效；C 关时 v 不进几何。">
@@ -1089,7 +1089,7 @@ CGD = 一族可证伪的场；EGD = <b>把 22 号那条母线的"不对称"变�
 <h2>九 · 本次改动</h2>
 <div class="card">
 <div class="kv" id="kv3">
-<b style="color:#2f6fb5">版本对齐 215（2026-12-12）· 新增两套椭圆骨架算法（m=n 直锥斜切）</b><br>
+<b style="color:#2f6fb5">版本对齐 216（2026-12-12）· 新增两套椭圆骨架算法（m=n 直锥斜切）</b><br>
 <i>基线</i><b>本页＝22 号蛋经线 × CGD 相位场；Rhino 同式见 33_双波纹盘_EGD蛋对偶相位场.py</b><br>
 <i>新增</i><b>补丁188：22_/27_ 各加一套「椭圆」骨架 —— 蛋来自 m=1/n 双曲锥斜切，椭圆来自 m=n 直锥斜切；x=sin t/b、y=Hₑ(1/2−m−cos t/2)，两极严格对称，与蛋档同一 (b,k,m) 可直接对照。按钮 22_ 外乘(椭圆) / 27_ 内化(椭圆)。</b><br>
 <li><b>补丁189 · 跨族混配（新增 4 档）</b>：混绿(蛋/椭)＝上盘 22_绿线 y(t)·amp ＋ 下盘 27_绿线 B(t)；混蓝(蛋/椭)＝上盘 22_蓝线 x(t)·amp ＋ 下盘 27_蓝线 A(t)。两族各按自己的 t 行程在同一 ρ 取样，比例尺沿用 p27「全程最大缝宽→H」，波形与交叉位置原样保留；2D 实线=上盘、虚线=下盘，交叉如实标注为方案固有性质。</li>
@@ -3681,7 +3681,7 @@ scene.add(grpUp); scene.add(grpDn); scene.add(grpAux); scene.add(grpSec);
    上半球（theta 0→π/2）：把 p213 的下半球水平镜像翻转，碗底（穹顶）朝视图上方，赤道开口面在球心 cy。 */
 var EGG_SHELL_ON  = false;
 var EGG_SHELL_EXTRA = 2.5;  /* ★215l：壳内腔直径比盘外径 D 大的量（mm），默认 2.5，双击 UI 可改 */
-var EGG_SHELL_GHOST_ON = true; /* ★215a：淡蓝透明展示默认开；取消才显示真实材质 */
+var EGG_SHELL_GHOST_ON = false; /* ★216b：淡蓝透明展示默认关（师示 14:26）；勾选才用淡蓝，默认真实材质渲染 */
 var EGG_SHELL_DIST = null;   /* ★214b：上半球比盘高一截，勾选时暂存/拉开视野，取消还原 */
 var EGG_SHELL_T   = 1.0;      /* 壁厚 mm，默认 1mm，可调 */
 var EGG_SHELL_MAT = '316L';   /* 默认 316L 不锈钢 */
@@ -3853,22 +3853,37 @@ var EGG_STRUCT_MAT = {
 function eggStructScale(){ return Math.max(0.1, 1 + 10/Math.max(40, P.Dmm||180)); }
 /* ★215g：整体缩放 a。null=自动：蛋壳直径 = 半球壳外径 + 10mm（内直径比外球壳大 1cm）。 */
 var EGG_STRUCT_A = null;
-var _EGG_A_CACHE = {key:'', val:null};   /* ★215g3：autoA 依赖键缓存，避免每次 181 点重算 */
+var _EGG_A_CACHE = {key:'', val:null};   /* ★215g3/216a：autoA 依赖键缓存；216a key 加 S/壁厚，杜绝早期 S 未就绪缓存偏小值 */
+/* ★216a（师示 2026-12-13）：自动 a 的真实约束 = 垫片与壳交接那一圈（t=π/2 切点）到 ¼蛋弧壳外壁
+   的【垂直最近点】至少 5mm。归一化半径 1 = D/2(mm)：
+     · 切点圈半径(不含a)  rt    = eggStructPt(π/2,true)[0]     —— 实测 0.82021 @D180
+     · 壳外腔半径(含壁厚)  rOut  = 1 + extra/D + 2t/D          —— 实测 1.02500 @D180,t=1,extra=2.5
+     · 5mm ⇒ 归一化净空    5/(D/2) = 10/D
+     ⇒ a ≥ (rOut + 10/D) / rt                                   —— 实测 ≥1.317
+   保留原「壳最大半径 ≥ 内腔+10mm」为下限，取 max；上限仍 1.4（超界时 UI 明示不可达）。 */
 function eggStructAutoA(){
   var D=Math.max(40,P.Dmm||180);
-  var key=[D,EGG_SHELL_EXTRA,EQQ_BS,EQQ_KS,EGG_C,eggStructScale()].join('|');
+  var S=Math.max(1e-6,(egg86Bus().S)||1);
+  var key=[D,EGG_SHELL_EXTRA,EGG_SHELL_T,S,EQQ_BS,EQQ_KS,EGG_C,eggStructScale()].join('|');
   if(_EGG_A_CACHE.key===key && typeof _EGG_A_CACHE.val==='number') return _EGG_A_CACHE.val;
   try{
-    var target=1+(EGG_SHELL_EXTRA+10)/D;         /* 蛋壳最大半径目标：球壳外半径 + 5mm */
-    var mx=1e-9, i, q;
+    var rt = eggStructPt(Math.PI/2, true)[0];                 /* 切点圈半径，不含 a */
+    var rOut = 1 + EGG_SHELL_EXTRA/D + 2*Math.max(0.2,EGG_SHELL_T)/D;  /* 壳外腔（含壁厚） */
+    var aGap = (rOut + 10/D) / Math.max(1e-9, rt);            /* ★216a：垫片圈距外壁 ≥5mm */
+    var mx=1e-9, i, q;                                       /* 原约束：最大半径 ≥ 内腔+10mm */
     for(i=0;i<=180;i++){ q=eggStructPt(Math.PI*i/180, true); if(q && q[0]>mx) mx=q[0]; }
-    var v=Math.max(0.9, Math.min(1.4, target/Math.max(1e-9,mx)));
+    var aIn = (1+(EGG_SHELL_EXTRA+10)/D) / Math.max(1e-9, mx);
+    var v=Math.max(0.9, Math.min(1.4, Math.max(aGap, aIn)));
     _EGG_A_CACHE.key=key; _EGG_A_CACHE.val=v; return v;
   }catch(e){ return 1.09; }                      /* 初始化早期 P/bus 未就绪 → 安全回退 */
 }
 function eggStructA(){ return (typeof EGG_STRUCT_A==='number' && isFinite(EGG_STRUCT_A))?EGG_STRUCT_A:eggStructAutoA(); }  /* ★215g2：isFinite(null)=true，必须 typeof 挡一道 */
 function eggStructPt(t, raw){
-  var b=(isFinite(EQQ_BS)&&EQQ_BS>0)?EQQ_BS:5/3, k=(isFinite(EQQ_KS)&&EQQ_KS>0)?EQQ_KS:0.24*b*b;
+  /* ★216d：两壳（¼蛋弧壳 + 蛋形结构壳）共用本母线；k/b 默认显式取「固定 sin 外盘」当前选中套
+     GOLD_B/GOLD_K（4 套 α₁/α₂/α₃/φ，默认 φ=1.618/0.618）。之前只靠锁定勾选把 GOLD 写进 EQQ_BS/KS
+     间接同步，取消锁定即漂移；这里直读 GOLD，确保两壳永远跟着外盘套走。 */
+  var gb=(window.GOLD_B>0)?window.GOLD_B:EQQ_BS, gk=(window.GOLD_K>0)?window.GOLD_K:EQQ_KS;
+  var b=(isFinite(gb)&&gb>0)?gb:5/3, k=(isFinite(gk)&&gk>0)?gk:0.24*b*b;
   var p=eggPt(t, b, k, (isFinite(EGG_C)?EGG_C:7), true, true);  /* ★215c：c 硬代 0 ⇒ P1 分母 0 NaN */
   if(!p) return null;
   var S=Math.max(1e-6, (egg86Bus().S||1));
@@ -3937,14 +3952,20 @@ function buildEggStruct(){
   function syncA(){
     var a=eggStructA();
     if(sa && EGG_STRUCT_A===null) sa.value=a.toFixed(3);
-    if(sav) sav.textContent=(EGG_STRUCT_A===null?'自动 ':'')+a.toFixed(3);
+    if(sav){
+      var tv=(EGG_STRUCT_A===null?'自动 ':'')+a.toFixed(3);
+      if(EGG_STRUCT_A===null && a>=1.399){ tv+=' ⚠净空不足'; sav.title='当前 D/extra/壁厚下 a 已到上限 1.4 仍不足 5mm：请减小壳厚或外径增量'; }
+      sav.textContent=tv;
+    }
   }
   if(sa) sa.addEventListener('input',function(){
     EGG_STRUCT_A=+sa.value; syncA();
     if(typeof reqFinal==='function')reqFinal();else rebuild();
   });
   try{ syncA(); }catch(e){}                  /* ★215g3：首帧可能 bus 未就绪 */
+  window.__EGG_SYNC_A = syncA;               /* ★216e：暴露给重建链，读数随 a 真值刷新 */
   setTimeout(function(){ try{ syncA(); }catch(e){} }, 0);   /* 脚本执行完再校准 */
+  setTimeout(function(){ try{ syncA(); }catch(e){} }, 160); /* ★216e：GOLD/kb 延迟写入后再校准一次 */
 })();
 /* 视角 */
 var view = {az: -0.95, el: 0.46, dist: 4.40, spin: false};
@@ -4637,6 +4658,9 @@ function reqDrag(){
   if (!_raf) _raf = requestAnimationFrame(_flushRebuild);
 }
 function reqFinal(){
+  /* ★216e：缩放 a 的自动读数与真值同步 —— syncA 原来只在初始化跑一次，缓存晚填时
+     读数永久停在 1.169/滑条 1.17；每次重建前刷新，保证「自动 X」= eggStructA() 实时值。 */
+  if (window.__EGG_SYNC_A){ try{ window.__EGG_SYNC_A(); }catch(e){} }
   _want = 2;
   if (!_raf) _raf = requestAnimationFrame(_flushRebuild);
 }
@@ -8878,6 +8902,8 @@ loop();
 (function openSecOnStage(){
   if (!window.SECPANEL || window.innerWidth < 860) return;
   function doOpen(){
+    /* ★216c：师示「能收起的框默认收起」——首屏不再自动剖开；点按钮手动开仍走原逻辑 */
+    if (window.__EGG_SEC_AUTOCUT !== true) return;
     if ((SEC.mode | 0) !== 0) return;
     SECPANEL.open(true);
     SECPANEL.setMode(1);
