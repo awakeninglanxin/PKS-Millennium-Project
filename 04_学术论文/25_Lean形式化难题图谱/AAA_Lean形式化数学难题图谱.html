@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lean 形式化数学难题图谱 · 问题 × 工具定理</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#ffffff; --panel:#f8f9fc; --panel2:#f2f5fa; --line:#e2e7ef; --line2:#eef1f6;
+  --text:#16181d; --muted:#68727f; --accent:#2b5fd9; --warm:#e2580c;
+  --c-mill:#c0392b; --c-classic:#2b5fd9; --c-frontier:#8e44ad; --c-tool:#0f8b6a; --c-kernel:#b8860b;
+}
+a{color:#2b5fd9;text-decoration:none}a:hover{text-decoration:underline}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+#app{display:grid;grid-template-columns:262px 1fr 320px;grid-template-rows:100vh;height:100vh}
+
+/* 左栏 */
+#left{background:var(--panel);border-right:1px solid var(--line);padding:15px 14px;overflow-y:auto}
+h1{font-size:16.5px;margin:0 0 3px;letter-spacing:.2px}
+.sub{font-size:12.2px;color:var(--muted);margin:0 0 11px;line-height:1.6}
+.sub b{color:var(--text)}
+#q{width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;
+  font:13.5px/1.4 inherit;color:var(--text);outline:none}
+#q:focus{border-color:#b9c8e8;box-shadow:0 0 0 3px rgba(43,95,217,.08)}
+#hits{margin:6px 0 0}
+.hit{display:block;width:100%;text-align:left;border:1px solid var(--line2);
+  border-radius:5px;padding:4px 8px;margin:3px 0;font:12.6px/1.5 inherit;color:var(--text);cursor:pointer;background:#fff}
+.hit:hover{border-color:#b9c8e8;background:#f4f8ff}
+.hit span{color:var(--muted);font-size:11.5px;margin-left:4px}
+h2{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.08em;margin:15px 0 7px}
+.lg{display:flex;align-items:center;gap:7px;padding:3px 6px;border-radius:5px;cursor:pointer;
+  font-size:12.8px;user-select:none}
+.lg:hover{background:#eef2f9}
+.lg.off{opacity:.34;text-decoration:line-through}
+.dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+.dot.tool{border-radius:2px}
+.lg .n{margin-left:auto;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 0}
+.btns button{border:1px solid var(--line);background:#fff;border-radius:5px;padding:4px 8px;
+  font:12.3px/1.4 inherit;color:var(--text);cursor:pointer}
+.btns button:hover{border-color:#b9c8e8;background:#f4f8ff}
+.btns button.on{background:#eaf1ff;border-color:#b9c8e8;color:#1e4bb8}
+.hint{font-size:11.6px;color:var(--muted);line-height:1.72;margin-top:13px;border-top:1px solid var(--line);padding-top:10px}
+.stats{display:flex;gap:10px;font-size:11.6px;color:var(--muted);margin:7px 0 0}
+.stats b{color:var(--text);font-variant-numeric:tabular-nums}
+select{width:100%;padding:5px 8px;border:1px solid var(--line);border-radius:5px;background:#fff;font:12.5px inherit;color:var(--text)}
+
+/* 画布 */
+#stage{position:relative;overflow:hidden;background:#fff}
+#cv{display:block;width:100%;height:100%;cursor:grab}
+#cv.drag{cursor:grabbing}
+#tip{position:absolute;pointer-events:none;background:#16181d;color:#fff;font-size:11.8px;
+  padding:3px 7px;border-radius:4px;opacity:0;transform:translate(-50%,-160%);white-space:nowrap;
+  transition:opacity .12s;max-width:320px;white-space:normal}
+#tip.on{opacity:.94}
+#bar{position:absolute;left:14px;top:12px;right:14px;display:flex;justify-content:space-between;
+  align-items:flex-start;gap:10px;pointer-events:none}
+#bar .pill{pointer-events:auto;background:rgba(255,255,255,.94);border:1px solid var(--line);
+  border-radius:20px;padding:4px 11px;font-size:12px;color:var(--muted);backdrop-filter:blur(4px)}
+#bar .pill b{color:var(--text)}
+#zoom{display:flex;gap:0;pointer-events:auto;background:rgba(255,255,255,.94);border:1px solid var(--line);
+  border-radius:6px;overflow:hidden;backdrop-filter:blur(4px)}
+#zoom button{border:0;background:transparent;padding:5px 10px;font:13px/1 inherit;cursor:pointer;color:var(--text)}
+#zoom button:hover{background:#eef2f9}
+#stamp{position:absolute;left:14px;bottom:10px;font-size:11px;color:#9aa4b1;pointer-events:none}
+
+/* 右栏 */
+#right{background:var(--panel);border-left:1px solid var(--line);padding:15px 15px;overflow-y:auto}
+#panel h3{font-size:15.5px;margin:0 0 2px;line-height:1.45}
+#panel .en{font-size:11.8px;color:var(--muted);margin:0 0 9px;letter-spacing:.2px}
+#panel .meta{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 11px}
+.tag{font-size:11px;border-radius:3px;padding:1px 7px;background:#eef1f6;color:#41505f}
+.tag.c{color:#fff}
+#panel .desc{font-size:13.4px;line-height:1.8;margin:0 0 12px}
+#panel .sec{font-size:11.6px;color:var(--muted);letter-spacing:.08em;margin:14px 0 6px;
+  border-top:1px solid var(--line);padding-top:10px}
+.rel{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line2);
+  border-radius:6px;padding:7px 9px;margin:5px 0;cursor:pointer;font:12.6px/1.6 inherit;color:var(--text)}
+.rel:hover{border-color:#b9c8e8;background:#f7faff}
+.rel .hd{font-weight:600;font-size:12.8px}
+.rel .why{color:#43505f;margin-top:2px;font-size:12.2px}
+.rel .why:before{content:"因为：";color:#8b95a3}
+.empty{font-size:13px;color:var(--muted);line-height:1.8}
+.kv{font-size:12.6px;color:#43505f;margin:3px 0}
+.kv b{color:var(--text)}
+.warn{background:#fff7f2;border:1px solid #f3d3bd;border-left:3px solid var(--warm);
+  border-radius:5px;padding:8px 10px;font-size:12.2px;line-height:1.7;color:#5b3a22;margin:10px 0}
+.warn b{color:#8a3b0e}
+.okbox{background:#f2f9f5;border:1px solid #cde7d8;border-left:3px solid #0f8b6a;
+  border-radius:5px;padding:8px 10px;font-size:12.2px;line-height:1.7;color:#1f5545;margin:10px 0}
+.src{font-size:11.6px;color:#5b6875;word-break:break-all;line-height:1.6}
+
+@media(max-width:1080px){#app{grid-template-columns:210px 1fr 270px}}
+@media(max-width:880px){
+  html,body{height:auto;overflow:auto}
+  #app{display:block;height:auto}
+  #stage{height:58vh;border-bottom:1px solid var(--line)}
+  #left,#right{max-height:none;overflow:visible}
+  #left{border-right:0;border-bottom:1px solid var(--line)}
+  #right{border-left:0;border-top:1px solid var(--line)}
+}
+
+/* ===== 表格式补充说明（下方展开区） ===== */
+#notes{display:none;position:fixed;inset:0;z-index:120;background:rgba(244,247,252,.96);
+  overflow:auto;padding:28px 34px;backdrop-filter:blur(5px)}
+#notes.on{display:block}
+#notes .inner{max-width:1120px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px 28px}
+#notes h2{font-size:19px;color:var(--text);margin:0 0 6px;letter-spacing:0}
+#notes h3{font-size:14.5px;margin:22px 0 7px;color:var(--accent)}
+#notes p,#notes li{font-size:13.2px;line-height:1.85;color:#374151}
+#notes table{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:12.7px}
+#notes th,#notes td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+#notes th{background:var(--panel2);font-weight:600;color:#2b3441}
+#notes td.num{font-family:Consolas,monospace;text-align:right;white-space:nowrap}
+#closeN{float:right;border:1px solid var(--line);background:#fff;border-radius:5px;padding:4px 10px;cursor:pointer;font:12.5px inherit}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="left">
+    <h1>Lean 形式化难题图谱</h1>
+    <p class="sub">截至 <b>2026-12-13</b>　·　问题 ↔ 工具定理二分图<br>机器核验 ≠ 数学界认定，颜色分开标。</p>
+    <input id="q" placeholder="搜索难题 / 工具 / 定理…">
+    <div id="hits"></div>
+
+    <h2>节点分类（点击开关）</h2>
+    <div id="legend"></div>
+
+    <h2>只看状态</h2>
+    <select id="fstat">
+      <option value="all">全部状态</option>
+      <option value="clay">克雷已认定</option>
+      <option value="verified">机器核验通过</option>
+      <option value="partial">部分 / 特例</option>
+      <option value="open">未解决</option>
+      <option value="tool">工具 / 定理</option>
+    </select>
+
+    <div class="btns">
+      <button id="bReset">复位视图</button>
+      <button id="bPause">暂停布局</button>
+      <button id="bNotes">判据与来源</button>
+    </div>
+    <div class="stats"><span>节点 <b id="nN">0</b></span><span>连线 <b id="nE">0</b></span><span>可见 <b id="nV">0</b></span></div>
+    <p class="hint">
+      拖节点可移动；拖空白平移；滚轮缩放。点节点看详情与它依赖的工具。<br>
+      <b>红</b>=千禧题，<b>蓝</b>=经典里程碑，<b>紫</b>=2026 前沿，<b>绿方</b>=工具定理，<b>金方</b>=验证设施。<br>
+      实心=已认定，粗边=机器核验通过但未被数学界通读，虚边=部分结果。
+    </p>
+  </aside>
+
+  <main id="stage">
+    <canvas id="cv"></canvas>
+    <div id="tip"></div>
+    <div id="bar">
+      <div class="pill">阅图提示：<b>边 = 该问题用到的工具 / 该工具支撑的证明</b></div>
+      <div id="zoom"><button id="zi">＋</button><button id="zo">－</button><button id="zf">适窗</button></div>
+    </div>
+    <div id="stamp">数据取证 2026-12-13 · 来源见「判据与来源」· <a href="../AAA_数学物理跨界关联.html">← 返回数学物理跨界关联</a> · 不替任何声明背书</div>
+  </main>
+
+  <aside id="right"><div id="panel"></div></aside>
+</div>
+
+<div id="notes"><div class="inner">
+  <button id="closeN">关闭 ×</button>
+  <h2>判据、口径与来源</h2>
+  <p>这张图把<strong>问题</strong>与<strong>工具定理</strong>分开画。连线只表示「这个证明用到了这个工具」或「这个工具支撑了这个验证」，<strong>不表示数学界已接受该结论</strong>。</p>
+
+  <h3>一、四阶段口径（沿用项目真相源）</h3>
+  <table>
+    <tr><th>阶段</th><th>判据</th><th>黎曼现在</th></tr>
+    <tr><td>① 作者宣布</td><td>有人公开宣称给出证明</td><td>✅ 2026-11-20 Alpöge</td></tr>
+    <tr><td>② 机器核验</td><td>Lean 逐步骤检查、陈述比对、多内核交叉</td><td>✅ 175187 模块 + 7.6 万行精简版</td></tr>
+    <tr><td>③ 人类可读</td><td>有能被同行通读挑错的自然语言论文</td><td>🔶 58 页解读为非评议稿；无权威可读全文</td></tr>
+    <tr><td>④ 克雷认定</td><td>合格刊物发表 ≥ 2 年 + 普遍接受 + 理事会评估</td><td>❌ 12-04 声明后仍列 active，未颁奖</td></tr>
+  </table>
+  <p><strong>硬结论：</strong>截至 12-13，千禧七题中正式解决的仍<strong>只有庞加莱一道</strong>；按克雷规则，2026 年的任何声明最早也要 2028 年底才可能获奖。</p>
+
+  <h3>二、三个最容易被媒体写错的地方</h3>
+  <ul>
+    <li><b>编译通过 ≠ 陈述正确</b>：Sutherland 对 12-13 OpenAI 那批的保留原话——"我们检查的是形式化命题……命题是否与论文声称一致，是另一个问题，现有检查无法回答。"</li>
+    <li><b>扩展 ≠ 原题的认定</b>：OpenAI 戴德金 ζ 扩展黎曼涵盖经典 RH，是范围更广，但仍未认定；abc / Schanuel / 四维光滑庞加莱<strong>都不是千禧七题</strong>。</li>
+    <li><b>相关 ≠ 决定</b>：VP≠VNP、ETH 被证否都不决定 P vs NP；马格努斯级数的三个屏障（相对化 / 自然证明 / 代数化）仍在。</li>
+  </ul>
+
+  <h3>三、2026 年的分水岭</h3>
+  <p>真正的新事不是"AI 证出了新定理"，而是<strong>把已知前沿证明的形式化从十年压缩到数周至数十天</strong>：费马大定理 1300 万行 / 11 天、庞加莱两套约 280–320 万行、有限单群分类 4310 万行 / 24 天、几何化约 470 万行、正特征奇点消解约 450 万行。<strong>规模不是质量指标</strong>——这些证明普遍处于"无人通读"状态。</p>
+  <p>另有 2026 年 7–8 月 Lean 内核 soundness 漏洞的教训：曾使内核与 nanoda 同时接受 Collatz 伪证。漏洞已修补、Mathlib 已用修复内核重验，但这说明<strong>一次检查通过不足以取代理性审计</strong>。</p>
+
+  <h3>四、来源（可逐条回查）</h3>
+  <ol class="src">
+    <li>Clay Mathematics Institute, <i>Millennium Prize Problems Update</i>, 4 December 2026 — claymath.org/news/millennium-prize-problems-update/</li>
+    <li>Cairn Commons, <i>Millennium Prize Problems in 2026: which are solved? Status on 8 December 2026</i></li>
+    <li>Lean FRO + Mathlib Initiative 联合声明，2026-11-21；Sutherland 独立核验报告（math.mit.edu/~drew/grh/）</li>
+    <li>Anthropic：费马大定理 Lean 4 形式化，2026-09-04；PROOF-PATH.md 与 comparator 记录</li>
+    <li>FrenzyMath / Peking University 团队：庞加莱猜想两套 Lean 形式化，2026-09-28 / arXiv 2610.08329</li>
+    <li>Axiom Math：CFSG 形式化，2026-10-26；Quanta Magazine, "AI Comes for Quantum Field Theory", 2026-12-09</li>
+    <li>EPFL / Math, Inc.：8、24 维球堆积 Lean 形式化，2026-02 / 03；Zenodo 23289869 独立核验</li>
+    <li>项目内部：<i>AAA_千禧七题_外部状态真相源_2026-11-25.md</i>（12-13 更新）</li>
+  </ol>
+</div></div>
+
+<script>
+/* ============ 数据：问题 × 工具定理 ============
+   cat: mill(千禧) / classic(经典里程碑) / frontier(2026前沿) / tool(工具定理) / kernel(验证设施)
+   st:  clay(克雷认定) / verified(机器核验) / partial(部分) / open(未解决) / tool
+*/
+const DATA = {
+ nodes:[
+  /* ---- 千禧七题 ---- */
+  {id:"poincare",name:"庞加莱猜想",en:"Poincaré Conjecture",cat:"mill",st:"clay",yr:"2002–03 / 形式化 2026-09",scale:"两套 280–320 万行",
+   desc:"单连通闭 3-流形必为 3-球。Perelman 完成 Hamilton 的 Ricci 流纲要；2010 克雷授奖（拒领）。2026-09 出现两套独立 Lean 形式化：FrenzyMath 与北大团队，均过 Comparator + 独立内核。",src:"arXiv 2610.08329；FrenzyMath 2026-09-28"},
+  {id:"rh",name:"黎曼猜想",en:"Riemann Hypothesis",cat:"mill",st:"verified",yr:"宣称 2026-11-20",scale:"175187 文件 / 1737 万行；精简 7.6 万行",
+   desc:"ζ 全部非平凡零点实部为 1/2。Alpöge 与 Claude 的 Lean 证明通过全部机器检查，Lean FRO 与 Mathlib 联合声明 full confidence；但无数学家通读，克雷 12-04 声明后仍列 active。与本项目 M1–M6 无关。",src:"claymath.org 12-04；cairn-commons RH 页"},
+  {id:"ns",name:"纳维–斯托克斯",en:"Navier–Stokes",cat:"mill",st:"partial",yr:"2026-09-08 / 11-20",scale:"166 页 + Lean；无外力稿约 60 万行",
+   desc:"题面四选一：全局光滑或有限时间爆破。OpenAI 09-08 证有外力爆破（称不申请奖金）；Alpöge–Buckmaster 11-20 证无外力爆破。关键区间算术证书截至 12-05 未发布，且不入形式化；arXiv 2610.08144 质疑首个形式化与论文不对应。项目做的 A/B（f≡0）仍未动，L7=0%。",src:"OpenAI 官方页；cairn-commons 12-08"},
+  {id:"ym",name:"杨–米尔斯 + 质量间隙",en:"Yang–Mills & Mass Gap",cat:"mill",st:"partial",yr:"2026-10-26",scale:"约 100 万行 Lean",
+   desc:"两半：严格构造四维 YM 理论 + 证明质量间隙 Δ>0。委员会 11-09 第三次声明确认在标准题面下纯 YM 对所有紧单规范群存在；11-25 放出剩余材料但明示非背书，指出形式定理起初过弱。质量间隙无人声称证明 ⇒ 半解决。",src:"Quanta 2026-12-09；腾讯新闻 2026-12-10"},
+  {id:"pnp",name:"P vs NP",en:"P versus NP",cat:"mill",st:"open",yr:"—",scale:"—",
+   desc:"仍未解决，须越过相对化、自然证明、代数化三道屏障。2026 年 ETH 被证否、VP≠VNP（代数类比）都是相关结果，不决定 P vs NP。",src:"cairn-commons 12-08"},
+  {id:"hodge",name:"霍奇猜想",en:"Hodge Conjecture",cat:"mill",st:"partial",yr:"2026-10 特例",scale:"CM 阿贝尔簇特例 + Lean",
+   desc:"一般情形 open。OpenAI 10 月给出所有 CM 阿贝尔簇特例，10-26 加 Lean；专家未审，无人核对 Lean 定义是否等同标准概念。10-07 曾因符号错撤回三份手稿。Markman 2025 证 abelian fourfolds。",src:"cairn-commons 12-08"},
+  {id:"bsd",name:"BSD 猜想",en:"Birch–Swinnerton-Dyer",cat:"mill",st:"partial",yr:"解析秩 0/1 已知",scale:"一般情形无形式化",
+   desc:"秩 = L 函数在 s=1 的零点阶 + 首项公式。解析秩 0/1 由 Gross–Zagier、Kolyvagin 证明；<b>解析秩 ≥2 无一例被证</b>。2026-11 Wan–Xiang–Xu 称 CM 曲线解析秩 1 完整公式，未审稿。",src:"cairn-commons 12-08"},
+
+  /* ---- 已形式化经典里程碑 ---- */
+  {id:"flt",name:"费马大定理",en:"Fermat's Last Theorem",cat:"classic",st:"verified",yr:"形式化 2026-09-04",scale:"约 1300 万行 / 29500 定理",
+   desc:"Wiles 1994 证明早已被数学界接受；2026 Anthropic 把 Frey→Serre→Ribet→Wiles/Taylor→Darmon–Diamond–Taylor 整条链形式化。60,475 模块、96 核 5h32m；Comparator 14h46m；nanoda 输出 Your solution is okay。无 sorry、无新公理。",src:"Anthropic 2026-09-04"},
+  {id:"cfsg",name:"有限单群分类",en:"Classification of Finite Simple Groups",cat:"frontier",st:"verified",yr:"2026-10-26",scale:"4310 万行 / 205 万声明",
+   desc:"史上最长证明（约 15000 页、500 篇论文）。Axiom 调度数十 agent 24 天完成 Lean 形式化，复用 Qiuzhen-CFSG 约 120 万行。暴露 34 处与文献不符（最大涉及 Walter 的 Unbalanced Group Theorem）。尚无外部群论学家复核。",src:"Axiom Math 2026-10-26"},
+  {id:"geom",name:"Thurston 几何化猜想",en:"Geometrization Conjecture",cat:"frontier",st:"verified",yr:"arXiv 2610.13897",scale:"约 470 万行",
+   desc:"闭定向 3-流形 = 素块连通和，沿不可压缩环面切分后每块承载 8 种 Thurston 几何之一。终点 GC.Endpoint.geometrization，不设初始度量、用紧致性自造；不声称 JSJ 极小或唯一。因 Mathlib 缺几何分析而自底重构黎曼几何。",src:"arXiv 2610.13897"},
+  {id:"pack8",name:"8 维球堆积",en:"Sphere packing in dimension 8",cat:"classic",st:"clay",yr:"证明 2016 / 形式化 2026-02",scale:"约 5 万行（Gauss 收尾）",
+   desc:"Viazovska 证明 E₈ 格最密，密度 π⁴/384。EPFL 2024 起做人类蓝图，Math, Inc. Gauss agent 2026-02-23 完成末段（无蓝图自主重构约 5 天），并报告原论文约 30 处逻辑瑕疵。2026-10 有第三方独立核验包。",src:"Zenodo 23289869"},
+  {id:"pack24",name:"24 维球堆积",en:"Sphere packing in dimension 24",cat:"frontier",st:"verified",yr:"形式化 2026-03-02",scale:"峰值 45 万行 → 优化约 20 万行",
+   desc:"Leech 格最密，密度 π¹²/12!，含周期堆积唯一性。全程无人类蓝图，形式化命题最需独立审查。Gauss agent 约两周完成。",src:"IEEE Spectrum 2026-03-02"},
+  {id:"kepler",name:"开普勒猜想（3D）",en:"Kepler Conjecture",cat:"classic",st:"clay",yr:"形式化 2014",scale:"HOL Light + Isabelle，约 50 万行",
+   desc:"三维等球最密堆积密度 π/(3√2)。Flyspeck 项目 2003–2014，约 20 人年；非线性不等式全局优化 + 线性规划证书 + 图枚举。",src:"Flyspeck 2014"},
+  {id:"fourcolor",name:"四色定理",en:"Four Color Theorem",cat:"classic",st:"clay",yr:"Coq 2005 / Lean 2026-11",scale:"Lean 4 零 Mathlib 重做",
+   desc:"Gonthier 2005 首次 Coq 形式化；2026-11-20 Harry Wang 用零 Mathlib 的 Lean 4 重做，遵循 Gonthier 超图框架与 RSST 数学，机检全部 633 个不可避免构型（249 D-reducible、384 C-reducible）与 5 棵 discharging 树，不用 native_decide。",src:"Palomar PALOMAR-2026-11-20-000011"},
+  {id:"oddorder",name:"Feit–Thompson 奇阶定理",en:"Odd-order Theorem",cat:"classic",st:"clay",yr:"Coq 2012",scale:"约 17 万行；至今无 Lean 移植",
+   desc:"奇阶有限群可解。Gonthier 等 2012 完成构造性 Coq 形式化，只用 Coq 基础公理。lean-lang.org/eval 明确标注 no Lean port。",src:"lean-lang.org/eval/problems/feit_thompson"},
+  {id:"lte",name:"Liquid Tensor Experiment",en:"Liquid Tensor Experiment",cat:"classic",st:"clay",yr:"Lean 3 / 2022-07",scale:"Scholze 凝聚态数学关键定理",
+   desc:"Clausen–Scholze 凝聚态数学的关键定理；Commelin、Topaz 等完成形式化，过程中反过来简化了原证明。",src:"Lean 社区 2022"},
+  {id:"pfr",name:"Polynomial Freiman–Ruzsa",en:"Polynomial Freiman–Ruzsa Conjecture",cat:"classic",st:"clay",yr:"Lean 4 / 2023-11",scale:"宣布后三周内形式化",
+   desc:"Gowers–Green–Manners–Tao 的加性组合猜想，blueprint 协作范式的代表：人类写蓝图、众人填 Lean。",src:"Lean 社区 2023"},
+  {id:"pnt",name:"强素数定理",en:"Prime Number Theorem",cat:"classic",st:"verified",yr:"2025-09",scale:"约 2.5 万行（Gauss 三周）",
+   desc:"素数计数渐近。"},
+  {id:"singular",name:"奇点消解（正/混合特征）",en:"Resolution of Singularities",cat:"frontier",st:"verified",yr:"2026-12-06",scale:"约 450 万行 / 3832 文件",
+   desc:"匿名者交 Bhatt 与 Kollár 发布：任意维完美域正特征 + 混合特征 + 半稳定约化。Comparator 对两道主命题通过、仅三条标准公理、零 sorry；248 核 8h39m 重编 38409 模块。nanoda 全量复核未跑完；附的 3 份 PDF 由 LLM 写，作者明言可能误述代码；无人认领。历史上正特征仅到三维。",src:"cairn-commons 12-08"},
+  {id:"hadwiger",name:"三维 Hadwiger 覆盖猜想",en:"Hadwiger Covering (R³)",cat:"frontier",st:"verified",yr:"2026",scale:"13725 行 / 34 文件",
+   desc:"任意有内点的 R³ 紧凸集可用 8 个 λK+vᵢ 覆盖。Gemini 4 Carbon 发现证明、agent 写 Lean，源码作 arXiv 附件，仅用标准公理。",src:"arXiv 附件 hadwiger_3d_lean.tar.gz"},
+  {id:"kaplansky",name:"Kaplansky 猜想（正特征反例）",en:"Kaplansky's Conjectures",cat:"frontier",st:"verified",yr:"2026-11",scale:"Lean 4 形式化主定理",
+   desc:"Mghirbi & Douglas 证明对无挠双曲群在正特征下 Kaplansky 猜想失败；Mghirbi 的 Lean 4 形式化定义逐字取 OpenAI 公开 Comparator challenge。",src:"arXiv 2611.04599"},
+  {id:"s4poincare",name:"四维光滑庞加莱反例",en:"Smooth 4D Poincaré (disproof)",cat:"frontier",st:"verified",yr:"2026-12-04 / 12-07",scale:"OpenAI 与 Anthropic 两套，零代码共享",
+   desc:"各自给出与 4-球同伦等价但不同胚的光滑 4-流形，已互证 (H)⇒(A)⇒(O)。<b>这不是千禧题</b>——千禧题是 3 维拓扑版，早已解决。",src:"OpenAI 12-04；Anthropic/Manolescu 12-07"},
+  {id:"abc",name:"abc 猜想",en:"abc Conjecture",cat:"frontier",st:"open",yr:"2026-12-13",scale:"OpenAI 82 页；Alpöge 41 文件 7424 行仅陈述带 sorry",
+   desc:"非千禧题。OpenAI 12-13 称给出显式上界并证任意数域版本；Alpöge 12-08 统一 abc/Szpiro/Vojta 等 9 项，但公开 Lean 仅含陈述且带 sorry ⇒ <b>尚无证明</b>。望月 IUT 形式化仍在进行。",src:"智东西 2026-12-13"},
+  {id:"schanuel",name:"Schanuel 猜想",en:"Schanuel's Conjecture",cat:"frontier",st:"partial",yr:"2026-12-13",scale:"21 页手稿；141 万行 Lean",
+   desc:"非千禧题。OpenAI 称证 e、π、logπ、e^π、π^e 代数无关；Sutherland 192 核约 2h20m 首轮检查通过，但部分逐模块验证因内存不足未完成。",src:"智东西 2026-12-13"},
+  {id:"eth",name:"ETH / VP≠VNP",en:"ETH falsified / VP≠VNP",cat:"frontier",st:"partial",yr:"2026-10 / 11",scale:"含 Lean 4",
+   desc:"非千禧题。ETH 被证否与 VP≠VNP（代数类比）都与 P vs NP 不直接决定；三道屏障仍在。",src:"cairn-commons 12-08"},
+
+  /* ---- 工具定理 ---- */
+  {id:"mathlib",name:"Mathlib",en:"Lean 数学库",cat:"tool",st:"tool",yr:"持续更新",scale:"27 万+ 定理 / 13 万+ 定义",
+   desc:"社区维护的形式化数学库，所有大证明的共同底座；截至 2026 约 770+ 贡献者、约 250 万行。Wiedijk「1000 定理」清单中 Lean 已覆盖约 241 条。"},
+  {id:"leankernel",name:"Lean 内核三公理",en:"propext / Classical.choice / Quot.sound",cat:"tool",st:"tool",yr:"Lean 4",scale:"可信基（trusted base）",
+   desc:"大型形式化项目的硬约束：最终定理只能依赖这三条标准公理，不得出现 sorry、新 axiom、native_decide、unsafe 等绕过路径。"},
+  {id:"comparator",name:"Comparator 陈述比对",en:"Statement Comparator",cat:"tool",st:"tool",yr:"官方工具 v4.33+",scale:"题面 ↔ 形式命题一致性",
+   desc:"用一份只导入 Mathlib 的挑战文件，逐项核对最终定理陈述与 agreed statement，防止「证了另一道题」。费马、庞加莱、奇点消解都跑过。"},
+  {id:"nanoda",name:"nanoda 独立内核",en:"Independent Kernel",cat:"kernel",st:"tool",yr:"v0.4.13",scale:"Rust 独立实现",
+   desc:"Rust 编写的独立证明检查器，跨实现交叉验证。费马大定理 16 线程约 30 分钟输出「Your solution is okay!」2026 年 7–8 月内核漏洞事件中，它曾与 Lean 一起接受 Collatz 伪证（已修补）。"},
+  {id:"ricci",name:"Ricci 流与手术",en:"Ricci Flow with Surgery",cat:"tool",st:"tool",yr:"Hamilton 1982 / Perelman 2002",scale:"几何分析核心",
+   desc:"用 Ricci 流演化度量，手术穿越奇点、有限时间消失；庞加莱与几何化两条形式化路线的主体工具。Mathlib 缺几何分析，形式化时需自建。"},
+  {id:"entropy",name:"Perelman 熵单调性",en:"Perelman Entropy",cat:"tool",st:"tool",yr:"2002",scale:"ν 熵 / 单调性公式",
+   desc:"Ricci 流的关键单调量，配合 ε-塌缩与有限时间消失，支撑庞加莱与几何化的奇点分析。"},
+  {id:"freymazur",name:"Frey 曲线 + Eisenstein 理想",en:"Frey Curve / Mazur",cat:"tool",st:"tool",yr:"1986 / Mazur",scale:"费马大定理关键步",
+   desc:"E: y²=x(x−aᵖ)(x+bᵖ)，判别式 Δ=16(abc)^{2p}；Mazur 的 Eisenstein 理想论证（X₀(N)、Jacobian、Néron 模型、尖点子群）证明 mod p 表示不可约——费马形式化中最大的一块。"},
+  {id:"ribet",name:"Ribet 水平降低定理",en:"Level Lowering",cat:"tool",st:"tool",yr:"1990",scale:"模形式 ↔ 椭圆曲线",
+   desc:"把模 p 表示的水平降下来，是 Frey 曲线通向模性矛盾的关键一步。"},
+  {id:"wiles",name:"Wiles–Taylor 模性提升",en:"Modularity Lifting",cat:"tool",st:"tool",yr:"1994",scale:"半稳定模性定理",
+   desc:"证明半稳定椭圆曲线模性；与 Ribet 水平降低合用得矛盾 dim S₂(Γ₀(2))=0，完成费马大定理。"},
+  {id:"modform",name:"模形式 / 准模形式",en:"Modular & Quasimodular Forms",cat:"tool",st:"tool",yr:"19 世纪—",scale:"magic function 构造",
+   desc:"Viazovska 用准模形式构造 magic function，配合 Cohn–Elkies 线性规划上界，锁定 8/24 维球堆积密度。"},
+  {id:"lp",name:"Cohn–Elkies 线性规划",en:"Cohn–Elkies LP bound",cat:"tool",st:"tool",yr:"2003",scale:"球堆积上界方法",
+   desc:"用辅助函数给出球堆积密度的上界；与 magic function 配套，8/24 维证明与开普勒 Flyspeck 都用到线性规划证书。"},
+  {id:"theta",name:"theta 提升与 x/m+m 平衡",en:"Theta lift · x/m + m",cat:"tool",st:"tool",yr:"2026 可读解读",scale:"58 页解读还原的主线",
+   desc:"58 页人类可读解读给出的黎曼证明主线：对每个 Dirichlet 特征附加算术对象，沿一串 m 次 theta 提升（酉群之间）构造；同一量在有限位与无穷位各算一次（Chowla–Selberg 周期），由斜率不等式连接，误差约 x/m+m；取 m≈√x 得 √x 量级界，再经群傅里叶分离与 Landau 定理转无零点。"},
+  {id:"langlands",name:"朗兰兹纲领",en:"Langlands Program",cat:"tool",st:"tool",yr:"—",scale:"朗兰兹对偶 / 自守形式",
+   desc:"陶哲轩初判 Alpöge 证明用上了朗兰兹纲领与算术几何的全部力量。该路线与本项目 M1–M6（Servi 几何→射影→Riemann–Siegel）无继承关系。"},
+  {id:"interval",name:"区间算术证书",en:"Arb / FLINT interval arithmetic",cat:"tool",st:"tool",yr:"—",scale:"128 位 Arb / FLINT",
+   desc:"NS 11-20 无外力爆破稿的关键数值证书。**该证书截至 12-05 未发布，且不在 Lean 形式化中**——这是它机器核验仍不完整的原因。"},
+  {id:"balaban",name:"Balaban 构造性 QFT",en:"Balaban's constructive QFT",cat:"tool",st:"tool",yr:"—",scale:"格点规范理论标度极限",
+   desc:"杨–米尔斯存在性的路线：Wilson 格点规范理论的标度极限构造满足 Wightman 公理的相对论 QFT。另一路由 Sussman–Alpöge 沿此框架借 Claude 推进，草稿 1400 页。"},
+  {id:"wightman",name:"Wightman 公理",en:"Wightman Axioms",cat:"tool",st:"tool",yr:"—",scale:"公理化 QFT",
+   desc:"委员会确认 OpenAI 提交在标准题面下确立纯 YM 存在性的判据。Osterwalder–Schrader 对应（欧氏 Schwinger 函数 ↔ Wightman 分布，2026-11）为其提供桥梁。"},
+  {id:"hopfrinow",name:"Hopf–Rinow 定理",en:"Hopf–Rinow Theorem",cat:"tool",st:"tool",yr:"—",scale:"完备性 ↔ 测地完备",
+   desc:"北大庞加莱团队 7 月底才完成它——第一次尝试失败、数学家重梳路线后才由 AI 做完，是「形式化工作量大头在基础」的具体例证。"},
+  {id:"frey",name:"Frey 曲线",en:"Frey Curve",cat:"tool",st:"tool",yr:"1980s",scale:"E: y²=x(x−aᵖ)(x+bᵖ)",
+   desc:"把 FLT 反例转成椭圆曲线，判别式 Δ=16(abc)^{2p}。费马大定理形式化链条的第一环。"},
+  {id:"eisenstein",name:"Eisenstein 理想论证",en:"Mazur's Eisenstein Ideal",cat:"tool",st:"tool",yr:"1978",scale:"X₀(N) / Néron 模型 / 尖点子群",
+   desc:"Alpöge 形式化 FLT 时称「迄今最大的部分」，用于证明 mod p 表示不可约。"},
+  {id:"gz",name:"Gross–Zagier / Kolyvagin",en:"Gross–Zagier & Kolyvagin",cat:"tool",st:"tool",yr:"1980s",scale:"Heegner 点 / Euler 系",
+   desc:"BSD 解析秩 0 与 1 成立的两大基石；解析秩 ≥2 至今无例被证。"},
+  {id:"rsst",name:"RSST 超图 + discharging",en:"RSST Hypermap & Discharging",cat:"tool",st:"tool",yr:"1996–97",scale:"633 不可避免构型",
+   desc:"四色定理证明的组合骨架：Gonthier 的超图形式化 + Robertson–Sanders–Seymour–Thomas 的不可避免集与放电论证。"},
+  {id:"magicfn",name:"Magic function + Cohn–Elkies LP",en:"Modular magic function / Linear programming",cat:"tool",st:"tool",yr:"Viazovska 2016",scale:"准模形式 / 线性规划上界",
+   desc:"8、24 维球堆积的核心：用模形式构造辅助函数，配合 Cohn–Elkies 线性规划给出密度上界，与上界构造相等即证最优。"},
+  {id:"blueprint",name:"Blueprint 协作范式",en:"Blueprint collaboration",cat:"tool",st:"tool",yr:"PFR 起",scale:"人写蓝图 / agent 填证明",
+   desc:"人类数学家写路线图、设里程碑命题并审查，AI agent 负责把里程碑写成 Lean、并行完成证明。FLT、庞加莱、球堆积都以此组织。"},
+  {id:"antisorry",name:"无绕过审计",en:"no-sorry / no-axiom audit",cat:"kernel",st:"tool",yr:"—",scale:"零 sorry、零自定义公理",
+   desc:"检查全部模块是否出现 axiom、sorry、native_decide、unsafe、extern、implemented_by、partial def、#eval。Anti-cheat 扫描是 2026 年大项目的标配。"},
+  {id:"agents",name:"AI Agent 编排",en:"Prove2Me / AxiomProver / Gauss",cat:"kernel",st:"tool",yr:"2026",scale:"数十 agent 并行",
+   desc:"Anthropic 用 Prove2Me 编排列 agent 做 FLT（11 天）；Axiom 用 AxiomProver 做 CFSG（24 天）；Math, Inc. 用 Gauss 做球堆积。同一系列成果由 736 → 748 篇手稿（12-13）。"}
+ ],
+ edges:[
+  {s:"poincare",t:"ricci",r:"Hamilton–Perelman 主引擎"},
+  {s:"poincare",t:"hopfrinow",r:"先补完备性基础，北大版 7 月底才拿下"},
+  {s:"poincare",t:"blueprint",r:"数学家写蓝图、设约 90 个里程碑"},
+  {s:"poincare",t:"mathlib",r:"几何分析大量缺失，需自建"},
+  {s:"poincare",t:"comparator",r:"两套 endpoint 陈述经 Comparator 核对"},
+  {s:"poincare",t:"nanoda",r:"独立内核复查"},
+  {s:"rh",t:"langlands",r:"陶哲轩初判用上朗兰兹与算术几何"},
+  {s:"rh",t:"mathlib",r:"陈述就是 Mathlib 的 RiemannHypothesis"},
+  {s:"rh",t:"comparator",r:"175187 模块 + 命题比对"},
+  {s:"rh",t:"nanoda",r:"多内核接受完整导出证明"},
+  {s:"rh",t:"antisorry",r:"五条核心定理仅依赖三条标准公理"},
+  {s:"rh",t:"blueprint",r:"GRH Polymath 正把形式证明改写成可读版"},
+  {s:"ns",t:"interval",r:"无外力稿的关键证书尚未发布，也不在 Lean 内"},
+  {s:"ns",t:"comparator",r:"有外力稿的形式化与论文不对应（arXiv 2610.08144）"},
+  {s:"ns",t:"agents",r:"OpenAI 内部模型 + GPT-6 Astra 17 小时完成形式化"},
+  {s:"ym",t:"balaban",r:"Wilson 格点标度极限构造"},
+  {s:"ym",t:"wightman",r:"委员会判据：是否满足 Wightman 公理"},
+  {s:"ym",t:"mathlib",r:"纯 YM 存在性约 100 万行 Lean"},
+  {s:"pnp",t:"eth",r:"ETH 被证否与 VP≠VNP 都不决定 P vs NP"},
+  {s:"hodge",t:"agents",r:"OpenAI CM 特例 + 10-26 Lean"},
+  {s:"bsd",t:"gz",r:"解析秩 0/1 的基石，≥2 无例"},
+  {s:"flt",t:"frey",r:"反例 → 椭圆曲线"},
+  {s:"flt",t:"eisenstein",r:"形式上最大的一块：mod p 表示不可约"},
+  {s:"flt",t:"ribet",r:"水平降低到 Γ₀(2)"},
+  {s:"flt",t:"wiles",r:"半稳定模性提升"},
+  {s:"flt",t:"mathlib",r:"60475 模块，96 核 5h32m"},
+  {s:"flt",t:"comparator",r:"官方 Comparator 14h46m"},
+  {s:"flt",t:"nanoda",r:"16 线程约 30 分钟，输出「Your solution is okay!」"},
+  {s:"flt",t:"antisorry",r:"无 sorry / 新公理 / native_decide"},
+  {s:"flt",t:"agents",r:"数十 Claude agent，Prove2Me 编排，11 天"},
+  {s:"cfsg",t:"agents",r:"AxiomProver 调度数十 agent，24 天"},
+  {s:"cfsg",t:"mathlib",r:"4310 万行，暴露 34 处文献偏差"},
+  {s:"geom",t:"ricci",r:"Hamilton–Perelman Ricci 流证明"},
+  {s:"geom",t:"mathlib",r:"自底重构黎曼几何"},
+  {s:"geom",t:"blueprint",r:"与庞加莱同日的独立团队版本"},
+  {s:"pack8",t:"magicfn",r:"模形式 magic function + Cohn–Elkies LP"},
+  {s:"pack8",t:"blueprint",r:"EPFL 人类蓝图指引"},
+  {s:"pack8",t:"agents",r:"Gauss 末段约 5 天自主重构"},
+  {s:"pack8",t:"nanoda",r:"第三方独立核验包 Zenodo 23289869"},
+  {s:"pack24",t:"magicfn",r:"Leech 格 + 同一 LP 框架"},
+  {s:"pack24",t:"agents",r:"无人类蓝图，峰值 45 万行 → 约 20 万行"},
+  {s:"kepler",t:"magicfn",r:"非线性不等式优化 + LP 证书 + 图枚举（不同维度）"},
+  {s:"fourcolor",t:"rsst",r:"633 构型 + 5 棵 discharging 树"},
+  {s:"oddorder",t:"mathlib",r:"Coq 形式化至今无 Lean 移植"},
+  {s:"pfr",t:"blueprint",r:"加性组合 blueprint 协作范式代表"},
+  {s:"singular",t:"mathlib",r:"升级到 v4.36.0 重编 38409 模块"},
+  {s:"singular",t:"comparator",r:"正特征与 Spec Z 两道主命题比对通过"},
+  {s:"singular",t:"antisorry",r:"零 sorry、仅三条标准公理"},
+  {s:"hadwiger",t:"agents",r:"Gemini 4 Carbon 发现证明 + agent 写 Lean"},
+  {s:"kaplansky",t:"comparator",r:"定义逐字取 OpenAI 公开 Comparator challenge"},
+  {s:"s4poincare",t:"agents",r:"OpenAI 与 Anthropic 两套，零代码共享"},
+  {s:"schanuel",t:"agents",r:"OpenAI 内部模型，141 万行 Lean"},
+  {s:"schanuel",t:"nanoda",r:"首轮检查通过，部分逐模块因内存不足未完成"},
+  {s:"abc",t:"agents",r:"Alpöge 版 41 文件 7424 行仅陈述带 sorry"},
+  {s:"leankernel",t:"mathlib",r:"所有大证明的可信基"},
+  {s:"blueprint",t:"agents",r:"人机分工的标准接口"},
+  {s:"agents",t:"nanoda",r:"机器侧交叉核验"}
+ ]
+};
+
+const CATS = [
+  {id:'mill',name:'千禧七题',color:'#c0392b'},
+  {id:'classic',name:'经典里程碑',color:'#2b5fd9'},
+  {id:'frontier',name:'2026 前沿',color:'#8e44ad'},
+  {id:'tool',name:'工具 / 定理',color:'#0f8b6a'},
+  {id:'kernel',name:'验证设施',color:'#b8860b'}
+];
+const STLABEL = {clay:'克雷已认定',verified:'机器核验通过',partial:'部分 / 特例',open:'未解决',tool:'工具'};
+
+/* ============ 力导向布局 ============ */
+const N = DATA.nodes.map((d,i)=>({...d,i,x:0,y:0,vx:0,vy:0,r:0}));
+const idx = Object.fromEntries(N.map(n=>[n.id,n]));
+const E = DATA.edges.filter(e=>idx[e.s]&&idx[e.t]).map(e=>({...e,a:idx[e.s],b:idx[e.t]}));
+let off = Object.fromEntries(CATS.map(c=>[c.id,true]));
+let statFilter='all', running=true, alpha=1, sel=null, hover=null;
+let view={x:0,y:0,k:1};
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+let W=0,H=0,DPR=Math.min(devicePixelRatio||1,2);
+
+function radius(n){
+  if(n.cat==='tool'||n.cat==='kernel') return 7;
+  if(n.st==='clay') return 15;
+  if(n.st==='verified') return 13;
+  if(n.st==='partial') return 11;
+  return 9;
+}
+function visible(n){
+  if(!off[n.cat]) return false;
+  if(statFilter==='all') return true;
+  if(statFilter==='tool') return n.cat==='tool'||n.cat==='kernel';
+  return n.st===statFilter;
+}
+function seed(){
+  const groups={}; CATS.forEach(c=>groups[c.id]=[]);
+  N.forEach(n=>groups[n.cat].push(n));
+  /* 类别中心用画布比例直接定位，保证一开始就铺开（不是全落中心一点） */
+  const cx={mill:.30,classic:.68,frontier:.74,tool:.34,kernel:.52};
+  const cy={mill:.26,classic:.30,frontier:.72,tool:.72,kernel:.90};
+  Object.keys(groups).forEach(g=>{
+    const arr=groups[g], m=arr.length;
+    const cols=Math.ceil(Math.sqrt(m)), rows=Math.ceil(m/cols);
+    arr.forEach((n,j)=>{
+      const rr=Math.floor(j/cols), cc=j%cols;
+      const spreadX=Math.min(W*.17,170), spreadY=Math.min(H*.17,150);
+      const ox=(cc-(Math.min(cols,m)-1)/2)/Math.max(cols-1,1)*2*spreadX;
+      const oy=(rr-(rows-1)/2)/Math.max(rows-1,1)*2*spreadY;
+      n.x=Math.max(96,Math.min(W-110,W*cx[g]+ox+(j%3-1)*6));
+      n.y=Math.max(50,Math.min(H-50,H*cy[g]+oy+(j%4-1.5)*4));
+      n.vx=n.vy=0; n.r=radius(n);
+    });
+  });
+}
+function resize(){
+  const r=cv.getBoundingClientRect();
+  /* headless / 首帧 grid 未布局时 rect 为 0，用视口减去左右栏兜底 */
+  const leftW=(document.getElementById('left').getBoundingClientRect().width)||262;
+  const rightW=(document.getElementById('right').getBoundingClientRect().width)||320;
+  W=(r.width>80?r.width:(window.innerWidth||1440-leftW-rightW)-leftW-rightW);
+  H=(r.height>80?r.height:(window.innerHeight||1000));
+  cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+function step(){
+  if(!running||alpha<0.004) return;
+  const act=N.filter(visible), m=act.length;
+  for(let i=0;i<m;i++){
+    const a=act[i];
+    for(let j=i+1;j<m;j++){
+      const b=act[j]; let dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy+40;
+      if(d2>160000) continue;
+      const d=Math.sqrt(d2), f=2600/d2*alpha;
+      a.vx-=dx/d*f; a.vy-=dy/d*f; b.vx+=dx/d*f; b.vy+=dy/d*f;
+    }
+  }
+  for(const e of E){
+    if(!visible(e.a)||!visible(e.b)) continue;
+    const dx=e.b.x-e.a.x,dy=e.b.y-e.a.y,d=Math.sqrt(dx*dx+dy*dy)+1;
+    const rest=e.a.cat==='tool'||e.b.cat==='tool'?95:125;
+    const f=(d-rest)*0.006*alpha;
+    e.a.vx+=dx/d*f; e.a.vy+=dy/d*f; e.b.vx-=dx/d*f; e.b.vy-=dy/d*f;
+  }
+  for(const n of act){
+    n.vx+=(W/2-n.x)*0.00035*alpha;
+    n.vy+=(H/2-n.y)*0.00035*alpha;
+    n.vx*=.86; n.vy*=.86;
+    if(!n.drag){n.x+=Math.max(-18,Math.min(18,n.vx)); n.y+=Math.max(-18,Math.min(18,n.vy));}
+    n.x=Math.max(88,Math.min(W-96,n.x)); n.y=Math.max(30,Math.min(H-34,n.y));
+  }
+  alpha*=.995;
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  ctx.save(); ctx.translate(W/2+view.x,H/2+view.y); ctx.scale(view.k,view.k); ctx.translate(-W/2,-H/2);
+  // 边
+  for(const e of E){
+    if(!visible(e.a)||!visible(e.b)) continue;
+    const hi=(sel&&(sel===e.a||sel===e.b))||(hover&&(hover===e.a||hover===e.b));
+    const dash=(e.a.st==='partial'||e.b.st==='partial')?[5,4]:[];
+    ctx.beginPath(); ctx.moveTo(e.a.x,e.a.y); ctx.lineTo(e.b.x,e.b.y);
+    ctx.setLineDash(dash); ctx.lineWidth=hi?2.2:1;
+    ctx.strokeStyle=hi?'rgba(43,95,217,.72)':'rgba(120,135,155,.38)'; ctx.stroke(); ctx.setLineDash([]);
+  }
+  // 节点
+  const cat=Object.fromEntries(CATS.map(c=>[c.id,c.color]));
+  for(const n of N){
+    if(!visible(n)) continue;
+    const hi=sel===n||hover===n;
+    const deg=N.filter(m=>visible(m)&&E.some(e=>(e.a===n&&e.b===m)||(e.b===n&&e.a===m))).length;
+    const dim=sel&&!hi&&!E.some(e=>(e.a===sel&&e.b===n)||(e.b===sel&&e.a===n));
+    ctx.globalAlpha=dim?.22:1;
+    ctx.beginPath();
+    if(n.cat==='tool'||n.cat==='kernel'){
+      ctx.rect(n.x-n.r,n.y-n.r,n.r*2,n.r*2);
+    }else{
+      ctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+    }
+    ctx.fillStyle=cat[n.cat]; ctx.fill();
+    if(n.st==='clay'||n.st==='verified'){
+      ctx.lineWidth=hi?3:2; ctx.strokeStyle=hi?'#111':'#fff'; ctx.stroke();
+    }else if(n.st==='partial'){
+      ctx.lineWidth=hi?2.4:1.6; ctx.strokeStyle=hi?'#111':'#fff'; ctx.stroke();
+    }
+    if(hi){
+      ctx.beginPath(); ctx.arc(n.x,n.y,n.r+6,0,Math.PI*2);
+      ctx.strokeStyle='rgba(43,95,217,.55)'; ctx.lineWidth=2; ctx.stroke();
+    }
+    if(view.k>.72||hi||n.r>=13){
+      ctx.font=(hi?'600 ':'')+(hi?13:11.5)+'px -apple-system,"Microsoft YaHei",sans-serif';
+      var tw=ctx.measureText(n.name).width;
+      var lx=n.x;
+      ctx.textAlign='center';
+      if(n.x-tw/2<8){ctx.textAlign='left';lx=8;}
+      else if(n.x+tw/2>W-8){ctx.textAlign='right';lx=W-8;}
+      ctx.textBaseline='top';
+      ctx.lineWidth=3; ctx.strokeStyle='rgba(255,255,255,.94)';
+      ctx.strokeText(n.name,lx,n.y+n.r+3);
+      ctx.fillStyle=hi?'#16181d':'#3b4654';
+      ctx.fillText(n.name,lx,n.y+n.r+3);
+    }
+    ctx.globalAlpha=1;
+  }
+  ctx.restore();
+}
+function loop(){
+  /* 首帧 grid 布局可能晚于脚本：每帧自检，一旦画布有真实尺寸就初始化 */
+  if(W<80&&cv.getBoundingClientRect().width>80){resize();seed();alpha=1;}
+  step();draw();
+}
+/* headless 下 requestAnimationFrame 不触发，用 setInterval 驱动 */
+setInterval(loop,33);
+
+/* ============ 交互 ============ */
+function pos(ev){
+  const r=cv.getBoundingClientRect();
+  return {x:((ev.clientX-r.left-W/2-view.x)/view.k)+W/2,
+          y:((ev.clientY-r.top-H/2-view.y)/view.k)+H/2};
+}
+function hit(p){
+  let best=null,bd=1e9;
+  for(const n of N){ if(!visible(n))continue;
+    const d=Math.hypot(n.x-p.x,n.y-p.y);
+    if(d<n.r+6&&d<bd){bd=d;best=n;}
+  }
+  return best;
+}
+let dragNode=null,pan=null;
+cv.addEventListener('pointerdown',e=>{
+  const p=pos(e),n=hit(p);
+  if(n){dragNode=n;n.drag=true;}else{pan={x:e.clientX-view.x,y:e.clientY-view.y};cv.classList.add('drag');}
+  cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove',e=>{
+  const p=pos(e);
+  if(dragNode){dragNode.x=p.x;dragNode.y=p.y;alpha=Math.max(alpha,.22);return;}
+  if(pan){view.x=e.clientX-pan.x;view.y=e.clientY-pan.y;return;}
+  const n=hit(p); hover=n;
+  const tip=document.getElementById('tip');
+  if(n){tip.textContent=n.name+(n.scale?'　·　'+n.scale:'');tip.style.left=e.clientX-cv.getBoundingClientRect().left+'px';tip.style.top=e.clientY-cv.getBoundingClientRect().top+'px';tip.classList.add('on');}
+  else tip.classList.remove('on');
+});
+cv.addEventListener('pointerup',e=>{
+  if(dragNode){dragNode.drag=false; const n=dragNode;dragNode=null;
+    if(Math.hypot(n.vx,n.vy)<3) select(n);
+  }else pan=null;
+  cv.classList.remove('drag');
+});
+cv.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const f=e.deltaY>0?.9:1.1; view.k=Math.max(.35,Math.min(3.2,view.k*f));
+},{passive:false});
+
+function select(n){
+  sel=n; renderPanel(n);
+}
+function renderPanel(n){
+  const cat=Object.fromEntries(CATS.map(c=>[c.id,c.name]));
+  let h='<h3>'+n.name+'</h3><p class="en">'+n.en+'</p>';
+  h+='<div class="meta"><span class="tag c" style="background:'+Object.fromEntries(CATS.map(c=>[c.id,c.color]))[n.cat]+'">'+cat[n.cat]+'</span>';
+  if(n.st!=='tool') h+='<span class="tag">'+STLABEL[n.st]+'</span>';
+  if(n.yr) h+='<span class="tag">'+n.yr+'</span></div>';
+  if(n.scale) h+='<div class="kv"><b>规模：</b>'+n.scale+'</div>';
+  h+='<p class="desc">'+n.desc+'</p>';
+  const rels=E.filter(e=>e.a===n||e.b===n);
+  if(rels.length){
+    h+='<div class="sec">关联 ' + rels.length + ' 条</div>';
+    for(const e of rels){const o=e.a===n?e.b:e.a;
+      h+='<button class="rel" data-id="'+o.id+'"><span class="hd">'+o.name+' <i>· '+cat[o.cat]+'</i></span><div class="why">'+e.r+'</div></button>';
+    }
+  }
+  if(n.src) h+='<div class="sec">来源</div><div class="src">'+n.src+'</div>';
+  if(n.id==='rh'||n.id==='poincare'||n.id==='ns'||n.id==='ym'){
+    h+='<div class="warn"><b>口径：</b>机器核验通过不代表数学界认定。克雷 12-04 声明后七题仍只有庞加莱一道正式解决，2026 年声明最早 2028 年底可能获奖。</div>';
+  }
+  document.getElementById('panel').innerHTML=h;
+  document.querySelectorAll('.rel').forEach(b=>b.onclick=()=>{
+    const t=idx[b.dataset.id]; if(t){select(t);center(t);}
+  });
+}
+function center(n){
+  view.x=-(n.x-W/2)*view.k; view.y=-(n.y-H/2)*view.k;
+}
+
+/* 左栏 */
+const legend=document.getElementById('legend');
+CATS.forEach(c=>{
+  const el=document.createElement('div');el.className='lg';
+  el.innerHTML='<span class="dot'+(c.id==='tool'||c.id==='kernel'?' tool':'')+'" style="background:'+c.color+'"></span><span>'+c.name+'</span><span class="n">'+N.filter(n=>n.cat===c.id).length+'</span>';
+  el.onclick=()=>{off[c.id]=!off[c.id];el.classList.toggle('off',!off[c.id]);alpha=Math.max(alpha,.4);updCount();};
+  legend.appendChild(el);
+});
+document.getElementById('fstat').onchange=e=>{statFilter=e.target.value;alpha=Math.max(alpha,.4);updCount();};
+function updCount(){document.getElementById('nV').textContent=N.filter(visible).length;}
+document.getElementById('nN').textContent=N.length;
+document.getElementById('nE').textContent=E.length;
+updCount();
+
+const qi=document.getElementById('q'),hits=document.getElementById('hits');
+function search(){
+  const q=qi.value.trim().toLowerCase();
+  hits.innerHTML='';
+  if(!q)return;
+  const rs=N.filter(n=>(n.name+n.en+(n.desc||'')).toLowerCase().includes(q)).slice(0,12);
+  rs.forEach(n=>{const b=document.createElement('button');b.className='hit';
+    b.innerHTML=n.name+'<span>'+n.en+'</span>';
+    b.onclick=()=>{select(n);center(n);alpha=Math.max(alpha,.3);};hits.appendChild(b);});
+}
+qi.oninput=search;
+
+document.getElementById('zi').onclick=()=>view.k=Math.min(3.2,view.k*1.2);
+document.getElementById('zo').onclick=()=>view.k=Math.max(.35,view.k/1.2);
+document.getElementById('zf').onclick=()=>{view={x:0,y:0,k:1};};
+document.getElementById('bReset').onclick=()=>{
+  view={x:0,y:0,k:1}; off=Object.fromEntries(CATS.map(c=>[c.id,true]));
+  statFilter='all';document.getElementById('fstat').value='all';
+  document.querySelectorAll('.lg').forEach(l=>l.classList.remove('off'));
+  alpha=1;updCount();sel=null;renderPanel(null);
+};
+document.getElementById('bPause').onclick=e=>{running=!running;e.target.textContent=running?'暂停布局':'继续布局';e.target.classList.toggle('on',!running);};
+document.getElementById('bNotes').onclick=()=>document.getElementById('notes').classList.add('on');
+document.getElementById('closeN').onclick=()=>document.getElementById('notes').classList.remove('on');
+
+renderPanel(null);
+/* 首帧布局可能还没算出来（headless 下 W/H=0 会让 canvas 退化成 300x150）。
+   必须等 stage 有真实尺寸再 seed + 画，并用 ResizeObserver 兜底。 */
+function boot(){
+  resize();
+  if(N[0].x===0&&N[0].y===0) seed();
+  alpha=1;
+}
+boot();
+setTimeout(function(){ if(W<80||N[0].x===0){ resize(); seed(); alpha=1; } },1200);
+window.addEventListener('resize',()=>{resize();alpha=Math.max(alpha,.3)});
+if(window.ResizeObserver){
+  new ResizeObserver(function(){ if(W<80){resize();seed();} }).observe(document.getElementById('cv'));
+}
+</script>
+</body>
+</html>
