@@ -316,7 +316,16 @@ python _gen_egd_page.py                # 生成器用相对路径读 BASE，必�
 - **p205**：新增收敛率读数 `convRate`（入口靠轴前10%/出口盘缘后10%，×R=mm，rate=入口/出口）；p22/p27 面板与 2D 右栏显示两行。修 `egapMM` 假 NaN、p22 eqvol SH 同步、寻优文案按档精度。
 - **当前交付**：**{BYTES:,} B / {LINES:,} 行**（磁盘实读，`count(chr(10))+1` 口径）；幂等重生成 md5 `7177b0c2ae038f3013815e6a73fa7412`；CDP 零异常、零 NaN。
 
-<!-- 同步至补丁212 2026-12-13 -->
+<!-- 同步至补丁213 2026-12-13 -->
+- **补丁213（师示三条：半球壳 / m 无用 / 删整条平移）**：
+  - ¼弧面板新增「显示半球壳」勾选，球心＝2D 原点/中轴，外径 D+1cm、壁厚 10mm；
+    只加显示网格，不改蛋弧母线与 2D/剖面/寻优。
+  - 删除 22_/27_ 的 m 滑条、m 读数及「m 来源」行/注；内部 `P22_M/P27_M` 仍由
+    `kbMz/m27m` 从 (k,b) 自动反解，所有 JS 访问点原有 null 守卫，零异常。
+  - 对齐角改法下拉删除 `<option value="shift">整条平移 t+δ</option>`，只留
+    `factor`；旧存档 restore 强制 `EGG_ALIGN_MODE='factor'`，防旧值把 shift 设回来。
+  - **踩坑**：删除型 rep 不能用空串作 `new` —— `s.count('')` 恒 ≥1 ⇒ 幂等判据直接跳过；
+    生成器 `rep()` 却会真删，导致 patch 与 regen 行为不一致。修法：删行用非空 HTML 注释占位（213b）。
 - **补丁212（师示截图红线标 100°「双击这个值可以直接修改度数」）**：
   - 读数 `<b id="eggPhAlignv">` 加静态 `title/style(cursor:text)`；双击生成 `<input>`，
     Enter/失焦提交、Esc 取消，`Math.round(parseFloat())` + clamp[−180,180]，

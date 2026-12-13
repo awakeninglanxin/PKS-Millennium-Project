@@ -694,14 +694,17 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
           <b id="eggEarmv">0</b>
         </div>
         <div class="ebnote" id="eggEarmOut">相位注入：真蛋形螺旋臂，半径+高度一起扭；0＝严格旋转面。θ=0 割面不变。</div>
+        <div class="ebctl" id="eggShellRow">
+          <label class="ebl" title="★213：以 2D 蛋坐标原点(中轴绿箭头处)为球心画下半球壳；内半径=D、外半径=D+1cm（壁厚 10mm），完整罩住外波纹盘。默认隐藏，勾选才显示。"><input type="checkbox" id="eggShellOn" style="width:13px;height:13px;vertical-align:-2px;margin:0 5px 0 0">显示半球壳</label>
+          <span class="ebl" style="color:#8794a4;font-size:11px">球心＝2D 原点/中轴 · 外径 D+1cm · 勾选自动适配视野</span>
+        </div>
       </div>
         <div class="ebctl" id="eggPhAlignRow" title="补丁194：算子 C 上下盘相位对齐。0°=波峰对波峰(v 峰对齐 u 峰)，越大越错位，180°=反相。勾选『锁定相位』才生效；C 关时 v 不进几何。">
           <span class="ebl">对齐角 align</span>
           <input id="eggPhAlign" type="range" min="-180" max="180" step="1" value="0">
           <b id="eggPhAlignv" title="双击直接输入角度（-180°~180°），回车确认 / Esc 取消" style="cursor:text">0°</b>
           <label class="ebl" title="勾选后 v 相位按此角度对齐 u；取消则恢复原生错相。"><input type="checkbox" id="eggPhLock" style="width:13px;height:13px;vertical-align:-2px;margin:0 3px 0 8px">锁定相位</label>
-          <select id="eggAlignMode" class="ebl" style="margin-left:6px;font:12px ui-monospace,Menlo,Consolas,monospace" title="★209：整条平移＝下盘取样 t→t+δ（连 bb/amp 一起挪）；因式相位＝只给 sin/cos 加 δ，bb/amp 保留原 t（纯错相、包络不动）。22_ 两法等价。">
-            <option value="shift">整条平移 t+δ</option>
+          <select id="eggAlignMode" class="ebl" style="margin-left:6px;font:12px ui-monospace,Menlo,Consolas,monospace" title="★213：仅保留因式相位 sin(t+δ)——只给 sin/cos 加 δ，bb/amp 保留原 t（纯错相、包络不动）。">
             <option value="factor" selected>因式相位 sin(t+δ)</option>
           </select>
           <span id="eggPhHint" style="color:#8794a4;font-size:11px">未锁定 · 原生错相</span>
@@ -745,19 +748,11 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
           <b id="eggP22Kv">0.67</b>
         </div>
         <div class="ebctl">
-          <span class="ebl">m</span>
-          <input id="eggP22M" type="range" min="0.30" max="1.20" step="0.01" value="0.67">
-          <b id="eggP22Mv">0.67</b>
           <span class="ebl">p</span>
           <input id="eggP22P" type="range" min="0.30" max="3.00" step="0.05" value="1.00">
           <b id="eggP22Pv">1.00</b>
         </div>
-        <!-- ★ 补丁 76：m 由 (k,b) 反解 ⇒ 不再手调（要手调就切「手调」） -->
-        <div class="ebctl">
-          <span class="ebl" title="m = R/(R+r) = z₂/(z₁+z₂)。由 (k,b) 唯一反解：b=z₀=(z₁²+z₂²)/(z₁+z₂)、k=tanα=z₁z₂(z₂−z₁)/(z₁+z₂)。记 w=z₂−z₁、u=z₁+z₂ ⇒ w=√[(b²−√(b⁴−16k²))/2]、u=b+2k/w。八度蛋 (k,b)=(2/3,5/3) 反解出 (1,2) ⇒ kE=R/r=2、m=2/3，与旧脚本手调的 0.67 一致。">m 来源</span>
-          <span class="ebseg" id="eggMauto"><button type="button" data-m="auto" class="on">自动 z₂/(z₁+z₂)</button></span>
-        </div>
-        <div class="ebnote" id="eggMzz">m = z₂/(z₁+z₂)：k,b → z₁,z₂ …</div>
+        <!-- ★213：m 来源显示已删，内部仍由 (k,b) 自动反解 -->
         <div class="ebctl">
           <span class="ebl">amp</span>
           <span class="ebseg" id="eggP22A"><button type="button" data-a="pow" class="on">幂律</button><button type="button" data-a="exp">指数</button><button type="button" data-a="eqvol" title="补丁161：每环体积相等 amp；t≥t0 时 g·w=常数，起点可调。">等体积</button><button type="button" data-a="eqana" title="补丁164：换 b/k 入口消尖点 + 中心线/闭式半缝宽内化等体积（g=C/w），不再外乘 amp。">解析式</button><button type="button" data-a="oct" title="补丁177：28_八度切 a(τ)=2^τ/√(9+2^(4τ−2))，起点归一。">八度包络</button><button type="button" data-a="hyp" title="补丁183：16_显式1/t 摆线衰减 纯 t₀/t（无调制），起点归一。">摆线1/t</button><button type="button" data-a="step" title="补丁177：04/09 双曲线等面积分段 ln2/(k+2)，起点归一成阶梯。">面积阶梯</button></span>
@@ -792,9 +787,6 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
           <span class="ebl">n</span>
           <input id="eggP27N" type="range" min="1" max="9" step="1" value="9">
           <b id="eggP27Nv">5</b>
-          <span class="ebl">m</span>
-          <input id="eggP27M" type="range" min="0.30" max="1.20" step="0.01" value="0.67">
-          <b id="eggP27Mv">0.67</b>
         </div>
         <div class="ebctl">
           <span class="ebl">t 下限</span>
@@ -830,11 +822,7 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
           <span class="ebseg"><button type="button" id="eggP27Opt">⚙ 一键寻优（不相交）</button></span>
           <b id="eggP27St" style="min-width:auto;font-weight:600;color:#c0392b">最小缝 —</b>
         </div>
-        <div class="ebctl">
-          <span class="ebl" title="27_ 内化里 b(t)=√t/π、k(t)=1/(2π) 都随 t 变 ⇒ m 也逐点不同（实测 t=2π 时 0.7068、t=20π 时 0.5400）。「m(t) 自 b,k」= 每个 t 用该点的 (b,k) 反解 m；常数档已删，恒走此项。">m 来源</span>
-          <span class="ebseg" id="eggM27"><button type="button" data-m="auto" class="on">m(t) 自 b,k</button></span>
-        </div>
-        <div class="ebnote" id="eggM27z">m(t)：k(t)=1/2π、b(t)=√t/π ⇒ t 两端各一个 m</div>
+        <!-- ★213：m 来源显示已删，内部仍由 (k,b) 自动反解 -->
         <div class="ebnote" id="eggP27Out">点按：搜 amp 族 × p × 间距 SH，满足「全段不相交 + 间隙一路收窄」；n、m 不动</div>
       </div>
       <div class="ebctl eggOnly" style="margin-top:3px">
@@ -1078,7 +1066,7 @@ CGD = 一族可证伪的场；EGD = <b>把 22 号那条母线的"不对称"变�
 <h2>九 · 本次改动</h2>
 <div class="card">
 <div class="kv" id="kv3">
-<b style="color:#2f6fb5">版本对齐 212（2026-12-12）· 新增两套椭圆骨架算法（m=n 直锥斜切）</b><br>
+<b style="color:#2f6fb5">版本对齐 213（2026-12-12）· 新增两套椭圆骨架算法（m=n 直锥斜切）</b><br>
 <i>基线</i><b>本页＝22 号蛋经线 × CGD 相位场；Rhino 同式见 33_双波纹盘_EGD蛋对偶相位场.py</b><br>
 <i>新增</i><b>补丁188：22_/27_ 各加一套「椭圆」骨架 —— 蛋来自 m=1/n 双曲锥斜切，椭圆来自 m=n 直锥斜切；x=sin t/b、y=Hₑ(1/2−m−cos t/2)，两极严格对称，与蛋档同一 (b,k,m) 可直接对照。按钮 22_ 外乘(椭圆) / 27_ 内化(椭圆)。</b><br>
 <li><b>补丁189 · 跨族混配（新增 4 档）</b>：混绿(蛋/椭)＝上盘 22_绿线 y(t)·amp ＋ 下盘 27_绿线 B(t)；混蓝(蛋/椭)＝上盘 22_蓝线 x(t)·amp ＋ 下盘 27_蓝线 A(t)。两族各按自己的 t 行程在同一 ρ 取样，比例尺沿用 p27「全程最大缝宽→H」，波形与交叉位置原样保留；2D 实线=上盘、虚线=下盘，交叉如实标注为方案固有性质。</li>
@@ -3664,6 +3652,46 @@ var grpUp = new THREE.Group(), grpDn = new THREE.Group(), grpAux = new THREE.Gro
     grpSec = new THREE.Group();
 scene.add(grpUp); scene.add(grpDn); scene.add(grpAux); scene.add(grpSec);
 
+/* ★213：¼弧 3D 半球壳（可显示/隐藏）。球心 = 2D 蛋坐标原点 = 中轴上绿箭头处。
+   归一化口径：外盘半径 1 = D/2；内半径 2 = D，外半径 2+20/D = D+10mm ⇒ 壁厚 10mm。
+   半球取下半球（theta π/2→π），从球心所在的最宽点水平面一路罩到盘尖之下。 */
+var EGG_SHELL_ON = false;
+var EGG_SHELL_DIST = null;   /* ★213c：勾选时暂存原视野，取消还原 */
+var EGG_SHELL_MAT = {
+  out: new THREE.MeshStandardMaterial({color:0xa9cbe8, metalness:0.06, roughness:0.34,
+         transparent:true, opacity:0.32, side:THREE.FrontSide, depthWrite:false}),
+  inn: new THREE.MeshStandardMaterial({color:0x7fa8cc, metalness:0.06, roughness:0.34,
+         transparent:true, opacity:0.24, side:THREE.BackSide, depthWrite:false}),
+  rim: new THREE.MeshStandardMaterial({color:0x6f96bb, metalness:0.18, roughness:0.42,
+         transparent:true, opacity:0.80, side:THREE.DoubleSide, depthWrite:false})
+};
+function buildShell(){
+  var bus = egg86Bus();
+  var cy = P.zex * (-(bus.y0 || 0)) / Math.max(1e-9, bus.S || 1);
+  var D = Math.max(40, P.Dmm || 180);
+  var rin = 2, rout = 2 + 20/D, seg = 72, hseg = 36, TAU2 = Math.PI*2;
+  var so = new THREE.Mesh(new THREE.SphereGeometry(rout, seg, hseg, 0, TAU2, Math.PI/2, Math.PI/2), EGG_SHELL_MAT.out);
+  var si = new THREE.Mesh(new THREE.SphereGeometry(rin,  seg, hseg, 0, TAU2, Math.PI/2, Math.PI/2), EGG_SHELL_MAT.inn);
+  var rg = new THREE.Mesh(new THREE.RingGeometry(rin, rout, seg), EGG_SHELL_MAT.rim);
+  rg.rotation.x = -Math.PI/2;                 /* XY 环面 → XZ 赤道环，封住 10mm 壁厚 */
+  so.position.y = si.position.y = rg.position.y = cy;
+  return [so, si, rg];
+}
+/* 勾选/取消只重建 3D（材质共享、几何由 rebuild 统一 dispose），不动 2D/寻优/¼弧算法 */
+(function(){
+  var cb = document.getElementById('eggShellOn');
+  if (cb) cb.addEventListener('change', function(){
+    EGG_SHELL_ON = !!cb.checked;
+    if (EGG_SHELL_ON){
+      if (EGG_SHELL_DIST === null) EGG_SHELL_DIST = view.dist;
+      view.dist = Math.max(view.dist, 7.4);   /* ★213c：壳比盘大两倍，拉开视野才装得下 */
+    } else if (EGG_SHELL_DIST !== null){
+      view.dist = EGG_SHELL_DIST; EGG_SHELL_DIST = null;
+    }
+    if (typeof reqFinal === 'function') reqFinal(); else rebuild();
+  });
+})();
+
 /* 视角 */
 var view = {az: -0.95, el: 0.46, dist: 4.40, spin: false};
 /* 补丁 85：旋转面高度中心（供 applyCam lookAt）；缓存键随 a/k/b/δ/t* 变。 */
@@ -4324,6 +4352,10 @@ function rebuild(){
     else { _seamMesh = linesMesh(spiralLines(zUpD, tMinAt), 0x9e2b25); grpAux.add(_seamMesh); }
   }
   grpAux.add(axisLine());
+  if (EGG_SHELL_ON && PROF_SRC === 'q'){
+    try { buildShell().forEach(function(_sm){ _sm.userData.egdShell = true; grpAux.add(_sm); }); }
+    catch (eShell){}
+  }
   applyCam();
   updateAxHint();
   render2D();
@@ -9231,8 +9263,8 @@ if(document.getElementById('btnAlgRadar')){
       }
       /* ★209：对齐角改法随预设恢复 */
       if (r.alignMode==='factor' || r.alignMode==='shift'){
-        EGG_ALIGN_MODE = r.alignMode;
-        var _em=document.getElementById('eggAlignMode'); if(_em)_em.value=EGG_ALIGN_MODE;
+        EGG_ALIGN_MODE = 'factor';   /* ★213：shift 档已删，旧存档里的 alignMode 不再恢复 */
+        var _em=document.getElementById('eggAlignMode'); if(_em)_em.value='factor';
       }
       setR2('eggQB',r.b1,3); setR2('eggQK',r.k1,3);
       setR2('eggSB',r.b2,3); setR2('eggSK',r.k2,3); setR2('eggA',r.a,2);
