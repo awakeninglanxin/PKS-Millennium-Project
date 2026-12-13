@@ -1205,3 +1205,28 @@ p198 曾另给 `spiralW` 加 `δ(cosθ−1)`，只在 θ 方向动下盘 3D；`�
 - **★216c 可收起框默认收起**：剖面浮窗滚到实验台不再自动剖开（`doOpen()` 加 `window.__EGG_SEC_AUTOCUT!==true` 早退，按钮手动开仍走原逻辑）；成本框/导出框 DOM 初始加 `collapsed`（符号 `+`）；子午小窗原本已默认收起。实测首屏 `COST_C/EXP_C/SECMINI_C/SP_OFF` 全 true。
 - **★216d 两壳 k/b 显式同步「固定 sin 外盘」**：¼蛋弧壳与蛋形结构壳共用 `eggStructPt` 母线，k/b 从 `EQQ_BS/EQQ_KS` 改为直读 `window.GOLD_B/GOLD_K`（4 套 α₁/α₂/α₃/φ，默认 φ=1.618/0.618）；取消黄金比锁定时两壳不再漂移。CDP 实测 `EQQBS=GB=1.618`、`EQQKS=GK=0.618`。
 - **产物（实时磁盘值）**：HTML md5 `665c154b113908bdfe28c71cdcb26cb7` / 1,187,661 B / 9786 行；6 段 script `node --check` PASS；三重幂等一致。
+
+<!-- 同步至补丁217 2026-12-13 -->
+## 补丁217：寻优补真 3D 全段缝硬约束 / 两个壳默认勾选
+
+- **起因（CDP 实测）**：点「蛋形寻优」后 3D 舞台仍显示「⚠ 通道过窄（低于 0.80 mm）0.00 mm」。
+  取证：寻优前后 `CLR_INFO.opp/same = 0`，`PROF_GAP` 385 点中 15 点为 0（r≈0.915）；
+  而 `egapMM` 因 `if (g>0)` 跳过 0 点报 1.06 mm 的假安全。
+- **根因（两套尺脱节）**：`eggTune()` 的硬约束只查 2D 轮廓距离（`wideNearEntry` / `narrowNearExit` / `dist`）
+  与半径不自交（`needOf`），完全不管真正决定警告牌的
+  `PROF_GAP = max(0, H·hN + z上 − z下)`。选出的 a=1.22 / 相位 240° 在末端 `sep < −H·hN`，
+  被 `max(0,..)` 夹成一串 0 ⇒ 警告牌如实报 0.00，而寻优自报成功（代理最优 ≠ 领域最优）。
+- **修法（217a/b）**：按评分降序逐候选 `profBuildQ()` 实测 `min(PROF_GAP)·D/2 ≥ 0.80 mm`，
+  不达标淘汰、首个达标即停；新增「θ=0 全段名义最小缝」读数。
+  寻优前后实测：a 1.22/240° ⇒ 1.20/0°，`CLR 0 → 0.86 mm`、警告条 `hidden=true`、
+  名义全段缝 4.803 mm。另纠正文案口径——名义缝 ≠ 警告牌最坏相位保守封顶 0.86 mm（A2）。
+- **两壳默认勾选（217b）**：`显示¼蛋弧壳` / `显示蛋形结构壳` 的 HTML checkbox 加 `checked`，
+  JS `EGG_SHELL_ON/EGG_STRUCT_ON` 同步 true；因 `view` 定义在更后面，视野适配
+  （`view.dist = max(4.40, 7.2)`）放在 `var view = ...` 之后，否则 ReferenceError。
+- **验收**：默认态两壳 `checked=true / ON=true / view.dist=7.2`；寻优后 `WARN_HIDDEN=true`、
+  零异常零 NaN、9/9 视图唯一；6 段 script `node --check` PASS；
+  三重幂等 md5 一致。
+- **代价如实记**：新增全段校核后单次寻优约 79 s（原约 35 s）；「首个达标即停」未显著提速，
+  因评分靠前的多个候选都需淘汰。后续可考虑骨架缓存再优化。
+- **产物**：模板 md5 `43b08573863b45ea70048a95a1d2b4c1` / `1,190,260` B / 9823 行（实时磁盘值），
+  `_gen_egd_page.py` 尾部追加 217/217b 共 16 条幂等 rep，版本 216→217。
