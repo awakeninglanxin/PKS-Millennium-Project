@@ -702,7 +702,7 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
           <label class="ebl" title="勾选后 v 相位按此角度对齐 u；取消则恢复原生错相。"><input type="checkbox" id="eggPhLock" style="width:13px;height:13px;vertical-align:-2px;margin:0 3px 0 8px">锁定相位</label>
           <select id="eggAlignMode" class="ebl" style="margin-left:6px;font:12px ui-monospace,Menlo,Consolas,monospace" title="★209：整条平移＝下盘取样 t→t+δ（连 bb/amp 一起挪）；因式相位＝只给 sin/cos 加 δ，bb/amp 保留原 t（纯错相、包络不动）。22_ 两法等价。">
             <option value="shift">整条平移 t+δ</option>
-            <option value="factor">因式相位 sin(t+δ)</option>
+            <option value="factor" selected>因式相位 sin(t+δ)</option>
           </select>
           <span id="eggPhHint" style="color:#8794a4;font-size:11px">未锁定 · 原生错相</span>
         </div>
@@ -1078,7 +1078,7 @@ CGD = 一族可证伪的场；EGD = <b>把 22 号那条母线的"不对称"变�
 <h2>九 · 本次改动</h2>
 <div class="card">
 <div class="kv" id="kv3">
-<b style="color:#2f6fb5">版本对齐 210（2026-12-12）· 新增两套椭圆骨架算法（m=n 直锥斜切）</b><br>
+<b style="color:#2f6fb5">版本对齐 211（2026-12-12）· 新增两套椭圆骨架算法（m=n 直锥斜切）</b><br>
 <i>基线</i><b>本页＝22 号蛋经线 × CGD 相位场；Rhino 同式见 33_双波纹盘_EGD蛋对偶相位场.py</b><br>
 <i>新增</i><b>补丁188：22_/27_ 各加一套「椭圆」骨架 —— 蛋来自 m=1/n 双曲锥斜切，椭圆来自 m=n 直锥斜切；x=sin t/b、y=Hₑ(1/2−m−cos t/2)，两极严格对称，与蛋档同一 (b,k,m) 可直接对照。按钮 22_ 外乘(椭圆) / 27_ 内化(椭圆)。</b><br>
 <li><b>补丁189 · 跨族混配（新增 4 档）</b>：混绿(蛋/椭)＝上盘 22_绿线 y(t)·amp ＋ 下盘 27_绿线 B(t)；混蓝(蛋/椭)＝上盘 22_蓝线 x(t)·amp ＋ 下盘 27_蓝线 A(t)。两族各按自己的 t 行程在同一 ρ 取样，比例尺沿用 p27「全程最大缝宽→H」，波形与交叉位置原样保留；2D 实线=上盘、虚线=下盘，交叉如实标注为方案固有性质。</li>
@@ -1938,7 +1938,7 @@ function phShiftV(b, k){
 /* ★ 补丁194b：三寻优共用「纳入 align」通道。默认 EGG_ALIGN_OPT=false ⇒ 不介入。 */
 var EGG_ALIGN_OPT = false;
 /* ★209：对齐角改法 0=整条平移(t→t+δ) / 1=三角因式相位(sin/cos 内加 δ，bb/amp 原 t)。默认 0 保持原行为。 */
-var EGG_ALIGN_MODE = 'shift';
+var EGG_ALIGN_MODE = 'factor';   /* ★211：打开默认因式相位（sin/cos 内加 δ，bb/amp 保留原 t） */
 function alignOptPass(){
   if (!EGG_ALIGN_OPT) return '';
   var sOpC=P.opC, sMid=P.mid, sLock=EGG_PH_LOCK, sAlign=EGG_PH_ALIGN;
