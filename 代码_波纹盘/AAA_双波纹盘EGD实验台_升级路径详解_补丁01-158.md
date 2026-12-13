@@ -316,7 +316,12 @@ python _gen_egd_page.py                # 生成器用相对路径读 BASE，必�
 - **p205**：新增收敛率读数 `convRate`（入口靠轴前10%/出口盘缘后10%，×R=mm，rate=入口/出口）；p22/p27 面板与 2D 右栏显示两行。修 `egapMM` 假 NaN、p22 eqvol SH 同步、寻优文案按档精度。
 - **当前交付**：**{BYTES:,} B / {LINES:,} 行**（磁盘实读，`count(chr(10))+1` 口径）；幂等重生成 md5 `7177b0c2ae038f3013815e6a73fa7412`；CDP 零异常、零 NaN。
 
-<!-- 同步至补丁211 2026-12-13 -->
+<!-- 同步至补丁212 2026-12-13 -->
+- **补丁212（师示截图红线标 100°「双击这个值可以直接修改度数」）**：
+  - 读数 `<b id="eggPhAlignv">` 加静态 `title/style(cursor:text)`；双击生成 `<input>`，
+    Enter/失焦提交、Esc 取消，`Math.round(parseFloat())` + clamp[−180,180]，
+    与滑条共用同一更新链，不另造几何路径。
+  - 版本 211→212；算法/寻优/align 两改法/¼弧隔离全部未动。
 - **补丁211（师示「打开默认选 因式相位 sin(t+δ)」）**：
   - JS 全局默认 `EGG_ALIGN_MODE` 由 `'shift'` 改为 `'factor'`；静态 HTML 下拉给 factor 项加 `selected`（无 JS 也正确）。
   - 算法/寻优/¼弧隔离一律未动（p209/p210 两改法逻辑原样保留）。

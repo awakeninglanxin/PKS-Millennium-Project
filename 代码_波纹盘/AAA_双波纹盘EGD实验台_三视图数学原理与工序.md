@@ -381,7 +381,11 @@ PROF_RU/RD[i] = i/(n−1)
 - **p205 三项修复（CDP 实证）**：① `egapMM` 的 `n` 原来只在刷新 min 时 +1，eqvol 联搜后端点把剖面推成单调 ⇒ n=1<8 误判 NaN；改为每个正缝都计数。② p22 eqvol 联搜 `setSH204(v)` 补 `P22_SH=v`，让 `p22AmpEq` 吃当前 SH（原来吃旧值）。③ 寻优文案按档精确：`p/SH`（pow/exp）、`t₀/SH`（eqvol）、`κ/t₀·SH内化无效`（eqana）。
 - **验收（磁盘实读 + CDP）**：产物 **{BYTES:,} B / {LINES:,} 行**；幂等重生成 md5 一致；6 段 script `node --check` 全 PASS；`FIRST_EXC=TOTAL_EXC=0`，PROF 非有限值 0。收敛率随 SH 真变（p27 7.15→4.15×）、随 t₀ 真变（eq0 5→12 时 5.07→23.95×）；单调剖面 `egapMM` 由 NaN 变 1.64；p27/p22 eqvol 寻优后 gap 有限（1.64/1.89mm）；¼弧 p22/p27 面板均 `none`、几何不受影响。截图 `p205_cvEgg.png` 真看右栏两行收敛率完整可见。
 
-<!-- 同步至补丁211 2026-12-13 -->
+<!-- 同步至补丁212 2026-12-13 -->
+- **★212 双击改 align**：参数面板对齐角右侧读数 `eggPhAlignv` 可双击，
+  原地变输入框；回车/失焦提交（取整、限幅 −180°~180°、自动勾选「锁定相位」），Esc 或非法输入恢复原值。
+  提交后走与滑条完全相同的 `EGG_PH_ALIGN → textContent → phHint → drawEgg → profSync` 链，
+  2D 轮廓/剖面/3D 同帧刷新；¼弧档该行隐藏，不受影响。
 - **★211 默认改法**：网页打开时 `EGG_ALIGN_MODE='factor'`（因式相位 sin(t+δ)），
   UI 下拉 `<option value="factor" selected>`；算法本体/寻优链/¼弧隔离与 p210 完全相同，仅出厂默认态改变。
   用户可随时切回「整条平移 t+δ」。

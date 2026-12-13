@@ -296,7 +296,12 @@ for (var i = 0; i < a.length; i++) if (!isFinite(a[i])) nan++;
 - **文案里写的搜索维度必须与实际一致**（p205）：pow/exp 没搜 t₀ 就别写 `p/SH/t₀`；按档写 `p/SH`、`t₀/SH`、`κ/t₀(SH内化无效)`。过度宣称会误导老师判断哪个旋钮有效。
 - **浏览器缓存会造成假异常**（SOUL A2）：同一 URL `navigate` 命中内存缓存拿到旧页面，旧版 SyntaxError 混进 `exceptionThrown`。验证 URL 必须带全新随机参数（`?v=..._'+Date.now()+'_'+Math.random()`），首帧异常才可信。
 
-<!-- 同步至补丁211 2026-12-13 -->
+<!-- 同步至补丁212 2026-12-13 -->
+- **★212 读数可编辑的正确做法**：双击 `<b>` 读数时不要直接 `prompt()` 打断渲染链，
+  而是把读数节点 `textContent=''` 后临时挂一个 `<input>`，提交后一定把节点恢复成纯文本
+  （否则后续 `pv.textContent = ...` 会残留 input 或丢事件）。
+  `done` 布尔量防 Enter 与 blur 双提交；非法输入走恢复分支、绝不改 `EGG_PH_ALIGN`。
+  更新必须复用现有滑条链（drawEgg + profSync），profSync 内已含 profBuild/phSync/reqFinal，3D 自动跟上。
 - **★211 生成器重复 rep 段是定时炸弹**：patch 脚本自身幂等（new 存在即跳过）≠ 生成器注入的 rep 段幂等。
   若 patch 被跑两次、每次都向生成器追加一段 rep，生成器 `rep(old,new)` 就会在第二段找不到 old ⇒ SystemExit，
   产物被写成半成品。**判据**：每次改生成器后立刻查 `grep -c "补丁NNN" _gen_egd_page.py == 1`，
