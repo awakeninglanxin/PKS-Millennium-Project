@@ -691,7 +691,7 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
         <div class="ebnote" id="eggEarmOut">相位注入：真蛋形螺旋臂，半径+高度一起扭；0＝严格旋转面。θ=0 割面不变。</div>
         <div class="ebctl" id="eggShellRow">
           <label class="ebl" title="★213：以 2D 蛋坐标原点(中轴绿箭头处)为球心画下半球壳；内半径=D、外半径=D+1cm（壁厚 10mm），完整罩住外波纹盘。默认隐藏，勾选才显示。"><input type="checkbox" id="eggShellOn" style="width:13px;height:13px;vertical-align:-2px;margin:0 5px 0 0">显示半球壳</label>
-          <span class="ebl" style="color:#8794a4;font-size:11px">球心＝2D 原点/中轴 · 外径 D+10mm · 青蓝仅区分显示 · 默认隐藏</span>
+          <span class="ebl" style="color:#8794a4;font-size:11px">球心＝2D 原点/中轴 · 外径 D+<b id="eggShellExtra" title="双击直接输入外径增量（mm，2~200），回车确认 / Esc 取消" style="cursor:text;color:#1c7a3e">10mm</b> · 青蓝仅区分显示 · 默认隐藏</span>
         </div>
         <div class="ebctl" id="eggShellOpt">
           <span class="ebl" title="★214：半球壳壁厚（mm），默认 1mm；外径固定 D+10mm，壁厚只往内吃。">壳厚</span>
@@ -704,6 +704,19 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
             <option value="AL6061">6061-T6 铝</option>
           </select>
           <span class="ebl" id="eggShellCost" style="color:#8b5a2b">材料费：—</span>
+        </div>
+        <div class="ebctl" id="eggStructRow">
+          <label class="ebl" title="★215b：无波纹蛋形结构壳（c=0），½ 蛋弧绕中轴 360°；沿 t=π/2 最宽点(y=0)切成上钝/下尖两半，一体同心垫片 + 6 套螺丝螺母 + 硅胶垫，可上下分开。"><input type="checkbox" id="eggStructOn" style="width:13px;height:13px;vertical-align:-2px;margin:0 5px 0 0">显示蛋形结构壳</label>
+          <span class="ebl" style="color:#8794a4;font-size:11px">c=0 无波纹 · 上钝/下尖两半 · 6 套螺丝</span>
+        </div>
+        <div class="ebctl" id="eggStructOpenRow">
+          <span class="ebl" title="★215b：把上钝壳沿中轴抬起，展示内部结构；0＝合拢。">分开</span>
+          <input id="eggStructOpen" type="range" min="0" max="1.20" step="0.02" value="0">
+          <b id="eggStructOpenv">0.00</b>
+        </div>
+        <div class="ebctl" id="eggShellGhostRow">
+          <label class="ebl" title="★215a：勾选＝始终用淡蓝透明展示壳（不遮挡内部波纹盘）；取消＝按所选材料真实渲染金属度/粗糙度/不透明度。成本始终按材料真算。"><input type="checkbox" id="eggShellGhost" checked style="width:13px;height:13px;vertical-align:-2px;margin:0 5px 0 0">淡蓝透明展示</label>
+          <span class="ebl" style="color:#8794a4;font-size:11px">勾选＝淡蓝透明（默认） · 取消＝真实材质渲染</span>
         </div>
       </div>
         <div class="ebctl" id="eggPhAlignRow" title="补丁194：算子 C 上下盘相位对齐。0°=波峰对波峰(v 峰对齐 u 峰)，越大越错位，180°=反相。勾选『锁定相位』才生效；C 关时 v 不进几何。">
@@ -3664,16 +3677,21 @@ scene.add(grpUp); scene.add(grpDn); scene.add(grpAux); scene.add(grpSec);
    归一化 1 = D/2 mm ⇒ 1mm = 2/D；故 rout = 1+10/D，rin = rout−2·t/D（t=壁厚 mm，默认 1）。
    上半球（theta 0→π/2）：把 p213 的下半球水平镜像翻转，碗底（穹顶）朝视图上方，赤道开口面在球心 cy。 */
 var EGG_SHELL_ON  = false;
+var EGG_SHELL_EXTRA = 10;   /* ★214c：壳外径比盘外径 D 大的量（mm），双击 UI 可改 */
+var EGG_SHELL_GHOST_ON = true; /* ★215a：淡蓝透明展示默认开；取消才显示真实材质 */
 var EGG_SHELL_DIST = null;   /* ★214b：上半球比盘高一截，勾选时暂存/拉开视野，取消还原 */
 var EGG_SHELL_T   = 1.0;      /* 壁厚 mm，默认 1mm，可调 */
 var EGG_SHELL_MAT = '316L';   /* 默认 316L 不锈钢 */
 /* 参考密度 g/cm³、参考单价 元/kg（量级估算，仅材料费，未含加工/损耗） */
 var EGG_SHELL_MATS = {
-  '316L':   {name:'316L 不锈钢', rho:7.98, price:28,  color:0x2699c4},
-  '304':    {name:'304 不锈钢',  rho:7.93, price:18,  color:0x1f8fa8},
-  'TC4':    {name:'钛合金 TC4',  rho:4.45, price:180, color:0x5f8fd0},
-  'AL6061': {name:'6061-T6 铝',  rho:2.70, price:22,  color:0x2ba9a0}
-};   /* ★214b：显示色刻意远离金/银盘色，仅作区分；材料费仍按 rho/price 真算 */
+  '316L':   {name:'316L 不锈钢', rho:7.98, price:28,  color:0xb9c8d6, metal:0.86, rough:0.28, op:0.88, opIn:0.78, opRim:1.00, emiss:0x000000},
+  '304':    {name:'304 不锈钢',  rho:7.93, price:18,  color:0xd2dbe4, metal:0.82, rough:0.34, op:0.86, opIn:0.76, opRim:1.00, emiss:0x000000},
+  'TC4':    {name:'钛合金 TC4',  rho:4.45, price:180, color:0x8793a4, metal:0.78, rough:0.46, op:0.90, opIn:0.80, opRim:1.00, emiss:0x0a0e16},
+  'AL6061': {name:'6061-T6 铝',  rho:2.70, price:22,  color:0xe2e9ef, metal:0.74, rough:0.22, op:0.84, opIn:0.74, opRim:1.00, emiss:0x000000}
+};   /* ★215a：metal/rough/op/emiss 真驱动 3D；rho/price 驱动成本；淡蓝展示档另走 GHOST */
+var EGG_SHELL_GHOST = {
+  color:0x2699c4, metal:0.06, rough:0.34, op:0.26, opIn:0.18, opRim:0.95, emiss:0x000000
+};
 var EGG_SHELL_MESHMAT = {
   out: new THREE.MeshStandardMaterial({color:0xa9cbe8, metalness:0.34, roughness:0.32,
          transparent:true, opacity:0.26, side:THREE.FrontSide, depthWrite:false}),
@@ -3685,7 +3703,7 @@ var EGG_SHELL_MESHMAT = {
 /* 半球壳体积 V=(2/3)π(Ro³−Ri³) mm³；质量= V/1000·ρ g = V·ρ/10⁶ kg；成本=质量·单价 */
 function shellCost(){
   var D = Math.max(40, P.Dmm || 180), t = Math.max(0.2, EGG_SHELL_T);
-  var Ro = (D + 10)/2, Ri = Ro - t;
+  var Ro = (D + EGG_SHELL_EXTRA)/2, Ri = Ro - t;
   var V  = (2*Math.PI/3)*(Ro*Ro*Ro - Ri*Ri*Ri)/1000;   /* cm³ */
   var m  = EGG_SHELL_MATS[EGG_SHELL_MAT] || EGG_SHELL_MATS['316L'];
   var kg = V*m.rho/1000;
@@ -3701,12 +3719,17 @@ function buildShell(){
   var bus = egg86Bus();
   var cy = P.zex * (-(bus.y0 || 0)) / Math.max(1e-9, bus.S || 1);
   var D = Math.max(40, P.Dmm || 180), t = Math.max(0.2, EGG_SHELL_T);
-  var rout = 1 + 10/D, rin = rout - 2*t/D;
+  var rout = 1 + EGG_SHELL_EXTRA/D, rin = rout - 2*t/D;
   var seg = 72, hseg = 36, TAU2 = Math.PI*2;
-  var c0 = (EGG_SHELL_MATS[EGG_SHELL_MAT] || EGG_SHELL_MATS['316L']).color;
-  EGG_SHELL_MESHMAT.out.color.setHex(c0);
-  EGG_SHELL_MESHMAT.inn.color.setHex(c0);
-  EGG_SHELL_MESHMAT.rim.color.setHex(c0);
+  var mm = EGG_SHELL_GHOST_ON ? EGG_SHELL_GHOST
+             : (EGG_SHELL_MATS[EGG_SHELL_MAT] || EGG_SHELL_MATS['316L']);
+  [EGG_SHELL_MESHMAT.out, EGG_SHELL_MESHMAT.inn, EGG_SHELL_MESHMAT.rim].forEach(function(m){
+    m.color.setHex(mm.color); m.metalness = mm.metal; m.roughness = mm.rough;
+    m.emissive.setHex(mm.emiss || 0); m.needsUpdate = true;
+  });
+  EGG_SHELL_MESHMAT.out.opacity = mm.op;
+  EGG_SHELL_MESHMAT.inn.opacity = mm.opIn;
+  EGG_SHELL_MESHMAT.rim.opacity = mm.opRim;
   var so = new THREE.Mesh(new THREE.SphereGeometry(rout, seg, hseg, 0, TAU2, 0, Math.PI/2), EGG_SHELL_MESHMAT.out);
   var si = new THREE.Mesh(new THREE.SphereGeometry(rin,  seg, hseg, 0, TAU2, 0, Math.PI/2), EGG_SHELL_MESHMAT.inn);
   var rg = new THREE.Mesh(new THREE.RingGeometry(rin, rout, seg), EGG_SHELL_MESHMAT.rim);
@@ -3740,9 +3763,124 @@ function buildShell(){
     shellCostUI();
     if (typeof reqFinal === 'function') reqFinal(); else rebuild();
   });
+  var gh = document.getElementById('eggShellGhost');
+  if (gh) gh.addEventListener('change', function(){
+    EGG_SHELL_GHOST_ON = !!gh.checked;
+    if (typeof reqFinal === 'function') reqFinal(); else rebuild();
+  });
   shellCostUI();
+  /* ★214c：双击「10mm」直接改外径增量（与厚度/材料同一条重建链） */
+  (function(){
+    var pv = document.getElementById('eggShellExtra');
+    if (!pv) return;
+    pv.addEventListener('dblclick', function(){
+      if (pv.querySelector('input')) return;
+      var inp = document.createElement('input');
+      inp.type = 'text';
+      inp.value = String(EGG_SHELL_EXTRA);
+      inp.style.cssText = 'width:48px;font:12px ui-monospace,Menlo,Consolas,monospace;padding:1px 3px';
+      pv.textContent = '';
+      pv.appendChild(inp);
+      inp.focus(); inp.select();
+      var done = false;
+      function commit(ok){
+        if (done) return; done = true;
+        if (ok) {
+          var v = Math.round(parseFloat(inp.value));
+          if (isFinite(v) && v > 0) {
+            v = Math.max(2, Math.min(200, v));
+            EGG_SHELL_EXTRA = v;
+            pv.textContent = v + 'mm';
+            shellCostUI();
+            if (EGG_SHELL_ON && typeof reqFinal === 'function') reqFinal();
+            return;
+          }
+        }
+        pv.textContent = EGG_SHELL_EXTRA + 'mm';
+        shellCostUI();
+      }
+      inp.addEventListener('keydown', function(e){
+        if (e.key === 'Enter'){ e.preventDefault(); commit(true); }
+        else if (e.key === 'Escape'){ e.preventDefault(); commit(false); }
+      });
+      inp.addEventListener('blur', function(){ commit(true); });
+    });
+  })();
 })();
 
+/* ★215b：无波纹蛋形结构壳（c=0）。½ 蛋弧 t∈[0,π] 绕中轴 360°，沿 y=0(t=π/2 最宽点) 切上下两半。
+   单位：eggPt 归一化半径 1 = D/2 mm；LatheGeometry 绕 Y；一切参数与波纹盘 c=7 隔离。 */
+var EGG_STRUCT_ON = false, EGG_STRUCT_OPEN = 0;
+var EGG_STRUCT_MAT = {
+  shell: new THREE.MeshStandardMaterial({color:0x8fd0e6, metalness:0.10, roughness:0.22,
+           transparent:true, opacity:0.34, side:THREE.DoubleSide, depthWrite:false}),
+  flange:new THREE.MeshStandardMaterial({color:0x6aa8c0, metalness:0.16, roughness:0.34,
+           transparent:true, opacity:0.88, side:THREE.DoubleSide, depthWrite:false}),
+  bolt:  new THREE.MeshStandardMaterial({color:0xb9c2cc, metalness:0.82, roughness:0.30}),
+  nut:   new THREE.MeshStandardMaterial({color:0x9aa6b4, metalness:0.78, roughness:0.36}),
+  silicon:new THREE.MeshStandardMaterial({color:0xe36b6b, metalness:0.02, roughness:0.72,
+           transparent:true, opacity:0.85, side:THREE.DoubleSide})
+};
+/* 纯蛋形母线（c_wave=0 用 nomod=true）：除盘标尺 bus.S 后放大到壳外径 D+10mm，
+   与波纹盘同一把尺；t=0 尖、t=π/2 最宽(y=0 切分线)、t=π 钝。返回归一化 [r,y]。 */
+function eggStructScale(){ return Math.max(0.1, 1 + 10/Math.max(40, P.Dmm||180)); }
+function eggStructPt(t){
+  var b=(isFinite(EQQ_BS)&&EQQ_BS>0)?EQQ_BS:5/3, k=(isFinite(EQQ_KS)&&EQQ_KS>0)?EQQ_KS:0.24*b*b;
+  var p=eggPt(t, b, k, (isFinite(EGG_C)?EGG_C:7), true, true);  /* ★215c：c 硬代 0 ⇒ P1 分母 0 NaN */
+  if(!p) return null;
+  var S=Math.max(1e-6, (egg86Bus().S||1));
+  return [Math.max(0,p.x/S)*eggStructScale(), (p.y/S)*eggStructScale()];
+}
+function eggStructProfile(t0,t1,N){
+  var pts=[], i, t, q;
+  for(i=0;i<=N;i++){ t=t0+(t1-t0)*i/N; q=eggStructPt(t); if(q) pts.push(new THREE.Vector2(q[0],q[1])); }
+  return pts;
+}
+function buildEggStruct(){
+  var out=[], seg=96, D=Math.max(40,P.Dmm||180);
+  var bus=egg86Bus(), cy=P.zex*(-(bus.y0||0))/Math.max(1e-9,bus.S||1);
+  /* 蛋壳本体：下尖 t∈[0,π/2]、上钝 t∈[π/2,π]，各自 Lathe 绕 Y 360°。
+     ★215d：母线已含 /S 与 D+10mm 放大，壳外径≈盘外径+10mm，明显罩住盘。 */
+  var low=new THREE.Mesh(new THREE.LatheGeometry(eggStructProfile(0,Math.PI/2,72),seg),EGG_STRUCT_MAT.shell);
+  var up =new THREE.Mesh(new THREE.LatheGeometry(eggStructProfile(Math.PI/2,Math.PI,72),seg),EGG_STRUCT_MAT.shell);
+  /* 切分水平线 y_cut = t=π/2（纯蛋 y≈0，即 2D 原点水平线）；垫片与壳一体水平延展 */
+  var cut=eggStructPt(Math.PI/2), rmid=cut[0], ycut=cut[1]*0;   /* 切面对齐 y=0 基准 */
+  /* ★215e：内径＝切点壳半径，垫片从壳表面向外延展，不插进壳里 */
+  var rin=rmid, rout=rmid+0.14, boltR=(rin+rout)/2;
+  var flDn=new THREE.Mesh(new THREE.RingGeometry(rin,rout,seg),EGG_STRUCT_MAT.flange);
+  var flUp=flDn.clone(); flDn.rotation.x=Math.PI/2; flUp.rotation.x=Math.PI/2;
+  var lift=EGG_STRUCT_OPEN*1.3;
+  low.position.y=cy+ycut; flDn.position.y=cy+ycut;
+  up.position.y=cy+ycut+lift; flUp.position.y=cy+ycut+lift;
+  out.push(low,up,flDn,flUp);
+  /* 6 套螺丝螺母 + 硅胶垫：垫片圆周均布；分开时螺杆留在外壳上、螺母随上壳抬起 */
+  var NB=6, holeR=0.030, boltLen=0.20+lift, nutH=0.045;
+  for(var i=0;i<NB;i++){
+    var a=(i/NB)*Math.PI*2, bx=Math.cos(a)*boltR, bz=Math.sin(a)*boltR;
+    var bolt=new THREE.Mesh(new THREE.CylinderGeometry(holeR*0.72,holeR*0.72,boltLen,12),EGG_STRUCT_MAT.bolt);
+    bolt.position.set(bx,cy+ycut+lift/2,bz); out.push(bolt);
+    var nDn=new THREE.Mesh(new THREE.CylinderGeometry(holeR*1.5,holeR*1.5,nutH,6),EGG_STRUCT_MAT.nut);
+    nDn.position.set(bx,cy+ycut-nutH/2,bz); out.push(nDn);
+    var nUp=new THREE.Mesh(new THREE.CylinderGeometry(holeR*1.5,holeR*1.5,nutH,6),EGG_STRUCT_MAT.nut);
+    nUp.position.set(bx,cy+ycut+lift+nutH/2,bz); out.push(nUp);
+    var sil=new THREE.Mesh(new THREE.RingGeometry(holeR*0.8,holeR*1.6,16),EGG_STRUCT_MAT.silicon);
+    sil.rotation.x=-Math.PI/2; sil.position.set(bx,cy+ycut+lift/2,bz); out.push(sil);
+  }
+  return out;
+}
+(function(){
+  var cb=document.getElementById('eggStructOn');
+  if(cb) cb.addEventListener('change',function(){
+    EGG_STRUCT_ON=!!cb.checked;
+    if(EGG_STRUCT_ON && EGG_SHELL_DIST===null){ EGG_SHELL_DIST=view.dist; view.dist=Math.max(view.dist,7.2); }
+    if(typeof reqFinal==='function')reqFinal();else rebuild();
+  });
+  var sp=document.getElementById('eggStructOpen'), sv=document.getElementById('eggStructOpenv');
+  if(sp) sp.addEventListener('input',function(){
+    EGG_STRUCT_OPEN=+sp.value; if(sv)sv.textContent=EGG_STRUCT_OPEN.toFixed(2);
+    if(typeof reqFinal==='function')reqFinal();else rebuild();
+  });
+})();
 /* 视角 */
 var view = {az: -0.95, el: 0.46, dist: 4.40, spin: false};
 /* 补丁 85：旋转面高度中心（供 applyCam lookAt）；缓存键随 a/k/b/δ/t* 变。 */
@@ -4406,6 +4544,10 @@ function rebuild(){
   if (EGG_SHELL_ON && PROF_SRC === 'q'){
     try { buildShell().forEach(function(_sm){ _sm.userData.egdShell = true; grpAux.add(_sm); }); }
     catch (eShell){}
+  }
+  if (EGG_STRUCT_ON && PROF_SRC === 'q'){
+    try { buildEggStruct().forEach(function(_em){ _em.userData.egdStruct = true; grpAux.add(_em); }); }
+    catch (eStruct){}
   }
   applyCam();
   updateAxHint();
