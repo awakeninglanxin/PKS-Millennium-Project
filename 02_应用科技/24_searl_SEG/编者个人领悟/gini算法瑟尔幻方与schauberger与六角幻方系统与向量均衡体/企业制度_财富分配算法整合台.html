@@ -105,7 +105,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--accent);margin-top:6
     </div>
     <div class="card">
       <h2>③ 宫位定位 · 十二宫（卢先生 12 进制）/ 传统洛书九宫（9 型）/ 六角七位（7 型）</h2>
-      <div class="small">主魂按<b>结构</b>读，不按字符位置读：阳格串＝<b>辅魂 + 结构层 + 末位 + 追加</b>，结构层是数根链上仍 ≥10 的两位数，<b>12 进制主魂 = ds(合计)</b>（链只一段时等于末位）。逐例：358→8、37101→10、29112→11、39123→12、<b>1291121→11</b>、<b>0937101→10</b>；宫位 1–12。<br><b>功能天赋替补</b>：某宫找不到主魂恰好对应的人（如没有 39123 → 宫 12），可指定功能天赋最接近者代替，页面一律标「替补·非主魂匹配」。天赋功能：宫 1–10 据「卢先生经典语录资料包」逐字补全（金刚手／服务官／大心神…），宫 11＝情感指令、宫 12＝量子共振为老师给定。下方「十二宫天赋字典」列优点／负面／功课／出处。<br><b>何时改走洛书九宫（老师 12-07 定）</b>：核心团是 <b>Searl 3 阶幻方（9 人／团）</b>的模式——如阿里·十八罗汉 18 = 9 × 2 两团——定位改走<b>传统九宫格 · 9 型人格</b>（坎坤震巽中乾兑艮离），<b>不再套 12 进制十二宫</b>：12 进制是卢先生体系、只配 12 人核的模式；18 人塞 12 宫必空 3 宫、人格也被强分成 12 类。切换随企业模式自动，不用手选。<br><b>何时改走六角七位（老师 12-08 定）</b>：核心团是 <b>六角 7 人（中心 1 + 首环 6）</b>的模式——华为 / 京东（hex）、丰田（Schauberger 女 A 卡，core=7）——定位改走<b>六角七位 · 7 型</b>（中枢 + 三对互补：攻守 2↔3 / 刚柔 4↔5 / 明潜 6↔7）。理由同九宫：<b>体系的分母要等于核心团的结构数</b>，7 人塞 12 宫空 5 宫、塞 9 宫空 2 型，只有 7 格与 7 人一一对应。七位是<b>本页设计</b>（六角三轴六向提炼人格极），不套八卦——八卦 8 与六角 6 不同构。三套编号互不绑定。</div>
+      <div class="small">主魂按<b>结构</b>读，不按字符位置读：v5.1 阳格串＝<b>辅魂 + 主体 + 数根 + 主魂位再升</b>（合计 ≤10 直拼、=10 补 "10"、>10 和值链），<b>12 进制主魂 = ds(合计)</b>（合计 <10 时即合计本身；=10 时恒为 1）。逐例：358→8、37101→10、29112→11、39123→12、<b>1291121→11</b>、<b>0217101→1（路线 C）</b>；宫位 1–12。<br><b>功能天赋替补</b>：某宫找不到主魂恰好对应的人（如没有 39123 → 宫 12），可指定功能天赋最接近者代替，页面一律标「替补·非主魂匹配」。天赋功能：宫 1–10 据「卢先生经典语录资料包」逐字补全（金刚手／服务官／大心神…），宫 11＝情感指令、宫 12＝量子共振为老师给定。下方「十二宫天赋字典」列优点／负面／功课／出处。<br><b>何时改走洛书九宫（老师 12-07 定）</b>：核心团是 <b>Searl 3 阶幻方（9 人／团）</b>的模式——如阿里·十八罗汉 18 = 9 × 2 两团——定位改走<b>传统九宫格 · 9 型人格</b>（坎坤震巽中乾兑艮离），<b>不再套 12 进制十二宫</b>：12 进制是卢先生体系、只配 12 人核的模式；18 人塞 12 宫必空 3 宫、人格也被强分成 12 类。切换随企业模式自动，不用手选。<br><b>何时改走六角七位（老师 12-08 定）</b>：核心团是 <b>六角 7 人（中心 1 + 首环 6）</b>的模式——华为 / 京东（hex）、丰田（Schauberger 女 A 卡，core=7）——定位改走<b>六角七位 · 7 型</b>（中枢 + 三对互补：攻守 2↔3 / 刚柔 4↔5 / 明潜 6↔7）。理由同九宫：<b>体系的分母要等于核心团的结构数</b>，7 人塞 12 宫空 5 宫、塞 9 宫空 2 型，只有 7 格与 7 人一一对应。七位是<b>本页设计</b>（六角三轴六向提炼人格极），不套八卦——八卦 8 与六角 6 不同构。三套编号互不绑定。</div>
       <div class="row2" style="margin-top:8px">
         <div class="fld"><label>姓名（可留空）</label><input type="text" id="pName" placeholder="如 李小李"></div>
         <div class="fld"><label>公历生日</label><input type="date" id="birth" value="2012-12-21"></div>
@@ -622,43 +622,54 @@ const CASES={
   }
 };
 
-/* ---------- 卢先生九宫格：从 nine_palace_core_v5.py 精确移植 ---------- */
+/* ---------- 卢先生九宫格 v5.1（2026-12-15 定案）：阳格 = 时历 APK jggCompute 公式 ----------
+   total = sy+sm+sd；total<=10 直拼 [sy,sm,sd]（=10 再补字面 "10"，路线 C；<10 路线 B）；
+   total>10 和值链 [total, ds(total), …] 直到 <=9（路线 A）；
+   sec = 魄升魂 + body；主魂块 = 数根 root + jggReps(sec)（一次性、不递归、不排除 root）；阳格 = sec + 主魂块。
+   旧 v5.0 的「合计=10 走路线 A」「MultiSoul 九位特例」「追加排除主魂」已删除。 */
 function ds(n){return String(n).split("").reduce((s,c)=>s+(parseInt(c,10)||0),0);}
 function rds(n){while(n>=10)n=ds(n);return n;}
+function jggRepsJS(s0){
+  const c={};String(s0==null?"":s0).split("").forEach(ch=>{if(ch>="0"&&ch<="9")c[ch]=(c[ch]||0)+1;});
+  let o="";for(let i=0;i<=9;i++){const k=String(i);o+=k.repeat(Math.floor((c[k]||0)/3));}return o;
+}
 function yangCalcJS(y,m,d){
+  const sy=ds(y),sm=ds(m),sd=ds(d),tot=sy+sm+sd,root=rds(tot);
   const po=String(y).split("").map(Number)
     .concat(String(m).padStart(2,"0").split("").map(Number))
     .concat(String(d).padStart(2,"0").split("").map(Number));
-  const tot=sum(po);
-  const cnt0={};po.forEach(x=>cnt0[x]=(cnt0[x]||0)+1);
-  const up=[];Object.keys(cnt0).map(Number).sort((a,b)=>a-b).forEach(x=>{
-    for(let i=0;i<Math.floor(cnt0[x]/3);i++)up.push(x);});
-  const addNew=(parts,main)=>{
-    const s=parts.map(String).join(""),c2={};
-    s.split("").forEach(ch=>c2[ch]=(c2[ch]||0)+1);
-    const extra=Object.keys(c2).map(Number).filter(x=>c2[x]>=3&&x!==main);
-    return parts.concat(extra);
-  };
-  if(tot<10){
-    const main=tot,base=[ds(y),ds(m),ds(d)];
-    return {yang:addNew(up.concat(base,[main]),main).map(String).join(""),po:po,up:up,route:"B"};
+  const cnt={};po.forEach(x=>cnt[x]=(cnt[x]||0)+1);
+  const up=[];Object.keys(cnt).map(Number).sort((a,b)=>a-b).forEach(x=>{
+    for(let i=0;i<Math.floor(cnt[x]/3);i++)up.push(x);});
+  let bodyParts,route;
+  if(tot<=10){
+    bodyParts=[sy,sm,sd];
+    if(tot===10)bodyParts.push("10");
+    route=tot===10?"C":"B";
+  }else{
+    bodyParts=[];let t=tot;
+    while(t>9){bodyParts.push(t);t=ds(t);}
+    route="A";
   }
-  const main=rds(tot),ivs=[tot];let s=tot;
-  while(s>=10){s=ds(s);if(s>=10)ivs.push(s);}
-  if(tot===10&&up.length>=2){
-    const day1=parseInt(String(d).padStart(2,"0")[0],10);
-    const ivF=parseInt(String(ivs[0])[0],10)||0;
-    const res=[up[0],up[1],ds(y),ds(m),day1,main,up[0],ivF,ds(d)].map(String).join("");
-    return {yang:res,po:po,up:up,route:"MultiSoul"};
-  }
-  const parts=addNew(up.concat(ivs,[main]),main);
-  return {yang:parts.map(String).join(""),po:po,up:up,route:"A"};
+  const body=bodyParts.map(String).join("");
+  const sec=up.join("")+body;
+  const extra=jggRepsJS(sec);
+  const mainBlock=String(root)+extra;
+  return {yang:sec+mainBlock,po:po,up:up,total:tot,root:root,sy:sy,sm:sm,sd:sd,body:body,
+          bodyParts:bodyParts,route:route,sec:sec,extra:extra,main:root,mainBlock:mainBlock};
+}
+/* engine 结果 → 结构对象（供主魂/落宫用）：soul12 = ds(合计)（可落 1–12），soul10 = 数根（1–9） */
+function structFromYang(r,grid,leap){
+  return {up:r.up.join(""),chain:(r.route==="A"?r.bodyParts.map(Number):[]),
+          main:r.root,extra:r.extra,grid:grid||r.yang,route:r.route,parsed:false,engine:true,
+          mainBlock:r.mainBlock,sec:r.sec,total:r.total,
+          soul12:ds(r.total),soul10:r.root,leap:!!leap};
 }
 
 /* ---------- 农历表 + 阴格：与「慈海九宫格_即时解读.html」逐字同源 ----------
-   阳格 = yangCalcJS(公历生日)。
+   阳格 = yangCalcJS(公历生日)（v5.1）。
    阴格 = 先把公历转农历，再把【农历年月日】当生日跑同一套阳格算法；
-          原引擎 yin_calc 就是这样，且闰月不加前缀（lunarcalendar.month 恒正，原判据恒假）。
+          v5.1：闰月（lu.leap）在阴格数字串最前面加前缀 1（原书「闰月前加 1、放在所有数字最前面」，月份数字不变）。
    子时 = 原书口径：前子时换日 +1 天、后子时（含泛指「子时」）换日 −1 天；
           当天与换日各出阴阳两格 ⇒ 子时 4 格，非子时 2 格。 */
 var B36="0123456789abcdefghijklmnopqrstuvwxyz";
@@ -685,11 +696,13 @@ function solar2lunarJS(y,m,d){
 }
 function yinCalcJS(y,m,d){
   var lu=solar2lunarJS(y,m,d);
-  if(!lu)return {grid:"0",po:[],lu:null};
+  if(!lu)return {grid:"0",po:[],lu:null,st:null};
   var po=String(lu.y).split("").map(Number)
     .concat(String(lu.m).padStart(2,"0").split("").map(Number))
     .concat(String(lu.d).padStart(2,"0").split("").map(Number));
-  return {grid:yangCalcJS(lu.y,lu.m,lu.d).yang,po:po,lu:lu};
+  var r=yangCalcJS(lu.y,lu.m,lu.d);
+  var grid=(lu.leap?"1":"")+r.yang;
+  return {grid:grid,po:po,lu:lu,st:structFromYang(r,grid,lu.leap)};
 }
 function addDaysJS(o,n){
   var dt=new Date(Date.UTC(o.y,o.m-1,o.d)+n*86400000);
@@ -709,9 +722,9 @@ function gridCombosJS(y,m,d,sc){
   var z=zishiShiftJS(sc),out=[];
   function one(yy,mm,dd,tag){
     var r=yangCalcJS(yy,mm,dd),ig=yinCalcJS(yy,mm,dd);
-    out.push({name:"阳格",kind:"阳",tag:tag,grid:r.yang,basis:"公历 "+dateStrJS({y:yy,m:mm,d:dd})});
-    out.push({name:"阴格",kind:"阴",tag:tag,grid:ig.grid,
-      basis:ig.lu?("农历 "+ig.lu.y+"-"+pad2JS(ig.lu.m)+"-"+pad2JS(ig.lu.d)):"农历超出表范围（1900–2100）"});
+    out.push({name:"阳格",kind:"阳",tag:tag,grid:r.yang,st:structFromYang(r),basis:"公历 "+dateStrJS({y:yy,m:mm,d:dd})});
+    out.push({name:"阴格",kind:"阴",tag:tag,grid:ig.grid,st:ig.st,
+      basis:ig.lu?("农历 "+ig.lu.y+"-"+pad2JS(ig.lu.m)+"-"+pad2JS(ig.lu.d)+(ig.lu.leap?"（闰月，前加 1）":"")):"农历超出表范围（1900–2100）"});
   }
   if(z.isZishi){
     one(y,m,d,"当天");
@@ -727,7 +740,7 @@ function renderGridCombos(box){
   if(!box||!box.list||!box.list.length){d.innerHTML="";return;}
   var z=box.zishi,rows="";
   for(var i=0;i<box.list.length;i++){
-    var t=box.list[i],ms=mainSoulOf(t.grid);
+    var t=box.list[i],ms=mainSoulOf(t.grid,null,t.st);
     var col=t.kind==="阳"?"#b0392f":"#1d5fa8";
     rows+="<tr><td style=\"white-space:nowrap;color:"+col+";font-weight:600\">"+t.name+
       "<div class=\"small\" style=\"color:#6b7280;font-weight:400\">"+t.tag+"</div></td>"+
@@ -735,8 +748,8 @@ function renderGridCombos(box){
       "<td class=\"small\">"+t.basis+"</td><td>"+ms+"</td></tr>";
   }
   d.innerHTML="<h3 style=\"margin:12px 0 4px\">九宫格 · 简易阴阳格数字组合（"+(z.isZishi?"子时 4 格":"非子时 2 格")+"）</h3>"+
-    "<p class=\"cap\" style=\"margin:0 0 6px\">原版算法：阳格＝公历生日跑 yangCalcJS；阴格＝公历换农历后，用<b>农历年月日</b>再跑同一套算法（闰月不加前缀）。"+
-    "串结构＝<b>辅魂 + 结构层 + 末位 + 追加</b>。"+z.label+"。"+(z.isZishi?"当天与换日各出阴阳两格。":"非子时只有阴阳两格。")+"</p>"+
+    "<p class=\"cap\" style=\"margin:0 0 6px\">v5.1 算法（2026-12-15 定案）：阳格＝公历生日跑 yangCalcJS（合计 ≤10 直拼、>10 和值链、主魂块＝数根+再升）；阴格＝公历换农历后，用<b>农历年月日</b>再跑同一套算法，<b>闰月在阴格最前加 1</b>（月份数字不变）。"+
+    "串结构＝<b>辅魂 + 主体 + 数根 + 主魂位再升</b>（路线 A / B / C）。"+z.label+"。"+(z.isZishi?"当天与换日各出阴阳两格。":"非子时只有阴阳两格。")+"</p>"+
     "<table><thead><tr><th>格</th><th>数字组合</th><th>生辰依据</th><th>12 进制主魂</th></tr></thead><tbody>"+rows+"</tbody></table>"+
     "<div class=\"small\" style=\"margin-top:6px\">落宫以<b>阳格·当天</b>的主魂为准；其余格为对照：<b>阴格主魂＝把农历年月日当输入再跑一次同一套 yangCalc 得到的主魂</b>（即<b>阴格自身</b>的主魂，<b>不是</b>阳格的主魂），仅参考，不参与落宫。"+
     "子时换日方向按原书口径（前子时 +1 / 后子时 −1），与「慈海九宫格_即时解读.html」默认一致。</div>";
@@ -772,93 +785,84 @@ function upOk(up,tot){
   for(let q=0;q<up.length;q++)need+=3*parseInt(up.charAt(q),10);
   return need<=tot;
 }
-function extraOk(extra,main,grid){
-  if(!extra)return true;
-  const c={};for(let q=0;q<grid.length;q++)c[grid.charAt(q)]=(c[grid.charAt(q)]||0)+1;
-  for(let q=0;q<extra.length;q++){
-    const ch=extra.charAt(q);
-    if(ch===String(main))return false;      // 主魂本身不追加
-    if((c[ch]||0)<3)return false;           // 未凑满 3 个，升不出
-  }
-  return true;
-}
 function parseGridStruct(str,upLen){
   const s0=String(str==null?"":str).replace(/[^0-9]/g,"");
   if(!s0)return null;
-  /* upLen＝引擎给出的辅魂位数（能拿到就优先试它，避免「12」既当两位辅魂又当辅魂+合计的歧义） */
-  /* MultiSoul 先行判定：它是 9 位固定结构 [up0,up1,ds(y),ds(m),day1,main,up0,ivF,ds(d)]，
-     指纹极强 —— 主魂位（第 6 个字符）恒为 1（合计恒 10），且第 1 与第 7 个字符同号（up0 重复）。
-     不先判它，「014501011」会被 A 分支读成「辅魂 0 + 合计 14 + 末位 5 + 追加 01011」而假命中。 */
-  if(s0.length===9&&s0.charAt(5)==="1"&&s0.charAt(0)===s0.charAt(6))
-    return{up:s0.slice(0,2),chain:[],main:1,extra:"",grid:s0,route:"MultiSoul",parsed:true,soul12:1,soul10:1};
-  const ks=[],kmax=Math.min(4,s0.length-2);
+  const ks=[],kmax=Math.min(4,s0.length-4);
   if(typeof upLen==="number"&&upLen>=0&&upLen<=kmax)ks.push(upLen);
   for(let k0=0;k0<=kmax;k0++)if(ks.indexOf(k0)<0)ks.push(k0);
-  const cands=[];
+  /* 路线 A（合计 > 10 的和值链）：辅魂 + 合计(两位) + [和值链] + 数根 + 主魂位再升 */
   for(let ki=0;ki<ks.length;ki++){
     const k=ks[ki];
-    if(k+2>=s0.length)continue;
     const tot=parseInt(s0.substr(k,2),10);
-    if(!(tot>=10))continue;
+    if(!(tot>=11&&tot<=72))continue;
     const chain=[tot];let i=k+2,bad=false;
     while(true){
       const nx=ds(chain[chain.length-1]);
       if(nx<10)break;
-      if(i+1<s0.length&&parseInt(s0.charAt(i)+s0.charAt(i+1),10)===nx){chain.push(nx);i+=2;}
+      if(i+1<s0.length&&parseInt(s0.substr(i,2),10)===nx){chain.push(nx);i+=2;}
       else{bad=true;break;}
     }
     if(bad||i>=s0.length)continue;
     if(parseInt(s0.charAt(i),10)!==rds(tot))continue;
-    /* ⭐ 关键判据：追加位只能由「整串里出现 ≥3 次且不等于主魂」的数字构成（addNew 的规则）。
-       没有这一条，「02136」会被读成「辅魂 0 + 合计 21 + 末位 3 + 追加 6」——看似自洽，
-       但 6 在整串只出现 1 次，根本不是升出来的。加上它，A 的假命中被一次排除。 */
-    if(!extraOk(s0.slice(i+1),parseInt(s0.charAt(i),10),s0))continue;
+    const sec=s0.slice(0,i),extra=s0.slice(i+1);
+    if(extra!==jggRepsJS(sec))continue;
     if(!upOk(s0.slice(0,k),tot))continue;
-    cands.push({up:s0.slice(0,k),chain:chain,main:parseInt(s0.charAt(i),10),
-      extra:s0.slice(i+1),grid:s0,route:"A",parsed:true,
-      soul12:(chain.length>=2?chain[1]:parseInt(s0.charAt(i),10)),soul10:parseInt(s0.charAt(i),10)});
+    return {up:s0.slice(0,k),chain:chain,main:rds(tot),extra:extra,grid:s0,route:"A",parsed:true,
+            soul12:ds(tot),soul10:rds(tot),mainBlock:String(rds(tot))+extra,sec:sec};
   }
-  if(cands.length)return cands[0];
-  /* 路线 B：parts = 辅魂 + [年/月/日数根 ×3] + [合计(<10)] + 追加。
-     强约束「前三位数根之和 = 紧随那一位」足够把 02114 读成合计 4，而不是字面的 11。 */
-  const bks=[];
-  if(typeof upLen==="number"&&upLen>=0&&upLen+4<=s0.length)bks.push(upLen);
-  for(let kb0=0;kb0+4<=s0.length&&kb0<=4;kb0++)if(bks.indexOf(kb0)<0)bks.push(kb0);
-  for(let bi=0;bi<bks.length;bi++){
-    const kB=bks[bi];
-    const tB=parseInt(s0.charAt(kB),10)+parseInt(s0.charAt(kB+1),10)+parseInt(s0.charAt(kB+2),10);
+  /* 路线 C（合计 = 10）：辅魂 + 年/月/日数根 + "10" + 数根(1) + 再升 */
+  for(let ki=0;ki<ks.length;ki++){
+    const k=ks[ki];
+    if(k+6>s0.length)continue;
+    const n1=+s0.charAt(k),n2=+s0.charAt(k+1),n3=+s0.charAt(k+2);
+    if(n1+n2+n3!==10)continue;
+    if(s0.substr(k+3,2)!=="10")continue;
+    if(s0.charAt(k+5)!=="1")continue;
+    const sec=s0.slice(0,k+6),extra=s0.slice(k+6);
+    if(extra!==jggRepsJS(sec))continue;
+    if(!upOk(s0.slice(0,k),10))continue;
+    return {up:s0.slice(0,k),chain:[],main:1,extra:extra,grid:s0,route:"C",parsed:true,
+            soul12:1,soul10:1,mainBlock:"1"+extra,sec:sec};
+  }
+  /* 路线 B（合计 < 10）：辅魂 + 年/月/日数根 + 合计 + 数根(=合计) + 再升 */
+  for(let kb=0;kb+5<=s0.length&&kb<=4;kb++){
+    const tB=(+s0.charAt(kb))+(+s0.charAt(kb+1))+(+s0.charAt(kb+2));
     if(tB>=10)continue;
-    if(parseInt(s0.charAt(kB+3),10)!==tB)continue;
-    if(!extraOk(s0.slice(kB+4),tB,s0))continue;
-    if(!upOk(s0.slice(0,kB),tB))continue;
-    return{up:s0.slice(0,kB),chain:[],main:tB,extra:s0.slice(kB+4),grid:s0,route:"B",parsed:true,soul12:tB,soul10:tB};
+    if(+s0.charAt(kb+3)!==tB)continue;
+    if(+s0.charAt(kb+4)!==tB)continue;
+    const sec=s0.slice(0,kb+5),extra=s0.slice(kb+5);
+    if(extra!==jggRepsJS(sec))continue;
+    if(!upOk(s0.slice(0,kb),tB))continue;
+    return {up:s0.slice(0,kb),chain:[],main:tB,extra:extra,grid:s0,route:"B",parsed:true,
+            soul12:tB,soul10:tB,mainBlock:String(tB)+extra,sec:sec};
   }
-  /* MultiSoul：固定 9 位，合计恒 10 ⇒ 数根恒 1，12 进制与 10 进制同位 */
-  if(s0.length===9)return{up:"",chain:[],main:1,extra:"",grid:s0,route:"MultiSoul",parsed:true,soul12:1,soul10:1};
   return null;
 }
-/* 主魂（12 进制）。结构反解不出来时不再静默回退末位，而是置 fallback 标记，由 palaceOf 写明。 */
-function mainSoulOf(grid,upLen){
-  if(!grid)return"";
-  const st=parseGridStruct(grid,upLen);
+/* 主魂（12 进制）：优先吃 engine 结构；纯串时走上面的 parseGridStruct；都不行才回退末位 */
+function mainSoulOf(grid,upLen,st){
   if(st)return String(st.soul12);
+  if(!grid)return"";
+  const s=parseGridStruct(grid,upLen);
+  if(s)return String(s.soul12);
   const g=String(grid).replace(/[^0-9]/g,"");
   return g?g.slice(-1):"";
 }
 function structNote(st){
   if(!st)return"结构未识别";
   if(st.route==="A")return"链 "+st.chain.join("｜")+(st.chain.length>=2?"，第二段":"，单段⇒末位")+" "+st.soul12;
-  if(st.route==="B")return"路线 B（合计 "+st.soul12+" < 10，两种进制同位）";
-  return"MultiSoul 特例（合计 10 ⇒ 数根 1）";
+  if(st.route==="B")return"路线 B（合计 "+st.main+" < 10，两种进制同位）";
+  if(st.route==="C")return"路线 C（合计 10 ⇒ 数根 1）";
+  return"结构未识别";
 }
-function palaceOf(yang,mainSoul,upLen){
+function palaceOf(yang,mainSoul,upLen,st){
   if(!yang)return{palace:null,why:"无阳格"};
-  const st=parseGridStruct(yang,upLen);
-  const m=mainSoul||(st?String(st.soul12):mainSoulOf(yang,upLen));
+  const s=st||parseGridStruct(yang,upLen);
+  const m=mainSoul||(s?String(s.soul12):mainSoulOf(yang,upLen));
   const p=parseInt(m,10);
   if(isFinite(p)&&p>=1&&p<=12)
-    return{palace:p,why:"主魂="+m+"（"+structNote(st)+"）→ "+p+" 号宫",st:st};
-  return{palace:null,why:"主魂 "+m+" 不在 1–12（结构反解失败，请核对手工阳格串）",st:st};
+    return{palace:p,why:"主魂="+m+"（"+structNote(s)+"）→ "+p+" 号宫",st:s};
+  return{palace:null,why:"主魂 "+m+" 不在 1–12（结构反解失败，请核对手工阳格串）",st:s};
 }
 
 /* 功能天赋替补（老师 2026-12-06 口径）：
@@ -2096,12 +2100,12 @@ function runPalace(){
       const p=palaceOf(yang,main);palace=p.palace;why=p.why;
     }else{
       const [Y,M,D]=birth.split("-").map(Number);
-      const r=yangCalcJS(Y,M,D);
+      const r=yangCalcJS(Y,M,D),st=structFromYang(r);
       combo=gridCombosJS(Y,M,D,sc);
-      yang=r.yang;main=mainSoulOf(yang,r.up.length);
+      yang=r.yang;main=String(st.soul12);
       const lc=lifeCycleJS(Y,gender);
       phase=lc.phase+"（年龄 "+lc.age+"，"+lc.start.toFixed(1)+"–"+lc.end.toFixed(1)+" 岁）";
-      const p=palaceOf(yang,main,r.up.length);palace=p.palace;why=p.why;
+      const p=palaceOf(yang,main,r.up.length,st);palace=p.palace;why=p.why;
     }
     const layer2=syncLayer2(),LL=layerL();
     const P0=palaceSourceModel(),coreN=coreOfMode();
@@ -2354,11 +2358,11 @@ function rosterPerson(p,year){
     const r=palaceOf(yang,main);palace=r.palace;why=r.why;
     phase="阳格手工·周期未知";type="未知";age=null;start=end=null;
   }else{
-    const r=yangCalcJS(p.y,p.mo,p.d);yang=r.yang;
-    main=mainSoulOf(yang,r.up.length);
+    const r=yangCalcJS(p.y,p.mo,p.d),st=structFromYang(r);yang=r.yang;
+    main=String(st.soul12);
     const lc=lifeCycleJS(p.y,p.gender,year);
     phase=lc.phase;type=lc.type;age=lc.age;start=lc.start;end=lc.end;
-    const pp=palaceOf(yang,main,r.up.length);palace=pp.palace;why=pp.why;
+    const pp=palaceOf(yang,main,r.up.length,st);palace=pp.palace;why=pp.why;
   }
   return{name:p.name,yang:yang,main:main,palace:palace,why:why,
     talent:talentOf(palace)||"—",phase:phase,type:type,age:age,start:start,end:end,
