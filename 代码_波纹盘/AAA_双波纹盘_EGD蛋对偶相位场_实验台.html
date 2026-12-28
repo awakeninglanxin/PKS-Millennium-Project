@@ -156,6 +156,10 @@ td.num{font-family:Consolas,"Courier New",monospace;white-space:nowrap}
 /* 补丁124：蛋形寻优按钮紫色（师示 2026-12-11） */
 #eggOpt{background:#7a5b9a;color:#fff;border-color:#6a4b8a;font-weight:600}
 #eggOpt:hover{background:#6a4b8a}
+/* 补丁222b（师示 2026-12-28）：仅 #eggView 前 5 个按钮紫色底 + 白字；后 4 个混配按钮保持 .ebseg 原样 */
+#eggView button:nth-child(-n+5){background:#7a5b9a;color:#fff}
+#eggView button:nth-child(-n+5):hover{background:#6a4b8a}
+#eggView button:nth-child(-n+5).on{background:#5b3c7e;color:#fff;font-weight:600}
 .side{background:#fff;border:1px solid #cfd6e0;border-radius:11px;padding:12px 13px 14px;
  max-height:min(72vh,620px);min-height:380px;overflow-y:auto}
 .side h4{margin:0 0 8px;font-size:13.6px;color:#12305e}
@@ -487,6 +491,7 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
 <div class="lab">
   <div class="stage">
     <canvas id="gl"></canvas>
+    <div id="eggProjHud" style="display:none;position:absolute;left:12px;bottom:52px;z-index:6;padding:5px 10px;border:1px solid #d7c6e8;border-left:3px solid #7a5b9a;border-radius:5px;background:rgba(247,242,252,.94);color:#5b3c7e;font:11px ui-monospace,Menlo,Consolas,monospace;pointer-events:none"></div>
     <div class="costbox collapsed" id="costBox"></div>
     <div class="expbox collapsed" id="expBox">
       <div class="exhead" id="expHead"><span class="ext">⬇ 导出 3D 文件</span><span class="exsub">obj / stl / dxf</span><span class="exfold" id="expFold" title="收起 / 展开">+</span></div>
@@ -525,7 +530,7 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
     <div class="secmini" id="secMini">
       <div class="smhead" id="secMiniHead" title="点这一行：收起 / 展开"><span class="smt">子午截面 <b>θ=0</b></span><span class="smb" id="secMiniBtn">—</span></div>
       <div class="smbody"><canvas id="cvMini" width="520" height="280"></canvas><div class="smbuild"><button type="button" id="btnProfileTo3D" title="按子午截面当前参数（b/k、a、δ、相位、c）强制重建左侧 3D；与拖动滑条自动同源，按钮给一键确认">⟳ 按当前轮廓生成左侧 3D</button></div></div>
-      <div class="smfoot">绿=上盘·金 ｜ 蓝=下盘·银 ｜ <b style="color:#c2700a">┄</b> 水路中线<br><b style="color:#b03021">●</b> 喉道 ｜ 与下方「子午截面」同源</div>
+      <div class="smfoot" id="secMiniFoot">绿=上盘·金 ｜ 蓝=下盘·银 ｜ <b style="color:#c2700a">┄</b> 水路中线<br><b style="color:#b03021">●</b> 喉道 ｜ 与下方「子午截面」同源</div>
     </div>
     <script>
     /* 小窗收起 / 展开：点标题行切换（师示 2026-12-09「这个子午截面 可收起」）。
@@ -644,6 +649,7 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
         <div class="ebctl" id="eggGoldenRow">
           <label class="ebl" title="师示 2026-12-10：勾选后下（外）盘 sin 的 b/k 固定为精确黄金比 (b=φ=(1+√5)/2≈1.618034, k=1/φ≈0.618034)，sin 滑条与两盘参数按钮组置灰；一键寻优只搜锯齿波的 b/k 与 a。取消勾选恢复自由调节。"><input type="checkbox" id="eggGoldenLock" checked style="width:13px;height:13px;vertical-align:-2px;margin:0 5px 0 0">固定 sin 外盘 =</label>
           <span class='ebseg' id='eggGSet' title='4 套 k/b：α₁ 1.382/0.382、α₂ 1.667/0.667、α₃ 1.796/0.796、φ 1.618/0.618（黄金比极限蛋）。点选即设外盘 b/k；配合左边勾选框决定是否寻优固定。'><button type='button' data-g='a1'>α₁ 1.382/0.382</button><button type='button' data-g='a2'>α₂ 1.667/0.667</button><button type='button' data-g='a3'>α₃ 1.796/0.796</button><button type='button' data-g='phi' class='on'>φ 1.618/0.618</button></span>
+          <button type='button' id='eggTriProjBtn' style='margin-left:8px;padding:2px 8px;border:1px solid #cbd5e1;border-radius:4px;background:#fff;font:11px ui-monospace,Menlo,Consolas,monospace;color:#5b6b7d;cursor:pointer;line-height:1.5' title='可选项（默认关）：开启后，内盘锯齿曲线不再用自身 (b₁,k₁) 原版蛋弧，而是取「固定 sin 外盘」当前所选 (b₂,k₂) 的投影蛋 2D 参数方程 X(t)/Y(t)（3D 对照页视图Ⅰ 六公式之 B，纵向压缩 cosα）作骨架，再叠同一条锯齿 mod=1−asin(sin 4ct)/(2cπ) 后绕轴旋转生成内盘。只改内盘母线；一键蛋形寻优暂仍按原版口径，不针对本模式。'>内盘←投影蛋</button>
         </div>
         <div class="ebctl" id='eggB1K1Row'>
           <span class='ebl' title='补丁126：上盘（锯齿内盘）b1/k1 精确值（6 位小数）。手改或点右侧三套预设即改上盘蛋弧；三套来自元宝同一生成器 kb(Z)。'>上盘 b₁/k₁ 手改</span>
@@ -778,17 +784,41 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
         <!-- ★213：m 来源显示已删，内部仍由 (k,b) 自动反解 -->
         <div class="ebctl">
           <span class="ebl">amp</span>
-          <span class="ebseg" id="eggP22A"><button type="button" data-a="pow" class="on">幂律</button><button type="button" data-a="exp">指数</button><button type="button" data-a="eqvol" title="补丁161：每环体积相等 amp；t≥t0 时 g·w=常数，起点可调。">等体积</button><button type="button" data-a="eqana" title="补丁164：换 b/k 入口消尖点 + 中心线/闭式半缝宽内化等体积（g=C/w），不再外乘 amp。">解析式</button><button type="button" data-a="oct" title="补丁177：28_八度切 a(τ)=2^τ/√(9+2^(4τ−2))，起点归一。">八度包络</button><button type="button" data-a="hyp" title="补丁183：16_显式1/t 摆线衰减 纯 t₀/t（无调制），起点归一。">摆线1/t</button><button type="button" data-a="step" title="补丁177：04/09 双曲线等面积分段 ln2/(k+2)，起点归一成阶梯。">面积阶梯</button></span>
+          <span class="ebseg" id="eggP22A"><button type="button" data-a="pow" class="on">幂律</button><button type="button" data-a="exp">指数</button><button type="button" data-a="eqvol" title="补丁161：每环体积相等 amp；t≥t0 时 g·w=常数，起点可调。">等体积</button><button type="button" data-a="eqana" title="补丁164：换 b/k 入口消尖点 + 中心线/闭式半缝宽内化等体积（g=C/w），不再外乘 amp。">解析式</button><button type="button" data-a="hyp" title="补丁183：16_显式1/t 摆线衰减 纯 t₀/t（无调制），起点归一。">摆线1/t</button></span>
           <b id="eggP22Kx" style="min-width:auto;font-weight:600;color:#1c7a3e">收窄 7.00×</b>
         </div>
+        <!-- ★ 补丁218b（2026-12-28）：保留原版蓝/绿两条母线，另加「外轮廓垂直投影到底面 → 投影蛋公式」X(t)、Y(t)，四条任选两条 -->
+        <div class="ebctl" id="eggP22Pick">
+          <span class="ebl" title="四条候选曲线：原版 x·amp（下盘母线）、原版 y·amp（上盘母线），加上外轮廓垂直投影到底面产生的投影蛋 X(t)、Y(t)。蓝、绿各任选一条。">四选二</span>
+          <span class="ebl" style="color:#2f6fb5;font-weight:600">蓝·下盘</span>
+          <select id="eggP22PickDn" onchange="p22PickSync('dn')" title="蓝线（下盘母线）取哪条曲线；与上盘互斥，同一公式不可同时选" style="font:12px ui-monospace,Menlo,Consolas,monospace;padding:1px 4px">
+            <option value="ox" selected>原版 x·amp（下盘母线）</option>
+            <option value="oy">原版 y·amp（上盘母线）</option>
+            <option value="px">投影蛋 X(t) = amp·2sin t/(b+√(b²−4k cos t))</option>
+            <option value="py">投影蛋 Y(t) = amp·cosα·[z_tip−T₂(t)]</option>
+          </select>
+          <span class="ebl" style="color:#2e8b57;font-weight:600">绿·上盘</span>
+          <select id="eggP22PickUp" onchange="p22PickSync('up')" title="绿线（上盘母线）取哪条曲线；与下盘互斥，同一公式不可同时选" style="font:12px ui-monospace,Menlo,Consolas,monospace;padding:1px 4px">
+            <option value="ox">原版 x·amp（下盘母线）</option>
+            <option value="oy" selected>原版 y·amp（上盘母线）</option>
+            <option value="px">投影蛋 X(t) = amp·2sin t/(b+√(b²−4k cos t))</option>
+            <option value="py">投影蛋 Y(t) = amp·cosα·[z_tip−T₂(t)]</option>
+          </select>
+        </div>
+        <div class="ebnote" id="eggP22PickNote">四选二（<b>互斥</b>，蓝/绿不可选同一公式；一方选定后另一方只剩其余 3 条）：<b style="color:#2f6fb5">蓝</b>、<b style="color:#2e8b57">绿</b>各从原有两条母线 <b>x·amp</b> / <b>y·amp</b> 与新增两条投影蛋曲线 <b>X(t)</b> / <b>Y(t)</b> 里任选一条（默认蓝=x·amp、绿=y·amp，与原先完全一致）。选择结果同步驱动本框 22_ 曲线、子午截面 θ=0（小窗 + 下方卡）与左侧 3D 剖面，全链同源。新增 X(t)、Y(t) 来自「蛋形双锥斜切_3D交互对照」的外轮廓垂直投影到底面：b=z₀、k=tanα、cosα=1/√(1+k²)、z_tip 为 |cosα·z(z₀−sinα·z)|=1 的尖端正根，T₂(t) 见上框；同乘本框 amp(t)，乘 a=2π 换算 mm；投影蛋本身不叠 δ/tm，保留以原点 O 为中心的纯形状，而「间距 SH」统一作为选中蓝 −SH、绿 +SH 的分离旋钮（四条候选一律生效，默认 ox/oy 与原先逐位一致）。</div>
         <div class="ebnote" id="eggP22Conv" style="color:#7b3fa0">收敛率 —（入口 — mm / 出口 — mm）</div>
         <div class="ebctl" id="eggP22E0Row">
           <span class="ebl" title="补丁161：等体积保证起点（单位 π）；此前保持原式、此后每环体积相等。">起点 t₀</span>
           <input id="eggP22E0" type="range" min="0.50" max="26.00" step="0.05" value="1.445">
           <b id="eggP22E0v">1.45π</b>
-          <span class="ebl" title="★203：与 27_ 同构——下盘蓝 −SH、上盘绿 +SH，缝宽整段 +2SH；解析式档已内化缝宽故不吃 SH。">间距 SH</span>
+          <span class="ebl" title="★203：与 27_ 同构——下盘蓝 −SH、上盘绿 +SH，缝宽整段 +2SH；解析式档已内化缝宽故不吃 SH。SH 在归一化前叠加，会随剖面定标 sc 一起被压缩。">间距 SH</span>
           <input id="eggP22S" type="range" min="0.00" max="8.00" step="0.05" value="0.00">
           <b id="eggP22Sv">0.00</b>
+        </div>
+        <div class="ebctl" id="eggP22SepRow" style="margin-top:3px">
+          <span class="ebl" title="★补丁220：真间距 Δ（mm）——在剖面归一化【之后】直接给蓝 −Δ/2、绿 +Δ/2，不被 sc 抵消 ⇒ 上下盘曲线真正拉开恒定距离；四选二 / amp / SH 全部兼容。">真间距 Δ</span>
+          <input id="eggP22Sep" type="range" min="0.00" max="40.00" step="0.05" value="0.00">
+          <b id="eggP22Sepv">0.00 mm</b>
         </div>
         <div class="ebctl" style="margin-top:3px">
           <span class="ebseg"><button type="button" id="eggP22Opt">⚙ 一键寻优（不相交）</button></span>
@@ -826,7 +856,7 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
              间距 SH = 原式 ±t_min/2 那个平移改成自由旋钮，交叉压不平就拉它。 -->
         <div class="ebctl">
           <span class="ebl">amp</span>
-          <span class="ebseg" id="eggP27A"><button type="button" data-a="off" class="on">不衰减</button><button type="button" data-a="pow">幂律</button><button type="button" data-a="exp">指数</button><button type="button" data-a="eqvol" title="★ 补丁152：按每环体积相等推导 amp；t≥t0 每环 g·w=常数，起点可调。">等体积</button><button type="button" data-a="eqana" title="★ 补丁164：换 b/k 入口消尖点 + 中心线/闭式半缝宽内化等体积（g=C/w），不再外乘 amp。">解析式</button><button type="button" data-a="oct" title="补丁177：28_八度切 a(τ)=2^τ/√(9+2^(4τ−2))，起点归一。">八度包络</button><button type="button" data-a="hyp" title="补丁183：16_显式1/t 摆线衰减 纯 t₀/t（无调制），起点归一。">摆线1/t</button><button type="button" data-a="step" title="补丁177：04/09 双曲线等面积分段 ln2/(k+2)，起点归一成阶梯。">面积阶梯</button></span>
+          <span class="ebseg" id="eggP27A"><button type="button" data-a="off" class="on">不衰减</button><button type="button" data-a="pow">幂律</button><button type="button" data-a="exp">指数</button><button type="button" data-a="eqvol" title="★ 补丁152：按每环体积相等推导 amp；t≥t0 每环 g·w=常数，起点可调。">等体积</button><button type="button" data-a="eqana" title="★ 补丁164：换 b/k 入口消尖点 + 中心线/闭式半缝宽内化等体积（g=C/w），不再外乘 amp。">解析式</button><button type="button" data-a="hyp" title="补丁183：16_显式1/t 摆线衰减 纯 t₀/t（无调制），起点归一。">摆线1/t</button></span>
           <b id="eggP27Kx2" style="min-width:auto;font-weight:600;color:#1c7a3e">收窄 —×</b>
         </div>
         <div class="ebnote" id="eggP27Conv" style="color:#7b3fa0">收敛率 —（入口 — mm / 出口 — mm）</div>
@@ -840,6 +870,29 @@ g    =       sin(cπt)                ← sin 波在内（内阴外阳）
           <span class="ebl" title="★ 补丁152：等体积保证起点（单位 π）。此前保持原式、此后每环体积相等；默认第一个波峰之后。">起点 t₀</span>
           <input id="eggP27E0" type="range" min="2.10" max="26.00" step="0.05" value="3.17">
           <b id="eggP27E0v">3.17π</b>
+        </div>
+        <div class="ebctl" id="eggP27Pick">
+          <span class="ebl" title="四选二（互斥）：原版 A(t)/B(t) 与外轮廓垂直投影到底面产生的 X(t)/Y(t)，蛋档对应 3D 对照页视图Ⅰ、椭圆档对应视图Ⅱ。">四选二</span>
+          <span class="ebl" style="color:#2f6fb5;font-weight:600">蓝·下盘</span>
+          <select id="eggP27PickDn" onchange="p27PickSync('dn')" title="蓝线（下盘）取哪条曲线；与上盘互斥" style="font:12px ui-monospace,Menlo,Consolas,monospace;padding:1px 4px">
+            <option value="ox" selected>原版 A(t)·amp（下盘母线）</option>
+            <option value="oy">原版 B(t)·amp（上盘母线）</option>
+            <option value="px">投影 X(t) = amp·横轴</option>
+            <option value="py">投影 Y(t) = amp·sinβ·纵轴</option>
+          </select>
+          <span class="ebl" style="color:#2e8b57;font-weight:600">绿·上盘</span>
+          <select id="eggP27PickUp" onchange="p27PickSync('up')" title="绿线（上盘）取哪条曲线；与下盘互斥" style="font:12px ui-monospace,Menlo,Consolas,monospace;padding:1px 4px">
+            <option value="ox">原版 A(t)·amp（下盘母线）</option>
+            <option value="oy" selected>原版 B(t)·amp（上盘母线）</option>
+            <option value="px">投影 X(t) = amp·横轴</option>
+            <option value="py">投影 Y(t) = amp·sinβ·纵轴</option>
+          </select>
+        </div>
+        <div class="ebnote" id="eggP27PickNote">四选二（<b>互斥</b>）：蓝/绿各从原版 <b>A(t)·amp / B(t)·amp</b> 与投影 <b>X(t) / Y(t)</b> 里选一条；蛋档＝六公式 B 投影（视图Ⅰ），椭圆档＝直锥斜切投影（视图Ⅱ，纵向乘 sinβ）。选择同步驱动 27_ 曲线、子午截面 θ=0 与 3D。</div>
+        <div class="ebctl" id="eggP27SepRow" style="margin-top:3px">
+          <span class="ebl" title="★补丁220c：与 22_ 共用的全局真间距 Δ（mm）——归一化之后直接拉开蓝/绿两盘，所有视图（含 27_ 内化与混配）同源。">真间距 Δ</span>
+          <input id="eggP27Sep" type="range" min="0.00" max="40.00" step="0.05" value="0.00">
+          <b id="eggP27Sepv">0.00 mm</b>
         </div>
         <div class="ebctl" style="margin-top:3px">
           <span class="ebseg"><button type="button" id="eggP27Opt">⚙ 一键寻优（不相交）</button></span>
@@ -1119,7 +1172,7 @@ CGD = 一族可证伪的场；EGD = <b>把 22 号那条母线的"不对称"变�
 <i>新增</i><b>22_ 幂律 / 指数 / 等体积 / 等体积解析式 四档；27_ 同四档 + 不衰减共五档。等体积按 g·w=常数、起点可调；解析式换 κ&lt;1 入口消尖点 + 中心线闭式半缝宽 g=C/w，不再外乘 amp</b><br>
 <i>改动</i><b>解析式 C 锚到起点原式缝宽 g₀（g(t₀)=g₀），从 t=0 起算、t_R=max(t,0.05π) 消中心线发散；原式仍从 2π</b><br>
 <i>修复</i><b>22_ 解析式无限递归（起点基准改用 p22Gap0Raw/p27Gap0Raw 直算）；下盘径向滑移错相 slip（θ=0 剖面不变、3D 逐圈滑移）三档同源</b><br>
-<i>新增</i><b>三个早期算法包络可切换（补丁177）：八度 a(τ)=2^τ/√(9+2^(4τ−2))、摆线 1/t、面积阶梯 ln2/(k+2)，起点归一</b><br>
+<i>新增</i><b>早期算法包络（师示 2026-12-28 撤除八度包络与面积阶梯，仅留摆线 1/t，起点归一）</b><br>
 <i>最终</i><b>摆线 1/t 档按师示（p183）固定为纯 h(t)=t₀/t：调制强度滑条与「原式 f=2 / 降频 f=1」双按钮已彻底删除；p22/p27 同步。实测曲线与 ham=0 逐字节相同</b><br>
 <i>新增</i><b>n/N 真控波纹峰数（解析式 nEff=clamp(N/9) 进 sin/cos；N=9 逐位等价原式）；3D 振幅改读剖面表缝宽</b><br>
 <br><b style="color:#2f6fb5">四 · 视图与交互（p122~p149 / p174）</b><br>
@@ -2124,7 +2177,10 @@ function profBuildQ(){
         ms = new Float64Array(M + 1), j2, v, p, w;
     for (j2 = 0; j2 <= M; j2++){
       v = tEnd*j2/M;
-      p = eggPt(v, bb, kk, c, false, true);
+      /* ★221：内盘开启「投影蛋」时，剖面骨架也取外盘 (b₂,k₂) 的投影蛋 2D 参数方程，
+         与 drawEggQ / egg86Bus / 3D 旋转内盘完全同源；调制 ms 仍按本函数原口径。 */
+      p = (tri && EQQ_TRI_PROJ) ? eggProjBone(v, EQQ_BS, EQQ_KS)
+                                : eggPt(v, bb, kk, c, false, true);
       if (!p) p = {x: (j2 ? xs[j2-1] : 0), y: (j2 ? ys[j2-1] : 0)};
       /* 补丁135：与 eggPt 同源 —— shift 只作用于 sin 外盘，锯齿内盘不变。 */
       var _vArg = c*Math.PI*v + (tri ? 0 : EQQ_SHIFT*Math.PI/180 + armPhase0());
@@ -2300,23 +2356,17 @@ function newFamAmp(fam,t,tlo,s){
   var T = 2*Math.PI, A = 1;
   if (!(s > 0)) s = 1;                       /* ★ 补丁178：s≤0 视为 1 */
   if (!(t > tlo)) t = tlo + 1e-6;
-  if (fam === 'oct'){
-    var q = Math.pow(2,t/T)/Math.sqrt(9 + Math.pow(2,4*t/T - 2));
-    var q0 = Math.pow(2,tlo/T)/Math.sqrt(9 + Math.pow(2,4*tlo/T - 2));
-    A = q0 > 1e-12 ? q/q0 : 1;
-  } else if (fam === 'hyp'){
+  if (fam === 'hyp'){
     function h(tt){ return tlo/tt; }   /* ★ 补丁183：纯 1/t，无调制；师示 2026-12-12 */
     var v = h(t), v0 = h(tlo + 1e-6);
     A = (isFinite(v) && isFinite(v0) && v0 > 1e-9 && v > 1e-9) ? v/v0 : 1;
-  } else if (fam === 'step'){
-    var idx = Math.floor(t/T), idx0 = Math.floor((tlo + 1e-6)/T);
-    A = (idx0 + 2)/(idx + 2);
   }
   if (!(A > 0) || !isFinite(A)) return 1;
   return s === 1 ? A : Math.pow(A, s);       /* ★ 补丁178：包络强度指数 */
 }
-function isNewAmp(f){ return f === 'oct' || f === 'hyp' || f === 'step'; }
-function newAmpName(f){ return f === 'oct' ? '八度包络' : (f === 'hyp' ? '摆线1/t' : '面积阶梯'); }
+/* 师示 2026-12-28：八度包络 / 面积阶梯曲线不好看，两个档位已从界面与算法中整体撤除 */
+function isNewAmp(f){ return f === 'hyp'; }
+function newAmpName(f){ return f === 'hyp' ? '摆线1/t' : f; }
 function p27ampAt(t, fam, p){
   if (fam === 'eqana') return 1;             /* ★ 补丁164：解析式已在截面层内化等体积 */
   if (isNewAmp(fam)) return newFamAmp(fam, t, P27_LO*Math.PI, P27_ENVS);   /* ★ 补丁177+178 */
@@ -2562,9 +2612,11 @@ function optSHGrid(cur){
   var out=[]; for (var i=0;i<a.length;i++){ if(!isFinite(a[i])||a[i]<0)continue; if(!out.length||Math.abs(a[i]-out[out.length-1])>1e-9)out.push(a[i]); }
   return out;
 }
-function p27Opt(){
-  /* ★ 补丁173：锁定当前 amp 档——只优化本档参数，绝不改 P27_AMP（师示 2026-12-12）。 */
-  var cur = P27_AMP;
+function p27OptCore(){
+  /* ★ 补丁173：锁定当前 amp 档——只优化本档参数，绝不改 P27_AMP（师示 2026-12-12）。
+     ★ 补丁220d：四选二生效——缝宽/不相交判据按当前蓝/绿两条曲线算。 */
+  var cur = P27_AMP, pk = p27PickKeys();
+  var pickTag = ' · 四选二 蓝=' + (P27_PICK_SHORT[pk.dn] || pk.dn) + '／绿=' + (P27_PICK_SHORT[pk.up] || pk.up);
   if (isNewAmp(cur)){   /* ★ 补丁178+204：包络强度 s × 间距 SH 联搜 ⇒ 水路缝 1mm，锁定档位 */
     var savS=P27_ENVS, savSH=P27_SH;
     var grid=optSHGrid(P27_SH), gIt, SHk;
@@ -2586,50 +2638,31 @@ function p27Opt(){
     var gf = egapMM('p27');
     return '寻优（' + newAmpName(cur) + '·锁定当前档）：包络强度 s=' + P27_ENVS.toFixed(2) +
            ' · 间距 SH=' + P27_SH.toFixed(2) + '（p/SH 联搜）' +
-           ' ⇒ 水路缝 ' + (isFinite(gf)?gf.toFixed(2):'—') + 'mm（目标 1.00mm）；档位不变';
+           ' ⇒ 水路缝 ' + (isFinite(gf)?gf.toFixed(2):'—') + 'mm（目标 1.00mm）；档位不变' + pickTag;
   }
   var tlo = P27_LO*Math.PI, thi = P27_T*Math.PI, i, t, q;
   if (cur === 'eqana'){ if (tlo < 0) tlo = 0; }
   else { if (tlo < 2*Math.PI*(1 + 1e-6)) tlo = 2*Math.PI*(1 + 1e-6); }
   if (!(thi > tlo + 0.2)) thi = tlo + 0.2;
-  var NS = 240, g = [], ts = [], cnt = 0, gminRaw = 1e9;
+  var NS = 240, g = [], ts = [], cnt = 0, gminRaw = 1e9, sepR = p27SepRaw();
   for (i = 0; i <= NS; i++){
     t = tlo + (thi - tlo)*i/NS;
     ts.push(t);
-    q = (cur === 'eqana') ? p27secE(t) : p27sec(t, P27_N, P27_M);   /* ★ 补丁173：原式缝宽(g 不含 amp，amp 在 tryAmp 里乘)；eqana 已内化 */
-    if (!q){ g.push(NaN); continue; }
-    /* ★210：原式档寻优评分把 align 按当前改法注入下盘（上盘 q.b 不动）。
-       仅原式档(cur≠eqana/newAmp)、LOCK、非 q 视图生效；¼弧不进此函数。 */
-    if (cur !== 'eqana' && EGG_PH_LOCK && EGG_PH_ALIGN !== 0){
-      var _bb = (t > 1e-9) ? (2*t/(2*Math.PI*Math.sqrt(t))) : 0, _kk = 1/(2*Math.PI);
-      var _d = geoDnPhase(_bb, _kk);
-      if (_d){
-        /* ★210：g[] 约定「不含 amp、amp 在 tryAmp 里乘」。这里只把下盘几何 a
-           按当前改法注入相位，量纲必须与 p27sec() 原式一致（无 amp/无 SH）。
-           factor: sin/cos 因式用 t+δ、bb/r3 用原 t（同 p27secDnFactor）；
-           shift : 整体 t+δ（同 p27secT 的采样点）。 */
-        var _qa = null;
-        var _off = p27off(P27_N), _T = 2*Math.PI;
-        if (EGG_ALIGN_MODE === 'factor'){
-          if (EGG_ELL){
-            _qa = _T*(Math.sin(t + _d)/_bb - _off);   /* 椭圆：同 p27secDnFactor 的 Av */
-          } else {
-            var _s = _bb*_bb - 4*_kk*Math.cos(t + _d);
-            if (_s > 0){
-              var _r3 = Math.sqrt(_s);
-              _qa = _T*((2*Math.sin(t + _d)/(_bb + _r3)) - _off);
-            }
-          }
-        } else {
-          var _qs = p27sec(t + _d, P27_N, P27_M);
-          if (_qs) _qa = _qs.a;
-        }
-        if (_qa !== null && isFinite(_qa)) q = { a: _qa, b: q.b };
-      }
+    var gv;
+    if (cur === 'eqana'){
+      /* eqana 已内化 amp 与 SH；四选二只影响曲线选择，SH/Δ 由外层统一兜底 */
+      q = p27secE(t);
+      if (!q){ g.push(NaN); continue; }
+      gv = q.b - q.a + sepR;
+    } else {
+      /* ★220d：p27secTDn 已含下盘 align 相位 + SH + amp；扣除 SH 得基线后再按四选二量缝宽 */
+      q = p27secTDn(t);
+      if (!q){ g.push(NaN); continue; }
+      var _A = p27amp(t), _G = p27PickGeom(t);
+      gv = p27PickGapAt(t, 0, _A, pk, _G, q.a + P27_SH*_A, q.b - P27_SH*_A) + sepR;
     }
-    var gv = q.b - q.a;
-    g.push(gv); cnt++;
-    if (gv < gminRaw) gminRaw = gv;
+    g.push(isFinite(gv) ? gv : NaN); cnt++;
+    if (isFinite(gv) && gv < gminRaw) gminRaw = gv;
   }
   if (!cnt) return '寻优失败：这个 t 区间没有有效点（把 t 下限抬过 2π）';
 
@@ -2653,7 +2686,7 @@ function p27Opt(){
     var _gm = (mx0>mn0&&mn0>0)?(mn0/mx0)*_sc0:NaN;
     return '寻优（不衰减·锁定当前档）：间距 SH=' + P27_SH.toFixed(2) +
            ' ⇒ 最小缝 ' + mn0.toFixed(2) + ' / 最大 ' + mx0.toFixed(2) +
-           '，水路缝 ' + (isFinite(_gm)?_gm.toFixed(2):'—') + 'mm（目标 1.00mm；档位不变）';
+           '，水路缝 ' + (isFinite(_gm)?_gm.toFixed(2):'—') + 'mm（目标 1.00mm；档位不变）' + pickTag;
   }
 
   /* 当前档 = eqana：★ 补丁173b（师示 10:41「解析式下允许调起点 t0 等参数」）
@@ -2700,7 +2733,7 @@ function p27Opt(){
     return '寻优（解析式·锁定当前档）：κ=' + P27_EK.toFixed(2) +
            ' · 起点 ' + P27_EQ0.toFixed(2) + 'π ⇒ 最小缝 ' + kB.mn.toFixed(2) +
            ' / 最大 ' + kB.mx.toFixed(2) + '，水路缝 ' + (isFinite(egapMM('p27'))?egapMM('p27').toFixed(2):'—') +
-           'mm（目标 1.00mm），收窄 ' + kB.taper.toFixed(1) + '×（κ/t0 联搜，SH 内化无效）；档位不变';
+           'mm（目标 1.00mm），收窄 ' + kB.taper.toFixed(1) + '×（κ/t0 联搜，SH 内化无效）；档位不变' + pickTag;
   }
 
   /* 解 SH（pow/exp/eqvol 共用）：把最小缝抬到平均缝的 12% */
@@ -2800,10 +2833,32 @@ function p27Opt(){
          ' · 间距 ' + P27_SH.toFixed(2) + ' ⇒ 最小缝 ' + best.mn.toFixed(2) +
          ' / 最大 ' + best.mx.toFixed(2) + '，水路缝 ' + (isFinite(egapMM('p27'))?egapMM('p27').toFixed(2):'—') +
          'mm（目标 1.00mm），收窄 ' + best.taper.toFixed(1) + '×，交叉 0 · ' +
-         (cur==='eqvol'?'t0/SH 联搜':'p/SH 联搜');
-}function p22Opt(){
-  /* ★ 补丁173：锁定当前 amp 档——只优化本档参数，绝不改 P22_AMP（师示 2026-12-12）。 */
-  var cur = P22_AMP;
+         (cur==='eqvol'?'t0/SH 联搜':'p/SH 联搜') + pickTag;
+}
+/* ★补丁220e：27_ / 混配「一键寻优」外层 —— 与 p22Opt 同构：默认 Δ=0，
+   若四选二/amp 使真实剖面表全段最小缝 <1mm（含自相交），自动抬 Δ 到刚好 1.00mm，
+   最终 profSync() 写回，根除「寻优后仍相交」。混配视图下按混配剖面表量缝。 */
+function p27Opt(){
+  function needSep(gs){ return gs.mn < 1.0 ? Math.ceil((1.0 - gs.mn)*20)/20 : 0; }
+  function stats(){ return (EGG_VIEW === 'mix') ? mixGapStats() : p27GapStats(); }
+  var gs0 = stats();
+  P_SEP = needSep(gs0); sepSliderEnsure(P_SEP);
+  var r = p27OptCore();
+  var gsF = stats();
+  P_SEP = needSep(gsF); sepSliderEnsure(P_SEP);
+  try { syncP22Geo(); } catch(e){}
+  try { syncP27(); } catch(e){}
+  try { profSync(); } catch(e){}
+  var mnMM = gsF.mn + P_SEP, outMM = gsF.out + P_SEP;
+  return r + ' · 真间距 Δ=' + P_SEP.toFixed(2) + 'mm（最小缝 ' + mnMM.toFixed(2) +
+         ' / 出口缝 ' + outMM.toFixed(2) + 'mm，目标 1.00mm' +
+         (P_SEP > 0 ? '，已自动拉开至不相交' : '') + '）';
+}
+function p22OptCore(){
+  /* ★ 补丁173：锁定当前 amp 档——只优化本档参数，绝不改 P22_AMP（师示 2026-12-12）。
+     ★ 补丁219：四选二生效 —— 缝宽/不相交判据按当前蓝/绿两条曲线算，不再写死原版 ox/oy。 */
+  var cur = P22_AMP, pk = p22PickKeys(), PG = p22PickGeom();
+  var pickTag = ' · 四选二 蓝=' + (P22_PICK_SHORT[pk.dn] || pk.dn) + '／绿=' + (P22_PICK_SHORT[pk.up] || pk.up);
   if (isNewAmp(cur)){   /* ★ 补丁178+204：包络强度 s × 间距 SH 联搜 ⇒ 水路缝 1mm，锁定档位 */
     var savS=P22_ENVS, savSH=P22_SH;
     var grid=optSHGrid(P22_SH), gIt, SHk;
@@ -2825,15 +2880,15 @@ function p27Opt(){
     var gf = egapMM('p22');
     return '寻优（' + newAmpName(cur) + '·锁定当前档）：包络强度 s=' + P22_ENVS.toFixed(2) +
            ' · 间距 SH=' + P22_SH.toFixed(2) + '（s/SH 联搜）' +
-           ' ⇒ 水路缝 ' + (isFinite(gf)?gf.toFixed(2):'—') + 'mm（目标 1.00mm）；档位不变';
+           ' ⇒ 水路缝 ' + (isFinite(gf)?gf.toFixed(2):'—') + 'mm（目标 1.00mm）；档位不变' + pickTag;
   }
   var N=P22_N, b=P22_B, k=p22Keff(), a=2*Math.PI, m=P22_M, tm=2*Math.PI/(N+1);
   var tlo=P22_LO*Math.PI, thi=P22_T*Math.PI;
   if (!(thi > tlo + 0.2)) thi = tlo + 0.2;
-  var NS=240, g=[], ts=[], i, t;
+  var NS=240, g=[], ts=[], i, t, sepR = p22SepRaw();
   for (i=0; i<=NS; i++){ t=tlo+(thi-tlo)*i/NS; ts.push(t);
-    var _qx = p22x(t,b,k,a,tm) - p22Sh(), _qy = p22y(t,b,k,a,m,tm) + p22Sh();   /* ★203：SH 计入寻优缝宽；eqana 时 p22x/y 已内化 */
-    g.push((isFinite(_qx) && isFinite(_qy)) ? (_qy-_qx) : NaN); }
+    var _gv = p22PickGapAt(t, p22Sh(), 1, pk, PG, b, k, a, m, tm) + sepR;   /* ★219+220：四选二 + 真间距 Δ */
+    g.push(isFinite(_gv) ? _gv : NaN); }
   function ampAt(t, fam, p){ if (fam==='off') return 1;
     if (fam==='eqvol') return p22AmpEq(t);
     var lN=Math.log(N+1);
@@ -2855,9 +2910,8 @@ function p27Opt(){
         P22_EQ0 = e2pi;
         var mn2e=1e9, mx2e=-1e9, gi2=0, ni2=0, go2=0, no2=0, ok2=0;
         for (i=0;i<=NS;i++){
-          var qe2 = p22xyE(ts[i]);
-          if (!qe2) continue;
-          var ge2 = qe2.y - qe2.x;
+          var ge2 = p22PickGapAt(ts[i], p22Sh(), 1, pk, PG, b, k, a, m, tm) + sepR;
+          if (!isFinite(ge2)) continue;
           if (!(ge2>0)){ ok2=-1; break; }
           ok2++;
           if (ge2<mn2e) mn2e=ge2; if (ge2>mx2e) mx2e=ge2;
@@ -2884,14 +2938,13 @@ function p27Opt(){
     return '寻优（解析式·锁定当前档）：κ=' + P22_EK.toFixed(2) +
            ' · 起点 ' + P22_EQ0.toFixed(2) + 'π ⇒ 最小缝 ' + kB2.mn.toFixed(2) +
            ' / 最大 ' + kB2.mx.toFixed(2) + '，水路缝 ' + (isFinite(egapMM('p22'))?egapMM('p22').toFixed(2):'—') +
-           'mm（目标 1.00mm），收窄 ' + kB2.taper.toFixed(1) + '×；档位不变';
+           'mm（目标 1.00mm），收窄 ' + kB2.taper.toFixed(1) + '×；档位不变' + pickTag;
   }
 
   var fi, p, best=null, feasible=0;
   /* ★204：p / SH / t0 联搜——外层扫 SH 网格；g[] 原式缝宽随 SH 变，先存 gRaw 再逐档重建。 */
-  var shGrid = optSHGrid(P22_SH), shI, shK, gRaw=[];
-  for (var _gi=0;_gi<=NS;_gi++) gRaw[_gi]=isFinite(g[_gi])?g[_gi]-2*p22Sh():NaN;
-  function setSH204(v){ P22_SH=v; for(var _j=0;_j<=NS;_j++) g[_j]=isFinite(gRaw[_j])?gRaw[_j]+2*v:NaN; }
+  var shGrid = optSHGrid(P22_SH), shI, shK;
+  function setSH204(v){ P22_SH=v; for(var _j=0;_j<=NS;_j++) g[_j]=p22PickGapAt(ts[_j], p22Sh(), 1, pk, PG, b, k, a, m, tm) + sepR; }
   for (shI=0; shI<shGrid.length; shI++){
     shK=shGrid[shI]; setSH204(shK);
   /* ★ 补丁173：只搜当前档，不再跨族比较（eqvol 通道保留，但仅当 cur==='eqvol' 才跑） */
@@ -2945,7 +2998,8 @@ function p27Opt(){
         mn:mn, mx:mx, taper:taper, gapmm:gap3}; }
   }
   }  /* ★204：闭合 SH 网格外层 */
-  if (!best) return '寻优失败：这个档在当前参数下压不平（调大 t 下限 / 换 b,k；档位不变）';
+  if (!best) return '寻优失败：当前四选二的两条曲线无法靠 amp×p 与 0~8 间距拉开到全段不相交' +
+    '（试调 b/k、t 量程或交换蓝/绿；SH 已统一作用于选中的蓝/绿两条）' + '；档位不变' + pickTag;
   P22_AMP=cur;                            /* ★ 补丁173：锁定档位 */
   P22_P=best.p;
   P22_SH=best.sh;                         /* ★204：写回联搜到的间距 SH */
@@ -2955,8 +3009,28 @@ function p27Opt(){
     +(best.fam==='eqvol'?(' 起点 '+P22_EQ0.toFixed(2)+'π · 每环体积 cv='+(best.cv!=null?best.cv.toFixed(3):'?')):'')
     +' ⇒ 最小缝 '+best.mn.toFixed(2)+' / 最大 '+best.mx.toFixed(2)
     +'，水路缝 '+(isFinite(egapMM('p22'))?egapMM('p22').toFixed(2):'—')+'mm（目标 1.00mm）'
-    +'，收窄 '+best.taper.toFixed(2)+'×（'+feasible+' 组可行；档位不变 · '+(cur==='eqvol'?'t0/SH 联搜':'p/SH 联搜')+'）';
-}function p27Txt(x){ return p22Txt(x); }
+    +'，收窄 '+best.taper.toFixed(2)+'×（'+feasible+' 组可行；档位不变 · '+(cur==='eqvol'?'t0/SH 联搜':'p/SH 联搜')+'）'+pickTag;
+}
+/* ★补丁220b：一键寻优外层 —— 默认 Δ=0；若四选二/amp 使全段最小缝 <1mm（含自相交），
+   自动把真间距 Δ 抬到刚好 1.00mm（0.05mm 量化），且最终回落到最小所需值；已达标时 Δ=0。
+   Δ 作用在归一化之后 ⇒ 上下盘曲线真正拉开；滑条上限不足时自动扩量程，根除「寻优后仍相交」。 */
+function p22Opt(){
+  function needSep(gs){ return gs.mn < 1.0 ? Math.ceil((1.0 - gs.mn)*20)/20 : 0; }
+  var gs0 = p22GapStats();
+  P_SEP = needSep(gs0);        /* 先给可行起点，避免自相交时内核直接判失败 */
+  sepSliderEnsure(P_SEP);
+  var r = p22OptCore();
+  var gsF = p22GapStats();       /* Δ=0 口径：最终 amp/p/SH 下的有符号缝宽（mm） */
+  P_SEP = needSep(gsF);        /* 只抬到刚好 1mm；已达标则回 0 */
+  sepSliderEnsure(P_SEP);
+  try { syncP22Geo(); } catch(e){}
+  try { profSync(); } catch(e){}   /* 写回最终 Δ 后立刻重建剖面表，杜绝剖面表停留在临时 Δ */
+  var mnMM = gsF.mn + P_SEP, outMM = gsF.out + P_SEP;
+  return r + ' · 真间距 Δ=' + P_SEP.toFixed(2) + 'mm（最小缝 ' + mnMM.toFixed(2) +
+         ' / 出口缝 ' + outMM.toFixed(2) + 'mm，目标 1.00mm' +
+         (P_SEP > 0 ? '，已自动拉开至不相交' : '') + '）';
+}
+function p27Txt(x){ return p22Txt(x); }
 
 function drawEggP27(){
   var cv = document.getElementById('cvEgg');
@@ -2972,15 +3046,24 @@ function drawEggP27(){
   if (!(THI > TLO + 0.2)) THI = TLO + 0.2;
 
   var NS = 1200, i, t, q, va = [], vb = [], vm = [];
+  var pk = p27PickKeys(), sepRaw = p27SepRaw()/2;   /* ★220d：四选二 + 全局真间距 Δ */
   var mn = 1e9, mx = -1e9, bad = 0, cross = 0, valid = 0;
   for (i = 0; i <= NS; i++){
     t = TLO + (THI - TLO)*i/NS; q = p27secTDn(t);   /* ★200：下盘蓝 A 相位平移，上盘绿 B 不动 */
     if (!q){ va.push(NaN); vb.push(NaN); vm.push(NaN); bad++; continue; }
+    var A = (P27_AMP === 'eqana') ? 1 : p27amp(t);
+    var sh = (P27_AMP === 'eqana') ? 0 : P27_SH;
+    var G = p27PickGeom(t);
+    var vx = p27PickVal(pk.dn, t, A, q.a + sh*A, q.b - sh*A, G);
+    var vy = p27PickVal(pk.up, t, A, q.a + sh*A, q.b - sh*A, G);
+    if (!isFinite(vx)) vx = q.a;
+    if (!isFinite(vy)) vy = q.b;
+    vx -= sh*A + sepRaw; vy += sh*A + sepRaw;       /* ★220d：SH + Δ 统一作用于选中蓝/绿 */
     valid++;
-    va.push(q.a); vb.push(q.b); vm.push((q.a + q.b)/2);
-    if (q.b < q.a) cross++;
-    if (q.a < mn) mn = q.a; if (q.b < mn) mn = q.b;
-    if (q.a > mx) mx = q.a; if (q.b > mx) mx = q.b;
+    va.push(vx); vb.push(vy); vm.push((vx + vy)/2);
+    if (vy < vx) cross++;
+    if (vx < mn) mn = vx; if (vy < mn) mn = vy;
+    if (vx > mx) mx = vx; if (vy > mx) mx = vy;
   }
   if (!(mx > mn)) return;
   /* 收窄倍数与最小缝：与 p27Stats 同一口径（内端 10% / 外端 10% 的平均缝），现算不抄数 */
@@ -3073,7 +3156,7 @@ function drawEggP27(){
              : (P27_AMP === 'off' ? '不衰减' : (P27_AMP === 'pow' ? '幂律' : (P27_AMP === 'eqvol' ? '等体积' : (P27_AMP === 'eqana' ? '解析式' : '指数'))))) +
              ((P27_AMP === 'off' || P27_AMP === 'eqvol' || isNewAmp(P27_AMP)) ? '' : '  p=' + P27_P.toFixed(2)) +
              (P27_AMP === 'eqvol' ? '  起点 ' + P27_EQ0.toFixed(2) + 'π' : '') +
-             '  间距 ' + P27_SH.toFixed(2), LX, ly); ly += 15;   /* ★ 补丁153：eqvol 文案 */
+             '  间距 ' + P27_SH.toFixed(2) + '  Δ=' + P_SEP.toFixed(2) + 'mm', LX, ly); ly += 15;   /* ★ 补丁153：eqvol 文案 */
   g.fillStyle = '#8794a4';
   g.fillText('收窄 ' + (isFinite(narrow) ? narrow.toFixed(2) + '×' : '—') +
              ' · 最小缝 ' + (isFinite(gMinT) ? gMinT.toFixed(3) : '—'), LX, ly); ly += 22;
@@ -3083,8 +3166,8 @@ function drawEggP27(){
   g.fillText('入口 '+(isFinite(_cr27.in)?_cr27.in.toFixed(2):'—')+' / 出口 '+
              (isFinite(_cr27.out)?_cr27.out.toFixed(2):'—')+' mm', LX, ly); ly += 16;
 
-  g.fillStyle = '#2f6fb5'; g.fillText('蓝 = A(t) 截面', LX, ly); ly += 15;
-  g.fillStyle = '#2e8b57'; g.fillText('绿 = B(t) 截面', LX, ly); ly += 15;
+  g.fillStyle = '#2f6fb5'; g.fillText('蓝 = ' + (P27_PICK_SHORT[pk.dn]||pk.dn) + ' 截面', LX, ly); ly += 15;
+  g.fillStyle = '#2e8b57'; g.fillText('绿 = ' + (P27_PICK_SHORT[pk.up]||pk.up) + ' 截面', LX, ly); ly += 15;
   g.fillStyle = '#c2700a'; g.fillText('橙虚 = (A+B)/2 中线', LX, ly); ly += 22;
 
   g.fillStyle = '#5a6b7f'; g.font = '600 12px ui-sans-serif, system-ui';
@@ -3116,7 +3199,12 @@ function mixPairAt(f){
   var b = P22_B, k = p22Keff(), a = 2*Math.PI, m = P22_M, N = P22_N;
   var tm = 2*Math.PI/(N + 1);
   var t2 = tlo2 + (thi2 - tlo2)*f, A2 = p22amp(t2, N);
-  var x2 = (p22x(t2, b, k, a, tm) - p22Sh())*A2, y2 = (p22y(t2, b, k, a, m, tm) + p22Sh())*A2;   /* ★203：22_ 间距 SH 接进混配上盘 */
+  var bx2 = p22x(t2, b, k, a, tm), by2 = p22y(t2, b, k, a, m, tm);
+  var pk22 = p22PickKeys(), PG22 = p22PickGeom(), sh22 = p22Sh();
+  var x2 = (p22PickVal(pk22.dn, t2, A2, bx2, by2, PG22, a) - sh22*A2);
+  var y2 = (p22PickVal(pk22.up, t2, A2, bx2, by2, PG22, a) + sh22*A2);   /* ★220d：22_ 四选二接入混配，默认 ox/oy 与原先逐位一致 */
+  if (!isFinite(x2)) x2 = (bx2 - sh22)*A2;
+  if (!isFinite(y2)) y2 = (by2 + sh22)*A2;
   var tlo7 = P27_LO*Math.PI, thi7 = P27_T*Math.PI;
   if (P27_AMP !== 'eqana' && tlo7 < 2*Math.PI*(1 + 1e-6)) tlo7 = 2*Math.PI*(1 + 1e-6);
   if (P27_AMP === 'eqana' && tlo7 < 0) tlo7 = 0;
@@ -3129,7 +3217,14 @@ function mixPairAt(f){
   var bb7 = (t7 > 1e-9) ? (2*t7/(2*Math.PI*Math.sqrt(t7))) : 0, kk7 = 1/(2*Math.PI);
   var d7 = geoDnPhase(bb7, kk7);
   var q7 = d7 ? ((EGG_ALIGN_MODE === 'factor') ? p27secDnFactor(t7, d7) : p27secT(t7 + d7)) : p27secT(t7);  /* ★209 混配下盘同样分流 */
-  return {t2:t2, t7:t7, x2:x2, y2:y2, a7:q7?q7.a:NaN, b7:q7?q7.b:NaN};
+  var A7 = (P27_AMP === 'eqana') ? 1 : p27amp(t7), sh7 = (P27_AMP === 'eqana') ? 0 : P27_SH;
+  var pk27 = p27PickKeys(), G7 = q7 ? p27PickGeom(t7) : null;
+  var a0_7 = q7 ? (q7.a + sh7*A7) : NaN, b0_7 = q7 ? (q7.b - sh7*A7) : NaN;
+  var a7 = q7 ? (p27PickVal(pk27.dn, t7, A7, a0_7, b0_7, G7) - sh7*A7) : NaN;
+  var b7 = q7 ? (p27PickVal(pk27.up, t7, A7, a0_7, b0_7, G7) + sh7*A7) : NaN;   /* ★220d：27_ 四选二接入混配 */
+  if (!isFinite(a7)) a7 = q7 ? q7.a : NaN;
+  if (!isFinite(b7)) b7 = q7 ? q7.b : NaN;
+  return {t2:t2, t7:t7, x2:x2, y2:y2, a7:a7, b7:b7};
 }
 function mixRaw(f){
   var q = mixPairAt(f), up, dn;
@@ -3163,8 +3258,9 @@ function mixArrays(n){
 }
 function profBuildMix(){
   var n = PROF_N, A = mixArrays(n), i;
+  var sep = P_SEP/(2*((P.dEq===0?P.Dmm:180)/2));     /* ★补丁220c：全局真间距 Δ 同样作用于混配视图 */
   for (i = 0; i < n; i++){
-    PROF_UP[i] = A.u[i]; PROF_DN[i] = A.d[i];
+    PROF_UP[i] = A.u[i] + sep; PROF_DN[i] = A.d[i] - sep;
     PROF_RU[i] = PROF_RD[i] = i/(n - 1);
   }
 }
@@ -3174,10 +3270,11 @@ function drawEggMix(){
   var W = cv.width, H = cv.height, g = cv.getContext('2d');
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
   var NS = 900, i, q, U = [], D = [], M = [], mn = 1e9, mx = -1e9, sc = mixScale();
+  var sepRaw = (P_SEP/(2*((P.dEq===0?P.Dmm:180)/2)))/Math.max(1e-9, sc);   /* ★220d：与 profBuildMix 同源的真间距 Δ */
   for (i = 0; i <= NS; i++){
     q = mixRaw(i/NS);
-    U.push(sc*(isFinite(q.up) ? q.up : 0));
-    D.push(sc*(isFinite(q.dn) ? q.dn : 0));
+    U.push(sc*(isFinite(q.up) ? q.up : 0) + sepRaw);
+    D.push(sc*(isFinite(q.dn) ? q.dn : 0) - sepRaw);
     M.push((U[i] + D[i])/2);
     if (U[i] < mn) mn = U[i]; if (D[i] < mn) mn = D[i];
     if (U[i] > mx) mx = U[i]; if (D[i] > mx) mx = D[i];
@@ -3230,8 +3327,9 @@ function drawEggMix(){
   g.fillText(EGG_MIX === 'bb' ? '跨族混配 · 蓝 + 蓝' : '跨族混配 · 绿 + 绿', LX, ly); ly += 20;
   g.font = '12px ui-monospace, Menlo, Consolas, monospace'; g.fillStyle = '#8794a4';
   g.fillText(EGG_ELL ? '椭圆骨架 m=n 直锥' : '蛋形骨架 m=1/n 双曲锥', LX, ly); ly += 17;
-  g.fillStyle = colUp; g.fillText(EGG_MIX === 'bb' ? '实线 上 = 22_x·amp' : '实线 上 = 22_y·amp', LX, ly); ly += 16;
-  g.fillStyle = colDn; g.fillText(EGG_MIX === 'bb' ? '虚线 下 = 27_A(t)' : '虚线 下 = 27_B(t)', LX, ly); ly += 16;
+  var _pk22 = p22PickKeys(), _pk27 = p27PickKeys();
+  g.fillStyle = colUp; g.fillText('实线 上 = 22_' + (P22_PICK_SHORT[EGG_MIX === 'bb' ? _pk22.dn : _pk22.up] || 'x·amp'), LX, ly); ly += 16;
+  g.fillStyle = colDn; g.fillText('虚线 下 = 27_' + (P27_PICK_SHORT[EGG_MIX === 'bb' ? _pk27.dn : _pk27.up] || 'A(t)·amp'), LX, ly); ly += 16;
   g.fillStyle = '#c2700a'; g.fillText('橙虚 = 中线 (上+下)/2', LX, ly); ly += 22;
   g.fillStyle = '#5a6b7f'; g.font = '600 12px ui-sans-serif, system-ui';
   g.fillText('缝宽（同一把尺）', LX, ly); ly += 18;
@@ -3241,23 +3339,202 @@ function drawEggMix(){
   g.fillStyle = (gMin < 0) ? '#c0392b' : '#1c7a3e';
   g.fillText('全程最小 ' + gMin.toFixed(3), LX, ly); ly += 16;
   g.fillStyle = '#a3aebc'; g.font = '11px ui-sans-serif, system-ui';
-  g.fillText('交叉 ' + cross + ' 次 · sc=' + sc.toFixed(4), LX, ly); ly += 16;
+  g.fillText('交叉 ' + cross + ' 次 · sc=' + sc.toFixed(4) + ' · Δ=' + P_SEP.toFixed(2) + 'mm', LX, ly); ly += 16;
   g.fillText(gMin < 0 ? '交叉是跨族固有性质' : '全段不相交', LX, ly);
 }
+/* ★ 补丁218c（2026-12-28）：四选二全局口径 —— 22_ 画布、子午截面小窗、下方子午截面卡、3D 同源。
+   原先四选二只改了 drawEggP22 的 #cvEgg，剖面表 profBuildP22 仍写死 ox/oy，
+   所以子午截面 θ=0 的绿/蓝曲线没跟着变。这里把选线提到公共函数，两处共用。 */
+/* 互斥过滤：任一方选定后，另一方下拉里与它同公式的那一条自动禁用（只剩其余 3 条可选）。
+   changed='dn'|'up' 表示刚被用户改动的一侧；若因脚本赋值撞车，自动让另一侧让位。 */
+function p22PickFilter(changed){
+  var d = document.getElementById('eggP22PickDn'), u = document.getElementById('eggP22PickUp');
+  if (!d || !u) return;
+  function apply(){
+    for (var i=0;i<d.options.length;i++) d.options[i].disabled = (d.options[i].value === u.value);
+    for (var j=0;j<u.options.length;j++) u.options[j].disabled = (u.options[j].value === d.value);
+  }
+  apply();
+  if (d.value === u.value){
+    var yieldSel = (changed === 'up') ? d : u, list = yieldSel.options, first = null;
+    for (var k=0;k<list.length;k++){ if (!list[k].disabled){ first = list[k].value; break; } }
+    if (first) yieldSel.value = first;
+    apply();
+  }
+}
+function p22PickKeys(){
+  p22PickFilter();
+  var d = document.getElementById('eggP22PickDn'), u = document.getElementById('eggP22PickUp');
+  return { dn:(d && d.value) || 'ox', up:(u && u.value) || 'oy' };
+}
+var P22_PICK_LB = { ox:'x·amp（下盘母线）', oy:'y·amp（上盘母线）',
+                    px:'投影蛋 X(t)·amp', py:'投影蛋 Y(t)·amp' };
+var P22_PICK_SHORT = { ox:'x·amp', oy:'y·amp', px:'投影X(t)·amp', py:'投影Y(t)·amp' };
+function p22PickVal(pk, t, A, bx, by, PG, a){
+  if (pk === 'ox') return bx*A;
+  if (pk === 'oy') return by*A;
+  if (!PG) return NaN;
+  return (pk === 'px' ? p22ProjX(t, PG, a) : p22ProjY(t, PG, a))*A;
+}
+/* 四选二下的两线缝宽（绿 − 蓝）★补丁219b：SH 统一作用于「选中的蓝/绿两条」（蓝 −SH、绿 +SH），
+   不再只进原版 ox/oy ⇒ 两条都选投影蛋/椭圆时调 SH 照样有效；默认 ox/oy 与原先逐位一致。
+   22_ 画布、profBuildP22、p22Opt 寻优共用这一把尺。 */
+function p22PickGapAt(t, SHv, A, pk, PG, b, k, a, m, tm){
+  var bx = p22x(t + geoDnPhase(b, k), b, k, a, tm);   /* 未叠 SH 的原版母线 */
+  var by = p22y(t, b, k, a, m, tm);
+  var vx = p22PickVal(pk.dn, t, A, bx, by, PG, a);
+  var vy = p22PickVal(pk.up, t, A, bx, by, PG, a);
+  if (!isFinite(vx)) vx = bx*A;
+  if (!isFinite(vy)) vy = by*A;
+  return (vy + SHv*A) - (vx - SHv*A);
+}
+function p22PickLegend(){
+  var k = p22PickKeys();
+  return { dnKey:k.dn, upKey:k.up, dn:P22_PICK_LB[k.dn] || k.dn, up:P22_PICK_LB[k.up] || k.up,
+           dnS:P22_PICK_SHORT[k.dn] || k.dn, upS:P22_PICK_SHORT[k.up] || k.up };
+}
+function p22PickGeom(){ return p22ProjGeom(); }
+function p22PickSync(changed){
+  /* 四选二一改：互斥过滤 → 剖面表 PROF_UP/DN → 子午截面 θ=0（小窗 + 下方卡）→ 3D 全链同步 */
+  p22PickFilter(changed);
+  try { profSync(); } catch(e){}
+  try { drawSection(); } catch(e){}
+}
+
+/* ===== ★补丁220d：27_ 四选二（蛋档/椭圆档共用，与 22_ 同构且互斥） =====
+   候选仍为 原版 A·amp / B·amp 与 外轮廓垂直投影 X(t)/Y(t)·amp：
+   蛋档 = 六公式 B 投影（3D 对照页视图Ⅰ），椭圆档 = 直锥斜切投影（视图Ⅱ，纵向乘 sinβ）。
+   27_ 的 (b,k) 随 t 内化：b(t)=√t/π、k(t)=1/(2π)；eqana 档改用 bE(t),kE(t)。 */
+function p27PickFilter(changed){
+  var d = document.getElementById('eggP27PickDn'), u = document.getElementById('eggP27PickUp');
+  if (!d || !u) return;
+  function apply(){
+    for (var i=0;i<d.options.length;i++) d.options[i].disabled = (d.options[i].value === u.value);
+    for (var j=0;j<u.options.length;j++) u.options[j].disabled = (u.options[j].value === d.value);
+  }
+  apply();
+  if (d.value === u.value){
+    var yieldSel = (changed === 'up') ? d : u, list = yieldSel.options, first = null;
+    for (var k=0;k<list.length;k++){ if (!list[k].disabled){ first = list[k].value; break; } }
+    if (first) yieldSel.value = first;
+    apply();
+  }
+}
+function p27PickKeys(){
+  p27PickFilter();
+  var d = document.getElementById('eggP27PickDn'), u = document.getElementById('eggP27PickUp');
+  return { dn:(d && d.value) || 'ox', up:(u && u.value) || 'oy' };
+}
+var P27_PICK_LB = { ox:'A(t)·amp（下盘母线）', oy:'B(t)·amp（上盘母线）',
+                    px:'投影 X(t)·amp', py:'投影 Y(t)·amp' };
+var P27_PICK_SHORT = { ox:'A(t)·amp', oy:'B(t)·amp', px:'投影X(t)·amp', py:'投影Y(t)·amp' };
+function p27PickGeom(t){
+  var TA_ = 2*Math.PI, b, k, mU = P27_M;
+  if (P27_AMP === 'eqana'){
+    var tR = Math.max(t, 0.05*Math.PI);
+    b = 2*Math.sqrt(tR)/TA_; k = P27_EK*tR/(TA_*TA_);
+  } else {
+    b = (t > 1e-9) ? (2*t/(TA_*Math.sqrt(t))) : 0;
+    k = 1/TA_;
+  }
+  if (P27_MAUTO){ var qm = kbMz(b, k); if (qm) mU = qm.m; }
+  /* 椭圆档传 p27off(P27_N) ⇒ p22ProjY 与 p27sec 椭圆 B(t) 严格差一个 sinβ 因子 */
+  return eggProjGeom(b, k, EGG_ELL, mU, p27off(P27_N));
+}
+function p27PickVal(pk, t, A, a0, b0, G){
+  if (pk === 'ox') return a0*A;
+  if (pk === 'oy') return b0*A;
+  if (!G) return NaN;
+  return (pk === 'px' ? p22ProjX(t, G, 2*Math.PI) : p22ProjY(t, G, 2*Math.PI))*A;
+}
+/* 四选二下 27_ 的缝宽（绿 − 蓝）。a0/b0 为去掉 SH 后的原版母线，SH 统一叠在选中的蓝/绿上。 */
+function p27PickGapAt(t, SHv, A, pk, G, a0, b0){
+  var vx = p27PickVal(pk.dn, t, A, a0, b0, G);
+  var vy = p27PickVal(pk.up, t, A, a0, b0, G);
+  if (!isFinite(vx)) vx = a0*A;
+  if (!isFinite(vy)) vy = b0*A;
+  return (vy + SHv*A) - (vx - SHv*A);
+}
+function p27PickSync(changed){
+  p27PickFilter(changed);
+  try { syncP27(); } catch(e){}
+  try { profSync(); } catch(e){}
+  try { drawSection(); } catch(e){}
+}
+/* 与 profBuildP27 同一把尺：选中四线的全段最大缝 → H */
+function p27ProfileScale(){
+  var n = PROF_N, i, t, tlo = P27_LO*Math.PI, thi = P27_T*Math.PI, mx = 0, q, A, sh, G, pk = p27PickKeys(), gv;
+  if (P27_AMP !== 'eqana' && tlo < 2*Math.PI*(1 + 1e-6)) tlo = 2*Math.PI*(1 + 1e-6);
+  if (P27_AMP === 'eqana' && tlo < 0) tlo = 0;
+  if (!(thi > tlo + 0.2)) thi = tlo + 0.2;
+  A = 1; sh = 0;
+  for (i = 0; i < n; i++){
+    t = tlo + (thi - tlo)*i/(n - 1); q = p27secTDn(t);
+    if (!q) continue;
+    A = (P27_AMP === 'eqana') ? 1 : p27amp(t);
+    sh = (P27_AMP === 'eqana') ? 0 : P27_SH;
+    G = p27PickGeom(t);
+    gv = p27PickGapAt(t, sh, A, pk, G, q.a + sh*A, q.b - sh*A);
+    if (isFinite(gv) && gv > mx) mx = gv;
+  }
+  var Huse = (P.H > 1e-4) ? P.H : 0.12;
+  return Huse/Math.max(1e-9, mx);
+}
+function p27SepRaw(){ return (P_SEP/(2*((P.dEq===0?P.Dmm:180)/2)))/Math.max(1e-9, p27ProfileScale()); }
+function p27GapStats(){
+  var save = P_SEP, R = ((P.dEq===0)?P.Dmm:180)/2, mn = 1e9, mx = -1e9, i, g;
+  P_SEP = 0;
+  try { profBuildP27(); } catch(e){}
+  for (i = 0; i < PROF_N; i++){
+    g = (PROF_UP[i] - PROF_DN[i])*R;
+    if (g < mn) mn = g; if (g > mx) mx = g;
+  }
+  var in0 = (PROF_UP[0] - PROF_DN[0])*R, out = (PROF_UP[PROF_N-1] - PROF_DN[PROF_N-1])*R;
+  P_SEP = save;
+  try { profBuildP27(); } catch(e){}
+  return {mn:mn, mx:mx, in:in0, out:out};
+}
+function mixGapStats(){
+  var save = P_SEP, R = ((P.dEq===0)?P.Dmm:180)/2, mn = 1e9, mx = -1e9, i, g;
+  P_SEP = 0;
+  try { profBuildMix(); } catch(e){}
+  for (i = 0; i < PROF_N; i++){
+    g = (PROF_UP[i] - PROF_DN[i])*R;
+    if (g < mn) mn = g; if (g > mx) mx = g;
+  }
+  var in0 = (PROF_UP[0] - PROF_DN[0])*R, out = (PROF_UP[PROF_N-1] - PROF_DN[PROF_N-1])*R;
+  P_SEP = save;
+  try { profBuildMix(); } catch(e){}
+  return {mn:mn, mx:mx, in:in0, out:out};
+}
+function sepSliderEnsure(v){
+  var sl1 = document.getElementById('eggP22Sep'), sl2 = document.getElementById('eggP27Sep');
+  if (sl1 && v > +sl1.max) sl1.max = String(Math.ceil(v));
+  if (sl2 && v > +sl2.max) sl2.max = String(Math.ceil(v));
+}
+
 function profBuildP22(){
   var n = PROF_N, i, t, A, tlo = P22_LO*Math.PI, thi = P22_T*Math.PI;
   var b = P22_B, k = p22Keff(), a = 2*Math.PI, m = P22_M, N = P22_N, tm = 2*Math.PI/(N + 1);
   var xs = new Float64Array(n), ys = new Float64Array(n);
   if (!(thi > tlo + 1e-6)) thi = tlo + Math.PI/2;
+  var pk = p22PickKeys(), PG = p22PickGeom(), g0Raw = 0, sh22 = p22Sh();
   for (i = 0; i < n; i++){
     t = tlo + (thi - tlo)*i/(n - 1);
     A = p22amp(t, N);   /* ★ 补丁161：eqvol 时走 p22AmpEq */
-    xs[i] = (p22x(t + geoDnPhase(b, k), b, k, a, tm) - p22Sh())*A;   /* ★200 相位 + ★203 间距 −SH */
-    ys[i] = (p22y(t, b, k, a, m, tm) + p22Sh())*A;                      /* 绿不动相位 + ★203 间距 +SH */
+    var bx = p22x(t + geoDnPhase(b, k), b, k, a, tm);   /* ★200 下盘相位；间距 SH 在选线之后统一叠加 */
+    var by = p22y(t, b, k, a, m, tm);                    /* 绿不动相位 */
+    var vx = p22PickVal(pk.dn, t, A, bx, by, PG, a);
+    var vy = p22PickVal(pk.up, t, A, bx, by, PG, a);
+    if (!isFinite(vx)) vx = bx*A;   /* 投影几何无解时退回原母线，绝不写 NaN 进剖面表 */
+    if (!isFinite(vy)) vy = by*A;
+    xs[i] = vx - sh22*A;            /* ★219b：选中的蓝 −SH */
+    ys[i] = vy + sh22*A;            /* ★219b：选中的绿 +SH */
+    if (i === 0) g0Raw = (by - bx + 2*sh22)*A;
   }
-  var Huse = (P.H > 1e-4) ? P.H : 0.12;               /* H=0 时按 0.12 画，否则剖面塌成 0 */
-  var sc = Huse/Math.max(1e-6, ys[0] - xs[0]);        /* ρ=0 处缝宽锚到 H */
-  for (i = 0; i < n; i++){ PROF_DN[i] = sc*xs[i]; PROF_UP[i] = sc*ys[i];
+  var sc = p22ProfileScale();                          /* 与 p22GapStats / p22SepRaw 同一把尺 */
+  var sep = p22SepProf()/2;                            /* ★220：归一化后恒定的物理间距 Δ/2 */
+  for (i = 0; i < n; i++){ PROF_DN[i] = sc*xs[i] - sep; PROF_UP[i] = sc*ys[i] + sep;
                            PROF_RD[i] = i/(n - 1); PROF_RU[i] = PROF_RD[i]; }
 }
 
@@ -3268,21 +3545,28 @@ function profBuildP27(){
   if (P27_AMP === 'eqana' && tlo < 0) tlo = 0;
   if (!(thi > tlo + 0.2)) thi = tlo + 0.2;
   var as = new Float64Array(n), bs = new Float64Array(n);
-  var mx = 0, la = 0, lb = 0, got = false, q;
+  var la = 0, lb = 0, got = false, q, A, sh, G, pk = p27PickKeys(), vx, vy;
   for (i = 0; i < n; i++){
     t = tlo + (thi - tlo)*i/(n - 1); q = p27secTDn(t);   /* ★200：下盘蓝 A 相位平移，上盘绿 B 不动 */
     if (!q){ as[i] = got ? la : 0; bs[i] = got ? lb : 0; continue; }
-    as[i] = q.a; bs[i] = q.b; la = q.a; lb = q.b; got = true;
-    var d = q.b - q.a; if (d > mx) mx = d;
+    A = (P27_AMP === 'eqana') ? 1 : p27amp(t);
+    sh = (P27_AMP === 'eqana') ? 0 : P27_SH;
+    G = p27PickGeom(t);
+    vx = p27PickVal(pk.dn, t, A, q.a + sh*A, q.b - sh*A, G);
+    vy = p27PickVal(pk.up, t, A, q.a + sh*A, q.b - sh*A, G);
+    if (!isFinite(vx)) vx = q.a;
+    if (!isFinite(vy)) vy = q.b;
+    as[i] = vx - sh*A; bs[i] = vy + sh*A;                /* ★220d：SH 统一叠在选中蓝/绿两线上 */
+    la = as[i]; lb = bs[i]; got = true;
   }
   /* 比例尺（补丁 62）：整段最大缝宽 → H，与 q 档「间隙 = H·hN」同一把尺
      ⇒ 3D 里量到的缝就是网页 H 标称的那个数。原来乘的 P27_Z（z 夸大）已撤：
      它只动 3D、不动 2D（拖动时 2D 一个数都不变 = "调参没有用"），
      而夸大过的图又不能量任何尺寸。
      v2：上片取 B（大）、下片取 A（小）—— 旧版把 A 放上面，一旦交叉就翻面（师示 18:07 一并修）。 */
-  var Huse = (P.H > 1e-4) ? P.H : 0.12;               /* 同上：H=0 时按 0.12 画 */
-  var sc = Huse/Math.max(1e-9, mx);
-  for (i = 0; i < n; i++){ PROF_UP[i] = bs[i]*sc; PROF_DN[i] = as[i]*sc;
+  var sc = p27ProfileScale();
+  var sep = P_SEP/(2*((P.dEq===0?P.Dmm:180)/2));     /* ★补丁220c：全局真间距 Δ（mm）→ 剖面单位，上下各半 */
+  for (i = 0; i < n; i++){ PROF_UP[i] = bs[i]*sc + sep; PROF_DN[i] = as[i]*sc - sep;
                            PROF_RU[i] = i/(n - 1); PROF_RD[i] = PROF_RU[i]; }
 }
 
@@ -3884,7 +4168,7 @@ function eggStructPt(t, raw){
      间接同步，取消锁定即漂移；这里直读 GOLD，确保两壳永远跟着外盘套走。 */
   var gb=(window.GOLD_B>0)?window.GOLD_B:EQQ_BS, gk=(window.GOLD_K>0)?window.GOLD_K:EQQ_KS;
   var b=(isFinite(gb)&&gb>0)?gb:5/3, k=(isFinite(gk)&&gk>0)?gk:0.24*b*b;
-  var p=eggPt(t, b, k, (isFinite(EGG_C)?EGG_C:7), true, true);  /* ★215c：c 硬代 0 ⇒ P1 分母 0 NaN */
+  var p=eggPt(t, b, k, (isFinite(EGG_C)?EGG_C:7), true, true, true);  /* ★215c：c 硬代 0 ⇒ P1 分母 0 NaN；★221：外壳不走内盘投影蛋开关 */
   if(!p) return null;
   var S=Math.max(1e-6, (egg86Bus().S||1));
   var sc=eggStructScale()*(raw?1:eggStructA());   /* ★215g：a 只缩放半径，切分高度同比 */
@@ -4116,7 +4400,7 @@ var PLATE_AREA = {up: 0, dn: 0};
 var _EGG86_CACHE = {key:'', u:null, d:null, S:1};
 function egg86Bus(){
   /* 补丁140：加 EQQ_SHIFT —— sin 外盘相位进 eggPt，缓存必须随之失效，否则改相位只更新剖面、左侧 3D 曲面与「按当前轮廓生成」按钮都拿旧母线。 */
-  var key = [EQQ_BT, EQQ_BS, EQQ_KT, EQQ_KS, EGG_C, EQQ_A, EQQ_D, EQQ_SHIFT, EQQ_ARM].join('|');
+  var key = [EQQ_BT, EQQ_BS, EQQ_KT, EQQ_KS, EGG_C, EQQ_A, EQQ_D, EQQ_SHIFT, EQQ_ARM, EQQ_TRI_PROJ].join('|');
   if (_EGG86_CACHE.key === key) return _EGG86_CACHE;
   var kt = (isFinite(EQQ_KT) && EQQ_KT > 0) ? EQQ_KT : 0.24*EQQ_BT*EQQ_BT;
   var ks = (isFinite(EQQ_KS) && EQQ_KS > 0) ? EQQ_KS : 0.24*EQQ_BS*EQQ_BS;
@@ -4153,7 +4437,7 @@ function egg86At(arr, f){
 var _EGG87 = {key: '', gap: null, area: null, tooth: null};
 function egg87Read(){
   /* 补丁140：同上，相位变化时¼弧缝/齿高读数也重算，保持与 3D 同源。 */
-  var key = [EQQ_BT,EQQ_BS,EQQ_KT,EQQ_KS,EGG_C,EQQ_A,EQQ_D,P.Dmm,EQQ_SHIFT,EQQ_ARM].join('|');
+  var key = [EQQ_BT,EQQ_BS,EQQ_KT,EQQ_KS,EGG_C,EQQ_A,EQQ_D,P.Dmm,EQQ_SHIFT,EQQ_ARM,EQQ_TRI_PROJ].join('|');
   if (_EGG87.key === key) return _EGG87;
   var bus = egg86Bus(), mm = P.Dmm/2, n = Math.min(bus.u.length, bus.d.length);
   var i, g, gaps = new Float64Array(n), lo = 1e9, hi = -1e9, loI = 0, hiI = 0;
@@ -4883,8 +5167,12 @@ function _drawSecOn(cv, mini){
     ctx.fillText('盘心进水 r₀=' + r0.toFixed(2), L - 4, 12);
     ctx.fillText('外缘 r=1（敞口）', R - 72, 12);
     ctx.fillStyle = '#5d6b7d';
-    ctx.fillText('绿=上盘·金' + P.tAu.toFixed(2) + '｜蓝=下盘·银' + P.tAg.toFixed(2) +
-                 '｜橙虚线=水路中线（上下盘平均）', L, Hh - 21);
+    var _lg = (typeof p22PickLegend === 'function') ? p22PickLegend() : null;
+    var _is22pick = (PROF_SRC === 'p22' && _lg && (_lg.dnKey !== 'ox' || _lg.upKey !== 'oy'));
+    ctx.fillText(_is22pick
+      ? ('绿=' + _lg.upS + '｜蓝=' + _lg.dnS + '｜橙虚线=水路中线（两选中线平均）')
+      : ('绿=上盘·金' + P.tAu.toFixed(2) + '｜蓝=下盘·银' + P.tAg.toFixed(2) +
+         '｜橙虚线=水路中线（上下盘平均）'), L, Hh - 21);
     ctx.fillStyle = '#c2700a';
     ctx.fillText('中线水平 ⇔ 已是最速曲线', L, Hh - 9);
     ctx.fillStyle = '#5d6b7d';
@@ -4947,9 +5235,17 @@ function warnConst(){
 
 function drawSection(){
   var _sub = document.getElementById('secCardSub');
+  var _lg = (PROF_SRC === 'p22' && typeof p22PickLegend === 'function') ? p22PickLegend() : null;
+  var _pick = (_lg && (_lg.dnKey !== 'ox' || _lg.upKey !== 'oy'));
   if (_sub) _sub.textContent = (PROF_SRC === 'q')
     ? 'θ=0 蛋弧 · 橙虚线=sin 基准 / 绿=橙虚线×a 下盘 / 青=平均水线'
-    : 'θ=0 轮廓 · 橙虚线 = 水路中线 · 红点 = 喉道';
+    : (_pick ? ('θ=0 四选二 · 蓝=' + _lg.dnS + ' / 绿=' + _lg.upS + ' · 橙虚线=两选中线平均 · 红点=喉道')
+             : 'θ=0 轮廓 · 橙虚线 = 水路中线 · 红点 = 喉道');
+  var _foot = document.getElementById('secMiniFoot');
+  if (_foot) _foot.innerHTML = (_pick
+    ? ('绿=' + _lg.upS + ' ｜ 蓝=' + _lg.dnS + ' ｜ <b style="color:#c2700a">┄</b> 水路中线<br>' +
+       '<b style="color:#b03021">●</b> 喉道 ｜ 与下方「子午截面」同源')
+    : '绿=上盘·金 ｜ 蓝=下盘·银 ｜ <b style="color:#c2700a">┄</b> 水路中线<br><b style="color:#b03021">●</b> 喉道 ｜ 与下方「子午截面」同源');
   var cv = document.getElementById('cvSec');
   if (cv){ try { _drawSecOn(cv, false); } catch (e) {} }
   var m = document.getElementById('cvMini');
@@ -5032,8 +5328,44 @@ var EQQ_BOWL = 1;   /* 补丁95：锁定「沿蛋弧 到最宽点」（删定深
    EQQ_ARM=0 退回严格旋转面；>0 开启相位注入（补丁112 已删高度叠加）。 */
 var EQQ_ARM = 0;
 
+/* ★ 补丁221（2026-12-28）：内盘锯齿轮廓可选项 —— 用「固定 sin 外盘」当前 (b₂,k₂)
+   的投影蛋 2D 参数方程（与 蛋形双锥斜切_3D交互对照.html 视图Ⅰ 六公式之 B 同式）：
+     X(t) = 2 sin t / ( b + √(b² − 4k cos t) ),   b=z₀, k=tanα
+     Y(t) = cosα · [ z_tip − T₂(t) ],             cosα = 1/√(1+k²)
+     T₂(t) = (1/2q)[ ((k²−1)/k)b + ((k²+1)/k)·s₂ ] − [b(k²−1)+s₁(1+k²)]/(2kq)
+   为与 q 视图原骨架在 t=0 严格同点（入口缝不因常数平移假变），取相对 t=0 的纵向压缩：
+     x = X(t),   y = T₂(0) + cosα·(T₂(t) − T₂(0))
+   即投影只压缩纵向 cosα，宽度与尖/钝曲率比不变 —— 与 3D 对照页「投影蛋 = 稍不尖」同源。
+   再叠与原来完全相同的锯齿 mod=1−asin(sin 4ct)/(2cπ) 后绕轴旋转 ⇒ 内盘。 */
+var EQQ_TRI_PROJ = false;
+function eggProjBone(t, b, k){
+  if (!(b > 0) || !(k > 1e-6)) return null;
+  var d = b*b - 4*k*Math.cos(t);
+  if (!(d >= 0)) return null;
+  var s = Math.sqrt(d), q = Math.sqrt(1 + k*k), ca = 1/q, c = EGG_C;
+  var s1 = Math.sqrt(Math.max(0, b*b - 4*k)), s2c = Math.sqrt(b*b + 4*k);
+  var P1 = (-c*(1+k*k)*(s1-s2c) - (b*(-1+k*k) + s2c*(1+k*k))*Math.sin(c*Math.PI))/(2*c*k*q);
+  var P2 = (b*(-1+k*k) + s1*(1+k*k))/(2*k*q);
+  /* 原版正视截面实线 A1 骨架（eggPt 的 nomod 口径）：yOrig(t)=−(2/3)P1−P2+P3(t)
+     与投影蛋 B 式只差纵向 cosα 压缩与常数平移（verify_rhino_param_identity.py 恒等验证）。 */
+  function yOrig(tt){
+    var st = Math.sqrt(Math.max(0, b*b - 4*k*Math.cos(tt)));
+    return -(2/3)*P1 - P2 + ((k*k-1)*b/k + (k*k+1)*st/k)/(2*q);
+  }
+  var y0 = yOrig(0);
+  return { x: 2*Math.sin(t)/(b + s), y: y0 + ca*(yOrig(t) - y0) };
+}
 /* 补丁99：蛋弧半径归一化撤销（污染 22_/27_）。3D 旋转最宽处本就 = P.Dmm/2 = 90mm。 */
-function eggPt(t, b, k, c, tri, nomod){
+function eggPt(t, b, k, c, tri, nomod, noProj){
+  var useProj = !!(EQQ_TRI_PROJ && tri && !noProj);
+  var x0, y0, arg, w;
+  if (useProj){
+    var pb = eggProjBone(t, EQQ_BS, EQQ_KS);
+    if (!pb) return null;
+    x0 = pb.x; y0 = pb.y;
+    arg = 4*c*t;
+    w = Math.asin(Math.sin(arg));
+  } else {
   var d = b*b - 4*k*Math.cos(t);
   if (d < 0) return null;
   var s = Math.sqrt(d);
@@ -5049,19 +5381,22 @@ function eggPt(t, b, k, c, tri, nomod){
      母线 14 峰（峰位 8.6°/20.6°/33.1°/46.0°/59.1°/72.4°/85.8°），与图上那行
      「母线 14 峰 · ¼ 弧 7 峰」逐个对上。
      端点相位 0 与 4cπ 的 sin 都为 0 ⇒ 母线仍严格落在纯蛋形上。 */
-  var arg = 4*c*t;
+  arg = 4*c*t;
   /* 补丁122：shift 只作用于 sin 外盘（tri=false）；90° ⇒ sin(arg+π/2)=cos(arg)。   锯齿内盘 tri=true 与 nomod 纯蛋形都不受影响，包住判据/窄口测量因共用 eggPt 自动同源。 */
   var _argS = arg + (tri ? 0 : EQQ_SHIFT*Math.PI/180 + armPhase0());
-  var w = tri ? Math.asin(Math.sin(arg)) : Math.sin(_argS);
-  /* nomod：把调制因子摁成 1 ⇒ 退回"纯蛋形"。两版共用同一段蛋形骨架，
-     只差这一个乘子 —— 所以灰虚线（纯蛋形）与实线（带波纹）必须严丝合缝。 */
-  var mod = nomod ? 1 : (1 - w/(2*c*Math.PI));
+  w = tri ? Math.asin(Math.sin(arg)) : Math.sin(_argS);
   var s1 = Math.sqrt(Math.max(0, b*b - 4*k)), s2 = Math.sqrt(b*b + 4*k);
   var sq = Math.sqrt(1 + k*k);
   var P1 = (-c*(1+k*k)*(s1-s2) - (b*(-1+k*k) + s2*(1+k*k))*Math.sin(c*Math.PI))/(2*c*k*sq);
   var P2 = (b*(-1+k*k) + s1*(1+k*k))/(2*k*sq);
   var P3 = ((k*k-1)*b/k + (k*k+1)*s/k)/(2*sq);
-  return {x: (2*Math.sin(t)/(b+s))*mod, y: (-(2/3)*P1 - P2 + P3)*mod};
+  x0 = 2*Math.sin(t)/(b+s);
+  y0 = -(2/3)*P1 - P2 + P3;
+  }
+  /* nomod：把调制因子摁成 1 ⇒ 退回"纯蛋形"。两版共用同一段蛋形骨架，
+     只差这一个乘子 —— 所以灰虚线（纯蛋形）与实线（带波纹）必须严丝合缝。 */
+  var mod = nomod ? 1 : (1 - w/(2*c*Math.PI));
+  return {x: x0*mod, y: y0*mod};
 }
 
 function drawEgg(){
@@ -5476,7 +5811,7 @@ function drawEggQ(cvArg){
   g.textAlign = 'left';
   g.font = '15px ui-monospace, Menlo, Consolas, monospace';
   g.fillStyle = '#8794a4'; g.fillText('内 π/2 · 外 +' + d.toFixed(2), LX, ly); ly += 30;
-  g.fillStyle = '#2f6fb5'; g.fillText('锯齿 b ' + EQQ_BT.toFixed(3), LX, ly); ly += 22;
+  g.fillStyle = '#2f6fb5'; g.fillText('锯齿 b ' + EQQ_BT.toFixed(3) + (EQQ_TRI_PROJ ? '（投影蛋）' : ''), LX, ly); ly += 22;
   g.fillStyle = '#a6b0be'; g.fillText('     k ' + kt.toFixed(3), LX, ly); ly += 28;
   g.fillStyle = '#b8860b'; g.fillText('sin  b ' + EQQ_BS.toFixed(3), LX, ly); ly += 22;
   g.fillStyle = '#a6b0be'; g.fillText('     k ' + ks.toFixed(3), LX, ly); ly += 28;
@@ -5493,6 +5828,11 @@ function drawEggQ(cvArg){
   g.fillText('sin 仅比锯齿外 ' + ((need - 1)*100).toFixed(1) + '%', LX, ly);
   g.fillStyle = '#2e8b8b'; g.font = '12px ui-monospace, Menlo, Consolas, monospace';
   g.fillText('青=平均水线（蓝锯齿与绿下盘中点）', LX, ly + 16);
+  if(EQQ_TRI_PROJ){
+    var _caP = 1/Math.sqrt(1 + EQQ_KS*EQQ_KS);
+    g.fillStyle = '#7b3fa0'; g.font = '11px ui-monospace, Menlo, Consolas, monospace';
+    g.fillText('内盘 = 固定 sin 外盘投影蛋 X/Y × 锯齿 · cosα=' + _caP.toFixed(4), LX, ly + 34);
+  }
 }
 /* 小框控制条：c 滑条与 sin/锯齿 切换只重画这一块，不惊动 3D */
 (function(){
@@ -5539,6 +5879,14 @@ function drawEggQ(cvArg){
       if (qc) qc.style.display = (EGG_VIEW === 'q') ? '' : 'none';
       var pc = document.getElementById('eggP22Ctl');
       if (pc) pc.style.display = (EGG_VIEW === 'p22' || EGG_VIEW === 'mix') ? '' : 'none';   /* ★ 189 */
+      /* ★220d：22_ 与 27_ 四选二各管本族两条母线；混配视图上盘=22_、下盘=27_ ⇒ 两套都显示，
+         选择结果直接驱动混配曲线，避免「选了却没反应」。 */
+      var pickRow = document.getElementById('eggP22Pick'), pickNote = document.getElementById('eggP22PickNote');
+      if (pickRow) pickRow.style.display = (EGG_VIEW === 'p22' || EGG_VIEW === 'mix') ? '' : 'none';
+      if (pickNote) pickNote.style.display = (EGG_VIEW === 'p22' || EGG_VIEW === 'mix') ? '' : 'none';
+      var p27Row = document.getElementById('eggP27Pick'), p27Note = document.getElementById('eggP27PickNote');
+      if (p27Row) p27Row.style.display = (EGG_VIEW === 'p27' || EGG_VIEW === 'mix') ? '' : 'none';
+      if (p27Note) p27Note.style.display = (EGG_VIEW === 'p27' || EGG_VIEW === 'mix') ? '' : 'none';
       var p7 = document.getElementById('eggP27Ctl');
       if (p7) p7.style.display = (EGG_VIEW === 'p27' || EGG_VIEW === 'mix') ? '' : 'none';   /* ★ 189 */
       /* 22_ 那套不吃 c / sin·锯齿 / 蛋形寻优（它固定 k=2/3,b=5/3,c 由 N 决定），
@@ -5943,6 +6291,12 @@ function drawEggQ(cvArg){
     if (typeof P22_SH !== 'number' || isNaN(P22_SH)) P22_SH = 0;
     e = document.getElementById('eggP22S');  if (e){ e.value = P22_SH; var _ds = (P22_AMP === 'eqana'); e.disabled = _ds; e.style.opacity = _ds ? 0.35 : 1; }
     e = document.getElementById('eggP22Sv'); if (e) e.textContent = P22_SH.toFixed(2);
+    /* ★220：全局真间距 Δ 回填（22_ / 27_ 两处滑条同源） */
+    if (typeof P_SEP !== 'number' || isNaN(P_SEP)) P_SEP = 0;
+    e = document.getElementById('eggP22Sep');  if (e) e.value = P_SEP;
+    e = document.getElementById('eggP22Sepv'); if (e) e.textContent = P_SEP.toFixed(2) + ' mm';
+    e = document.getElementById('eggP27Sep');  if (e) e.value = P_SEP;
+    e = document.getElementById('eggP27Sepv'); if (e) e.textContent = P_SEP.toFixed(2) + ' mm';
     e = document.getElementById('eggP22P');  if (e) e.value = P22_P;
     if (e){ var _dp = (P22_AMP === 'eqvol' || P22_AMP === 'eqana' || isNewAmp(P22_AMP)); e.disabled = _dp; e.style.opacity = _dp ? 0.35 : 1; }  /* ★ 补丁164+177 */
     e = document.getElementById('eggP22Pv'); if (e) e.textContent = P22_P.toFixed(2);
@@ -5985,6 +6339,7 @@ function drawEggQ(cvArg){
   bindP22Geo('eggP22P', 'P22_P');
   bindP22Geo('eggP22E0', 'P22_EQ0');   /* ★ 补丁161：起点 t0 拖动即时重算 */
   bindP22Geo('eggP22S', 'P22_SH');     /* ★203：间距 SH 拖动即时重算轮廓/剖面/3D */
+  bindP22Geo('eggP22Sep', 'P_SEP');  /* ★220：真间距 Δ 拖动即时重算轮廓/剖面/3D */
   var p22a = document.getElementById('eggP22A');
   if (p22a) p22a.addEventListener('click', function(ev){
     var bv = ev.target && ev.target.closest ? ev.target.closest('button') : null;
@@ -6027,6 +6382,9 @@ function drawEggQ(cvArg){
     e = document.getElementById('eggP27Pv'); if (e) e.textContent = P27_P.toFixed(2);
     e = document.getElementById('eggP27S');  if (e) e.value = P27_SH;
     e = document.getElementById('eggP27Sv'); if (e) e.textContent = P27_SH.toFixed(2);
+    if (typeof P_SEP !== 'number' || isNaN(P_SEP)) P_SEP = 0;
+    e = document.getElementById('eggP27Sep');  if (e) e.value = P_SEP;
+    e = document.getElementById('eggP27Sepv'); if (e) e.textContent = P_SEP.toFixed(2) + ' mm';
     var ab2 = document.getElementById('eggP27A');
     if (ab2){
       var b2 = ab2.getElementsByTagName('button'), q2;
@@ -6101,6 +6459,8 @@ function drawEggQ(cvArg){
     function push(){ syncP27(); drawEgg(); profSync(); }
     if (e1) e1.addEventListener('input', function(){ P27_P = +e1.value; push(); });
     if (e2) e2.addEventListener('input', function(){ P27_SH = +e2.value; push(); });
+    var eS = document.getElementById('eggP27Sep');                   /* ★220c：全局真间距 Δ */
+    if (eS) eS.addEventListener('input', function(){ P_SEP = +eS.value; syncP22Geo(); push(); });
     var e0 = document.getElementById('eggP27E0');                    /* ★ 补丁152：起点滑条 */
     if (e0) e0.addEventListener('input', function(){
       P27_EQ0 = +e0.value;
@@ -6242,6 +6602,39 @@ var P22_N = 5, P22_RANGE = 'full', P22_T = 14, P22_LO = 0.5;
 var P22_B = 5/3, P22_K = 2/3, P22_M = 2/3, P22_P = 1, P22_AMP = 'pow';
 var P22_SH = 0;   /* ★203：间距平移，与 27_ 同构——下盘蓝 −SH、上盘绿 +SH，缝宽整段 +2SH */
 function p22Sh(){ return (P22_AMP === 'eqana') ? 0 : P22_SH; }   /* ★203：解析式已内化缝宽，不吃 SH */
+/* ★补丁220：真间距 Δ（mm）—— 剖面归一化【之后】再加的恒定物理间距（蓝 −Δ/2、绿 +Δ/2），
+   默认 0；一键寻优在四选二自相交/最小缝 <1mm 时才抬高它，使上下盘真正拉开到 1mm。 */
+var P_SEP = 0;
+function p22SepProf(){ return P_SEP/Math.max(1e-9, (P.dEq===0?P.Dmm:180)/2); }
+function p22ProfileScale(){
+  var b=P22_B,k=p22Keff(),a=2*Math.PI,m=P22_M,N=P22_N,tm=2*Math.PI/(N+1);
+  var tlo=P22_LO*Math.PI,thi=P22_T*Math.PI;
+  if(!(thi>tlo+1e-6)) thi=tlo+Math.PI/2;
+  var pk=p22PickKeys(),PG=p22PickGeom(),sh=p22Sh(),A0=p22amp(tlo,N);
+  var bx0=p22x(tlo+geoDnPhase(b,k),b,k,a,tm), by0=p22y(tlo,b,k,a,m,tm);
+  var vx0=p22PickVal(pk.dn,tlo,A0,bx0,by0,PG,a)-sh*A0;
+  var vy0=p22PickVal(pk.up,tlo,A0,bx0,by0,PG,a)+sh*A0;
+  var g0Raw=(by0-bx0+2*sh)*A0, g0Sel=vy0-vx0;
+  var gRef=Math.abs(g0Sel)>1e-3?g0Sel:g0Raw;
+  var Huse=(P.H>1e-4)?P.H:0.12;
+  return Huse/Math.max(1e-6,Math.abs(gRef));
+}
+function p22SepRaw(){ return p22SepProf()/Math.max(1e-9,p22ProfileScale()); }
+function p22GapStats(){
+  /* 直接拿真实剖面表 PROF_UP/DN（385 点）量 Δ=0 时的全段有符号缝宽（mm），
+     保证寻优判据与子午截面/3D 完全同源，绝不因采样密度不同漏掉最窄处。 */
+  var save=P_SEP, R=((P.dEq===0)?P.Dmm:180)/2, mn=1e9,mx=-1e9,i,g;
+  P_SEP=0;
+  try { profBuildP22(); } catch(e){}
+  for(i=0;i<PROF_N;i++){
+    g=(PROF_UP[i]-PROF_DN[i])*R;
+    if(g<mn)mn=g; if(g>mx)mx=g;
+  }
+  var in0=(PROF_UP[0]-PROF_DN[0])*R, out=(PROF_UP[PROF_N-1]-PROF_DN[PROF_N-1])*R;
+  P_SEP=save;
+  try { profBuildP22(); } catch(e){}
+  return {mn:mn,mx:mx,in:in0,out:out,mmPerRaw:p22ProfileScale()*R};
+}
 var P22_ENVS = 1;   /* ★ 补丁178：新三档包络强度指数 s，A(t)^s；默认 1 逐位不变 */
 var P22_MAUTO = true;    /* ★ 补丁 76：m 默认由 (k,b) 推导，不再手调 */
 var P27_MAUTO = true;    /* ★ 补丁120：「常数」已删 ⇒ 恒走 m(t) 自 b,k */
@@ -6379,6 +6772,74 @@ function p22y(t, b, k, a, m, tm){
   return a*(m*T1 + T2 + tm);
 }
 
+/* ★ 补丁218b（2026-12-28）：外轮廓垂直投影到底面 → 投影蛋 2D 参数方程
+   （与 蛋形双锥斜切_3D交互对照.html 六公式之 B 完全一致，b=z₀、k=tanα）
+   X(t) = amp(t) · 2 sin t / ( b + √(b² − 4k·cos t) )
+   Y(t) = amp(t) · cosα · [ z_tip − T₂(t) ]
+   s₁=√(b²−4k)，s₂(t)=√(b²−4k cos t)，q=√(1+k²)：
+   T₂(t) = (1/2q)·[ ((k²−1)/k)·b + ((k²+1)/k)·s₂ ] − [ b(k²−1) + s₁(1+k²) ] / (2k·q)
+   z_tip / z_blunt 为 |cosα·z·(z₀−sinα·z)| = 1 包住 z=0 的两个端点。 */
+/* ★220d：通用「投影蛋 / 投影椭圆」几何（22_ 与 27_ 共用同一套，与 3D 对照页视图Ⅰ/Ⅱ 一致）
+   蛋：六公式之 B（b=z₀, k=tanα）；椭圆：直锥斜切视图Ⅱ（纵向乘 sinβ，β 由轴比与 θ=30° 反解）。 */
+function eggProjGeom(b, k, ell, m, tm){
+  if (!(b > 0) || !(k > 1e-6)) return null;
+  if (m == null) m = P22_M;
+  if (tm == null) tm = 2*Math.PI/(P22_N + 1);
+  if (ell){
+    var hE = eggEllH(b, k), qE = b*hE/2, a2 = 1/Math.max(1e-9, qE*qE);
+    var tanT2 = 1/3;                                      /* θ=30° ⇒ tan²θ=1/3 */
+    var sinB = Math.sqrt(Math.max(0, Math.min(1, (a2 + tanT2)/(1 + tanT2))));
+    var cy = 2*Math.PI*(hE*(0.5 - m) + tm);
+    return { ell:true, b:b, k:k, hE:hE, sinB:sinB, cy:cy, a2:a2, q:qE, m:m, tm:tm };
+  }
+  var q = Math.sqrt(1 + k*k), ca = 1/q, sa = k*ca;
+  var A2 = ca*sa, B2 = -ca*b;
+  var d1 = B2*B2 - 4*A2, d2 = B2*B2 + 4*A2;
+  if (!(A2 > 1e-9) || !(d1 >= 0) || !(d2 >= 0)) return null;
+  var zh = (-B2 - Math.sqrt(d1))/(2*A2);   /* 较小正根 = 蛋尖 */
+  var zl = (-B2 - Math.sqrt(d2))/(2*A2);   /* 负根 = 钝端 */
+  var s1 = Math.sqrt(Math.max(0, b*b - 4*k));
+  return { ell:false, b:b, k:k, ca:ca, sa:sa, zh:zh, zl:zl, s1:s1, q:q };
+}
+function p22ProjGeom(){ return eggProjGeom(P22_B, p22Keff(), EGG_ELL, P22_M, 2*Math.PI/(P22_N + 1)); }
+function p22ProjT2(t, G){
+  var s2 = Math.sqrt(Math.max(0, G.b*G.b - 4*G.k*Math.cos(t)));
+  return (1/(2*G.q))*(((G.k*G.k - 1)/G.k)*G.b + ((G.k*G.k + 1)/G.k)*s2)
+       - (G.b*(G.k*G.k - 1) + G.s1*(1 + G.k*G.k))/(2*G.k*G.q);
+}
+function p22ProjX(t, G, a){
+  if (G.ell) return a*Math.sin(t)/G.b;                   /* 椭圆投影 X = 原版横轴 */
+  return a * 2*Math.sin(t)/(G.b + Math.sqrt(Math.max(0, G.b*G.b - 4*G.k*Math.cos(t))));
+}
+function p22ProjY(t, G, a){
+  if (G.ell) return -G.sinB * a*(G.hE*(0.5 - G.m - 0.5*Math.cos(t)) + G.tm);
+  return a * G.ca * (G.zh - p22ProjT2(t, G));
+}
+function p22ProjCheck(G, NP){
+  if (!G) return null;
+  var a = 2*Math.PI;
+  if (G.ell){
+    /* 椭圆自洽：(X/R_u)² + ((Y+sinβ·cy)/(sinβ·R_v))² = 1 */
+    var Ru = a/G.b, Rv = a*G.hE/2, maxE = 0;
+    for (var ie = 0; ie <= 400; ie++){
+      var te = Math.PI*ie/400;
+      var e = Math.pow(p22ProjX(te,G,a)/Ru, 2) + Math.pow((p22ProjY(te,G,a) + G.sinB*G.cy)/(G.sinB*Rv), 2) - 1;
+      if (Math.abs(e) > maxE) maxE = Math.abs(e);
+    }
+    return { ell:true, maxErr:maxE, sinB:G.sinB, Ru:Ru, Rv:Rv,
+             x0:p22ProjX(0,G,a), xPi:p22ProjX(Math.PI,G,a), y0:p22ProjY(0,G,a), yPi:p22ProjY(Math.PI,G,a) };
+  }
+  /* A 级自洽：X(t) 与半宽 w(z(t)) 逐点一致；X(0)=X(π)=0，Y(0)=a·ca·zh，Y(π)=a·ca·zl */
+  var N = NP || 400, maxErr = 0, sa = G.sa, ca = G.ca, b = G.b;
+  for (var i = 0; i <= N; i++){
+    var t = Math.PI*i/N, x = p22ProjX(t, G, 1), z = G.zh - p22ProjT2(t, G);
+    var d = b - z*sa, w = Math.sqrt(Math.max(0, 1/(d*d) - z*z*ca*ca));
+    var err = Math.abs(Math.abs(x) - w); if (err > maxErr) maxErr = err;
+  }
+  return { ell:false, maxErr:maxErr, x0:p22ProjX(0,G,a), xPi:p22ProjX(Math.PI,G,a),
+           y0:p22ProjY(0,G,a), yPi:p22ProjY(Math.PI,G,a) };
+}
+
 function drawEggP22(){
   var cv = document.getElementById('cvEgg');
   if (!cv || !cv.getContext) return;
@@ -6393,16 +6854,31 @@ function drawEggP22(){
   if (!(THI > TLO + 0.2)) THI = TLO + 0.2;
   var tmax = THI;
 
+  /* ★ 补丁218b（2026-12-28）：四条候选曲线任选两条 —— 蓝=下盘、绿=上盘。
+     原版两条 ox=x·amp、oy=y·amp 与原先逐位一致（含下盘相位 δ、间距 SH、amp）；
+     新增两条 px=投影蛋 X(t)、py=投影蛋 Y(t)（外轮廓垂直投影到底面，同乘 amp，a=2π 换算 mm）。 */
+  var pk = p22PickKeys(), pkDn = pk.dn, pkUp = pk.up;
+  var PG = p22PickGeom(), sh22 = p22Sh(), sepRaw = p22SepRaw()/2;
   var NS = 1000, i, t, A, vx, vy, X = [], Y = [], M = [];
   var mn = 1e9, mx = -1e9;
   for (i = 0; i <= NS; i++){
     t = TLO + (THI - TLO)*i/NS; A = p22amp(t, N);
-    vx = (p22x(t + geoDnPhase(b, k), b, k, a, tm) - p22Sh())*A;   /* ★200 下盘蓝相位平移 + ★203 间距 −SH */
-    vy = (p22y(t, b, k, a, m, tm) + p22Sh())*A;                    /* 上盘绿不动相位 + ★203 间距 +SH */
+    var bx = p22x(t + geoDnPhase(b, k), b, k, a, tm);   /* ★200 下盘相位；间距 SH 在选线之后统一叠加 */
+    var by = p22y(t, b, k, a, m, tm);                    /* 上盘绿不动相位 */
+    vx = p22PickVal(pkDn, t, A, bx, by, PG, a);
+    vy = p22PickVal(pkUp, t, A, bx, by, PG, a);
+    if (!isFinite(vx)) vx = bx*A;
+    if (!isFinite(vy)) vy = by*A;
+    vx -= sh22*A + sepRaw; vy += sh22*A + sepRaw;        /* ★219b SH + ★220 真间距 Δ：蓝 − / 绿 +，四条候选一律生效 */
     X.push(vx); Y.push(vy); M.push((vx + vy)/2);
     if (vx < mn) mn = vx;  if (vy < mn) mn = vy;
     if (vx > mx) mx = vx;  if (vy > mx) mx = vy;
   }
+  var P22_NAME = { ox:'origX', oy:'origY', px:'projX', py:'projY' };
+  window.__p22pick = { dn: pkDn, up: pkUp, distDn: P22_NAME[pkDn], distUp: P22_NAME[pkUp],
+                       A0: p22amp(TLO, N), A1: p22amp(THI, N),
+                       x0: X[0], xN: X[NS], y0: Y[0], yN: Y[NS], mn: mn, mx: mx, N: NS,
+                       projGeom: PG, projCheck: p22ProjCheck(PG) };
   if (!(mx > mn)) return;
   var pd = 0.10*(mx - mn); mn -= pd; mx += pd;
 
@@ -6465,8 +6941,8 @@ function drawEggP22(){
     g.strokeStyle = col; g.lineWidth = w2; g.setLineDash(dash || []);
     g.stroke(); g.setLineDash([]);
   }
-  poly(X, '#2f6fb5', 1.9, []);          /* 蓝：x·amp（下盘母线） */
-  poly(Y, '#2e8b57', 1.9, []);          /* 绿：y·amp（上盘母线） */
+  poly(X, '#2f6fb5', 1.9, []);          /* 蓝：四选二当前值（默认 x·amp 下盘母线） */
+  poly(Y, '#2e8b57', 1.9, []);          /* 绿：四选二当前值（默认 y·amp 上盘母线） */
   poly(M, '#c2700a', 1.5, [6, 4]);      /* 橙虚：中线 (x+y)/2 = 水路 */
 
   /* 端点小圆 */
@@ -6496,8 +6972,11 @@ function drawEggP22(){
   g.font = '12px ui-monospace, Menlo, Consolas, monospace';
   ly += 22;
 
-  g.fillStyle = '#2f6fb5'; g.fillText('蓝 = x·amp（下盘母线）', LX, ly); ly += 16;
-  g.fillStyle = '#2e8b57'; g.fillText('绿 = y·amp（上盘母线）', LX, ly); ly += 16;
+  /* ★ 补丁218b：图例随「四选二」当前选择走；默认 ox/oy 与原先文字一致 */
+  var P22_LB = { ox: 'x·amp（下盘母线）', oy: 'y·amp（上盘母线）',
+                 px: '投影蛋 X(t)·amp', py: '投影蛋 Y(t)·amp' };
+  g.fillStyle = '#2f6fb5'; g.fillText('蓝 = ' + P22_LB[pkDn], LX, ly); ly += 16;
+  g.fillStyle = '#2e8b57'; g.fillText('绿 = ' + P22_LB[pkUp], LX, ly); ly += 16;
   g.fillStyle = '#c2700a'; g.fillText('橙虚 = (x+y)/2 水路', LX, ly); ly += 22;
 
   g.fillStyle = '#5a6b7f'; g.font = '600 12px ui-sans-serif, system-ui';
@@ -6541,7 +7020,10 @@ function eggTune(){
      入口通道 = |P上(0) − P下(0)|；出口通道 = |P上(π/2) − P下(π/2)|。
      要入口>出口（越流越窄）、出口>1mm；目标=收敛度 en/ex 最大（老师 20:35 选）。
      补丁99已撤全局归一化；端点 mm 维持裸 eggPt.x×90 口径，比值与排序不变。 */
-  var bak = {b1:EQQ_BT,k1:EQQ_KT,b2:EQQ_BS,k2:EQQ_KS,a:EQQ_A,shift:EQQ_SHIFT};
+  var bak = {b1:EQQ_BT,k1:EQQ_KT,b2:EQQ_BS,k2:EQQ_KS,a:EQQ_A,shift:EQQ_SHIFT,proj:EQQ_TRI_PROJ};
+  /* ★221：一键蛋形寻优暂未按「投影蛋内盘」模式定制，搜索期间临时按原版蛋弧口径，
+     退出时恢复开关，避免两种口径互相污染（用户先看可选项效果，再决定是否定制寻优）。 */
+  EQQ_TRI_PROJ = false;
   /* 补丁122：读 sin 相位滑条，寻优期间按 shift 网格遍历 */
   var _shI = document.getElementById('eggShift');
   var shBase = _shI ? Math.max(0, Math.min(360, +_shI.value || 0)) : 0;
@@ -6646,7 +7128,9 @@ function eggTune(){
       feas.push({b1:b1,k1:q1*b1*b1,b2:b2,k2:q2*b2*b2,a:a,shift:shGrid[is],need:need,c:c});
   }
   }   /* 补丁122：闭合 shift 循环 */
-  /* 恢复原始参数 */
+  /* 恢复原始参数（★221b：投影蛋开关必须等下面全段真 3D 缝校核完之后再恢复，
+     否则校核阶段 profBuildQ() 用投影蛋骨架，与搜索阶段的原版蛋弧口径不一致，
+     90 个本来可行的候选会被全部误判为 PROF_GAP=0 ⇒ 寻优白跑 30s 后报「全不可行」。） */
   EQQ_BT = bak.b1; EQQ_KT = bak.k1; EQQ_BS = bak.b2; EQQ_KS = bak.k2; EQQ_A = bak.a; EQQ_SHIFT = bak.shift;
   try { profBuildQ(); rebuild(); } catch (e){}
   if (!feas.length)
@@ -6676,6 +7160,7 @@ function eggTune(){
   }
   /* 校核期间改了 EQQ_*，必须恢复 bak，否则后续 profSync/rebuild 用最后一个候选 */
   EQQ_BT=bak.b1; EQQ_KT=bak.k1; EQQ_BS=bak.b2; EQQ_KS=bak.k2; EQQ_A=bak.a; EQQ_SHIFT=bak.shift;
+  EQQ_TRI_PROJ = bak.proj;   /* ★221b：校核完成后才恢复「内盘←投影蛋」开关 */
   try { profBuildQ(); rebuild(); } catch (e){}
   if (!best){
     return {ok:false, n:cnt, m:0, enMin:enMin, enMax:enMax, loEx:loEx, hiEx:hiEx, loRatio:loRatio, hiRatio:hiRatio,
@@ -6693,7 +7178,26 @@ function eggTune(){
   var btn = document.getElementById('eggOpt'), out = document.getElementById('eggOptOut');
   if (!btn) return;
   btn.addEventListener('click', function(){
-    var r = eggTune(), j;
+    /* ★221b：一键寻优单次约 30s（2304 组搜索 + 全段真 3D 缝校核），同步跑会冻住主线程，
+       让人误以为卡死。先让出一次事件循环把「寻优中…」画出来，再执行；期间防止重复点击。 */
+    if (window.__eggTuneBusy) return;
+    window.__eggTuneBusy = true;
+    var _oldTxt = btn.textContent;
+    btn.textContent = '寻优中…';
+    btn.disabled = true;
+    if (out) out.innerHTML = '<b style="color:#7a5b9a">寻优中…（2304 组搜索 + 真 3D 缝校核，约 30s）</b>';
+    if (typeof window.__eggProjHud === 'function') window.__eggProjHud();
+    setTimeout(function(){
+    var r, j;
+    try { r = eggTune(); } catch (err){
+      if (out) out.innerHTML = '⚠ 寻优异常：' + (err && err.message ? err.message : String(err));
+      return;
+    } finally {
+      window.__eggTuneBusy = false;
+      btn.textContent = _oldTxt;
+      btn.disabled = false;
+      if (typeof window.__eggProjHud === 'function') window.__eggProjHud();
+    }
     var locked = !!(document.getElementById('eggGoldenLock') &&
                     document.getElementById('eggGoldenLock').checked);
     function set(id, v){ var e = document.getElementById(id); if (e){ e.value = v; var f = document.getElementById(id+'v'); if (f) f.textContent = v.toFixed(id==='eggA'?2:3); } }
@@ -6747,6 +7251,7 @@ function eggTune(){
     try { profSync(); } catch (e){}
     try { drawEgg(); } catch (e){}
     try { rebuild(); } catch (e){}
+    }, 30);
   });
 })();
 
@@ -6849,6 +7354,50 @@ function eggTune(){
     if (triLock && triLock.checked) applyTri();
   });
   applyTri();
+})();
+/* ★221：内盘←投影蛋 可选项（默认关）—— 基于「固定 sin 外盘」当前 (b₂,k₂) 的投影蛋
+   2D 参数方程 X(t)/Y(t)（纵向压缩 cosα）生成内盘锯齿曲线，再绕轴旋转成盘。
+   与 2D 小窗、子午截面、剖面表、3D 曲面、读数全链同源；一键蛋形寻优暂按原版口径（见 eggTune）。 */
+(function(){
+  var btn = document.getElementById('eggTriProjBtn');
+  if(!btn) return;
+  function syncBtn(){
+    btn.classList.toggle('on', EQQ_TRI_PROJ);
+    btn.textContent = EQQ_TRI_PROJ ? '内盘←投影蛋 ✓' : '内盘←投影蛋';
+    btn.style.background = EQQ_TRI_PROJ ? '#5b3c7e' : '#fff';
+    btn.style.color = EQQ_TRI_PROJ ? '#fff' : '#5b6b7d';
+    btn.style.borderColor = EQQ_TRI_PROJ ? '#5b3c7e' : '#cbd5e1';
+  }
+  var _hudN = 0;
+  function syncProjHud(){
+    var el = document.getElementById('eggProjHud');
+    if(!el) return;
+    if(!EQQ_TRI_PROJ){ el.style.display = 'none'; return; }
+    var ca = 1/Math.sqrt(1 + EQQ_KS*EQQ_KS);
+    el.style.display = 'block';
+    /* ★221b：寻优期间临时按原版蛋弧口径搜索，给出进行中提示，避免误以为卡死 */
+    if (window.__eggTuneBusy){
+      el.textContent = '蛋形寻优中…（临时按原版蛋弧口径，约 30s；完成后自动恢复投影蛋）';
+      return;
+    }
+    el.textContent = '内盘←投影蛋 已生效 · cosα=' + ca.toFixed(4) +
+      ' · 3D 已同步 #' + _hudN + '（点「上盘」单独看内盘）';
+  }
+  window.__eggProjHud = syncProjHud;
+  btn.addEventListener('click', function(){
+    EQQ_TRI_PROJ = !EQQ_TRI_PROJ;
+    syncBtn();
+    if (typeof P !== 'undefined') P._drag = 0;   /* ★ 强制全分辨率重建，不用拖动快档 */
+    try { drawEgg(); } catch(e){}
+    try { profSync(); } catch(e){}
+    try { drawSection(); } catch(e){}
+    if(typeof rebuild === 'function'){ try { rebuild(); } catch(e){} }
+    _hudN++; syncProjHud();
+    try { draw(); } catch(e){}
+    if(typeof push === 'function'){ try { push(); } catch(e){} }
+  });
+  syncBtn(); syncProjHud();
+  window.__eggTriProjSync = syncBtn;
 })();
 
 function drawSig(){
@@ -8400,6 +8949,7 @@ function updateAxHint(){
   /* 2026-11-16：z 夸大已删 ⇒ 几何恒 1:1:1；这句话的用处只剩"这张图能不能直接量" */
   el.innerHTML = '轴比 1 : 1 : 1　<b style="color:#1c7a3e">✓ 等轴</b>　' +
     (PROJ === 'o' ? '正交投影（可直接量尺寸）' : '透视投影');
+  if (typeof window.__eggProjHud === 'function') window.__eggProjHud();
 }
 document.getElementById('bUp').classList.add('on');
 document.getElementById('bDn').classList.add('on');
@@ -9284,7 +9834,7 @@ function algo9TuneH(){
 
 /* 保存/恢复全部会被横比改动的状态 —— 绝不污染老师当前面板 */
 function algo9Grab(){
-  var ks=['EGG_VIEW','EGG_ELL','EGG_MIX','EQQ_BT','EQQ_KT','EQQ_BS','EQQ_KS','EQQ_A','EQQ_D','EQQ_SHIFT',
+  var ks=['EGG_VIEW','EGG_ELL','EGG_MIX','EQQ_TRI_PROJ','EQQ_BT','EQQ_KT','EQQ_BS','EQQ_KS','EQQ_A','EQQ_D','EQQ_SHIFT',
           'P22_N','P22_LO','P22_T','P22_B','P22_K','P22_M','P22_AMP','P22_P','P22_EQ0','P22_EK','P22_ENVS','P22_MAUTO',
           'P27_N','P27_LO','P27_T','P27_M','P27_AMP','P27_P','P27_SH','P27_EK','P27_EQ0','P27_ENVS','P27_MAUTO','P27_Z'];
   var o={},i,k;
@@ -9296,7 +9846,7 @@ function algo9Grab(){
 function algo9Put(o){
   var k;
   for(k in o._P) P[k]=o._P[k];
-  ['EGG_VIEW','EGG_ELL','EGG_MIX','EQQ_BT','EQQ_KT','EQQ_BS','EQQ_KS','EQQ_A','EQQ_D','EQQ_SHIFT',
+  ['EGG_VIEW','EGG_ELL','EGG_MIX','EQQ_TRI_PROJ','EQQ_BT','EQQ_KT','EQQ_BS','EQQ_KS','EQQ_A','EQQ_D','EQQ_SHIFT',
    'P22_N','P22_LO','P22_T','P22_B','P22_K','P22_M','P22_AMP','P22_P','P22_EQ0','P22_EK','P22_ENVS','P22_MAUTO',
    'P27_N','P27_LO','P27_T','P27_M','P27_AMP','P27_P','P27_SH','P27_EK','P27_EQ0','P27_ENVS','P27_MAUTO','P27_Z'].forEach(function(k){
     if(typeof o[k]!=='undefined'){ try{ window[k]=o[k]; }catch(e){} }
@@ -9305,6 +9855,7 @@ function algo9Put(o){
     var b=document.querySelector('#eggView button[data-v="'+o._v+'"]');
     if(b) b.click(); else profSync();
   }catch(e){}
+  try { if(window.__eggTriProjSync) window.__eggTriProjSync(); } catch(e){}
 }
 
 function algo9Measure(){
@@ -9498,9 +10049,7 @@ if(document.getElementById('btnAlgRadar')){
         exp:  {p:0.40, sh:8.00, eq0:1.445, ek:0.72, envS:1},
         eqvol:{p:1,    sh:0,    eq0:1.60,  ek:0.72, envS:1},
         eqana:{p:1,    sh:0,    eq0:1.58,  ek:0.35, envS:1},
-        oct:  {p:1,    sh:2.00, eq0:1.58,  ek:0.35, envS:0.888},
-        hyp:  {p:1,    sh:4.50, eq0:1.58,  ek:0.35, envS:0.818},
-        step: {p:1,    sh:1.50, eq0:1.58,  ek:0.35, envS:1.874}
+        hyp:  {p:1,    sh:4.50, eq0:1.58,  ek:0.35, envS:0.818}
       },
       p27:{
         off:  {p:1,    sh:6.89, eq0:3.17,  envS:1},
@@ -9508,9 +10057,7 @@ if(document.getElementById('btnAlgRadar')){
         exp:  {p:0.25, sh:7.00, eq0:3.17,  envS:1},
         eqvol:{p:1,    sh:7.00, eq0:19.10, envS:1},
         eqana:{p:1,    sh:7.00, eq0:3.44,  envS:1},
-        oct:  {p:1,    sh:7.00, eq0:3.44,  envS:0.392},
-        hyp:  {p:1,    sh:6.50, eq0:3.44,  envS:1.164},
-        step: {p:1,    sh:7.00, eq0:3.44,  envS:1.587}
+        hyp:  {p:1,    sh:6.50, eq0:3.44,  envS:1.164}
       }
     };
     var DEFAULT = {
