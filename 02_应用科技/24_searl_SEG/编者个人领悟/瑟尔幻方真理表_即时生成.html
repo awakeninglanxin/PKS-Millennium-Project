@@ -3782,7 +3782,8 @@ function xkTh(k){                       /* 生成一个可排序列头（含方�
   var on=(XK.sortKey===k);
   var nxt=on ? (XK.sortDir>0?'降序':'升序') : (col.def<0?'降序':'升序');
   return '<th class="xsort'+(on?' on':'')+'" data-xkcol="'+k+'"'+
-    ' onclick="xkSortBy(\''+k+'\')" title="点击按「'+col.h.replace(/<br>/g,'')+'」'+nxt+'排列">'+
+    ' onclick="xkSortBy(\''+k+'\')" ondblclick="xkSortDbl(\''+k+'\')"' +
+    ' title="单击按「'+col.h.replace(/<br>/g,'')+'」'+nxt+'排列；双击列头切换升/降序">'+
     col.h+' <span class="xar">'+(on?(XK.sortDir>0?'▲':'▼'):'⇅')+'</span></th>';
 }
 function xkSortSync(){                  /* 把当前排序状态回写到快捷下拉 */
@@ -3792,13 +3793,35 @@ function xkSortSync(){                  /* 把当前排序状态回写到快捷�
     if(s.options[i].value===XK.sortKey) hit=true;
   s.value = hit? XK.sortKey : '';
 }
-function xkSortBy(key){
+var XK_GESTURE = null;                 /* 记录一次点击/双击手势开始前的排序状态 */
+function xkSortApply(key){
   var col=xkColOf(key);
   if(!col) return;
-  if(XK.sortKey===key) XK.sortDir=-XK.sortDir;   /* 再点同列 → 反向 */
+  if(XK.sortKey===key) XK.sortDir=-XK.sortDir;   /* 同列 → 升降切换 */
   else { XK.sortKey=key; XK.sortDir=col.def; }   /* 换列 → 用该列默认方向 */
   xkSortSync();
   xkPaint();
+}
+function xkSortBy(key){
+  var col=xkColOf(key);
+  if(!col) return;
+  var det=0;
+  try{ if(typeof event!=='undefined' && event && event.detail) det=event.detail; }catch(e){}
+  if(det>=2) return;                     /* 双击的第 2 次 click 不重复触发 */
+  XK_GESTURE = { key:key, k0:XK.sortKey, d0:XK.sortDir,
+                 t:(typeof Date!=='undefined'?Date.now():0) };
+  xkSortApply(key);
+}
+function xkSortDbl(key){
+  var col=xkColOf(key);
+  if(!col) return;
+  var now=(typeof Date!=='undefined'?Date.now():0);
+  /* 双击会先发两次 click；回到手势起点再应用一次，保证恰一次升降切换 */
+  if(XK_GESTURE && XK_GESTURE.key===key && now-XK_GESTURE.t<800){
+    XK.sortKey=XK_GESTURE.k0; XK.sortDir=XK_GESTURE.d0;
+    XK_GESTURE=null;
+  }
+  xkSortApply(key);
 }
 function xkSortFromSelect(){            /* 快捷下拉：与列头共用同一套状态 */
   var s=$('xkSort'); if(!s) return;
@@ -4549,14 +4572,31 @@ function xkBind(){
   if(all) all.addEventListener('change',function(){ XK.showAll=!!this.checked; xkPaint(); });
   /* 列头排序的兜底通道：除列头自带的 onclick，再挂一层事件委托（个别环境内联 handler 可能被 CSP 拦） */
   var t1=$('xkT1');
-  if(t1 && t1.addEventListener) t1.addEventListener('click',function(ev){
-    var el=ev&&ev.target, hop=0;
-    while(el && hop++<4){
-      var k=el.getAttribute? el.getAttribute('data-xkcol') : null;
-      if(k){ xkSortBy(k); return; }
-      el=el.parentNode;
-    }
-  });
+  if(t1 && t1.addEventListener){
+    t1.addEventListener('click',function(ev){
+      var el=ev&&ev.target, hop=0;
+      while(el && hop++<4){
+        var k=el.getAttribute? el.getAttribute('data-xkcol') : null;
+        if(k){
+          /* 内联 onclick 已生效时不再重复调用（否则一次点击被翻两次 = 方向不变） */
+          if(!el.hasAttribute || !el.hasAttribute('onclick')) xkSortBy(k);
+          return;
+        }
+        el=el.parentNode;
+      }
+    });
+    t1.addEventListener('dblclick',function(ev){
+      var el=ev&&ev.target, hop=0;
+      while(el && hop++<4){
+        var k=el.getAttribute? el.getAttribute('data-xkcol') : null;
+        if(k){
+          if(!el.hasAttribute || !el.hasAttribute('ondblclick')) xkSortDbl(k);
+          return;
+        }
+        el=el.parentNode;
+      }
+    });
+  }
   $('xkLvBtn').addEventListener('click',xkLevelRun);
   $('xkLvCsv').addEventListener('click',xkLevelCsv);
   $('xkSs').addEventListener('change',xkLevelRun);
