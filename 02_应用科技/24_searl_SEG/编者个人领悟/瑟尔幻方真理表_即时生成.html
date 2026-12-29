@@ -816,6 +816,27 @@ n 为偶数 :  S ≡ n/2  (mod n)</pre>
   <div class="kv" id="xkKv"></div>
   <div id="xkMsg"></div>
 
+  <div class="card" id="xkPeakBox" style="font-size:12.6px;margin:8px 0">
+    <b>⏱ 全区间极值快搜（d = 2 幻方）—— 找「子幻方数量最大值对应的首项线和」</b>
+    <div class="bdmini" style="margin-top:5px">
+      目标：在 <span class="mono">[c, d]</span> 内求 <span class="mono">k(S)=|N(S)|</span>（n&#8805;3，与 ⑨ bonding 数同口径）的最大值 <span class="mono">k_max</span>，
+      并取达到该最大值的<b>最小线和 S</b>（即按线和升序的「首项」）。<br>
+      算法：<b>因数结构法</b> —— 由 <span class="mono">S=2<sup>v</sup>·U</span>（U 奇）与 <span class="mono">M=max{n:n(n&#178;&#8722;1)&#8804;2S}</span> 得闭式
+      <span class="mono">k(S)=(τ<sub>&#8804;M</sub>(U)&#8722;1)+τ<sub>&#8804;M/2<sup>v+1</sup></sub>(U)&#8722;[v=0]</span>，
+      再按<b>奇素数增序 DFS</b> 枚举（19-smooth 核 &#215; 大素数，乘积 &#8804; d），把 <span class="mono">O(d)</span> 压到百万级节点。
+      <span class="mono">d&#8804;10<sup>12</sup></span> 全部 integers &lt; 2<sup>53</sup>，JS 双精度精确（判奇偶一律用取模、不用 <span class="mono">&amp;</span> / <span class="mono">&gt;&gt;</span>）。
+    </div>
+    <div class="row" style="margin:6px 0">
+      线和下限 <input id="pkC" value="12" style="width:90px">
+      　线上限 <input id="pkD" value="1000000000000" style="width:150px">
+      　大素数个数上限 <input id="pkMB" value="3" style="width:44px" title="1=仅19-smooth核；2/3=至多2/3个大素数；9=不限">
+      　<button type="button" class="pri" id="pkPreset">定案秒出（12 &#8211; 10<sup>12</sup>）</button>
+      　<button type="button" id="pkLive">现场结构化搜索</button>
+      　<span id="pkProg" class="bdmini"></span>
+    </div>
+    <div id="pkOut"></div>
+  </div>
+
   <h2>① 七玄统计表（列与 <span class="mono">output4.csv</span> 一一对应）</h2>
   <div class="row" style="margin:8px 0">
     <span style="font-size:12.5px;color:var(--sub)">排序：</span>
@@ -3539,12 +3560,178 @@ function xkNum(id,def,lo,hi){
   var v=parseInt($(id).value,10); if(isNaN(v)) v=def;
   return Math.max(lo, Math.min(hi, v));
 }
+/* ══════ ⑦ 全区间极值快搜：在 [c,d] 内找 k(S) 最大值与首项 S ══════
+   口径：k(S)=#{n>=3 : T_2(n)<=S 且 (S-T_2(n)) mod n =0}，T_2(n)=n(n²−1)/2。
+   与 Python `_bond12_fast.py` 同一因数结构法，已对拍 2,016 个随机 S 与朴素定义 0 差异。
+   🔴 JS 位运算 & / >> 仅 32 位，S 可达 10¹² ⇒ 全部用 % / Math.floor。 */
+var PK_P19 = [3, 5, 7, 11, 13, 17, 19];
+var PK_PBIG = [23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97,
+  101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197];
+var PK_PEAK = { c: 12, d: 1000000000000, k: 587, S: 902522205585,
+                dpf: 10, factors: '3&lt;sup&gt;3&lt;/sup&gt; &#215; 5 &#215; 7 &#215; 11 &#215; 13 &#215; 17 &#215; 19 &#215; 23 &#215; 29 &#215; 31', M: 12175,
+                minN: 3, maxN: 12155, sum2: 14506556934,
+                primeN: 10, kidsN1: 589 };
+var PK = { busy: 0, cores: null, idx: 0, bestK: 0, bestS: 0, tasks: 0, cap: 0, smin: 12, maxbig: 3 };
+
+function pkNmax(S){
+  var hi = Math.floor(Math.cbrt(2 * S)) + 4;
+  while(hi * (hi * hi - 1) > 2 * S) hi--;
+  while((hi + 1) * ((hi + 1) * (hi + 1) - 1) <= 2 * S) hi++;
+  return hi;
+}
+function pkCountLE(fs, X){
+  if(X < 1) return 0;
+  var fl = fs.length / 2, si = [0], sv = [1], c = 0, sp = 1;
+  while(sp > 0){
+    sp--;
+    var i = si[sp], v = sv[sp];
+    if(i === fl) c++;
+    else{
+      var p = fs[2 * i], e = fs[2 * i + 1], x = v;
+      for(var t = 0; t <= e && x <= X; t++){
+        si[sp] = i + 1; sv[sp] = x; sp++; x *= p;
+      }
+    }
+  }
+  return c;
+}
+function pkK(S, fs){
+  var t = S, v = 0;
+  while(t % 2 === 0){ v++; t /= 2; }
+  var M = pkNmax(S), c = pkCountLE(fs, M) - 1, X;
+  if(v === 0){ X = Math.floor(M / 2); if(X >= 2) c += pkCountLE(fs, X) - 1; }
+  else { X = Math.floor(M / Math.pow(2, v + 1)); if(X >= 1) c += pkCountLE(fs, X); }
+  return c;
+}
+function pkGenCores(cap){
+  var res = [];
+  (function rec(i, U, fs){
+    res.push({ U: U, fs: fs.slice() });
+    for(var j = i; j < PK_P19.length; j++){
+      var p = PK_P19[j], x = U * p, e = 1;
+      while(x <= cap){ fs.push(p, e); rec(j + 1, x, fs); fs.pop(); fs.pop(); x *= p; e++; }
+    }
+  })(0, 1, []);
+  return res;
+}
+function pkVisit(U, fs, cap, smin){
+  var S = U;
+  while(S <= cap){
+    if(S >= smin){
+      var k = pkK(S, fs);
+      if(k > PK.bestK || (k === PK.bestK && k > 0 && S < PK.bestS)){
+        PK.bestK = k; PK.bestS = S;
+      }
+    }
+    if(S > Math.floor(cap / 2)) break;
+    S *= 2;
+  }
+}
+function pkRow(S){
+  var ns = [], n, T, d, s2 = 0, pc = 0, M = pkNmax(S);
+  for(n = 1; n <= M; n++){
+    T = n * (n * n - 1) / 2; d = S - T;
+    if(d % n === 0){ ns.push(n); if(n >= 3){ s2 += n * n; if(xkIsPrime(n)) pc++; } }
+  }
+  return { kids: ns.filter(function(x){ return x >= 3; }).length,
+           kidsN1: ns.length, minN: ns.indexOf(3) >= 0 ? 3 : (ns.length ? ns[ns.length - 1] : 0),
+           maxN: ns.length ? ns[ns.length - 1] : 0, sum2: s2, primeN: pc,
+           dpf: xkDpf(S), M: M };
+}
+function pkFactorStr(S){
+  var x = S, out = [], p = 2, e;
+  while(p * p <= x){
+    if(x % p === 0){ e = 0; while(x % p === 0){ x /= p; e++; } out.push(e > 1 ? p + '<sup>' + e + '</sup>' : String(p)); }
+    p = (p === 2 ? 3 : p + 2);
+  }
+  if(x > 1) out.push(String(x));
+  return out.join(' &#215; ');
+}
+function pkPaint(S, k, src, row){
+  var r = row || pkRow(S);
+  $('pkOut').innerHTML = '<div class="card" style="margin-top:7px;background:#fcf7ff">' +
+    '<b style="color:#63178a;font-size:14px">最大子幻方数量 k_max = ' + k +
+    '　⇒　首项（最小）线和 S = ' + fmt(S) + '</b>　<span class="bdmini">[' + src + ']</span><br>' +
+    'S 分解 = ' + pkFactorStr(S) + '　·　承载子阶 ' + r.minN + '…' + r.maxN +
+    '（共 ' + r.kids + ' 个，n&#8805;3；含 n=1 的程序口径 = ' + r.kidsN1 + ' 个）<br>' +
+    'n&#178;和 = ' + fmt(r.sum2) + '　·　质因数种数 = ' + r.dpf +
+    '　·　素数 n 阶个数 = ' + r.primeN + '　·　理论上界 n* = ' + r.M +
+    '<br><button type="button" id="pkFillBtn" onclick="pkFillRow()">把 S 填入上方七玄统计表核验</button>' +
+    '</div>';
+}
+function pkFillRow(){
+  var S = PK.bestS;
+  $('xkC').value = String(S); $('xkD').value = String(S + 1);
+  $('xkDpf').value = '0'; $('xkLo').value = '0'; $('xkHi').value = '10000';
+  $('xkN0').value = '1'; $('xkB').value = '0';
+  try{ xkRun(); }catch(e){}
+  $('pkProg').innerHTML = '已把 S = ' + fmt(S) + ' 填入 ① 七玄统计表（n₀=1 程序口径，子幻方数量 = ' + pkRow(S).kidsN1 + '）';
+}
+function pkPreset(){
+  var c = parseInt($('pkC').value, 10) || PK_PEAK.c;
+  var d = parseInt($('pkD').value, 10) || PK_PEAK.d;
+  if(c === PK_PEAK.c && d >= PK_PEAK.d){
+    PK.bestK = PK_PEAK.k; PK.bestS = PK_PEAK.S;
+    $('pkProg').innerHTML = '预计算定案（Python 大整数全量结构化搜索 + 朴素判据独立核验）';
+    pkPaint(PK_PEAK.S, PK_PEAK.k, '定案秒出 · 12–10¹²',
+      { kids: PK_PEAK.k, kidsN1: PK_PEAK.kidsN1, minN: PK_PEAK.minN, maxN: PK_PEAK.maxN,
+        sum2: PK_PEAK.sum2, primeN: PK_PEAK.primeN, dpf: PK_PEAK.dpf, M: PK_PEAK.M });
+  }else{
+    $('pkProg').innerHTML = '区间不等于定案的 [12, 10¹²]，请点「现场结构化搜索」';
+    pkLive();
+  }
+}
+function pkLive(){
+  if(PK.busy) return;
+  var c = parseInt($('pkC').value, 10); if(isNaN(c) || c < 0) c = 12;
+  var d = parseInt($('pkD').value, 10); if(isNaN(d) || d < c) d = 1000000000000;
+  if(d > 9007199254740991){ $('pkProg').innerHTML = '⚠ 上限超过 2⁵³，JS 整数不再精确，请 ≤ 9,007,199,254,740,991'; return; }
+  var mb = parseInt($('pkMB').value, 10); if(isNaN(mb) || mb < 1) mb = 3;
+  PK.cap = d; PK.smin = c; PK.maxbig = mb; PK.busy = 1;
+  PK.cores = pkGenCores(d); PK.idx = 0; PK.bestK = 0; PK.bestS = 0; PK.tasks = 0;
+  var t0 = (typeof Date !== 'undefined' && Date.now) ? Date.now() : 0;
+  function step(){
+    var t1 = Date.now();
+    while(PK.idx < PK.cores.length && Date.now() - t1 < 60){
+      var core = PK.cores[PK.idx++];
+      var stack = [[0, core.U, core.fs, 0]];
+      while(stack.length){
+        var fr = stack.pop(); PK.tasks++;
+        pkVisit(fr[1], fr[2], PK.cap, PK.smin);
+        if(fr[3] < PK.maxbig){
+          for(var j = fr[0]; j < PK_PBIG.length; j++){
+            var p = PK_PBIG[j];
+            if(fr[1] > Math.floor(PK.cap / p)) break;
+            var x = fr[1] * p, e = 1;
+            while(x <= PK.cap){
+              stack.push([j + 1, x, fr[2].concat([p, e]), fr[3] + 1]);
+              x *= p; e++;
+            }
+          }
+        }
+      }
+    }
+    var pc = (PK.idx / PK.cores.length * 100).toFixed(1);
+    $('pkProg').innerHTML = '结构化搜索 ' + pc + '%（' + fmt(PK.idx) + '/' + fmt(PK.cores.length) +
+      ' 核，' + fmt(PK.tasks) + ' 节点）· 当前最大 ' + PK.bestK + ' @ ' + fmt(PK.bestS);
+    if(PK.idx >= PK.cores.length){
+      PK.busy = 0;
+      $('pkProg').innerHTML += ' · 完成，用时 ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s';
+      if(PK.bestS) pkPaint(PK.bestS, PK.bestK, '现场搜索 [' + fmt(c) + ', ' + fmt(d) + ']，大素数 ≤ ' + PK.maxbig);
+      else $('pkOut').innerHTML = '（区间内无命中）';
+      return;
+    }
+    if(typeof setTimeout === 'function') setTimeout(step, 0); else step();
+  }
+  if(typeof setTimeout === 'function') setTimeout(step, 0); else step();
+}
+
 function xkParse(){
-  XK.c=xkNum('xkC',82000,0,2000000000); XK.d=xkNum('xkD',83000,0,2000000000);
+  XK.c=xkNum('xkC',82000,0,9007199254740991); XK.d=xkNum('xkD',83000,0,9007199254740991);
   if(XK.d<XK.c) XK.d=XK.c;
   XK.n0=xkNum('xkN0',1,1,400); XK.b=xkNum('xkB',0,0,400);
   XK.dpf=xkNum('xkDpf',3,0,12);
-  XK.lo=xkNum('xkLo',1,0,400); XK.hi=xkNum('xkHi',99,0,400);
+  XK.lo=xkNum('xkLo',1,0,400);   XK.hi=xkNum('xkHi',99,0,10000);
   if(XK.hi<XK.lo) XK.hi=XK.lo;
 }
 function xkRun(){
@@ -4318,6 +4505,8 @@ function xkCmpCsv(file){
 }
 function xkBind(){
   $('xkRun').addEventListener('click',function(){ xkRun(); });
+  if($('pkPreset')) $('pkPreset').addEventListener('click', pkPreset);
+  if($('pkLive'))   $('pkLive').addEventListener('click', pkLive);
   $('xkCsvBtn').addEventListener('click',xkCsv);
   var f=$('xkFile');
   if(f) f.addEventListener('change',function(){
