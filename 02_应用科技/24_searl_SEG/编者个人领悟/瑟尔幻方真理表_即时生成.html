@@ -829,9 +829,10 @@ n 为偶数 :  S ≡ n/2  (mod n)</pre>
     <div class="row" style="margin:6px 0">
       线和下限 <input id="pkC" value="12" style="width:90px">
       　线上限 <input id="pkD" value="1000000000000" style="width:150px">
-      　大素数个数上限 <input id="pkMB" value="3" style="width:44px" title="1=仅19-smooth核；2/3=至多2/3个大素数；9=不限">
       　<button type="button" class="pri" id="pkPreset">定案秒出（12 &#8211; 10<sup>12</sup>）</button>
-      　<button type="button" id="pkLive">现场结构化搜索</button>
+      　<a id="pkLive" href="子幻方数量_Ns_前24最小线和字典_12到1e18.txt" target="_blank" rel="noopener"
+         style="display:inline-block;border:1px solid #cfc6d8;background:#fff;border-radius:7px;padding:6px 12px;font:13px inherit;color:#333;text-decoration:none"
+         title="打开已生成的 12≤S≤10¹⁸、每个 N(s)≥8 前 24 条最小线和字典（txt）">打开 1e18 前24最小线和字典（txt）</a>
       　<span id="pkProg" class="bdmini"></span>
     </div>
     <div id="pkOut"></div>
@@ -3686,55 +3687,9 @@ function pkPreset(){
       { kids: PK_PEAK.k, kidsN1: PK_PEAK.kidsN1, minN: PK_PEAK.minN, maxN: PK_PEAK.maxN,
         sum2: PK_PEAK.sum2, primeN: PK_PEAK.primeN, dpf: PK_PEAK.dpf, M: PK_PEAK.M });
   }else{
-    $('pkProg').innerHTML = '区间不等于定案的 [12, 10¹²]，请点「现场结构化搜索」';
-    pkLive();
+    $('pkProg').innerHTML = '区间不等于定案的 [12, 10¹²]，请打开上方 1e18 字典（txt）查表';
   }
 }
-function pkLive(){
-  if(PK.busy) return;
-  var c = parseInt($('pkC').value, 10); if(isNaN(c) || c < 0) c = 12;
-  var d = parseInt($('pkD').value, 10); if(isNaN(d) || d < c) d = 1000000000000;
-  if(d > 9007199254740991){ $('pkProg').innerHTML = '⚠ 上限超过 2⁵³，JS 整数不再精确，请 ≤ 9,007,199,254,740,991'; return; }
-  var mb = parseInt($('pkMB').value, 10); if(isNaN(mb) || mb < 1) mb = 3;
-  PK.cap = d; PK.smin = c; PK.maxbig = mb; PK.busy = 1;
-  PK.cores = pkGenCores(d); PK.idx = 0; PK.bestK = 0; PK.bestS = 0; PK.tasks = 0;
-  var t0 = (typeof Date !== 'undefined' && Date.now) ? Date.now() : 0;
-  function step(){
-    var t1 = Date.now();
-    while(PK.idx < PK.cores.length && Date.now() - t1 < 60){
-      var core = PK.cores[PK.idx++];
-      var stack = [[0, core.U, core.fs, 0]];
-      while(stack.length){
-        var fr = stack.pop(); PK.tasks++;
-        pkVisit(fr[1], fr[2], PK.cap, PK.smin);
-        if(fr[3] < PK.maxbig){
-          for(var j = fr[0]; j < PK_PBIG.length; j++){
-            var p = PK_PBIG[j];
-            if(fr[1] > Math.floor(PK.cap / p)) break;
-            var x = fr[1] * p, e = 1;
-            while(x <= PK.cap){
-              stack.push([j + 1, x, fr[2].concat([p, e]), fr[3] + 1]);
-              x *= p; e++;
-            }
-          }
-        }
-      }
-    }
-    var pc = (PK.idx / PK.cores.length * 100).toFixed(1);
-    $('pkProg').innerHTML = '结构化搜索 ' + pc + '%（' + fmt(PK.idx) + '/' + fmt(PK.cores.length) +
-      ' 核，' + fmt(PK.tasks) + ' 节点）· 当前最大 ' + PK.bestK + ' @ ' + fmt(PK.bestS);
-    if(PK.idx >= PK.cores.length){
-      PK.busy = 0;
-      $('pkProg').innerHTML += ' · 完成，用时 ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s';
-      if(PK.bestS) pkPaint(PK.bestS, PK.bestK, '现场搜索 [' + fmt(c) + ', ' + fmt(d) + ']，大素数 ≤ ' + PK.maxbig);
-      else $('pkOut').innerHTML = '（区间内无命中）';
-      return;
-    }
-    if(typeof setTimeout === 'function') setTimeout(step, 0); else step();
-  }
-  if(typeof setTimeout === 'function') setTimeout(step, 0); else step();
-}
-
 function xkParse(){
   XK.c=xkNum('xkC',82000,0,9007199254740991); XK.d=xkNum('xkD',83000,0,9007199254740991);
   if(XK.d<XK.c) XK.d=XK.c;
@@ -4538,7 +4493,6 @@ function xkCmpCsv(file){
 function xkBind(){
   $('xkRun').addEventListener('click',function(){ xkRun(); });
   if($('pkPreset')) $('pkPreset').addEventListener('click', pkPreset);
-  if($('pkLive'))   $('pkLive').addEventListener('click', pkLive);
   $('xkCsvBtn').addEventListener('click',xkCsv);
   var f=$('xkFile');
   if(f) f.addEventListener('change',function(){
