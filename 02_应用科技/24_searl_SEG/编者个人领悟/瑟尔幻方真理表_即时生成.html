@@ -774,7 +774,7 @@ n 为偶数 :  S ≡ n/2  (mod n)</pre>
     <b>⑤ 规律核验</b> ← <span class="mono">更多玄机.txt</span>：把文中五条论断逐条用本页现算结果对照（对的确认，错的点出来）。<br><br>
     <b>⚠ 口径差异（很重要）</b>：这三个程序都让 n <b>从 1 开始数</b>。n = 1 时 L = S + 1 <b>恒为整数</b>，
     所以程序口径下<b>每个 S 都含 n = 1</b>、最小子阶 n 恒为 1。而本页 ② ③ ⑤ ⑥ 用的是「阶数下限 a = 3」。
-    本节默认按<b>程序口径 n₀ = 1</b>（这样才与那两份 csv / 那份 xlsx 逐格对得上），可在参数浮窗里改。
+    本节默认按<b>程序口径 n₀ = 1</b>（这样才与那两份 csv / 那份 xlsx 逐格对得上）；① 表上方新增「<b>最小子阶 n₀</b>」下拉，可一键切到 <b>3</b>（与 ⑨ bonding、全区间极值快搜同口径，<b>最大子阶不限</b>），浮窗 <span class="mono">#xkN0</span> 与之双向同步。
     </span>
   </div>
 
@@ -838,6 +838,15 @@ n 为偶数 :  S ≡ n/2  (mod n)</pre>
   </div>
 
   <h2>① 七玄统计表（列与 <span class="mono">output4.csv</span> 一一对应）</h2>
+  <div class="row" style="margin:8px 0">
+    <span style="font-size:12.5px;color:var(--sub)">最小子阶 n₀：</span>
+    <select id="xkN0Top" title="一键切换最小子阶 n₀；3 = 与 ⑨ bonding / 全区间极值快搜同口径（阶数上限 b=0，最大子阶不限），1 = output4.csv 程序口径"
+      style="padding:5px 7px;border:1px solid #d9c6e8;border-radius:6px;font:13px inherit;background:#fff">
+      <option value="3">3（bonding 口径 · 最大子阶不限）</option>
+      <option value="1" selected>1（程序口径 · output4.csv）</option>
+    </select>
+    <span style="font-size:12px;color:var(--sub);margin-left:8px">选 3 后与参数浮窗 <span class="mono">#xkN0</span> / <span class="mono">#xkB=0</span> 双向同步；最大子阶不设上限</span>
+  </div>
   <div class="row" style="margin:8px 0">
     <span style="font-size:12.5px;color:var(--sub)">排序：</span>
     <select id="xkSort" style="padding:5px 7px;border:1px solid #d9c6e8;border-radius:6px;font:13px inherit;background:#fff">
@@ -3663,9 +3672,9 @@ function pkFillRow(){
   var S = PK.bestS;
   $('xkC').value = String(S); $('xkD').value = String(S + 1);
   $('xkDpf').value = '0'; $('xkLo').value = '0'; $('xkHi').value = '10000';
-  $('xkN0').value = '1'; $('xkB').value = '0';
+  $('xkN0').value = '3'; if($('xkN0Top')) $('xkN0Top').value = '3'; $('xkB').value = '0';
   try{ xkRun(); }catch(e){}
-  $('pkProg').innerHTML = '已把 S = ' + fmt(S) + ' 填入 ① 七玄统计表（n₀=1 程序口径，子幻方数量 = ' + pkRow(S).kidsN1 + '）';
+  $('pkProg').innerHTML = '已把 S = ' + fmt(S) + ' 填入 ① 七玄统计表（n₀=3、最大子阶不限，子幻方数量 = ' + pkRow(S).kids + '）';
 }
 function pkPreset(){
   var c = parseInt($('pkC').value, 10) || PK_PEAK.c;
@@ -4526,6 +4535,16 @@ function xkBind(){
   }
   var srt=$('xkSort');
   if(srt) srt.addEventListener('change',xkSortFromSelect);
+  /* 表头上方「最小子阶 n₀」快捷切换 ↔ 参数浮窗 #xkN0 双向同步 */
+  var n0top = $('xkN0Top');
+  if(n0top) n0top.addEventListener('change', function(){
+    var v = parseInt(this.value, 10) || 1;
+    if($('xkN0')) $('xkN0').value = String(v);
+    xkRun();
+  });
+  if($('xkN0')) $('xkN0').addEventListener('change', function(){
+    if(n0top) n0top.value = this.value;
+  });
   var all=$('xkAll');
   if(all) all.addEventListener('change',function(){ XK.showAll=!!this.checked; xkPaint(); });
   /* 列头排序的兜底通道：除列头自带的 onclick，再挂一层事件委托（个别环境内联 handler 可能被 CSP 拦） */
