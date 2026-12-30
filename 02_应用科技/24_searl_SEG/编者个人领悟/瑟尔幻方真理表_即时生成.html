@@ -1969,7 +1969,7 @@ n 为偶数 :  S ≡ n/2  (mod n)</pre>
     <button type="button" class="pri" id="facTaliBtn" style="background:#a2211c;border-color:#a2211c">一键生成数字能量同心圆符咒 →</button>
     <span id="facInterInfo" style="font-size:12px;color:var(--sub);margin-left:10px"></span>
   </div>
-  <style>td[data-fac-s]{cursor:pointer}td[data-fac-s]:hover{background:#fff3d6}td[data-fac-s].fac-playing{background:#ffe0b2;font-weight:700}</style>
+  <style>td[data-fac-s]{cursor:pointer}td[data-fac-s]:hover{background:#fff3d6}td[data-fac-s].fac-playing{background:#ffe0b2;font-weight:700}td[data-fac-s].fac-anchor{outline:2px solid #a2211c;outline-offset:-2px}</style>
   <div class="facbar" id="facAudioBar" style="gap:10px;flex-wrap:wrap;align-items:center">
     <b style="color:#7d3020">♪ 线和质因数复合音频</b>
     <label>干涉叠加 <select id="facAudioMode" title="选择因数谐波的干涉叠加模式">
@@ -1982,6 +1982,8 @@ n 为偶数 :  S ≡ n/2  (mod n)</pre>
     <label>循环周期 <input id="facAudioPeriod" type="number" value="1" min="0.2" max="8" step="0.1" style="width:60px"> 秒</label>
     <label>音量 <input id="facAudioVol" type="range" min="0" max="100" value="35" style="width:90px"></label>
     <button type="button" id="facAudioStop">停止</button>
+    <button type="button" id="facSeqPlay" title="从初次点击的线和开始，按当前表的排序顺序逐首播放">▶ 顺序连播</button>
+    <label>每首 <input id="facSeqDur" type="number" value="3" min="0.1" max="30" step="0.1" style="width:56px"> 秒</label>
     <span id="facAudioInfo" style="color:var(--sub)">双击下方任一「线和 S」单元格循环播放（S 的质因数分解生成全部因数谐波）</span>
   </div>
   <div class="vscroll" style="max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:8px">
@@ -11455,7 +11457,7 @@ function facInterCharts(rows){
   });
 })();
 /* ⑬ 复合音频：双击线和 S → 质因数分解全部因数 → 谐波干涉叠加循环播放 */
-var FAC_AUDIO={ctx:null,src:null,gain:null,s:null,mode:'equal',T:1,last:null};
+var FAC_AUDIO={ctx:null,src:null,gain:null,s:null,anchor:null,mode:'equal',T:1,last:null};
 var FAC_AUDIO_MODES={
   equal:'等幅同相 · Σ sin(2π·d·u)',
   log:'低频加权 · Σ sin(2π·d·u)/ln(d+1)',
@@ -11488,6 +11490,8 @@ function facAudioRenderBuffer(ctx,s,T,mode){
   var sr=ctx.sampleRate, N=Math.max(1024,Math.round(sr*T));
   var maxD=Math.floor(sr*0.5*T)-1;
   var ds=facAudioDivisors(r,maxD);
+  var MAX_TERMS=64;   /* 合成预算：低频优先，避免大 S 数万因数导致 O(τ·N) 卡顿 */
+  if(ds.length>MAX_TERMS) ds=ds.slice(0,MAX_TERMS);
   var tau=1, q;
   for(q=0;q<r.fs.length;q++) tau*=(r.fs[q][1]+1);
   var buf=ctx.createBuffer(1,N,sr), ch=buf.getChannelData(0);
@@ -11513,10 +11517,13 @@ function facAudioRenderBuffer(ctx,s,T,mode){
           sr:sr,N:N,T:T,peak:peak*scale,rms:Math.sqrt(sq/N)*scale};
 }
 function facAudioMark(s){
-  var tds=document.querySelectorAll('#tab-fac td[data-fac-s]');
+  var tds=document.querySelectorAll('#tab-fac td[data-fac-s]'), anc=FAC_AUDIO.anchor;
   for(var i=0;i<tds.length;i++){
-    if(s && tds[i].getAttribute('data-fac-s')===s) tds[i].className+=' fac-playing';
-    else tds[i].className=(tds[i].className||'').replace(/\s*fac-playing/g,'');
+    var v=tds[i].getAttribute('data-fac-s');
+    var c=(tds[i].className||'').replace(/\s*(fac-playing|fac-anchor)/g,'');
+    if(s && v===s) c+=' fac-playing';
+    if(anc && v===anc) c+=' fac-anchor';
+    tds[i].className=c.replace(/^\s+|\s+$/g,'');
   }
 }
 function facAudioStop(){
@@ -11553,22 +11560,100 @@ function facAudioPlay(s,force){
                   T:T,sr:res.sr,N:res.N,peak:res.peak,rms:res.rms,playing:true,
                   divisors:res.divisors,firstSamples:Array.prototype.slice.call(res.buf.getChannelData(0),0,64)};
   window.__facAudio=FAC_AUDIO;
-  if(info) info.textContent='♪ S='+s+' · 因数 '+res.tau+' 个（可听 '+res.used+'，超 Nyquist 略去 '+res.skipped+'）· '+
+  if(info) info.textContent='♪ S='+s+' · 因数 '+res.tau+' 个（叠加 '+res.used+' 项低频，超 Nyquist/高频截断 '+res.skipped+'）· '+
     FAC_AUDIO_MODES[mode]+' · 周期 '+T.toFixed(1)+'s 循环 · 「停止」或再双击同一 S 停止';
   facAudioMark(s);
 }
+/* ⑬ 顺序连播：以初次点击的线和为起点，按当前表排序顺序逐首播放，每首 n 秒 */
+var FAC_SEQ={on:false,order:[],pos:0,timer:null,dur:3};
+function facSeqList(){
+  var out=[], tds=document.querySelectorAll('#facInterTB td[data-fac-s]'), i, s;
+  for(i=0;i<tds.length;i++){ s=tds[i].getAttribute('data-fac-s'); if(s) out.push(s); }
+  if(!out.length){
+    tds=document.querySelectorAll('#tab-fac td[data-fac-s]');
+    for(i=0;i<tds.length;i++){ s=tds[i].getAttribute('data-fac-s'); if(s) out.push(s); }
+  }
+  return out;
+}
+function facSeqDur(){
+  var el=document.getElementById('facSeqDur'), v=el?parseFloat(el.value):NaN;
+  return (isFinite(v)&&v>=0.1&&v<=30)?v:3;
+}
+function facSeqBtn(){
+  var b=document.getElementById('facSeqPlay');
+  if(b) b.textContent=FAC_SEQ.on?'停止连播':'▶ 顺序连播';
+}
+function facSeqStop(){
+  if(FAC_SEQ.timer){clearTimeout(FAC_SEQ.timer);FAC_SEQ.timer=null;}
+  FAC_SEQ.on=false; FAC_SEQ.order=[]; FAC_SEQ.pos=0;
+  facSeqBtn();
+}
+function facAllStop(){ facSeqStop(); facAudioStop(); }
+function facSeqStep(){
+  if(!FAC_SEQ.on) return;
+  var order=FAC_SEQ.order, k=FAC_SEQ.pos, info=document.getElementById('facAudioInfo');
+  if(k>=order.length){
+    var n=order.length, anchor=FAC_AUDIO.anchor;
+    facSeqStop(); facAudioStop();
+    if(info) info.textContent='顺序连播完成 · 共 '+n+' 首（起点 S='+anchor+'）· 点击「顺序连播」可再次播放';
+    return;
+  }
+  var t0=Date.now(), s=order[k], dur=facSeqDur();
+  FAC_SEQ.dur=dur;
+  facAudioPlay(s,true);
+  if(info) info.textContent='♪ 顺序连播 '+(k+1)+'/'+order.length+'（起点 S='+FAC_AUDIO.anchor+' · 每首 '+dur+'s）· S='+s+
+    ' · 因数 '+FAC_AUDIO.last.tau+' 个 · '+FAC_AUDIO_MODES[FAC_AUDIO.mode]+' · 周期 '+FAC_AUDIO.T.toFixed(1)+'s';
+  FAC_SEQ.pos=k+1;
+  var delay=Math.max(20,dur*1000-(Date.now()-t0));  /* 补偿波形合成耗时，保持每首严格 n 秒节奏 */
+  FAC_SEQ.timer=setTimeout(facSeqStep,delay);
+}
+function facSeqStart(){
+  facSeqStop();
+  var list=facSeqList(), info=document.getElementById('facAudioInfo');
+  if(!list.length){ if(info) info.textContent='当前排序下无线和 S 可连播'; return; }
+  var anchor=FAC_AUDIO.anchor||FAC_AUDIO.s||list[0];
+  FAC_AUDIO.anchor=anchor;
+  var idx=list.indexOf(anchor); if(idx<0) idx=0;
+  FAC_SEQ.on=true;
+  FAC_SEQ.order=list.slice(idx).concat(list.slice(0,idx));
+  FAC_SEQ.pos=0; FAC_SEQ.dur=facSeqDur();
+  facSeqBtn(); facSeqStep();
+}
+function facSeqRestartCurrent(){
+  if(!FAC_SEQ.on||!FAC_AUDIO.s) return false;
+  if(FAC_SEQ.timer){clearTimeout(FAC_SEQ.timer);FAC_SEQ.timer=null;}
+  facAudioPlay(FAC_AUDIO.s,true);
+  FAC_SEQ.timer=setTimeout(facSeqStep,facSeqDur()*1000);
+  return true;
+}
 function facAudioBind(){
   var tab=document.getElementById('tab-fac'); if(!tab) return;
-  tab.addEventListener('dblclick',function(e){
+  function cell(e){
     var td=e.target;
     while(td && td!==tab && !(td.tagName==='TD' && td.hasAttribute('data-fac-s'))) td=td.parentNode;
-    if(td && td!==tab && td.hasAttribute('data-fac-s')) facAudioPlay(td.getAttribute('data-fac-s'));
+    return (td && td!==tab && td.hasAttribute('data-fac-s')) ? td : null;
+  }
+  tab.addEventListener('click',function(e){
+    var td=cell(e);
+    if(td){ FAC_AUDIO.anchor=td.getAttribute('data-fac-s'); facAudioMark(FAC_AUDIO.s); }
   });
-  var st=document.getElementById('facAudioStop'); if(st) st.addEventListener('click',facAudioStop);
+  tab.addEventListener('dblclick',function(e){
+    var td=cell(e);
+    if(td){
+      var s=td.getAttribute('data-fac-s');
+      FAC_AUDIO.anchor=s;
+      if(FAC_SEQ.on) facSeqStop();
+      facAudioPlay(s);
+    }
+  });
+  var st=document.getElementById('facAudioStop'); if(st) st.addEventListener('click',facAllStop);
+  var sp=document.getElementById('facSeqPlay'); if(sp) sp.addEventListener('click',function(){ if(FAC_SEQ.on){facSeqStop();facAudioStop();} else facSeqStart(); });
+  var sd=document.getElementById('facSeqDur');
+  if(sd) sd.addEventListener('change',function(){ if(FAC_SEQ.on&&FAC_SEQ.timer){clearTimeout(FAC_SEQ.timer);FAC_SEQ.timer=setTimeout(facSeqStep,facSeqDur()*1000);} });
   var m=document.getElementById('facAudioMode');
-  if(m) m.addEventListener('change',function(){ if(FAC_AUDIO.s){ var s=FAC_AUDIO.s; facAudioPlay(s,true); } });
+  if(m) m.addEventListener('change',function(){ if(facSeqRestartCurrent())return; if(FAC_AUDIO.s){ var s=FAC_AUDIO.s; facAudioPlay(s,true); } });
   var p=document.getElementById('facAudioPeriod');
-  if(p) p.addEventListener('change',function(){ if(FAC_AUDIO.s){ var s=FAC_AUDIO.s; facAudioPlay(s,true); } });
+  if(p) p.addEventListener('change',function(){ if(facSeqRestartCurrent())return; if(FAC_AUDIO.s){ var s=FAC_AUDIO.s; facAudioPlay(s,true); } });
 }
 function facBind(){
   var ths=document.querySelectorAll('#facT th[data-fk]');
