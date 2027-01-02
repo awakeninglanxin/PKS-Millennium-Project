@@ -258,8 +258,8 @@ input[type=checkbox]{accent-color:var(--acc);width:14px;height:14px;cursor:point
       <p class="note" style="margin-top:2px">★ 下面这三个量就是全站的<b>统一模型</b>。<b>改它们，四张动态图一起变</b>；
         ② ③ ④ 的对应参数会自动跟着算出来（不锁定时也能单独改）。</p>
       <div class="grow"><span class="nm">n 定子/滚筒整数比</span>
-        <input type="range" id="sUn" min="1" max="24" step="1">
-        <input type="number" id="vUn" min="1" max="24" step="1"></div>
+        <input type="range" id="sUn" min="1" max="32" step="1">
+        <input type="number" id="vUn" min="1" max="32" step="1"></div>
       <div class="grow"><span class="nm">r 滚筒半径</span>
         <input type="range" id="sur" min="0.05" max="3" step="0.01">
         <input type="number" id="vur" min="0.05" max="3" step="0.01"></div>
@@ -354,8 +354,8 @@ input[type=checkbox]{accent-color:var(--acc);width:14px;height:14px;cursor:point
     <div class="card" id="cardV3">
       <h2>③ 等价构造参数</h2>
       <div class="grow"><span class="nm">n 定子倍率 <b style="color:#7fd1a8">＝①的 n</b></span>
-        <input type="range" id="sN" min="1" max="24" step="1">
-        <input type="number" id="vN" min="1" max="24" step="1"></div>
+        <input type="range" id="sN" min="1" max="32" step="1">
+        <input type="number" id="vN" min="1" max="32" step="1"></div>
       <div class="grow"><span class="nm">r 滚筒半径 <b style="color:#7fd1a8">＝①的 r</b></span>
         <input type="range" id="sR3" min="0.05" max="3" step="0.01">
         <input type="number" id="vR3" min="0.05" max="3" step="0.01"></div>
@@ -384,8 +384,8 @@ input[type=checkbox]{accent-color:var(--acc);width:14px;height:14px;cursor:point
     <div class="card" id="cardV4">
       <h2>④ 多滚筒参数 <span class="badge">＝ 第 ① 套系统的 n 个副本</span></h2>
       <div class="row" style="margin-top:2px">
-        <span class="nm">定子圈半径 R</span><b id="Rdisp4" style="color:#ff8a8a;font-family:Consolas,monospace">2.00</b>
-        <span class="nm">｜ 转子个数</span><b id="Ndisp4" style="color:#ffd479;font-family:Consolas,monospace">4</b>
+        <span class="nm">定子圈半径 R</span><b id="Rdisp4" style="color:#ff8a8a;font-family:Consolas,monospace">6.00</b>
+        <span class="nm">｜ 转子个数</span><b id="Ndisp4" style="color:#ffd479;font-family:Consolas,monospace">12</b>
         <span class="nm">｜ 转子半径</span><b id="rdisp4" style="color:#ffd479;font-family:Consolas,monospace">0.50</b>
         <span class="nm">（全部由 ① 派生）</span>
       </div>
@@ -399,7 +399,7 @@ input[type=checkbox]{accent-color:var(--acc);width:14px;height:14px;cursor:point
         </table>
       </div>
       <div class="row" style="margin-top:7px">
-        <button class="gg" data-p4="orig">原版四轮</button>
+        <button class="gg" data-p4="orig">原版角速（全 1）</button>
         <button class="gg" data-p4="std">全部标准外摆线</button>
         <button class="gg" data-p4="rev">交替反向</button>
         <button class="gg" data-p4="slow">慢速</button>
@@ -450,7 +450,8 @@ input[type=checkbox]{accent-color:var(--acc);width:14px;height:14px;cursor:point
         滚动条件 <code>ω_B = A/r</code> 是它与自由本轮的分水岭。<br><br>
         <b>③ 双生成</b>：取 <code>A = (n+1)r，B = −r，ω_B = n+1</code>，正好满足滚动条件，
         所以它既是「半径 r 的圆在半径 n r 外滚」，也是「半径 (n+1)r 的圆在半径 r 外滚」——同一条线两种生成。<br><br>
-        <b>④ 四滚筒</b>：第 i 轮取 <code>A = 开关，φ_A = iπ/2，B = 开关·r_i，ω_B = s_i·d_i</code>。
+        <b>④ 多滚筒（n = 统一模型的 n，默认 12）</b>：第 i 轮取 <code>A = 开关·(R+r)，φ_A = 2πi/n，B = 开关·ρ·r，ω_B = s_i·d_i</code>。
+        默认 s_i = n+1 ⇒ 每个转子都是同一条标准外摆线的时间平移（④ = ① 的 n 个副本）；
         大轮周期长（ω=1）、小轮周期短，正是原版说明里「大轮用小频率、小轮用高频率的正弦和」。
       </p>
     </div>

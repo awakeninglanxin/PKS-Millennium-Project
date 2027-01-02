@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root{--ink:#1b2230;--sub:#5a6475;--line:#dfe4ec;--bg:#f7f8fb;--card:#fff;--accent:#5b46b8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 26px 48px}
+h1{font-size:25px;margin:0 0 6px;letter-spacing:.3px}
+h2{font-size:16px;margin:22px 0 10px;color:var(--accent)}
+.sub{color:var(--sub);font-size:13px;margin:0 0 16px}
+.formula{background:#eef0fb;border-left:3px solid var(--accent);padding:10px 14px;border-radius:5px;font-family:"Cambria Math",Georgia,serif;font-size:15px;margin:10px 0 18px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+canvas{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:6px;background:#fff}
+.row{display:grid;grid-template-columns:1fr 140px 54px;gap:8px;align-items:center;margin:7px 0;font-size:13px}
+.row label{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row input[type=range]{width:100%;accent-color:var(--accent)}
+.row select{width:100%;padding:3px 5px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink)}
+.row .val{text-align:right;font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600}
+.chip{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:16px;padding:5px 12px;margin:3px 4px 3px 0;cursor:pointer;font-size:13px}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.note{font-size:12px;color:var(--sub);margin-top:8px;word-break:break-all}
+.tips{font-size:13px;color:var(--sub);margin:14px 0 0}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>__TITLE__</h1>
+<p class="sub">__SUB__</p>
+<div class="formula">__FORMULA__</div>
+<div class="grid">
+  <div class="card">
+    <canvas id="cvMain" width="900" height="600"></canvas>
+    <div class="bar" id="presets"></div>
+    <div class="bar">
+      <button class="chip" id="bPlay">播放</button>
+      <button class="chip" id="bLoop">循环：关</button>
+      <button class="chip" id="bReset">复位</button>
+      <button class="chip" id="bDark">底色：白</button>
+      <button class="chip" id="bWire">线框：关</button>
+      <span id="extraBar"></span>
+      <span class="note" id="animNote" style="margin:0 0 0 auto">动画进度 0%</span>
+    </div>
+    <div class="note">GIF 文件名：<span id="gifName"></span></div>
+  </div>
+  <div class="card">
+    <h2 style="margin-top:2px">参数</h2>
+    <div id="controls"></div>
+  </div>
+</div>
+<p class="tips">__TIPS__</p>
+</div>
+<script>
+/*__MINI3D__*/
+</script>
+<script>
+/*__GIFCODEC__*/
+</script>
+<script>
+/*__HELPERS__*/
+</script>
+<script>
+window.PAGE_SPEC = /*__SPEC__*/;
+</script>
+<script>
+/*__MATH__*/
+</script>
+<script>
+/*__FRAMEWORK__*/
+</script>
+<script>
+(function(){
+  var PG = window.__PG__;
+  var byId = function(id){return document.getElementById(id);};
+  byId('bPlay').onclick = function(){
+    PG.S.playing = !PG.S.playing;
+    if (PG.S.playing && PG.S.animT >= 1) PG.S.animT = 0;
+    byId('bPlay').textContent = PG.S.playing ? '暂停' : '播放';
+    byId('bPlay').classList.toggle('on', PG.S.playing);
+  };
+  byId('bLoop').onclick = function(){
+    PG.S.loop = !PG.S.loop;
+    byId('bLoop').textContent = '循环：' + (PG.S.loop ? '开' : '关');
+    byId('bLoop').classList.toggle('on', PG.S.loop);
+  };
+  byId('bReset').onclick = function(){ PG.resetAll(); byId('bPlay').textContent='播放'; byId('bPlay').classList.remove('on'); };
+  byId('bDark').onclick = function(){
+    PG.S.dark = !PG.S.dark;
+    byId('bDark').textContent = '底色：' + (PG.S.dark ? '深' : '白');
+    byId('bDark').classList.toggle('on', PG.S.dark);
+    PG.refreshAll();
+  };
+  byId('bWire').onclick = function(){
+    PG.S.wire = !PG.S.wire;
+    byId('bWire').textContent = '线框：' + (PG.S.wire ? '开' : '关');
+    byId('bWire').classList.toggle('on', PG.S.wire);
+    PG.refreshAll();
+  };
+  var origRefresh = PG.refreshAll;
+  PG.refreshAll = function(){ origRefresh(); var nm=byId('gifName'); if(nm) nm.textContent = PG.gifName(); };
+  PG.boot();
+})();
+</script>
+</body>
+</html>

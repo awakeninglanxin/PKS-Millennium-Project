@@ -1,0 +1,141 @@
+{
+ "nb": "圆环表面轨迹运动分量SpiralsAndHelices-author.nb",
+ "file": "圆环表面轨迹运动分量.html",
+ "doc": "圆环螺旋轨迹_网页版使用与原理说明.md",
+ "title": "螺旋与圆环面轨迹（Spirals and Helices）",
+ "zh": "圆环螺旋轨迹",
+ "en": "Spirals and Helices",
+ "sub": "Wolfram Demonstration《Spirals and Helices》复刻 · r(t)/z(t) 五种依赖组合",
+ "formula": "f(t)={r(t)cos(2πt), r(t)sin(2πt), z(t)}；r(t)∈{1,1+cr t,e^{cr t},sin(πt/n),1−R+R cos(2πct)}，z(t)∈{0,cz t,e^{cz t},−cos(πt/n),R sin(2πct)}",
+ "tips": "rdep/zdep 分别选 constant/linear/log/spherical/toroidal；cr、cz 速率，R 环半径，c 穿越/环绕比，n 圈数，t 当前时刻。",
+ "notes": "原版 rdep/zdep 五档 Switch 与平面/柱面/锥面/球面/环面底图逐项复刻；黄金基准用 NumPy 向量化独立验算。",
+ "desc": "由 r(t)、z(t) 五种依赖组合驱动的三维螺旋线与圆环面轨迹。",
+ "keys": "螺旋 圆环 轨迹 分量 环面 球面 锥面",
+ "tech": "纯 2D Canvas + 逐像素 z-buffer",
+ "mode": "3d",
+ "orbit": true,
+ "params": [
+  {
+   "id": "rdep",
+   "label": "r 依赖 0常/1线/2指/3球/4环",
+   "min": 0,
+   "max": 4,
+   "step": 1,
+   "def": 4,
+   "vary": true
+  },
+  {
+   "id": "zdep",
+   "label": "z 依赖 0常/1线/2指/3球/4环",
+   "min": 0,
+   "max": 4,
+   "step": 1,
+   "def": 4,
+   "vary": true
+  },
+  {
+   "id": "cr",
+   "label": "径向速率 cr",
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "def": 0.2,
+   "vary": true
+  },
+  {
+   "id": "cz",
+   "label": "z 速率 cz",
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "def": 0.2,
+   "vary": true
+  },
+  {
+   "id": "R",
+   "label": "环半径 R",
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "def": 0.3,
+   "vary": true
+  },
+  {
+   "id": "c",
+   "label": "穿越/环绕比 c",
+   "min": 0.0833,
+   "max": 12,
+   "step": 0.01,
+   "def": 1.618,
+   "vary": true
+  },
+  {
+   "id": "t",
+   "label": "时间 t",
+   "min": 0,
+   "max": 12,
+   "step": 0.05,
+   "def": 3,
+   "vary": true
+  },
+  {
+   "id": "n",
+   "label": "圈数 n",
+   "min": 1,
+   "max": 24,
+   "step": 1,
+   "def": 3,
+   "vary": true
+  }
+ ],
+ "presets": [
+  {
+   "name": "原版 环面 c=1.618",
+   "values": {
+    "rdep": 4,
+    "zdep": 4,
+    "R": 0.3,
+    "c": 1.618,
+    "t": 3,
+    "n": 3
+   }
+  },
+  {
+   "name": "球面 r=sin",
+   "values": {
+    "rdep": 3,
+    "zdep": 3,
+    "t": 6,
+    "n": 3
+   }
+  },
+  {
+   "name": "线性发散",
+   "values": {
+    "rdep": 1,
+    "zdep": 1,
+    "cr": 0.2,
+    "cz": 0.2,
+    "t": 4
+   }
+  }
+ ],
+ "gifGroups": [
+  {
+   "tag": "g_tor",
+   "state": {
+    "rdep": 4,
+    "zdep": 4,
+    "t": 3
+   }
+  },
+  {
+   "tag": "g_sph",
+   "state": {
+    "rdep": 3,
+    "zdep": 3,
+    "t": 6
+   }
+  }
+ ]
+}

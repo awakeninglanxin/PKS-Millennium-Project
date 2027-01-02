@@ -1,0 +1,104 @@
+{
+ "nb": "多个球并排的单摆运动PendulumWaves-author.nb",
+ "file": "多个球并排的单摆运动PendulumWaves.html",
+ "doc": "单摆波_网页版使用与原理说明.md",
+ "title": "多个球并排的单摆运动（Pendulum Waves）",
+ "zh": "单摆波",
+ "en": "Pendulum Waves",
+ "sub": "Wolfram Demonstration《Pendulum Waves》复刻 · 大振幅非线性单摆相位波",
+ "formula": "θ″=−(g/L) sinθ，g=980；周期 T_i=60/(50+nPend−i)；K(k)=∫₀^{π/2}dψ/√(1−k²sin²ψ)，k=sin(θ₀/2)，L_i=g T_i²/(512 K(k)²)",
+ "tips": "nPend∈[15,25]；tTime∈[0,60]（60 秒一个完整周期）；view 0 正面 / 1 侧面 / 2 俯视；θ₀ 初始角 10/20/30/60°。",
+ "notes": "原版用 EllipticF[θ₀/2,Csc[θ₀/2]²] 反解摆长并 NDSolve 数值积分；网页用 RK4 积分，黄金基准用 Simpson 积分定义 + 独立能量守恒校验。",
+ "desc": "15–25 个不同摆长的大振幅单摆，在 60 秒内形成行波、驻波与重聚。",
+ "keys": "单摆 波 摆长 相位 非线性 椭圆积分 周期",
+ "tech": "纯 2D Canvas + 逐像素 z-buffer",
+ "mode": "3d",
+ "orbit": false,
+ "params": [
+  {
+   "id": "nPend",
+   "label": "单摆数 n",
+   "min": 15,
+   "max": 25,
+   "step": 1,
+   "def": 15,
+   "vary": true
+  },
+  {
+   "id": "tTime",
+   "label": "时间 t (s)",
+   "min": 0,
+   "max": 60,
+   "step": 0.1,
+   "def": 30,
+   "vary": true
+  },
+  {
+   "id": "v",
+   "label": "视角 0前/1侧/2顶",
+   "min": 0,
+   "max": 2,
+   "step": 1,
+   "def": 0,
+   "vary": true
+  },
+  {
+   "id": "th0",
+   "label": "初始角 θ₀ (°)",
+   "min": 10,
+   "max": 60,
+   "step": 10,
+   "def": 20,
+   "vary": true
+  }
+ ],
+ "presets": [
+  {
+   "name": "原版 n=15 t=30 θ=20°",
+   "values": {
+    "nPend": 15,
+    "tTime": 30,
+    "v": 0,
+    "th0": 20
+   }
+  },
+  {
+   "name": "n=20 θ=30°",
+   "values": {
+    "nPend": 20,
+    "tTime": 45,
+    "v": 0,
+    "th0": 30
+   }
+  },
+  {
+   "name": "俯视 θ=60°",
+   "values": {
+    "nPend": 15,
+    "tTime": 20,
+    "v": 2,
+    "th0": 60
+   }
+  }
+ ],
+ "gifGroups": [
+  {
+   "tag": "g_15",
+   "state": {
+    "nPend": 15,
+    "tTime": 0,
+    "v": 0,
+    "th0": 20
+   }
+  },
+  {
+   "tag": "g_20",
+   "state": {
+    "nPend": 20,
+    "tTime": 0,
+    "v": 1,
+    "th0": 30
+   }
+  }
+ ]
+}

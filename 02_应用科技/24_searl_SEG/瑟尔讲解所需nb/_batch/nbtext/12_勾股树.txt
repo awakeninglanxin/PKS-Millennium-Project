@@ -1,0 +1,1993 @@
+(* Content-type: application/mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Mathematica 6.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       145,          7]
+NotebookDataLength[     97294,       1984]
+NotebookOptionsPosition[     91151,       1854]
+NotebookOutlinePosition[     93394,       1913]
+CellTagsIndexPosition[     93066,       1901]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["Pythagoras Tree", "DemoTitle",
+ CellChangeTimes->{3.35696210375764*^9, 
+  3.411860990078125*^9},ExpressionUUID->"89b138e6-0c0c-4e47-9f2b-
+47c437994156"],
+
+Cell[CellGroupData[{
+
+Cell["", "InitializationSection",ExpressionUUID->"7795ed4a-bd31-4496-a840-212ef732872b"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"PythagorasTree", "[", 
+   RowBox[{"p1_", ",", 
+    RowBox[{"bend_:", "12"}]}], "]"}], ":=", 
+  RowBox[{"Module", "[", 
+   RowBox[{
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"p", "=", 
+       SuperscriptBox["2", "p1"]}], ",", 
+      RowBox[{"xx", "=", "0"}], ",", 
+      RowBox[{"yy", "=", "0"}], ",", 
+      RowBox[{"scale", "=", 
+       RowBox[{"-", "1"}]}], ",", 
+      RowBox[{"f", "=", 
+       RowBox[{"N", "[", 
+        FractionBox["\[Pi]", "bend"], "]"}]}], ",", "c", ",", "cc", ",", "ss",
+       ",", "sxy", ",", 
+      RowBox[{"eps", "=", ".005"}], ",", "a1", ",", "a2", ",", "b1", ",", 
+      "b2", ",", "c1", ",", "c2", ",", "d1", ",", "d2", ",", 
+      RowBox[{"x1", "=", "0"}], ",", 
+      RowBox[{"y1", "=", "0"}], ",", 
+      RowBox[{"u1", "=", "1"}], ",", 
+      RowBox[{"v1", "=", "0"}], ",", 
+      RowBox[{"q", "=", "0"}], ",", 
+      RowBox[{"j", "=", "1"}], ",", "k", ",", "m", ",", "xa", ",", "xb", ",", 
+      "ya", ",", "yb", ",", 
+      RowBox[{"done", "=", "False"}], ",", 
+      RowBox[{"tree", "=", 
+       RowBox[{"{", "}"}]}]}], "}"}], ",", 
+    RowBox[{
+     RowBox[{"cc", "=", 
+      RowBox[{"Cos", "[", "f", "]"}]}], ";", 
+     RowBox[{"ss", "=", 
+      RowBox[{"Sin", "[", "f", "]"}]}], ";", 
+     RowBox[{"a1", "=", 
+      RowBox[{
+       RowBox[{"-", "cc"}], " ", "ss"}]}], ";", 
+     RowBox[{"a2", "=", 
+      SuperscriptBox["cc", "2"]}], ";", 
+     RowBox[{"b1", "=", 
+      RowBox[{"a1", "+", "a2"}]}], ";", 
+     RowBox[{"b2", "=", 
+      RowBox[{
+       RowBox[{"-", "a1"}], "+", "a2"}]}], ";", 
+     RowBox[{"c1", "=", "b2"}], ";", 
+     RowBox[{"c2", "=", 
+      RowBox[{"1", "-", "b1"}]}], ";", 
+     RowBox[{"d1", "=", 
+      RowBox[{"1", "-", "a1"}]}], ";", 
+     RowBox[{"d2", "=", 
+      RowBox[{"1", "-", "a2"}]}], ";", 
+     RowBox[{
+      RowBox[{"s", "[", "0", "]"}], "=", "1"}], ";", 
+     RowBox[{"tree", "=", 
+      RowBox[{"{", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"xx", ",", "yy"}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"xx", "+", "scale"}], ",", "yy"}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"xx", "+", "scale"}], ",", 
+           RowBox[{"yy", "+", "scale"}]}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"xx", ",", 
+           RowBox[{"yy", "+", "scale"}]}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"xx", ",", "yy"}], "}"}]}], "}"}], "}"}]}], ";", 
+     RowBox[{"While", "[", 
+      RowBox[{
+       RowBox[{"!", "done"}], ",", 
+       RowBox[{
+        RowBox[{"m", "=", 
+         RowBox[{"q", "+", "j"}]}], ";", 
+        RowBox[{"x", "=", 
+         RowBox[{"u1", "-", "x1"}]}], ";", 
+        RowBox[{"y", "=", 
+         RowBox[{"v1", "-", "y1"}]}], ";", 
+        RowBox[{"xa", "=", 
+         RowBox[{"x1", "+", 
+          RowBox[{"a1", " ", "x"}], "-", 
+          RowBox[{"a2", " ", "y"}]}]}], ";", 
+        RowBox[{"ya", "=", 
+         RowBox[{"y1", "+", 
+          RowBox[{"a2", " ", "x"}], "+", 
+          RowBox[{"a1", " ", "y"}]}]}], ";", 
+        RowBox[{"xb", "=", 
+         RowBox[{"x1", "+", 
+          RowBox[{"b1", " ", "x"}], "-", 
+          RowBox[{"b2", " ", "y"}]}]}], ";", 
+        RowBox[{"yb", "=", 
+         RowBox[{"y1", "+", 
+          RowBox[{"b2", " ", "x"}], "+", 
+          RowBox[{"b1", " ", "y"}]}]}], ";", 
+        RowBox[{
+         RowBox[{"x2", "[", "m", "]"}], "=", 
+         RowBox[{"x1", "+", 
+          RowBox[{"c1", " ", "x"}], "-", 
+          RowBox[{"c2", " ", "y"}]}]}], ";", 
+        RowBox[{
+         RowBox[{"y2", "[", "m", "]"}], "=", 
+         RowBox[{"y1", "+", 
+          RowBox[{"c2", " ", "x"}], "+", 
+          RowBox[{"c1", " ", "y"}]}]}], ";", 
+        RowBox[{
+         RowBox[{"u2", "[", "m", "]"}], "=", 
+         RowBox[{"x1", "+", 
+          RowBox[{"d1", " ", "x"}], "-", 
+          RowBox[{"d2", " ", "y"}]}]}], ";", 
+        RowBox[{
+         RowBox[{"v2", "[", "m", "]"}], "=", 
+         RowBox[{"y1", "+", 
+          RowBox[{"d2", " ", "x"}], "+", 
+          RowBox[{"d1", " ", "y"}]}]}], ";", 
+        RowBox[{"sxy", "=", 
+         RowBox[{
+          RowBox[{"x", " ", "x"}], "+", 
+          RowBox[{"y", " ", "y"}]}]}], ";", 
+        RowBox[{
+         RowBox[{"s", "[", "m", "]"}], "=", "1"}], ";", 
+        RowBox[{"tree", "=", 
+         RowBox[{"Append", "[", 
+          RowBox[{"tree", ",", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"xx", "+", 
+                RowBox[{"scale", " ", "x1"}]}], ",", 
+               RowBox[{"yy", "-", 
+                RowBox[{"scale", " ", "y1"}]}]}], "}"}], ",", 
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"xx", "+", 
+                RowBox[{"scale", " ", "xa"}]}], ",", 
+               RowBox[{"yy", "-", 
+                RowBox[{"scale", " ", "ya"}]}]}], "}"}], ",", 
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"xx", "+", 
+                RowBox[{"scale", " ", "xb"}]}], ",", 
+               RowBox[{"yy", "-", 
+                RowBox[{"scale", " ", "yb"}]}]}], "}"}], ",", 
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"xx", "+", 
+                RowBox[{"scale", " ", "u1"}]}], ",", 
+               RowBox[{"yy", "-", 
+                RowBox[{"scale", " ", "v1"}]}]}], "}"}], ",", 
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"xx", "+", 
+                RowBox[{"scale", " ", 
+                 RowBox[{"u2", "[", "m", "]"}]}]}], ",", 
+               RowBox[{"yy", "-", 
+                RowBox[{"scale", " ", 
+                 RowBox[{"v2", "[", "m", "]"}]}]}]}], "}"}], ",", 
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"xx", "+", 
+                RowBox[{"scale", " ", 
+                 RowBox[{"x2", "[", "m", "]"}]}]}], ",", 
+               RowBox[{"yy", "-", 
+                RowBox[{"scale", " ", 
+                 RowBox[{"y2", "[", "m", "]"}]}]}]}], "}"}], ",", 
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"xx", "+", 
+                RowBox[{"scale", " ", "x1"}]}], ",", 
+               RowBox[{"yy", "-", 
+                RowBox[{"scale", " ", "y1"}]}]}], "}"}]}], "}"}]}], "]"}]}], 
+        ";", 
+        RowBox[{"x1", "=", "xa"}], ";", 
+        RowBox[{"y1", "=", "ya"}], ";", 
+        RowBox[{"u1", "=", "xb"}], ";", 
+        RowBox[{"v1", "=", "yb"}], ";", 
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"m", "\[Equal]", "p"}], "||", 
+           RowBox[{"sxy", "<", "eps"}]}], ",", 
+          RowBox[{
+           RowBox[{"k", "=", "1"}], ";", 
+           RowBox[{"While", "[", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"s", "[", 
+               RowBox[{"m", "-", "k"}], "]"}], "\[Equal]", "0"}], ",", 
+             RowBox[{"k", "++"}]}], "]"}], ";", 
+           RowBox[{"If", "[", 
+            RowBox[{
+             RowBox[{"m", "\[Equal]", "k"}], ",", 
+             RowBox[{"done", "=", "True"}], ",", 
+             RowBox[{
+              RowBox[{"q", "=", 
+               RowBox[{"m", "-", "k"}]}], ";", 
+              RowBox[{"x1", "=", 
+               RowBox[{"x2", "[", "q", "]"}]}], ";", 
+              RowBox[{"y1", "=", 
+               RowBox[{"y2", "[", "q", "]"}]}], ";", 
+              RowBox[{"u1", "=", 
+               RowBox[{"u2", "[", "q", "]"}]}], ";", 
+              RowBox[{"v1", "=", 
+               RowBox[{"v2", "[", "q", "]"}]}], ";", 
+              RowBox[{
+               RowBox[{"s", "[", "q", "]"}], "--"}], ";", 
+              RowBox[{"j", "=", "0"}], ";"}]}], "]"}], ";"}]}], "]"}], ";", 
+        RowBox[{"j", "++"}], ";"}]}], "]"}], ";", 
+     RowBox[{"Polygon", "/@", "tree"}]}]}], "]"}]}]], "Input",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.4144384597985373`*^9, 3.4144384668680573`*^9}, 
+   3.414440013427865*^9, {3.41451966017214*^9, 3.414519692439061*^9}, {
+   3.4147086864258237`*^9, 3.414708687316306*^9}, {3.887948205390708*^9, 
+   3.887948208809931*^9}},
+ CellID->389909338,ExpressionUUID->"b5d83bdb-cd47-45c2-b85e-cbbf057dd1f2"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateSection",ExpressionUUID->"bc25caad-a79e-4047-af62-f1de74258569"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"Manipulate", "[", 
+  RowBox[{
+   RowBox[{"Graphics", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"With", "[", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"pt", "=", 
+          RowBox[{"PythagorasTree", "[", 
+           RowBox[{"m", ",", "n"}], "]"}]}], "}"}], ",", 
+        RowBox[{"MapIndexed", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"EdgeForm", "[", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"Thickness", "[", ".005", "]"}], ",", 
+                RowBox[{
+                 RowBox[{"ColorData", "[", "\"\<Rainbow\>\"", "]"}], "[", 
+                 RowBox[{"1", "-", 
+                  RowBox[{
+                   RowBox[{"First", "@", "#2"}], "/", 
+                   RowBox[{"Length", "[", "pt", "]"}]}]}], "]"}]}], "}"}], 
+              "]"}], ",", 
+             RowBox[{"Opacity", "[", ".7", "]"}], ",", 
+             RowBox[{
+              RowBox[{"ColorData", "[", "\"\<Rainbow\>\"", "]"}], "[", 
+              RowBox[{
+               RowBox[{"First", "@", "#2"}], "/", 
+               RowBox[{"Length", "[", "pt", "]"}]}], "]"}], ",", "#"}], "}"}],
+            "&"}], ",", "pt"}], "]"}]}], "]"}], "}"}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"400", ",", "400"}], "}"}]}], ",", 
+     RowBox[{"Background", "\[Rule]", 
+      RowBox[{"Append", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"ColorData", "[", "\"\<Rainbow\>\"", "]"}], "[", "0.5", 
+         "]"}], ",", ".3"}], "]"}]}]}], "]"}], ",", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"m", ",", "3", ",", "\"\<steps\>\""}], "}"}], ",", "1", ",", 
+     "4", ",", "1", ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"n", ",", "5.35", ",", "\"\<bend\>\""}], "}"}], ",", "2", ",", 
+     "10"}], "}"}], ",", 
+   RowBox[{"SaveDefinitions", "\[Rule]", "True"}]}], "]"}]], "Input",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.4118610156875*^9, 3.4118610378125*^9}, {
+   3.41186115565625*^9, 3.411861176921875*^9}, {3.41186124196875*^9, 
+   3.41186125621875*^9}, {3.4118612934375*^9, 3.411861315515625*^9}, {
+   3.41186141378125*^9, 3.41186141434375*^9}, 3.411861524796875*^9, {
+   3.413327155229183*^9, 3.4133271554547453`*^9}, {3.414437133052169*^9, 
+   3.414437139736215*^9}, {3.414437737498588*^9, 3.414437771850032*^9}, {
+   3.4144378077643957`*^9, 3.414437816434901*^9}, {3.414438197056505*^9, 
+   3.41443820864721*^9}, {3.414438378415214*^9, 3.414438408661126*^9}, {
+   3.414438584624364*^9, 3.414438588858747*^9}, {3.41443867112961*^9, 
+   3.414438671865241*^9}, {3.414438747123988*^9, 3.4144387819140387`*^9}, {
+   3.414439099284255*^9, 3.4144390997531548`*^9}, {3.4144400291235533`*^9, 
+   3.414440107643875*^9}, 3.414440637833836*^9, {3.414440745261889*^9, 
+   3.414440785106737*^9}, {3.414440874507469*^9, 3.4144408785031767`*^9}, 
+   3.414441002996929*^9, {3.4144410576991987`*^9, 3.414441076547497*^9}, {
+   3.414441211747992*^9, 3.414441216252222*^9}, {3.414441293878604*^9, 
+   3.41444129967507*^9}, {3.414503580173403*^9, 3.414503606406864*^9}, {
+   3.414519610700224*^9, 3.414519613497278*^9}, 3.414708623545261*^9, {
+   3.414708715108817*^9, 3.4147087206704626`*^9}, {3.4160660724932756`*^9, 
+   3.4160660763214984`*^9}},ExpressionUUID->"97885473-bb1a-4493-ad8f-
+a96bf18701da"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`m$$ = 5, $CellContext`n$$ = 5, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`m$$], 3, "steps"}, 1, 4, 1}, {{
+       Hold[$CellContext`n$$], 5.35, "bend"}, 2, 10}}, Typeset`size$$ = {
+    400., {198., 202.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = False, $CellContext`m$93158$$ = 
+    0, $CellContext`n$93159$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`m$$ = 3, $CellContext`n$$ = 5.35}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`m$$, $CellContext`m$93158$$, 0], 
+        Hold[$CellContext`n$$, $CellContext`n$93159$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> Graphics[{
+         With[{$CellContext`pt = 
+$CellContext`PythagorasTree[$CellContext`m$$, $CellContext`n$$]}, 
+          MapIndexed[{
+            EdgeForm[{
+              Thickness[0.005], 
+              ColorData["Rainbow"][1 - First[#2]/Length[$CellContext`pt]]}], 
+            Opacity[0.7], 
+            ColorData["Rainbow"][
+            First[#2]/Length[$CellContext`pt]], #}& , $CellContext`pt]]}, 
+        ImageSize -> {400, 400}, Background -> Append[
+          ColorData["Rainbow"][0.5], 0.3]], 
+      "Specifications" :> {{{$CellContext`m$$, 3, "steps"}, 1, 4, 1, 
+         Appearance -> "Labeled"}, {{$CellContext`n$$, 5.35, "bend"}, 2, 10}},
+       "Options" :> {}, "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{443., {283., 289.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`PythagorasTree[
+         Pattern[$CellContext`p1, 
+          Blank[]], 
+         Optional[
+          Pattern[$CellContext`bend, 
+           Blank[]], 4]] := 
+       Module[{$CellContext`p = 2^$CellContext`p1, $CellContext`xx = 
+          0, $CellContext`yy = 0, $CellContext`scale = -1, $CellContext`f = 
+          N[Pi/$CellContext`bend], $CellContext`c, $CellContext`cc, 
+$CellContext`ss, $CellContext`sxy, $CellContext`eps = 
+          0.005, $CellContext`a1, $CellContext`a2, $CellContext`b1, 
+$CellContext`b2, $CellContext`c1, $CellContext`c2, $CellContext`d1, 
+$CellContext`d2, $CellContext`x1 = 0, $CellContext`y1 = 0, $CellContext`u1 = 
+          1, $CellContext`v1 = 0, $CellContext`q = 0, $CellContext`j = 
+          1, $CellContext`k, $CellContext`m, $CellContext`xa, 
+$CellContext`xb, $CellContext`ya, $CellContext`yb, $CellContext`done = 
+          False, $CellContext`tree = {}}, $CellContext`cc = 
+          Cos[$CellContext`f]; $CellContext`ss = 
+          Sin[$CellContext`f]; $CellContext`a1 = (-$CellContext`cc) 
+$CellContext`ss; $CellContext`a2 = $CellContext`cc^2; $CellContext`b1 = 
+$CellContext`a1 + $CellContext`a2; $CellContext`b2 = -$CellContext`a1 + 
+$CellContext`a2; $CellContext`c1 = $CellContext`b2; $CellContext`c2 = 
+          1 - $CellContext`b1; $CellContext`d1 = 
+          1 - $CellContext`a1; $CellContext`d2 = 
+          1 - $CellContext`a2; $CellContext`s[0] = 
+          1; $CellContext`tree = {{{$CellContext`xx, $CellContext`yy}, 
+{$CellContext`xx + $CellContext`scale, $CellContext`yy}, {$CellContext`xx + 
+$CellContext`scale, $CellContext`yy + $CellContext`scale}, {$CellContext`xx, 
+$CellContext`yy + $CellContext`scale}, {$CellContext`xx, $CellContext`yy}}}; 
+         While[
+           
+           Not[$CellContext`done], $CellContext`m = $CellContext`q + 
+$CellContext`j; $CellContext`x = $CellContext`u1 - $CellContext`x1; 
+$CellContext`y = $CellContext`v1 - $CellContext`y1; $CellContext`xa = 
+$CellContext`x1 + $CellContext`a1 $CellContext`x - $CellContext`a2 
+$CellContext`y; $CellContext`ya = $CellContext`y1 + $CellContext`a2 
+$CellContext`x + $CellContext`a1 $CellContext`y; $CellContext`xb = 
+$CellContext`x1 + $CellContext`b1 $CellContext`x - $CellContext`b2 
+$CellContext`y; $CellContext`yb = $CellContext`y1 + $CellContext`b2 
+$CellContext`x + $CellContext`b1 $CellContext`y; 
+$CellContext`x2[$CellContext`m] = $CellContext`x1 + $CellContext`c1 
+$CellContext`x - $CellContext`c2 $CellContext`y; 
+$CellContext`y2[$CellContext`m] = $CellContext`y1 + $CellContext`c2 
+$CellContext`x + $CellContext`c1 $CellContext`y; 
+$CellContext`u2[$CellContext`m] = $CellContext`x1 + $CellContext`d1 
+$CellContext`x - $CellContext`d2 $CellContext`y; 
+$CellContext`v2[$CellContext`m] = $CellContext`y1 + $CellContext`d2 
+$CellContext`x + $CellContext`d1 $CellContext`y; $CellContext`sxy = 
+$CellContext`x $CellContext`x + $CellContext`y $CellContext`y; 
+$CellContext`s[$CellContext`m] = 1; $CellContext`tree = 
+            Append[$CellContext`tree, {{$CellContext`xx + $CellContext`scale 
+$CellContext`x1, $CellContext`yy - $CellContext`scale $CellContext`y1}, 
+{$CellContext`xx + $CellContext`scale $CellContext`xa, $CellContext`yy - 
+$CellContext`scale $CellContext`ya}, {$CellContext`xx + $CellContext`scale 
+$CellContext`xb, $CellContext`yy - $CellContext`scale $CellContext`yb}, 
+{$CellContext`xx + $CellContext`scale $CellContext`u1, $CellContext`yy - 
+$CellContext`scale $CellContext`v1}, {$CellContext`xx + $CellContext`scale 
+$CellContext`u2[$CellContext`m], $CellContext`yy - $CellContext`scale 
+$CellContext`v2[$CellContext`m]}, {$CellContext`xx + $CellContext`scale 
+$CellContext`x2[$CellContext`m], $CellContext`yy - $CellContext`scale 
+$CellContext`y2[$CellContext`m]}, {$CellContext`xx + $CellContext`scale 
+$CellContext`x1, $CellContext`yy - $CellContext`scale $CellContext`y1}}]; 
+$CellContext`x1 = $CellContext`xa; $CellContext`y1 = $CellContext`ya; 
+$CellContext`u1 = $CellContext`xb; $CellContext`v1 = $CellContext`yb; If[
+             
+             Or[$CellContext`m == $CellContext`p, $CellContext`sxy < 
+$CellContext`eps], $CellContext`k = 1; 
+             While[$CellContext`s[$CellContext`m - $CellContext`k] == 0, 
+               Increment[$CellContext`k]]; 
+             If[$CellContext`m == $CellContext`k, $CellContext`done = 
+               True, $CellContext`q = $CellContext`m - $CellContext`k; 
+$CellContext`x1 = $CellContext`x2[$CellContext`q]; $CellContext`y1 = 
+$CellContext`y2[$CellContext`q]; $CellContext`u1 = 
+$CellContext`u2[$CellContext`q]; $CellContext`v1 = 
+$CellContext`v2[$CellContext`q]; Decrement[
+                 $CellContext`s[$CellContext`q]]; $CellContext`j = 0; Null]; 
+             Null]; Increment[$CellContext`j]; Null]; 
+         Map[Polygon, $CellContext`tree]], $CellContext`s[0] = 
+       1, $CellContext`s[1] = 0, $CellContext`s[2] = 0, $CellContext`s[3] = 
+       0, $CellContext`s[4] = 0, $CellContext`s[5] = 0, $CellContext`s[6] = 
+       1, $CellContext`s[7] = 1, $CellContext`s[8] = 1, $CellContext`s[9] = 
+       0, $CellContext`s[10] = 0, $CellContext`s[11] = 0, $CellContext`s[12] = 
+       0, $CellContext`s[13] = 0, $CellContext`s[14] = 0, $CellContext`s[15] = 
+       0, $CellContext`s[16] = 0, $CellContext`s[17] = 0, $CellContext`s[18] = 
+       0, $CellContext`s[19] = 0, $CellContext`s[20] = 0, $CellContext`s[21] = 
+       0, $CellContext`s[22] = 0, $CellContext`s[23] = 0, $CellContext`s[24] = 
+       0, $CellContext`s[25] = 0, $CellContext`s[26] = 0, $CellContext`s[27] = 
+       0, $CellContext`s[28] = 1, $CellContext`x = 
+       0.010654221947971498`, $CellContext`y = 
+       0.051107152272904105`, $CellContext`x2[1] = 
+       1.1542701983296473`, $CellContext`x2[2] = 
+       1.8629094961728099`, $CellContext`x2[3] = 
+       1.9436436632245975`, $CellContext`x2[4] = 
+       1.7756817561660512`, $CellContext`x2[5] = 
+       1.6477826647559384`, $CellContext`x2[6] = 
+       1.6208200710447829`, $CellContext`x2[7] = 
+       1.6090666369561677`, $CellContext`x2[8] = 
+       2.360499393879944, $CellContext`x2[9] = 
+       3.9775788829863594`, $CellContext`x2[10] = 
+       3.4634421416292422`, $CellContext`x2[11] = 
+       2.980393095825654, $CellContext`x2[12] = 
+       2.610681982706536, $CellContext`x2[13] = 
+       2.400964904332599, $CellContext`x2[14] = 
+       2.360290714388068, $CellContext`x2[15] = 
+       2.4652982208490455`, $CellContext`x2[16] = 
+       2.6703657209515077`, $CellContext`x2[17] = 
+       2.919964553446602, $CellContext`x2[18] = 
+       3.1605674072136023`, $CellContext`x2[19] = 
+       3.3500252790632605`, $CellContext`x2[20] = 
+       3.4631672821732753`, $CellContext`x2[21] = 
+       3.4932916083405714`, $CellContext`x2[22] = 
+       3.4500240599518386`, $CellContext`x2[23] = 
+       3.354594915205548, $CellContext`x2[24] = 
+       3.23386349171239, $CellContext`x2[25] = 
+       3.114405749190393, $CellContext`x2[26] = 
+       3.017729427366142, $CellContext`x2[27] = 
+       2.9572822981277858`, $CellContext`x2[28] = 
+       2.9374716653993986`, $CellContext`y2[1] = 
+       0.7681986345559655, $CellContext`y2[2] = 
+       0.47161898642413663`, $CellContext`y2[3] = 
+       0.05373081361794274, $CellContext`y2[
+        4] = -0.1117832790333746, $CellContext`y2[
+        5] = -0.0851203708840258, $CellContext`y2[
+        6] = -0.01794434934122939, $CellContext`y2[
+        7] = -0.19496902112622103`, $CellContext`y2[
+        8] = -0.18702050200643816`, $CellContext`y2[
+        9] = -0.9281079126843934, $CellContext`y2[
+        10] = -1.0900371859125595`, $CellContext`y2[
+        11] = -1.0241272023384866`, $CellContext`y2[
+        12] = -0.7838359504928709, $CellContext`y2[
+        13] = -0.44462765556322226`, $CellContext`y2[
+        14] = -0.08623460643831671, $CellContext`y2[15] = 
+       0.22262965790051248`, $CellContext`y2[16] = 
+       0.4347699410545492, $CellContext`y2[17] = 
+       0.5291821943357933, $CellContext`y2[18] = 
+       0.5101095419682204, $CellContext`y2[19] = 
+       0.40167548604844666`, $CellContext`y2[20] = 
+       0.23987585550297724`, $CellContext`y2[21] = 
+       0.06386751438194505, $CellContext`y2[
+        22] = -0.09173286577904782, $CellContext`y2[
+        23] = -0.20232227737452435`, $CellContext`y2[
+        24] = -0.2559664200779013, $CellContext`y2[
+        25] = -0.2532660497097181, $CellContext`y2[
+        26] = -0.20496645602008426`, $CellContext`y2[
+        27] = -0.1281558257780754, $CellContext`y2[
+        28] = -0.04200113435464113, $CellContext`u2[1] = 
+       1.4612344164428064`, $CellContext`u2[2] = 
+       1.744399340463297, $CellContext`u2[3] = 
+       1.7766598774510955`, $CellContext`u2[4] = 
+       1.709544038976814, $CellContext`u2[5] = 
+       1.6584368867039099`, $CellContext`u2[6] = 
+       1.6476629135092924`, $CellContext`u2[7] = 
+       1.6227003600324348`, $CellContext`u2[8] = 
+       2.330382784738217, $CellContext`u2[9] = 
+       3.7027673362919584`, $CellContext`u2[10] = 
+       3.3534110992927566`, $CellContext`u2[11] = 
+       3.025178970846641, $CellContext`u2[12] = 
+       2.7739600384763383`, $CellContext`u2[13] = 
+       2.631457152684142, $CellContext`u2[14] = 
+       2.6038190152024594`, $CellContext`u2[15] = 
+       2.6751716814543256`, $CellContext`u2[16] = 
+       2.814515175905868, $CellContext`u2[17] = 
+       2.9841177385426283`, $CellContext`u2[18] = 
+       3.147607528012709, $CellContext`u2[19] = 
+       3.276344270313138, $CellContext`u2[20] = 
+       3.3532243321206865`, $CellContext`u2[21] = 
+       3.3736938305738873`, $CellContext`u2[22] = 
+       3.3442935044089666`, $CellContext`u2[23] = 
+       3.2794493409270586`, $CellContext`u2[24] = 
+       3.197412263227082, $CellContext`u2[25] = 
+       3.1162406525428406`, $CellContext`u2[26] = 
+       3.0505490314571877`, $CellContext`u2[27] = 
+       3.0094751693706647`, $CellContext`u2[28] = 
+       2.9960138320534875`, $CellContext`v2[1] = 
+       0.3069642181131591, $CellContext`v2[2] = 
+       0.18845406240364604`, $CellContext`v2[3] = 
+       0.02147027663014406, $CellContext`v2[
+        4] = -0.04466744055909312, $CellContext`v2[
+        5] = -0.03401321861112169, $CellContext`v2[
+        6] = -0.0071703761466119925`, $CellContext`v2[
+        7] = -0.17512142940947717`, $CellContext`v2[
+        8] = -0.18657834819590458`, $CellContext`v2[
+        9] = -0.630649906576872, $CellContext`v2[
+        10] = -0.7406809489133577, $CellContext`v2[
+        11] = -0.6958950738923708, $CellContext`v2[
+        12] = -0.5326170181225685, $CellContext`v2[
+        13] = -0.3021247697710258, $CellContext`v2[
+        14] = -0.05859646895663417, $CellContext`v2[15] = 
+       0.15127699164864616`, $CellContext`v2[16] = 
+       0.29542644660300665`, $CellContext`v2[17] = 
+       0.35957963169903306`, $CellContext`v2[18] = 
+       0.3466197524981398, $CellContext`v2[19] = 
+       0.2729387437480174, $CellContext`v2[20] = 
+       0.16299579369542858`, $CellContext`v2[21] = 
+       0.04339801592874437, $CellContext`v2[
+        22] = -0.0623325396141273, $CellContext`v2[
+        23] = -0.13747811389261638`, $CellContext`v2[
+        24] = -0.17392934237792437`, $CellContext`v2[
+        25] = -0.17209443902547683`, $CellContext`v2[
+        26] = -0.13927483493443127`, $CellContext`v2[
+        27] = -0.08708196369155245, $CellContext`v2[
+        28] = -0.028539797037463843`}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellChangeTimes->{3.887947340232682*^9},
+ CellID->23865857,ExpressionUUID->"eb86981a-409b-49bf-8b1e-f7540629c431"]
+}, {2}]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateCaptionSection",ExpressionUUID->"aebd431e-a251-4bd8-bcee-815a0f20306e"],
+
+Cell["
+A fractal construction based on Pythagoras' theorem. This is the asymmetric 
+version; a symmetric version is also possible. 
+", "ManipulateCaption",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.4145023888362207`*^9, 3.414502410665969*^9}, {
+   3.414502446697886*^9, 3.414502447513657*^9}, {3.414502516064167*^9, 
+   3.414502568120079*^9}, {3.414708783863879*^9, 3.4147088336218605`*^9}, {
+   3.4147091620557804`*^9, 3.414709241574814*^9}, 
+   3.415978656413074*^9},ExpressionUUID->"3de59d3d-72a6-4195-bf1d-
+aeb1bb76afac"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ThumbnailSection",ExpressionUUID->"5dcc012f-9b32-40fa-afe7-1643f1aac5db"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`m$$ = 4, $CellContext`n$$ = 5.35, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`m$$], 3, "steps"}, 1, 4, 1}, {{
+       Hold[$CellContext`n$$], 5.35, "bend"}, 2, 10}}, Typeset`size$$ = {
+    400., {198., 202.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = False, $CellContext`m$93214$$ = 
+    0, $CellContext`n$93215$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`m$$ = 3, $CellContext`n$$ = 5.35}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`m$$, $CellContext`m$93214$$, 0], 
+        Hold[$CellContext`n$$, $CellContext`n$93215$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> Graphics[{
+         With[{$CellContext`pt = 
+$CellContext`PythagorasTree[$CellContext`m$$, $CellContext`n$$]}, 
+          MapIndexed[{
+            EdgeForm[{
+              Thickness[0.005], 
+              ColorData["Rainbow"][1 - First[#2]/Length[$CellContext`pt]]}], 
+            Opacity[0.7], 
+            ColorData["Rainbow"][
+            First[#2]/Length[$CellContext`pt]], #}& , $CellContext`pt]]}, 
+        ImageSize -> {400, 400}, Background -> Append[
+          ColorData["Rainbow"][0.5], 0.3]], 
+      "Specifications" :> {{{$CellContext`m$$, 3, "steps"}, 1, 4, 1, 
+         Appearance -> "Labeled"}, {{$CellContext`n$$, 5.35, "bend"}, 2, 10}},
+       "Options" :> {}, "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{443., {256., 262.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`PythagorasTree[
+         Pattern[$CellContext`p1, 
+          Blank[]], 
+         Optional[
+          Pattern[$CellContext`bend, 
+           Blank[]], 4]] := 
+       Module[{$CellContext`p = 2^$CellContext`p1, $CellContext`xx = 
+          0, $CellContext`yy = 0, $CellContext`scale = -1, $CellContext`f = 
+          N[Pi/$CellContext`bend], $CellContext`c, $CellContext`cc, 
+$CellContext`ss, $CellContext`sxy, $CellContext`eps = 
+          0.005, $CellContext`a1, $CellContext`a2, $CellContext`b1, 
+$CellContext`b2, $CellContext`c1, $CellContext`c2, $CellContext`d1, 
+$CellContext`d2, $CellContext`x1 = 0, $CellContext`y1 = 0, $CellContext`u1 = 
+          1, $CellContext`v1 = 0, $CellContext`q = 0, $CellContext`j = 
+          1, $CellContext`k, $CellContext`m, $CellContext`xa, 
+$CellContext`xb, $CellContext`ya, $CellContext`yb, $CellContext`done = 
+          False, $CellContext`tree = {}}, $CellContext`cc = 
+          Cos[$CellContext`f]; $CellContext`ss = 
+          Sin[$CellContext`f]; $CellContext`a1 = (-$CellContext`cc) 
+$CellContext`ss; $CellContext`a2 = $CellContext`cc^2; $CellContext`b1 = 
+$CellContext`a1 + $CellContext`a2; $CellContext`b2 = -$CellContext`a1 + 
+$CellContext`a2; $CellContext`c1 = $CellContext`b2; $CellContext`c2 = 
+          1 - $CellContext`b1; $CellContext`d1 = 
+          1 - $CellContext`a1; $CellContext`d2 = 
+          1 - $CellContext`a2; $CellContext`s[0] = 
+          1; $CellContext`tree = {{{$CellContext`xx, $CellContext`yy}, 
+{$CellContext`xx + $CellContext`scale, $CellContext`yy}, {$CellContext`xx + 
+$CellContext`scale, $CellContext`yy + $CellContext`scale}, {$CellContext`xx, 
+$CellContext`yy + $CellContext`scale}, {$CellContext`xx, $CellContext`yy}}}; 
+         While[
+           
+           Not[$CellContext`done], $CellContext`m = $CellContext`q + 
+$CellContext`j; $CellContext`x = $CellContext`u1 - $CellContext`x1; 
+$CellContext`y = $CellContext`v1 - $CellContext`y1; $CellContext`xa = 
+$CellContext`x1 + $CellContext`a1 $CellContext`x - $CellContext`a2 
+$CellContext`y; $CellContext`ya = $CellContext`y1 + $CellContext`a2 
+$CellContext`x + $CellContext`a1 $CellContext`y; $CellContext`xb = 
+$CellContext`x1 + $CellContext`b1 $CellContext`x - $CellContext`b2 
+$CellContext`y; $CellContext`yb = $CellContext`y1 + $CellContext`b2 
+$CellContext`x + $CellContext`b1 $CellContext`y; 
+$CellContext`x2[$CellContext`m] = $CellContext`x1 + $CellContext`c1 
+$CellContext`x - $CellContext`c2 $CellContext`y; 
+$CellContext`y2[$CellContext`m] = $CellContext`y1 + $CellContext`c2 
+$CellContext`x + $CellContext`c1 $CellContext`y; 
+$CellContext`u2[$CellContext`m] = $CellContext`x1 + $CellContext`d1 
+$CellContext`x - $CellContext`d2 $CellContext`y; 
+$CellContext`v2[$CellContext`m] = $CellContext`y1 + $CellContext`d2 
+$CellContext`x + $CellContext`d1 $CellContext`y; $CellContext`sxy = 
+$CellContext`x $CellContext`x + $CellContext`y $CellContext`y; 
+$CellContext`s[$CellContext`m] = 1; $CellContext`tree = 
+            Append[$CellContext`tree, {{$CellContext`xx + $CellContext`scale 
+$CellContext`x1, $CellContext`yy - $CellContext`scale $CellContext`y1}, 
+{$CellContext`xx + $CellContext`scale $CellContext`xa, $CellContext`yy - 
+$CellContext`scale $CellContext`ya}, {$CellContext`xx + $CellContext`scale 
+$CellContext`xb, $CellContext`yy - $CellContext`scale $CellContext`yb}, 
+{$CellContext`xx + $CellContext`scale $CellContext`u1, $CellContext`yy - 
+$CellContext`scale $CellContext`v1}, {$CellContext`xx + $CellContext`scale 
+$CellContext`u2[$CellContext`m], $CellContext`yy - $CellContext`scale 
+$CellContext`v2[$CellContext`m]}, {$CellContext`xx + $CellContext`scale 
+$CellContext`x2[$CellContext`m], $CellContext`yy - $CellContext`scale 
+$CellContext`y2[$CellContext`m]}, {$CellContext`xx + $CellContext`scale 
+$CellContext`x1, $CellContext`yy - $CellContext`scale $CellContext`y1}}]; 
+$CellContext`x1 = $CellContext`xa; $CellContext`y1 = $CellContext`ya; 
+$CellContext`u1 = $CellContext`xb; $CellContext`v1 = $CellContext`yb; If[
+             
+             Or[$CellContext`m == $CellContext`p, $CellContext`sxy < 
+$CellContext`eps], $CellContext`k = 1; 
+             While[$CellContext`s[$CellContext`m - $CellContext`k] == 0, 
+               Increment[$CellContext`k]]; 
+             If[$CellContext`m == $CellContext`k, $CellContext`done = 
+               True, $CellContext`q = $CellContext`m - $CellContext`k; 
+$CellContext`x1 = $CellContext`x2[$CellContext`q]; $CellContext`y1 = 
+$CellContext`y2[$CellContext`q]; $CellContext`u1 = 
+$CellContext`u2[$CellContext`q]; $CellContext`v1 = 
+$CellContext`v2[$CellContext`q]; Decrement[
+                 $CellContext`s[$CellContext`q]]; $CellContext`j = 0; Null]; 
+             Null]; Increment[$CellContext`j]; Null]; 
+         Map[Polygon, $CellContext`tree]], $CellContext`s[0] = 
+       1, $CellContext`s[1] = 0, $CellContext`s[2] = 0, $CellContext`s[3] = 
+       0, $CellContext`s[4] = 0, $CellContext`s[5] = 0, $CellContext`s[6] = 
+       1, $CellContext`s[7] = 1, $CellContext`s[8] = 1, $CellContext`s[9] = 
+       0, $CellContext`s[10] = 0, $CellContext`s[11] = 0, $CellContext`s[12] = 
+       0, $CellContext`s[13] = 0, $CellContext`s[14] = 0, $CellContext`s[15] = 
+       0, $CellContext`s[16] = 0, $CellContext`s[17] = 0, $CellContext`s[18] = 
+       0, $CellContext`s[19] = 0, $CellContext`s[20] = 0, $CellContext`s[21] = 
+       0, $CellContext`s[22] = 0, $CellContext`s[23] = 0, $CellContext`s[24] = 
+       0, $CellContext`s[25] = 0, $CellContext`s[26] = 0, $CellContext`s[27] = 
+       0, $CellContext`s[28] = 1, $CellContext`x = 
+       0.010654221947971498`, $CellContext`y = 
+       0.051107152272904105`, $CellContext`x2[1] = 
+       1.1542701983296473`, $CellContext`x2[2] = 
+       1.8629094961728099`, $CellContext`x2[3] = 
+       1.9436436632245975`, $CellContext`x2[4] = 
+       1.7756817561660512`, $CellContext`x2[5] = 
+       1.6477826647559384`, $CellContext`x2[6] = 
+       1.6208200710447829`, $CellContext`x2[7] = 
+       1.6090666369561677`, $CellContext`x2[8] = 
+       2.360499393879944, $CellContext`x2[9] = 
+       3.9775788829863594`, $CellContext`x2[10] = 
+       3.4634421416292422`, $CellContext`x2[11] = 
+       2.980393095825654, $CellContext`x2[12] = 
+       2.610681982706536, $CellContext`x2[13] = 
+       2.400964904332599, $CellContext`x2[14] = 
+       2.360290714388068, $CellContext`x2[15] = 
+       2.4652982208490455`, $CellContext`x2[16] = 
+       2.6703657209515077`, $CellContext`x2[17] = 
+       2.919964553446602, $CellContext`x2[18] = 
+       3.1605674072136023`, $CellContext`x2[19] = 
+       3.3500252790632605`, $CellContext`x2[20] = 
+       3.4631672821732753`, $CellContext`x2[21] = 
+       3.4932916083405714`, $CellContext`x2[22] = 
+       3.4500240599518386`, $CellContext`x2[23] = 
+       3.354594915205548, $CellContext`x2[24] = 
+       3.23386349171239, $CellContext`x2[25] = 
+       3.114405749190393, $CellContext`x2[26] = 
+       3.017729427366142, $CellContext`x2[27] = 
+       2.9572822981277858`, $CellContext`x2[28] = 
+       2.9374716653993986`, $CellContext`y2[1] = 
+       0.7681986345559655, $CellContext`y2[2] = 
+       0.47161898642413663`, $CellContext`y2[3] = 
+       0.05373081361794274, $CellContext`y2[
+        4] = -0.1117832790333746, $CellContext`y2[
+        5] = -0.0851203708840258, $CellContext`y2[
+        6] = -0.01794434934122939, $CellContext`y2[
+        7] = -0.19496902112622103`, $CellContext`y2[
+        8] = -0.18702050200643816`, $CellContext`y2[
+        9] = -0.9281079126843934, $CellContext`y2[
+        10] = -1.0900371859125595`, $CellContext`y2[
+        11] = -1.0241272023384866`, $CellContext`y2[
+        12] = -0.7838359504928709, $CellContext`y2[
+        13] = -0.44462765556322226`, $CellContext`y2[
+        14] = -0.08623460643831671, $CellContext`y2[15] = 
+       0.22262965790051248`, $CellContext`y2[16] = 
+       0.4347699410545492, $CellContext`y2[17] = 
+       0.5291821943357933, $CellContext`y2[18] = 
+       0.5101095419682204, $CellContext`y2[19] = 
+       0.40167548604844666`, $CellContext`y2[20] = 
+       0.23987585550297724`, $CellContext`y2[21] = 
+       0.06386751438194505, $CellContext`y2[
+        22] = -0.09173286577904782, $CellContext`y2[
+        23] = -0.20232227737452435`, $CellContext`y2[
+        24] = -0.2559664200779013, $CellContext`y2[
+        25] = -0.2532660497097181, $CellContext`y2[
+        26] = -0.20496645602008426`, $CellContext`y2[
+        27] = -0.1281558257780754, $CellContext`y2[
+        28] = -0.04200113435464113, $CellContext`u2[1] = 
+       1.4612344164428064`, $CellContext`u2[2] = 
+       1.744399340463297, $CellContext`u2[3] = 
+       1.7766598774510955`, $CellContext`u2[4] = 
+       1.709544038976814, $CellContext`u2[5] = 
+       1.6584368867039099`, $CellContext`u2[6] = 
+       1.6476629135092924`, $CellContext`u2[7] = 
+       1.6227003600324348`, $CellContext`u2[8] = 
+       2.330382784738217, $CellContext`u2[9] = 
+       3.7027673362919584`, $CellContext`u2[10] = 
+       3.3534110992927566`, $CellContext`u2[11] = 
+       3.025178970846641, $CellContext`u2[12] = 
+       2.7739600384763383`, $CellContext`u2[13] = 
+       2.631457152684142, $CellContext`u2[14] = 
+       2.6038190152024594`, $CellContext`u2[15] = 
+       2.6751716814543256`, $CellContext`u2[16] = 
+       2.814515175905868, $CellContext`u2[17] = 
+       2.9841177385426283`, $CellContext`u2[18] = 
+       3.147607528012709, $CellContext`u2[19] = 
+       3.276344270313138, $CellContext`u2[20] = 
+       3.3532243321206865`, $CellContext`u2[21] = 
+       3.3736938305738873`, $CellContext`u2[22] = 
+       3.3442935044089666`, $CellContext`u2[23] = 
+       3.2794493409270586`, $CellContext`u2[24] = 
+       3.197412263227082, $CellContext`u2[25] = 
+       3.1162406525428406`, $CellContext`u2[26] = 
+       3.0505490314571877`, $CellContext`u2[27] = 
+       3.0094751693706647`, $CellContext`u2[28] = 
+       2.9960138320534875`, $CellContext`v2[1] = 
+       0.3069642181131591, $CellContext`v2[2] = 
+       0.18845406240364604`, $CellContext`v2[3] = 
+       0.02147027663014406, $CellContext`v2[
+        4] = -0.04466744055909312, $CellContext`v2[
+        5] = -0.03401321861112169, $CellContext`v2[
+        6] = -0.0071703761466119925`, $CellContext`v2[
+        7] = -0.17512142940947717`, $CellContext`v2[
+        8] = -0.18657834819590458`, $CellContext`v2[
+        9] = -0.630649906576872, $CellContext`v2[
+        10] = -0.7406809489133577, $CellContext`v2[
+        11] = -0.6958950738923708, $CellContext`v2[
+        12] = -0.5326170181225685, $CellContext`v2[
+        13] = -0.3021247697710258, $CellContext`v2[
+        14] = -0.05859646895663417, $CellContext`v2[15] = 
+       0.15127699164864616`, $CellContext`v2[16] = 
+       0.29542644660300665`, $CellContext`v2[17] = 
+       0.35957963169903306`, $CellContext`v2[18] = 
+       0.3466197524981398, $CellContext`v2[19] = 
+       0.2729387437480174, $CellContext`v2[20] = 
+       0.16299579369542858`, $CellContext`v2[21] = 
+       0.04339801592874437, $CellContext`v2[
+        22] = -0.0623325396141273, $CellContext`v2[
+        23] = -0.13747811389261638`, $CellContext`v2[
+        24] = -0.17392934237792437`, $CellContext`v2[
+        25] = -0.17209443902547683`, $CellContext`v2[
+        26] = -0.13927483493443127`, $CellContext`v2[
+        27] = -0.08708196369155245, $CellContext`v2[
+        28] = -0.028539797037463843`}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->282126495,ExpressionUUID->"c3c20290-b5b7-4ce7-8843-3d06384eb001"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "SnapshotsSection",ExpressionUUID->"73508e2f-74f5-48b7-97e3-19ac6c7bf18c"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`m$$ = 2, $CellContext`n$$ = 
+    3.1500000000000004`, Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`m$$], 2, "steps"}, 1, 4, 1}, {{
+       Hold[$CellContext`n$$], 3.1500000000000004`, "bend"}, 2, 10}}, 
+    Typeset`size$$ = {400., {198., 202.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`m$93270$$ = 0, $CellContext`n$93271$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`m$$ = 2, $CellContext`n$$ = 
+        3.1500000000000004`}, "ControllerVariables" :> {
+        Hold[$CellContext`m$$, $CellContext`m$93270$$, 0], 
+        Hold[$CellContext`n$$, $CellContext`n$93271$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> Graphics[{
+         With[{$CellContext`pt = 
+$CellContext`PythagorasTree[$CellContext`m$$, $CellContext`n$$]}, 
+          MapIndexed[{
+            EdgeForm[{
+              Thickness[0.005], 
+              ColorData["Rainbow"][1 - First[#2]/Length[$CellContext`pt]]}], 
+            Opacity[0.7], 
+            ColorData["Rainbow"][
+            First[#2]/Length[$CellContext`pt]], #}& , $CellContext`pt]]}, 
+        ImageSize -> {400, 400}, Background -> Append[
+          ColorData["Rainbow"][0.5], 0.3]], 
+      "Specifications" :> {{{$CellContext`m$$, 2, "steps"}, 1, 4, 1, 
+         Appearance -> 
+         "Labeled"}, {{$CellContext`n$$, 3.1500000000000004`, "bend"}, 2, 
+         10}}, "Options" :> {}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{443., {256., 262.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`PythagorasTree[
+         Pattern[$CellContext`p1, 
+          Blank[]], 
+         Optional[
+          Pattern[$CellContext`bend, 
+           Blank[]], 4]] := 
+       Module[{$CellContext`p = 2^$CellContext`p1, $CellContext`xx = 
+          0, $CellContext`yy = 0, $CellContext`scale = -1, $CellContext`f = 
+          N[Pi/$CellContext`bend], $CellContext`c, $CellContext`cc, 
+$CellContext`ss, $CellContext`sxy, $CellContext`eps = 
+          0.005, $CellContext`a1, $CellContext`a2, $CellContext`b1, 
+$CellContext`b2, $CellContext`c1, $CellContext`c2, $CellContext`d1, 
+$CellContext`d2, $CellContext`x1 = 0, $CellContext`y1 = 0, $CellContext`u1 = 
+          1, $CellContext`v1 = 0, $CellContext`q = 0, $CellContext`j = 
+          1, $CellContext`k, $CellContext`m, $CellContext`xa, 
+$CellContext`xb, $CellContext`ya, $CellContext`yb, $CellContext`done = 
+          False, $CellContext`tree = {}}, $CellContext`cc = 
+          Cos[$CellContext`f]; $CellContext`ss = 
+          Sin[$CellContext`f]; $CellContext`a1 = (-$CellContext`cc) 
+$CellContext`ss; $CellContext`a2 = $CellContext`cc^2; $CellContext`b1 = 
+$CellContext`a1 + $CellContext`a2; $CellContext`b2 = -$CellContext`a1 + 
+$CellContext`a2; $CellContext`c1 = $CellContext`b2; $CellContext`c2 = 
+          1 - $CellContext`b1; $CellContext`d1 = 
+          1 - $CellContext`a1; $CellContext`d2 = 
+          1 - $CellContext`a2; $CellContext`s[0] = 
+          1; $CellContext`tree = {{{$CellContext`xx, $CellContext`yy}, 
+{$CellContext`xx + $CellContext`scale, $CellContext`yy}, {$CellContext`xx + 
+$CellContext`scale, $CellContext`yy + $CellContext`scale}, {$CellContext`xx, 
+$CellContext`yy + $CellContext`scale}, {$CellContext`xx, $CellContext`yy}}}; 
+         While[
+           
+           Not[$CellContext`done], $CellContext`m = $CellContext`q + 
+$CellContext`j; $CellContext`x = $CellContext`u1 - $CellContext`x1; 
+$CellContext`y = $CellContext`v1 - $CellContext`y1; $CellContext`xa = 
+$CellContext`x1 + $CellContext`a1 $CellContext`x - $CellContext`a2 
+$CellContext`y; $CellContext`ya = $CellContext`y1 + $CellContext`a2 
+$CellContext`x + $CellContext`a1 $CellContext`y; $CellContext`xb = 
+$CellContext`x1 + $CellContext`b1 $CellContext`x - $CellContext`b2 
+$CellContext`y; $CellContext`yb = $CellContext`y1 + $CellContext`b2 
+$CellContext`x + $CellContext`b1 $CellContext`y; 
+$CellContext`x2[$CellContext`m] = $CellContext`x1 + $CellContext`c1 
+$CellContext`x - $CellContext`c2 $CellContext`y; 
+$CellContext`y2[$CellContext`m] = $CellContext`y1 + $CellContext`c2 
+$CellContext`x + $CellContext`c1 $CellContext`y; 
+$CellContext`u2[$CellContext`m] = $CellContext`x1 + $CellContext`d1 
+$CellContext`x - $CellContext`d2 $CellContext`y; 
+$CellContext`v2[$CellContext`m] = $CellContext`y1 + $CellContext`d2 
+$CellContext`x + $CellContext`d1 $CellContext`y; $CellContext`sxy = 
+$CellContext`x $CellContext`x + $CellContext`y $CellContext`y; 
+$CellContext`s[$CellContext`m] = 1; $CellContext`tree = 
+            Append[$CellContext`tree, {{$CellContext`xx + $CellContext`scale 
+$CellContext`x1, $CellContext`yy - $CellContext`scale $CellContext`y1}, 
+{$CellContext`xx + $CellContext`scale $CellContext`xa, $CellContext`yy - 
+$CellContext`scale $CellContext`ya}, {$CellContext`xx + $CellContext`scale 
+$CellContext`xb, $CellContext`yy - $CellContext`scale $CellContext`yb}, 
+{$CellContext`xx + $CellContext`scale $CellContext`u1, $CellContext`yy - 
+$CellContext`scale $CellContext`v1}, {$CellContext`xx + $CellContext`scale 
+$CellContext`u2[$CellContext`m], $CellContext`yy - $CellContext`scale 
+$CellContext`v2[$CellContext`m]}, {$CellContext`xx + $CellContext`scale 
+$CellContext`x2[$CellContext`m], $CellContext`yy - $CellContext`scale 
+$CellContext`y2[$CellContext`m]}, {$CellContext`xx + $CellContext`scale 
+$CellContext`x1, $CellContext`yy - $CellContext`scale $CellContext`y1}}]; 
+$CellContext`x1 = $CellContext`xa; $CellContext`y1 = $CellContext`ya; 
+$CellContext`u1 = $CellContext`xb; $CellContext`v1 = $CellContext`yb; If[
+             
+             Or[$CellContext`m == $CellContext`p, $CellContext`sxy < 
+$CellContext`eps], $CellContext`k = 1; 
+             While[$CellContext`s[$CellContext`m - $CellContext`k] == 0, 
+               Increment[$CellContext`k]]; 
+             If[$CellContext`m == $CellContext`k, $CellContext`done = 
+               True, $CellContext`q = $CellContext`m - $CellContext`k; 
+$CellContext`x1 = $CellContext`x2[$CellContext`q]; $CellContext`y1 = 
+$CellContext`y2[$CellContext`q]; $CellContext`u1 = 
+$CellContext`u2[$CellContext`q]; $CellContext`v1 = 
+$CellContext`v2[$CellContext`q]; Decrement[
+                 $CellContext`s[$CellContext`q]]; $CellContext`j = 0; Null]; 
+             Null]; Increment[$CellContext`j]; Null]; 
+         Map[Polygon, $CellContext`tree]], $CellContext`s[0] = 
+       1, $CellContext`s[1] = 0, $CellContext`s[2] = 0, $CellContext`s[3] = 
+       0, $CellContext`s[4] = 0, $CellContext`s[5] = 0, $CellContext`s[6] = 
+       1, $CellContext`s[7] = 1, $CellContext`s[8] = 1, $CellContext`s[9] = 
+       0, $CellContext`s[10] = 0, $CellContext`s[11] = 0, $CellContext`s[12] = 
+       0, $CellContext`s[13] = 0, $CellContext`s[14] = 0, $CellContext`s[15] = 
+       0, $CellContext`s[16] = 0, $CellContext`s[17] = 0, $CellContext`s[18] = 
+       0, $CellContext`s[19] = 0, $CellContext`s[20] = 0, $CellContext`s[21] = 
+       0, $CellContext`s[22] = 0, $CellContext`s[23] = 0, $CellContext`s[24] = 
+       0, $CellContext`s[25] = 0, $CellContext`s[26] = 0, $CellContext`s[27] = 
+       0, $CellContext`s[28] = 1, $CellContext`x = 
+       0.010654221947971498`, $CellContext`y = 
+       0.051107152272904105`, $CellContext`x2[1] = 
+       1.1542701983296473`, $CellContext`x2[2] = 
+       1.8629094961728099`, $CellContext`x2[3] = 
+       1.9436436632245975`, $CellContext`x2[4] = 
+       1.7756817561660512`, $CellContext`x2[5] = 
+       1.6477826647559384`, $CellContext`x2[6] = 
+       1.6208200710447829`, $CellContext`x2[7] = 
+       1.6090666369561677`, $CellContext`x2[8] = 
+       2.360499393879944, $CellContext`x2[9] = 
+       3.9775788829863594`, $CellContext`x2[10] = 
+       3.4634421416292422`, $CellContext`x2[11] = 
+       2.980393095825654, $CellContext`x2[12] = 
+       2.610681982706536, $CellContext`x2[13] = 
+       2.400964904332599, $CellContext`x2[14] = 
+       2.360290714388068, $CellContext`x2[15] = 
+       2.4652982208490455`, $CellContext`x2[16] = 
+       2.6703657209515077`, $CellContext`x2[17] = 
+       2.919964553446602, $CellContext`x2[18] = 
+       3.1605674072136023`, $CellContext`x2[19] = 
+       3.3500252790632605`, $CellContext`x2[20] = 
+       3.4631672821732753`, $CellContext`x2[21] = 
+       3.4932916083405714`, $CellContext`x2[22] = 
+       3.4500240599518386`, $CellContext`x2[23] = 
+       3.354594915205548, $CellContext`x2[24] = 
+       3.23386349171239, $CellContext`x2[25] = 
+       3.114405749190393, $CellContext`x2[26] = 
+       3.017729427366142, $CellContext`x2[27] = 
+       2.9572822981277858`, $CellContext`x2[28] = 
+       2.9374716653993986`, $CellContext`y2[1] = 
+       0.7681986345559655, $CellContext`y2[2] = 
+       0.47161898642413663`, $CellContext`y2[3] = 
+       0.05373081361794274, $CellContext`y2[
+        4] = -0.1117832790333746, $CellContext`y2[
+        5] = -0.0851203708840258, $CellContext`y2[
+        6] = -0.01794434934122939, $CellContext`y2[
+        7] = -0.19496902112622103`, $CellContext`y2[
+        8] = -0.18702050200643816`, $CellContext`y2[
+        9] = -0.9281079126843934, $CellContext`y2[
+        10] = -1.0900371859125595`, $CellContext`y2[
+        11] = -1.0241272023384866`, $CellContext`y2[
+        12] = -0.7838359504928709, $CellContext`y2[
+        13] = -0.44462765556322226`, $CellContext`y2[
+        14] = -0.08623460643831671, $CellContext`y2[15] = 
+       0.22262965790051248`, $CellContext`y2[16] = 
+       0.4347699410545492, $CellContext`y2[17] = 
+       0.5291821943357933, $CellContext`y2[18] = 
+       0.5101095419682204, $CellContext`y2[19] = 
+       0.40167548604844666`, $CellContext`y2[20] = 
+       0.23987585550297724`, $CellContext`y2[21] = 
+       0.06386751438194505, $CellContext`y2[
+        22] = -0.09173286577904782, $CellContext`y2[
+        23] = -0.20232227737452435`, $CellContext`y2[
+        24] = -0.2559664200779013, $CellContext`y2[
+        25] = -0.2532660497097181, $CellContext`y2[
+        26] = -0.20496645602008426`, $CellContext`y2[
+        27] = -0.1281558257780754, $CellContext`y2[
+        28] = -0.04200113435464113, $CellContext`u2[1] = 
+       1.4612344164428064`, $CellContext`u2[2] = 
+       1.744399340463297, $CellContext`u2[3] = 
+       1.7766598774510955`, $CellContext`u2[4] = 
+       1.709544038976814, $CellContext`u2[5] = 
+       1.6584368867039099`, $CellContext`u2[6] = 
+       1.6476629135092924`, $CellContext`u2[7] = 
+       1.6227003600324348`, $CellContext`u2[8] = 
+       2.330382784738217, $CellContext`u2[9] = 
+       3.7027673362919584`, $CellContext`u2[10] = 
+       3.3534110992927566`, $CellContext`u2[11] = 
+       3.025178970846641, $CellContext`u2[12] = 
+       2.7739600384763383`, $CellContext`u2[13] = 
+       2.631457152684142, $CellContext`u2[14] = 
+       2.6038190152024594`, $CellContext`u2[15] = 
+       2.6751716814543256`, $CellContext`u2[16] = 
+       2.814515175905868, $CellContext`u2[17] = 
+       2.9841177385426283`, $CellContext`u2[18] = 
+       3.147607528012709, $CellContext`u2[19] = 
+       3.276344270313138, $CellContext`u2[20] = 
+       3.3532243321206865`, $CellContext`u2[21] = 
+       3.3736938305738873`, $CellContext`u2[22] = 
+       3.3442935044089666`, $CellContext`u2[23] = 
+       3.2794493409270586`, $CellContext`u2[24] = 
+       3.197412263227082, $CellContext`u2[25] = 
+       3.1162406525428406`, $CellContext`u2[26] = 
+       3.0505490314571877`, $CellContext`u2[27] = 
+       3.0094751693706647`, $CellContext`u2[28] = 
+       2.9960138320534875`, $CellContext`v2[1] = 
+       0.3069642181131591, $CellContext`v2[2] = 
+       0.18845406240364604`, $CellContext`v2[3] = 
+       0.02147027663014406, $CellContext`v2[
+        4] = -0.04466744055909312, $CellContext`v2[
+        5] = -0.03401321861112169, $CellContext`v2[
+        6] = -0.0071703761466119925`, $CellContext`v2[
+        7] = -0.17512142940947717`, $CellContext`v2[
+        8] = -0.18657834819590458`, $CellContext`v2[
+        9] = -0.630649906576872, $CellContext`v2[
+        10] = -0.7406809489133577, $CellContext`v2[
+        11] = -0.6958950738923708, $CellContext`v2[
+        12] = -0.5326170181225685, $CellContext`v2[
+        13] = -0.3021247697710258, $CellContext`v2[
+        14] = -0.05859646895663417, $CellContext`v2[15] = 
+       0.15127699164864616`, $CellContext`v2[16] = 
+       0.29542644660300665`, $CellContext`v2[17] = 
+       0.35957963169903306`, $CellContext`v2[18] = 
+       0.3466197524981398, $CellContext`v2[19] = 
+       0.2729387437480174, $CellContext`v2[20] = 
+       0.16299579369542858`, $CellContext`v2[21] = 
+       0.04339801592874437, $CellContext`v2[
+        22] = -0.0623325396141273, $CellContext`v2[
+        23] = -0.13747811389261638`, $CellContext`v2[
+        24] = -0.17392934237792437`, $CellContext`v2[
+        25] = -0.17209443902547683`, $CellContext`v2[
+        26] = -0.13927483493443127`, $CellContext`v2[
+        27] = -0.08708196369155245, $CellContext`v2[
+        28] = -0.028539797037463843`}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->28963252,ExpressionUUID->"9c485ede-903f-4208-a7e8-45d4605f9a67"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`m$$ = 4, $CellContext`n$$ = 5, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`m$$], 3, "steps"}, 1, 4, 1}, {{
+       Hold[$CellContext`n$$], 4.01, "bend"}, 2, 10}}, Typeset`size$$ = {
+    400., {198., 202.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = False, $CellContext`m$93326$$ = 
+    0, $CellContext`n$93327$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`m$$ = 3, $CellContext`n$$ = 4.01}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`m$$, $CellContext`m$93326$$, 0], 
+        Hold[$CellContext`n$$, $CellContext`n$93327$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> Graphics[{
+         With[{$CellContext`pt = 
+$CellContext`PythagorasTree[$CellContext`m$$, $CellContext`n$$]}, 
+          MapIndexed[{
+            EdgeForm[{
+              Thickness[0.005], 
+              ColorData["Rainbow"][1 - First[#2]/Length[$CellContext`pt]]}], 
+            Opacity[0.7], 
+            ColorData["Rainbow"][
+            First[#2]/Length[$CellContext`pt]], #}& , $CellContext`pt]]}, 
+        ImageSize -> {400, 400}, Background -> Append[
+          ColorData["Rainbow"][0.5], 0.3]], 
+      "Specifications" :> {{{$CellContext`m$$, 3, "steps"}, 1, 4, 1, 
+         Appearance -> "Labeled"}, {{$CellContext`n$$, 4.01, "bend"}, 2, 10}},
+       "Options" :> {}, "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{443., {283., 289.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`PythagorasTree[
+         Pattern[$CellContext`p1, 
+          Blank[]], 
+         Optional[
+          Pattern[$CellContext`bend, 
+           Blank[]], 4]] := 
+       Module[{$CellContext`p = 2^$CellContext`p1, $CellContext`xx = 
+          0, $CellContext`yy = 0, $CellContext`scale = -1, $CellContext`f = 
+          N[Pi/$CellContext`bend], $CellContext`c, $CellContext`cc, 
+$CellContext`ss, $CellContext`sxy, $CellContext`eps = 
+          0.005, $CellContext`a1, $CellContext`a2, $CellContext`b1, 
+$CellContext`b2, $CellContext`c1, $CellContext`c2, $CellContext`d1, 
+$CellContext`d2, $CellContext`x1 = 0, $CellContext`y1 = 0, $CellContext`u1 = 
+          1, $CellContext`v1 = 0, $CellContext`q = 0, $CellContext`j = 
+          1, $CellContext`k, $CellContext`m, $CellContext`xa, 
+$CellContext`xb, $CellContext`ya, $CellContext`yb, $CellContext`done = 
+          False, $CellContext`tree = {}}, $CellContext`cc = 
+          Cos[$CellContext`f]; $CellContext`ss = 
+          Sin[$CellContext`f]; $CellContext`a1 = (-$CellContext`cc) 
+$CellContext`ss; $CellContext`a2 = $CellContext`cc^2; $CellContext`b1 = 
+$CellContext`a1 + $CellContext`a2; $CellContext`b2 = -$CellContext`a1 + 
+$CellContext`a2; $CellContext`c1 = $CellContext`b2; $CellContext`c2 = 
+          1 - $CellContext`b1; $CellContext`d1 = 
+          1 - $CellContext`a1; $CellContext`d2 = 
+          1 - $CellContext`a2; $CellContext`s[0] = 
+          1; $CellContext`tree = {{{$CellContext`xx, $CellContext`yy}, 
+{$CellContext`xx + $CellContext`scale, $CellContext`yy}, {$CellContext`xx + 
+$CellContext`scale, $CellContext`yy + $CellContext`scale}, {$CellContext`xx, 
+$CellContext`yy + $CellContext`scale}, {$CellContext`xx, $CellContext`yy}}}; 
+         While[
+           
+           Not[$CellContext`done], $CellContext`m = $CellContext`q + 
+$CellContext`j; $CellContext`x = $CellContext`u1 - $CellContext`x1; 
+$CellContext`y = $CellContext`v1 - $CellContext`y1; $CellContext`xa = 
+$CellContext`x1 + $CellContext`a1 $CellContext`x - $CellContext`a2 
+$CellContext`y; $CellContext`ya = $CellContext`y1 + $CellContext`a2 
+$CellContext`x + $CellContext`a1 $CellContext`y; $CellContext`xb = 
+$CellContext`x1 + $CellContext`b1 $CellContext`x - $CellContext`b2 
+$CellContext`y; $CellContext`yb = $CellContext`y1 + $CellContext`b2 
+$CellContext`x + $CellContext`b1 $CellContext`y; 
+$CellContext`x2[$CellContext`m] = $CellContext`x1 + $CellContext`c1 
+$CellContext`x - $CellContext`c2 $CellContext`y; 
+$CellContext`y2[$CellContext`m] = $CellContext`y1 + $CellContext`c2 
+$CellContext`x + $CellContext`c1 $CellContext`y; 
+$CellContext`u2[$CellContext`m] = $CellContext`x1 + $CellContext`d1 
+$CellContext`x - $CellContext`d2 $CellContext`y; 
+$CellContext`v2[$CellContext`m] = $CellContext`y1 + $CellContext`d2 
+$CellContext`x + $CellContext`d1 $CellContext`y; $CellContext`sxy = 
+$CellContext`x $CellContext`x + $CellContext`y $CellContext`y; 
+$CellContext`s[$CellContext`m] = 1; $CellContext`tree = 
+            Append[$CellContext`tree, {{$CellContext`xx + $CellContext`scale 
+$CellContext`x1, $CellContext`yy - $CellContext`scale $CellContext`y1}, 
+{$CellContext`xx + $CellContext`scale $CellContext`xa, $CellContext`yy - 
+$CellContext`scale $CellContext`ya}, {$CellContext`xx + $CellContext`scale 
+$CellContext`xb, $CellContext`yy - $CellContext`scale $CellContext`yb}, 
+{$CellContext`xx + $CellContext`scale $CellContext`u1, $CellContext`yy - 
+$CellContext`scale $CellContext`v1}, {$CellContext`xx + $CellContext`scale 
+$CellContext`u2[$CellContext`m], $CellContext`yy - $CellContext`scale 
+$CellContext`v2[$CellContext`m]}, {$CellContext`xx + $CellContext`scale 
+$CellContext`x2[$CellContext`m], $CellContext`yy - $CellContext`scale 
+$CellContext`y2[$CellContext`m]}, {$CellContext`xx + $CellContext`scale 
+$CellContext`x1, $CellContext`yy - $CellContext`scale $CellContext`y1}}]; 
+$CellContext`x1 = $CellContext`xa; $CellContext`y1 = $CellContext`ya; 
+$CellContext`u1 = $CellContext`xb; $CellContext`v1 = $CellContext`yb; If[
+             
+             Or[$CellContext`m == $CellContext`p, $CellContext`sxy < 
+$CellContext`eps], $CellContext`k = 1; 
+             While[$CellContext`s[$CellContext`m - $CellContext`k] == 0, 
+               Increment[$CellContext`k]]; 
+             If[$CellContext`m == $CellContext`k, $CellContext`done = 
+               True, $CellContext`q = $CellContext`m - $CellContext`k; 
+$CellContext`x1 = $CellContext`x2[$CellContext`q]; $CellContext`y1 = 
+$CellContext`y2[$CellContext`q]; $CellContext`u1 = 
+$CellContext`u2[$CellContext`q]; $CellContext`v1 = 
+$CellContext`v2[$CellContext`q]; Decrement[
+                 $CellContext`s[$CellContext`q]]; $CellContext`j = 0; Null]; 
+             Null]; Increment[$CellContext`j]; Null]; 
+         Map[Polygon, $CellContext`tree]], $CellContext`s[0] = 
+       1, $CellContext`s[1] = 0, $CellContext`s[2] = 0, $CellContext`s[3] = 
+       0, $CellContext`s[4] = 0, $CellContext`s[5] = 0, $CellContext`s[6] = 
+       1, $CellContext`s[7] = 1, $CellContext`s[8] = 1, $CellContext`s[9] = 
+       0, $CellContext`s[10] = 0, $CellContext`s[11] = 0, $CellContext`s[12] = 
+       0, $CellContext`s[13] = 0, $CellContext`s[14] = 0, $CellContext`s[15] = 
+       0, $CellContext`s[16] = 0, $CellContext`s[17] = 0, $CellContext`s[18] = 
+       0, $CellContext`s[19] = 0, $CellContext`s[20] = 0, $CellContext`s[21] = 
+       0, $CellContext`s[22] = 0, $CellContext`s[23] = 0, $CellContext`s[24] = 
+       0, $CellContext`s[25] = 0, $CellContext`s[26] = 0, $CellContext`s[27] = 
+       0, $CellContext`s[28] = 1, $CellContext`x = 
+       0.010654221947971498`, $CellContext`y = 
+       0.051107152272904105`, $CellContext`x2[1] = 
+       1.1542701983296473`, $CellContext`x2[2] = 
+       1.8629094961728099`, $CellContext`x2[3] = 
+       1.9436436632245975`, $CellContext`x2[4] = 
+       1.7756817561660512`, $CellContext`x2[5] = 
+       1.6477826647559384`, $CellContext`x2[6] = 
+       1.6208200710447829`, $CellContext`x2[7] = 
+       1.6090666369561677`, $CellContext`x2[8] = 
+       2.360499393879944, $CellContext`x2[9] = 
+       3.9775788829863594`, $CellContext`x2[10] = 
+       3.4634421416292422`, $CellContext`x2[11] = 
+       2.980393095825654, $CellContext`x2[12] = 
+       2.610681982706536, $CellContext`x2[13] = 
+       2.400964904332599, $CellContext`x2[14] = 
+       2.360290714388068, $CellContext`x2[15] = 
+       2.4652982208490455`, $CellContext`x2[16] = 
+       2.6703657209515077`, $CellContext`x2[17] = 
+       2.919964553446602, $CellContext`x2[18] = 
+       3.1605674072136023`, $CellContext`x2[19] = 
+       3.3500252790632605`, $CellContext`x2[20] = 
+       3.4631672821732753`, $CellContext`x2[21] = 
+       3.4932916083405714`, $CellContext`x2[22] = 
+       3.4500240599518386`, $CellContext`x2[23] = 
+       3.354594915205548, $CellContext`x2[24] = 
+       3.23386349171239, $CellContext`x2[25] = 
+       3.114405749190393, $CellContext`x2[26] = 
+       3.017729427366142, $CellContext`x2[27] = 
+       2.9572822981277858`, $CellContext`x2[28] = 
+       2.9374716653993986`, $CellContext`y2[1] = 
+       0.7681986345559655, $CellContext`y2[2] = 
+       0.47161898642413663`, $CellContext`y2[3] = 
+       0.05373081361794274, $CellContext`y2[
+        4] = -0.1117832790333746, $CellContext`y2[
+        5] = -0.0851203708840258, $CellContext`y2[
+        6] = -0.01794434934122939, $CellContext`y2[
+        7] = -0.19496902112622103`, $CellContext`y2[
+        8] = -0.18702050200643816`, $CellContext`y2[
+        9] = -0.9281079126843934, $CellContext`y2[
+        10] = -1.0900371859125595`, $CellContext`y2[
+        11] = -1.0241272023384866`, $CellContext`y2[
+        12] = -0.7838359504928709, $CellContext`y2[
+        13] = -0.44462765556322226`, $CellContext`y2[
+        14] = -0.08623460643831671, $CellContext`y2[15] = 
+       0.22262965790051248`, $CellContext`y2[16] = 
+       0.4347699410545492, $CellContext`y2[17] = 
+       0.5291821943357933, $CellContext`y2[18] = 
+       0.5101095419682204, $CellContext`y2[19] = 
+       0.40167548604844666`, $CellContext`y2[20] = 
+       0.23987585550297724`, $CellContext`y2[21] = 
+       0.06386751438194505, $CellContext`y2[
+        22] = -0.09173286577904782, $CellContext`y2[
+        23] = -0.20232227737452435`, $CellContext`y2[
+        24] = -0.2559664200779013, $CellContext`y2[
+        25] = -0.2532660497097181, $CellContext`y2[
+        26] = -0.20496645602008426`, $CellContext`y2[
+        27] = -0.1281558257780754, $CellContext`y2[
+        28] = -0.04200113435464113, $CellContext`u2[1] = 
+       1.4612344164428064`, $CellContext`u2[2] = 
+       1.744399340463297, $CellContext`u2[3] = 
+       1.7766598774510955`, $CellContext`u2[4] = 
+       1.709544038976814, $CellContext`u2[5] = 
+       1.6584368867039099`, $CellContext`u2[6] = 
+       1.6476629135092924`, $CellContext`u2[7] = 
+       1.6227003600324348`, $CellContext`u2[8] = 
+       2.330382784738217, $CellContext`u2[9] = 
+       3.7027673362919584`, $CellContext`u2[10] = 
+       3.3534110992927566`, $CellContext`u2[11] = 
+       3.025178970846641, $CellContext`u2[12] = 
+       2.7739600384763383`, $CellContext`u2[13] = 
+       2.631457152684142, $CellContext`u2[14] = 
+       2.6038190152024594`, $CellContext`u2[15] = 
+       2.6751716814543256`, $CellContext`u2[16] = 
+       2.814515175905868, $CellContext`u2[17] = 
+       2.9841177385426283`, $CellContext`u2[18] = 
+       3.147607528012709, $CellContext`u2[19] = 
+       3.276344270313138, $CellContext`u2[20] = 
+       3.3532243321206865`, $CellContext`u2[21] = 
+       3.3736938305738873`, $CellContext`u2[22] = 
+       3.3442935044089666`, $CellContext`u2[23] = 
+       3.2794493409270586`, $CellContext`u2[24] = 
+       3.197412263227082, $CellContext`u2[25] = 
+       3.1162406525428406`, $CellContext`u2[26] = 
+       3.0505490314571877`, $CellContext`u2[27] = 
+       3.0094751693706647`, $CellContext`u2[28] = 
+       2.9960138320534875`, $CellContext`v2[1] = 
+       0.3069642181131591, $CellContext`v2[2] = 
+       0.18845406240364604`, $CellContext`v2[3] = 
+       0.02147027663014406, $CellContext`v2[
+        4] = -0.04466744055909312, $CellContext`v2[
+        5] = -0.03401321861112169, $CellContext`v2[
+        6] = -0.0071703761466119925`, $CellContext`v2[
+        7] = -0.17512142940947717`, $CellContext`v2[
+        8] = -0.18657834819590458`, $CellContext`v2[
+        9] = -0.630649906576872, $CellContext`v2[
+        10] = -0.7406809489133577, $CellContext`v2[
+        11] = -0.6958950738923708, $CellContext`v2[
+        12] = -0.5326170181225685, $CellContext`v2[
+        13] = -0.3021247697710258, $CellContext`v2[
+        14] = -0.05859646895663417, $CellContext`v2[15] = 
+       0.15127699164864616`, $CellContext`v2[16] = 
+       0.29542644660300665`, $CellContext`v2[17] = 
+       0.35957963169903306`, $CellContext`v2[18] = 
+       0.3466197524981398, $CellContext`v2[19] = 
+       0.2729387437480174, $CellContext`v2[20] = 
+       0.16299579369542858`, $CellContext`v2[21] = 
+       0.04339801592874437, $CellContext`v2[
+        22] = -0.0623325396141273, $CellContext`v2[
+        23] = -0.13747811389261638`, $CellContext`v2[
+        24] = -0.17392934237792437`, $CellContext`v2[
+        25] = -0.17209443902547683`, $CellContext`v2[
+        26] = -0.13927483493443127`, $CellContext`v2[
+        27] = -0.08708196369155245, $CellContext`v2[
+        28] = -0.028539797037463843`}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellChangeTimes->{3.887947370994429*^9, 3.88794747560083*^9},
+ CellID->100863191,ExpressionUUID->"46144662-0f24-4372-9224-69627d095f12"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`m$$ = 2, $CellContext`n$$ = 8.93, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`m$$], 2, "steps"}, 1, 4, 1}, {{
+       Hold[$CellContext`n$$], 8.93, "bend"}, 2, 10}}, Typeset`size$$ = {
+    400., {198., 202.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = False, $CellContext`m$93382$$ = 
+    0, $CellContext`n$93383$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`m$$ = 2, $CellContext`n$$ = 8.93}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`m$$, $CellContext`m$93382$$, 0], 
+        Hold[$CellContext`n$$, $CellContext`n$93383$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> Graphics[{
+         With[{$CellContext`pt = 
+$CellContext`PythagorasTree[$CellContext`m$$, $CellContext`n$$]}, 
+          MapIndexed[{
+            EdgeForm[{
+              Thickness[0.005], 
+              ColorData["Rainbow"][1 - First[#2]/Length[$CellContext`pt]]}], 
+            Opacity[0.7], 
+            ColorData["Rainbow"][
+            First[#2]/Length[$CellContext`pt]], #}& , $CellContext`pt]]}, 
+        ImageSize -> {400, 400}, Background -> Append[
+          ColorData["Rainbow"][0.5], 0.3]], 
+      "Specifications" :> {{{$CellContext`m$$, 2, "steps"}, 1, 4, 1, 
+         Appearance -> "Labeled"}, {{$CellContext`n$$, 8.93, "bend"}, 2, 10}},
+       "Options" :> {}, "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{443., {256., 262.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`PythagorasTree[
+         Pattern[$CellContext`p1, 
+          Blank[]], 
+         Optional[
+          Pattern[$CellContext`bend, 
+           Blank[]], 4]] := 
+       Module[{$CellContext`p = 2^$CellContext`p1, $CellContext`xx = 
+          0, $CellContext`yy = 0, $CellContext`scale = -1, $CellContext`f = 
+          N[Pi/$CellContext`bend], $CellContext`c, $CellContext`cc, 
+$CellContext`ss, $CellContext`sxy, $CellContext`eps = 
+          0.005, $CellContext`a1, $CellContext`a2, $CellContext`b1, 
+$CellContext`b2, $CellContext`c1, $CellContext`c2, $CellContext`d1, 
+$CellContext`d2, $CellContext`x1 = 0, $CellContext`y1 = 0, $CellContext`u1 = 
+          1, $CellContext`v1 = 0, $CellContext`q = 0, $CellContext`j = 
+          1, $CellContext`k, $CellContext`m, $CellContext`xa, 
+$CellContext`xb, $CellContext`ya, $CellContext`yb, $CellContext`done = 
+          False, $CellContext`tree = {}}, $CellContext`cc = 
+          Cos[$CellContext`f]; $CellContext`ss = 
+          Sin[$CellContext`f]; $CellContext`a1 = (-$CellContext`cc) 
+$CellContext`ss; $CellContext`a2 = $CellContext`cc^2; $CellContext`b1 = 
+$CellContext`a1 + $CellContext`a2; $CellContext`b2 = -$CellContext`a1 + 
+$CellContext`a2; $CellContext`c1 = $CellContext`b2; $CellContext`c2 = 
+          1 - $CellContext`b1; $CellContext`d1 = 
+          1 - $CellContext`a1; $CellContext`d2 = 
+          1 - $CellContext`a2; $CellContext`s[0] = 
+          1; $CellContext`tree = {{{$CellContext`xx, $CellContext`yy}, 
+{$CellContext`xx + $CellContext`scale, $CellContext`yy}, {$CellContext`xx + 
+$CellContext`scale, $CellContext`yy + $CellContext`scale}, {$CellContext`xx, 
+$CellContext`yy + $CellContext`scale}, {$CellContext`xx, $CellContext`yy}}}; 
+         While[
+           
+           Not[$CellContext`done], $CellContext`m = $CellContext`q + 
+$CellContext`j; $CellContext`x = $CellContext`u1 - $CellContext`x1; 
+$CellContext`y = $CellContext`v1 - $CellContext`y1; $CellContext`xa = 
+$CellContext`x1 + $CellContext`a1 $CellContext`x - $CellContext`a2 
+$CellContext`y; $CellContext`ya = $CellContext`y1 + $CellContext`a2 
+$CellContext`x + $CellContext`a1 $CellContext`y; $CellContext`xb = 
+$CellContext`x1 + $CellContext`b1 $CellContext`x - $CellContext`b2 
+$CellContext`y; $CellContext`yb = $CellContext`y1 + $CellContext`b2 
+$CellContext`x + $CellContext`b1 $CellContext`y; 
+$CellContext`x2[$CellContext`m] = $CellContext`x1 + $CellContext`c1 
+$CellContext`x - $CellContext`c2 $CellContext`y; 
+$CellContext`y2[$CellContext`m] = $CellContext`y1 + $CellContext`c2 
+$CellContext`x + $CellContext`c1 $CellContext`y; 
+$CellContext`u2[$CellContext`m] = $CellContext`x1 + $CellContext`d1 
+$CellContext`x - $CellContext`d2 $CellContext`y; 
+$CellContext`v2[$CellContext`m] = $CellContext`y1 + $CellContext`d2 
+$CellContext`x + $CellContext`d1 $CellContext`y; $CellContext`sxy = 
+$CellContext`x $CellContext`x + $CellContext`y $CellContext`y; 
+$CellContext`s[$CellContext`m] = 1; $CellContext`tree = 
+            Append[$CellContext`tree, {{$CellContext`xx + $CellContext`scale 
+$CellContext`x1, $CellContext`yy - $CellContext`scale $CellContext`y1}, 
+{$CellContext`xx + $CellContext`scale $CellContext`xa, $CellContext`yy - 
+$CellContext`scale $CellContext`ya}, {$CellContext`xx + $CellContext`scale 
+$CellContext`xb, $CellContext`yy - $CellContext`scale $CellContext`yb}, 
+{$CellContext`xx + $CellContext`scale $CellContext`u1, $CellContext`yy - 
+$CellContext`scale $CellContext`v1}, {$CellContext`xx + $CellContext`scale 
+$CellContext`u2[$CellContext`m], $CellContext`yy - $CellContext`scale 
+$CellContext`v2[$CellContext`m]}, {$CellContext`xx + $CellContext`scale 
+$CellContext`x2[$CellContext`m], $CellContext`yy - $CellContext`scale 
+$CellContext`y2[$CellContext`m]}, {$CellContext`xx + $CellContext`scale 
+$CellContext`x1, $CellContext`yy - $CellContext`scale $CellContext`y1}}]; 
+$CellContext`x1 = $CellContext`xa; $CellContext`y1 = $CellContext`ya; 
+$CellContext`u1 = $CellContext`xb; $CellContext`v1 = $CellContext`yb; If[
+             
+             Or[$CellContext`m == $CellContext`p, $CellContext`sxy < 
+$CellContext`eps], $CellContext`k = 1; 
+             While[$CellContext`s[$CellContext`m - $CellContext`k] == 0, 
+               Increment[$CellContext`k]]; 
+             If[$CellContext`m == $CellContext`k, $CellContext`done = 
+               True, $CellContext`q = $CellContext`m - $CellContext`k; 
+$CellContext`x1 = $CellContext`x2[$CellContext`q]; $CellContext`y1 = 
+$CellContext`y2[$CellContext`q]; $CellContext`u1 = 
+$CellContext`u2[$CellContext`q]; $CellContext`v1 = 
+$CellContext`v2[$CellContext`q]; Decrement[
+                 $CellContext`s[$CellContext`q]]; $CellContext`j = 0; Null]; 
+             Null]; Increment[$CellContext`j]; Null]; 
+         Map[Polygon, $CellContext`tree]], $CellContext`s[0] = 
+       1, $CellContext`s[1] = 0, $CellContext`s[2] = 0, $CellContext`s[3] = 
+       0, $CellContext`s[4] = 0, $CellContext`s[5] = 0, $CellContext`s[6] = 
+       1, $CellContext`s[7] = 1, $CellContext`s[8] = 1, $CellContext`s[9] = 
+       0, $CellContext`s[10] = 0, $CellContext`s[11] = 0, $CellContext`s[12] = 
+       0, $CellContext`s[13] = 0, $CellContext`s[14] = 0, $CellContext`s[15] = 
+       0, $CellContext`s[16] = 0, $CellContext`s[17] = 0, $CellContext`s[18] = 
+       0, $CellContext`s[19] = 0, $CellContext`s[20] = 0, $CellContext`s[21] = 
+       0, $CellContext`s[22] = 0, $CellContext`s[23] = 0, $CellContext`s[24] = 
+       0, $CellContext`s[25] = 0, $CellContext`s[26] = 0, $CellContext`s[27] = 
+       0, $CellContext`s[28] = 1, $CellContext`x = 
+       0.010654221947971498`, $CellContext`y = 
+       0.051107152272904105`, $CellContext`x2[1] = 
+       1.1542701983296473`, $CellContext`x2[2] = 
+       1.8629094961728099`, $CellContext`x2[3] = 
+       1.9436436632245975`, $CellContext`x2[4] = 
+       1.7756817561660512`, $CellContext`x2[5] = 
+       1.6477826647559384`, $CellContext`x2[6] = 
+       1.6208200710447829`, $CellContext`x2[7] = 
+       1.6090666369561677`, $CellContext`x2[8] = 
+       2.360499393879944, $CellContext`x2[9] = 
+       3.9775788829863594`, $CellContext`x2[10] = 
+       3.4634421416292422`, $CellContext`x2[11] = 
+       2.980393095825654, $CellContext`x2[12] = 
+       2.610681982706536, $CellContext`x2[13] = 
+       2.400964904332599, $CellContext`x2[14] = 
+       2.360290714388068, $CellContext`x2[15] = 
+       2.4652982208490455`, $CellContext`x2[16] = 
+       2.6703657209515077`, $CellContext`x2[17] = 
+       2.919964553446602, $CellContext`x2[18] = 
+       3.1605674072136023`, $CellContext`x2[19] = 
+       3.3500252790632605`, $CellContext`x2[20] = 
+       3.4631672821732753`, $CellContext`x2[21] = 
+       3.4932916083405714`, $CellContext`x2[22] = 
+       3.4500240599518386`, $CellContext`x2[23] = 
+       3.354594915205548, $CellContext`x2[24] = 
+       3.23386349171239, $CellContext`x2[25] = 
+       3.114405749190393, $CellContext`x2[26] = 
+       3.017729427366142, $CellContext`x2[27] = 
+       2.9572822981277858`, $CellContext`x2[28] = 
+       2.9374716653993986`, $CellContext`y2[1] = 
+       0.7681986345559655, $CellContext`y2[2] = 
+       0.47161898642413663`, $CellContext`y2[3] = 
+       0.05373081361794274, $CellContext`y2[
+        4] = -0.1117832790333746, $CellContext`y2[
+        5] = -0.0851203708840258, $CellContext`y2[
+        6] = -0.01794434934122939, $CellContext`y2[
+        7] = -0.19496902112622103`, $CellContext`y2[
+        8] = -0.18702050200643816`, $CellContext`y2[
+        9] = -0.9281079126843934, $CellContext`y2[
+        10] = -1.0900371859125595`, $CellContext`y2[
+        11] = -1.0241272023384866`, $CellContext`y2[
+        12] = -0.7838359504928709, $CellContext`y2[
+        13] = -0.44462765556322226`, $CellContext`y2[
+        14] = -0.08623460643831671, $CellContext`y2[15] = 
+       0.22262965790051248`, $CellContext`y2[16] = 
+       0.4347699410545492, $CellContext`y2[17] = 
+       0.5291821943357933, $CellContext`y2[18] = 
+       0.5101095419682204, $CellContext`y2[19] = 
+       0.40167548604844666`, $CellContext`y2[20] = 
+       0.23987585550297724`, $CellContext`y2[21] = 
+       0.06386751438194505, $CellContext`y2[
+        22] = -0.09173286577904782, $CellContext`y2[
+        23] = -0.20232227737452435`, $CellContext`y2[
+        24] = -0.2559664200779013, $CellContext`y2[
+        25] = -0.2532660497097181, $CellContext`y2[
+        26] = -0.20496645602008426`, $CellContext`y2[
+        27] = -0.1281558257780754, $CellContext`y2[
+        28] = -0.04200113435464113, $CellContext`u2[1] = 
+       1.4612344164428064`, $CellContext`u2[2] = 
+       1.744399340463297, $CellContext`u2[3] = 
+       1.7766598774510955`, $CellContext`u2[4] = 
+       1.709544038976814, $CellContext`u2[5] = 
+       1.6584368867039099`, $CellContext`u2[6] = 
+       1.6476629135092924`, $CellContext`u2[7] = 
+       1.6227003600324348`, $CellContext`u2[8] = 
+       2.330382784738217, $CellContext`u2[9] = 
+       3.7027673362919584`, $CellContext`u2[10] = 
+       3.3534110992927566`, $CellContext`u2[11] = 
+       3.025178970846641, $CellContext`u2[12] = 
+       2.7739600384763383`, $CellContext`u2[13] = 
+       2.631457152684142, $CellContext`u2[14] = 
+       2.6038190152024594`, $CellContext`u2[15] = 
+       2.6751716814543256`, $CellContext`u2[16] = 
+       2.814515175905868, $CellContext`u2[17] = 
+       2.9841177385426283`, $CellContext`u2[18] = 
+       3.147607528012709, $CellContext`u2[19] = 
+       3.276344270313138, $CellContext`u2[20] = 
+       3.3532243321206865`, $CellContext`u2[21] = 
+       3.3736938305738873`, $CellContext`u2[22] = 
+       3.3442935044089666`, $CellContext`u2[23] = 
+       3.2794493409270586`, $CellContext`u2[24] = 
+       3.197412263227082, $CellContext`u2[25] = 
+       3.1162406525428406`, $CellContext`u2[26] = 
+       3.0505490314571877`, $CellContext`u2[27] = 
+       3.0094751693706647`, $CellContext`u2[28] = 
+       2.9960138320534875`, $CellContext`v2[1] = 
+       0.3069642181131591, $CellContext`v2[2] = 
+       0.18845406240364604`, $CellContext`v2[3] = 
+       0.02147027663014406, $CellContext`v2[
+        4] = -0.04466744055909312, $CellContext`v2[
+        5] = -0.03401321861112169, $CellContext`v2[
+        6] = -0.0071703761466119925`, $CellContext`v2[
+        7] = -0.17512142940947717`, $CellContext`v2[
+        8] = -0.18657834819590458`, $CellContext`v2[
+        9] = -0.630649906576872, $CellContext`v2[
+        10] = -0.7406809489133577, $CellContext`v2[
+        11] = -0.6958950738923708, $CellContext`v2[
+        12] = -0.5326170181225685, $CellContext`v2[
+        13] = -0.3021247697710258, $CellContext`v2[
+        14] = -0.05859646895663417, $CellContext`v2[15] = 
+       0.15127699164864616`, $CellContext`v2[16] = 
+       0.29542644660300665`, $CellContext`v2[17] = 
+       0.35957963169903306`, $CellContext`v2[18] = 
+       0.3466197524981398, $CellContext`v2[19] = 
+       0.2729387437480174, $CellContext`v2[20] = 
+       0.16299579369542858`, $CellContext`v2[21] = 
+       0.04339801592874437, $CellContext`v2[
+        22] = -0.0623325396141273, $CellContext`v2[
+        23] = -0.13747811389261638`, $CellContext`v2[
+        24] = -0.17392934237792437`, $CellContext`v2[
+        25] = -0.17209443902547683`, $CellContext`v2[
+        26] = -0.13927483493443127`, $CellContext`v2[
+        27] = -0.08708196369155245, $CellContext`v2[
+        28] = -0.028539797037463843`}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->387688080,ExpressionUUID->"7074ff5e-4492-4618-aab4-6ccb281be75c"]
+}, Open  ]],
+
+Cell["", "DetailsSection",ExpressionUUID->"ec88f7a1-b8cc-4c8d-914a-a39ee92ace79"],
+
+Cell[CellGroupData[{
+
+Cell["", "ControlSuggestionsSection",
+ CellID->102678419,ExpressionUUID->"861b24b5-a7d2-490e-b6b1-bcf605a43106"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[
+   " Resize Images",ExpressionUUID->"43a04184-6333-4d26-84b7-8440f1c2308c"]}],
+  "\"Click inside an image to reveal its orange resize frame.\\nDrag any of 
+the orange resize handles to resize the image.\"",
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.35696210375764*^9, 3.4145197321429486`*^9},
+ FontFamily->"Verdana",
+ CellTags->"ResizeImages",
+ CellID->354102642,ExpressionUUID->"62c109a3-8ec5-4e62-8c1a-00cc38109de1"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[
+   " Rotate and Zoom in 3D",ExpressionUUID->
+    "b2d9232e-d77d-4e31-9e1d-ace4ef8ffbac"]}],
+  RowBox[{
+   "\"Drag a 3D graphic to rotate it. Starting the drag near the center 
+tumbles\\nthe graphic; starting near a corner turns it parallel to the plane 
+of the screen.\\nHold down \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" (or \"", 
+    FrameBox[
+    "Cmd", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" on Mac) and drag up and down to zoom.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"RotateAndZoomIn3D",
+ CellID->172940772,ExpressionUUID->"dd49076c-eb73-439d-a300-196d1fa8abae"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[
+   " Drag Locators",ExpressionUUID->"448eed99-ea77-41da-80c7-838ec326af7f"]}],
+  RowBox[{"\"Drag any locator (\"", 
+    GraphicsBox[
+     LocatorBox[
+      Scaled[{0.5, 0.5}]], ImageSize -> 20], 
+    "\", etc.) to move it around.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"DragLocators",
+ CellID->479114521,ExpressionUUID->"9ad16bdb-cd8f-4c50-9c6f-7e20d26a92de"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[
+   " Create and Delete Locators",ExpressionUUID->
+    "5602cd30-327f-4043-ad4c-04ed2da3bad0"]}],
+  RowBox[{"\"Insert a new locator in the graphic by holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key\\nand clicking where you want it to be. Delete a locator by 
+clicking it\\nwhile holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" key.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"CreateAndDeleteLocators",
+ CellID->201292097,ExpressionUUID->"bda44ae3-05d6-41e5-a8b2-9176ab8d0f16"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[
+   " Slider Zoom",ExpressionUUID->"aca85ab5-8fe4-4fdd-9d41-5b6c279dc4bf"]}],
+  RowBox[{"\"Hold down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key while moving a slider to make fine adjustments in the slider 
+value.\\nHold \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" and/or \"", 
+    FrameBox[
+    "Shift", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" at the same time as \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" to make ever finer adjustments.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"SliderZoom",
+ CellID->33102249,ExpressionUUID->"a1047e3f-f011-4bcb-bed3-56c18588104e"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[
+   " Gamepad Controls",ExpressionUUID->
+    "54dd9bd1-9021-4cca-a3ed-8ad7dd4ea153"]}],
+  "\"Control this Demonstration with a gamepad or other\\nhuman interface 
+device connected to your computer.\"",
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.35696210375764*^9, 3.3895522232313623`*^9},
+ FontFamily->"Verdana",
+ CellTags->"GamepadControls",
+ CellID->510061091,ExpressionUUID->"35d42765-8352-4042-9caf-83a7b2bad8d1"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[
+   " Automatic Animation",ExpressionUUID->
+    "81ed0658-2745-4cff-a038-234d33a61d2a"]}],
+  RowBox[{"\"Animate a slider in this Demonstration by clicking the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJzzTSzJSM1NLMlMTlRwL0osyMhMLlZwyy8CCjEzMjAwcIKwAgOI/R/IhBKc\n
+/4EAyGAG0f+nTZsGwgysIJIRKsWKLAXGIHFmEpUgLADxWUAkI24jZs+eTaEt\n
+IG+wQKRmzJgBlYf5lhEA30OqWA=="], "Graphics", ImageSize -> {9, 9}, ImageMargins -> 
+      0], BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"button\\nnext to the slider, and then clicking the play button that 
+appears.\\nAnimate all controls by selecting \"", 
+    StyleBox["Autorun", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0], BoxBaselineShift -> 
+     0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"AutomaticAnimation",
+ CellID->447430195,ExpressionUUID->"92542905-6145-4a80-b02f-3d4d2368d209"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[
+   " Bookmark Animation",ExpressionUUID->
+    "c824b70d-9b29-4fcd-ac0b-252d2a099a12"]}],
+  RowBox[{
+   "\"See a prepared animation of this Demonstration by selecting\\n\"", 
+    StyleBox["Animate Bookmarks", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0], BoxBaselineShift -> 
+     0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"BookmarkAnimation",
+ CellID->226097676,ExpressionUUID->"36b7a30d-4dfc-4781-addd-3eefc3340299"]
+}, Open  ]],
+
+Cell["", "SearchTermsSection",ExpressionUUID->"8b8bd096-9218-4172-9f63-5e279f0d7394"],
+
+Cell[CellGroupData[{
+
+Cell["", "RelatedLinksSection",ExpressionUUID->"6bdcb15f-0970-4a49-a139-6d094fba6744"],
+
+Cell[TextData[ButtonBox["Pythagoras Tree",
+ BaseStyle->"Hyperlink",
+ ButtonData->{
+   URL["http://mathworld.wolfram.com/PythagorasTree.html"], 
+   None}]], "RelatedLinks",ExpressionUUID->"b7a4d659-ee26-440c-b3b1-
+9b3491c53b28"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "AuthorSection",ExpressionUUID->"60abd509-2fb1-40aa-80a4-83a17c9ec401"],
+
+Cell[TextData[{
+ "Contributed by: ",
+ ButtonBox["Enrique Zeleny",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://demonstrations.wolfram.com/author.html?author=Enrique+Zeleny"]
+, None},
+  ButtonNote->
+   "http://demonstrations.wolfram.com/author.html?author=Enrique+Zeleny"]
+}], "Author",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.4144406862795887`*^9, 
+   3.414440689684656*^9}},ExpressionUUID->"409bf388-e1df-49cb-a59e-
+f947fa340609"],
+
+Cell[TextData[{
+ "Based on a program by: ",
+ ButtonBox["Eric W. Weisstein",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://demonstrations.wolfram.com/author.html?author=Eric+W.+
+Weisstein"], None},
+  ButtonNote->
+   "http://demonstrations.wolfram.com/author.html?author=Eric+W.+Weisstein"]
+}], "Author",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.4145018782120113`*^9, 3.414501895506671*^9}, {
+   3.41451974420568*^9, 3.414519744815067*^9}},
+ CellID->772925668,ExpressionUUID->"60592b1e-7589-45a9-beff-3d9a675ef453"]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{1920, 957},
+WindowMargins->{{-168, Automatic}, {-17, Automatic}},
+ShowSelection->True,
+FrontEndVersion->"12.0 for Mac OS X x86 (64-bit) (2019\:5e744\:67088\:65e5)",
+StyleDefinitions->FrontEnd`FileName[{"Wolfram"}, "Demonstration.nb", 
+  CharacterEncoding -> "UTF-8"]
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{
+ "ResizeImages"->{
+  Cell[82920, 1633, 510, 11, 29, "ControlSuggestions",ExpressionUUID->"62c109a3-8ec5-4e62-8c1a-00cc38109de1",
+   CellTags->"ResizeImages",
+   CellID->354102642]},
+ "RotateAndZoomIn3D"->{
+  Cell[83433, 1646, 817, 19, 29, "ControlSuggestions",ExpressionUUID->"dd49076c-eb73-439d-a300-196d1fa8abae",
+   CellTags->"RotateAndZoomIn3D",
+   CellID->172940772]},
+ "DragLocators"->{
+  Cell[84253, 1667, 474, 13, 29, "ControlSuggestions",ExpressionUUID->"9ad16bdb-cd8f-4c50-9c6f-7e20d26a92de",
+   CellTags->"DragLocators",
+   CellID->479114521]},
+ "CreateAndDeleteLocators"->{
+  Cell[84730, 1682, 776, 18, 29, "ControlSuggestions",ExpressionUUID->"bda44ae3-05d6-41e5-a8b2-9176ab8d0f16",
+   CellTags->"CreateAndDeleteLocators",
+   CellID->201292097]},
+ "SliderZoom"->{
+  Cell[85509, 1702, 977, 23, 29, "ControlSuggestions",ExpressionUUID->"a1047e3f-f011-4bcb-bed3-56c18588104e",
+   CellTags->"SliderZoom",
+   CellID->33102249]},
+ "GamepadControls"->{
+  Cell[86489, 1727, 508, 12, 29, "ControlSuggestions",ExpressionUUID->"35d42765-8352-4042-9caf-83a7b2bad8d1",
+   CellTags->"GamepadControls",
+   CellID->510061091]},
+ "AutomaticAnimation"->{
+  Cell[87000, 1741, 1551, 34, 29, "ControlSuggestions",ExpressionUUID->"92542905-6145-4a80-b02f-3d4d2368d209",
+   CellTags->"AutomaticAnimation",
+   CellID->447430195]},
+ "BookmarkAnimation"->{
+  Cell[88554, 1777, 1021, 24, 29, "ControlSuggestions",ExpressionUUID->"36b7a30d-4dfc-4781-addd-3eefc3340299",
+   CellTags->"BookmarkAnimation",
+   CellID->226097676]}
+ }
+*)
+(*CellTagsIndex
+CellTagsIndex->{
+ {"ResizeImages", 91549, 1866},
+ {"RotateAndZoomIn3D", 91736, 1870},
+ {"DragLocators", 91923, 1874},
+ {"CreateAndDeleteLocators", 92116, 1878},
+ {"SliderZoom", 92307, 1882},
+ {"GamepadControls", 92489, 1886},
+ {"AutomaticAnimation", 92680, 1890},
+ {"BookmarkAnimation", 92874, 1894}
+ }
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[567, 22, 159, 3, 76, "DemoTitle",ExpressionUUID->"89b138e6-0c0c-4e47-9f2b-47c437994156"],
+Cell[CellGroupData[{
+Cell[751, 29, 88, 0, 301, "InitializationSection",ExpressionUUID->"7795ed4a-bd31-4496-a840-212ef732872b"],
+Cell[842, 31, 8143, 219, 919, "Input",ExpressionUUID->"b5d83bdb-cd47-45c2-b85e-cbbf057dd1f2",
+ CellID->389909338]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[9022, 255, 84, 0, 247, "ManipulateSection",ExpressionUUID->"bc25caad-a79e-4047-af62-f1de74258569"],
+Cell[CellGroupData[{
+Cell[9131, 259, 3497, 77, 168, "Input",ExpressionUUID->"97885473-bb1a-4493-ad8f-a96bf18701da"],
+Cell[12631, 338, 13827, 250, 584, "Output",ExpressionUUID->"eb86981a-409b-49bf-8b1e-f7540629c431",
+ CellID->23865857]
+}, {2}]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[26504, 594, 91, 0, 181, "ManipulateCaptionSection",ExpressionUUID->"aebd431e-a251-4bd8-bcee-815a0f20306e"],
+Cell[26598, 596, 537, 10, 23, "ManipulateCaption",ExpressionUUID->"3de59d3d-72a6-4195-bf1d-aeb1bb76afac"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[27172, 611, 83, 0, 179, "ThumbnailSection",ExpressionUUID->"5dcc012f-9b32-40fa-afe7-1643f1aac5db"],
+Cell[27258, 613, 13789, 249, 530, "Output",ExpressionUUID->"c3c20290-b5b7-4ce7-8843-3d06384eb001",
+ CellID->282126495]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[41084, 867, 83, 0, 149, "SnapshotsSection",ExpressionUUID->"73508e2f-74f5-48b7-97e3-19ac6c7bf18c"],
+Cell[41170, 869, 13870, 251, 530, "Output",ExpressionUUID->"9c485ede-903f-4208-a7e8-45d4605f9a67",
+ CellID->28963252],
+Cell[55043, 1122, 13849, 250, 584, "Output",ExpressionUUID->"46144662-0f24-4372-9224-69627d095f12",
+ CellID->100863191],
+Cell[68895, 1374, 13789, 249, 530, "Output",ExpressionUUID->"7074ff5e-4492-4618-aab4-6ccb281be75c",
+ CellID->387688080]
+}, Open  ]],
+Cell[82699, 1626, 81, 0, 359, "DetailsSection",ExpressionUUID->"ec88f7a1-b8cc-4c8d-914a-a39ee92ace79"],
+Cell[CellGroupData[{
+Cell[82805, 1630, 112, 1, 119, "ControlSuggestionsSection",ExpressionUUID->"861b24b5-a7d2-490e-b6b1-bcf605a43106",
+ CellID->102678419],
+Cell[82920, 1633, 510, 11, 29, "ControlSuggestions",ExpressionUUID->"62c109a3-8ec5-4e62-8c1a-00cc38109de1",
+ CellTags->"ResizeImages",
+ CellID->354102642],
+Cell[83433, 1646, 817, 19, 29, "ControlSuggestions",ExpressionUUID->"dd49076c-eb73-439d-a300-196d1fa8abae",
+ CellTags->"RotateAndZoomIn3D",
+ CellID->172940772],
+Cell[84253, 1667, 474, 13, 29, "ControlSuggestions",ExpressionUUID->"9ad16bdb-cd8f-4c50-9c6f-7e20d26a92de",
+ CellTags->"DragLocators",
+ CellID->479114521],
+Cell[84730, 1682, 776, 18, 29, "ControlSuggestions",ExpressionUUID->"bda44ae3-05d6-41e5-a8b2-9176ab8d0f16",
+ CellTags->"CreateAndDeleteLocators",
+ CellID->201292097],
+Cell[85509, 1702, 977, 23, 29, "ControlSuggestions",ExpressionUUID->"a1047e3f-f011-4bcb-bed3-56c18588104e",
+ CellTags->"SliderZoom",
+ CellID->33102249],
+Cell[86489, 1727, 508, 12, 29, "ControlSuggestions",ExpressionUUID->"35d42765-8352-4042-9caf-83a7b2bad8d1",
+ CellTags->"GamepadControls",
+ CellID->510061091],
+Cell[87000, 1741, 1551, 34, 29, "ControlSuggestions",ExpressionUUID->"92542905-6145-4a80-b02f-3d4d2368d209",
+ CellTags->"AutomaticAnimation",
+ CellID->447430195],
+Cell[88554, 1777, 1021, 24, 29, "ControlSuggestions",ExpressionUUID->"36b7a30d-4dfc-4781-addd-3eefc3340299",
+ CellTags->"BookmarkAnimation",
+ CellID->226097676]
+}, Open  ]],
+Cell[89590, 1804, 85, 0, 165, "SearchTermsSection",ExpressionUUID->"8b8bd096-9218-4172-9f63-5e279f0d7394"],
+Cell[CellGroupData[{
+Cell[89700, 1808, 86, 0, 137, "RelatedLinksSection",ExpressionUUID->"6bdcb15f-0970-4a49-a139-6d094fba6744"],
+Cell[89789, 1810, 228, 5, 23, "RelatedLinks",ExpressionUUID->"b7a4d659-ee26-440c-b3b1-9b3491c53b28"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[90054, 1820, 80, 0, 149, "AuthorSection",ExpressionUUID->"60abd509-2fb1-40aa-80a4-83a17c9ec401"],
+Cell[90137, 1822, 452, 13, 23, "Author",ExpressionUUID->"409bf388-e1df-49cb-a59e-f947fa340609"],
+Cell[90592, 1837, 531, 13, 23, "Author",ExpressionUUID->"60592b1e-7589-45a9-beff-3d9a675ef453",
+ CellID->772925668]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+

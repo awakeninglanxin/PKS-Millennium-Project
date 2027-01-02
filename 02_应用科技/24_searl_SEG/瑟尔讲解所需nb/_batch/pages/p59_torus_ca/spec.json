@@ -1,0 +1,90 @@
+{
+ "nb": "圆环表面向量变化图CellularAutomatonLikeNeuralNetworkInAToroidalVectorField-author.nb",
+ "file": "圆环表面向量变化图.html",
+ "doc": "环面向量场元胞自动机_网页版使用与原理说明.md",
+ "title": "环面向量场类神经网络元胞自动机",
+ "zh": "环面向量场元胞自动机",
+ "en": "Torus Vector Field CA",
+ "sub": "自建 nb《圆环表面向量变化图CellularAutomatonLikeNeuralNetworkInAToroidalVectorField》复刻",
+ "formula": "w(x,y)∝exp(sign(v_{x+1,y})v²_{x+1,y}, sign(v_{x,y+1})v²_{x,y+1}, sign(v_{x+1,y})v²_{x−1,y}, sign(v_{x,y+1})v²_{x,y−1})；v=(cosθ,sinθ)；按规则号更新 16×16 环面网格",
+ "tips": "ruleNumber∈[1,100] 规则编号；testTheta∈[0,2π] 向量场角度；timeStep∈[1,20] 演化步数。",
+ "notes": "原版 1.8 MB 内嵌 100 条训练好的规则表与权重矩阵；网页复现四邻域 softmax 权重与规则驱动更新的核心机制，并用 3D 环面网格着色呈现。",
+ "desc": "16×16 环面上受均匀向量场偏置的四邻域元胞自动机演化。",
+ "keys": "环面 向量场 元胞自动机 神经网络 规则 网格",
+ "tech": "纯 2D Canvas + 逐像素 z-buffer",
+ "mode": "3d",
+ "orbit": true,
+ "params": [
+  {
+   "id": "rule",
+   "label": "规则编号",
+   "min": 1,
+   "max": 100,
+   "step": 1,
+   "def": 15,
+   "vary": true
+  },
+  {
+   "id": "theta",
+   "label": "向量场角 θ",
+   "min": 0,
+   "max": 6.2832,
+   "step": 0.01,
+   "def": 2.0944,
+   "vary": true
+  },
+  {
+   "id": "step",
+   "label": "时间步",
+   "min": 1,
+   "max": 20,
+   "step": 1,
+   "def": 1,
+   "vary": true
+  }
+ ],
+ "presets": [
+  {
+   "name": "原版 rule=15 θ=2π/3",
+   "values": {
+    "rule": 15,
+    "theta": 2.0944,
+    "step": 1
+   }
+  },
+  {
+   "name": "rule=33 θ=1.0",
+   "values": {
+    "rule": 33,
+    "theta": 1.0,
+    "step": 10
+   }
+  },
+  {
+   "name": "rule=88 θ=3.14",
+   "values": {
+    "rule": 88,
+    "theta": 3.14,
+    "step": 20
+   }
+  }
+ ],
+ "gifGroups": [
+  {
+   "tag": "g15",
+   "state": {
+    "rule": 15,
+    "theta": 2.0944,
+    "step": 1
+   }
+  },
+  {
+   "tag": "g33",
+   "state": {
+    "rule": 33,
+    "theta": 1.0,
+    "step": 10
+   }
+  }
+ ]
+}

@@ -258,8 +258,8 @@ input[type=checkbox]{accent-color:var(--acc);width:14px;height:14px;cursor:point
       <p class="note" style="margin-top:2px">★ 下面这三个量就是全站的<b>统一模型</b>。<b>改它们，四张动态图一起变</b>；
         ② ③ ④ 的对应参数会自动跟着算出来（不锁定时也能单独改）。</p>
       <div class="grow"><span class="nm">n 定子/滚筒整数比</span>
-        <input type="range" id="sUn" min="1" max="24" step="1">
-        <input type="number" id="vUn" min="1" max="24" step="1"></div>
+        <input type="range" id="sUn" min="1" max="32" step="1">
+        <input type="number" id="vUn" min="1" max="32" step="1"></div>
       <div class="grow"><span class="nm">r 滚筒半径</span>
         <input type="range" id="sur" min="0.05" max="3" step="0.01">
         <input type="number" id="vur" min="0.05" max="3" step="0.01"></div>
@@ -354,8 +354,8 @@ input[type=checkbox]{accent-color:var(--acc);width:14px;height:14px;cursor:point
     <div class="card" id="cardV3">
       <h2>③ 等价构造参数</h2>
       <div class="grow"><span class="nm">n 定子倍率 <b style="color:#7fd1a8">＝①的 n</b></span>
-        <input type="range" id="sN" min="1" max="24" step="1">
-        <input type="number" id="vN" min="1" max="24" step="1"></div>
+        <input type="range" id="sN" min="1" max="32" step="1">
+        <input type="number" id="vN" min="1" max="32" step="1"></div>
       <div class="grow"><span class="nm">r 滚筒半径 <b style="color:#7fd1a8">＝①的 r</b></span>
         <input type="range" id="sR3" min="0.05" max="3" step="0.01">
         <input type="number" id="vR3" min="0.05" max="3" step="0.01"></div>
@@ -384,8 +384,8 @@ input[type=checkbox]{accent-color:var(--acc);width:14px;height:14px;cursor:point
     <div class="card" id="cardV4">
       <h2>④ 多滚筒参数 <span class="badge">＝ 第 ① 套系统的 n 个副本</span></h2>
       <div class="row" style="margin-top:2px">
-        <span class="nm">定子圈半径 R</span><b id="Rdisp4" style="color:#ff8a8a;font-family:Consolas,monospace">2.00</b>
-        <span class="nm">｜ 转子个数</span><b id="Ndisp4" style="color:#ffd479;font-family:Consolas,monospace">4</b>
+        <span class="nm">定子圈半径 R</span><b id="Rdisp4" style="color:#ff8a8a;font-family:Consolas,monospace">6.00</b>
+        <span class="nm">｜ 转子个数</span><b id="Ndisp4" style="color:#ffd479;font-family:Consolas,monospace">12</b>
         <span class="nm">｜ 转子半径</span><b id="rdisp4" style="color:#ffd479;font-family:Consolas,monospace">0.50</b>
         <span class="nm">（全部由 ① 派生）</span>
       </div>
@@ -399,7 +399,7 @@ input[type=checkbox]{accent-color:var(--acc);width:14px;height:14px;cursor:point
         </table>
       </div>
       <div class="row" style="margin-top:7px">
-        <button class="gg" data-p4="orig">原版四轮</button>
+        <button class="gg" data-p4="orig">原版角速（全 1）</button>
         <button class="gg" data-p4="std">全部标准外摆线</button>
         <button class="gg" data-p4="rev">交替反向</button>
         <button class="gg" data-p4="slow">慢速</button>
@@ -450,7 +450,8 @@ input[type=checkbox]{accent-color:var(--acc);width:14px;height:14px;cursor:point
         滚动条件 <code>ω_B = A/r</code> 是它与自由本轮的分水岭。<br><br>
         <b>③ 双生成</b>：取 <code>A = (n+1)r，B = −r，ω_B = n+1</code>，正好满足滚动条件，
         所以它既是「半径 r 的圆在半径 n r 外滚」，也是「半径 (n+1)r 的圆在半径 r 外滚」——同一条线两种生成。<br><br>
-        <b>④ 四滚筒</b>：第 i 轮取 <code>A = 开关，φ_A = iπ/2，B = 开关·r_i，ω_B = s_i·d_i</code>。
+        <b>④ 多滚筒（n = 统一模型的 n，默认 12）</b>：第 i 轮取 <code>A = 开关·(R+r)，φ_A = 2πi/n，B = 开关·ρ·r，ω_B = s_i·d_i</code>。
+        默认 s_i = n+1 ⇒ 每个转子都是同一条标准外摆线的时间平移（④ = ① 的 n 个副本）；
         大轮周期长（ω=1）、小轮周期短，正是原版说明里「大轮用小频率、小轮用高频率的正弦和」。
       </p>
     </div>
@@ -508,15 +509,19 @@ const COL = {
   v4Stator:  MMA.Red            /* ★ ④ 的定子红圈 —— 半径就是统一模型的 R = n·r */
 };
 
-/* ④ 的转子个数现在 = 统一模型的 n（1~24），配色得跟着长。
+/* ④ 的转子个数现在 = 统一模型的 n（1~32），配色得跟着长。
    前 4 个沿用原版 Darker[{Blue,Green,Red,Yellow}]（保证与原版四轮逐色对照），
    第 5 个起按色相环均分。 */
 function hsv2rgb(h, s, v) {
+  /* ★ 返回 0~1 归一化数组 —— 与 MMA.* / darker() / COL.* 同一量纲，
+     也是 rgba() 的入参约定（它内部再 ×255）。2026-12-29 修：此前这里 ×255，
+     wheelColor(i≥4) 再进 rgba() 被二次 ×255 夹到 (255,255,255) 纯白 ⇒ 白底上
+     n=12 时第 5~12 个转子/波形/轨迹全部看不见（只剩 4 个）。 */
   h = ((h % 1) + 1) % 1;
   const i = Math.floor(h * 6), fr = h * 6 - i;
   const p = v * (1 - s), q = v * (1 - fr * s), t = v * (1 - (1 - fr) * s);
   const k = [[v, t, p], [q, v, p], [p, v, t], [p, q, v], [t, p, v], [v, p, q]][i % 6];
-  return [k[0] * 255, k[1] * 255, k[2] * 255];
+  return [k[0], k[1], k[2]];
 }
 function wheelColor(i) {
   /* 第 5 个起按黄金角跳色相 —— 保证**相邻**转子颜色差异最大，且够饱和（白底上看不清就白画了） */
@@ -563,38 +568,40 @@ const SQ2 = Math.sqrt(0.5);   /* 原版滚筒半径上限 */
 
 function defState() {
   return {
-    tau: 0.55, playing: false, loop: true, speed: 1,
+    tau: 0.55, playing: false, loop: false, speed: 1,   /* ★ 2026-12-29 老师要求：默认不循环（τ 走到 1 一轮结束就停住） */
     /* ★★★ 统一模型 —— 四张动态图共用的同一套物理量（老师 2026-10-07 要求）
          · n   定子 / 滚筒半径比，**必须是 ≥1 的整数**  ⇒ R = n·r
          · r   滚筒半径
          · rho 笔距比，**0 ~ 1**（大小）；sign 管方向（+1 外 / −1 内）
        由这三件套派生出 ①②③④ 的全部参数，改任何一处四张图一起变。            */
-    uni: { n: 4, r: 0.5, rho: 1, sign: 1, lock2: true, lock3: true },
+    uni: { n: 12, r: 0.5, rho: 1, sign: 1, lock2: true, lock3: true },
     /* ① 单滚筒几何构造（R/r/k 由 uni 派生，这里只是落点） */
     v1: {
-      R: 2, r: 0.5, k: 1, theta: 6,
-      ratio: true, p: 1, q: 4,
+      R: 6, r: 0.5, k: 1, theta: 6,
+      ratio: true, p: 1, q: 12,
       skin: 'nb1', gridStep: 0.5, thMode: 'one',
       layers: { stator: 1, roller: 1, pen: 1, arm: 1, trace: 1, pt: 0, grid: 0 }
     },
     /* ② 本轮分解（lock2 时六元组由 uni 派生） */
     v2: {
-      A: 2.5, wA: 1, pA: 0, B: 0.5, wB: 5, pB: 0,
+      A: 6.5, wA: 1, pA: 0, B: 0.5, wB: 13, pB: 0,
       tMax: 6.2832, t: 3.4558,
       layers: { vec: 1, circ: 1, trace: 1, pt: 1 }
     },
     /* ③ 等价构造（lock3 时 n/r 由 uni 派生） */
     v3: {
-      n: 4, r: 0.5, u: 1.2, m: 101, ms: 31, discrete: true,
+      n: 12, r: 0.5, u: 1.2, m: 101, ms: 31, discrete: true,
       layers: { A: 1, B: 1, C: 1, lines: 1, curve: 1, partial: 1 }
     },
-    /* ④ 多滚筒（转子个数 = n、定子半径 = n·r、转子半径 = r，全部由 uni 派生） */
+    /* ④ 多滚筒（转子个数 = n、定子半径 = n·r、转子半径 = r，全部由 uni 派生）
+       ★ 2026-12-29 老师要求：开页默认就是 n = 12（四张卡同步 12 个滚筒 / n=12）。
+         所以这里直接用 n=12 的落点（R=6、ωB=13、12 个转子角速 13）。 */
     v4: {
       th: 0.0001,
-      on: [1, 1, 1, 1],          /* 逐轮开关（0/1），长度随 n 变 */
-      d:  [1, 1, 1, 1],          /* 逐轮方向 ±1 */
-      s:  [5, 5, 5, 5],          /* 逐轮角速，默认 = n+1（标准外摆线） */
-      stdK: 5                    /* 上一轮的「标准角速」= n+1，用来判断该不该跟着 n 自动改 */
+      on: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],     /* 逐轮开关（0/1），长度随 n 变 */
+      d:  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],     /* 逐轮方向 ±1 */
+      s:  [13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13], /* 逐轮角速，默认 = n+1（标准外摆线） */
+      stdK: 13                   /* 上一轮的「标准角速」= n+1，用来判断该不该跟着 n 自动改 */
     },
     showAxes: true
   };
@@ -701,7 +708,9 @@ const Core = {
    所以 ①②③④ 的参数不再各自独立，而是全部由 S.uni 派生：
      改 uni 的任何一处 → syncUni() 刷新四张图的落点 → 一次重绘，四张图一起变。 */
 
-const UNI_LIM = { n: [1, 24], r: [0.05, 3], rho: [0, 1], th: [0.0001, 4 * Math.PI] };
+const UNI_LIM = { n: [1, 32], r: [0.05, 3], rho: [0, 1], th: [0.0001, 4 * Math.PI] };
+/* ★ 2026-12-29：n 上限 24 → 32（老师要求「上限设置为 32 滚筒」），
+   真值只此一处 + 模板滑条 max —— 夹取在 syncUni() 里做。 */
 
 function ensureWheels() {
   const u = S.uni, n = u.n, k0 = Core.uniK(u), v = S.v4;
@@ -1270,7 +1279,7 @@ function refreshReadouts(o) {
       ? '<b>全部 = 标准外摆线（k = n+1 = ' + k4 + '）</b>' +
         '<span style="color:#8f86ad">　⇒ 第 i 条曲线 = 第 0 条绕心旋转 ' + f(360 / nW4, 2) +
         '°，而外摆线本身就有 n 重对称，所以 <b>n 条轨迹完全重合</b>（这就是「④ = ① 的 n 个副本」的字面意思）；' +
-        '想看成各自独立的曲线，点上面的「原版四轮」预设。</span>'
+        '想看成各自独立的曲线，点上面的「原版角速（全 1）」预设。</span>'
       : '<b>角速已被单独改动</b>' +
         '<span style="color:#8f86ad">　⇒ 各转子轨迹不再重合。</span>') + '<br>' +
     '笔尖：' + [].map.call(wcells, function (el) { return el.textContent; }).join('   ');
@@ -2111,12 +2120,21 @@ async function exportAllGif() {
 /* ---------------------------------------------------------------- 11. boot */
 
 let booted = false;
+/* n 滑条的 min/max 从 UNI_LIM 这一处真值同步到 DOM（改上限不必再去翻模板） */
+function syncLimitUI() {
+  ['sUn', 'vUn', 'sN', 'vN'].forEach(function (id) {
+    const e = document.getElementById(id);
+    if (e) { e.min = String(UNI_LIM.n[0]); e.max = String(UNI_LIM.n[1]); }
+  });
+}
+
 function boot() {
   if (booted) return;
   booted = true;
   document.querySelectorAll('canvas').forEach(function (cv) {
     cv.style.background = '#fff';
   });
+  syncLimitUI();
   bindAll();
   syncFromUniAll();          /* 让 ①②③④ 从统一模型出发，开屏四张图就是同一套参数 */
   applyThMode();
@@ -2142,7 +2160,7 @@ if (typeof window !== 'undefined') {
     wheelColor: wheelColor, wheelName: wheelName, allStd: allStd, hsv2rgb: hsv2rgb,
     darker: darker, rgba: rgba, boot: boot, render: render, invalidate: invalidate,
     applyTau: applyTau, resetTau: resetTau, togglePlay: togglePlay,
-    bindAll: bindAll, mkView: mkView, drawV1: drawV1, drawV2: drawV2,
+    bindAll: bindAll, syncLimitUI: syncLimitUI, mkView: mkView, drawV1: drawV1, drawV2: drawV2,
     drawV3: drawV3, drawV4: drawV4, v3uo: v3uo, niceStep: niceStep,
     step: step, getLast: function () { return lastO; },
     defState: defState,

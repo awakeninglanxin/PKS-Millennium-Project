@@ -1,0 +1,1145 @@
+(* Content-type: application/mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Mathematica 6.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       145,          7]
+NotebookDataLength[     45988,       1127]
+NotebookOptionsPosition[     42152,       1006]
+NotebookOutlinePosition[     43742,       1056]
+CellTagsIndexPosition[     43414,       1044]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["Phase Space Trajectories of a 1D Anharmonic Oscillator", "DemoTitle",
+ CellChangeTimes->{
+  3.3533234404541106`*^9, {3.354726196125*^9, 3.3547261966718802`*^9}, {
+   3.3581626393906603`*^9, 3.3581626482672896`*^9}, 3.365979588046875*^9, {
+   3.4095689381465*^9, 3.409568938693375*^9}},
+ CellID->700863240],
+
+Cell["", "InitializationSection"],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateSection"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"Manipulate", "[", 
+  RowBox[{
+   RowBox[{"Quiet", "[", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"sol", "=", 
+        RowBox[{"NDSolve", "[", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{
+             RowBox[{
+              RowBox[{"x", "'"}], "[", "t", "]"}], "\[Equal]", 
+             RowBox[{"v", "[", "t", "]"}]}], ",", 
+            RowBox[{
+             RowBox[{
+              RowBox[{
+               RowBox[{"v", "'"}], "[", "t", "]"}], "+", 
+              RowBox[{
+               RowBox[{"abg", "[", 
+                RowBox[{"[", "1", "]"}], "]"}], " ", 
+               SuperscriptBox[
+                RowBox[{"v", "[", "t", "]"}], 
+                RowBox[{"ab", "[", 
+                 RowBox[{"[", "1", "]"}], "]"}]]}], "+", 
+              RowBox[{
+               RowBox[{"abg", "[", 
+                RowBox[{"[", "2", "]"}], "]"}], " ", 
+               SuperscriptBox[
+                RowBox[{"x", "[", "t", "]"}], 
+                RowBox[{"ab", "[", 
+                 RowBox[{"[", "2", "]"}], "]"}]]}]}], "\[Equal]", 
+             RowBox[{
+              RowBox[{"abg", "[", 
+               RowBox[{"[", "3", "]"}], "]"}], " ", 
+              RowBox[{"Cos", "[", 
+               RowBox[{"\[Omega]", " ", "t"}], "]"}]}]}], ",", 
+            RowBox[{
+             RowBox[{"x", "[", "0", "]"}], "\[Equal]", 
+             RowBox[{"xv0", "[", 
+              RowBox[{"[", "1", "]"}], "]"}]}], ",", 
+            RowBox[{
+             RowBox[{"v", "[", "0", "]"}], "\[Equal]", 
+             RowBox[{"xv0", "[", 
+              RowBox[{"[", "2", "]"}], "]"}]}]}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"x", ",", "v"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"t", ",", "0", ",", "T"}], "}"}], ",", " ", 
+          RowBox[{"MaxSteps", " ", "\[Rule]", " ", 
+           RowBox[{"10", "^", "6"}]}]}], "]"}]}], "}"}], ",", 
+      "
+", 
+      RowBox[{"ParametricPlot", "[", 
+       RowBox[{
+        RowBox[{"Evaluate", "[", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"x", "[", "t", "]"}], ",", 
+            RowBox[{"v", "[", "t", "]"}]}], "}"}], "/.", 
+          RowBox[{"sol", "[", 
+           RowBox[{"[", "1", "]"}], "]"}]}], "]"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"t", ",", "0", ",", "T"}], "}"}], ",", "
+", 
+        RowBox[{"ColorFunction", " ", "\[Rule]", " ", 
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"Blend", "[", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"RGBColor", "[", 
+                RowBox[{".8", ",", "1", ",", "0"}], "]"}], ",", 
+               RowBox[{"RGBColor", "[", 
+                RowBox[{"1", ",", ".8", ",", "0"}], "]"}], ",", 
+               RowBox[{"RGBColor", "[", 
+                RowBox[{"0", ",", ".75", ",", "0.02"}], "]"}], ",", 
+               RowBox[{"RGBColor", "[", 
+                RowBox[{"0", ",", ".5", ",", "1"}], "]"}]}], "}"}], ",", 
+             "#3"}], "]"}], "&"}], ")"}]}], ",", 
+        RowBox[{"PlotStyle", "\[Rule]", 
+         RowBox[{"{", 
+          RowBox[{"Thickness", "[", ".007", "]"}], "}"}]}], ",", 
+        RowBox[{"Frame", "\[Rule]", "True"}], ",", 
+        RowBox[{"Axes", "\[Rule]", "False"}], ",", 
+        RowBox[{"AspectRatio", "\[Rule]", "1"}], ",", 
+        RowBox[{"ImageSize", "\[Rule]", 
+         RowBox[{"{", 
+          RowBox[{"400", ",", "380"}], "}"}]}], ",", 
+        RowBox[{"ImagePadding", "\[Rule]", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{"20", ",", "20"}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"25", ",", "20"}], "}"}]}], "}"}]}], ",", 
+        RowBox[{"MaxRecursion", "\[Rule]", 
+         RowBox[{"ControlActive", "[", 
+          RowBox[{"2", ",", "6"}], "]"}]}]}], "]"}]}], "]"}], "]"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"abg", ",", 
+       RowBox[{"{", 
+        RowBox[{".5", ",", "1", ",", "0"}], "}"}], ",", 
+       "\"\<\[Alpha], \[Beta], \[Gamma]\>\""}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "0", ",", 
+       RowBox[{"-", "3"}]}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3", ",", "3", ",", "3"}], "}"}]}], "}"}], ",", " ", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"\[Omega]", ",", "0", ",", "\"\<\[Omega]\>\""}], "}"}], ",", 
+     "0", ",", 
+     RowBox[{"2", "Pi"}]}], "}"}], ",", "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"ab", ",", 
+       RowBox[{"{", 
+        RowBox[{"1", ",", "1"}], "}"}], ",", "\"\<a, b\>\""}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "0"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"5", ",", "5"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"1", ",", "1"}], "}"}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Small"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"xv0", ",", " ", 
+       RowBox[{"{", 
+        RowBox[{"1", ",", "1"}], "}"}], ",", " ", "\"\<x(0)/v(0)\>\""}], 
+      "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"-", "3"}], ",", 
+       RowBox[{"-", "3"}]}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3", ",", "3"}], "}"}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Small"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"T", ",", "30", ",", "\"\<T\>\""}], "}"}], ",", " ", "1", ",", 
+     " ", "100"}], "}"}], ",", "
+", 
+   RowBox[{"ControlPlacement", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{"Top", ",", "Top", ",", "Left", ",", "Left", ",", "Top"}], 
+     "}"}]}], ",", 
+   RowBox[{"AutorunSequencing", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{"1", ",", "3", ",", "5"}], "}"}]}], ",", "
+", 
+   RowBox[{"TrackedSymbols", "\[RuleDelayed]", 
+    RowBox[{"{", 
+     RowBox[{"abg", ",", "\[Omega]", ",", "ab", ",", "xv0", ",", "T"}], 
+     "}"}]}]}], "]"}]], "Input",
+ CellChangeTimes->{
+  3.35332344843843*^9, {3.3554194124375*^9, 3.35541943121875*^9}, {
+   3.35541947717188*^9, 3.35541947753125*^9}, {3.35541955551563*^9, 
+   3.35541955820313*^9}, {3.35722440073438*^9, 3.35722440501563*^9}, {
+   3.35801234633425*^9, 3.35801235858817*^9}, {3.35801256922625*^9, 
+   3.35801256986695*^9}, {3.35844685776563*^9, 3.358446868625*^9}, {
+   3.36338855065625*^9, 3.36338860914063*^9}, {3.36434141846875*^9, 
+   3.36434145853125*^9}, {3.36434152726563*^9, 3.36434153040625*^9}, {
+   3.36434160554688*^9, 3.36434175820313*^9}, {3.36434179376563*^9, 
+   3.36434181601563*^9}, {3.36434185146875*^9, 3.36434197415625*^9}, {
+   3.364342602375*^9, 3.36434264125*^9}, {3.36434383014063*^9, 
+   3.364343834625*^9}, {3.36434421735938*^9, 3.36434421751563*^9}, {
+   3.36434429179688*^9, 3.36434432020313*^9}, {3.36597963257813*^9, 
+   3.365979633*^9}, {3.372894656015625*^9, 3.372894698875*^9}, {
+   3.372894747640625*^9, 3.372894839296875*^9}, {3.372895176125*^9, 
+   3.372895181734375*^9}, {3.3728952273125*^9, 3.37289522803125*^9}, {
+   3.372895287125*^9, 3.372895349734375*^9}, 3.372895456359375*^9, {
+   3.3885988389375*^9, 3.38859883940625*^9}, {3.504974956439607*^9, 
+   3.50497496525496*^9}},
+ CellID->1496021318],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`ab$$ = {1, 1}, $CellContext`abg$$ = {
+    0.5, 1, 0}, $CellContext`T$$ = 30, $CellContext`xv0$$ = {1, 
+    1}, $CellContext`\[Omega]$$ = 0, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`abg$$], {0.5, 1, 0}, 
+       "\[Alpha], \[Beta], \[Gamma]"}, {0, 0, -3}, {3, 3, 3}}, {{
+       Hold[$CellContext`\[Omega]$$], 0, "\[Omega]"}, 0, 2 Pi}, {{
+       Hold[$CellContext`ab$$], {1, 1}, "a, b"}, {0, 0}, {5, 5}, {1, 1}}, {{
+       Hold[$CellContext`xv0$$], {1, 1}, "x(0)/v(0)"}, {-3, -3}, {3, 3}}, {{
+       Hold[$CellContext`T$$], 30, "T"}, 1, 100}}, Typeset`size$$ = {
+    400., {188., 192.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = True, $CellContext`abg$206046$$ = {0, 0, 
+    0}, $CellContext`\[Omega]$206047$$ = 0, $CellContext`ab$206048$$ = {0, 
+    0}, $CellContext`xv0$206049$$ = {0, 0}, $CellContext`T$206050$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`ab$$ = {1, 1}, $CellContext`abg$$ = {
+         0.5, 1, 0}, $CellContext`T$$ = 
+        30, $CellContext`xv0$$ = {1, 1}, $CellContext`\[Omega]$$ = 0}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`abg$$, $CellContext`abg$206046$$, {0, 0, 0}], 
+        Hold[$CellContext`\[Omega]$$, $CellContext`\[Omega]$206047$$, 0], 
+        Hold[$CellContext`ab$$, $CellContext`ab$206048$$, {0, 0}], 
+        Hold[$CellContext`xv0$$, $CellContext`xv0$206049$$, {0, 0}], 
+        Hold[$CellContext`T$$, $CellContext`T$206050$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> Quiet[
+        Module[{$CellContext`sol$ = 
+          NDSolve[{
+            Derivative[
+              1][$CellContext`x][$CellContext`t] == 
+$CellContext`v[$CellContext`t], 
+             Derivative[1][$CellContext`v][$CellContext`t] + 
+              Part[$CellContext`abg$$, 1] $CellContext`v[$CellContext`t]^
+                Part[$CellContext`ab$$, 1] + 
+              Part[$CellContext`abg$$, 2] $CellContext`x[$CellContext`t]^
+                Part[$CellContext`ab$$, 2] == 
+             Part[$CellContext`abg$$, 3] 
+              Cos[$CellContext`\[Omega]$$ $CellContext`t], $CellContext`x[0] == 
+             Part[$CellContext`xv0$$, 1], $CellContext`v[0] == 
+             Part[$CellContext`xv0$$, 
+               2]}, {$CellContext`x, $CellContext`v}, {$CellContext`t, 
+             0, $CellContext`T$$}, MaxSteps -> 10^6]}, 
+         ParametricPlot[
+          Evaluate[
+           ReplaceAll[{
+             $CellContext`x[$CellContext`t], 
+             $CellContext`v[$CellContext`t]}, 
+            Part[$CellContext`sol$, 1]]], {$CellContext`t, 
+           0, $CellContext`T$$}, ColorFunction -> (Blend[{
+             RGBColor[0.8, 1, 0], 
+             RGBColor[1, 0.8, 0], 
+             RGBColor[0, 0.75, 0.02], 
+             RGBColor[0, 0.5, 1]}, #3]& ), PlotStyle -> {
+            Thickness[0.007]}, Frame -> True, Axes -> False, AspectRatio -> 1,
+           ImageSize -> {400, 380}, ImagePadding -> {{20, 20}, {25, 20}}, 
+          MaxRecursion -> ControlActive[2, 6]]]], 
+      "Specifications" :> {{{$CellContext`abg$$, {0.5, 1, 0}, 
+          "\[Alpha], \[Beta], \[Gamma]"}, {0, 0, -3}, {3, 3, 
+         3}}, {{$CellContext`\[Omega]$$, 0, "\[Omega]"}, 0, 2 
+         Pi}, {{$CellContext`ab$$, {1, 1}, "a, b"}, {0, 0}, {5, 5}, {1, 1}, 
+         ImageSize -> 
+         Small}, {{$CellContext`xv0$$, {1, 1}, "x(0)/v(0)"}, {-3, -3}, {3, 3},
+          ImageSize -> Small}, {{$CellContext`T$$, 30, "T"}, 1, 100}}, 
+      "Options" :> {
+       ControlPlacement -> {Top, Top, Left, Left, Top}, 
+        AutorunSequencing -> {1, 3, 5}, 
+        TrackedSymbols :> {$CellContext`abg$$, $CellContext`\[Omega]$$, 
+$CellContext`ab$$, $CellContext`xv0$$, $CellContext`T$$}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{561., {257., 262.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->458148067]
+}, {2}]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateCaptionSection"],
+
+Cell[TextData[{
+ "Anharmonic oscillators show a large variety of behaviors, typically 
+nonperiodic. Changing the nonlinearity parameters of the force and the 
+damping, as well as changing the external force, creates a large variety of 
+phase space plots. Phase space trajectories of a one\[Hyphen]dimensional 
+anharmonic oscillator can be described by ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{
+    RowBox[{
+     RowBox[{"x", "'"}], 
+     RowBox[{"(", "t", ")"}]}], " ", "=", " ", 
+    RowBox[{"v", "(", "t", ")"}]}], TraditionalForm]], "InlineMath"],
+ ", ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{
+    RowBox[{
+     RowBox[{"\[Alpha]", " ", 
+      SuperscriptBox[
+       RowBox[{"v", "(", "t", ")"}], "a"]}], "+", 
+     RowBox[{"\[Beta]", " ", 
+      SuperscriptBox[
+       RowBox[{"x", "(", "t", ")"}], "b"]}], "+", 
+     RowBox[{
+      RowBox[{"v", "'"}], 
+      RowBox[{"(", "t", ")"}]}]}], " ", "=", " ", 
+    RowBox[{"\[Gamma]", " ", 
+     RowBox[{"cos", "(", 
+      RowBox[{"\[Omega]", " ", "t"}], ")"}]}]}], TraditionalForm]], 
+  "InlineMath"],
+ ". "
+}], "ManipulateCaption",
+ CellChangeTimes->{
+  3.3533234753757606`*^9, {3.3581627367105103`*^9, 3.3581627373901405`*^9}, {
+   3.3581627694398503`*^9, 3.3581627713338203`*^9}, {3.3627455227029796`*^9, 
+   3.3627455266132097`*^9}, 3.365979583234375*^9, {3.372894929421875*^9, 
+   3.372895012015625*^9}, {3.37289506996875*^9, 3.372895089625*^9}},
+ CellID->1044312921]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ThumbnailSection"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`ab$$ = {1, 1}, $CellContext`abg$$ = {
+    0.5, 1, 0}, $CellContext`T$$ = 30, $CellContext`xv0$$ = {1, 
+    1}, $CellContext`\[Omega]$$ = 0, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`abg$$], {0.5, 1, 0}, 
+       "\[Alpha], \[Beta], \[Gamma]"}, {0, 0, -3}, {3, 3, 3}}, {{
+       Hold[$CellContext`\[Omega]$$], 0, "\[Omega]"}, 0, 2 Pi}, {{
+       Hold[$CellContext`ab$$], {1, 1}, "a, b"}, {0, 0}, {5, 5}, {1, 1}}, {{
+       Hold[$CellContext`xv0$$], {1, 1}, "x(0)/v(0)"}, {-3, -3}, {3, 3}}, {{
+       Hold[$CellContext`T$$], 30, "T"}, 1, 100}}, Typeset`size$$ = {
+    400., {188., 192.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = True, $CellContext`abg$206122$$ = {0, 0, 
+    0}, $CellContext`\[Omega]$206123$$ = 0, $CellContext`ab$206124$$ = {0, 
+    0}, $CellContext`xv0$206125$$ = {0, 0}, $CellContext`T$206126$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`ab$$ = {1, 1}, $CellContext`abg$$ = {
+         0.5, 1, 0}, $CellContext`T$$ = 
+        30, $CellContext`xv0$$ = {1, 1}, $CellContext`\[Omega]$$ = 0}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`abg$$, $CellContext`abg$206122$$, {0, 0, 0}], 
+        Hold[$CellContext`\[Omega]$$, $CellContext`\[Omega]$206123$$, 0], 
+        Hold[$CellContext`ab$$, $CellContext`ab$206124$$, {0, 0}], 
+        Hold[$CellContext`xv0$$, $CellContext`xv0$206125$$, {0, 0}], 
+        Hold[$CellContext`T$$, $CellContext`T$206126$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> Quiet[
+        Module[{$CellContext`sol$ = 
+          NDSolve[{
+            Derivative[
+              1][$CellContext`x][$CellContext`t] == 
+$CellContext`v[$CellContext`t], 
+             Derivative[1][$CellContext`v][$CellContext`t] + 
+              Part[$CellContext`abg$$, 1] $CellContext`v[$CellContext`t]^
+                Part[$CellContext`ab$$, 1] + 
+              Part[$CellContext`abg$$, 2] $CellContext`x[$CellContext`t]^
+                Part[$CellContext`ab$$, 2] == 
+             Part[$CellContext`abg$$, 3] 
+              Cos[$CellContext`\[Omega]$$ $CellContext`t], $CellContext`x[0] == 
+             Part[$CellContext`xv0$$, 1], $CellContext`v[0] == 
+             Part[$CellContext`xv0$$, 
+               2]}, {$CellContext`x, $CellContext`v}, {$CellContext`t, 
+             0, $CellContext`T$$}, MaxSteps -> 10^6]}, 
+         ParametricPlot[
+          Evaluate[
+           ReplaceAll[{
+             $CellContext`x[$CellContext`t], 
+             $CellContext`v[$CellContext`t]}, 
+            Part[$CellContext`sol$, 1]]], {$CellContext`t, 
+           0, $CellContext`T$$}, ColorFunction -> (Blend[{
+             RGBColor[0.8, 1, 0], 
+             RGBColor[1, 0.8, 0], 
+             RGBColor[0, 0.75, 0.02], 
+             RGBColor[0, 0.5, 1]}, #3]& ), PlotStyle -> {
+            Thickness[0.007]}, Frame -> True, Axes -> False, AspectRatio -> 1,
+           ImageSize -> {400, 380}, ImagePadding -> {{20, 20}, {25, 20}}, 
+          MaxRecursion -> ControlActive[2, 6]]]], 
+      "Specifications" :> {{{$CellContext`abg$$, {0.5, 1, 0}, 
+          "\[Alpha], \[Beta], \[Gamma]"}, {0, 0, -3}, {3, 3, 
+         3}}, {{$CellContext`\[Omega]$$, 0, "\[Omega]"}, 0, 2 
+         Pi}, {{$CellContext`ab$$, {1, 1}, "a, b"}, {0, 0}, {5, 5}, {1, 1}, 
+         ImageSize -> 
+         Small}, {{$CellContext`xv0$$, {1, 1}, "x(0)/v(0)"}, {-3, -3}, {3, 3},
+          ImageSize -> Small}, {{$CellContext`T$$, 30, "T"}, 1, 100}}, 
+      "Options" :> {
+       ControlPlacement -> {Top, Top, Left, Left, Top}, 
+        AutorunSequencing -> {1, 3, 5}, 
+        TrackedSymbols :> {$CellContext`abg$$, $CellContext`\[Omega]$$, 
+$CellContext`ab$$, $CellContext`xv0$$, $CellContext`T$$}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{561., {257., 262.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->17984275]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "SnapshotsSection"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`ab$$ = {3, 1}, $CellContext`abg$$ = {1.87, 
+    2.35, -2.16}, $CellContext`T$$ = 
+    30, $CellContext`xv0$$ = {-1.54, -0.45}, $CellContext`\[Omega]$$ = 5.1, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`abg$$], {1.87, 2.35, -2.16}, 
+       "\[Alpha], \[Beta], \[Gamma]"}, {0, 0, -3}, {3, 3, 3}}, {{
+       Hold[$CellContext`\[Omega]$$], 5.1, "\[Omega]"}, 0, 2 Pi}, {{
+       Hold[$CellContext`ab$$], {3, 1}, "a, b"}, {0, 0}, {5, 5}, {1, 1}}, {{
+       Hold[$CellContext`xv0$$], {-1.54, -0.45}, "x(0)/v(0)"}, {-3, -3}, {3, 
+      3}}, {{
+       Hold[$CellContext`T$$], 30, "T"}, 1, 100}}, Typeset`size$$ = {
+    400., {188., 192.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = True, $CellContext`abg$206198$$ = {0, 0, 
+    0}, $CellContext`\[Omega]$206199$$ = 0, $CellContext`ab$206200$$ = {0, 
+    0}, $CellContext`xv0$206201$$ = {0, 0}, $CellContext`T$206202$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`ab$$ = {3, 1}, $CellContext`abg$$ = {1.87, 
+         2.35, -2.16}, $CellContext`T$$ = 
+        30, $CellContext`xv0$$ = {-1.54, -0.45}, $CellContext`\[Omega]$$ = 
+        5.1}, "ControllerVariables" :> {
+        Hold[$CellContext`abg$$, $CellContext`abg$206198$$, {0, 0, 0}], 
+        Hold[$CellContext`\[Omega]$$, $CellContext`\[Omega]$206199$$, 0], 
+        Hold[$CellContext`ab$$, $CellContext`ab$206200$$, {0, 0}], 
+        Hold[$CellContext`xv0$$, $CellContext`xv0$206201$$, {0, 0}], 
+        Hold[$CellContext`T$$, $CellContext`T$206202$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> Quiet[
+        Module[{$CellContext`sol$ = 
+          NDSolve[{
+            Derivative[
+              1][$CellContext`x][$CellContext`t] == 
+$CellContext`v[$CellContext`t], 
+             Derivative[1][$CellContext`v][$CellContext`t] + 
+              Part[$CellContext`abg$$, 1] $CellContext`v[$CellContext`t]^
+                Part[$CellContext`ab$$, 1] + 
+              Part[$CellContext`abg$$, 2] $CellContext`x[$CellContext`t]^
+                Part[$CellContext`ab$$, 2] == 
+             Part[$CellContext`abg$$, 3] 
+              Cos[$CellContext`\[Omega]$$ $CellContext`t], $CellContext`x[0] == 
+             Part[$CellContext`xv0$$, 1], $CellContext`v[0] == 
+             Part[$CellContext`xv0$$, 
+               2]}, {$CellContext`x, $CellContext`v}, {$CellContext`t, 
+             0, $CellContext`T$$}, MaxSteps -> 10^6]}, 
+         ParametricPlot[
+          Evaluate[
+           ReplaceAll[{
+             $CellContext`x[$CellContext`t], 
+             $CellContext`v[$CellContext`t]}, 
+            Part[$CellContext`sol$, 1]]], {$CellContext`t, 
+           0, $CellContext`T$$}, ColorFunction -> (Blend[{
+             RGBColor[0.8, 1, 0], 
+             RGBColor[1, 0.8, 0], 
+             RGBColor[0, 0.75, 0.02], 
+             RGBColor[0, 0.5, 1]}, #3]& ), PlotStyle -> {
+            Thickness[0.007]}, Frame -> True, Axes -> False, AspectRatio -> 1,
+           ImageSize -> {400, 380}, ImagePadding -> {{20, 20}, {25, 20}}, 
+          MaxRecursion -> ControlActive[2, 6]]]], 
+      "Specifications" :> {{{$CellContext`abg$$, {1.87, 2.35, -2.16}, 
+          "\[Alpha], \[Beta], \[Gamma]"}, {0, 0, -3}, {3, 3, 
+         3}}, {{$CellContext`\[Omega]$$, 5.1, "\[Omega]"}, 0, 2 
+         Pi}, {{$CellContext`ab$$, {3, 1}, "a, b"}, {0, 0}, {5, 5}, {1, 1}, 
+         ImageSize -> 
+         Small}, {{$CellContext`xv0$$, {-1.54, -0.45}, 
+          "x(0)/v(0)"}, {-3, -3}, {3, 3}, ImageSize -> 
+         Small}, {{$CellContext`T$$, 30, "T"}, 1, 100}}, 
+      "Options" :> {
+       ControlPlacement -> {Top, Top, Left, Left, Top}, 
+        AutorunSequencing -> {1, 3, 5}, 
+        TrackedSymbols :> {$CellContext`abg$$, $CellContext`\[Omega]$$, 
+$CellContext`ab$$, $CellContext`xv0$$, $CellContext`T$$}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{561., {257., 262.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->725639575],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`ab$$ = {5, 5}, $CellContext`abg$$ = {3., 3.,
+     3.}, $CellContext`T$$ = 
+    78.7, $CellContext`xv0$$ = {-2.84, -0.75}, $CellContext`\[Omega]$$ = 6.26,
+     Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`abg$$], {3., 3., 3.}, 
+       "\[Alpha], \[Beta], \[Gamma]"}, {0, 0, -3}, {3, 3, 3}}, {{
+       Hold[$CellContext`\[Omega]$$], 6.26, "\[Omega]"}, 0, 2 Pi}, {{
+       Hold[$CellContext`ab$$], {5, 5}, "a, b"}, {0, 0}, {5, 5}, {1, 1}}, {{
+       Hold[$CellContext`xv0$$], {-2.84, -0.75}, "x(0)/v(0)"}, {-3, -3}, {3, 
+      3}}, {{
+       Hold[$CellContext`T$$], 78.7, "T"}, 1, 100}}, Typeset`size$$ = {
+    400., {188., 192.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = True, $CellContext`abg$206274$$ = {0, 0, 
+    0}, $CellContext`\[Omega]$206275$$ = 0, $CellContext`ab$206276$$ = {0, 
+    0}, $CellContext`xv0$206277$$ = {0, 0}, $CellContext`T$206278$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`ab$$ = {5, 5}, $CellContext`abg$$ = {3., 
+         3., 3.}, $CellContext`T$$ = 
+        78.7, $CellContext`xv0$$ = {-2.84, -0.75}, $CellContext`\[Omega]$$ = 
+        6.26}, "ControllerVariables" :> {
+        Hold[$CellContext`abg$$, $CellContext`abg$206274$$, {0, 0, 0}], 
+        Hold[$CellContext`\[Omega]$$, $CellContext`\[Omega]$206275$$, 0], 
+        Hold[$CellContext`ab$$, $CellContext`ab$206276$$, {0, 0}], 
+        Hold[$CellContext`xv0$$, $CellContext`xv0$206277$$, {0, 0}], 
+        Hold[$CellContext`T$$, $CellContext`T$206278$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> Quiet[
+        Module[{$CellContext`sol$ = 
+          NDSolve[{
+            Derivative[
+              1][$CellContext`x][$CellContext`t] == 
+$CellContext`v[$CellContext`t], 
+             Derivative[1][$CellContext`v][$CellContext`t] + 
+              Part[$CellContext`abg$$, 1] $CellContext`v[$CellContext`t]^
+                Part[$CellContext`ab$$, 1] + 
+              Part[$CellContext`abg$$, 2] $CellContext`x[$CellContext`t]^
+                Part[$CellContext`ab$$, 2] == 
+             Part[$CellContext`abg$$, 3] 
+              Cos[$CellContext`\[Omega]$$ $CellContext`t], $CellContext`x[0] == 
+             Part[$CellContext`xv0$$, 1], $CellContext`v[0] == 
+             Part[$CellContext`xv0$$, 
+               2]}, {$CellContext`x, $CellContext`v}, {$CellContext`t, 
+             0, $CellContext`T$$}, MaxSteps -> 10^6]}, 
+         ParametricPlot[
+          Evaluate[
+           ReplaceAll[{
+             $CellContext`x[$CellContext`t], 
+             $CellContext`v[$CellContext`t]}, 
+            Part[$CellContext`sol$, 1]]], {$CellContext`t, 
+           0, $CellContext`T$$}, ColorFunction -> (Blend[{
+             RGBColor[0.8, 1, 0], 
+             RGBColor[1, 0.8, 0], 
+             RGBColor[0, 0.75, 0.02], 
+             RGBColor[0, 0.5, 1]}, #3]& ), PlotStyle -> {
+            Thickness[0.007]}, Frame -> True, Axes -> False, AspectRatio -> 1,
+           ImageSize -> {400, 380}, ImagePadding -> {{20, 20}, {25, 20}}, 
+          MaxRecursion -> ControlActive[2, 6]]]], 
+      "Specifications" :> {{{$CellContext`abg$$, {3., 3., 3.}, 
+          "\[Alpha], \[Beta], \[Gamma]"}, {0, 0, -3}, {3, 3, 
+         3}}, {{$CellContext`\[Omega]$$, 6.26, "\[Omega]"}, 0, 2 
+         Pi}, {{$CellContext`ab$$, {5, 5}, "a, b"}, {0, 0}, {5, 5}, {1, 1}, 
+         ImageSize -> 
+         Small}, {{$CellContext`xv0$$, {-2.84, -0.75}, 
+          "x(0)/v(0)"}, {-3, -3}, {3, 3}, ImageSize -> 
+         Small}, {{$CellContext`T$$, 78.7, "T"}, 1, 100}}, 
+      "Options" :> {
+       ControlPlacement -> {Top, Top, Left, Left, Top}, 
+        AutorunSequencing -> {1, 3, 5}, 
+        TrackedSymbols :> {$CellContext`abg$$, $CellContext`\[Omega]$$, 
+$CellContext`ab$$, $CellContext`xv0$$, $CellContext`T$$}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{561., {257., 262.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->454857842],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`ab$$ = {2, 1}, $CellContext`abg$$ = {1.01, 
+    0.96, 2.02}, $CellContext`T$$ = 
+    63.6, $CellContext`xv0$$ = {-1.42, -1.}, $CellContext`\[Omega]$$ = 3.87, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`abg$$], {1.01, 0.96, 2.02}, 
+       "\[Alpha], \[Beta], \[Gamma]"}, {0, 0, -3}, {3, 3, 3}}, {{
+       Hold[$CellContext`\[Omega]$$], 3.87, "\[Omega]"}, 0, 2 Pi}, {{
+       Hold[$CellContext`ab$$], {2, 1}, "a, b"}, {0, 0}, {5, 5}, {1, 1}}, {{
+       Hold[$CellContext`xv0$$], {-1.42, -1.}, "x(0)/v(0)"}, {-3, -3}, {3, 
+      3}}, {{
+       Hold[$CellContext`T$$], 63.6, "T"}, 1, 100}}, Typeset`size$$ = {
+    400., {188., 192.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = True, $CellContext`abg$206350$$ = {0, 0, 
+    0}, $CellContext`\[Omega]$206351$$ = 0, $CellContext`ab$206352$$ = {0, 
+    0}, $CellContext`xv0$206353$$ = {0, 0}, $CellContext`T$206354$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`ab$$ = {2, 1}, $CellContext`abg$$ = {1.01, 
+         0.96, 2.02}, $CellContext`T$$ = 
+        63.6, $CellContext`xv0$$ = {-1.42, -1.}, $CellContext`\[Omega]$$ = 
+        3.87}, "ControllerVariables" :> {
+        Hold[$CellContext`abg$$, $CellContext`abg$206350$$, {0, 0, 0}], 
+        Hold[$CellContext`\[Omega]$$, $CellContext`\[Omega]$206351$$, 0], 
+        Hold[$CellContext`ab$$, $CellContext`ab$206352$$, {0, 0}], 
+        Hold[$CellContext`xv0$$, $CellContext`xv0$206353$$, {0, 0}], 
+        Hold[$CellContext`T$$, $CellContext`T$206354$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> Quiet[
+        Module[{$CellContext`sol$ = 
+          NDSolve[{
+            Derivative[
+              1][$CellContext`x][$CellContext`t] == 
+$CellContext`v[$CellContext`t], 
+             Derivative[1][$CellContext`v][$CellContext`t] + 
+              Part[$CellContext`abg$$, 1] $CellContext`v[$CellContext`t]^
+                Part[$CellContext`ab$$, 1] + 
+              Part[$CellContext`abg$$, 2] $CellContext`x[$CellContext`t]^
+                Part[$CellContext`ab$$, 2] == 
+             Part[$CellContext`abg$$, 3] 
+              Cos[$CellContext`\[Omega]$$ $CellContext`t], $CellContext`x[0] == 
+             Part[$CellContext`xv0$$, 1], $CellContext`v[0] == 
+             Part[$CellContext`xv0$$, 
+               2]}, {$CellContext`x, $CellContext`v}, {$CellContext`t, 
+             0, $CellContext`T$$}, MaxSteps -> 10^6]}, 
+         ParametricPlot[
+          Evaluate[
+           ReplaceAll[{
+             $CellContext`x[$CellContext`t], 
+             $CellContext`v[$CellContext`t]}, 
+            Part[$CellContext`sol$, 1]]], {$CellContext`t, 
+           0, $CellContext`T$$}, ColorFunction -> (Blend[{
+             RGBColor[0.8, 1, 0], 
+             RGBColor[1, 0.8, 0], 
+             RGBColor[0, 0.75, 0.02], 
+             RGBColor[0, 0.5, 1]}, #3]& ), PlotStyle -> {
+            Thickness[0.007]}, Frame -> True, Axes -> False, AspectRatio -> 1,
+           ImageSize -> {400, 380}, ImagePadding -> {{20, 20}, {25, 20}}, 
+          MaxRecursion -> ControlActive[2, 6]]]], 
+      "Specifications" :> {{{$CellContext`abg$$, {1.01, 0.96, 2.02}, 
+          "\[Alpha], \[Beta], \[Gamma]"}, {0, 0, -3}, {3, 3, 
+         3}}, {{$CellContext`\[Omega]$$, 3.87, "\[Omega]"}, 0, 2 
+         Pi}, {{$CellContext`ab$$, {2, 1}, "a, b"}, {0, 0}, {5, 5}, {1, 1}, 
+         ImageSize -> 
+         Small}, {{$CellContext`xv0$$, {-1.42, -1.}, "x(0)/v(0)"}, {-3, -3}, {
+         3, 3}, ImageSize -> Small}, {{$CellContext`T$$, 63.6, "T"}, 1, 100}},
+       "Options" :> {
+       ControlPlacement -> {Top, Top, Left, Left, Top}, 
+        AutorunSequencing -> {1, 3, 5}, 
+        TrackedSymbols :> {$CellContext`abg$$, $CellContext`\[Omega]$$, 
+$CellContext`ab$$, $CellContext`xv0$$, $CellContext`T$$}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{561., {257., 262.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->677847131]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "DetailsSection"],
+
+Cell[TextData[{
+ Cell[BoxData[
+  FormBox["T", TraditionalForm]], "InlineMath"],
+ " \[LongDash] maximum time\n",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"x", "(", "0", ")"}], TraditionalForm]], "InlineMath"],
+ " \[LongDash] initial position\n",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"v", "(", "0", ")"}], TraditionalForm]], "InlineMath"],
+ "\[LongDash] initial velocity",
+ "\n",
+ Cell[BoxData[
+  FormBox["\[Alpha]", TraditionalForm]], "InlineMath"],
+ ", ",
+ Cell[BoxData[
+  FormBox["\[Beta]", TraditionalForm]], "InlineMath"],
+ ", ",
+ Cell[BoxData[
+  FormBox["\[Gamma]", TraditionalForm]], "InlineMath"],
+ ", ",
+ Cell[BoxData[
+  FormBox["a", TraditionalForm]], "InlineMath"],
+ ", ",
+ Cell[BoxData[
+  FormBox["b", TraditionalForm]], "InlineMath"],
+ ", ",
+ Cell[BoxData[
+  FormBox["\[Omega]", TraditionalForm]], "InlineMath"],
+ " \[LongDash] parameters in the system ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{
+    RowBox[{
+     RowBox[{"x", "'"}], 
+     RowBox[{"(", "t", ")"}]}], " ", "=", " ", 
+    RowBox[{"v", "(", "t", ")"}]}], TraditionalForm]], "InlineMath"],
+ ", ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{
+    RowBox[{
+     RowBox[{"\[Alpha]", " ", 
+      SuperscriptBox[
+       RowBox[{"v", "(", "t", ")"}], "a"]}], "+", 
+     RowBox[{"\[Beta]", " ", 
+      SuperscriptBox[
+       RowBox[{"x", "(", "t", ")"}], "b"]}], "+", 
+     RowBox[{
+      RowBox[{"v", "'"}], 
+      RowBox[{"(", "t", ")"}]}]}], " ", "=", " ", 
+    RowBox[{"\[Gamma]", " ", 
+     RowBox[{"cos", "(", 
+      RowBox[{"\[Omega]", " ", "t"}], ")"}]}]}], TraditionalForm]], 
+  "InlineMath"]
+}], "DetailNotes",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.3580122962401*^9, 3.35801229680278*^9}, {
+   3.36274554470018*^9, 3.36274554493142*^9}, {3.3643423800625*^9, 
+   3.3643423994375*^9}, 3.372895106828125*^9},
+ CellID->35563005]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ControlSuggestionsSection"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Resize Images"]}],
+  "\"Click inside an image to reveal its orange resize frame.\\nDrag any of 
+the orange resize handles to resize the image.\"",
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"ResizeImages"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Rotate and Zoom in 3D"]}],
+  RowBox[{
+   "\"Drag a 3D graphic to rotate it. Starting the drag near the center 
+tumbles\\nthe graphic; starting near a corner turns it parallel to the plane 
+of the screen.\\nHold down \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" (or \"", 
+    FrameBox[
+    "Cmd", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" on Mac) and drag up and down to zoom.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"RotateAndZoomIn3D"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Drag Locators"]}],
+  RowBox[{"\"Drag any locator (\"", 
+    GraphicsBox[
+     LocatorBox[
+      Scaled[{0.5, 0.5}]], ImageSize -> 20], 
+    "\", etc.) to move it around.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"DragLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Create and Delete Locators"]}],
+  RowBox[{"\"Insert a new locator in the graphic by holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key\\nand clicking where you want it to be. Delete a locator by 
+clicking it\\nwhile holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" key.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"CreateAndDeleteLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Slider Zoom"]}],
+  RowBox[{"\"Hold down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key while moving a slider to make fine adjustments in the slider 
+value.\\nHold \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" and/or \"", 
+    FrameBox[
+    "Shift", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" at the same time as \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" to make ever finer adjustments.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"SliderZoom"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Gamepad Controls"]}],
+  "\"Control this Demonstration with a gamepad or other\\nhuman interface 
+device connected to your computer.\"",
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"GamepadControls"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Automatic Animation"]}],
+  RowBox[{"\"Animate a slider in this Demonstration by clicking the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJzzTSzJSM1NLMlMTlRwL0osyMhMLlZwyy8CCjEzMjAwcIKwAgOI/R/IhBKc\n
+/4EAyGAG0f+nTZsGwgysIJIRKsWKLAXGIHFmEpUgLADxWUAkI24jZs+eTaEt\n
+IG+wQKRmzJgBlYf5lhEA30OqWA=="], "Graphics", ImageSize -> {9, 9}, ImageMargins -> 
+      0], BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"button\\nnext to the slider, and then clicking the play button that 
+appears.\\nAnimate all controls by selecting \"", 
+    StyleBox["Autorun", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0], BoxBaselineShift -> 
+     0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"AutomaticAnimation"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Bookmark Animation"]}],
+  RowBox[{
+   "\"See a prepared animation of this Demonstration by selecting\\n\"", 
+    StyleBox["Animate Bookmarks", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0], BoxBaselineShift -> 
+     0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "SearchTermsSection"],
+
+Cell["anharmonic oscillator", "SearchTerms",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.36434234342188*^9, 3.36434234725*^9}},
+ CellID->171606207],
+
+Cell["phase space trajectory", "SearchTerms",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.36434235023438*^9, 3.36434235207813*^9}, {
+   3.36434443623438*^9, 3.36434443823438*^9}},
+ CellID->630196381]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "RelatedLinksSection"],
+
+Cell[TextData[ButtonBox["Phase Space Trajectory",
+ BaseStyle->"Hyperlink",
+ ButtonData->{
+   URL["http://scienceworld.wolfram.com/physics/PhaseSpaceTrajectory.html"], 
+   None}]], "RelatedLinks",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.3692572418125*^9, 3.36925725521875*^9}},
+ CellID->47015358]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "AuthorSection"],
+
+Cell[TextData[{
+ "Contributed by: ",
+ ButtonBox["Michael Trott",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://demonstrations.wolfram.com/author.html?author=Michael+Trott"],
+     None},
+  ButtonNote->
+   "http://demonstrations.wolfram.com/author.html?author=Michael+Trott"]
+}], "Author",
+ CellChangeTimes->{{3.35332350551619*^9, 3.35332350931304*^9}, {
+   3.36434232582813*^9, 3.364342328125*^9}, 3.36925726821875*^9},
+ CellID->60617453]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{763, 775},
+WindowMargins->{{106, Automatic}, {312, 13}},
+FrontEndVersion->"7.0 for Microsoft Windows (64-bit) (February 18, 2009)",
+StyleDefinitions->FrontEnd`FileName[{"Wolfram"}, "Demonstration.nb", 
+  CharacterEncoding -> "WindowsANSI"]
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{
+ "ResizeImages"->{
+  Cell[35386, 808, 311, 8, 22, "ControlSuggestions",
+   CellTags->"ResizeImages"]},
+ "RotateAndZoomIn3D"->{
+  Cell[35700, 818, 678, 16, 22, "ControlSuggestions",
+   CellTags->"RotateAndZoomIn3D"]},
+ "DragLocators"->{
+  Cell[36381, 836, 340, 11, 22, "ControlSuggestions",
+   CellTags->"DragLocators"]},
+ "CreateAndDeleteLocators"->{
+  Cell[36724, 849, 637, 15, 22, "ControlSuggestions",
+   CellTags->"CreateAndDeleteLocators"]},
+ "SliderZoom"->{
+  Cell[37364, 866, 844, 21, 22, "ControlSuggestions",
+   CellTags->"SliderZoom"]},
+ "GamepadControls"->{
+  Cell[38211, 889, 304, 8, 22, "ControlSuggestions",
+   CellTags->"GamepadControls"]},
+ "AutomaticAnimation"->{
+  Cell[38518, 899, 1412, 31, 22, "ControlSuggestions",
+   CellTags->"AutomaticAnimation"]},
+ "BookmarkAnimation"->{
+  Cell[39933, 932, 882, 21, 22, "ControlSuggestions",
+   CellTags->"BookmarkAnimation"]}
+ }
+*)
+(*CellTagsIndex
+CellTagsIndex->{
+ {"ResizeImages", 42523, 1017},
+ {"RotateAndZoomIn3D", 42631, 1020},
+ {"DragLocators", 42740, 1023},
+ {"CreateAndDeleteLocators", 42855, 1026},
+ {"SliderZoom", 42968, 1029},
+ {"GamepadControls", 43073, 1032},
+ {"AutomaticAnimation", 43185, 1035},
+ {"BookmarkAnimation", 43301, 1038}
+ }
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[567, 22, 311, 5, 104, "DemoTitle",
+ CellID->700863240],
+Cell[881, 29, 33, 0, 266, "InitializationSection"],
+Cell[CellGroupData[{
+Cell[939, 33, 29, 0, 188, "ManipulateSection"],
+Cell[CellGroupData[{
+Cell[993, 37, 7383, 185, 405, "Input",
+ CellID->1496021318],
+Cell[8379, 224, 4634, 88, 531, "Output",
+ CellID->458148067]
+}, {2}]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[13059, 318, 36, 0, 166, "ManipulateCaptionSection"],
+Cell[13098, 320, 1423, 38, 68, "ManipulateCaption",
+ CellID->1044312921]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[14558, 363, 28, 0, 168, "ThumbnailSection"],
+Cell[14589, 365, 4633, 88, 531, "Output",
+ CellID->17984275]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[19259, 458, 28, 0, 138, "SnapshotsSection"],
+Cell[19290, 460, 4726, 90, 531, "Output",
+ CellID->725639575],
+Cell[24019, 552, 4710, 90, 531, "Output",
+ CellID->454857842],
+Cell[28732, 644, 4715, 89, 531, "Output",
+ CellID->677847131]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[33484, 738, 26, 0, 332, "DetailsSection"],
+Cell[33513, 740, 1796, 61, 71, "DetailNotes",
+ CellID->35563005]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[35346, 806, 37, 0, 120, "ControlSuggestionsSection"],
+Cell[35386, 808, 311, 8, 22, "ControlSuggestions",
+ CellTags->"ResizeImages"],
+Cell[35700, 818, 678, 16, 22, "ControlSuggestions",
+ CellTags->"RotateAndZoomIn3D"],
+Cell[36381, 836, 340, 11, 22, "ControlSuggestions",
+ CellTags->"DragLocators"],
+Cell[36724, 849, 637, 15, 22, "ControlSuggestions",
+ CellTags->"CreateAndDeleteLocators"],
+Cell[37364, 866, 844, 21, 22, "ControlSuggestions",
+ CellTags->"SliderZoom"],
+Cell[38211, 889, 304, 8, 22, "ControlSuggestions",
+ CellTags->"GamepadControls"],
+Cell[38518, 899, 1412, 31, 22, "ControlSuggestions",
+ CellTags->"AutomaticAnimation"],
+Cell[39933, 932, 882, 21, 22, "ControlSuggestions",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[40852, 958, 30, 0, 152, "SearchTermsSection"],
+Cell[40885, 960, 149, 3, 22, "SearchTerms",
+ CellID->171606207],
+Cell[41037, 965, 201, 4, 22, "SearchTerms",
+ CellID->630196381]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[41275, 974, 31, 0, 138, "RelatedLinksSection"],
+Cell[41309, 976, 301, 7, 22, "RelatedLinks",
+ CellID->47015358]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[41647, 988, 25, 0, 136, "AuthorSection"],
+Cell[41675, 990, 449, 12, 22, "Author",
+ CellID->60617453]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)

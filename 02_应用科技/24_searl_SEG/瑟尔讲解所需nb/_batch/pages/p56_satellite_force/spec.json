@@ -1,0 +1,90 @@
+{
+ "nb": "卫星与行星引力轨迹EffectsOfAForceOnTheOrbitOfAnArtificialSatellite-author.nb",
+ "file": "卫星与行星引力轨迹EffectsOfAForceOnTheOrbitOfAnArtificialSatellite.html",
+ "doc": "卫星受力变轨_网页版使用与原理说明.md",
+ "title": "人造卫星受恒定径向力变轨",
+ "zh": "卫星受力变轨",
+ "en": "Satellite Under Radial Force",
+ "sub": "Wolfram Demonstration《Effects of a Force on the Orbit of an Artificial Satellite》复刻",
+ "formula": "r₀=rs·re，v₀=√(g·me/r₀)，l=ms·v₀·r₀，f_c=fn·(−k₁/r₀²)；受力期 ½ms ṙ²=ee−k₁/r+f_c·r−l²/(2ms r²)，θ̇=l/(ms r²)",
+ "tips": "rs∈[1.5,5] 初始轨道半径比；fn∈[−1.5,1.5] 恒定径向力（正指向地心）；np∈[0.005,0.15] 作用时长占周期比例。",
+ "notes": "原版 NDSolve 事件拦截（撞地停止）在网页用 RK4 步进 + r≤re 停机；黄金基准用速度 Verlet 积分二阶径向方程独立互验。",
+ "desc": "10 吨人造卫星在圆轨道上受短暂恒定径向推力后的椭圆/坠落轨迹。",
+ "keys": "卫星 轨道 引力 径向力 变轨 地球",
+ "tech": "纯 2D Canvas",
+ "mode": "2d",
+ "orbit": false,
+ "params": [
+  {
+   "id": "rs",
+   "label": "初始半径比 rs",
+   "min": 1.5,
+   "max": 5,
+   "step": 0.05,
+   "def": 2.5,
+   "vary": true
+  },
+  {
+   "id": "fn",
+   "label": "恒定力 fn",
+   "min": -1.5,
+   "max": 1.5,
+   "step": 0.05,
+   "def": 1.5,
+   "vary": true
+  },
+  {
+   "id": "np",
+   "label": "作用时长 np",
+   "min": 0.005,
+   "max": 0.15,
+   "step": 0.005,
+   "def": 0.05,
+   "vary": true
+  }
+ ],
+ "presets": [
+  {
+   "name": "原版 rs=2.5 fn=1.5 np=0.05",
+   "values": {
+    "rs": 2.5,
+    "fn": 1.5,
+    "np": 0.05
+   }
+  },
+  {
+   "name": "向外推力 fn=−1.5",
+   "values": {
+    "rs": 2.5,
+    "fn": -1.5,
+    "np": 0.05
+   }
+  },
+  {
+   "name": "近地 rs=1.5",
+   "values": {
+    "rs": 1.5,
+    "fn": 1.0,
+    "np": 0.0886
+   }
+  }
+ ],
+ "gifGroups": [
+  {
+   "tag": "g_in",
+   "state": {
+    "rs": 2.5,
+    "fn": 1.5,
+    "np": 0.05
+   }
+  },
+  {
+   "tag": "g_out",
+   "state": {
+    "rs": 2.5,
+    "fn": -1.5,
+    "np": 0.05
+   }
+  }
+ ]
+}

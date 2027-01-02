@@ -1,0 +1,115 @@
+{
+ "nb": "球内谐波图DampedSphericalPendulum-author.nb",
+ "file": "球内谐波图DampedSphericalPendulum.html",
+ "doc": "球内谐波图_网页版使用与原理说明.md",
+ "title": "阻尼球面摆（Damped Spherical Pendulum）",
+ "zh": "球内谐波图",
+ "en": "Damped Spherical Pendulum",
+ "sub": "Wolfram Demonstration《Damped Spherical Pendulum》复刻 · 球面阻尼进动轨迹",
+ "formula": "θ″=−(μ/m)θ′+sinθ(−9.81/L+cosθ·φ′²)；φ″=−(μ/L+2cotθ·θ′)φ′；toXYZ={sinθcosφ, sinθsinφ, −cosθ}",
+ "tips": "L=1、m=3、μ=0.1、θ0=60°、φ0=0、θ′0=0、φ′0=60°/s；te 为积分时长 0–50，红色摆球与轨迹在半透明球内。",
+ "notes": "原版 NDSolve 两耦合二阶 ODE；网页用中点法 RK2 积分，黄金基准用经典 RK4 独立互验。",
+ "desc": "阻尼球面摆三维进动轨迹：质量、阻尼与初速可调，半透明球壳内实时绘制。",
+ "keys": "球面摆 阻尼 进动 谐波 摆锤 单摆",
+ "tech": "纯 2D Canvas + 逐像素 z-buffer",
+ "mode": "3d",
+ "orbit": true,
+ "params": [
+  {
+   "id": "te",
+   "label": "积分时长 te",
+   "min": 0.5,
+   "max": 50,
+   "step": 0.5,
+   "def": 20,
+   "vary": true
+  },
+  {
+   "id": "m",
+   "label": "摆球质量 m",
+   "min": 0.01,
+   "max": 4,
+   "step": 0.01,
+   "def": 3,
+   "vary": false
+  },
+  {
+   "id": "mu",
+   "label": "阻尼 μ",
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "def": 0.1,
+   "vary": false
+  },
+  {
+   "id": "th0",
+   "label": "初始 θ0 (°)",
+   "min": -85,
+   "max": 85,
+   "step": 1,
+   "def": 60,
+   "vary": false
+  },
+  {
+   "id": "ph0",
+   "label": "初始 φ0 (°)",
+   "min": -180,
+   "max": 180,
+   "step": 1,
+   "def": 0,
+   "vary": false
+  },
+  {
+   "id": "thd0",
+   "label": "初始 θ′0",
+   "min": -6.28,
+   "max": 6.28,
+   "step": 0.01,
+   "def": 0,
+   "vary": false
+  },
+  {
+   "id": "phd0",
+   "label": "初始 φ′0",
+   "min": -6.28,
+   "max": 6.28,
+   "step": 0.01,
+   "def": 1.0472,
+   "vary": false
+  }
+ ],
+ "presets": [
+  {
+   "name": "原版默认",
+   "values": {}
+  },
+  {
+   "name": "无阻尼 te=30",
+   "values": {
+    "mu": 0,
+    "te": 30
+   }
+  },
+  {
+   "name": "强阻尼",
+   "values": {
+    "mu": 0.6,
+    "te": 30
+   }
+  }
+ ],
+ "gifGroups": [
+  {
+   "tag": "g_orig",
+   "state": {}
+  },
+  {
+   "tag": "g_nodamp",
+   "state": {
+    "mu": 0,
+    "te": 30
+   }
+  }
+ ]
+}

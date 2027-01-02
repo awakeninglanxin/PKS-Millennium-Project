@@ -1,0 +1,131 @@
+{
+ "nb": "照片印在3d几何体螺贝MappingPhotographicImagesTo3DSurfaces-author.nb",
+ "file": "照片印在3d几何体螺贝.html",
+ "doc": "3D曲面贴图_网页版使用与原理说明.md",
+ "title": "图像映射到三维曲面",
+ "zh": "3D 曲面贴图",
+ "en": "Mapping Images to 3D Surfaces",
+ "sub": "自建 nb《照片印在3d几何体螺贝》复刻 · 球面/环面/柱面/莫比乌斯/螺贝纹理映射",
+ "formula": "torus=(cos u(2+cos v),(2+cos v)sin u,sin v)；TextureCoordinateFunction={wf·#4, vf·#5}；Rotate[ImagePad[img,3p], α−π/2]",
+ "tips": "surface 选球面/环面/柱面/莫比乌斯/螺贝；i 选 5 种程序化纹理（替代原版 ExampleData 内置照片）；α 图像旋转，wf/vf 纹理重复。",
+ "notes": "原版 ExampleData 图片（Lena/Mandrill/Peppers/Tiffany）不可离线获取，改用 5 幅程序化彩色纹理；曲面参数、旋转与纹理坐标逐项复刻。",
+ "desc": "五类参数曲面上的程序化纹理贴图与旋转映射。",
+ "keys": "贴图 纹理 球面 环面 柱面 莫比乌斯 螺贝",
+ "tech": "纯 2D Canvas + 逐像素 z-buffer",
+ "mode": "3d",
+ "orbit": true,
+ "params": [
+  {
+   "id": "i",
+   "label": "纹理编号 1–5",
+   "min": 1,
+   "max": 5,
+   "step": 1,
+   "def": 1,
+   "vary": true
+  },
+  {
+   "id": "surf",
+   "label": "曲面 0球/1环/2柱/3Möbius/4螺贝",
+   "min": 0,
+   "max": 4,
+   "step": 1,
+   "def": 1,
+   "vary": true
+  },
+  {
+   "id": "alpha",
+   "label": "图像旋转 α",
+   "min": -3.1416,
+   "max": 3.1416,
+   "step": 0.02,
+   "def": 0,
+   "vary": true
+  },
+  {
+   "id": "p",
+   "label": "图像留白 p",
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "def": 0,
+   "vary": true
+  },
+  {
+   "id": "wf",
+   "label": "纹理 u 重复",
+   "min": 1,
+   "max": 12,
+   "step": 1,
+   "def": 2,
+   "vary": true
+  },
+  {
+   "id": "vf",
+   "label": "纹理 v 重复",
+   "min": 1,
+   "max": 12,
+   "step": 1,
+   "def": 9,
+   "vary": true
+  },
+  {
+   "id": "gl",
+   "label": "环境光 gl",
+   "min": 0.25,
+   "max": 1,
+   "step": 0.01,
+   "def": 0.75,
+   "vary": true
+  }
+ ],
+ "presets": [
+  {
+   "name": "原版 环面 纹理1",
+   "values": {
+    "i": 1,
+    "surf": 1,
+    "alpha": 0,
+    "wf": 1,
+    "vf": 1
+   }
+  },
+  {
+   "name": "螺贝 纹理3",
+   "values": {
+    "i": 3,
+    "surf": 4,
+    "alpha": 0.6,
+    "wf": 2,
+    "vf": 1
+   }
+  },
+  {
+   "name": "莫比乌斯 纹理5",
+   "values": {
+    "i": 5,
+    "surf": 3,
+    "wf": 1,
+    "vf": 2
+   }
+  }
+ ],
+ "gifGroups": [
+  {
+   "tag": "g_tor",
+   "state": {
+    "i": 1,
+    "surf": 1,
+    "alpha": 0
+   }
+  },
+  {
+   "tag": "g_snail",
+   "state": {
+    "i": 3,
+    "surf": 4,
+    "alpha": 0.6
+   }
+  }
+ ]
+}

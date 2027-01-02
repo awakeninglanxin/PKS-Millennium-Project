@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>偶极子天线辐射模式（Dipole Antenna Radiation Pattern）</title>
+<style>
+:root{--ink:#1b2230;--sub:#5a6475;--line:#dfe4ec;--bg:#f7f8fb;--card:#fff;--accent:#5b46b8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 26px 48px}
+h1{font-size:25px;margin:0 0 6px;letter-spacing:.3px}
+h2{font-size:16px;margin:22px 0 10px;color:var(--accent)}
+.sub{color:var(--sub);font-size:13px;margin:0 0 16px}
+.formula{background:#eef0fb;border-left:3px solid var(--accent);padding:10px 14px;border-radius:5px;font-family:"Cambria Math",Georgia,serif;font-size:15px;margin:10px 0 18px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+canvas{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:6px;background:#fff}
+.row{display:grid;grid-template-columns:1fr 140px 54px;gap:8px;align-items:center;margin:7px 0;font-size:13px}
+.row label{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row input[type=range]{width:100%;accent-color:var(--accent)}
+.row select{width:100%;padding:3px 5px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink)}
+.row .val{text-align:right;font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600}
+.chip{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:16px;padding:5px 12px;margin:3px 4px 3px 0;cursor:pointer;font-size:13px}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.note{font-size:12px;color:var(--sub);margin-top:8px;word-break:break-all}
+.tips{font-size:13px;color:var(--sub);margin:14px 0 0}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>偶极子天线辐射模式（Dipole Antenna Radiation Pattern）</h1>
+<p class="sub">Wolfram Demonstration《Dipole Antenna Radiation Pattern》复刻 · 半波/全波振子三维方向图</p>
+<div class="formula">E(L,θ)=|cos(πL cosθ)−cos(πL)|/sinθ，r(θ,φ)=E(L,θ)/max，L=L/λ</div>
+<div class="grid">
+  <div class="card">
+    <canvas id="cvMain" width="900" height="600"></canvas>
+    <div class="bar" id="presets"></div>
+    <div class="bar">
+      <button class="chip" id="bPlay">播放</button>
+      <button class="chip" id="bLoop">循环：关</button>
+      <button class="chip" id="bReset">复位</button>
+      <button class="chip" id="bDark">底色：白</button>
+      <button class="chip" id="bWire">线框：关</button>
+      <span id="extraBar"></span>
+      <span class="note" id="animNote" style="margin:0 0 0 auto">动画进度 0%</span>
+    </div>
+    <div class="note">GIF 文件名：<span id="gifName"></span></div>
+  </div>
+  <div class="card">
+    <h2 style="margin-top:2px">参数</h2>
+    <div id="controls"></div>
+  </div>
+</div>
+<p class="tips">原版 L/λ 示例 0.1、1.4、2.4、10；三面投影蓝(xy)/红(yz)/绿(zx) 同步显示，参考棋盘圆环与坐标轴。</p>
+</div>
+<script>
+/* =====================================================================
+   mini3d.js —— 极简 3D 内核（纯 Canvas2D，零依赖）
+   ---------------------------------------------------------------------
+   用途：ChartForATorus / DiagonalsOfPolyhedra / RecursiveExercisesVITori 三页共用。
+
+   管线：世界坐标 → lookAt 正交基 → 透视/正交投影 → 深度排序(painter) → 绘制
+   光照：把法向变换到相机空间（光固定随相机），环境光 + 双方向光 Lambert
+   图元：四边形 / 线段 / 折线 / 球 / 文字标签，统一进一个列表按深度排序
+   ===================================================================== */
+var M3 = (function () {
+  'use strict';
+
+  /* ---------------------------------------------------------- 向量小工具 */
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function add(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+  function mul(a, k) { return [a[0] * k, a[1] * k, a[2] * k]; }
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function cross(a, b) {
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  }
+  function len(a) { return Math.sqrt(dot(a, a)); }
+  function unit(a) {
+    var L = len(a);
+    return L > 1e-15 ? [a[0] / L, a[1] / L, a[2] / L] : [0, 0, 0];
+  }
+  function clamp01(x) { return x < 0 ? 0 : (x > 1 ? 1 : x); }
+
+  /* ---------------------------------------------------------------- 相机 */
+  /* cam(W, H, fovYdeg, eye, target, up) → 相机对象
+     cam.ortho = true 时改用正交投影，cam.scale = 每世界单位的像素数 */
+  function cam(W, H, fovYdeg, eye, target, up) {
+    up = up || [0, 0, 1];
+    var f = unit(sub(target, eye));
+    var s = unit(cross(f, up));
+    var u = cross(s, f);
+    var fov = (fovYdeg === undefined ? 32 : fovYdeg);
+    return {
+      W: W, H: H, eye: eye, target: target, up: up,
+      s: s, u: u, f: f,
+      focal: (H / 2) / Math.tan(fov * Math.PI / 360),
+      fovY: fov, ortho: false, scale: H / 8
+    };
+  }
+
+  function camOrtho(W, H, eye, target, up, scale) {
+    var c = cam(W, H, 32, eye, target, up);
+    c.ortho = true;
+    c.scale = scale;
+    return c;
+  }
+
+  /* 视图坐标 */
+  function view(c, p) {
+    var d = sub(p, c.eye);
+    return [dot(d, c.s), dot(d, c.u), dot(d, c.f)];
+  }
+
+  /* 投影 → [sx, sy, zv]（zv 越大越远）
+     支持 proj(cam, [x,y,z]) 或 proj(cam, x, y, z) */
+  function proj(c, x, y, z) {
+    var p = Array.isArray(x) ? x : [x, y, z];
+    var v = view(c, p);
+    if (c.ortho) return [c.W / 2 + v[0] * c.scale, c.H / 2 - v[1] * c.scale, v[2]];
+    if (v[2] < 1e-6) return [NaN, NaN, v[2]];
+    var k = c.focal / v[2];
+    return [c.W / 2 + v[0] * k, c.H / 2 - v[1] * k, v[2]];
+  }
+
+  /* 世界半径 r 在屏幕上的近似像素半径 */
+  function pxRadius(c, p, r) {
+    if (c.ortho) return r * c.scale;
+    var zv = view(c, p)[2];
+    if (zv < 1e-6) return 0;
+    return r * c.focal / zv;
+  }
+
+  /* --------------------------------------------------------------- 光照 */
+  /* 光固定随相机（Mathematica 的默认三点光就是挂在相机上的）。
+     相机空间约定：x 右、y 上、z 指向远方 ⇒ 光源的 z 分量必须为负（朝相机一侧）。 */
+  var AMB = 0.26;
+  var LIGHTS = [
+    { d: [0.42, 0.55, -0.72], i: 0.58, c: [1.00, 1.00, 1.00] },   /* 右上主光 */
+    { d: [-0.62, 0.30, -0.72], i: 0.24, c: [0.86, 0.92, 1.00] }   /* 左上冷补光 */
+  ];
+
+  function setLights(list) { LIGHTS = list; }
+
+  /* nrm 世界法向（会被转到相机空间），rgb 基色 [0..1]³ → 'rgba(...)'
+     at = 图元中点（世界坐标），用来判断该面朝不朝相机；缺省回退到场景中心 */
+  function shadeRGBA(c, nrm, rgb, alpha, at) {
+    var n = nrm;
+    if (len(n) < 1e-14) n = [0, 0, 1];
+    n = unit(n);
+    var anchor = at || c.center || c.target;
+    if (dot(n, sub(c.eye, anchor)) < 0) n = mul(n, -1);   /* 双面：翻到朝相机一侧 */
+    var nv = [dot(n, c.s), dot(n, c.u), dot(n, c.f)];
+    var r = AMB * rgb[0], g = AMB * rgb[1], b = AMB * rgb[2];
+    for (var i = 0; i < LIGHTS.length; i++) {
+      var L = LIGHTS[i].d;
+      var k = LIGHTS[i].i * Math.max(0, nv[0] * L[0] + nv[1] * L[1] + nv[2] * L[2]);
+      r += k * rgb[0] * LIGHTS[i].c[0];
+      g += k * rgb[1] * LIGHTS[i].c[1];
+      b += k * rgb[2] * LIGHTS[i].c[2];
+    }
+    return [clamp01(r) * 255 | 0, clamp01(g) * 255 | 0, clamp01(b) * 255 | 0,
+            alpha === undefined ? 1 : alpha];
+  }
+  function shade(c, nrm, rgb, alpha, at) {
+    var q = shadeRGBA(c, nrm, rgb, alpha, at);
+    return 'rgba(' + q[0] + ',' + q[1] + ',' + q[2] + ',' + q[3] + ')';
+  }
+
+  /* ------------------------------------------------------------- 绘制列表 */
+  function List() { this.items = []; }
+  var P = List.prototype;
+
+  P.quad = function (pts, rgb, opt) {
+    opt = opt || {};
+    var n = cross(sub(pts[1], pts[0]), sub(pts[2], pts[0]));
+    this.items.push({
+      t: 'q', p: pts, n: n, rgb: rgb, alpha: opt.alpha === undefined ? 1 : opt.alpha,
+      stroke: opt.stroke || null, lw: opt.lw || 0.6, seal: !!opt.seal, depth: opt.depth || 0
+    });
+    return this;
+  };
+  P.line = function (a, b, opt) {
+    opt = opt || {};
+    this.items.push({
+      t: 'l', p: [a, b], rgb: opt.rgb || [0, 0, 0],
+      alpha: opt.alpha === undefined ? 1 : opt.alpha,
+      lw: opt.lw === undefined ? 1 : opt.lw, depth: opt.depth || 0
+    });
+    return this;
+  };
+  P.polyline = function (pts, opt) {
+    opt = opt || {};
+    this.items.push({
+      t: 'pl', p: pts, rgb: opt.rgb || [0, 0, 0],
+      alpha: opt.alpha === undefined ? 1 : opt.alpha,
+      lw: opt.lw === undefined ? 1 : opt.lw, close: !!opt.close, depth: opt.depth || 0
+    });
+    return this;
+  };
+  P.sphere = function (c, r, opt) {
+    opt = opt || {};
+    this.items.push({
+      t: 's', c: c, r: r, rgb: opt.rgb || [1, 1, 1],
+      alpha: opt.alpha === undefined ? 1 : opt.alpha, depth: opt.depth || 0
+    });
+    return this;
+  };
+  P.text = function (p, txt, opt) {
+    opt = opt || {};
+    this.items.push({
+      t: 'tx', c: p, txt: txt, rgb: opt.rgb || [0.9, 0.9, 0.9],
+      size: opt.size || 12, depth: opt.depth || 0, dx: opt.dx || 0, dy: opt.dy || 0
+    });
+    return this;
+  };
+  P.count = function () { return this.items.length; };
+
+  /* 每个图元的代表深度（视图 zv） */
+  function itemDepth(it, c) {
+    var sum = 0, n = 0, i;
+    if (it.t === 'q' || it.t === 'l' || it.t === 'pl') {
+      for (i = 0; i < it.p.length; i++) { sum += view(c, it.p[i])[2]; n++; }
+    } else {
+      sum = view(c, it.c)[2]; n = 1;
+    }
+    return (n ? sum / n : 0) - (it.depth || 0);
+  }
+
+  P.flush = function (ctx, c) {
+    var arr = this.items, i, it;
+    for (i = 0; i < arr.length; i++) arr[i]._d = itemDepth(arr[i], c);
+    arr.sort(function (a, b) { return b._d - a._d; });   /* 远的先画 */
+    for (i = 0; i < arr.length; i++) {
+      it = arr[i];
+      if (it.t === 'q') drawQuad(ctx, c, it);
+      else if (it.t === 'l') drawSeg(ctx, c, it.p[0], it.p[1], it);
+      else if (it.t === 'pl') drawPoly(ctx, c, it);
+      else if (it.t === 's') drawSphere(ctx, c, it);
+      else if (it.t === 'tx') drawText(ctx, c, it);
+    }
+    return arr.length;
+  };
+
+  /* 逐像素 z-buffer 光栅化（与 Mathematica Graphics3D 的硬件深度测试同源）：
+     画家算法按面中心平均深度排序，对非凸/星形/自交/穿插多面体（如 t=47/48 的
+     GraphicsComplex 与对象互相穿插）必然误遮挡，出现「黑三角」。
+     本方法只对 quad 走深度缓冲，线/球/文字仍沿用原绘制顺序，不改原 flush。 */
+  P.flushZ = function (ctx, c) {
+    var W = Math.round(c.W), H = Math.round(c.H), arr = this.items, i, it;
+    for (i = 0; i < arr.length; i++) arr[i]._d = itemDepth(arr[i], c);
+    arr.sort(function (a, b) { return b._d - a._d; });   /* 远的先画 */
+    var img = ctx.getImageData(0, 0, W, H), data = img.data;
+    var zb = new Float32Array(W * H);
+    for (i = 0; i < zb.length; i++) zb[i] = 1e30;
+
+    function putPix(x, y, z, col, a) {
+      if (x < 0 || x >= W || y < 0 || y >= H) return;
+      var idx = y * W + x;
+      if (z >= zb[idx] - 1e-6) return;
+      zb[idx] = z;
+      var p = idx * 4;
+      if (a >= 0.999) {
+        data[p] = col[0]; data[p + 1] = col[1]; data[p + 2] = col[2]; data[p + 3] = 255;
+      } else {
+        var ia = 1 - a;
+        data[p]     = col[0] * a + data[p]     * ia;
+        data[p + 1] = col[1] * a + data[p + 1] * ia;
+        data[p + 2] = col[2] * a + data[p + 2] * ia;
+        data[p + 3] = 255;
+      }
+    }
+    function rasterTri(v0, v1, v2, col, a) {
+      var minx = Math.max(0, Math.floor(Math.min(v0[0], v1[0], v2[0])));
+      var maxx = Math.min(W - 1, Math.ceil(Math.max(v0[0], v1[0], v2[0])));
+      var miny = Math.max(0, Math.floor(Math.min(v0[1], v1[1], v2[1])));
+      var maxy = Math.min(H - 1, Math.ceil(Math.max(v0[1], v1[1], v2[1])));
+      var den = (v1[1] - v2[1]) * (v0[0] - v2[0]) + (v2[0] - v1[0]) * (v0[1] - v2[1]);
+      if (Math.abs(den) < 1e-12) return;
+      for (var y = miny; y <= maxy; y++) for (var x = minx; x <= maxx; x++) {
+        var px = x + 0.5, py = y + 0.5;
+        var w0 = ((v1[1] - v2[1]) * (px - v2[0]) + (v2[0] - v1[0]) * (py - v2[1])) / den;
+        var w1 = ((v2[1] - v0[1]) * (px - v2[0]) + (v0[0] - v2[0]) * (py - v2[1])) / den;
+        var w2 = 1 - w0 - w1;
+        if (w0 < -1e-6 || w1 < -1e-6 || w2 < -1e-6) continue;
+        putPix(x, y, w0 * v0[2] + w1 * v1[2] + w2 * v2[2], col, a);
+      }
+    }
+    function edgeZ(v0, v1, col, a, eps) {
+      var dx = v1[0] - v0[0], dy = v1[1] - v0[1];
+      var steps = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) * 1.4));
+      for (var s = 0; s <= steps; s++) {
+        var t = s / steps;
+        putPix(Math.round(v0[0] + dx * t), Math.round(v0[1] + dy * t),
+               v0[2] + (v1[2] - v0[2]) * t - eps, col, a);
+      }
+    }
+    for (i = 0; i < arr.length; i++) {
+      it = arr[i];
+      if (it.t !== 'q') continue;
+      var pts = it.p, sp = [], np = pts.length, cx = 0, cy = 0, cz = 0;
+      for (var k = 0; k < np; k++) {
+        var q = proj(c, pts[k]);
+        if (!isFinite(q[0])) { sp = null; break; }
+        sp.push(q); cx += pts[k][0]; cy += pts[k][1]; cz += pts[k][2];
+      }
+      if (!sp) continue;
+      cx /= np; cy /= np; cz /= np;
+      var col = shadeRGBA(c, it.n, it.rgb, it.alpha, [cx, cy, cz]);
+      for (k = 1; k < np - 1; k++) rasterTri(sp[0], sp[k], sp[k + 1], col, col[3]);
+      if (it.stroke) {
+        var m = /^rgba?\((\d+),(\d+),(\d+)(?:,([\d.]+))?\)/.exec(it.stroke);
+        var ec = m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : [8, 6, 18, 0.9];
+        for (k = 0; k < np; k++)
+          edgeZ(sp[k], sp[(k + 1) % np], ec, ec[3], 0.02 * (it.lw || 0.6));
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    for (i = 0; i < arr.length; i++) {
+      it = arr[i];
+      if (it.t === 'l') drawSeg(ctx, c, it.p[0], it.p[1], it);
+      else if (it.t === 'pl') drawPoly(ctx, c, it);
+      else if (it.t === 's') drawSphere(ctx, c, it);
+      else if (it.t === 'tx') drawText(ctx, c, it);
+    }
+    return arr.length;
+  };
+
+  function drawQuad(ctx, c, it) {
+    var i, pts = it.p, sp = [];
+    for (i = 0; i < pts.length; i++) {
+      var q = proj(c, pts[i]);
+      if (!isFinite(q[0])) return;
+      sp.push(q);
+    }
+    /* ⚠ 面可以是任意 n 边形（三角形 / 五边形 / 六边形 / 十边形…），
+       质心必须按 pts.length 求平均 —— 写死 pts[3] 会在三角形面上读越界。 */
+    var cx = 0, cy = 0, cz = 0, np = pts.length;
+    for (i = 0; i < np; i++) { cx += pts[i][0]; cy += pts[i][1]; cz += pts[i][2]; }
+    cx /= np; cy /= np; cz /= np;
+    ctx.beginPath();
+    ctx.moveTo(sp[0][0], sp[0][1]);
+    for (i = 1; i < sp.length; i++) ctx.lineTo(sp[i][0], sp[i][1]);
+    ctx.closePath();
+    ctx.fillStyle = shade(c, it.n, it.rgb, it.alpha, [cx, cy, cz]);
+    ctx.fill();
+    if (it.stroke) {
+      ctx.strokeStyle = it.stroke;
+      ctx.lineWidth = it.lw;
+      ctx.stroke();
+    } else if (it.alpha >= 0.999 || it.seal) {
+      /* 补一圈同色描边，盖掉相邻多边形之间的抗锯齿细缝。
+         不透明面恒做；半透明面只有显式传 seal:true 才做
+         （半透明面上描边会在边界处二次混合、显出边框，所以由调用方决定）。 */
+      ctx.strokeStyle = ctx.fillStyle;
+      ctx.lineWidth = it.alpha >= 0.999 ? 0.8 : 0.55;
+      ctx.stroke();
+    }
+  }
+
+  function drawSeg(ctx, c, a, b, it) {
+    var p = proj(c, a), q = proj(c, b);
+    if (!isFinite(p[0]) || !isFinite(q[0])) return;
+    ctx.strokeStyle = 'rgba(' + (it.rgb[0] * 255 | 0) + ',' + (it.rgb[1] * 255 | 0) +
+      ',' + (it.rgb[2] * 255 | 0) + ',' + it.alpha + ')';
+    ctx.lineWidth = it.lw;
+    ctx.beginPath();
+    ctx.moveTo(p[0], p[1]);
+    ctx.lineTo(q[0], q[1]);
+    ctx.stroke();
+  }
+
+  function drawPoly(ctx, c, it) {
+    var i, sp = [], pts = it.p;
+    for (i = 0; i < pts.length; i++) {
+      var q = proj(c, pts[i]);
+      if (!isFinite(q[0])) return;
+      sp.push(q);
+    }
+    ctx.strokeStyle = 'rgba(' + (it.rgb[0] * 255 | 0) + ',' + (it.rgb[1] * 255 | 0) +
+      ',' + (it.rgb[2] * 255 | 0) + ',' + it.alpha + ')';
+    ctx.lineWidth = it.lw;
+    ctx.beginPath();
+    ctx.moveTo(sp[0][0], sp[0][1]);
+    for (i = 1; i < sp.length; i++) ctx.lineTo(sp[i][0], sp[i][1]);
+    if (it.close) ctx.closePath();
+    ctx.stroke();
+  }
+
+  function drawSphere(ctx, c, it) {
+    var p = proj(c, it.c);
+    if (!isFinite(p[0])) return;
+    var R = pxRadius(c, it.c, it.r);
+    if (!(R > 0.2)) return;
+    var rgb = it.rgb, a = it.alpha;
+    var g = ctx.createRadialGradient(p[0] - R * 0.34, p[1] - R * 0.36, R * 0.06,
+      p[0], p[1], R);
+    g.addColorStop(0, 'rgba(' + (clamp01(rgb[0] * 0.55 + 0.5) * 255 | 0) + ',' +
+      (clamp01(rgb[1] * 0.55 + 0.5) * 255 | 0) + ',' +
+      (clamp01(rgb[2] * 0.55 + 0.5) * 255 | 0) + ',' + a + ')');
+    g.addColorStop(0.62, 'rgba(' + (clamp01(rgb[0]) * 255 | 0) + ',' +
+      (clamp01(rgb[1]) * 255 | 0) + ',' + (clamp01(rgb[2]) * 255 | 0) + ',' + a + ')');
+    g.addColorStop(1, 'rgba(' + (clamp01(rgb[0] * 0.30) * 255 | 0) + ',' +
+      (clamp01(rgb[1] * 0.30) * 255 | 0) + ',' + (clamp01(rgb[2] * 0.30) * 255 | 0) + ',' + a + ')');
+    ctx.beginPath();
+    ctx.arc(p[0], p[1], R, 0, Math.PI * 2);
+    ctx.fillStyle = g;
+    ctx.fill();
+  }
+
+  function drawText(ctx, c, it) {
+    var p = proj(c, it.c);
+    if (!isFinite(p[0])) return;
+    ctx.font = it.size + 'px "Segoe UI",system-ui,sans-serif';
+    ctx.fillStyle = 'rgba(' + (it.rgb[0] * 255 | 0) + ',' + (it.rgb[1] * 255 | 0) +
+      ',' + (it.rgb[2] * 255 | 0) + ',' + it.alpha + ')';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(it.txt, p[0] + it.dx, p[1] + it.dy);
+  }
+
+  /* ------------------------------------------------------------ 包围球 / 适配 */
+  function bboxOf(points) {
+    var mn = [1e300, 1e300, 1e300], mx = [-1e300, -1e300, -1e300];
+    for (var i = 0; i < points.length; i++) {
+      for (var k = 0; k < 3; k++) {
+        if (points[i][k] < mn[k]) mn[k] = points[i][k];
+        if (points[i][k] > mx[k]) mx[k] = points[i][k];
+      }
+    }
+    return { mn: mn, mx: mx };
+  }
+  function sphereOf(points) {
+    var b = bboxOf(points);
+    var c = [0, 0, 0];
+    for (var k = 0; k < 3; k++) c[k] = (b.mn[k] + b.mx[k]) / 2;
+    var r = 0;
+    for (var i = 0; i < points.length; i++) r = Math.max(r, len(sub(points[i], c)));
+    if (!(r > 0)) r = 1;
+    return { c: c, r: r };
+  }
+
+  /* 用世界空间的「轨道角」摆相机：yaw 绕世界 z 轴，pitch 从 xy 平面抬起 */
+  function orbit(center, dist, yaw, pitch) {
+    var cp = Math.cos(pitch), sp = Math.sin(pitch);
+    return [center[0] + dist * cp * Math.cos(yaw),
+      center[1] + dist * cp * Math.sin(yaw),
+      center[2] + dist * sp];
+  }
+
+  return {
+    sub: sub, add: add, mul: mul, dot: dot, cross: cross, len: len, unit: unit,
+    cam: cam, camOrtho: camOrtho, view: view, proj: proj, pxRadius: pxRadius,
+    shade: shade, setLights: setLights, List: List,
+    bboxOf: bboxOf, sphereOf: sphereOf, orbit: orbit
+  };
+})();
+if (typeof window !== 'undefined') window.M3 = M3;
+
+</script>
+<script>
+/* =====================================================================
+   共用 GIF89a 编码核（自 ngon 页抽取，三页共用）
+   ---------------------------------------------------------------------
+   blobToBase64  用于把 Blob 转 base64（CDP 分片归档用）
+   buildPalette  6bit 直方图 + 中位切分 256 色
+   makeQuant     惰性最近色缓存量化器（避免逐像素暴力搜索）
+   lzwEncode     GIF LZW（9→12 位码宽，与 gif.js 时序对齐）
+   encodeGif     组装 GIF89a：GCT + NETSCAPE2.0 无限循环 + 255 字节子块
+   ===================================================================== */
+function blobToBase64(blob) {
+  return new Promise(function (res, rej) {
+    var fr = new FileReader();
+    fr.onload = function () { res(String(fr.result).split(',')[1]); };
+    fr.onerror = rej;
+    fr.readAsDataURL(blob);
+  });
+}
+
+function buildPalette(frames, maxColors) {
+  var H = new Uint32Array(32768), SR = new Float64Array(32768),
+      SG = new Float64Array(32768), SB = new Float64Array(32768);
+  for (var fi = 0; fi < frames.length; fi++) {
+    var d = frames[fi];
+    for (var i = 0; i < d.length; i += 4) {
+      var r = d[i], g = d[i + 1], b = d[i + 2];
+      var k = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+      H[k]++; SR[k] += r; SG[k] += g; SB[k] += b;
+    }
+  }
+  var items = [];
+  for (var kk = 0; kk < 32768; kk++) {
+    if (!H[kk]) continue;
+    items.push({ c: H[kk], r: SR[kk] / H[kk], g: SG[kk] / H[kk], b: SB[kk] / H[kk] });
+  }
+  if (!items.length) return [[0, 0, 0]];
+
+  function mkBox(from, to) {
+    var rmin = 255, rmax = 0, gmin = 255, gmax = 0, bmin = 255, bmax = 0, n = 0;
+    for (var i = from; i < to; i++) {
+      var it = items[i];
+      if (it.r < rmin) rmin = it.r; if (it.r > rmax) rmax = it.r;
+      if (it.g < gmin) gmin = it.g; if (it.g > gmax) gmax = it.g;
+      if (it.b < bmin) bmin = it.b; if (it.b > bmax) bmax = it.b;
+      n += it.c;
+    }
+    var dr = rmax - rmin, dg = gmax - gmin, db = bmax - bmin;
+    var axis = (dr >= dg && dr >= db) ? 'r' : (dg >= db ? 'g' : 'b');
+    return { from: from, to: to, n: n, axis: axis, range: Math.max(dr, dg, db) };
+  }
+
+  var boxes = [mkBox(0, items.length)];
+  while (boxes.length < maxColors) {
+    var bi = -1, bs = 0;
+    for (var i2 = 0; i2 < boxes.length; i2++) {
+      var b2 = boxes[i2];
+      if (b2.to - b2.from < 2 || b2.range <= 0) continue;
+      var sc = b2.range * Math.log(b2.n + 1);
+      if (sc > bs) { bs = sc; bi = i2; }
+    }
+    if (bi < 0) break;
+    var bb = boxes[bi], ax = bb.axis;
+    var sub = items.slice(bb.from, bb.to);
+    sub.sort(function (A, B) { return A[ax] - B[ax]; });
+    for (var i3 = 0; i3 < sub.length; i3++) items[bb.from + i3] = sub[i3];
+    var half = bb.n / 2, acc = 0, cut = 0;
+    for (var i4 = bb.from; i4 < bb.to; i4++) {
+      acc += items[i4].c;
+      if (acc >= half) { cut = i4 + 1; break; }
+    }
+    if (cut <= bb.from) cut = bb.from + 1;
+    if (cut >= bb.to) cut = bb.to - 1;
+    boxes.splice(bi, 1, mkBox(bb.from, cut), mkBox(cut, bb.to));
+  }
+
+  var pal = [];
+  for (var i5 = 0; i5 < boxes.length; i5++) {
+    var b5 = boxes[i5];
+    var sr = 0, sg = 0, sb = 0, n5 = 0;
+    for (var j5 = b5.from; j5 < b5.to; j5++) {
+      var it5 = items[j5];
+      sr += it5.r * it5.c; sg += it5.g * it5.c; sb += it5.b * it5.c; n5 += it5.c;
+    }
+    pal.push([Math.round(sr / n5), Math.round(sg / n5), Math.round(sb / n5)]);
+  }
+  return pal;
+}
+
+function makeQuant(pal) {
+  var cache = new Int16Array(262144).fill(-1), n = pal.length;
+  return function (r, g, b) {
+    var key = ((r >> 2) << 12) | ((g >> 2) << 6) | (b >> 2);
+    var hit = cache[key];
+    if (hit >= 0) return hit;
+    var best = 0, bd = 1e18;
+    for (var i = 0; i < n; i++) {
+      var p = pal[i];
+      var dr = r - p[0], dg = g - p[1], db = b - p[2];
+      var d = dr * dr * 3 + dg * dg * 6 + db * db;
+      if (d < bd) { bd = d; best = i; }
+    }
+    cache[key] = best;
+    return best;
+  };
+}
+
+function lzwEncode(px, minCodeSize) {
+  var CLEAR = 1 << minCodeSize, EOI = CLEAR + 1;
+  var dict = new Int32Array(4096 * 256);
+  var out = new Uint8Array(1 << 16), olen = 0, cur = 0, bits = 0;
+  var codeSize = minCodeSize + 1, next = EOI + 1;
+
+  function putByte(b) {
+    if (olen === out.length) { var nb = new Uint8Array(out.length << 1); nb.set(out); out = nb; }
+    out[olen++] = b;
+  }
+  function emit(code) {
+    cur |= code << bits; bits += codeSize;
+    while (bits >= 8) { putByte(cur & 255); cur >>= 8; bits -= 8; }
+    if (next > (1 << codeSize) - 1 && codeSize < 12) codeSize++;
+  }
+
+  dict.fill(-1);
+  emit(CLEAR);
+  var n = px.length;
+  if (n <= 1) {
+    if (n === 1) emit(px[0]);
+    emit(EOI);
+  } else {
+    var prefix = px[0];
+    for (var i = 1; i < n; i++) {
+      var k = px[i], key = (prefix << 8) | k, v = dict[key];
+      if (v >= 0) { prefix = v; continue; }
+      emit(prefix);
+      if (next < 4096) { dict[key] = next++; }
+      else { emit(CLEAR); dict.fill(-1); codeSize = minCodeSize + 1; next = EOI + 1; }
+      prefix = k;
+    }
+    emit(prefix);
+    emit(EOI);
+  }
+  if (bits > 0) putByte(cur & 255);
+  return out.subarray(0, olen);
+}
+
+function encodeGif(frames, W, H, delayCs) {
+  var pal = buildPalette(frames, 256);
+  var quant = makeQuant(pal);
+  var bits = 2;
+  while ((1 << bits) < pal.length) bits++;
+  var gctSize = 1 << bits;
+  var mcs = Math.max(2, bits);
+
+  var chunks = [], push = function (a) { chunks.push(a); };
+  function b1(v) { push(new Uint8Array([v & 255])); }
+  function u16(v) { push(new Uint8Array([v & 255, (v >> 8) & 255])); }
+  function asc(s) {
+    var a = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
+    push(a);
+  }
+
+  asc('GIF89a');
+  u16(W); u16(H);
+  b1(0x80 | 0x70 | (bits - 1));
+  var bg = 0, bd = 1e18;
+  for (var i2 = 0; i2 < pal.length; i2++) {
+    var dr = 255 - pal[i2][0], dg = 255 - pal[i2][1], db = 255 - pal[i2][2];
+    var d2 = dr * dr + dg * dg + db * db;
+    if (d2 < bd) { bd = d2; bg = i2; }
+  }
+  b1(bg); b1(0);
+  var gct = new Uint8Array(gctSize * 3);
+  for (var i3 = 0; i3 < gctSize; i3++) {
+    var c = pal[i3] || pal[pal.length - 1];
+    gct[i3 * 3] = c[0]; gct[i3 * 3 + 1] = c[1]; gct[i3 * 3 + 2] = c[2];
+  }
+  push(gct);
+  b1(0x21); b1(0xFF); b1(0x0B); asc('NETSCAPE2.0');
+  b1(0x03); b1(0x01); u16(0); b1(0x00);
+
+  var idx = new Uint8Array(W * H);
+  for (var f = 0; f < frames.length; f++) {
+    var df = frames[f];
+    for (var p = 0, i4 = 0; p < idx.length; p++, i4 += 4) {
+      idx[p] = quant(df[i4], df[i4 + 1], df[i4 + 2]);
+    }
+    b1(0x21); b1(0xF9); b1(0x04); b1(0x04); u16(delayCs); b1(bg); b1(0x00);
+    b1(0x2C); u16(0); u16(0); u16(W); u16(H); b1(0x00);
+    b1(mcs);
+    var raw = lzwEncode(idx, mcs);
+    for (var i5 = 0; i5 < raw.length; i5 += 255) {
+      var len = Math.min(255, raw.length - i5);
+      b1(len); push(raw.subarray(i5, i5 + len));
+    }
+    b1(0x00);
+  }
+  b1(0x3B);
+  return new Blob(chunks, { type: 'image/gif' });
+}
+
+
+</script>
+<script>
+/* 页面数学通用工具：2D 曲线自动视口 / 3D 曲面与相机（含逐像素 z-buffer） */
+(function () {
+  'use strict';
+  var H = {};
+  H.add = function (a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; };
+  H.sub = function (a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; };
+  H.mul = function (a, k) { return [a[0] * k, a[1] * k, a[2] * k]; };
+  H.dot = function (a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; };
+  H.cross = function (a, b) {
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  };
+  H.len = function (a) { return Math.sqrt(H.dot(a, a)); };
+  H.unit = function (a) { var L = H.len(a); return L > 1e-15 ? H.mul(a, 1 / L) : [0, 0, 1]; };
+  H.rotX = function (p, a) {
+    var c = Math.cos(a), s = Math.sin(a);
+    return [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c];
+  };
+  H.rotY = function (p, a) {
+    var c = Math.cos(a), s = Math.sin(a);
+    return [p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c];
+  };
+  H.rotZ = function (p, a) {
+    var c = Math.cos(a), s = Math.sin(a);
+    return [p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2]];
+  };
+  H.rgb = function (c) {
+    if (typeof c === 'string') {
+      var m = c.replace('#', '');
+      return [parseInt(m.slice(0, 2), 16) / 255, parseInt(m.slice(2, 4), 16) / 255, parseInt(m.slice(4, 6), 16) / 255];
+    }
+    return c;
+  };
+  H.css = function (rgb, alpha) {
+    var c = H.rgb(rgb);
+    return 'rgba(' + Math.round(c[0] * 255) + ',' + Math.round(c[1] * 255) + ',' +
+      Math.round(c[2] * 255) + ',' + (alpha === undefined ? 1 : alpha) + ')';
+  };
+
+  /* 3D 相机：eye 由 viewPoint 方向与 yaw/pitch 绕转，视距按包围球 / sin(fov/2) */
+  H.camOf = function (bounds, W, H_px, opt, M3) {
+    opt = opt || {};
+    var lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    (bounds || []).forEach(function (p) {
+      for (var k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p[k]); hi[k] = Math.max(hi[k], p[k]); }
+    });
+    if (!isFinite(lo[0])) { lo = [-1, -1, -1]; hi = [1, 1, 1]; }
+    var ctr = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2];
+    var R = Math.max(0.4, Math.sqrt(Math.pow(hi[0] - lo[0], 2) + Math.pow(hi[1] - lo[1], 2) + Math.pow(hi[2] - lo[2], 2)) / 2);
+    var fov = opt.fov || 32;
+    var dist = opt.dist || (R / Math.sin(fov * Math.PI / 360) * (opt.margin || 1.06));
+    var dir = H.unit(opt.viewPoint || [1.3, -2.4, 2]);
+    dir = H.rotZ(dir, opt.pitch || 0);
+    dir = H.rotY(dir, opt.yaw || 0);
+    var eye = H.add(ctr, H.mul(dir, dist));
+    var up = opt.up || [0, 0, 1];
+    if (Math.abs(H.dot(H.unit(up), dir)) > 0.98) up = [0, 1, 0];
+    if (opt.ortho && M3.camOrtho) return M3.camOrtho(W, H_px, eye, ctr, up, (H_px * 0.44) / R);
+    return M3.cam(W, H_px, fov, eye, ctr, up);
+  };
+
+  /* 向 M3.List 添加参数曲面四边形网格；fn(u,v)→[x,y,z] */
+  H.surface = function (list, fn, u0, u1, v0, v1, nu, nv, color, opt) {
+    opt = opt || {};
+    var rgb = H.rgb(color || '#f2c14e');
+    var grid = [];
+    for (var i = 0; i <= nu; i++) {
+      var u = u0 + (u1 - u0) * i / nu, row = [];
+      for (var j = 0; j <= nv; j++) {
+        var v = v0 + (v1 - v0) * j / nv;
+        row.push(fn(u, v));
+      }
+      grid.push(row);
+    }
+    for (var a = 0; a < nu; a++) for (var b = 0; b < nv; b++) {
+      var col = opt.colorOf ? H.rgb(opt.colorOf(grid[a][b], a / nu, b / nv)) : rgb;
+      list.quad([grid[a][b], grid[a + 1][b], grid[a + 1][b + 1], grid[a][b + 1]], col,
+        { alpha: opt.alpha === undefined ? 1 : opt.alpha, stroke: opt.stroke || null, lw: opt.lw || 0.5 });
+    }
+    return grid;
+  };
+
+  /* 2D 多段路径自动等比适配；paths = [{pts:[[x,y],...],rgb,lw,fill,close,dash}] */
+  H.draw2d = function (ctx, W, H_px, paths, opt) {
+    opt = opt || {};
+    var lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
+    paths.forEach(function (q) {
+      (q.pts || []).forEach(function (p) {
+        lo[0] = Math.min(lo[0], p[0]); lo[1] = Math.min(lo[1], p[1]);
+        hi[0] = Math.max(hi[0], p[0]); hi[1] = Math.max(hi[1], p[1]);
+      });
+    });
+    if (opt.range) { lo = [opt.range[0], opt.range[1]]; hi = [opt.range[2], opt.range[3]]; }
+    if (!isFinite(lo[0])) { lo = [-1, -1]; hi = [1, 1]; }
+    var dx = Math.max(1e-9, hi[0] - lo[0]), dy = Math.max(1e-9, hi[1] - lo[1]);
+    var pad = opt.pad === undefined ? 40 : opt.pad;
+    var k = Math.min((W - 2 * pad) / dx, (H_px - 2 * pad) / dy);
+    var ox = (W - dx * k) / 2 - lo[0] * k, oy = (H_px - dy * k) / 2 + hi[1] * k;
+    function X(p) { return ox + p[0] * k; }
+    function Y(p) { return oy - p[1] * k; }
+    paths.forEach(function (q) {
+      var pts = q.pts || [];
+      if (pts.length < 2) return;
+      ctx.beginPath();
+      ctx.moveTo(X(pts[0]), Y(pts[0]));
+      for (var i = 1; i < pts.length; i++) ctx.lineTo(X(pts[i]), Y(pts[i]));
+      if (q.close) ctx.closePath();
+      if (q.fill) { ctx.fillStyle = H.css(q.rgb || '#5b46b8', q.alpha === undefined ? 0.16 : q.alpha); ctx.fill(); }
+      ctx.strokeStyle = H.css(q.rgb || '#1b2230', q.alpha === undefined ? 1 : q.alpha);
+      ctx.lineWidth = q.lw || 1.5;
+      ctx.setLineDash(q.dash || []);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+    return { k: k, ox: ox, oy: oy, X: X, Y: Y };
+  };
+
+  /* 坐标轴 */
+  H.axes = function (ctx, W, H_px, opt) {
+    opt = opt || {};
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+    var cx = opt.cx === undefined ? W / 2 : opt.cx, cy = opt.cy === undefined ? H_px / 2 : opt.cy;
+    ctx.beginPath(); ctx.moveTo(cx, 24); ctx.lineTo(cx, H_px - 24);
+    ctx.moveTo(24, cy); ctx.lineTo(W - 24, cy); ctx.stroke();
+  };
+
+  window.PG_H = H;
+})();
+
+</script>
+<script>
+window.PAGE_SPEC = {"nb": "偶极子辐射模式DipoleAntennaRadiationPattern-author.nb", "file": "偶极子辐射模式DipoleAntennaRadiationPattern.html", "doc": "偶极子辐射模式_网页版使用与原理说明.md", "title": "偶极子天线辐射模式（Dipole Antenna Radiation Pattern）", "zh": "偶极子辐射模式", "en": "Dipole Antenna Radiation Pattern", "sub": "Wolfram Demonstration《Dipole Antenna Radiation Pattern》复刻 · 半波/全波振子三维方向图", "formula": "E(L,θ)=|cos(πL cosθ)−cos(πL)|/sinθ，r(θ,φ)=E(L,θ)/max，L=L/λ", "tips": "原版 L/λ 示例 0.1、1.4、2.4、10；三面投影蓝(xy)/红(yz)/绿(zx) 同步显示，参考棋盘圆环与坐标轴。", "notes": "原版 θ 扫描 0…π 步长 π/180、归一化 max；端点 θ=0,π 极限取 0。网页以逐像素 z-buffer 渲染三维方向图。", "desc": "偶极子天线三维辐射方向图：L/λ 决定瓣数，附 xy/yz/zx 三面投影与参考圆环。", "keys": "偶极子 天线 辐射 方向图 电磁波 瓣", "tech": "纯 2D Canvas + 逐像素 z-buffer", "mode": "3d", "orbit": true, "params": [{"id": "L", "label": "L / λ", "min": 0.1, "max": 10, "step": 0.1, "def": 2.4, "vary": true}, {"id": "opac", "label": "曲面不透明度", "min": 0.2, "max": 1, "step": 0.05, "def": 0.85, "vary": false}, {"id": "mesh", "label": "显示网格线", "type": "check", "def": false, "vary": false}, {"id": "step", "label": "角度步长°", "min": 2, "max": 10, "step": 1, "def": 5, "vary": false}], "presets": [{"name": "原版 L=0.1", "values": {"L": 0.1}}, {"name": "原版 L=1.4", "values": {"L": 1.4}}, {"name": "原版 L=2.4", "values": {"L": 2.4}}, {"name": "原版 L=10", "values": {"L": 10}}], "gifGroups": [{"tag": "g_L14", "state": {"L": 1.4}}, {"tag": "g_L24", "state": {"L": 2.4}}]};
+</script>
+<script>
+/* Dipole Antenna Radiation Pattern */
+(function () {
+  var H = window.PG_H;
+  var THS = [];
+  for (var k = 0; k <= 180; k++) THS.push(k * Math.PI / 180);
+  function EE(L, t) {
+    var s = Math.sin(t);
+    if (Math.abs(s) < 1e-12) return 0;
+    return Math.abs(Math.cos(Math.PI * L * Math.cos(t)) - Math.cos(Math.PI * L)) / s;
+  }
+  function normMax(L) {
+    var m = 0;
+    for (var i = 0; i < THS.length; i++) m = Math.max(m, EE(L, THS[i]));
+    return m > 1e-15 ? m : 1;
+  }
+  function rad(L, t) { return EE(L, t) / normMax(L); }
+  function metrics(S) {
+    var ts = [0, 0.3, 0.8, Math.PI / 2, 2.1, 2.8, Math.PI], out = [];
+    for (var i = 0; i < ts.length; i++) out.push(+rad(S.L, ts[i]).toFixed(9));
+    return { radii: out };
+  }
+  function scene3d(S, M3) {
+    var list = new M3.List(), bounds = [[-2.2,-2.2,-2.2],[2.2,2.2,2.2]];
+    var dth = S.step * Math.PI / 180, nt = Math.round(Math.PI / dth), nf = Math.round(2 * Math.PI / dth);
+    var frac = S._gif ? (0.15 + 0.85 * S.animT) : 1;
+    var grid = H.surface(list, function (ph, th) {
+      var r = rad(S.L, th), st = Math.sin(th);
+      return [r * st * Math.cos(ph), r * st * Math.sin(ph), r * Math.cos(th)];
+    }, 0, 2 * Math.PI * frac, 0, Math.PI, nf, nt, '#5b6475',
+      { alpha: S.opac, stroke: S.mesh ? '#cbd5e1' : null, lw: 0.35 });
+    grid.forEach(function (row) { row.forEach(function (p) { bounds.push(p); }); });
+    // xy / yz / zx 三面投影曲线
+    var m0 = normMax(S.L), cxy = rad(S.L, Math.PI / 2);
+    var pxy = [], pyz1 = [], pyz2 = [], pzx1 = [], pzx2 = [];
+    for (var i = 0; i <= 360; i++) {
+      var a = i * Math.PI / 180;
+      pxy.push([Math.sin(a) * cxy, Math.cos(a) * cxy, 0]);
+    }
+    for (var j = 0; j <= 180; j++) {
+      var t = THS[j], r = EE(S.L, t) / m0;
+      pyz1.push([0, Math.sin(t) * r, Math.cos(t) * r]);
+      pyz2.push([0, -Math.sin(t) * r, Math.cos(t) * r]);
+      pzx1.push([Math.sin(t) * r, 0, Math.cos(t) * r]);
+      pzx2.push([-Math.sin(t) * r, 0, Math.cos(t) * r]);
+    }
+    function path(pts, rgb) { for (var q = 1; q < pts.length; q++) list.line(pts[q-1], pts[q], { rgb: rgb, lw: 1.5 }); }
+    path(pxy, [0.12, 0.25, 0.85]); path(pyz1, [0.9, 0.15, 0.15]); path(pyz2, [0.9, 0.15, 0.15]);
+    path(pzx1, [0.1, 0.7, 0.2]); path(pzx2, [0.1, 0.7, 0.2]);
+    // 参考圆环与坐标轴
+    function ring(cx, cy, cz, axis) {
+      var prev = null;
+      for (var q = 0; q <= 72; q++) {
+        var a = q * 2 * Math.PI / 72, c = Math.cos(a), s = Math.sin(a);
+        var p = axis === 0 ? [cx + c, cy + s, cz] : axis === 1 ? [cx, cy + c, cz + s] : [cx + c, cy, cz + s];
+        if (prev) list.line(prev, p, { rgb: [0.68, 0.68, 0.68], lw: 0.8 });
+        prev = p;
+      }
+    }
+    ring(0, 0, -2, 0); ring(-2, 0, 0, 1); ring(0, -2, 0, 2);
+    list.line([0,0,0], [1.8,0,0], { rgb: [0.9,0.1,0.1], lw: 1.4 });
+    list.line([0,0,0], [0,1.8,0], { rgb: [0.1,0.75,0.2], lw: 1.4 });
+    list.line([0,0,0], [0,0,1.8], { rgb: [0.1,0.25,0.9], lw: 1.4 });
+    return { list: list, bounds: bounds, camera: H.camOf(bounds, 900, 600,
+      { yaw: S.yaw, pitch: S.pitch, viewPoint: [1, 1, 1], fov: 34 }, M3) };
+  }
+  window.PAGE_MATH = { EE: EE, normMax: normMax, rad: rad, metrics: metrics, scene3d: scene3d };
+})();
+
+</script>
+<script>
+/* 通用网页引擎 —— 所有 nb 复刻页共用；数学由 window.PAGE_MATH 注入 */
+(function () {
+  'use strict';
+  var SPEC = window.PAGE_SPEC || {};
+  var MATH = window.PAGE_MATH || {};
+  var M3 = window.M3;
+  var PS = SPEC.params || [];
+  var PRESETS = SPEC.presets || [];
+
+  function defState() {
+    var S = {
+      animT: 0, playing: false, loop: false, speed: 1,
+      yaw: 0, pitch: 0, dark: !!SPEC.dark, wire: false,
+      view: 'main', gifMode: SPEC.gifMode || 'anim'
+    };
+    PS.forEach(function (p) { S[p.id] = p.def; });
+    return S;
+  }
+  var S = defState();
+  var INPUTS = {};
+
+  function clampVal(p, v) {
+    if (p.type === 'select') return v;
+    if (p.type === 'check') return !!v;
+    var x = Number(v);
+    if (!isFinite(x)) x = p.def;
+    if (p.min !== undefined) x = Math.max(p.min, x);
+    if (p.max !== undefined) x = Math.min(p.max, x);
+    return x;
+  }
+
+  function fmt(v) {
+    if (typeof v === 'boolean') return v ? '1' : '0';
+    var x = Number(v);
+    if (!isFinite(x)) return String(v).replace(/[^0-9A-Za-z_-]/g, '_');
+    return (Math.abs(x) < 1e-9 ? 0 : x).toFixed(3).replace(/\.?0+$/, '').replace('-', 'm');
+  }
+
+  function gifName() {
+    var parts = ['PG'];
+    PS.forEach(function (p) { if (p.vary !== false) parts.push(p.id + fmt(S[p.id])); });
+    parts.push('gm' + S.gifMode);
+    if (S.dark) parts.push('dark');
+    if (S.wire) parts.push('wire');
+    return parts.join('_') + '.gif';
+  }
+
+  /* ---------- 主画布渲染 ---------- */
+  function paintInto(ctx, W, H, opt) {
+    opt = opt || {};
+    var t = opt.t === undefined ? S.animT : opt.t;
+    var yaw = opt.yaw === undefined ? S.yaw : opt.yaw;
+    var pitch = opt.pitch === undefined ? S.pitch : opt.pitch;
+    var st = Object.create(S);
+    st.animT = t; st.yaw = yaw; st.pitch = pitch; st._gif = !!opt.tAnim;
+    ctx.save();
+    ctx.fillStyle = st.dark ? '#0b0912' : '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+    if (MATH.applyAnim) MATH.applyAnim(st, t);
+    if (SPEC.mode === '3d') {
+      var built = MATH.scene3d(st, M3);
+      if (built && built.lights) M3.setLights(built.lights);
+      else M3.setLights(NEUTRAL_LIGHTS(st));
+      var cam = built && built.camera ? built.camera
+              : M3.camera(built ? built.bounds : [[-1, -1, -1], [1, 1, 1]], W, H,
+                          { yaw: yaw, pitch: pitch, viewPoint: SPEC.viewPoint, viewVertical: SPEC.viewVertical });
+      (built ? built.list : null) && built.list.flushZ(ctx, cam);
+    } else if (MATH.draw2d) {
+      MATH.draw2d(ctx, W, H, st, M3);
+    }
+    ctx.restore();
+  }
+
+  /* 四点 Neutral 柔光（避免 Lambert 背光死黑） */
+  function NEUTRAL_LIGHTS(st) {
+    var sp = st.spec === undefined ? 0.5 : st.spec;
+    return [
+      { d: [0.42, 0.55, -0.72], i: 0.52 + 0.16 * sp, c: [1, 1, 1] },
+      { d: [-0.62, 0.30, -0.72], i: 0.20 + 0.08 * sp, c: [0.88, 0.93, 1] },
+      { d: [0.10, -0.85, -0.52], i: 0.30, c: [1, 0.98, 0.94] },
+      { d: [-0.30, 0.75, 0.60], i: 0.26, c: [0.94, 0.96, 1] }
+    ];
+  }
+
+  function drawMain() {
+    var cv = document.getElementById('cvMain');
+    if (!cv) return;
+    var ctx = cv.getContext('2d');
+    paintInto(ctx, cv.width, cv.height, {});
+  }
+
+  function refreshAll() {
+    drawMain();
+    var lab = document.getElementById('animNote');
+    if (lab) lab.textContent = '动画进度 ' + (S.animT * 100).toFixed(0) + '%';
+    var nm = document.getElementById('gifName');
+    if (nm) nm.textContent = gifName();
+  }
+
+  /* ---------- 控件生成 ---------- */
+  function buildControls() {
+    var host = document.getElementById('controls');
+    if (!host) return;
+    PS.forEach(function (p) {
+      var row = document.createElement('div');
+      row.className = 'row';
+      var lab = document.createElement('label');
+      lab.textContent = p.label || p.id;
+      row.appendChild(lab);
+      var inp, val;
+      if (p.type === 'select') {
+        inp = document.createElement('select');
+        (p.options || []).forEach(function (o) {
+          var op = document.createElement('option');
+          op.value = o.value; op.textContent = o.label || o.value;
+          inp.appendChild(op);
+        });
+        inp.value = S[p.id];
+        val = document.createElement('span'); val.className = 'val';
+        val.textContent = String(S[p.id]);
+      } else if (p.type === 'check') {
+        inp = document.createElement('input');
+        inp.type = 'checkbox'; inp.checked = !!S[p.id];
+        val = document.createElement('span'); val.className = 'val';
+        val.textContent = S[p.id] ? '开' : '关';
+      } else {
+        inp = document.createElement('input');
+        inp.type = 'range'; inp.min = p.min; inp.max = p.max; inp.step = p.step || 1;
+        inp.value = S[p.id];
+        val = document.createElement('span'); val.className = 'val';
+        val.textContent = fmt(S[p.id]) + (p.unit || '');
+      }
+      inp.id = 'in_' + p.id;
+      INPUTS[p.id] = { inp: inp, val: val };
+      inp.oninput = function () {
+        S[p.id] = p.type === 'check' ? inp.checked
+                : p.type === 'select' ? inp.value : clampVal(p, inp.value);
+        val.textContent = p.type === 'check' ? (S[p.id] ? '开' : '关')
+                        : p.type === 'select' ? String(S[p.id]) : fmt(S[p.id]) + (p.unit || '');
+        refreshAll();
+      };
+      row.appendChild(inp); row.appendChild(val);
+      host.appendChild(row);
+    });
+  }
+
+  function buildPresets() {
+    var host = document.getElementById('presets');
+    if (!host) return;
+    PRESETS.forEach(function (pr, i) {
+      var b = document.createElement('button');
+      b.textContent = pr.name;
+      b.className = 'chip';
+      b.onclick = function () {
+        Object.keys(pr.values || {}).forEach(function (k) { S[k] = pr.values[k]; });
+        if (pr.t !== undefined) S.animT = pr.t;
+        syncInputs(); refreshAll();
+      };
+      host.appendChild(b);
+    });
+  }
+
+  function syncInputs() {
+    PS.forEach(function (p) {
+      var ref = INPUTS[p.id];
+      if (!ref) return;
+      var inp = ref.inp;
+      if (p.type === 'check') inp.checked = !!S[p.id];
+      else inp.value = S[p.id];
+      ref.val.textContent = p.type === 'check' ? (S[p.id] ? '开' : '关')
+                          : p.type === 'select' ? String(S[p.id]) : fmt(S[p.id]) + (p.unit || '');
+    });
+  }
+
+  function applyState(vals) {
+    Object.keys(vals || {}).forEach(function (k) {
+      var p = PS.filter(function (q) { return q.id === k; })[0];
+      S[k] = p ? clampVal(p, vals[k]) : vals[k];
+    });
+    syncInputs(); refreshAll();
+  }
+
+  function step(dtSec) {
+    if (!S.playing) return;
+    var d = Math.max(0, Math.min(0.05, dtSec || 0.05));
+    S.animT += d * S.speed / (SPEC.duration || 9);
+    if (MATH.onAnim) { MATH.onAnim(S, S.animT); syncInputs(); }
+    if (S.animT >= 1) {
+      if (S.loop) S.animT = 0;
+      else { S.animT = 1; S.playing = false; }
+    }
+    refreshAll();
+  }
+
+  /* ---------- GIF 帧生成（含相机绕转保证帧帧互异） ---------- */
+  function gifFramesOf(W, H, nF, opt) {
+    opt = opt || {};
+    var saved = { t: S.animT, yaw: S.yaw, pitch: S.pitch };
+    var orbit = opt.orbit === undefined ? (SPEC.orbit !== false) : opt.orbit;
+    var out = [];
+    try {
+      for (var i = 0; i < nF; i++) {
+        var t = i / (nF - 1);
+        var cv = document.createElement('canvas');
+        cv.width = W; cv.height = H;
+        var ctx = cv.getContext('2d');
+        paintInto(ctx, W, H, {
+          t: t, tAnim: true,
+          yaw: orbit ? (-0.9 + 1.8 * t) : saved.yaw,
+          pitch: saved.pitch
+        });
+        out.push(ctx.getImageData(0, 0, W, H).data);
+      }
+    } finally {
+      S.animT = saved.t; S.yaw = saved.yaw; S.pitch = saved.pitch;
+    }
+    return out;
+  }
+
+  function resetAll() {
+    var fresh = defState();
+    Object.keys(fresh).forEach(function (k) { S[k] = fresh[k]; });
+    syncInputs(); refreshAll();
+  }
+
+  function boot() {
+    buildControls(); buildPresets();
+    var eb = document.getElementById('extraBar');
+    (SPEC.extraButtons || []).forEach(function (b) {
+      var el = document.createElement('button');
+      el.className = 'chip'; el.id = b.id; el.textContent = b.label;
+      el.onclick = function () { if (MATH[b.action]) MATH[b.action](S); };
+      if (eb) eb.appendChild(el);
+    });
+    refreshAll();
+    var last = null;
+    function loopFn(ts) {
+      if (last !== null) step((ts - last) / 1000);
+      last = ts;
+      window.requestAnimationFrame(loopFn);
+    }
+    window.requestAnimationFrame(loopFn);
+  }
+
+  var PG = {
+    S: S, SPEC: SPEC, MATH: MATH, defState: defState, gifName: gifName,
+    paintInto: paintInto, drawMain: drawMain, refreshAll: refreshAll,
+    applyState: applyState, syncInputs: syncInputs, step: step,
+    gifFramesOf: gifFramesOf, resetAll: resetAll, boot: boot,
+    NEUTRAL_LIGHTS: NEUTRAL_LIGHTS
+  };
+  window.__PG__ = PG;
+  if (typeof module !== 'undefined' && module.exports) module.exports = PG;
+})();
+
+</script>
+<script>
+(function(){
+  var PG = window.__PG__;
+  var byId = function(id){return document.getElementById(id);};
+  byId('bPlay').onclick = function(){
+    PG.S.playing = !PG.S.playing;
+    if (PG.S.playing && PG.S.animT >= 1) PG.S.animT = 0;
+    byId('bPlay').textContent = PG.S.playing ? '暂停' : '播放';
+    byId('bPlay').classList.toggle('on', PG.S.playing);
+  };
+  byId('bLoop').onclick = function(){
+    PG.S.loop = !PG.S.loop;
+    byId('bLoop').textContent = '循环：' + (PG.S.loop ? '开' : '关');
+    byId('bLoop').classList.toggle('on', PG.S.loop);
+  };
+  byId('bReset').onclick = function(){ PG.resetAll(); byId('bPlay').textContent='播放'; byId('bPlay').classList.remove('on'); };
+  byId('bDark').onclick = function(){
+    PG.S.dark = !PG.S.dark;
+    byId('bDark').textContent = '底色：' + (PG.S.dark ? '深' : '白');
+    byId('bDark').classList.toggle('on', PG.S.dark);
+    PG.refreshAll();
+  };
+  byId('bWire').onclick = function(){
+    PG.S.wire = !PG.S.wire;
+    byId('bWire').textContent = '线框：' + (PG.S.wire ? '开' : '关');
+    byId('bWire').classList.toggle('on', PG.S.wire);
+    PG.refreshAll();
+  };
+  var origRefresh = PG.refreshAll;
+  PG.refreshAll = function(){ origRefresh(); var nm=byId('gifName'); if(nm) nm.textContent = PG.gifName(); };
+  PG.boot();
+})();
+</script>
+</body>
+</html>

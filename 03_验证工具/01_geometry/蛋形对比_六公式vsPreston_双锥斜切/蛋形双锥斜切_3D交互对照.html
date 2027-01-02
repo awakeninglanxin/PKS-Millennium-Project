@@ -112,6 +112,11 @@ table.t th{background:var(--panel2);font-weight:600;color:var(--ink2);font-size:
 table.t td.num{font-family:var(--mono);text-align:right;white-space:nowrap}
 table.t tr:hover td{background:#fdfcf8}
 table.t td.hl{background:var(--gold-l);font-weight:700;color:var(--gold-d)}
+/* 多蛋体表（9 蛋体 × 8 算法）：压缩内边距，矩阵/校准表容器可横向滚动，不裁切 */
+#tblMatrix th,#tblMatrix td,#tblCalib th,#tblCalib td,#tblKin th,#tblKin td{padding:4px 5px}
+#tblMatrix{font-size:11px}
+#tblMatrix th{font-size:11.5px}
+#tblCalib th,#tblCalib td{font-size:11.5px}
 table.t caption{caption-side:top;text-align:left;font-size:12.5px;color:var(--dim);padding:0 0 8px}
 
 figure{margin:0}
@@ -212,6 +217,7 @@ a.mdlink code{background:#fbf1e0;color:#8c3b0e}
   <button data-v="v4"><span class="n">Ⅳ</span>结论与数据</button>
   <a class="tab navnext" href="04_蛋形量化与飞行假说.html" target="_blank"><span class="n">Ⅴ</span>↗ 1400 种鸟蛋的量化与飞行假说</a>
   <button data-v="v5"><span class="n">Ⅵ</span>真实鸡蛋照片 · 一键抠图比对</button>
+  <button data-v="v6"><span class="n">Ⅶ</span>多种蛋形算法 · 多蛋体对比</button>
 </nav>
 
 <main>
@@ -745,6 +751,541 @@ a.mdlink code{background:#fbf1e0;color:#8c3b0e}
   </div>
 </section>
 
+<!-- ==================== 视图 Ⅶ：多种蛋形算法 · 多蛋体对比（2026-12-31 研究成果；算法注册表 EGG_ALGS 可扩展） ==================== -->
+<section id="v6" class="view">
+  <h2 class="sec">Ⅶ · 研究成果：多种蛋形算法 · 多蛋体对比<span style="font-size:13px;color:var(--dim);font-weight:400"> —— 偏斜卵形 / 单叶双曲面斜切（黄金·八度）/ 舒伯格 Die Ei-Kurve / 老师自创隐式蛋 / Hügelschäffer / Granville（≡蛋圆曲线）/ Yamamoto / Moss's egg</span></h2>
+  <p class="note"><strong>一句话结论：</strong>本页现收录 <b>8 条蛋形算法、9 个蛋体</b>（一个算法可含多枚成员或等价写法：舒伯格蛋 ≡ 八度蛋、蛋圆曲线 ≡ Granville 蛋）。它们都绕轴回转且「一头尖一头圆」，但来路分档——<b>① 偏斜卵形</b>是球面经线乘一阶偏斜因子（最粗）；<b>② 单叶双曲面斜切</b>的黄金蛋 / 八度蛋是二次曲面被平面斜切的代数曲线，而<b>舒伯格蛋（b=5/3, k=2/3）与八度蛋是同一条曲线</b>（互差 6×10⁻⁵ L）；<b>③ 老师隐式蛋</b>靠 <code>b^z</code> 指数增长与 <code>c z²</code> 二次回落相争自定剖面，超越方程、无母面，半长归一后<b>只剩一个形状参数 κ=c/c<sub>crit</sub></b>，<b>κ&gt;1 才封闭、κ≤1 退化为开放号角</b>；<b>④ 新收录的经典蛋形算法（2026-12-31 增补）</b>：<b>Hügelschäffer 蛋</b>（1944，三次代数曲线，移动第二圆圆心破缺对称）、<b>Granville 蛋</b>（1904，有理四次；与中文文献「蛋圆曲线」是同一曲线族）、<b>Yamamoto 蛋</b>（2007，单叶 Kepler 卷叶，四次）、<b>Moss's egg</b>（Dixon 1987，四段相切圆弧，G¹ 分段圆弧、非代数）。本页把全部 9 个蛋体放进<b>同一张归一化轮廓图、同一个 3D 舞台（并排）、同一张两两 RMS 矩阵和 8 种原点校准表</b>里现场对比；所有数字由脚本按所列公式实时计算，不写死。<b>算法采用数据驱动注册表（EGG_ALGS）：以后新增一种蛋形算法只需追加一条采样函数＋元数据，轮廓图 / RMS 矩阵 / 规范表 / 校准表 / 3D 同框 / 对照基准自动扩展。</b>右侧「对比集」可勾选要并排 / 叠加的蛋体。</p>
+
+  <div class="split">
+    <div>
+      <div class="card">
+        <h3>多蛋体 3D 同框（半长归一 L=1，并排排列；左键拖动旋转 / 滚轮缩放；并排顺序＝对比集勾选顺序）</h3>
+        <div class="body tight">
+          <div class="stage" id="stage6" style="height:500px">
+            <div class="hud" id="hud6">正在加载 3D …</div>
+            <div class="warn">正在加载 3D …（若长时间无显示，请查看页面顶部红色提示）</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3>① 归一化轮廓叠加（全部所选蛋体；★x/y 数值等轴：z/L、ρ/L 每 1 单位同像素）：横轴 z/L ∈ [−1, 1]（左钝端 → 右尖端），纵轴 ρ/L　<span style="font-size:12px;color:var(--dim);font-weight:400">L = 蛋半长；圆点＝各自 ρmax</span></h3>
+        <div class="body">
+          <canvas id="cvAbcProf" width="1120" height="590" style="width:100%;display:block;border:1px solid #e6e2d9;border-radius:6px;background:#fff"></canvas>
+          <div class="hint" id="profNote" style="margin-top:6px"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3>② 隐式蛋同一方程的完整解集 ρ(z)=√[(b^z − c z²)/a]（公式坐标，除以 L；★x/y 数值等轴）　<span style="font-size:12px;color:var(--dim);font-weight:400">看「闭合蛋 + 开口号角」两支与中间的禁区</span></h3>
+        <div class="body">
+          <canvas id="cvAbcBranch" width="1120" height="470" style="width:100%;display:block;border:1px solid #e6e2d9;border-radius:6px;background:#fff"></canvas>
+          <div class="hint" id="branchNote" style="margin-top:6px"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3>③ 残差 Δρ/L = 隐式蛋（当前参数）− 对照基准（同一 z/L 网格逐点相减）</h3>
+        <div class="body">
+          <canvas id="cvAbcRes" width="1120" height="240" style="width:100%;display:block;border:1px solid #e6e2d9;border-radius:6px;background:#fff"></canvas>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3>④ 多蛋体两两对比：逐点 RMS 矩阵（半长 L 单位，z/L 上 801 点）</h3>
+        <div class="body" style="padding:0">
+          <table class="t" id="tblMatrix">
+            <tr><td style="padding:14px">正在计算…</td></tr>
+          </table>
+        </div>
+        <div class="hint" id="matrixNote" style="margin:8px 12px 12px"></div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3>⑤ 全部蛋体的规范表（同一归一化口径，现场计算，随注册表自动增行）</h3>
+        <div class="body" style="padding:0">
+          <table class="t" id="tblSpec">
+            <tr><td style="padding:14px">正在计算…</td></tr>
+          </table>
+        </div>
+        <div class="hint" id="specNote" style="margin:8px 12px 12px"></div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3>⑥ 原点 O 的白点校准：8 种参考点 × 全部蛋体（校准平移 z<sub>sh</sub>，单位 m，现场计算）</h3>
+        <div class="body" style="padding:0">
+          <table class="t" id="tblCalib">
+            <tr><td style="padding:14px">正在计算…</td></tr>
+          </table>
+        </div>
+        <div class="hint" id="calibNote" style="margin:8px 12px 12px"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <h3>对比集（勾选要叠加轮廓 + 并排 3D 的蛋体）</h3>
+        <div class="body">
+          <div class="btns" id="eggSel" style="margin-bottom:12px">
+            <button data-e="skew" class="on"><span style="color:#d6336c">●</span> 偏斜卵形</button>
+            <button data-e="gold" class="on"><span style="color:#2ca02c">●</span> 黄金极限蛋</button>
+            <button data-e="oct" class="on"><span style="color:#7d3c98">●</span> 八度蛋</button>
+            <button data-e="sch" class="on"><span style="color:#c8912a">●</span> 舒伯格蛋</button>
+            <button data-e="abcz" class="on"><span style="color:#1f6feb">●</span> 自创隐式蛋</button>
+            <button data-e="hugel" class="on"><span style="color:#0d9488">●</span> Hügelschäffer 蛋</button>
+            <button data-e="gran" class="on"><span style="color:#b45309">●</span> Granville 蛋</button>
+            <button data-e="yam" class="on"><span style="color:#4b5563">●</span> Yamamoto 蛋</button>
+            <button data-e="moss" class="on"><span style="color:#7e22ce">●</span> Moss's egg</button>
+          </div>
+          <div style="font-size:12.5px;color:var(--dim);margin-bottom:8px">偏斜卵形参数（原式：ρ = A·sin v·(1+k·cos v)，z = c·cos v；这里只比形状，故只露 k 与 A/c）。<b>默认不是原式 0.28 / 0.7407，而是把 k 与 A/c 两参数都放开、对黄金极限蛋做最小二乘后的最优解：</b></div>
+          <div class="btns" id="skewPre" style="margin-bottom:10px">
+            <button data-s="fitgold" class="on">拟合黄金蛋（最优）</button>
+            <button data-s="fitoct">拟合八度蛋（最优）</button>
+            <button data-s="orig">原式默认 k=0.28</button>
+          </div>
+          <div class="ctl">
+            <label>偏斜 k（尖钝；k&gt;0 ⇒ +z 端更尖）<span class="v" id="v6sk">0.096</span></label>
+            <input type="range" id="s6sk" min="-0.6" max="0.6" step="0.005" value="0.09612">
+          </div>
+          <div class="ctl">
+            <label>偏斜 A/c（胖瘦；原式默认 1/1.35=0.7407）<span class="v" id="v6sq">0.7083</span></label>
+            <input type="range" id="s6sq" min="0.5" max="1.05" step="0.001" value="0.70828">
+          </div>
+          <div class="hint" style="margin-top:8px">偏斜卵形是球面经线乘一阶偏斜因子：k=0 退化为圆球；|k|→1 时一端塌成尖点。<b>把 k 与 A/c 两参数都放开尽力拟合</b>，粉色蛋对黄金蛋也只能到 RMS 0.00558 L（0.78% ρ<sub>max</sub>，曲率比 1.471 vs 黄金 1.574）；原式默认 k=0.28、A/c=0.7407 赤道明显偏鼓（ρ<sub>max</sub>/L=0.7674），与其它蛋 RMS 0.056–0.070 L —— 那只作「不调参的粗卵形」对照。</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <h3>隐式蛋参数（a, b, c）</h3>
+        <div class="body">
+          <div class="btns" id="abpBtns" style="margin-bottom:12px">
+            <button data-p="gold" class="on">拟合黄金极限蛋</button>
+            <button data-p="oct">拟合八度蛋</button>
+            <button data-p="demo">老师示例 1.7/2.76/2</button>
+            <button data-p="open">开放号角（κ&lt;1）</button>
+          </div>
+          <div class="ctl">
+            <label>a（胖瘦：ρ ∝ 1/√a）<span class="v" id="v6a">1.2440</span></label>
+            <input type="range" id="s6a" min="0.2" max="4" step="0.0001" value="1.24404">
+          </div>
+          <div class="ctl">
+            <label>b（指数底，&gt;1；只定尺度）<span class="v" id="v6b">2.0113</span></label>
+            <input type="range" id="s6b" min="1.1" max="5" step="0.0001" value="2.011331">
+          </div>
+          <div class="ctl">
+            <label>c（二次项；κ = c / c_crit）<span class="v" id="v6c">1.0309</span></label>
+            <input type="range" id="s6c" min="0.05" max="6" step="0.0001" value="1.030928">
+          </div>
+          <div class="ctl" style="margin-top:10px">
+            <label style="display:block">对照基准（③ 残差曲线与 RMS 对齐的对象）</label>
+            <div class="btns" id="refBtns">
+              <button data-r="sch" class="on">舒伯格蛋</button>
+              <button data-r="gold">黄金极限蛋</button>
+              <button data-r="oct">八度蛋</button>
+              <button data-r="skew">偏斜卵形</button>
+              <button data-r="sch73" title="Die Ei-Kurve：b=7/3, k=2/3, m=2/3">舒伯格 b=7/3·k=2/3</button>
+              <button data-r="schOpen" title="双曲面斜切开放支：b=7/3, tanα=k=3/2">舒伯格开放支 7/3·3/2</button>
+              <button data-r="photo" title="Ⅵ 真实鸡蛋照片一键抠图得到的轮廓（示例实拍自动载入并抠图）">真实鸡蛋照片</button>
+              <button data-r="hugel" title="Hügelschäffer 三次卵形线（1944；预设＝拟合黄金蛋）">Hügelschäffer 蛋</button>
+              <button data-r="gran" title="Granville 有理四次蛋（1904；≡ 蛋圆曲线）">Granville 蛋</button>
+              <button data-r="yam" title="Yamamoto 单叶 Kepler 卷叶（2007）">Yamamoto 蛋</button>
+              <button data-r="moss" title="Moss's egg（四段相切圆弧，Dixon 1987）">Moss's egg</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px">
+              <button type="button" id="autoFitBtn" style="padding:6px 12px;border:1px solid #2ca02c;border-radius:6px;background:#f2fbf2;color:#1c6b1c;cursor:pointer;font:600 12px ui-sans-serif,system-ui">↻ 自动对齐（偏斜卵形＋隐式蛋 → 当前基准）</button>
+              <label style="display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--dim);cursor:pointer"><input type="checkbox" id="autoFitOn" checked> 切换对照基准时自动对齐</label>
+            </div>
+            <div class="hint" id="autoFitNote" style="margin-top:6px"></div>
+            <div class="hint" id="refNote" style="margin-top:8px"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <h3>现场读数（隐式蛋 vs 对照基准）</h3>
+        <div class="body">
+          <div class="readout" id="ro6"></div>
+          <div class="verdict" id="verdict6" style="margin-top:12px"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>研究要点（可复核）</h3>
+        <div class="body">
+          <ul class="plain" style="margin:0;font-size:13px">
+            <li><b>封闭判据：</b>f(z)=b<sup>z</sup>−c z² 的极小点在 z*=2/ln b，f(z*)=e²−4c/ln²b；f(z*)&gt;0 时 f 与 z 轴无交点 ⇒ 无闭合支，只剩号角。阈值 <code>c_crit = e²(ln b)²/4</code>，<code>κ=c/c_crit</code>。</li>
+            <li><b>形状只由 κ 定：</b>令 z=z*·u 得 f=e²(e<sup>2u</sup>−κu²)，b 只改绝对尺度，a 只缩放粗细 ρ∝1/√a。</li>
+            <li><b>舒伯格蛋 = 八度蛋：</b>b=5/3、tanα=k=2/3（α=33.6901°）、z₀=5/3 与双曲面斜切八度蛋重合，两式归一化后互差 RMS <span id="numSchOct">6×10⁻⁵</span> 半长（仅建表插值误差）。</li>
+            <li><b>偏斜卵形要两参数都调才像蛋：</b>ρ=A sin v(1+k cos v)、z=c cos v 只是球面经线乘一阶偏斜因子。<b>k 与 A/c 两参数全放开做最小二乘</b>：对黄金蛋最优 k=0.0961、A/c=0.7083 → RMS 0.00558 L（0.78% ρ<sub>max</sub>，最大 0.0110 L），曲率比 R<sub>钝</sub>/R<sub>尖</sub>=((1+k)/(1−k))²=1.471（黄金 1.574）；对八度蛋最优 k=0.1148、A/c=0.6784 → RMS 0.00683 L（0.99%）。<b>原式默认</b> k=0.28、A/c=0.7407 赤道明显偏鼓（ρ<sub>max</sub>/L=0.7674 &gt; 黄金 0.7168 &gt; 八度 0.6889），曲率比 3.16，与其它四蛋 RMS 0.056–0.070 L —— 不调参时它根本不像蛋。</li>
+            <li><b>拟合：</b>隐式蛋一维调 κ 即可贴近：黄金 κ=1.14287 → RMS 0.00258 L（0.36% ρ<sub>max</sub>）；八度/舒伯格 κ=1.10371 → RMS 0.00306 L（0.44%）；对偏斜卵形两参数全放开最好也只能到 <span id="numSkewBest">0.0056</span> L（0.78%），仍比隐式蛋贴黄金（0.36%）粗一倍——偏斜族只有 2 个形状自由度，赤道附近曲率变化过于简单。</li>
+            <li><b>κ→1⁺：</b>尖端曲率半径 |f′(r₁)|/(2aL) → 0，蛋越来越尖；κ≤1 直接变成开放号角（底 r₀ 圆钝、颈在 z*、向上喇叭口）。</li>
+            <li><b>第二式 b<sup>tan z</sup> 不可作蛋：</b>tan 在 π/2+kπ 发散且 π 周期 ⇒ 曲面分裂成无穷多只叠置号角，不成单个闭合蛋体。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub">各算法原样与推导（8 条算法 · 每条附出处）</h3>
+  <div class="grid2">
+    <div class="card">
+      <h3>① 偏斜卵形（原式，仅作对照）—— 球面经线乘一阶偏斜因子</h3>
+      <div class="body">
+        <div class="proof">
+          <b>原式：</b> ρ(v) = A·sin v·(1 + k·cos v)，　z(v) = c·cos v　（v ∈ [0, π] 为经线参数）<br>
+          只是把球面经线乘一个一阶偏斜因子，虽能做出「一头钝一头尖」，但赤道附近曲率变化过于简单，<b>并没有真正复现蛋壳的卵形曲率</b>。<br>
+          <b>本页统一尖端朝 +z：</b>取 z = −c·cos v（v=0 → z=−c 钝端，v=π → z=+c 尖端），记归一化坐标 z<sub>n</sub>=z/L（L=c）、q=A/c：<br>
+          <b>ρ/L = q·√(1 − z<sub>n</sub>²)·(1 − k·z<sub>n</sub>)</b>　（z<sub>n</sub> ∈ [−1, 1]）<br>
+          端点曲率（在极点附近展开）：ρ² ≈ 2R(L ∓ z) ⇒ <b>R<sub>尖</sub>/L = q²(1−k)²</b>（+z 端），<b>R<sub>钝</sub>/L = q²(1+k)²</b>（−z 端），曲率比 = ((1+k)/(1−k))²。<br>
+          最宽截面：令 dρ/dz<sub>n</sub>=0 ⇒ k z<sub>n</sub>² − z<sub>n</sub> − k = 0 取负根 z<sub>n</sub>=[1−√(1+4k²)]/(2k)。<br>
+          自由度：k（尖钝）+ A/c（胖瘦）；<b>没有封闭阈值</b>，|k|&lt;1 恒封闭。k=0 时退化为半径 q 的圆球。<br>
+          <span style="color:var(--dim)">出处：本项目前轮对照基线所用原式（未对应特定文献命名曲线，仅作最简对照基线）。</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>② 单叶双曲面斜切蛋（闭式，黄金蛋 / 八度蛋）—— 平面斜切二次曲面</h3>
+      <div class="body">
+        <div class="proof">
+          取一条单叶双曲面（绕 z 轴）：　ρ² = 1/(z₀ − z·sinα)² − (z·cosα)²<br>
+          用与轴成 α 的平面去切，切口曲线本身就是一条闭合卵形线（尖钝两端不对称）；绕长轴回转即得光滑蛋体。<br>
+          令 g(z) = 1/(z₀ − z·sinα)² − z²cos²α ≥ 0 得闭式区间，ρ 直接开方：<br>
+          <b>ρ(z) = √[ 1/(z₀ − z·sinα)² − (z·cosα)² ]</b>，　条件 z·cosα·(z₀ − z·sinα) ∈ [−1, 1]<br>
+          端点 z₁,z₂ 由 −sinα·cosα·z² + z₀·cosα·z ∓ 1 = 0 的小根给出 → 归一化到 z=±L。<br>
+          端点曲率：ρ²=g(z)，在根 z₁ 处 g≈|g′(z₁)|(z−z₁) ⇒ R = |g′(z₁)| / 2。<br>
+          <b>黄金极限蛋</b>　z₀ = φ = 1.618033988749895，α = 31.71747441146101°　⇒　ρ<sub>max</sub>/L=0.71675，R<sub>尖</sub>=0.36458，R<sub>钝</sub>=0.57390，比 1.574<br>
+          <b>八度蛋</b>　　　　z₀ = 5/3 = 1.666666666666667，α = 33.690067525979785°　⇒　ρ<sub>max</sub>/L=0.68893，R<sub>尖</sub>=4/13，R<sub>钝</sub>=7/13，比 1.750<br>
+          自由度：形状 2 个（z₀ 与 α）；本页两枚取固定值 ⇒ 0 个。<br>
+          <span style="color:var(--dim)">源码依据：PKS 参数台 F0_GOLD_A / F0_GOLD_Z / F0_OCT_A / F0_OCT_Z；舒伯格蛋形公式曲面方程 x²+y²=1/(b−z·sinα)²−(z·cosα)²。</span><br>
+          <span style="color:var(--dim)">出处：本项目 PKS 参数台推导（双锥斜切子页：单叶双曲面被斜平面截切；黄金蛋 z₀=φ·α=31.7175°，八度蛋 z₀=5/3·α=33.6901°）。</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>③ 舒伯格 Die Ei-Kurve（b=5/3, k=2/3, m=2/3）—— 参数方程绕长轴回转</h3>
+      <div class="body">
+        <div class="proof">
+          舒伯格用 3-4-5 直角三角形的比例 k = 2/3, b = 5/3, m = 2/3 写出蛋形经线（长轴为 y）：<br>
+          x(t) = 2·sin t / ( b + √(b² − 4k·cos t) )<br>
+          y(t) = m·[ −√(1+k²)·( −√(b²−4k) + √(b²+4k) ) / (2k) ]<br>
+          　　　+ (1/(2√(1+k²)))·[ ((k²−1)/k)·b + ((k²+1)/k)·√(b²−4k·cos t) ] − C₂<br>
+          C₂ = ( b(k²−1) + √(b²−4k)·(k²+1) ) / (2k·√(1+k²))，　t ∈ [0, 2π]（取上半支 t ∈ [0, π]）<br>
+          <b>实现：</b>按 t ∈ [0, π] 把 (x(t), y(t)) 打表 220 点（沿 t 单调，可二分反查），再绕长轴回转成光滑蛋体；尖端朝 +z，赤道半径 ≈0.93·A·c。<br>
+          <b>等价闭式（单叶双曲面 ρ = 1/Y 被平面 Y = z₀ − Z·tanα 斜切）：</b><br>
+          ρ(z) = √[ 1/(z₀ − z·sinα)² − z²cos²α ]，　<b>tanα = k = 2/3，z₀ = b = 5/3</b>（α = 33.6901°）<br>
+          即舒伯格蛋 ≡ 八度蛋：两式归一化后逐点 RMS <span id="numSchOct2">6.3×10⁻⁵</span>（建表插值内），与黄金极限蛋 RMS 0.02469 L（3.44% ρ<sub>max</sub>）。<br>
+          <span style="color:var(--dim)">出处：V. Schauberger 蛋形曲线 Die Ei-Kurve（参数式）；b=5/3、k=m=2/3 取 3-4-5 直角三角形比例（沿用项目既有归档设定）。</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>④ 老师自创隐式蛋（2026-12-31）—— 指数 vs 二次，自定剖面</h3>
+      <div class="body">
+        <div class="proof">
+          <b>原式：</b> a(x² + y²) + c z² = b<sup>z</sup>　（a, c &gt; 0，b &gt; 1；z 为回转轴）<br>
+          令 ρ² = x² + y²：　<b>ρ(z) = √[ (b<sup>z</sup> − c z²) / a ]</b><br>
+          f(z) = b<sup>z</sup> − c z²；　f′(z) = ln b · b<sup>z</sup> − 2 c z = 0　⇒　z* = 2 / ln b<br>
+          f(z*) = e² − 4c / (ln b)²　⇒　<b>c_crit = e² (ln b)² / 4</b>，　<b>κ = c / c_crit</b><br>
+          <b>κ &gt; 1：</b>三根 r₀ &lt; 0 &lt; r₁ &lt; z* &lt; r₂，f &gt; 0 的区间 [r₀, r₁] 是闭合蛋（r₁ 尖端朝 +z），[r₂, +∞) 是无界号角支；[r₁, r₂] 无实点。<br>
+          <b>κ ≤ 1：</b>f(z) ≥ 0 处处成立、只有一个根 r₀ 与一个极小点 z* ⇒ 没有闭合蛋，只有开放号角（底 r₀ → 颈 z* → 向上喇叭口）。<br>
+          代换 z = z*·u：　f = e² (e<sup>2u</sup> − κ u²)　⇒　<b>半长归一后形状只依赖 κ</b>；b 换尺度（z 与 ρ 同步缩放），a 只改 ρ∝1/√a。<br>
+          端点曲率：在根 r 附近 f ≈ |f′(r)|·(r−z) ⇒ ρ² ≈ |f′|(r−z)/a = 2R(r−z)　⇒　<b>R = |f′(r)| / (2a)</b>（再用半长 L 归一）。<br>
+          <b>归一：</b>z<sub>out</sub> = c·(z−z<sub>m</sub>)/L，ρ<sub>out</sub> = A·(c/L)·√(f/a)；原点白点取公式 z=0；κ≤1 时改为截断于 z<sub>top</sub>=1.55·z* 的开放模式。<br>
+          <span style="color:var(--dim)">出处：老师自创（2026-12-31 本会话原式 a(x²+y²)+c z²=b^z），无外部文献；c_crit 与 κ 的数值由本页推导。 </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>⑤ Hügelschäffer 蛋形线（三次代数曲线，1944）—— 移动第二圆圆心破缺对称</h3>
+      <div class="body">
+        <div class="proof">
+          <b>原式（隐式三次）：</b> 2w·x·y² + b²·x² + (a² + w²)·y² − a²·b² = 0　（a, b &gt; 0，w &gt; 0，w ≠ a）<br>
+          解出 y²：　<b>y² = b²·(a² − x²) / (2w·x + a² + w²)</b>，闭合卵形段 x ∈ [−a, a]（其余两支 x &lt; −(a²+w²)/(2w) 是无界支，不是蛋体）。<br>
+          几何来路：两圆 X²+Y²=a² 与 (X+w)²+Y²=b²，第一圆上的点与第二圆同方向纵坐标作 Newton hyperbolism（双曲线化）。w=0 退化为椭圆（同心圆构造）；w=a 退化为直线＋抛物线。<br>
+          <b>归一化剖面（取 a=1，尖端朝 +z）：</b> z<sub>n</sub> = x/a ∈ [−1, 1]，　<b>ρ/L = b·√(1 − z<sub>n</sub>²) / √(1 + 2w·z<sub>n</sub> + w²)</b><br>
+          <b>端点曲率：</b>R<sub>尖</sub>/L = b²/(1+w)²（+z 端），R<sub>钝</sub>/L = b²/(1−w)²（−z 端），曲率比 ((1+w)/(1−w))²；最宽 ρ<sub>max</sub>/L = b。<br>
+          自由度：2 个形状参数（b 胖瘦、w 偏斜；a 只是长度尺度）。<b>本页预设＝对黄金极限蛋最小二乘的最优解：b=0.70952, w=0.09275</b>（RMS 0.00718 L，1.00%）；文献示例 a=1, b=3/4, w=1/4 时 ρ<sub>max</sub>/L=0.75、对黄金蛋 RMS 7.30%。<br>
+          <span style="color:var(--dim)">出处：F. Hügelschäffer (1944) 双圆构造；MathWorld “Hügelschäffer Egg Curve”；M. Petrović &amp; B. Malešević, arXiv:2205.14448 (2023)，式 (3)/(17)。</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>⑥ Granville 蛋（有理四次曲线，1904）—— 圆的双曲线化；与中文「蛋圆曲线」同族</h3>
+      <div class="body">
+        <div class="proof">
+          <b>参数式：</b> x = b + r·cos t，　y = a·r·sin t / (b + r·cos t)，　t ∈ [0, 2π]（b &gt; r &gt; 0）<br>
+          <b>直角坐标（四次）：</b> x²·y² = a²·(x − b + r)·(b + r − x)<br>
+          <b>归一化（长轴沿 z、尖端朝 +z、L=r）：</b> z<sub>n</sub> = cos t ∈ [−1, 1]，　<b>ρ/L = a·√(1 − z<sub>n</sub>²) / (b + r·z<sub>n</sub>) = q·√(1 − z<sub>n</sub>²)/(1 + k·z<sub>n</sub>)</b>，q=a/b，k=r/b ∈ (0,1)<br>
+          <b>端点曲率：</b>R<sub>尖</sub>/L = q²/(1+k)²，R<sub>钝</sub>/L = q²/(1−k)²，曲率比 ((1+k)/(1−k))²；最宽 ρ<sub>max</sub>/L = q/√(1−k²)。<br>
+          自由度：2 个形状参数（q、k）。<b>本页预设＝拟合黄金蛋最优解：q=0.70704, k=0.09369</b>（RMS 0.00667 L，0.93%）。MathCurve 示例 a=4, b=5, r=1（q=0.8, k=0.2）→ ρ<sub>max</sub>/L=0.8165。<br>
+          <b>≡ 蛋圆曲线：</b>中文文献的正劈锥面截线 x²/a² + y²/(ky+b)² = 1，参数式 x = a·cos t，y = b·sin t/(1 − k·sin t)（|k|&lt;1）；令 s=sin t 可化出 cos²t = (1−k²)(1−z<sub>n</sub>²)/(1+k·z<sub>n</sub>)² ⇒ <b>ρ/L = q′·√(1−z²)/(1+k·z)</b>（q′=q√(1−k²)），与 Granville 族逐点重合——同一形状族、先后两次独立提出（1904 / 1996）。<br>
+          <span style="color:var(--dim)">出处：W. A. Granville, <i>Elements of the Differential and Integral Calculus</i> (Ginn, 1904) p.387 Ex.21；MathWorld “Granville Egg”；MathCurve “Granville egg”；蛋圆曲线：曹明建、王令朝《科学画报》1996.11（百度百科「蛋圆曲线」）。</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>⑦ Yamamoto 蛋（四次 · 单叶 Kepler 卷叶，2007）—— 一端抛物尖、一端圆钝，形状固定</h3>
+      <div class="body">
+        <div class="proof">
+          <b>直角坐标：</b> (x² + y²)² = a·x³ + (3a/10)·x·y²，　0 ≤ x ≤ a（Kepler 卷叶族中蛋形的那一支）<br>
+          <b>极坐标：</b> r(θ) = a·cos θ·(1 − 0.7·sin²θ)，　θ ∈ [−π/2, π/2]<br>
+          <b>剖面显式解：</b>令 X = x/a ∈ [0,1]（X=0 尖端、X=1 钝端），Y = y/a：<b>Y² = X·[0.3 − 2X + √(2.8X + 0.09)] / 2</b><br>
+          <b>归一化（尖端朝 +z，z<sub>n</sub> = 1 − 2X ∈ [−1, 1]，L = a/2）：</b> ρ/L = 2Y，X = (1 − z<sub>n</sub>)/2<br>
+          <b>端点曲率（解析）：</b>R<sub>尖</sub>/L = 0.15（+z 端抛物尖，Y²≈0.15X 对应 Y²≈0.3c）；R<sub>钝</sub>/L = 1/1.7 = 0.58824；曲率比 3.922；ρ<sub>max</sub>/L = 0.72427（在 z<sub>n</sub>≈−0.083，偏钝端）。<br>
+          自由度：0（形状固定，a 只是尺度）。对黄金蛋 RMS 0.00636 L（0.89%），对八度蛋 RMS 0.06356 L（9.23%）—— 现有经典算法里尖端最尖的一枚。<br>
+          <span style="color:var(--dim)">出处：K. Yamamoto (2007) 单叶 Kepler 卷叶；MathWorld “Egg”（Yamamoto egg curve）；Math StackExchange Q407310 推导。</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>⑧ Moss's egg（四段相切圆弧，Dixon 1987）—— 唯一的分段圆弧蛋，切线连续而曲率跳变</h3>
+      <div class="body">
+        <div class="proof">
+          <b>构造（Dixon, <i>Mathographics</i>, p.5）：</b>取等腰直角三角形 ABC（C 为直角顶，斜边 AB=2）：A(−1,0)、B(1,0)、C(0,1)。<br>
+          ① 以 AB 中点 O 为圆心、半径 1 在 AB 外侧（y ≤ 0）画半圆 —— 钝端；<br>
+          ② 以 B 为圆心、半径 2 画弧，从 A 到 BC 延长线上的 D=(1−√2, √2)；以 A 为圆心对称画弧到 E=(√2−1, √2)；<br>
+          ③ 以 C 为圆心、半径 2−√2 画弧，从 D 到 E —— 尖端。四段弧在 A、B、D、E 处圆心与接点共线 ⇒ <b>切线连续（G¹）</b>，但曲率在接点从 1 跳到 1/2、再跳到 1/(2−√2)（分段常数）。<br>
+          <b>分段剖面：</b> y∈[−1,0]：x=√(1−y²)；y∈[0,√2]：x=−1+√(4−y²)；y∈[√2, 3−√2]：x=√((2−√2)² − (y−1)²)。<br>
+          <b>归一：</b>L=(4−√2)/2=1.292893，y<sub>c</sub>=(2−√2)/2=0.292893，z<sub>n</sub>=(y−y<sub>c</sub>)/L，ρ/L=x(y)/L。<br>
+          <b>精确值：</b>ρ<sub>max</sub>/L = 1/L = 0.77346（最宽在 y=0）；R<sub>尖</sub>/L = (2−√2)/L = 0.45308；R<sub>钝</sub>/L = 1/L = 0.77346；曲率比 = 1/(2−√2) = 1.7071。<br>
+          自由度：0（原构造固定）。对黄金蛋 RMS 0.05001 L（6.98%），是全部蛋体里「底部最胖」的一枚（ρmax/L 0.773，接近真实鸡蛋照片的 0.775）。<br>
+          <span style="color:var(--dim)">出处：R. Dixon, <i>Mathographics</i> (Dover, 1991) p.5；MathWorld “Moss's Egg”；Wikipedia “Moss's egg”；OEIS A376642。</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>⑨ 为什么是「回转剖面」而不是直接拿 PKS 的舒伯格锥面</h3>
+      <div class="body">
+        <div class="proof">
+          参数台里的舒伯格锥面 f0SchR(θ, z, c) 含 <b>cos(cθ)·e<sup>cθ</sup> 的非轴对称项</b>，只有特定参数区间内斜切才闭合；<br>
+          要得到<b>光滑蛋体</b>，把 Die Ei-Kurve 经线绕长轴回转是严格闭式、处处光滑、参数只有 (A, c, b, k) 的唯一正确做法。<br>
+          本页全部 8 条算法（含新增 4 条经典算法）统一按「归一化经线绕轴回转」口径处理（LatheGeometry / 轮廓采样），因此轮廓图、3D 并排、RMS 矩阵、曲率表可以逐位对齐比较。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note" style="margin-top:6px">
+    <b>各蛋形算法之间的「蛋感」差别（对应 §六 原文；新算法续于其后）：</b>偏斜卵形<b>赤道偏鼓</b>、尖钝由 k 强控；双曲面斜切蛋的两端曲率由 z₀、α 决定，黄金蛋（z₀=φ）与八度蛋（z₀=5/3）只差约 2°，但尖端更收；舒伯格蛋<b>中段最饱满、两端收得最快</b>（与八度蛋同一条曲线）；老师隐式蛋则靠单一 κ 在「极尖（κ→1⁺）→ 近球（κ→∞）」之间连续滑动，κ≈1.14 贴黄金、κ≈1.10 贴八度/舒伯格、κ≈1.05 更尖更胖。<br>
+    <b>新收录 4 种经典算法：</b>Hügelschäffer 与 Granville 各用 2 个形状参数，拟合黄金蛋最好到 <b>1.00% / 0.93%</b>（与偏斜卵形放开两参数的 0.78% 同量级，说明「轻量代数族」已把卵形轮廓压得很准）；Yamamoto 无自由参数、固定形状即贴到黄金蛋 <b>0.89%</b>，但端点曲率比 3.92、尖端明显更尖；Moss's egg 是唯一的分段圆弧蛋（四段相切圆弧，G¹ 非 C²），ρmax/L=0.773、底部最胖，对黄金蛋 6.98%。
+  </div>
+
+  <h3 class="sub">多蛋体公式对比：相同处 / 不同处（8 条算法 · 9 个成员 · 随注册表演进）</h3>
+  <div class="grid2">
+    <div class="card">
+      <h3>相同处（五者共有，所以能放在同一口径下逐点相减）</h3>
+      <div class="body">
+        <ul class="plain" style="margin:0;font-size:13px">
+          <li><b>都是绕轴回转面：</b>一条平面经线 ρ(z) 绕长轴旋转 360°，关于轴任意旋转对称；都是单峰、非中心对称、一头尖一头圆的单连通闭合卵形（Moss's egg 为四段相切圆弧的 G¹ 分段蛋：切线连续、曲率在 4 个接点跳变；其余为解析光滑）。</li>
+          <li><b>都是「经线＋端点归零」结构：</b>两端 ρ→0，且在端点附近都能写成 ρ² ≈ 2R·(端点到 z 的距离)，即端点曲率半径 R 有限 ⇒ 都能按半长 L 归一成 z/L∈[−1,1] 的 ρ/L 曲线直接逐点比 RMS。</li>
+          <li><b>都没有自由曲面拟合：</b>每只蛋由 0–3 个标量参数生成（skew 2、双曲面 2、舒伯格 3、隐式 3 但形状只剩 κ 1 个、Hügelschäffer 2、Granville 2、Yamamoto 0、Moss's egg 0 且为四段圆弧），不需要网格或样条；本页全部用同一套 801 点归一化采样 + 3D 回转网格。</li>
+          <li><b>尖钝方向一致：</b>归一后尖端都在 z/L=+1，且端点曲率比 R<sub>钝</sub>/R<sub>尖</sub> 都 &gt; 1（尖端更「尖锐」）；都是由某种「不对称机制」打破球对称得来（偏斜因子 / 斜切角 α / 指数项 b<sup>z</sup>）。</li>
+          <li><b>都能作声场壳：</b>都给出方向→半径映射 r(û)（星形域），可架蛋壳贴片、近场视差、ITD/ILD 包络——唯一例外是隐式蛋 κ≤1 的开放号角（非星形、无闭腔）。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <h3>不同处（逐项对照，详见下表与总表）</h3>
+      <div class="body">
+        <ul class="plain" style="margin:0;font-size:13px">
+          <li><b>数学生成不同：</b>偏斜卵形＝球面经线乘一阶偏斜因子（最粗）；双曲面斜切＝平面斜切单叶双曲面得到的<b>代数曲线</b>（有母面）；舒伯格＝参数方程经线回转，但等价于同一条斜切二次曲线；隐式蛋＝b<sup>z</sup> 指数增长与 c z² 二次回落相争的<b>超越曲线</b>（无母面）。</li>
+          <li><b>自由度数不同：</b>偏斜 2 个（k 尖钝、A/c 胖瘦）；双曲面族 2 个（z₀、α，本页两枚固定为 0 个）；舒伯格原式 3 个（b、k、m，固定 0 个）；隐式蛋半长归一后<b>形状只剩 κ 1 个</b>；新收录：Hügelschäffer 2 个（b、w）、Granville 2 个（q=a/b、k=r/b）、Yamamoto 0 个（固定）、Moss's egg 0 个（原构造固定）。</li>
+          <li><b>封闭机制不同：</b>偏斜 |k|&lt;1 恒封闭（k=0 退化为球）；双曲面 z₀、α 在合适域恒封闭；舒伯格只需 b²&gt;4k；隐式蛋要 <b>κ=c/c_crit&gt;1</b>，κ≤1 没有闭合支，只剩开放号角。</li>
+          <li><b>拓扑不同：</b>原有各蛋单支闭合；隐式蛋 κ&gt;1 时同一方程还带第二支开口号角 [r₂,+∞) 与中间禁区 [r₁,r₂]。</li>
+          <li><b>端点曲率来源不同：</b>偏斜是幂律端点 R<sub>±</sub>=q²(1∓k)²（曲率比 ((1+k)/(1−k))² 只由 k 定）；双曲面由 |g′(根)|/2（黄金 1.574、八度 7/4）；舒伯格＝八度蛋；隐式蛋由 |f′(根)|/(2aL) 定，κ→1⁺ 时 R<sub>尖</sub>→0（越来越尖）。</li>
+          <li><b>彼此关系不同：</b>舒伯格蛋 ≡ 八度蛋（同一条曲线，RMS≈5×10⁻⁵）；隐式蛋一条公式可贴黄金（0.36%）或八度/舒伯格（0.44%）；偏斜卵形即使两参数全放开最多也只贴到黄金的 0.78%（族太小，表达不了蛋壳曲率）；黄金蛋与八度蛋差 3.44%（α 只差 2° 但尖端更收）。</li>
+          <li><b>原点约定不同：</b>舒伯格/八度蛋有几何「白点」O₀（Die Ei-Kurve 的 y=0，z/L=−1/3，非中点）；其余公式没有白点，取公式 z=0 截面（也不是半长中点，因尖钝不对称）。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>公式结构对比表 · 原有 5 个成员（逐维度对照）</h3>
+    <div class="body" style="padding:0">
+      <table class="t" style="font-size:12px">
+        <tr>
+          <th style="text-align:left;padding-left:12px;width:118px">维度</th>
+          <th style="color:#d6336c">① 偏斜卵形</th>
+          <th style="color:#2ca02c">② 双曲面斜切·黄金蛋</th>
+          <th style="color:#7d3c98">③ 双曲面斜切·八度蛋</th>
+          <th style="color:#c8912a">④ 舒伯格 Die Ei-Kurve</th>
+          <th style="color:#1f6feb">⑤ 自创隐式蛋</th>
+        </tr>
+        <tr><th style="text-align:left;padding-left:12px">生成原理</th>
+          <td>球面经线乘一阶偏斜因子 (1+k cos v)</td>
+          <td>平面与轴成 α 斜切单叶双曲面，切口曲线绕长轴回转</td>
+          <td>同左，只换斜切参数</td>
+          <td>3-4-5 比例的参数方程经线绕长轴回转</td>
+          <td>指数增长 b<sup>z</sup> 与二次回落 c z² 竞争自定 ρ(z)</td></tr>
+        <tr><th style="text-align:left;padding-left:12px">剖面公式（归一化）</th>
+          <td>ρ/L = q·√(1−z²)(1−k z)，q=A/c，z=z/L</td>
+          <td>ρ = √[1/(z₀−z sinα)² − z²cos²α]<br>z₀=φ，α=31.717474°</td>
+          <td>同式：z₀=5/3，α=33.690068°（tanα=2/3）</td>
+          <td>x(t)=2 sin t/(b+√(b²−4k cos t))，y(t)=m·T₁+…−C₂<br>等价闭式同 ③（b=z₀=5/3, k=tanα=2/3）</td>
+          <td>ρ = √[(b<sup>z</sup> − c z²)/a]；f(z)=b<sup>z</sup>−c z²<br>f′=ln b·b<sup>z</sup>−2cz ⇒ z*=2/ln b</td></tr>
+        <tr><th style="text-align:left;padding-left:12px">母面 / 几何来路</th>
+          <td><b>无母面</b>（改造球面经线）</td>
+          <td><b>有母面</b>：单叶双曲面 ρ=1/Y ∩ 切平面 Y=z₀−Z·tanα</td>
+          <td>同左（同一族，两枚参数不同）</td>
+          <td><b>有母面</b>（与 ③ 同一张双曲面；b、k 即 z₀、tanα）</td>
+          <td><b>无母面</b>（自平衡超越方程）</td></tr>
+        <tr><th style="text-align:left;padding-left:12px">方程类型</th>
+          <td>代数（初等幂/根式）</td><td>代数（二次曲面截线）</td><td>代数</td><td>代数（参数有理式，消参得二次曲线）</td><td><b>超越</b>（含 b<sup>z</sup>，不可能由圆锥/双曲面斜切得到）</td></tr>
+        <tr><th style="text-align:left;padding-left:12px">参数 / 形状自由度</th>
+          <td>k（尖钝）、q=A/c（胖瘦）⇒ <b>2 个</b></td>
+          <td>z₀、α ⇒ 2 个（本页固定 ⇒ 0）</td>
+          <td>z₀、α ⇒ 2 个（固定 ⇒ 0）</td>
+          <td>b、k、m ⇒ 3 个（本页取 5/3, 2/3, 2/3 ⇒ 0）</td>
+          <td>a、b、c 三个；半长归一后形状<b>只剩 κ=c/c_crit 1 个</b>（b 定尺度、a 定胖瘦）</td></tr>
+        <tr><th style="text-align:left;padding-left:12px">对称性</th>
+          <td>绕 z 轴旋转对称；k=0 时 z→−z 对称（圆球）</td>
+          <td>绕轴旋转对称；非中心对称</td><td>同左</td><td>同左</td><td>绕轴旋转对称；b<sup>z</sup> 破坏 z→−z 对称</td></tr>
+        <tr><th style="text-align:left;padding-left:12px">封闭条件</th>
+          <td><b>|k|&lt;1 恒封闭</b></td>
+          <td>g(z)≥0 的区间即蛋体；z₀、α 在合适域恒封闭</td>
+          <td>b²&gt;4k：25/9−8/3=1/9&gt;0，恒封闭</td>
+          <td>b²&gt;4k 恒封闭</td>
+          <td><b>κ=c/c_crit&gt;1</b>，c_crit=e²(ln b)²/4；κ≤1 无闭合蛋</td></tr>
+        <tr><th style="text-align:left;padding-left:12px">分支 / 延伸</th>
+          <td>单支闭合</td><td>单支闭合</td><td>单支闭合</td><td>单支闭合</td><td>κ&gt;1：闭合蛋 [r₀,r₁] ＋ 号角支 [r₂,+∞) ＋ 禁区 [r₁,r₂]；κ≤1：只剩开放号角</td></tr>
+        <tr><th style="text-align:left;padding-left:12px">端点曲率半径（半长单位）</th>
+          <td>R₊=q²(1−k)²，R₋=q²(1+k)²（幂律端点）</td>
+          <td>R=|g′(根)|/2 ⇒ R₊=0.36458，R₋=0.57390</td>
+          <td>R₊=4/13=0.30769，R₋=7/13=0.53846</td>
+          <td>同 ③（4/13、7/13）</td>
+          <td>R=|f′(根)|/(2aL)；κ→1⁺ 时 R₊→0（尖端越来越锐）</td></tr>
+        <tr><th style="text-align:left;padding-left:12px">曲率比 R₋/R₊</th>
+          <td>((1+k)/(1−k))²：1.471（拟合黄金）；3.160（原式 k=0.28）</td>
+          <td>1.574</td>
+          <td>1.750 = 7/4</td>
+          <td>1.750 = 7/4（同 ③）</td>
+          <td>1.529（κ=1.14287）／1.677（κ=1.10371）／2.128（κ=1.05044）／κ→1⁺ 发散</td></tr>
+        <tr><th style="text-align:left;padding-left:12px">与其它蛋的关系</th>
+          <td>放开两参数最优也只贴黄金到 0.78%，族最「钝」</td>
+          <td>被隐式蛋 κ=1.14287 贴到 0.36%；与八度差 3.44%</td>
+          <td>≡ 舒伯格蛋（RMS≈5×10⁻⁵）；与黄金差 3.44%</td>
+          <td>≡ 八度蛋，没有独立形状</td>
+          <td>一条公式扫过全家：κ≈1.143 贴黄金 0.36%、κ≈1.104 贴八度/舒伯格 0.44%</td></tr>
+        <tr><th style="text-align:left;padding-left:12px">原点 / 白点约定</th>
+          <td>公式 z=0 截面（非半长中点，也非最宽处）</td>
+          <td>公式 z=0 截面</td>
+          <td>公式 z=0 截面</td>
+          <td><b>白点 O₀＝Die Ei-Kurve 的 y=0</b>（z/L=−1/3，偏钝端）</td>
+          <td>公式 z=0 截面（aρ²=1 ⇒ ρ=1/√a）</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>新增 4 种经典蛋形算法的结构对照表（与上表同一口径）</h3>
+    <div class="body" style="padding:0">
+      <table class="t" style="font-size:12px">
+        <tr>
+          <th style="text-align:left;padding-left:12px;width:118px">维度</th>
+          <th style="color:#0d9488">⑥ Hügelschäffer（1944）</th>
+          <th style="color:#b45309">⑦ Granville（1904）≡ 蛋圆曲线（1996）</th>
+          <th style="color:#4b5563">⑧ Yamamoto（2007）</th>
+          <th style="color:#7e22ce">⑨ Moss's egg（1987）</th>
+        </tr>
+        <tr><th style="text-align:left;padding-left:12px">生成原理</th>
+          <td>两圆 hyperbolism：移动第二圆圆心 w 打破对称（a,b,w）</td>
+          <td>圆的双曲线化：极点 O + 准线 x=a + 圆心 B(b,0)、半径 r</td>
+          <td>单叶 Kepler 卷叶（极坐标 r=a cosθ(1−0.7 sin²θ)）</td>
+          <td>等腰直角三角形 ABC 上四段相切圆弧（半径 1、2、2−√2）</td></tr>
+        <tr><th style="text-align:left;padding-left:12px">归一化剖面</th>
+          <td>ρ/L = b√(1−z²)/√(1+2wz+w²)<br>（z=z<sub>n</sub>，a=1）</td>
+          <td>ρ/L = q√(1−z²)/(1+kz)，q=a/b，k=r/b<br>（蛋圆曲线同式，q′=q√(1−k²)）</td>
+          <td>Y² = X[0.3−2X+√(2.8X+0.09)]/2<br>ρ/L=2Y，X=(1−z)/2</td>
+          <td>分段：半圆 √(1−y²)；侧弧 −1+√(4−y²)；顶弧 √((2−√2)²−(y−1)²)</td></tr>
+        <tr><th style="text-align:left;padding-left:12px">方程类型</th>
+          <td>代数三次（隐式曲线）</td><td>代数四次（有理参数式）</td><td>代数四次（Kepler 卷叶单支）</td><td>非代数：分段圆弧（G¹，非 C²）</td></tr>
+        <tr><th style="text-align:left;padding-left:12px">形状自由度</th>
+          <td>2（b、w；a 尺度）</td><td>2（q、k）</td><td>0（固定形状）</td><td>0（原构造固定）</td></tr>
+        <tr><th style="text-align:left;padding-left:12px">封闭条件</th>
+          <td>w&gt;0 且 w≠a 恒封闭；w→0 椭圆、w→a 退化</td><td>0&lt;k&lt;1 恒封闭</td><td>恒封闭（单支闭合叶）</td><td>恒封闭（四弧相切成卵形）</td></tr>
+        <tr><th style="text-align:left;padding-left:12px">端点曲率半径（L 单位）</th>
+          <td>R₊ = b²/(1+w)²，R₋ = b²/(1−w)²</td><td>R₊ = q²/(1+k)²，R₋ = q²/(1−k)²</td><td>R₊ = 0.15，R₋ = 0.58824（1/1.7）</td><td>R₊ = 0.45308，R₋ = 0.77346（分段圆弧半径 /L）</td></tr>
+        <tr><th style="text-align:left;padding-left:12px">本页预设</th>
+          <td>b=0.70952, w=0.09275（拟合黄金蛋 RMS 1.00%）；ρmax/L=0.70952</td>
+          <td>q=0.70704, k=0.09369（拟合黄金蛋 RMS 0.93%）；ρmax/L=0.71016</td>
+          <td>固定；ρmax/L=0.72427；对黄金蛋 RMS 0.89%</td>
+          <td>固定；ρmax/L=0.77346；对黄金蛋 RMS 6.98%</td></tr>
+        <tr><th style="text-align:left;padding-left:12px">原点 / 白点</th>
+          <td>公式 x=0 截面（z<sub>n</sub>=0）</td><td>公式极点 x=0 在体外，无内部原点</td><td>极坐标原点即尖端，无内部原点</td><td>无公式原点，取半长中点（校准表记 —）</td></tr>
+        <tr><th style="text-align:left;padding-left:12px">出处</th>
+          <td>Hügelschäffer 1944；MathWorld；Petrović &amp; Malešević 2023 (arXiv:2205.14448)</td>
+          <td>Granville 1904 p.387 Ex.21；MathWorld；MathCurve；曹明建《科学画报》1996.11</td>
+          <td>Yamamoto 2007；MathWorld “Egg”；Math.SE Q407310</td>
+          <td>Dixon, <i>Mathographics</i> 1987 p.5；MathWorld；Wikipedia；OEIS A376642</td></tr>
+      </table>
+    </div>
+    <div class="hint" style="margin:8px 12px 12px">说明：四种新算法的预设（Hügelschäffer、Granville）取「对黄金极限蛋最小二乘拟合」的最优参数，便于与偏斜卵形、隐式蛋在同一口径下比拟合能力；Yamamoto 与 Moss's egg 无形状参数，直接按原构造取值。其余候选（Superegg / Lamé 超椭圆、Cassini 卵形线、笛卡尔卵形线、Narushin–Romanov–Griffin 通用蛋方程、卵方程 y²=k x<sup>m</sup>(c−x)<sup>n</sup>）经检索或因对称（非一头尖一头圆）、或参数/形式不适合本页统一归一化口径，暂未收入注册表——需要时可随时按同一 `<code>EGG_ALGS</code>` 注册表追加。</div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>数值指纹 &amp; 亲缘关系（现场计算）：每个蛋体最接近谁、最远谁</h3>
+    <div class="body" style="padding:0">
+      <table class="t" id="tblKin" style="font-size:12px">
+        <tr><td style="padding:14px">正在计算…</td></tr>
+      </table>
+    </div>
+    <div class="hint" id="kinNote" style="margin:8px 12px 12px"></div>
+  </div>
+
+  <h3 class="sub">十二个维度的差异总表：老师自创隐式蛋 vs 舒伯格立体蛋</h3>
+  <div class="card">
+    <div class="body" style="padding:0">
+      <table class="t">
+        <tr><th style="width:150px">维度</th><th>老师自创隐式蛋　a(x²+y²)+c z² = b<sup>z</sup></th><th>舒伯格立体蛋　Die Ei-Kurve（b=5/3, k=2/3）</th></tr>
+        <tr><td>方程类型</td><td>隐式、<b>超越方程</b>（含指数项 b<sup>z</sup>，不是代数曲面；不可能由圆锥/双曲面斜切得到）</td><td>参数式，但等价于二次曲面（单叶双曲面）∩ 平面 ⇒ <b>代数曲线</b>（八度蛋 z₀=5/3, tanα=2/3）</td></tr>
+        <tr><td>几何来路</td><td>无母面：直接由「指数增长 b<sup>z</sup> vs 二次回落 c z²」的竞争自定 ρ(z)</td><td>有母面：ρ=1/Y 单叶双曲面被平面 Y=z₀−Z tanα 斜切；b、k 就是切平面的 z₀ 与 tanα</td></tr>
+        <tr><td>参数与自由度</td><td>a, b, c 三个；半长归一后<b>形状只剩 1 个自由度 κ</b>（b 定尺度、a 定胖瘦）</td><td>本页固定 b=5/3, k=2/3, m=2/3 ⇒ <b>0 个形状自由度</b>（唯一一条蛋）；放开 b, k 才有 2 个</td></tr>
+        <tr><td>对称性</td><td>绕 z 轴任意旋转对称（回转面）；b<sup>z</sup> 破坏 z→−z 对称</td><td>绕长轴任意旋转对称；同样一头尖一头圆，非中心对称</td></tr>
+        <tr><td>封闭条件</td><td><b>κ = c/c_crit &gt; 1</b>（c_crit = e²(ln b)²/4）；κ→1⁺ 尖端曲率半径 → 0</td><td><b>恒封闭</b>（只需 b² &gt; 4k：25/9 − 8/3 = 1/9 &gt; 0）</td></tr>
+        <tr><td>分支结构</td><td>κ&gt;1 同一方程含<b>两支</b>：闭合蛋 [r₀, r₁] + 开口号角 [r₂, +∞)，[r₁, r₂] 为禁区；κ≤1 只剩号角</td><td><b>单支闭合</b>，没有号角支</td></tr>
+        <tr><td>尖端 / 钝端曲率半径比</td><td>κ=1.14287（拟合黄金）<b>1.529</b>；κ=1.10371（拟合八度）1.677；κ=1.05044（老师示例）2.128；κ→1⁺ 比值发散</td><td><b>1.7500 = 7/4</b>（R<sub>尖</sub>=4/13，R<sub>钝</sub>=7/13，半长单位）；黄金极限蛋 1.5740；偏斜卵形（默认 k=0.28）3.16</td></tr>
+        <tr><td>胖瘦 ρ<sub>max</sub>/L</td><td>拟合黄金 0.71675（目标 0.716754）；拟合八度 0.68893（目标 0.688928）；老师示例 0.79313</td><td>0.68892（= 八度蛋）；黄金极限蛋 0.71675；偏斜卵形默认 0.76743</td></tr>
+        <tr><td>与黄金极限蛋的差</td><td>κ=1.14287 时 RMS <b>0.00258 L</b>（0.36% ρ<sub>max</sub>），max 0.00455</td><td>RMS 0.02469 L（3.44% ρ<sub>max</sub>），max 0.03027</td></tr>
+        <tr><td>与舒伯格 / 八度蛋的差</td><td>κ=1.10371 时 RMS <b>0.00306 L</b>（0.44% ρ<sub>max</sub>），max 0.00551</td><td>0（自身；与八度蛋闭式互差仅 6.3×10⁻⁵）</td></tr>
+        <tr><td>开放态（号角）</td><td>κ≤1 得开放号角（可作号角/喉口声场，但非星形、无闭腔）</td><td>无开放态</td></tr>
+        <tr><td>原点 / 白点</td><td>公式坐标 z=0 截面（aρ²=1 ⇒ ρ=1/√a 处），无几何白点</td><td>Die Ei-Kurve 坐标 y=0 有「白点」可作原点校准（z/L=−1/3；见上表 ⑥）</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <h3 class="sub">隐式蛋 4 组预设与拟合数据（现场计算值）</h3>
+  <div class="card">
+    <div class="body" style="padding:0">
+      <table class="t" id="tblFit">
+        <tr><th>预设</th><th>a</th><th>b</th><th>c</th><th>κ</th><th>c_crit</th><th>r₀</th><th>r₁</th><th>r₂</th><th>ρ<sub>max</sub>/L</th><th>R<sub>尖</sub>/L</th><th>R<sub>钝</sub>/L</th><th>曲率比</th><th>对照</th><th>残差 RMS / max（L）</th></tr>
+        <tr><td>拟合黄金极限蛋</td><td class="num">1.24404</td><td class="num">2.011331</td><td class="num">1.030928</td><td class="num">1.142872</td><td class="num">0.902050</td><td class="num">−0.756203</td><td class="num">1.939489</td><td class="num">4.039068</td><td class="num hl">0.716754</td><td class="num">0.38438</td><td class="num">0.58778</td><td class="num">1.529</td><td>黄金极限蛋</td><td class="num hl">0.00258 / 0.00455</td></tr>
+        <tr><td>拟合八度蛋（=舒伯格）</td><td class="num">1.238110</td><td class="num">2.011331</td><td class="num">0.995602</td><td class="num">1.103710</td><td class="num">0.902050</td><td class="num">−0.766688</td><td class="num">2.054575</td><td class="num">3.857626</td><td class="num hl">0.688928</td><td class="num">0.33044</td><td class="num">0.55413</td><td class="num">1.677</td><td>八度蛋 / 舒伯格</td><td class="num hl">0.00306 / 0.00551</td></tr>
+        <tr><td>老师示例</td><td class="num">1.7</td><td class="num">2.76</td><td class="num">2</td><td class="num">1.050441</td><td class="num">1.903963</td><td class="num">−0.538096</td><td class="num">1.564685</td><td class="num">2.439900</td><td class="num">0.793125</td><td class="num">0.36022</td><td class="num">0.76658</td><td class="num">2.128</td><td>黄金（对照）</td><td class="num">0.05952 / 0.08462</td></tr>
+        <tr><td>开放号角</td><td class="num">0.9</td><td class="num">2.28</td><td class="num">1.2</td><td class="num" style="color:var(--red);font-weight:700">0.956341</td><td class="num">1.254782</td><td class="num">−0.687619</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>无闭合支</td><td class="num">不适用</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="hint" style="margin:8px 2px 0">注：所有长度以蛋半长 L 归一（尖端 z/L=+1、钝端 z/L=−1）；曲率半径为尖端 / 钝端处与剖面内切圆的半径（半长单位）；「残差」= 隐式蛋与对照蛋在同一 z/L 网格上 ρ/L 逐点差的 RMS 与最大绝对值。b=2.011331 是拟合时固定的（b 与 c 在形状上只通过 κ 起作用）。</div>
+
+  <div class="note warn" style="margin-top:18px">
+    <b>开放号角（κ ≤ 1）能否当声场？—— 能，但它是「号角 / 喉管声场」不是蛋。</b>三条硬差别：<br>
+    ① <b>方向→半径映射失效</b>：号角不是星形域，同一仰角射线可穿颈口与喇叭两次（多值）⇒ 主页面 r(û) 拉伸 / NFC-HOA 距离编码不能直接套，只能用逐贴片对双耳做 (1/r)·delay·HRTF 的直接渲染（路线 A）或按 z 分层当波导做模态叠加。<br>
+    ② <b>无界</b>：必须截断（z_top），口沿绕射 / 反射须处理（口沿贴片增益淡出），否则 1/r 与延迟随 z 发散。<br>
+    ③ <b>无封闭腔</b>：少了蛋体的腔内呼吸，旋转时听到的是号筒口径扫过耳朵的明暗，而不是蛋廓的呼吸。<br>
+    另：第二式 aρ² + c z² = b<sup>tan z</sup> 的 tan 在 π/2+kπ 发散且以 π 为周期，曲面裂成无限多个叠放开口号角，不能合成单一蛋体 —— 不建议当蛋壳（要用只能取单支截断）。
+  </div>
+
+  <div class="note ok" style="margin-top:14px">
+    <b>结论 · 多蛋体对比后的根本不同</b><br>
+    ① <b>数学生成不同</b>：舒伯格蛋是「二次曲面被平面斜切」的几何产物，代数、单支、参数固定（b=5/3, k=2/3 恰好对应本页八度蛋 z₀=5/3, tanα=2/3）；老师隐式蛋是「指数增长 b<sup>z</sup> 与二次回落 c z² 相争」的自平衡隐式方程，超越、无母面、自带闭合阈值；偏斜卵形则只是球面经线的一阶偏斜，连「卵形曲率」都没真正复现。<br>
+    ② <b>自由度不同</b>：隐式蛋半长归一后只剩 κ 一个形状参数——κ 从 1 到 ∞ 扫描「极尖 → 近球」整族，一条公式同时逼近黄金极限蛋（κ≈1.143，差 0.36%）与八度 / 舒伯格蛋（κ≈1.104，差 0.44%）；舒伯格原式只是其中被拟合的那一个成员，自身没有可调形状。<br>
+    ③ <b>拓扑不同</b>：隐式蛋 κ&gt;1 时同一方程还带一支开口号角（z ≥ r₂），κ≤1 直接退化为开放号角；其余各蛋恒闭合、没有开放态。这使隐式蛋既可作「蛋形闭腔声场」，也可作「号角 / 喉口声场」。<br>
+    ④ <b>校准口径统一</b>：8 种原点参考点对每个蛋体算出的平移量各不相同（表 ⑥）：舒伯格 / 八度蛋的白点 O₀ 在 z/L=−1/3（离赤道 0.32 m、偏钝端一侧），双曲面黄金蛋、偏斜卵形、隐式蛋的「原点」则取公式 z=0 截面 —— 跨公式比较蛋形时先对齐「用哪个参考点」，再谈轮廓差。
+  </div>
+</section>
+
 </main>
 </div>
 
@@ -768,7 +1309,11 @@ a.mdlink code{background:#fbf1e0;color:#8c3b0e}
   }
   window.__fatal = show;
   window.addEventListener('error', function(e){
-    show((e.message||'未知错误') + (e.filename ? ('  @ ' + e.filename.split('/').pop() + ':' + e.lineno) : ''));
+    var __msg = e.message || '未知错误';
+    /* ResizeObserver loop … 是浏览器良性受限提示（RO 回调里改布局才会出现，本页已在 makeStage
+       用 rAF 合并 + 尺寸判重根治）。即使个别浏览器仍上报，也只记 console，不再误弹红条；其余错误照常显示。 */
+    if(/ResizeObserver loop/.test(__msg)){ try{ console.warn('[良性提示·不弹红条] ' + __msg); }catch(_e){} return; }
+    show(__msg + (e.filename ? ('  @ ' + e.filename.split('/').pop() + ':' + e.lineno) : ''));
   });
   window.addEventListener('unhandledrejection', function(e){
     show('Promise 未处理：' + (e.reason && e.reason.message ? e.reason.message : e.reason));
@@ -829,30 +1374,43 @@ function makeStage(stageEl, hudEl){
     controls.target.set(0, 1.15, 0);
   }
 
-  function resize(){
+  var __lastW = 0, __lastH = 0, __rafPending = false;
+  function applySize(){
+    __rafPending = false;
     /* ★ 关键守卫：切换到别的 tab 时本视图 display:none，
        此时 stageEl.clientWidth === 0。若照常 setSize(1,1)，
        画布会被永久压成 1×1，切回来也不复原。
        —— 容器没尺寸时直接跳过，保持上一次的有效尺寸。 */
     var w = stageEl.clientWidth, h = stageEl.clientHeight;
     if(w < 2 || h < 2) return;
+    if(w === __lastW && h === __lastH) return;   /* ★ 尺寸未变不写 DOM，避免无谓回流 */
+    __lastW = w; __lastH = h;
     renderer.setSize(w, h, false);
     renderer.domElement.style.width  = w + 'px';   /* ★ 显式写死，根治 CSS 争不过 inline */
     renderer.domElement.style.height = h + 'px';
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
   }
-  window.addEventListener('resize', resize);
+  /* ★ 2026-12-31 根因修复「ResizeObserver loop completed with undelivered notifications」：
+     RO 回调里同步改 canvas 尺寸 → 容器尺寸随之变化 → 浏览器在交付本帧前又有未交付通知
+     → 派发 window error 事件（顶部红条误报「页面错误」）。改为 rAF 合并 + 尺寸判重：
+     RO 回调只「预约下一帧」，不在回调内改任何布局；同帧多次预约只执行一次 applySize。 */
+  function scheduleResize(){
+    if(__rafPending) return;
+    __rafPending = true;
+    requestAnimationFrame(applySize);
+  }
+  window.addEventListener('resize', scheduleResize);
   /* ★ 容器从 display:none 变可见时，ResizeObserver 会自动触发 → 补上尺寸 */
   if(typeof ResizeObserver !== 'undefined'){
-    try{ new ResizeObserver(function(){ resize(); }).observe(stageEl); }catch(e){}
+    try{ new ResizeObserver(scheduleResize).observe(stageEl); }catch(e){}
   }
-  resize();
+  applySize();
 
   return {
     scene: scene, camera: camera, renderer: renderer, controls: controls,
     stage: stageEl, hud: hudEl,
-    resize: resize,
+    resize: scheduleResize,
     render: function(){
       if(controls) controls.update();
       renderer.render(scene, camera);
@@ -3291,6 +3849,1165 @@ function eggPhotoCsv(){
   });
 })();
 
+</script>
+<!-- ============ 子页 Ⅶ 脚本：自创隐式蛋 vs 舒伯格立体蛋（2026-12-31） ============ -->
+<script>
+/* ============================================================
+   子页 Ⅶ（2026-12-31 研究成果）：多种蛋形算法 · 多蛋体对比（算法注册表 EGG_ALGS，可扩展）
+   偏斜卵形 / 单叶双曲面斜切（黄金·八度）/ 舒伯格 Die Ei-Kurve / 老师自创隐式蛋 a(x²+y²)+c z²=b^z
+   ＋ 新收录经典算法：Hügelschäffer (1944) / Granville (1904, ≡蛋圆曲线) / Yamamoto (2007) / Moss's egg (1987)
+   自包含：归一化轮廓叠加 / 分支 / 残差 / 两两 RMS 矩阵 / 规范表 / 8 种原点校准表 + three.js 多蛋并排
+   公式与《立体旋转声场》蛋形页同一套；所有读数现场计算，不写死。
+   ============================================================ */
+(function(){
+'use strict';
+var NS = 801;
+var CAL_C = 1.35;                       /* 校准表长度单位：按蛋形页默认 c = 1.35 m / A = 1 缩放 */
+var GOLD = { al:31.71747441146101, z0:1.618033988749895 };
+var OCT  = { al:33.690067525979785, z0:5/3 };
+var SCH  = { b:5/3, k:2/3, m:2/3, originZn:-1/3 };   /* Die Ei-Kurve y=0 处 z/L = −1/3（解析） */
+var SCH73   = { b:7/3, k:2/3, m:2/3 };                /* 老师指定参数：b=7/3, k=2/3 → b²−4k=25/9>0，仍闭合 */
+var SCHOPEN = { b:7/3, k:3/2, cap:1.0 };              /* 同族开放支：双曲面斜切 b=7/3, tanα=k=3/2 → b²−4k=−5/9<0 */
+var ORDER = ['skew','gold','oct','sch','abcz','hugel','gran','yam','moss'];
+var META = {
+  skew:{ name:'偏斜卵形（原式）',     short:'偏斜卵形', col:'#d6336c', hex:0xd6336c, wire:0xffb3c8 },
+  gold:{ name:'双曲面斜切·黄金极限蛋', short:'黄金蛋',   col:'#2ca02c', hex:0x2ca02c, wire:0xa8e6a8 },
+  oct: { name:'双曲面斜切·八度蛋',     short:'八度蛋',   col:'#7d3c98', hex:0x7d3c98, wire:0xd0b0ff },
+  sch: { name:'舒伯格蛋 Die Ei-Kurve',  short:'舒伯格蛋', col:'#c8912a', hex:0xc8912a, wire:0xffd9a0 },
+  abcz:{ name:'自创隐式蛋（当前参数）', short:'隐式蛋',   col:'#1f6feb', hex:0x1f6feb, wire:0x8fb6ff },
+  hugel:{ name:'Hügelschäffer 蛋（三次卵形线 1944）', short:'Hügelschäffer', col:'#0d9488', hex:0x0d9488, wire:0x99e6dd },
+  gran: { name:'Granville 蛋（有理四次 1904，≡蛋圆曲线）', short:'Granville', col:'#b45309', hex:0xb45309, wire:0xf5c78a },
+  yam:  { name:'Yamamoto 蛋（单叶 Kepler 卷叶 2007）', short:'Yamamoto', col:'#4b5563', hex:0x4b5563, wire:0xc2cad6 },
+  moss: { name:"Moss's egg（四段相切圆弧 1987）", short:"Moss's egg", col:'#7e22ce', hex:0x7e22ce, wire:0xd8b4fe },
+  sch73:{ name:'舒伯格 b=7/3·k=2/3',   short:'舒伯格7/3', col:'#b3541e', hex:0xb3541e, wire:0xf0c4a8 },
+  schOpen:{ name:'舒伯格开放支 b=7/3·k=3/2', short:'舒伯格开放支', col:'#0e7490', hex:0x0e7490, wire:0xa5dce8 },
+  photo:{ name:'真实鸡蛋照片轮廓（Ⅵ 一键抠图）', short:'实拍鸡蛋', col:'#e07a16', hex:0xe07a16, wire:0xffd0a0 }
+};
+var PRESETS = {
+  gold:{ a:1.24404,  b:2.011331, c:1.030928 },
+  oct: { a:1.238114, b:2.011331, c:0.995602 },
+  demo:{ a:1.7,      b:2.76,     c:2.0 },
+  open:{ a:0.9,      b:2.28,     c:1.2 }
+};
+/* 偏斜卵形预设：fitgold/fitoct = 把 (k, A/c) 两参数都放开对黄金 / 八度蛋做最小二乘的最优解（2026-12-31 Python312 复核）；
+   orig = 蛋形页原式默认 k=0.28, A=1, c=1.35（偏胖，仅作不调参对照）。默认取 fitgold，对齐黄金极限蛋。 */
+var SKEW_PRESETS = {
+  fitgold:{ k:0.09612, q:0.70828 },
+  fitoct: { k:0.11482, q:0.67842 },
+  orig:   { k:0.28,    q:1/1.35 }
+};
+var DEF_SK = SKEW_PRESETS.fitgold;
+/* 自动对齐状态：切换对照基准（或点「自动对齐」）时，把 4 条可调曲线——偏斜卵形 (k,A/c)、Hügelschäffer (b,w)、
+   Granville (q,k)、隐式蛋 (a,b,c)——同时放开做最小二乘拟合到当前对照基准（801 点同网格，见 fit*To）。 */
+var FIT = { auto:true, last:null };
+var V6 = { P:{ a:PRESETS.gold.a, b:PRESETS.gold.b, c:PRESETS.gold.c, ref:'sch', kSk:DEF_SK.k, qSk:DEF_SK.q },
+           sel:{ skew:true, gold:true, oct:true, sch:true, abcz:true, hugel:true, gran:true, yam:true, moss:true },
+           sol:null, cur:null, ref:null, res:null, schVsOct:null,
+           sch:null, gold:null, oct:null, eggs:null, extraRefs:null, matrix:null, calib:null,
+           S:null, grp:null, camZ:null, inited:false };
+window.__V6 = V6;
+
+/* ---------- 数值核 ---------- */
+function bisect(f, lo, hi){
+  var flo = f(lo);
+  for(var i=0;i<110;i++){ var md=(lo+hi)/2; if((flo<=0)===(f(md)<=0)) lo=md; else hi=md; }
+  return (lo+hi)/2;
+}
+function rmsMax(A, B){
+  var n=A.length, s=0, mx=0, arg=0;
+  for(var i=0;i<n;i++){ var d=A[i]-B[i]; s+=d*d; if(Math.abs(d)>mx){ mx=Math.abs(d); arg=i; } }
+  return { rms:Math.sqrt(s/n), max:mx, arg:arg };
+}
+function arrMax(a){ var m=0; for(var i=0;i<a.length;i++) if(a[i]>m) m=a[i]; return m; }
+
+/* ① 偏斜卵形（原式，仅作对照）：ρ(v)=A sin v(1+k cos v)，z(v)=c cos v
+   统一尖端朝 +z：z = −c cos v ⇒ ρ/L = q·√(1−z_n²)·(1−k z_n)，q=A/c
+   端点曲率：R尖/L = q²(1−k)²（+z 端），R钝/L = q²(1+k)²（−z 端） */
+function skewSamples(k, q, n){
+  var zs=new Float64Array(n), rs=new Float64Array(n), rmax=0;
+  for(var i=0;i<n;i++){
+    var zn=-1+2*i/(n-1);
+    var r=q*Math.sqrt(Math.max(0,1-zn*zn))*(1-k*zn);
+    if(r<0) r=0;
+    zs[i]=zn; rs[i]=r; if(r>rmax) rmax=r;
+  }
+  var Rplus=q*q*(1-k)*(1-k), Rminus=q*q*(1+k)*(1+k);
+  return { z:zs, r:rs, rmax:rmax, Rplus:Rplus, Rminus:Rminus, Rtip:Rplus, Rblunt:Rminus, originZn:0 };
+}
+
+/* ② 单叶双曲面斜切蛋（闭式）：ρ(z)=√[1/(z0−z sinα)² − z²cos²α] */
+function hypeSamples(cfg, n){
+  var al=cfg.al*Math.PI/180, sa=Math.sin(al), ca=Math.cos(al), z0=cfg.z0;
+  var qa=sa*ca, qc=z0*ca;
+  var z1=(qc-Math.sqrt(qc*qc+4*qa))/(2*qa), z2=(qc-Math.sqrt(qc*qc-4*qa))/(2*qa);
+  var zc=(z1+z2)/2, L=(z2-z1)/2;
+  var zs=new Float64Array(n), rs=new Float64Array(n), rmax=0;
+  for(var i=0;i<n;i++){
+    var zn=-1+2*i/(n-1); var z=zc+L*zn;
+    var g=1/((z0-z*sa)*(z0-z*sa)) - z*z*ca*ca;
+    zs[i]=zn; rs[i]=Math.sqrt(Math.max(0,g))/L; if(rs[i]>rmax) rmax=rs[i];
+  }
+  var gp=function(z){ return 2*sa/Math.pow(z0-z*sa,3) - 2*z*ca*ca; };
+  var Ra=Math.abs(gp(z1))/(2*L), Rb=Math.abs(gp(z2))/(2*L);
+  return { z:zs, r:rs, rmax:rmax, R1:Ra, R2:Rb, Rplus:Rb, Rminus:Ra,
+           Rtip:Math.min(Ra,Rb), Rblunt:Math.max(Ra,Rb), originZn:(0-zc)/L, zc:zc, L:L };
+}
+
+/* ③ 舒伯格 Die Ei-Kurve（b, k, m）绕长轴回转，尖端朝 +z，归一化半长=1 */
+function schCurv(b, k){
+  /* 等价双曲面闭式 ρ²=1/(b−z sinα)²−(z cosα)²，tanα=k；h(z)=z cosα(b−z sinα) */
+  var al=Math.atan(k), sa=Math.sin(al), ca=Math.cos(al);
+  var A=-sa*ca, B=b*ca, zst=b/(2*sa), pole=b/sa;
+  if(b*b <= 4*k) return null;                    /* b²≤4k ⇒ h_max≤1 ⇒ 无闭合支 */
+  var d1=B*B+4*A, d2=B*B-4*A;
+  var h1=[(-B+Math.sqrt(d1))/(2*A), (-B-Math.sqrt(d1))/(2*A)].sort(function(x,y){return x-y;});
+  var hm=[(-B+Math.sqrt(d2))/(2*A), (-B-Math.sqrt(d2))/(2*A)].sort(function(x,y){return x-y;});
+  var lo=hm[0], hi=h1[0], L=(hi-lo)/2;            /* 闭合蛋区间 [h=−1 的负根, h=+1 的小根] */
+  var gp=function(z){ return 2*sa/Math.pow(b-z*sa,3) - 2*z*ca*ca; };
+  return { lo:lo, hi:hi, zst:zst, pole:pole, L:L, Rblunt:Math.abs(gp(lo))/(2*L), Rtip:Math.abs(gp(hi))/(2*L) };
+}
+function schSamples(n, b, k, m){
+  b=b==null?SCH.b:b; k=k==null?SCH.k:k; m=m==null?SCH.m:m;
+  var sq1=Math.sqrt(1+k*k), s2=Math.sqrt(b*b-4*k), s3=Math.sqrt(b*b+4*k);
+  var term1=-sq1*(-s2+s3)/(2*k);
+  var C2=(b*(k*k-1)+s2*(k*k+1))/(2*k*sq1);
+  var yv=function(t){ var w=Math.sqrt(b*b-4*k*Math.cos(t)); return m*term1+(1/(2*sq1))*(((k*k-1)/k)*b+((k*k+1)/k)*w)-C2; };
+  var xv=function(t){ return 2*Math.sin(t)/(b+Math.sqrt(b*b-4*k*Math.cos(t))); };
+  var NB=220, ys=[], xs=[], i, t;
+  for(i=0;i<NB;i++){ t=Math.PI*i/(NB-1); ys.push(yv(t)); xs.push(xv(t)); }
+  var y0=ys[0], y1=ys[NB-1], Ls=Math.abs(y1-y0), yc=(y0+y1)/2, dir=(y1>y0)?1:-1;
+  var zs=new Float64Array(n), rs=new Float64Array(n), rmax=0;
+  for(i=0;i<n;i++){
+    var zn=-1+2*i/(n-1);
+    var yt=yc - dir*zn*Ls/2;
+    var lo=0, hi=NB-1;
+    while(hi-lo>1){ var mid=(lo+hi)>>1; if(dir*(ys[mid]-yt)<0) lo=mid; else hi=mid; }
+    var d=ys[hi]-ys[lo], w=Math.abs(d)<1e-12?0:(yt-ys[lo])/d;
+    w=Math.max(0,Math.min(1,w));
+    zs[i]=zn; rs[i]=2*(xs[lo]+(xs[hi]-xs[lo])*w)/Ls; if(rs[i]>rmax) rmax=rs[i];
+  }
+  var cv=schCurv(b,k);
+  var Rp=cv?cv.Rtip:(4/13), Rm=cv?cv.Rblunt:(7/13);
+  return { z:zs, r:rs, rmax:rmax, Rplus:Rp, Rminus:Rm, Rtip:Rp, Rblunt:Rm,
+           originZn:(b===SCH.b && k===SCH.k)?SCH.originZn:null, closed:true, b:b, k:k, m:m, cv:cv };
+}
+
+/* ③′ 同族开放支：b²≤4k 时双曲面斜切 ρ(z)=√[1/(b−z sinα)²−(z cosα)²] 无闭合蛋，
+   从 h=−1 底尖 zb 到 z→pole=b/sinα 开口发散；截于 ρ/L=cap 作有限号角，按半长归一到 z/L∈[−1,1] */
+function schOpenSamples(n, b, k, cap){
+  cap=cap==null?1:cap;
+  var al=Math.atan(k), sa=Math.sin(al), ca=Math.cos(al), pole=b/sa;
+  var A=-sa*ca, B=b*ca, d2=B*B-4*A;
+  var zb=(B-Math.sqrt(d2))/(2*sa*ca);        /* h=−1 的负根，底尖 ρ=0 */
+  var rho=function(z){ var h=z*ca*(b-z*sa); return Math.sqrt(Math.max(0,1-h*h))/(b-z*sa); };
+  var lo=zb+1e-8, hi=pole-1e-7;
+  for(var it=0;it<110;it++){ var md=(lo+hi)/2; if(rho(md)/((md-zb)/2)<cap) lo=md; else hi=md; }
+  var zt=(lo+hi)/2, L=(zt-zb)/2;
+  var zs=new Float64Array(n), rs=new Float64Array(n), rmax=0, mn=9;
+  for(var i=0;i<n;i++){ var zn=-1+2*i/(n-1), z=zb+(zt-zb)*(zn+1)/2, r=rho(z)/L;
+    zs[i]=zn; rs[i]=r; if(r>rmax) rmax=r; if(zn>=0 && zn<=0.9 && r<mn) mn=r; }
+  return { z:zs, r:rs, rmax:rmax, waist:mn, Rplus:null, Rminus:null, Rtip:null, Rblunt:null,
+           closed:false, open:true, b:b, k:k, zb:zb, zt:zt, L:L, pole:pole, cap:cap };
+}
+
+/* ④ 隐式蛋 aρ² + c z² = b^z  ⇒  ρ²(z) = (b^z − c z²)/a */
+function abczSolve(a, b, c){
+  var ea=Math.max(1e-6,a), eb=Math.max(1.0001,b), ec=Math.max(1e-6,c);
+  var lnb=Math.log(eb), zst=2/lnb, ccrit=Math.exp(2)*lnb*lnb/4;
+  var f=function(z){ return Math.pow(eb,z) - ec*z*z; };
+  var fp=function(z){ return lnb*Math.pow(eb,z) - 2*ec*z; };
+  var zlo=-1, gc=0; while(f(zlo)>0 && gc<80){ zlo*=2; gc++; }
+  var r0=bisect(f, zlo, 0);
+  var sol={ a:ea, b:eb, c:ec, lnb:lnb, zst:zst, ccrit:ccrit, kappa:ec/ccrit, r0:r0, closed:false,
+            f:f, fp:fp, r1:null, r2:null };
+  if(ec > ccrit*(1+1e-9)){
+    var r1=bisect(f, 0, zst);
+    var hi=zst*1.02, g2=0; while(f(hi)<0 && g2<80){ hi=hi*1.4+0.4; g2++; }
+    var r2=bisect(f, zst, hi);
+    sol.closed=true; sol.r1=r1; sol.r2=r2;
+    sol.zc=(r0+r1)/2; sol.L=(r1-r0)/2; sol.zBot=r0; sol.zTop=r1;
+  }else{
+    var zt=zst*1.55; if(zt<r0+0.3) zt=r0+0.3;
+    sol.zc=(r0+zt)/2; sol.L=(zt-r0)/2; sol.zBot=r0; sol.zTop=zt;
+  }
+  sol.rho=function(z){ return Math.sqrt(Math.max(0, f(z)/ea)); };
+  sol.rhoNorm=function(z){ return sol.rho(z)/sol.L; };
+  sol.zToNorm=function(z){ return (z-sol.zc)/sol.L; };
+  sol.Rblunt=Math.abs(fp(r0))/(2*ea*sol.L);
+  sol.Rtip=Math.abs(fp(sol.zTop))/(2*ea*sol.L);
+  return sol;
+}
+function abczSamples(sol, n){
+  var zs=new Float64Array(n), rs=new Float64Array(n), rmax=0;
+  for(var i=0;i<n;i++){ var zn=-1+2*i/(n-1); zs[i]=zn; rs[i]=sol.rhoNorm(sol.zc+zn*sol.L); if(rs[i]>rmax) rmax=rs[i]; }
+  return { z:zs, r:rs, rmax:rmax };
+}
+
+/* ---------- 新收录经典蛋形算法（2026-12-31 增补） ----------
+   默认预设＝对黄金极限蛋最小二乘的最优解（Hügelschäffer、Granville），切换基准时由 CUR_P 承接自动重拟结果；
+   Yamamoto、Moss's egg 形状固定（0 个自由参数），不参与自动对齐。
+   以后新增算法：① 写采样函数返回 {z,r,rmax,Rplus,Rminus,Rtip,Rblunt,closed,originZn}（NS 点、半长 L=1、尖端在 z=+1）
+   ② 在 META / ORDER / V6.sel / EGG_ALGS 各加一条 ③ buildEggs 挂上 → 轮廓图 / 3D 同框 / RMS 矩阵 / 规范表 / 校准表 / 对照基准自动生效 */
+var NEW_PRESETS = { hugel:{ b:0.70952, w:0.09275 }, gran:{ q:0.70704, k:0.09369 } };   /* 对黄金蛋最优的默认预设 */
+/* 当前生效参数：默认=NEW_PRESETS；切换对照基准 / 点「↻ 自动对齐」时由 fitHugelTo / fitGranTo 改写（801 点同网格最小二乘） */
+var CUR_P = { hugel:{ b:NEW_PRESETS.hugel.b, w:NEW_PRESETS.hugel.w }, gran:{ q:NEW_PRESETS.gran.q, k:NEW_PRESETS.gran.k } };
+var EGG_ALGS = {          /* 算法 → 成员分组（算法数 / 成员数由此现场计数，文案不写死） */
+  skew:  { alg:'偏斜卵形', idx:1 },
+  gold:  { alg:'单叶双曲面斜切', idx:2 }, oct:{ alg:'单叶双曲面斜切', idx:2 },
+  sch:   { alg:'舒伯格 Die Ei-Kurve', idx:3 },
+  abcz:  { alg:'自创隐式蛋', idx:4 },
+  hugel: { alg:'Hügelschäffer 三次卵形线', idx:5 },
+  gran:  { alg:'Granville 有理四次蛋（≡ 蛋圆曲线）', idx:6 },
+  yam:   { alg:'Yamamoto 单叶 Kepler 卷叶', idx:7 },
+  moss:  { alg:"Moss's egg 四段圆弧", idx:8 }
+};
+
+/* ⑤ Hügelschäffer 蛋（三次，1944）：2wxy²+b²x²+(a²+w²)y²−a²b²=0 ⇒ y²=b²(a²−x²)/(2wx+a²+w²)
+   归一 a=1：ρ/L = b√(1−zn²)/√(1+2w·zn+w²)；R尖/L=b²/(1+w)²，R钝/L=b²/(1−w)² */
+function hugelSamples(b, w, n){
+  var zs=new Float64Array(n), rs=new Float64Array(n), rmax=0, i, zn, r;
+  for(i=0;i<n;i++){ zn=-1+2*i/(n-1);
+    r=b*Math.sqrt(Math.max(0,1-zn*zn))/Math.sqrt(1+2*w*zn+w*w);
+    zs[i]=zn; rs[i]=r; if(r>rmax) rmax=r; }
+  var Rp=b*b/((1+w)*(1+w)), Rm=b*b/((1-w)*(1-w));
+  return { z:zs, r:rs, rmax:rmax, Rplus:Rp, Rminus:Rm, Rtip:Rp, Rblunt:Rm, closed:true, originZn:0, b:b, w:w };
+}
+
+/* ⑥ Granville 蛋（有理四次，1904）：x=b+r cos t，y=a r sin t/(b+r cos t) ⇒ ρ/L = q√(1−zn²)/(1+k zn)，q=a/b，k=r/b
+   ≡ 蛋圆曲线 ρ/L = q′√(1−zn²)/(1+k zn)（同一形状族，参数换元） */
+function granSamples(q, k, n){
+  var zs=new Float64Array(n), rs=new Float64Array(n), rmax=0, i, zn, r;
+  for(i=0;i<n;i++){ zn=-1+2*i/(n-1);
+    r=q*Math.sqrt(Math.max(0,1-zn*zn))/(1+k*zn);
+    zs[i]=zn; rs[i]=r; if(r>rmax) rmax=r; }
+  var Rp=q*q/((1+k)*(1+k)), Rm=q*q/((1-k)*(1-k));
+  return { z:zs, r:rs, rmax:rmax, Rplus:Rp, Rminus:Rm, Rtip:Rp, Rblunt:Rm, closed:true, originZn:null, q:q, k:k };
+}
+
+/* ⑦ Yamamoto 蛋（单叶 Kepler 卷叶，2007）：(x²+y²)² = a x³ + (3a/10) x y²
+   剖面显式：Y² = X[0.3 − 2X + √(2.8X+0.09)]/2，X=(1−zn)/2（尖端 zn=+1，钝端 −1），ρ/L=2Y
+   R尖/L=0.15，R钝/L=1/1.7（解析） */
+function yamSamples(n){
+  var zs=new Float64Array(n), rs=new Float64Array(n), rmax=0, i, zn, X, sv, r;
+  for(i=0;i<n;i++){ zn=-1+2*i/(n-1); X=(1-zn)/2;
+    sv=(X>0)?X*(0.3-2*X+Math.sqrt(2.8*X+0.09))/2:0;
+    r=2*Math.sqrt(Math.max(0,sv));
+    zs[i]=zn; rs[i]=r; if(r>rmax) rmax=r; }
+  return { z:zs, r:rs, rmax:rmax, Rplus:0.15, Rminus:1/1.7, Rtip:0.15, Rblunt:1/1.7, closed:true, originZn:null };
+}
+
+/* ⑧ Moss's egg（四段相切圆弧，Dixon 1987）：A(−1,0)、B(1,0)、C(0,1)，斜边 AB=2
+   半圆半径 1（y≤0）+ 侧弧圆心 A/B 半径 2 + 顶弧圆心 C 半径 2−√2；L=(4−√2)/2，y_c=(2−√2)/2
+   ρmax/L=1/L，R尖/L=(2−√2)/L，R钝/L=1/L */
+function mossSamples(n){
+  var Rt=2-Math.SQRT2, yD=Math.SQRT2, yc=(2-Math.SQRT2)/2, L=(4-Math.SQRT2)/2;
+  var zs=new Float64Array(n), rs=new Float64Array(n), rmax=0, i, zn, y, x, r;
+  for(i=0;i<n;i++){ zn=-1+2*i/(n-1); y=yc+zn*L;
+    if(y<0) x=Math.sqrt(Math.max(0,1-y*y));
+    else if(y<=yD) x=-1+Math.sqrt(Math.max(0,4-y*y));
+    else x=Math.sqrt(Math.max(0,Rt*Rt-(y-1)*(y-1)));
+    r=x/L; zs[i]=zn; rs[i]=r; if(r>rmax) rmax=r; }
+  var Rp=Rt/L, Rm=1/L;
+  return { z:zs, r:rs, rmax:rmax, Rplus:Rp, Rminus:Rm, Rtip:Rp, Rblunt:Rm, closed:true, originZn:null };
+}
+
+/* ---------- 蛋体库（现 9 个成员：8 条算法；随注册表演进） ---------- */
+function buildEggs(){
+  var P=V6.P, sol=V6.sol;
+  var sk=skewSamples(P.kSk, P.qSk, NS);
+  var ab=abczSamples(sol, NS);
+  ab.Rtip=sol.Rtip; ab.Rblunt=sol.Rblunt; ab.originZn=(0-sol.zc)/sol.L; ab.closed=sol.closed;
+  ab.Rplus=ab.Rtip; ab.Rminus=ab.Rblunt;
+  var hg=hugelSamples(CUR_P.hugel.b, CUR_P.hugel.w, NS);
+  var gr=granSamples(CUR_P.gran.q, CUR_P.gran.k, NS);
+  var ya=yamSamples(NS);
+  var mo=mossSamples(NS);
+  V6.eggs={ skew:sk, gold:V6.gold, oct:V6.oct, sch:V6.sch, abcz:ab, hugel:hg, gran:gr, yam:ya, moss:mo };
+  V6.cur=ab;
+}
+function selectedIds(){ var out=[]; for(var i=0;i<ORDER.length;i++) if(V6.sel[ORDER[i]]) out.push(ORDER[i]); return out; }
+
+/* ---------- 自动对齐：可调曲线 → 当前对照基准（最小二乘，801 点同网格） ---------- */
+function fitSkewTo(tgt){
+  var n=tgt.length;
+  function ev(k){
+    var fs=new Float64Array(n), qn=0, den=0, i, zn, rr;
+    for(i=0;i<n;i++){ zn=-1+2*i/(n-1); rr=Math.sqrt(Math.max(0,1-zn*zn))*(1-k*zn); if(rr<0) rr=0;
+      fs[i]=rr; qn+=rr*tgt[i]; den+=rr*rr; }
+    var q=den>1e-12?qn/den:1; if(q<0.05) q=0.05; if(q>1.6) q=1.6;      /* 给定 k，q 有闭式最小二乘解 */
+    var s2=0, mx=0, d;
+    for(i=0;i<n;i++){ d=q*fs[i]-tgt[i]; s2+=d*d; if(Math.abs(d)>mx) mx=Math.abs(d); }
+    return { rms:Math.sqrt(s2/n), max:mx, k:k, q:q };
+  }
+  var best=null, v, i;
+  for(i=-180;i<=180;i++){ v=ev(i*0.005); if(!best || v.rms<best.rms) best=v; }     /* k∈[-0.9,0.9] 粗扫 */
+  var lo=best.k-0.005, hi=best.k+0.005;
+  for(i=0;i<40;i++){ var m1=lo+(hi-lo)/3, m2=hi-(hi-lo)/3; if(ev(m1).rms<ev(m2).rms) hi=m2; else lo=m1; }
+  return ev((lo+hi)/2);
+}
+function fitAbczTo(tgt){
+  /* b 固定 2.011331：形状只由 κ=c/c_crit 定（b 只定绝对尺度）；a 只缩放粗细 ρ∝1/√a，故给定 κ 时 a 有闭式解 */
+  var n=tgt.length, b=2.011331, lnb=Math.log(b), ccrit=Math.exp(2)*lnb*lnb/4;
+  function ev(kap){
+    var c=kap*ccrit, sol=abczSolve(1, b, c), s=new Float64Array(n), num=0, den=0, i, zn, r;
+    for(i=0;i<n;i++){ zn=-1+2*i/(n-1); r=sol.rhoNorm(sol.zc+zn*sol.L); s[i]=r; num+=r*tgt[i]; den+=r*r; }
+    var t=den>1e-12?num/den:1, a=1/(t*t); if(a<0.05) a=0.05; if(a>8) a=8; t=1/Math.sqrt(a);
+    var s2=0, mx=0, d;
+    for(i=0;i<n;i++){ d=t*s[i]-tgt[i]; s2+=d*d; if(Math.abs(d)>mx) mx=Math.abs(d); }
+    return { rms:Math.sqrt(s2/n), max:mx, kappa:kap, a:a, b:b, c:c, closed:sol.closed };
+  }
+  var kmin=0.35, kmax=6.5, N=800, best=null, v, i;
+  for(i=0;i<=N;i++){ v=ev(kmin+(kmax-kmin)*i/N); if(!best || v.rms<best.rms) best=v; }  /* κ 粗扫（含 >1 闭合 & <1 开放） */
+  var lo=Math.max(kmin,best.kappa-(kmax-kmin)/N), hi=Math.min(kmax,best.kappa+(kmax-kmin)/N);
+  for(i=0;i<45;i++){ var m1=lo+(hi-lo)/3, m2=hi-(hi-lo)/3; if(ev(m1).rms<ev(m2).rms) hi=m2; else lo=m1; }
+  return ev((lo+hi)/2);
+}
+function fitHugelTo(tgt){
+  /* ρ/L = b·√(1−z²)/√(1+2wz+w²)：给定 w 时 b 有闭式最小二乘解（r=b·g）；1D 扫 w∈[0.005,0.975] + 三分细化 */
+  var n=tgt.length;
+  function ev(w){
+    var g=new Float64Array(n), num=0, den=0, i, zn, rr;
+    for(i=0;i<n;i++){ zn=-1+2*i/(n-1); rr=Math.sqrt(Math.max(0,1-zn*zn))/Math.sqrt(1+2*w*zn+w*w); g[i]=rr; num+=rr*tgt[i]; den+=rr*rr; }
+    var b=den>1e-12?num/den:0.7; if(b<0.05) b=0.05; if(b>1.6) b=1.6;
+    var s2=0, mx=0, d;
+    for(i=0;i<n;i++){ d=b*g[i]-tgt[i]; s2+=d*d; if(Math.abs(d)>mx) mx=Math.abs(d); }
+    return { rms:Math.sqrt(s2/n), max:mx, b:b, w:w };
+  }
+  var best=null, v, i;
+  for(i=1;i<=195;i++){ v=ev(i*0.005); if(!best || v.rms<best.rms) best=v; }
+  var lo=Math.max(0.001,best.w-0.005), hi=Math.min(0.98,best.w+0.005);
+  for(i=0;i<40;i++){ var m1=lo+(hi-lo)/3, m2=hi-(hi-lo)/3; if(ev(m1).rms<ev(m2).rms) hi=m2; else lo=m1; }
+  return ev((lo+hi)/2);
+}
+function fitGranTo(tgt){
+  /* ρ/L = q·√(1−z²)/(1+kz)：给定 k 时 q 有闭式最小二乘解（r=q·g）；1D 扫 k∈[−0.9,0.9] + 三分细化 */
+  var n=tgt.length;
+  function ev(k){
+    var g=new Float64Array(n), num=0, den=0, i, zn, rr;
+    for(i=0;i<n;i++){ zn=-1+2*i/(n-1); rr=Math.sqrt(Math.max(0,1-zn*zn))/(1+k*zn); if(rr<0) rr=0; g[i]=rr; num+=rr*tgt[i]; den+=rr*rr; }
+    var q=den>1e-12?num/den:0.7; if(q<0.05) q=0.05; if(q>1.6) q=1.6;
+    var s2=0, mx=0, d;
+    for(i=0;i<n;i++){ d=q*g[i]-tgt[i]; s2+=d*d; if(Math.abs(d)>mx) mx=Math.abs(d); }
+    return { rms:Math.sqrt(s2/n), max:mx, q:q, k:k };
+  }
+  var best=null, v, i;
+  for(i=-180;i<=180;i++){ v=ev(i*0.005); if(!best || v.rms<best.rms) best=v; }
+  var lo=best.k-0.005, hi=best.k+0.005;
+  for(i=0;i<40;i++){ var m1=lo+(hi-lo)/3, m2=hi-(hi-lo)/3; if(ev(m1).rms<ev(m2).rms) hi=m2; else lo=m1; }
+  return ev((lo+hi)/2);
+}
+function autoAlignToRef(){
+  var ref=V6.ref; if(!ref) return null;
+  var rmax=ref.rmax||1, out={ ref:V6.P.ref, rmax:rmax, skew:null, abcz:null, hugel:null, gran:null, skewSkip:'', closedSkip:'' };
+  if(ref.open){
+    out.closedSkip='偏斜卵形、Hügelschäffer、Granville 都是闭合卵形族（两端 ρ→0、|k|<1 恒封闭），无法对齐开放号角基准 —— 不自动改，保持现有参数';
+  }else{
+    var fs=fitSkewTo(ref.r);
+    V6.P.kSk=Math.round(fs.k*1e5)/1e5; V6.P.qSk=Math.round(fs.q*1e5)/1e5;
+    out.skew={ k:V6.P.kSk, q:V6.P.qSk, rms:fs.rms, max:fs.max, pct:100*fs.rms/rmax };
+    var fh=fitHugelTo(ref.r);
+    CUR_P.hugel.b=Math.round(fh.b*1e5)/1e5; CUR_P.hugel.w=Math.round(fh.w*1e5)/1e5;
+    out.hugel={ b:CUR_P.hugel.b, w:CUR_P.hugel.w, rms:fh.rms, max:fh.max, pct:100*fh.rms/rmax };
+    var fg=fitGranTo(ref.r);
+    CUR_P.gran.q=Math.round(fg.q*1e5)/1e5; CUR_P.gran.k=Math.round(fg.k*1e5)/1e5;
+    out.gran={ q:CUR_P.gran.q, k:CUR_P.gran.k, rms:fg.rms, max:fg.max, pct:100*fg.rms/rmax };
+  }
+  var fa=fitAbczTo(ref.r);
+  V6.P.a=Math.round(fa.a*1e5)/1e5; V6.P.b=Math.round(fa.b*1e6)/1e6; V6.P.c=Math.round(fa.c*1e5)/1e5;
+  out.abcz={ a:V6.P.a, b:V6.P.b, c:V6.P.c, kappa:fa.kappa, rms:fa.rms, max:fa.max, pct:100*fa.rms/rmax, closed:fa.closed };
+  FIT.last=out;
+  return out;
+}
+
+/* ---------- 真实鸡蛋照片轮廓（Ⅵ 一键抠图结果）作为对照基准 ----------
+   EGG_PHOTO.norm：长轴=1、y∈[-0.5,0.5]、x=半宽；对齐到本页：zn=2y，ρ/L=2·U(zn)（U 取 eggPhotoProfile 分箱半宽） */
+function photoCurve(){
+  if(typeof EGG_PHOTO==='undefined' || !EGG_PHOTO || !EGG_PHOTO.norm || EGG_PHOTO.norm.length<100) return null;
+  var prof=EGG_PHOTO.prof;
+  if(!prof || !prof.U || !prof.V) prof=eggPhotoProfile(EGG_PHOTO.norm, 200);
+  var up=eggPhotoInterp(prof, 0.9) < eggPhotoInterp(prof, -0.9);   /* 尖端朝 +y ⇒ zn=+1 为尖端 */
+  var zs=new Float64Array(NS), rs=new Float64Array(NS), rmax=0, i, zn, r;
+  for(i=0;i<NS;i++){
+    zn=-1+2*i/(NS-1);
+    r=2*eggPhotoInterp(prof, up?zn:-zn); if(r<0) r=0;
+    zs[i]=zn; rs[i]=r; if(r>rmax) rmax=r;
+  }
+  return { z:zs, r:rs, rmax:rmax, Rplus:null, Rminus:null, Rtip:null, Rblunt:null, originZn:null,
+           closed:false, open:false, photo:true, n:EGG_PHOTO.norm.length, tipUp:up };
+}
+var PHOTO_WAIT=null;
+function ensurePhotoRef(){
+  if(photoCurve()) return true;
+  if(PHOTO_WAIT) return false;
+  if(typeof eggPhotoLoad!=='function') return false;
+  try{ eggPhotoLoad(EGG_SAMPLE_DATAURL, function(){ eggPhotoAuto(); }); }catch(e){ return false; }
+  var tries=0;
+  PHOTO_WAIT=setInterval(function(){
+    tries++;
+    if(photoCurve()){
+      clearInterval(PHOTO_WAIT); PHOTO_WAIT=null;
+      refreshAll();
+      if(FIT.auto && V6.P.ref==='photo'){ autoAlignToRef(); refreshAll(); }
+    }else if(tries>150){ clearInterval(PHOTO_WAIT); PHOTO_WAIT=null; refreshAll(); }
+  }, 120);
+  return false;
+}
+function updateAutoFitNote(){
+  var el=document.getElementById('autoFitNote'); if(!el) return;
+  if(V6.P.ref==='photo' && !photoCurve()){
+    el.innerHTML='<b>真实鸡蛋照片</b>：正在载入示例照片并自动抠图（与 Ⅵ 同一套本地抠图）…';
+    return;
+  }
+  var F=FIT.last;
+  if(!F || F.ref!==V6.P.ref){
+    el.innerHTML='当前为<b>手动参数</b>（预设 / 滑条）。点「↻ 自动对齐」或切换对照基准，会把 4 条可调曲线——偏斜卵形（k、A/c）、Hügelschäffer（b、w）、Granville（q、k）、隐式蛋（a、b、c）——同时最小二乘拟合到当前基准（801 点同网格）。';
+    return;
+  }
+  var t='';
+  if(F.skew) t+='偏斜卵形：k='+F.skew.k.toFixed(5)+'，A/c='+F.skew.q.toFixed(5)+' → RMS '+F.skew.rms.toFixed(5)+' L（'+F.skew.pct.toFixed(2)+'% ρmax）';
+  else t+='<span style="color:#c0392b">'+F.closedSkip+'</span>';
+  if(F.hugel) t+='<br>Hügelschäffer：b='+F.hugel.b.toFixed(5)+'，w='+F.hugel.w.toFixed(5)+' → RMS '+F.hugel.rms.toFixed(5)+' L（'+F.hugel.pct.toFixed(2)+'% ρmax）';
+  if(F.gran)  t+='<br>Granville：q='+F.gran.q.toFixed(5)+'，k='+F.gran.k.toFixed(5)+' → RMS '+F.gran.rms.toFixed(5)+' L（'+F.gran.pct.toFixed(2)+'% ρmax）';
+  t+='<br>隐式蛋：a='+F.abcz.a.toFixed(5)+'，b='+F.abcz.b.toFixed(6)+'，c='+F.abcz.c.toFixed(5)+'（κ='+F.abcz.kappa.toFixed(5)+(F.abcz.closed?' 封闭蛋':' 开放号角')+'）→ RMS '+F.abcz.rms.toFixed(5)+' L（'+F.abcz.pct.toFixed(2)+'% ρmax）';
+  t+='<br><span style="color:var(--dim)">不参与调参：黄金蛋 / 八度蛋 / 舒伯格蛋＝固定定义基准（z₀、α 锁死）；Yamamoto、Moss&#39;s egg＝0 个自由参数（形状锁死，只能固定对照）。</span>';
+  el.innerHTML='<b>自动对齐结果（最小二乘，相对当前基准）</b>　'+t;
+}
+
+
+function refreshAll(){
+  var P=V6.P;
+  var sol=abczSolve(P.a, P.b, P.c);
+  V6.sol=sol;
+  buildEggs();
+  V6.extraRefs = {
+    sch73:   schSamples(NS, SCH73.b, SCH73.k, SCH73.m),
+    schOpen: schOpenSamples(NS, SCHOPEN.b, SCHOPEN.k, SCHOPEN.cap),
+    photo:   photoCurve()
+  };
+  V6.ref = V6.extraRefs[P.ref] || V6.eggs[P.ref] || V6.eggs.sch;
+  V6.res = rmsMax(V6.cur.r, V6.ref.r);
+  syncUI();
+  drawProf();
+  drawBranch();
+  drawRes();
+  drawMatrix();
+  drawSpec();
+  drawCalib();
+  drawKin();
+  updateReadout();
+  updateHud();
+  update3D();
+  updateStatic();
+}
+
+function refInfo(){
+  var id=V6.P.ref, arr=V6.ref, m=META[id]||META.sch;
+  return { id:id, name:arr===V6.eggs.skew ? '偏斜卵形' : (m?m.short:id), col:m?m.col:'#888', rmax:arr.rmax, open:!!arr.open,
+           ratio: (arr.Rtip && arr.Rblunt) ? arr.Rblunt/arr.Rtip : null };
+}
+
+/* ---------- 2D 图 ① 多蛋体归一化轮廓叠加（x/y 数值等轴：z/L 与 ρ/L 每 1 单位同像素） ---------- */
+function drawProf(){
+  var cv=document.getElementById('cvAbcProf'); if(!cv || !V6.eggs) return;
+  var g=cv.getContext('2d'), W=cv.width, H=cv.height;
+  var ML=70, MR=26, MT=30, MB=48, PW=W-ML-MR, PH=H-MT-MB, YMAX=1.06, XMIN=-1.07, XMAX=1.07;
+  /* ★ 数值等轴：比例尺 s（像素/单位）两轴共用，由较紧的一轴决定，图形在绘图区居中 */
+  var s=Math.min(PW/(XMAX-XMIN), PH/YMAX);
+  var OX=ML+(PW-(XMAX-XMIN)*s)/2, OY=MT+(PH-YMAX*s)/2;
+  var xR=OX+(XMAX-XMIN)*s, yBot=OY+YMAX*s;
+  function X(z){ return OX + (z-XMIN)*s; }
+  function Y(r){ return OY + (YMAX-r)*s; }
+  V6.axProf={ s:s, ox:OX, oy:OY, xR:xR, yBot:yBot, XMIN:XMIN, XMAX:XMAX, YMAX:YMAX, W:W, H:H };
+  g.clearRect(0,0,W,H);
+  g.font='11.5px ui-monospace,Menlo,Consolas,monospace';
+  g.strokeStyle='#edece6'; g.lineWidth=1;
+  var ticks=[-1,-0.75,-0.5,-0.25,0,0.25,0.5,0.75,1];
+  ticks.forEach(function(t){ g.beginPath(); g.moveTo(X(t),OY); g.lineTo(X(t),yBot); g.stroke();
+    g.fillStyle='#8b8b84'; g.textAlign='center'; g.fillText(t.toFixed(2), X(t), yBot+16); });
+  g.fillStyle='#8b8b84'; g.fillText('z / L（钝端 −1 → 尖端 +1）', (OX+xR)/2, yBot+36);
+  for(var yy=0; yy<=1.0001; yy+=0.25){ g.beginPath(); g.moveTo(OX,Y(yy)); g.lineTo(xR,Y(yy)); g.stroke();
+    g.fillStyle='#8b8b84'; g.textAlign='right'; g.fillText(yy.toFixed(2), OX-8, Y(yy)+4); }
+  g.save(); g.translate(20, OY+YMAX*s/2); g.rotate(-Math.PI/2); g.textAlign='center'; g.fillText('ρ / L', 0, 0); g.restore();
+  g.strokeStyle='#b9b7b0'; g.lineWidth=1.2;
+  g.beginPath(); g.moveTo(OX,yBot); g.lineTo(xR,yBot); g.stroke();
+  g.beginPath(); g.moveTo(X(0),OY); g.lineTo(X(0),yBot); g.stroke();
+
+  function plot(arr, col, w, dash, alpha){
+    g.save(); g.globalAlpha=alpha==null?1:alpha; g.strokeStyle=col; g.lineWidth=w; if(dash) g.setLineDash(dash);
+    g.beginPath();
+    for(var i=0;i<arr.z.length;i++){ var x=X(arr.z[i]), y=Y(arr.r[i]); if(i===0) g.moveTo(x,y); else g.lineTo(x,y); }
+    g.stroke(); g.restore();
+  }
+  var ids=selectedIds();
+  /* 画序：对照基准（虚线）→ 其余 → 隐式蛋最后（压在最上层） */
+  var drawOrder=ids.slice().sort(function(a,b){
+    function rk(id){ return id===V6.P.ref?0:(id==='abcz'?2:1); }
+    return rk(a)-rk(b);
+  });
+  var extra=V6.extraRefs && V6.extraRefs[V6.P.ref];
+  if(extra) plot(extra, (META[V6.P.ref]||META.sch).col, 2.2, [8,5], 0.95);
+  drawOrder.forEach(function(id){
+    var e=V6.eggs[id], m=META[id];
+    if(id===V6.P.ref) plot(e, m.col, 2.2, [8,5], 0.95);
+    else plot(e, m.col, id==='abcz'?2.8:2.5, null, 1);
+  });
+  /* 最宽截面圆点 */
+  drawOrder.forEach(function(id){
+    var e=V6.eggs[id], mi=0;
+    for(var i=1;i<e.r.length;i++) if(e.r[i]>e.r[mi]) mi=i;
+    g.save(); g.fillStyle=META[id].col; g.beginPath(); g.arc(X(e.z[mi]),Y(e.r[mi]),3.3,0,7); g.fill(); g.restore();
+  });
+  /* 图例（两列） */
+  var items=ids.map(function(id){
+    var e=V6.eggs[id], m=META[id], txt;
+    if(id==='abcz') txt='自创隐式蛋 κ='+V6.sol.kappa.toFixed(4)+(V6.sol.closed?'':'（开放）')+' ρmax/L='+e.rmax.toFixed(4);
+    else if(id==='sch') txt='舒伯格蛋 Die Ei-Kurve ρmax/L='+e.rmax.toFixed(4);
+    else if(id==='skew') txt='偏斜卵形（k='+V6.P.kSk.toFixed(3)+', A/c='+V6.P.qSk.toFixed(3)+'）ρmax/L='+e.rmax.toFixed(4);
+    else if(id==='gold'||id==='oct') txt=m.short+'（双曲面斜切，z₀='+(id==='gold'?'φ':'5/3')+'）ρmax/L='+e.rmax.toFixed(4);
+    else txt=m.short+' ρmax/L='+e.rmax.toFixed(4);
+    return { col:m.col, dash:(id===V6.P.ref?[8,5]:null), w:(id==='abcz'?2.8:2.4), txt:txt };
+  });
+  if(extra){
+    var em=META[V6.P.ref]||META.sch;
+    items.push({ col:em.col, dash:[8,5], w:2.2, txt:(extra.photo?'照片基准 ':(extra.open?'开放基准 ':'对照基准 '))+em.name+' ρmax/L='+extra.rmax.toFixed(4) });
+  }
+  g.font='11.5px ui-monospace,Menlo,Consolas,monospace';
+  var perCol=Math.ceil(items.length/2);
+  items.forEach(function(it, k){
+    var colIdx = (k<perCol)?0:1, row = (k<perCol)?k:(k-perCol);
+    var lx=ML+14+colIdx*470, ly=MT+18+row*18;
+    g.save(); g.strokeStyle=it.col; g.lineWidth=it.w; if(it.dash) g.setLineDash(it.dash);
+    g.beginPath(); g.moveTo(lx, ly-4); g.lineTo(lx+28, ly-4); g.stroke(); g.restore();
+    g.fillStyle='#3f3f3f'; g.textAlign='left'; g.fillText(it.txt, lx+35, ly);
+  });
+  if(!ids.length){ g.fillStyle='#c0392b'; g.font='bold 13px ui-monospace,Menlo,Consolas,monospace'; g.textAlign='center'; g.fillText('对比集为空：请勾选至少一个蛋体', (OX+xR)/2, (OY+yBot)/2); }
+  if(!V6.sol.closed){
+    g.fillStyle='#c0392b'; g.font='bold 13px ui-monospace,Menlo,Consolas,monospace'; g.textAlign='center';
+    g.fillText('隐式蛋当前为开放号角（κ='+V6.sol.kappa.toFixed(4)+' ≤ 1）：无闭合蛋，截断于 z_top = 1.55·z*', (OX+xR)/2, yBot-12);
+  }
+  var pn=document.getElementById('profNote');
+  if(pn){
+    var parts=ids.map(function(id){
+      var e=V6.eggs[id];
+      if(id==='abcz' && !V6.sol.closed) return '隐式蛋=开放号角（K='+V6.sol.kappa.toFixed(4)+'）';
+      return META[id].short+' '+e.rmax.toFixed(5);
+    });
+    var ex=V6.extraRefs && V6.extraRefs[V6.P.ref];
+    if(ex) parts.push((META[V6.P.ref]||META.sch).short+' '+(ex.open?'开放号角（截于 ρ/L='+ex.cap.toFixed(2)+'，腰 '+ex.waist.toFixed(3)+'）':(ex.photo?'照片轮廓 ':'闭合 ')+ex.rmax.toFixed(5)));
+    pn.textContent='横轴 z/L、纵轴 ρ/L 均以蛋半长 L 归一（尖端都在 z/L=+1）；★两轴数值等轴（z、ρ 每 1 单位占相同像素，比例尺 '+s.toFixed(1)+' px/单位，横纵刻度 0.25 等距）。ρmax/L：'+parts.join('　')+'。虚线＝当前对照基准；圆点＝各自最宽截面。';
+  }
+}
+
+/* ---------- 2D 图 ② 隐式蛋同一方程的完整解集（闭合蛋 + 开口号角；x/y 数值等轴） ---------- */
+function drawBranch(){
+  var cv=document.getElementById('cvAbcBranch'); if(!cv) return;
+  var g=cv.getContext('2d'), W=cv.width, H=cv.height;
+  var ML=70, MR=26, MT=28, MB=46, PW=W-ML-MR, PH=H-MT-MB;
+  var sol=V6.sol, L=sol.L, zc=sol.zc, closed=sol.closed;
+  var zu=function(z){ return (z-zc)/L; }, ru=function(z){ return sol.rho(z)/L; };
+  var xLo, xHi, i, z, x, r, yMax=0.2;
+  var body=[], horn=[], gap=null;
+  if(closed){
+    xLo=zu(sol.r0)-0.18; xHi=zu(sol.r2)+0.95;
+    var N1=260; for(i=0;i<=N1;i++){ z=sol.r0+(sol.r1-sol.r0)*i/N1; r=ru(z); body.push([zu(z),r]); if(r>yMax)yMax=r; }
+    var x2=zu(sol.r2), N2=180; for(i=0;i<=N2;i++){ x=x2+(xHi-x2)*i/N2; r=ru(zc+x*L); horn.push([x,r]); if(r>yMax)yMax=r; }
+    gap=[zu(sol.r1), zu(sol.r2)];
+  }else{
+    xLo=zu(sol.r0)-0.18; xHi=1.16;
+    var N3=320; for(i=0;i<=N3;i++){ z=sol.r0+(sol.zTop-sol.r0)*i/N3; r=ru(z); body.push([zu(z),r]); if(r>yMax)yMax=r; }
+  }
+  var YMAX=Math.max(0.95, yMax*1.1);
+  /* ★ 数值等轴：z/L 与 ρ/L 每 1 单位同像素 */
+  var s=Math.min(PW/(xHi-xLo), PH/YMAX);
+  var OX=ML+(PW-(xHi-xLo)*s)/2, OY=MT+(PH-YMAX*s)/2;
+  var xR=OX+(xHi-xLo)*s, yBot=OY+YMAX*s;
+  function X(v){ return OX + (v-xLo)*s; }
+  function Y(v){ return OY + (YMAX-v)*s; }
+  V6.axBranch={ s:s, ox:OX, oy:OY, xR:xR, yBot:yBot, xLo:xLo, xHi:xHi, YMAX:YMAX, closed:closed, W:W, H:H };
+  g.clearRect(0,0,W,H);
+  g.font='11.5px ui-monospace,Menlo,Consolas,monospace';
+  g.strokeStyle='#edece6'; g.lineWidth=1;
+  var x0=Math.ceil(xLo*2)/2;
+  for(x=x0; x<=xHi+1e-9; x+=0.5){ g.beginPath(); g.moveTo(X(x),OY); g.lineTo(X(x),yBot); g.stroke();
+    g.fillStyle='#8b8b84'; g.textAlign='center'; g.fillText(x.toFixed(1), X(x), yBot+16); }
+  g.fillStyle='#8b8b84'; g.fillText('z / L（公式坐标；L = 所求蛋体半长）', (OX+xR)/2, yBot+36);
+  for(var yy=0; yy<=YMAX*1.0001; yy+=0.25){ g.beginPath(); g.moveTo(OX,Y(yy)); g.lineTo(xR,Y(yy)); g.stroke();
+    g.fillStyle='#8b8b84'; g.textAlign='right'; g.fillText(yy.toFixed(2), OX-8, Y(yy)+4); }
+  g.save(); g.translate(20, OY+YMAX*s/2); g.rotate(-Math.PI/2); g.textAlign='center'; g.fillText('ρ / L', 0, 0); g.restore();
+  g.strokeStyle='#b9b7b0'; g.lineWidth=1.2;
+  g.beginPath(); g.moveTo(OX,yBot); g.lineTo(xR,yBot); g.stroke();
+  if(xLo<0 && xHi>0){ g.beginPath(); g.moveTo(X(0),OY); g.lineTo(X(0),yBot); g.stroke(); }
+
+  function poly(pts, col, w, dash, fill){
+    if(!pts.length) return;
+    g.save(); g.strokeStyle=col; g.lineWidth=w; if(dash) g.setLineDash(dash); g.beginPath();
+    pts.forEach(function(p, k){ if(k===0) g.moveTo(X(p[0]),Y(p[1])); else g.lineTo(X(p[0]),Y(p[1])); });
+    if(fill){ g.lineTo(X(pts[pts.length-1][0]),Y(0)); g.lineTo(X(pts[0][0]),Y(0)); g.closePath(); g.fillStyle=fill; g.fill(); }
+    g.stroke(); g.restore();
+  }
+  if(closed){
+    g.save(); g.fillStyle='rgba(192,57,43,.07)'; g.fillRect(X(gap[0]), OY, X(gap[1])-X(gap[0]), yBot-OY); g.restore();
+    g.save(); g.strokeStyle='rgba(192,57,43,.45)'; g.lineWidth=1.2; g.setLineDash([4,4]);
+    [gap[0],gap[1]].forEach(function(v){ g.beginPath(); g.moveTo(X(v),OY); g.lineTo(X(v),yBot); g.stroke(); });
+    g.restore();
+    g.fillStyle='rgba(192,57,43,.8)'; g.font='11.5px ui-monospace,Menlo,Consolas,monospace'; g.textAlign='center';
+    g.fillText('f(z) < 0 无实点（禁区）', (X(gap[0])+X(gap[1]))/2, OY+18);
+    poly(horn, 'rgba(31,111,235,.55)', 2.2, null, null);
+    poly(body, '#1f6feb', 3, null, 'rgba(31,111,235,.10)');
+    g.textAlign='left'; g.fillStyle='#1f4fb0'; g.font='bold 12px ui-monospace,Menlo,Consolas,monospace';
+    g.textAlign='center'; g.fillText('闭合蛋 [r₀, r₁]', (X(zu(sol.r0))+X(zu(sol.r1)))/2, Y(Math.min(0.42, YMAX*0.45))); g.textAlign='left';
+    g.fillStyle='rgba(31,111,235,.8)'; g.fillText('开口号角支 [r₂, +∞) →', X(gap[1])+6, Math.max(OY+34, Y(ru(sol.r2+ (xHi-gap[1])*L*0.35))-8));
+    g.fillStyle='#c0392b'; g.font='11.5px ui-monospace,Menlo,Consolas,monospace';
+    g.textAlign='right'; g.fillText('r₁='+sol.r1.toFixed(4), X(gap[0])-4, yBot-8);
+    g.textAlign='left'; g.fillText('r₂='+sol.r2.toFixed(4), X(gap[1])+4, yBot-8);
+    g.textAlign='left'; g.fillStyle='#555'; g.fillText('r₀='+sol.r0.toFixed(4), X(zu(sol.r0))+2, yBot-8);
+    var bn=document.getElementById('branchNote');
+    if(bn) bn.textContent='同一方程 aρ²+cz²=b^z 在 κ='+sol.kappa.toFixed(4)+' > 1 时有两段正半径：闭合蛋 [r₀, r₁]（厚蓝，归一为 z/L∈[−1,+1]）与向上无界的开口号角 [r₂, +∞)（淡蓝）；[r₁, r₂] 内 b^z < c z² 无实点。号角不是蛋体的一部分，蛋形对比只用 [r₀, r₁] 这一段。本图 x/y 数值等轴（z/L 与 ρ/L 每 1 单位同像素，比例尺 '+s.toFixed(1)+' px/单位）。';
+  }else{
+    poly(body, '#1f6feb', 3, null, 'rgba(31,111,235,.10)');
+    var xSt=zu(sol.zst);
+    g.save(); g.strokeStyle='rgba(192,57,43,.6)'; g.lineWidth=1.3; g.setLineDash([5,4]);
+    g.beginPath(); g.moveTo(X(xSt),OY); g.lineTo(X(xSt),yBot); g.stroke(); g.restore();
+    g.fillStyle='#c0392b'; g.font='bold 12px ui-monospace,Menlo,Consolas,monospace'; g.textAlign='center';
+    g.fillText('颈 z* = 2/ln b = '+sol.zst.toFixed(4)+'（ρ 最小）', X(xSt), OY+16);
+    g.textAlign='left'; g.fillStyle='#555'; g.font='11.5px ui-monospace,Menlo,Consolas,monospace';
+    g.fillText('r₀='+sol.r0.toFixed(4), X(zu(sol.r0))+2, yBot-8);
+    g.textAlign='right'; g.fillText('z_top='+sol.zTop.toFixed(4), X(1)-4, yBot-8);
+    var bn2=document.getElementById('branchNote');
+    if(bn2) bn2.textContent='κ='+sol.kappa.toFixed(4)+' ≤ 1：f(z)=b^z−c z² 处处 ≥ 0 且只有一个根 r₀，方程没有闭合蛋——剖面从底部 r₀ 圆钝起、在颈部 z*=2/ln b 收细、再向上张成喇叭口（本图截断于 z_top=1.55·z*）。这种号角可作号角/喉口声场，但不是闭合蛋腔。本图 x/y 数值等轴（z/L 与 ρ/L 每 1 单位同像素，比例尺 '+s.toFixed(1)+' px/单位）。';
+  }
+}
+
+/* ---------- 2D 图 ③ 残差：隐式蛋 − 对照基准 ---------- */
+function drawRes(){
+  var cv=document.getElementById('cvAbcRes'); if(!cv) return;
+  var g=cv.getContext('2d'), W=cv.width, H=cv.height;
+  var ML=82, MR=26, MT=30, MB=42, PW=W-ML-MR, PH=H-MT-MB;
+  var ri=refInfo(), n=NS, d=new Float64Array(n), mx=0, i;
+  for(i=0;i<n;i++){ d[i]=V6.cur.r[i]-V6.ref.r[i]; if(Math.abs(d[i])>mx) mx=Math.abs(d[i]); }
+  var cands=[0.0015,0.002,0.003,0.004,0.005,0.006,0.008,0.01,0.015,0.02,0.03,0.04,0.05,0.08,0.1,0.15,0.2];
+  var lim=0.2; for(i=0;i<cands.length;i++){ if(cands[i]>=mx*1.12){ lim=cands[i]; break; } }
+  if(ri.open) lim=0.2; else while(lim<mx*1.05) lim*=1.6;
+  function X(z){ return ML + (z+1)/2*PW; }
+  function Y(v){ return MT + PH*(0.5 - v/(2*lim)); }
+  g.clearRect(0,0,W,H);
+  g.font='11.5px ui-monospace,Menlo,Consolas,monospace';
+  g.strokeStyle='#edece6'; g.lineWidth=1;
+  [-1,-0.5,0,0.5,1].forEach(function(t){ g.beginPath(); g.moveTo(X(t),MT); g.lineTo(X(t),MT+PH); g.stroke();
+    g.fillStyle='#8b8b84'; g.textAlign='center'; g.fillText(t.toFixed(1), X(t), MT+PH+16); });
+  g.fillStyle='#8b8b84'; g.fillText('z / L', X(0), MT+PH+34);
+  [-lim,-lim/2,0,lim/2,lim].forEach(function(v){ g.beginPath(); g.moveTo(ML,Y(v)); g.lineTo(ML+PW,Y(v)); g.stroke();
+    g.fillStyle='#8b8b84'; g.textAlign='right'; g.fillText((v>=0?'+':'')+v.toFixed(4), ML-8, Y(v)+4); });
+  g.save(); g.translate(20, MT+PH/2); g.rotate(-Math.PI/2); g.textAlign='center'; g.fillText('Δρ / L', 0, 0); g.restore();
+  g.strokeStyle='#9a9890'; g.lineWidth=1.2; g.beginPath(); g.moveTo(ML,Y(0)); g.lineTo(ML+PW,Y(0)); g.stroke();
+  g.save(); g.beginPath(); g.rect(ML,MT,PW,PH); g.clip();
+  g.beginPath(); g.moveTo(X(-1),Y(0));
+  for(i=0;i<n;i++) g.lineTo(X(-1+2*i/(n-1)), Y(d[i]));
+  g.lineTo(X(1),Y(0)); g.closePath(); g.fillStyle='rgba(31,111,235,.14)'; g.fill(); g.restore();
+  g.save(); g.beginPath(); g.rect(ML,MT,PW,PH); g.clip(); g.strokeStyle='#1f6feb'; g.lineWidth=2.2; g.beginPath();
+  for(i=0;i<n;i++){ var x=X(-1+2*i/(n-1)), y=Y(d[i]); if(i===0) g.moveTo(x,y); else g.lineTo(x,y); }
+  g.stroke(); g.restore();
+  if(ri.open){ g.save(); g.fillStyle='rgba(255,255,255,.9)'; g.fillRect(ML+PW-330, MT+PH-22, 326, 18); g.restore();
+    g.fillStyle='#c0392b'; g.font='11px ui-monospace,Menlo,Consolas,monospace'; g.textAlign='right';
+    g.fillText('开放口沿 Δρ 超出 ±0.2 已截断（仅体部形状参考）', ML+PW-6, MT+PH-8); }
+  g.save(); g.fillStyle='rgba(255,255,255,.86)'; g.fillRect(ML+2, MT+2, PW-4, 22); g.restore();
+  g.fillStyle='#1f3f70'; g.font='bold 12.5px ui-monospace,Menlo,Consolas,monospace'; g.textAlign='left';
+  g.fillText((ri.open?'开放轮廓形状参考｜':'')+'隐式蛋 − '+ri.name+'　RMS = '+V6.res.rms.toFixed(5)+' L（'+(100*V6.res.rms/Math.max(1e-9,ri.rmax)).toFixed(2)+'% ρmax）　最大 |Δ| = '+V6.res.max.toFixed(5)+' L（'+(100*V6.res.max/Math.max(1e-9,ri.rmax)).toFixed(2)+'% ρmax）', ML+10, MT+18);
+}
+
+/* ---------- ④ 两两 RMS 矩阵 ---------- */
+function orderAlgCount(){ var seen={}, n=0; ORDER.forEach(function(id){ var a=EGG_ALGS[id]; if(a && !seen[a.alg]){ seen[a.alg]=1; n++; } }); return n; }
+function matrixRms(){
+  var e=V6.eggs, open=!V6.sol.closed, out={};
+  for(var i=0;i<ORDER.length;i++){
+    var a=ORDER[i]; out[a]={};
+    for(var j=0;j<ORDER.length;j++){
+      var b=ORDER[j];
+      if(a===b){ out[a][b]=null; continue; }
+      if(open && (a==='abcz' || b==='abcz')){ out[a][b]=null; continue; }
+      out[a][b]=rmsMax(e[a].r, e[b].r);
+    }
+  }
+  return out;
+}
+function drawMatrix(){
+  var tb=document.getElementById('tblMatrix'); if(!tb || !V6.eggs) return;
+  var mx=matrixRms(); V6.matrix=mx;
+  var open=!V6.sol.closed, h='';
+  h+='<tr><th style="text-align:left;padding-left:14px">RMS（L）</th>';
+  ORDER.forEach(function(id){ h+='<th style="color:'+META[id].col+'">'+META[id].short+'</th>'; });
+  h+='</tr>';
+  ORDER.forEach(function(a){
+    h+='<tr><th style="text-align:left;padding-left:14px;color:'+META[a].col+'">'+META[a].short+'</th>';
+    ORDER.forEach(function(b){
+      if(a===b){ h+='<td class="num" style="color:#aaa">—</td>'; return; }
+      var v=mx[a][b];
+      if(!v){ h+='<td class="num" style="color:#aaa">—'+(open?'（开放号角）':'')+'</td>'; return; }
+      var ref=Math.max(V6.eggs[a].rmax, V6.eggs[b].rmax);
+      var hl=v.rms<0.004?' hl':'';
+      h+='<td class="num'+hl+'" style="font-weight:700">'+v.rms.toFixed(5)+'<span style="color:var(--dim);font-weight:400;font-size:11px"> ('+(100*v.rms/ref).toFixed(2)+'%)</span></td>';
+    });
+    h+='</tr>';
+  });
+  tb.innerHTML=h;
+  if(tb.parentNode) tb.parentNode.style.overflowX='auto';
+  var note=document.getElementById('matrixNote');
+  if(note){
+    var skr=[]; ORDER.forEach(function(b){ if(b!=='skew' && mx.skew[b]) skr.push(mx.skew[b].rms); });
+    var other=[]; ORDER.forEach(function(a){ if(a==='skew'||(a==='abcz'&&open)) return; ORDER.forEach(function(b){ if(b==='skew'||a>=b||(b==='abcz'&&open)) return; if(mx[a][b]) other.push(mx[a][b].rms); }); });
+    var s='两两 RMS = 两蛋归一化剖面 ρ/L 在同一 z/L 网格（801 点）逐点差的均方根；括号内＝占两者较大 ρmax 的百分比；粗体 hl＝RMS &lt; 0.004 L（几乎同一条蛋）。现 '+ORDER.length+' 个蛋体（'+orderAlgCount()+' 条算法，舒伯格蛋 ≡ 八度蛋同属双曲面斜切族）：';
+    if(skr.length) s+='偏斜卵形与其余各蛋的 RMS = '+Math.min.apply(null,skr).toFixed(4)+'–'+Math.max.apply(null,skr).toFixed(4)+' L';
+    if(other.length) s+='，其余各蛋彼此之间 = '+Math.min.apply(null,other).toFixed(5)+'–'+Math.max.apply(null,other).toFixed(4)+' L。';
+    if(open) s+=' 隐式蛋当前为开放号角（κ≤1），不参与闭合蛋对比 → 记 —。';
+    note.innerHTML=s;
+  }
+}
+
+/* ---------- ⑤ 五个蛋体规范表 ---------- */
+function drawSpec(){
+  var tb=document.getElementById('tblSpec'); if(!tb || !V6.eggs) return;
+  var e=V6.eggs, sol=V6.sol;
+  var rows=[
+    { id:'skew', eq:'ρ = A·sin v·(1+k·cos v)，z = c·cos v（翻向 z=−c·cos v 使尖端朝 +z）；归一 ρ/L = q·√(1−z<sub>n</sub>²)·(1−k·z<sub>n</sub>)，q=A/c', dof:'k（尖钝）+ A/c（胖瘦）＝2（可自动对齐）', clo:'恒封闭（|k|&lt;1）' },
+    { id:'gold', eq:'单叶双曲面斜切闭式：ρ = √[1/(z₀−z·sinα)² − z²cos²α]，z₀=φ，α=31.717474°', dof:'0（z₀、α 固定定义基准）', clo:'恒封闭' },
+    { id:'oct',  eq:'同上闭式，z₀=5/3，α=33.690068°（tanα=2/3）', dof:'0（固定定义基准）', clo:'恒封闭' },
+    { id:'sch',  eq:'Die Ei-Kurve 参数式 b=5/3, k=2/3, m=2/3（≡ 八度蛋：z₀=b=5/3, tanα=k=2/3）', dof:'0（原版比例，固定基准）', clo:'恒封闭（b²&gt;4k）' },
+    { id:'abcz', eq:'aρ² + c z² = b^z ⇒ ρ = √[(b<sup>z</sup> − c z²)/a]（超越方程）', dof:'κ=c/c_crit（半长归一后 1 个；a 胖瘦、b 尺度）（可自动对齐）', clo:null },
+    { id:'hugel', eq:'2w·x·y² + b²x² + (a²+w²)y² − a²b² = 0 ⇒ 归一(a=1) ρ/L = b·√(1−z²)/√(1+2w z+w²)（三次卵形线，1944）', dof:'b（胖瘦）+ w（偏斜）＝2（可自动对齐）', clo:'恒封闭（w&gt;0, w≠a）' },
+    { id:'gran', eq:'Granville：x=b+r cos t，y=a r sin t/(b+r cos t) ⇒ ρ/L = q·√(1−z²)/(1+k z)，q=a/b，k=r/b（≡ 蛋圆曲线，有理四次）', dof:'q + k ＝2（可自动对齐）', clo:'恒封闭（0&lt;k&lt;1）' },
+    { id:'yam', eq:'Yamamoto：(x²+y²)² = a x³ + (3a/10) x y² ⇒ Y² = X[0.3−2X+√(2.8X+0.09)]/2，ρ/L=2Y，X=(1−z)/2（单叶 Kepler 卷叶）', dof:'0（形状固定，不可调参）', clo:'恒封闭' },
+    { id:'moss', eq:"Moss's egg：等腰直角三角形四段相切圆弧（半径 1、2、2−√2；G¹ 分段圆弧、非代数）", dof:'0（原构造固定，不可调参）', clo:'恒封闭（G¹ 相切）' }
+  ];
+  var h='<tr><th style="text-align:left;padding-left:14px;white-space:nowrap">蛋体</th><th style="width:34%">方程 / 归一化剖面</th><th>形状自由度</th><th>ρ<sub>max</sub>/L</th><th>R₊(+z)/L</th><th>R₋(−z)/L</th><th>R₋/R₊</th><th>封闭性</th></tr>';
+  rows.forEach(function(r){
+    var g=e[r.id], open=(r.id==='abcz' && !sol.closed);
+    var clo = r.clo || (sol.closed ? 'κ='+sol.kappa.toFixed(4)+' &gt; 1 封闭蛋' : 'κ='+sol.kappa.toFixed(4)+' ≤ 1 开放号角');
+    var rp=open?'—':g.Rplus.toFixed(5), rm=open?'—':g.Rminus.toFixed(5);
+    var ratio=open?'—':(g.Rminus/Math.max(1e-9,g.Rplus)).toFixed(3);
+    h+='<tr><th style="text-align:left;padding-left:14px;white-space:nowrap;color:'+META[r.id].col+'">'+META[r.id].short+'</th>'+
+       '<td style="font-size:11.5px">'+r.eq+'</td><td style="font-size:12px">'+r.dof+'</td>'+
+       '<td class="num">'+g.rmax.toFixed(5)+'</td><td class="num">'+rp+'</td><td class="num">'+rm+'</td>'+
+       '<td class="num">'+ratio+'</td><td style="font-size:12px;'+(open?'color:var(--red);font-weight:700':'')+'">'+clo+'</td></tr>';
+  });
+  tb.innerHTML=h; tb.style.fontSize='12px';
+  if(tb.parentNode) tb.parentNode.style.overflowX='auto';
+  var note=document.getElementById('specNote');
+  if(note) note.textContent='全部按半长 L 归一（尖端在 z/L=+1、钝端 −1）；R₊ / R₋ 为 ±z 两端剖面内切圆半径（同一半长单位）。偏斜卵形曲率比恒为 ((1+k)/(1−k))²，与 A/c 无关；隐式蛋 R₊ / R₋ 在 κ→1⁺ 时发散（尖端越来越锐）。新收录：Hügelschäffer 与 Granville 预设为对黄金蛋最小二乘拟合的最优参数；Yamamoto 与 Moss\'s egg 无形状参数（固定形状，R₊/R₋ 为分段圆弧或解析值）。 自动对齐覆盖 4 条可调曲线（偏斜卵形、Hügelschäffer、Granville、隐式蛋）——切换对照基准或点「↻ 自动对齐」时同时最小二乘重拟；黄金蛋 / 八度蛋 / 舒伯格蛋为固定定义基准，Yamamoto 与 Moss\'s egg 无自由参数不可调。';
+}
+
+/* ---------- ⑥ 8 种原点校准 × 5 蛋体 ---------- */
+function calibZn(egg){
+  var z=egg.z, r=egg.r, n=z.length, i;
+  var num=0, den=0;
+  for(i=0;i<n;i++){ var w=r[i]*r[i]; num+=z[i]*w; den+=w; }
+  var vol=den>0?num/den:0;
+  num=0; den=0;
+  for(i=0;i<n;i++){
+    var ip=i<n-1?i+1:i, im=i>0?i-1:i, dzp=z[ip]-z[im];
+    var dr=dzp>1e-12?(r[ip]-r[im])/dzp:0;
+    var ws=r[i]*Math.sqrt(1+dr*dr);
+    num+=z[i]*ws; den+=ws;
+  }
+  var shell=den>0?num/den:0;
+  var mk=0; for(i=1;i<n;i++) if(r[i]>r[mk]) mk=i;
+  var eqz=z[mk], rmax=r[mk];
+  var sph=(1-eqz*eqz-rmax*rmax)/(2*(1-eqz));
+  function mind(s){ var mn=1e9; for(var k=0;k<n;k+=4){ var dz=z[k]-s, dd=dz*dz+r[k]*r[k]; if(dd<mn) mn=dd; } return mn; }
+  var bestS=0, bestD=-1, k, N1=400;
+  for(k=0;k<=N1;k++){ var s=-1+2*k/N1, d=mind(s); if(d>bestD){ bestD=d; bestS=s; } }
+  var st=2/N1;
+  for(k=0;k<=120;k++){ var s2=bestS-st+2*st*k/120; if(s2<-1||s2>1) continue; var d2=mind(s2); if(d2>bestD){ bestD=d2; bestS=s2; } }
+  return { origin:egg.originZn, vol:vol, shell:shell, equator:eqz, sphere:sph, inball:bestS, geom:0, mid:0, rmax:rmax };
+}
+var MODES=[
+  ['origin','原式原点（白点 O₀）','Die Ei-Kurve 的 y=0；双曲面式取公式 z=0；偏斜式 z=0；隐式式取公式 z=0（舒伯格 y=0 ⇒ z/L=−1/3 解析）'],
+  ['vol','蛋体体积质心（实心蛋）','∫z·ρ² dz / ∫ρ² dz'],
+  ['shell','蛋壳曲面质心（薄壳）','∫z·ρ·√(1+ρ′²) dz / ∫ρ·√(1+ρ′²) dz'],
+  ['equator','最宽截面（赤道）圆心','z(ρ = ρmax)（黄金分割细化）'],
+  ['sphere','外接球心（过尖端与赤道缘）','(1 − z_e² − ρmax²) / (2(1 − z_e))　（半长归一）'],
+  ['inball','最大内切球心','argmax_s min_z √((z−s)² + ρ²)'],
+  ['geom','几何体质心（贴片顶点均值）','mean(z_vertex)；上下对称时恒为 0'],
+  ['mid','两端中点','z = 0（不校准）']
+];
+function drawCalib(){
+  var tb=document.getElementById('tblCalib'); if(!tb || !V6.eggs) return;
+  var e=V6.eggs, open=!V6.sol.closed, cal={};
+  ORDER.forEach(function(id){ cal[id]=(id==='abcz'&&open)?null:calibZn(e[id]); });
+  V6.calib=cal;
+  function sv(v){ if(v==null) return '—'; var x=v*CAL_C; var t=(Math.abs(x)<0.0005?0:x); return (x<0?'−':'+')+Math.abs(t).toFixed(4); }
+  var h='<tr><th style="text-align:left;padding-left:14px;white-space:nowrap">方式</th><th style="text-align:left">定义 / 公式（半长归一）</th>';
+  ORDER.forEach(function(id){ h+='<th style="color:'+META[id].col+';white-space:nowrap">'+META[id].short+'</th>'; });
+  h+='</tr>';
+  MODES.forEach(function(md){
+    h+='<tr><td style="font-weight:600;padding-left:14px;white-space:nowrap">'+md[1]+'</td><td style="font-size:11.5px">'+md[2]+'</td>';
+    ORDER.forEach(function(id){
+      var c=cal[id]; var v=c?c[md[0]]:null;
+      var cls=(md[0]==='origin' && v!=null)?' class="num hl" style="white-space:nowrap"':' class="num" style="white-space:nowrap"';
+      h+='<td'+cls+'>'+sv(v)+'</td>';
+    });
+    h+='</tr>';
+  });
+  tb.innerHTML=h; tb.style.fontSize='12px';
+  if(tb.parentNode) tb.parentNode.style.overflowX='auto';
+  var note=document.getElementById('calibNote');
+  if(note){
+    var cs=cal.sch, txt='z<sub>sh</sub> 为把该参考点平移到原点 O 所需的整体平移（z ← z − z<sub>sh</sub>：z<sub>sh</sub>&gt;0 ⇒ 蛋整体下移，z<sub>sh</sub>&lt;0 ⇒ 上移）；单位 m，按蛋形页默认 c = 1.35 m、A = 1 缩放（z<sub>sh</sub> = 1.35 × 归一化值）。校准只做整体平移、不改蛋形。';
+    if(cs){
+      var zo=cs.origin*CAL_C, ze=cs.equator*CAL_C, gap=ze-zo;
+      txt+=' 舒伯格蛋：白点 O₀ 在 z = '+(zo<0?'−':'+')+Math.abs(zo).toFixed(4)+' m，最宽截面在 z = '+(ze<0?'−':'+')+Math.abs(ze).toFixed(4)+' m ⇒ O₀ 位于赤道'+(zo<ze?'偏钝端':'偏尖端')+'一侧 '+Math.abs(gap).toFixed(4)+' m（离钝端底 '+Math.abs(zo + CAL_C).toFixed(4)+' m）。';
+    }
+    if(open) txt+=' 隐式蛋当前为开放号角（κ≤1），无闭合蛋体 → 不适用校准，表中记 —。';
+    else txt+=' 隐式蛋的「原式原点」取公式坐标 z=0 截面（κ 变则其归一位移 (0−z_c)/L 随之变）。';
+    note.innerHTML=txt;
+  }
+}
+
+/* ---------- 数值指纹 & 亲缘关系（最近邻 / 最远邻，现场计算） ---------- */
+function drawKin(){
+  var tb=document.getElementById('tblKin'); if(!tb || !V6.eggs) return;
+  var mx=matrixRms(), open=!V6.sol.closed, kin={};
+  var h='<tr><th style="text-align:left;padding-left:14px">蛋体</th><th>ρ<sub>max</sub>/L</th><th>R₊(+z)/L</th><th>R₋(−z)/L</th><th>R₋/R₊</th><th>最近邻</th><th>最近 RMS（L）</th><th>最远邻</th><th>最远 RMS（L）</th></tr>';
+  ORDER.forEach(function(id){
+    var e=V6.eggs[id], isOpen=(id==='abcz'&&open), near=null, far=null;
+    if(!isOpen){
+      ORDER.forEach(function(b){
+        if(b===id || !mx[id][b]) return;
+        var v=mx[id][b].rms;
+        if(!near || v<near.v) near={ id:b, v:v };
+        if(!far || v>far.v) far={ id:b, v:v };
+      });
+    }
+    kin[id]={ near:near, far:far };
+    h+='<tr><th style="text-align:left;padding-left:14px;white-space:nowrap;color:'+META[id].col+'">'+META[id].short+'</th>'+
+      '<td class="num">'+e.rmax.toFixed(5)+'</td>'+
+      '<td class="num">'+(isOpen?'—':e.Rplus.toFixed(5))+'</td>'+
+      '<td class="num">'+(isOpen?'—':e.Rminus.toFixed(5))+'</td>'+
+      '<td class="num">'+(isOpen?'—':(e.Rminus/e.Rplus).toFixed(3))+'</td>'+
+      '<td style="white-space:nowrap;color:'+(near?META[near.id].col:'#999')+'">'+(isOpen?'—（开放号角）':META[near.id].short)+'</td>'+
+      '<td class="num">'+(near?near.v.toFixed(5):'—')+'</td>'+
+      '<td style="white-space:nowrap;color:'+(far?META[far.id].col:'#999')+'">'+(isOpen?'—':META[far.id].short)+'</td>'+
+      '<td class="num">'+(far?far.v.toFixed(5):'—')+'</td></tr>';
+  });
+  tb.innerHTML=h; V6.kin=kin;
+  if(tb.parentNode) tb.parentNode.style.overflowX='auto';
+  var note=document.getElementById('kinNote');
+  if(note){
+    var parts=['舒伯格蛋↔八度蛋 '+V6.schVsOct.rms.toExponential(2)+' L（同一条曲线）'];
+    ORDER.forEach(function(id){ if(kin[id].near) parts.push(META[id].short+' → 最近 '+META[kin[id].near.id].short+' '+kin[id].near.v.toFixed(5)+' / 最远 '+META[kin[id].far.id].short+' '+kin[id].far.v.toFixed(5)); });
+    note.textContent='亲缘关系（按两两 RMS 矩阵逐行取最小 / 最大，随当前参数实时重算）：'+parts.join('；')+'。结论：现 '+ORDER.length+' 个蛋体来自 '+orderAlgCount()+' 条算法——原有三族：偏斜族（2 个形状参数，放开两参数也只贴黄金 0.78%）、双曲面/舒伯格族（黄金蛋、八度蛋、舒伯格蛋，其中舒伯格≡八度）、隐式族（1 个形状参数 κ 扫过：贴黄金 0.36%、贴八度/舒伯格 0.44%）；新收录 4 条经典算法：Hügelschäffer（2 参数，贴黄金 1.00%）、Granville≡蛋圆曲线（2 参数，0.93%）、Yamamoto（固定形状，0.89%）、Moss\'s egg（四段圆弧，6.98%）。'+(open?' 当前隐式蛋为开放号角，不参与闭合蛋亲缘比较。':'');
+  }
+}
+
+/* ---------- 读数 / 结论 / HUD ---------- */
+function fmt(v, n){ return (v<0?'−':'')+Math.abs(v).toFixed(n); }
+function row(name, val, cls){ return '<div class="row '+(cls||'')+'"><span>'+name+'</span><span>'+val+'</span></div>'; }
+function updateReadout(){
+  var sol=V6.sol, cur=V6.cur, ri=refInfo(), res=V6.res, e=V6.eggs;
+  var rmax=cur.rmax;
+  var ratio=sol.Rblunt/Math.max(1e-9, sol.Rtip);
+  var h='';
+  h+=row('κ = c / c_crit', sol.kappa.toFixed(6), sol.closed?'ok':'hi');
+  h+=row('c_crit = e²(ln b)²/4', sol.ccrit.toFixed(6));
+  h+=row('状态', sol.closed?'封闭蛋（r₁ 尖端朝 +z）':'开放号角（κ ≤ 1，无闭合支）', sol.closed?'ok':'hi');
+  h+=row('z* = 2 / ln b', sol.zst.toFixed(5));
+  h+=row('根 r₀（钝端底）', fmt(sol.r0,5));
+  if(sol.closed){
+    h+=row('根 r₁（尖端）', fmt(sol.r1,5));
+    h+=row('根 r₂（号角起点）', fmt(sol.r2,5));
+  }else{
+    h+=row('顶切 z_top = 1.55·z*', fmt(sol.zTop,5));
+  }
+  h+=row('半长 L（公式坐标）', sol.L.toFixed(5));
+  h+=row('ρmax / L（胖瘦）', rmax.toFixed(5));
+  if(sol.closed){
+    h+=row('R尖 / L', sol.Rtip.toFixed(5));
+    h+=row('R钝 / L', sol.Rblunt.toFixed(5));
+    h+=row('曲率半径比 R钝 / R尖', ratio.toFixed(3));
+  }else{
+    h+=row('R钝（底）/ L', sol.Rblunt.toFixed(5));
+    h+=row('R尖 / 曲率比', '—（开放号角无尖端）');
+  }
+  h+=row('对照基准', ri.name+'（ρmax/L='+ri.rmax.toFixed(5)+(ri.ratio!=null?'，R钝/R尖='+ri.ratio.toFixed(3):(ri.open?'，开放无尖端':'，照片轮廓无解析曲率'))+'）');
+  h+=row('残差 RMS / L', res.rms.toFixed(5)+'（'+(100*res.rms/Math.max(1e-9,ri.rmax)).toFixed(2)+'% ρmax）', ri.rmax>0 && 100*res.rms/ri.rmax<0.6?'ok':'');
+  h+=row('最大 |Δρ| / L', res.max.toFixed(5)+'（'+(100*res.max/Math.max(1e-9,ri.rmax)).toFixed(2)+'% ρmax）');
+  h+=row('舒伯格蛋 vs 八度蛋 RMS', V6.schVsOct.rms.toExponential(2)+' L（同一条蛋）');
+  h+=row('偏斜卵形（k='+V6.P.kSk.toFixed(3)+', A/c='+V6.P.qSk.toFixed(3)+'）', 'ρmax/L='+e.skew.rmax.toFixed(5)+'，R钝/R尖='+(e.skew.Rminus/e.skew.Rplus).toFixed(3));
+  h+=row('对比集（'+selectedIds().length+' 个）', selectedIds().map(function(id){ return META[id].short; }).join(' / '));
+  var ro=document.getElementById('ro6'); if(ro) ro.innerHTML=h;
+
+  var rn=document.getElementById('refNote');
+  if(rn){
+    var e73=V6.extraRefs && V6.extraRefs.sch73, eo=V6.extraRefs && V6.extraRefs.schOpen;
+    if(V6.P.ref==='sch73') rn.innerHTML='<b>老师指定参数 b=7/3, k=2/3, m=2/3 现场验算：</b>b²−4k = 49/9−8/3 = +2.7778 &gt; 0，根号恒实，<b>仍闭合</b>（ρmax/L='+e73.rmax.toFixed(5)+'，R钝/R尖='+(e73.Rblunt/e73.Rtip).toFixed(3)+'，接近对称圆胖蛋，非开放号角）。';
+    else if(V6.P.ref==='schOpen') rn.innerHTML='<b>同族真正开放支（b=7/3, tanα=k=3/2）：</b>b²−4k = 49/9−6 = −0.5556 &lt; 0，ρ(z) 无零点、向极点 z=b/sinα='+eo.pole.toFixed(4)+' 发散；从底尖 z='+eo.zb.toFixed(4)+' 截到 ρ/L='+eo.cap.toFixed(2)+'（腰 '+eo.waist.toFixed(3)+'），形状接近「开放号角（κ&lt;1）」。';
+    else rn.textContent='对照基准决定 ③ 残差曲线与 RMS 对象；两枚舒伯格变体可直接检验「b=7/3、k=2/3 会不会开放」。';
+  }
+  var vd=document.getElementById('verdict6');
+  if(vd){
+    if(sol.closed){
+      vd.className='verdict '+(res.rms/ri.rmax<0.01?'ell':'par');
+      vd.innerHTML='<div class="t '+(res.rms/ri.rmax<0.01?'ell':'par')+'">封闭蛋 · κ = '+sol.kappa.toFixed(4)+' &gt; 1</div>'+
+        '与「'+ri.name+'」逐点残差 RMS <b>'+(100*res.rms/ri.rmax).toFixed(2)+'% ρ<sub>max</sub></b>（最大 '+(100*res.max/ri.rmax).toFixed(2)+'%），胖瘦 ρ<sub>max</sub>/L = '+rmax.toFixed(5)+'（基准 '+ri.rmax.toFixed(5)+'）；曲率半径比 R<sub>钝</sub>/R<sub>尖</sub> = '+ratio.toFixed(3)+
+        '，基准「'+ri.name+'」为 '+(ri.ratio!=null?ri.ratio.toFixed(3):'—（开放）')+'。'+(ri.open?' 当前基准为开放轮廓，残差只作体部形状参考，不作闭合蛋 RMS 判据。':'');
+    }else{
+      vd.className='verdict hyp';
+      vd.innerHTML='<div class="t hyp">开放号角 · κ = '+sol.kappa.toFixed(4)+' ≤ 1</div>'+
+        'c = '+sol.c.toFixed(4)+' 未超过 c<sub>crit</sub> = '+sol.ccrit.toFixed(4)+'：方程没有闭合蛋体，只剩底 r₀='+fmt(sol.r0,4)+'、颈 z*='+sol.zst.toFixed(4)+'、向上喇叭口的开放号角（图中截断于 z_top='+sol.zTop.toFixed(4)+'）。此时「残差」只是形状参考，蛋形对照不再适用，表 ④⑥ 中隐式蛋记 —。';
+    }
+  }
+  updateAutoFitNote();
+}
+
+function updateHud(){
+  var el=document.getElementById('hud6'); if(!el || !V6.eggs) return;
+  var ids=selectedIds(), sol=V6.sol;
+  if(!ids.length){ el.innerHTML='对比集为空：请在右侧「对比集」勾选至少一个蛋体'; return; }
+  var parts=ids.map(function(id){
+    var e=V6.eggs[id], t=META[id].short+' ρ<sub>max</sub>/L='+e.rmax.toFixed(4);
+    if(id==='abcz') t+='（κ='+sol.kappa.toFixed(4)+(sol.closed?' 封闭蛋':' 开放号角')+'）';
+    return t;
+  });
+  el.innerHTML='<b>并排（左→右）</b>　'+parts.join('　｜　')+'<br>半长归一 L=1 · 左键拖动旋转 / 滚轮缩放 · 右侧「对比集」可增删蛋体';
+}
+
+function updateStatic(){
+  var a=document.getElementById('numSchOct'), b=document.getElementById('numSchOct2'), c=document.getElementById('numSkewBest');
+  var s=V6.schVsOct.rms;
+  if(a) a.textContent=s.toExponential(1)+' L';
+  if(b) b.textContent=s.toExponential(2)+' L';
+  if(c && V6.matrix){
+    var mn=null; ['gold','oct','sch','abcz'].forEach(function(id){ var v=V6.matrix.skew[id]; if(v && (mn==null || v.rms<mn)) mn=v.rms; });
+    if(mn!=null) c.textContent=mn.toFixed(4);
+  }
+}
+
+/* ---------- 3D 多蛋并排 ---------- */
+function latheObj(samples, colHex, wireCol){
+  var n=samples.r.length, M=73, pts=[], i;
+  for(i=0;i<M;i++){
+    var t=i/(M-1), idx=t*(n-1), i0=Math.floor(idx), f=idx-i0, i1=Math.min(n-1,i0+1);
+    var r=samples.r[i0]*(1-f)+samples.r[i1]*f;
+    if(r<1e-4) r=1e-4;
+    pts.push(new THREE.Vector2(r, -1+2*t));
+  }
+  var geo=new THREE.LatheGeometry(pts, 72);
+  var mat=new THREE.MeshPhongMaterial({ color:colHex, transparent:true, opacity:0.5, side:THREE.DoubleSide, shininess:70, specular:0x444444, depthWrite:false });
+  var mesh=new THREE.Mesh(geo, mat);
+  function radAt(zn){ var idx=(zn+1)/2*(n-1), i0=Math.max(0,Math.min(n-2,Math.floor(idx))), f=idx-i0; return samples.r[i0]*(1-f)+samples.r[i0+1]*f; }
+  var seg=[], k, j, th, a0, a1;
+  for(k=1;k<=11;k++){
+    var zn=-1+2*k/12, rr=radAt(zn); if(rr<0.03) continue;
+    for(j=0;j<56;j++){ a0=j/56*2*Math.PI; a1=(j+1)/56*2*Math.PI;
+      seg.push(new THREE.Vector3(rr*Math.cos(a0), zn, rr*Math.sin(a0)), new THREE.Vector3(rr*Math.cos(a1), zn, rr*Math.sin(a1))); }
+  }
+  for(j=0;j<12;j++){
+    th=j/12*2*Math.PI; var c=Math.cos(th), s=Math.sin(th);
+    for(k=0;k<44;k++){ var z0=-1+2*k/44, z1=-1+2*(k+1)/44, r0=radAt(z0), r1=radAt(z1);
+      seg.push(new THREE.Vector3(r0*c, z0, r0*s), new THREE.Vector3(r1*c, z1, r1*s)); }
+  }
+  var lg=new THREE.BufferGeometry().setFromPoints(seg);
+  var lines=new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color:wireCol, transparent:true, opacity:0.32 }));
+  mesh.add(lines);
+  return mesh;
+}
+
+function init3D(){
+  var stage=document.getElementById('stage6'); if(!stage || typeof THREE==='undefined') return;
+  var S=makeStage(stage, document.getElementById('hud6'));
+  if(!S) return;
+  V6.S=S;
+  S.camera.position.set(0, 1.45, 6.9);
+  V6.camZ=6.9;
+  if(S.controls){ S.controls.target.set(0, 0, 0); S.controls.update(); }
+  var ag=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,-1.28,0), new THREE.Vector3(0,1.28,0)]);
+  S.scene.add(new THREE.Line(ag, new THREE.LineBasicMaterial({ color:0x9aa7bb, transparent:true, opacity:0.45 })));
+  V6.grp=new THREE.Group(); S.scene.add(V6.grp);
+}
+
+function disposeTree(o){
+  if(!o) return;
+  if(o.children) for(var i=o.children.length-1;i>=0;i--) disposeTree(o.children[i]);
+  if(o.geometry) o.geometry.dispose();
+  if(o.material){ if(o.material.map) o.material.map.dispose(); o.material.dispose(); }
+}
+
+function update3D(){
+  if(!V6.S || !V6.grp || !V6.eggs) return;
+  var grp=V6.grp;
+  while(grp.children.length){ var c=grp.children.pop(); disposeTree(c); }
+  var ids=selectedIds(), n=ids.length, SP=1.6, k;
+  for(k=0;k<n;k++){
+    var id=ids[k], e=V6.eggs[id], m=META[id];
+    var mesh=latheObj(e, m.hex, m.wire);
+    mesh.position.x=(k-(n-1)/2)*SP;
+    grp.add(mesh);
+  }
+  /* 相机按蛋数与舞台宽高比自适应：只增不减，不干扰用户滚轮缩放（need 不变则不动相机） */
+  var st=document.getElementById('stage6'), asp=1.9;
+  if(st){ var w=st.clientWidth, h=st.clientHeight; if(w>10 && h>10) asp=w/h; }
+  var cam=V6.S.camera, fov=(cam && cam.fov)?cam.fov:45;
+  var tanH=Math.tan(fov*Math.PI/360), off=(n-1)*SP/2;
+  var need=Math.max(6.9, (off+1.15)/(tanH*asp*0.9));
+  if(V6.camZ==null || Math.abs(need-V6.camZ)>0.08){
+    V6.camZ=need;
+    cam.position.set(0, 1.45, need);
+    if(V6.S.controls){ V6.S.controls.target.set(0, 0, 0); V6.S.controls.update(); }
+  }
+}
+
+/* ---------- 控件 ---------- */
+function syncUI(){
+  var P=V6.P, bp=document.getElementById('abpBtns');
+  [['a','s6a','v6a'],['b','s6b','v6b'],['c','s6c','v6c']].forEach(function(t){
+    var el=document.getElementById(t[1]); if(el && document.activeElement!==el) el.value=P[t[0]];
+    var lb=document.getElementById(t[2]); if(lb) lb.textContent=Number(P[t[0]]).toFixed(4);
+  });
+  var sk=document.getElementById('s6sk'), sq=document.getElementById('s6sq');
+  if(sk && document.activeElement!==sk) sk.value=P.kSk;
+  if(sq && document.activeElement!==sq) sq.value=P.qSk;
+  var lk=document.getElementById('v6sk'), lq=document.getElementById('v6sq');
+  if(lk) lk.textContent=Number(P.kSk).toFixed(3);
+  if(lq) lq.textContent=Number(P.qSk).toFixed(4);
+  var curPreset='';
+  Object.keys(PRESETS).forEach(function(k){ var q=PRESETS[k];
+    if(Math.abs(q.a-P.a)<1.5e-3 && Math.abs(q.b-P.b)<1.5e-3 && Math.abs(q.c-P.c)<1.5e-3) curPreset=k; });
+  if(bp) [].forEach.call(bp.querySelectorAll('button'), function(b){ b.classList.toggle('on', b.getAttribute('data-p')===curPreset); });
+  var rb=document.getElementById('refBtns');
+  if(rb) [].forEach.call(rb.querySelectorAll('button'), function(b){ b.classList.toggle('on', b.getAttribute('data-r')===P.ref); });
+  var es=document.getElementById('eggSel');
+  if(es) [].forEach.call(es.querySelectorAll('button'), function(b){ b.classList.toggle('on', !!V6.sel[b.getAttribute('data-e')]); });
+  var sp=document.getElementById('skewPre');
+  if(sp){
+    var curSk='';
+    Object.keys(SKEW_PRESETS).forEach(function(k){ var q=SKEW_PRESETS[k];
+      if(Math.abs(q.k-P.kSk)<2e-3 && Math.abs(q.q-P.qSk)<1.2e-3) curSk=k; });
+    [].forEach.call(sp.querySelectorAll('button'), function(b){ b.classList.toggle('on', b.getAttribute('data-s')===curSk); });
+  }
+}
+
+function bindUI(){
+  var bp=document.getElementById('abpBtns');
+  if(bp) bp.addEventListener('click', function(e){
+    var b=e.target.closest && e.target.closest('button[data-p]'); if(!b) return;
+    var q=PRESETS[b.getAttribute('data-p')]; if(!q) return;
+    V6.P.a=q.a; V6.P.b=q.b; V6.P.c=q.c; FIT.last=null; refreshAll();
+  });
+  ['a','b','c'].forEach(function(k){
+    var el=document.getElementById('s6'+k);
+    if(el) el.addEventListener('input', function(){ V6.P[k]=parseFloat(el.value); FIT.last=null; refreshAll(); });
+  });
+  var sk=document.getElementById('s6sk');
+  if(sk) sk.addEventListener('input', function(){ V6.P.kSk=parseFloat(sk.value); FIT.last=null; refreshAll(); });
+  var sq=document.getElementById('s6sq');
+  if(sq) sq.addEventListener('input', function(){ V6.P.qSk=parseFloat(sq.value); FIT.last=null; refreshAll(); });
+  var rb=document.getElementById('refBtns');
+  if(rb) rb.addEventListener('click', function(e){
+    var b=e.target.closest && e.target.closest('button[data-r]'); if(!b) return;
+    V6.P.ref=b.getAttribute('data-r');
+    if(V6.P.ref==='photo') ensurePhotoRef();
+    FIT.last=null;
+    refreshAll();
+    if(FIT.auto && !(V6.P.ref==='photo' && !photoCurve())){ autoAlignToRef(); refreshAll(); }
+  });
+  var af=document.getElementById('autoFitBtn');
+  if(af) af.addEventListener('click', function(){
+    if(V6.P.ref==='photo' && !photoCurve()){ ensurePhotoRef(); return; }
+    refreshAll(); autoAlignToRef(); refreshAll();
+  });
+  var ao=document.getElementById('autoFitOn');
+  if(ao){ FIT.auto=!!ao.checked; ao.addEventListener('change', function(){ FIT.auto=!!ao.checked; }); }
+  var es=document.getElementById('eggSel');
+  if(es) es.addEventListener('click', function(e){
+    var b=e.target.closest && e.target.closest('button[data-e]'); if(!b) return;
+    var id=b.getAttribute('data-e');
+    if(V6.sel[id] && selectedIds().length<=1) return;   /* 至少保留一个 */
+    V6.sel[id]=!V6.sel[id]; refreshAll();
+  });
+  var sp=document.getElementById('skewPre');
+  if(sp) sp.addEventListener('click', function(e){
+    var b=e.target.closest && e.target.closest('button[data-s]'); if(!b) return;
+    var q=SKEW_PRESETS[b.getAttribute('data-s')]; if(!q) return;
+    V6.P.kSk=q.k; V6.P.qSk=q.q; FIT.last=null; refreshAll();
+  });
+  var tabs=document.getElementById('tabs');
+  if(tabs) tabs.addEventListener('click', function(e){
+    var b=e.target.closest && e.target.closest('button[data-v="v6"]');
+    if(b){ setTimeout(function(){ if(V6.S) V6.S.resize(); refreshAll(); }, 40); }
+  });
+}
+
+/* ---------- 对外探针（QA 用） ---------- */
+V6.probe=function(){
+  var out={ a:V6.P.a, b:V6.P.b, c:V6.P.c, ref:V6.P.ref, kSk:V6.P.kSk, qSk:V6.P.qSk };
+  out.sel={}; ORDER.forEach(function(id){ out.sel[id]=!!V6.sel[id]; });
+  if(V6.sol){
+    var s=V6.sol; out.kappa=s.kappa; out.ccrit=s.ccrit; out.closed=s.closed; out.r0=s.r0; out.r1=s.r1; out.r2=s.r2;
+    out.zst=s.zst; out.L=s.L; out.Rtip=s.Rtip; out.Rblunt=s.Rblunt; out.rhoMax=0;
+    for(var i=0;i<V6.cur.r.length;i++) if(V6.cur.r[i]>out.rhoMax) out.rhoMax=V6.cur.r[i];
+    out.res=V6.res?V6.res.rms:null; out.resMax=V6.res?V6.res.max:null;
+    out.schVsOct=V6.schVsOct?V6.schVsOct.rms:null;
+    out.RtipSch=V6.sch.Rtip; out.RbluntSch=V6.sch.Rblunt;
+  }
+  if(V6.eggs){
+    out.eggs={};
+    ORDER.forEach(function(id){ var e=V6.eggs[id];
+      out.eggs[id]={ rmax:e.rmax, Rplus:e.Rplus, Rminus:e.Rminus, ratio:e.Rminus/Math.max(1e-9,e.Rplus), originZn:e.originZn }; });
+  }
+  if(V6.matrix){
+    out.matrix={};
+    ORDER.forEach(function(a){ out.matrix[a]={}; ORDER.forEach(function(b){ var v=V6.matrix[a][b]; out.matrix[a][b]=v?v.rms:null; }); });
+  }
+  if(V6.calib){
+    out.calib={};
+    ORDER.forEach(function(id){ var c=V6.calib[id]; if(!c){ out.calib[id]=null; return; }
+      var o={}; MODES.forEach(function(m){ o[m[0]]=c[m[0]]; }); out.calib[id]=o; });
+  }
+  if(V6.extraRefs){
+    out.refExtra={};
+    Object.keys(V6.extraRefs).forEach(function(id){ var e=V6.extraRefs[id];
+      if(!e){ out.refExtra[id]=null; return; }
+      out.refExtra[id]={ rmax:e.rmax, closed:!e.open, open:!!e.open, b:e.b, k:e.k,
+        Rtip:e.Rtip, Rblunt:e.Rblunt, ratio:(e.Rtip&&e.Rblunt)?e.Rblunt/e.Rtip:null,
+        waist:e.waist||null, zb:e.zb||null, zt:e.zt||null, pole:e.pole||null, cap:e.cap||null };
+    });
+    var q=V6.extraRefs[V6.P.ref]||V6.eggs[V6.P.ref]; out.refInfo=q?{ name:(META[V6.P.ref]||{short:V6.P.ref}).short, rmax:q.rmax, open:!!q.open }:null;
+  }
+  out.curves={ sch: !!(V6.sch&&V6.sch.r.length>100), gold: !!(V6.gold&&V6.gold.r.length>100), oct: !!(V6.oct&&V6.oct.r.length>100),
+               skew: !!(V6.eggs&&V6.eggs.skew.r.length>100), hugel: !!(V6.eggs&&V6.eggs.hugel&&V6.eggs.hugel.r.length>100), gran: !!(V6.eggs&&V6.eggs.gran&&V6.eggs.gran.r.length>100), yam: !!(V6.eggs&&V6.eggs.yam&&V6.eggs.yam.r.length>100), moss: !!(V6.eggs&&V6.eggs.moss&&V6.eggs.moss.r.length>100) };
+  out.algCount=orderAlgCount(); out.eggCount=ORDER.length;
+  out.three=!!V6.S; out.meshes=V6.grp?V6.grp.children.length:0;
+  out.tables={ matrix:!!document.getElementById('tblMatrix') && document.getElementById('tblMatrix').rows.length, spec:!!document.getElementById('tblSpec') && document.getElementById('tblSpec').rows.length,
+               calib:!!document.getElementById('tblCalib') && document.getElementById('tblCalib').rows.length, kin:!!document.getElementById('tblKin') && document.getElementById('tblKin').rows.length };
+  if(V6.kin){ out.kin={}; ORDER.forEach(function(id){ var k=V6.kin[id]; out.kin[id]=k.near?{ near:k.near.id, nearRms:k.near.v, far:k.far.id, farRms:k.far.v }:null; }); }
+  out.fatalShown=document.getElementById('fatal').style.display==='block';
+  out.fitAuto=FIT.auto;
+  out.fit=FIT.last?{ ref:FIT.last.ref, skew:FIT.last.skew, abcz:FIT.last.abcz, hugel:FIT.last.hugel, gran:FIT.last.gran, skewSkip:FIT.last.skewSkip, closedSkip:FIT.last.closedSkip||'' }:null;
+  out.fitParams={ hugel:{ b:CUR_P.hugel.b, w:CUR_P.hugel.w }, gran:{ q:CUR_P.gran.q, k:CUR_P.gran.k } };
+  (function(){ var c=V6.extraRefs&&V6.extraRefs.photo; out.photo=c?{ rmax:c.rmax, n:c.n, tipUp:c.tipUp, open:false }:null; })();
+  out.axis={ prof:V6.axProf||null, branch:V6.axBranch||null };
+  out.autoFitNote=document.getElementById('autoFitNote')?document.getElementById('autoFitNote').textContent:'';
+  return out;
+};
+
+function init(){
+  if(V6.inited) return; V6.inited=true;
+  V6.sch=schSamples(NS); V6.gold=hypeSamples(GOLD, NS); V6.oct=hypeSamples(OCT, NS);
+  V6.schVsOct=rmsMax(V6.sch.r, V6.oct.r);
+  init3D();
+  bindUI();
+  refreshAll();
+  if(FIT.auto && V6.P.ref!=='photo' && !(V6.P.ref==='photo' && !photoCurve())){ autoAlignToRef(); refreshAll(); }
+  (function loop(){
+    requestAnimationFrame(loop);
+    if(!V6.S) return;
+    var sec=document.getElementById('v6');
+    if(!sec || !sec.classList.contains('on')) return;
+    try{ V6.S.render(); }catch(e){}
+  })();
+}
+
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
 </script>
 </body>
 </html>

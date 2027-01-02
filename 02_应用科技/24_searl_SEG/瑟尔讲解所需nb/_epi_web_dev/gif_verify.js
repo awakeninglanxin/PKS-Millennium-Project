@@ -127,7 +127,12 @@ for (const f of files) {
   const nwMin = Math.min.apply(null, nonWhite), nwMax = Math.max.apply(null, nonWhite);
   const okStruct = g.lct === 0 && g.transp === 0 && g.loop === 0 && g.gctSize <= 256;
   const okContent = nwMin > 0.005 && nwMax < 0.98;
-  const okMove = maxDiff > 0.01;
+  /* 「有没有在动」用**绝对像素数**判：帧间差异 ≥ 500 px（约 0.06% of 900×900）。
+     ★ 2026-12-29：默认 n 改 12 后，③面板C 的视窗随 (n+4)r 放大到 ±8，
+       运动的动圆（半径 2r=1）只占画面 ~0.4%，按旧的「比例 > 1%」会误判成没在动，
+       但 3240 px 实际在变（动圆在转）—— 比例阈值跟视窗缩放耦合，是坏判据。 */
+  const changedPx = Math.round(maxDiff * g.W * g.H);
+  const okMove = changedPx >= 500;
   const okSize = buf.length < 5 * 1024 * 1024;
   const ok = okStruct && okContent && okMove && okSize;
   if (!ok) bad++;
@@ -140,6 +145,7 @@ for (const f of files) {
     '    ' + (buf.length / 1048576).toFixed(2) + ' MB   ' +
     '非白像素 ' + (nwMin * 100).toFixed(1) + '%~' + (nwMax * 100).toFixed(1) + '%   ' +
     '与首帧差异 ' + (minDiff * 100).toFixed(1) + '%~' + (maxDiff * 100).toFixed(1) + '%' +
+    ' (' + changedPx + ' px 在变)' +
     '   首帧色数 ' + (function () { const s = new Set(); for (let i = 0; i < f0.idx.length; i++) s.add(f0.idx[i]); return s.size; })());
 }
 console.log('\n' + (bad ? '✗ ' + bad + ' 个不合格' : '全部 ' + files.length + ' 个通过 ✓'));

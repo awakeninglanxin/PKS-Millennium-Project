@@ -1,0 +1,7 @@
+FILE: 量子跳跃五行QuantumOctahedralFractalViaRandomSpinStateJumps-source.nb
+
+INIT: ({f[ Pattern[k, Blank[]], Pattern[x, Blank[]]] := Module[{r, v, p}, r = RandomInteger[{1, 6}]; v = k Part[V, r]; p = (( 1 - k^2) x + ( 2 (1 + Dot[v, x])) v)/( 1 + k^2 + 2 Dot[v, x]); p = p/Norm[p]], V = {{-1, 0, 0}, {0, 1, 0}, {0, 0, -1}, {0, 0, 1}, {0, -1, 0}, {1, 0, 0}}, x0 = {0.2225884055584579, 0.0925082897601432, 0.970513584673907}}; Typeset`initDone = True); ReleaseHold[{{ HoldComplete[V = {{-1, 0, 0}, {0, 1, 0}, {0, 0, -1}, {0, 0, 1}, {0, -1, 0}, {1, 0, 0}}; Null], HoldComplete[Null], HoldComplete[f[ Pattern[k, Blank[]], Pattern[x, Blank[]]] := Module[{r, v, p}, r = RandomInteger[{1, 6}]; v = k Part[V, r]; p = (( 1 - k^2) x + 2 (1 + Dot[v, x]) v)/( 1 + k^2 + 2 Dot[v, x]); p = p/Norm[p]]; Null], HoldComplete[Null], HoldComplete[x0 = {0.2225884055584579, 0.0925082897601432, 0.970513584673907}; Null]}}]; Typeset`initDone = True
+
+CONTROLS: CTRL k init=0.7 "sharpness of spin direction" range=[0.5,0.9]
+
+BODY: ListPlot[ Map[Take[#, 2]& , NestList[f[k, #]& , x0, 10000]], PlotStyle -> { PointSize[0.005], Orange}, AspectRatio -> Automatic, Background -> Black, PlotRange -> {{-1, 1}, {-1, 1}}, ImageSize -> 1.15 {400, 400}]

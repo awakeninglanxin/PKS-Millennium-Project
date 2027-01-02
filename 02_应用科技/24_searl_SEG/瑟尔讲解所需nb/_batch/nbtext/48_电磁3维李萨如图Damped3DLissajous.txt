@@ -1,0 +1,1665 @@
+(* Content-type: application/mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Mathematica 6.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       145,          7]
+NotebookDataLength[     75966,       1629]
+NotebookOptionsPosition[     72118,       1512]
+NotebookOutlinePosition[     73719,       1562]
+CellTagsIndexPosition[     73391,       1550]
+WindowFrame->Normal
+ContainsDynamic->True *)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["Damped 3D Lissajous Figures", "DemoTitle",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.41122091221875*^9, 3.411220923859375*^9}, {
+   3.411249772597562*^9, 3.411249783269642*^9}}],
+
+Cell["", "InitializationSection"],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateSection"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"Manipulate", "[", "
+", 
+  RowBox[{
+   RowBox[{
+   "ParametricPlot3D", "
+", "[", "
+", 
+    RowBox[{
+     RowBox[{"0.008", "t", 
+      RowBox[{"{", " ", 
+       RowBox[{
+        RowBox[{"a", " ", 
+         RowBox[{"Sin", "[", 
+          RowBox[{
+           RowBox[{"\[Alpha]", "  ", "t"}], "+", "\[Phi]"}], "]"}]}], ",", 
+        " ", 
+        RowBox[{"b", "  ", 
+         RowBox[{"Sin", "[", 
+          RowBox[{
+           RowBox[{"\[Beta]", " ", "t"}], "+", "\[Psi]"}], "]"}]}], ",", 
+        RowBox[{"c", "  ", 
+         RowBox[{"Sin", "[", 
+          RowBox[{
+           RowBox[{"\[Gamma]", " ", "t"}], "+", "\[Chi]"}], "]"}]}]}], 
+       "}"}]}], ",", 
+     RowBox[{"{", 
+      RowBox[{"t", ",", 
+       RowBox[{
+        RowBox[{"Min", "[", 
+         RowBox[{"tmin", ",", "tmax"}], "]"}], "-", "1"}], ",", 
+       RowBox[{"Max", "[", 
+        RowBox[{"tmin", ",", "tmax"}], "]"}]}], "}"}], ",", 
+     "
+", 
+     RowBox[{"Axes", "\[Rule]", "None"}], ",", 
+     RowBox[{"Boxed", "\[Rule]", "bx"}], ",", 
+     RowBox[{"PlotRange", "\[Rule]", 
+      RowBox[{"pr", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"-", "1"}], ",", "1"}], "}"}]}]}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"400", ",", "400"}], "}"}]}], ",", "
+", 
+     RowBox[{"SphericalRegion", "\[Rule]", "True"}], ",", 
+     RowBox[{"PerformanceGoal", "\[Rule]", "\"\<Quality\>\""}]}], 
+    "
+", "]"}], ",", "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "tmin", ",", "1", ",", "\"\<\!\(\*SubscriptBox[\(t\), \(min\)]\)\>\""}],
+       "}"}], ",", "1", ",", "480", ",", "1", ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "tmax", ",", "270", ",", 
+       "\"\<\!\(\*SubscriptBox[\(t\), \(max\)]\)\>\""}], "}"}], ",", "1.1", 
+     ",", "500", ",", "1", ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}], ",", 
+   "
+", "Delimiter", ",", "
+", 
+   RowBox[{"Style", "[", 
+    RowBox[{"\"\<x\>\"", ",", "Bold"}], "]"}], ",", "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"a", ",", "2", ",", "\"\<amplitude a\>\""}], "}"}], ",", "0.5", 
+     ",", "2", ",", ".01", ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"\[Alpha]", ",", "1.96", ",", "\"\<frequency \[Alpha]\>\""}], 
+      "}"}], ",", "1", ",", "3", ",", ".01", ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"\[Phi]", ",", "0", ",", "\"\<phase \[Phi]\>\""}], "}"}], ",", 
+     "0", ",", 
+     RowBox[{"2", "Pi"}], ",", ".01", ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}], ",", 
+   "
+", "Delimiter", ",", "
+", 
+   RowBox[{"Style", "[", 
+    RowBox[{"\"\<y\>\"", ",", "Bold"}], "]"}], ",", "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"b", ",", "1.46", ",", "\"\<amplitude b\>\""}], "}"}], ",", 
+     "0.5", ",", "2", ",", ".01", ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"\[Beta]", ",", "1.95", ",", "\"\<frequency \[Beta]\>\""}], 
+      "}"}], ",", "1", ",", "3", ",", ".01", ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"\[Psi]", ",", "1.5", ",", "\"\<phase \[Psi]\>\""}], "}"}], ",",
+      "0", ",", 
+     RowBox[{"2", "Pi"}], ",", ".01", ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}], ",", 
+   "
+", "Delimiter", ",", "
+", 
+   RowBox[{"Style", "[", 
+    RowBox[{"\"\<z\>\"", ",", "Bold"}], "]"}], ",", "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"c", ",", "1.75", ",", "\"\<amplitude c\>\""}], "}"}], ",", 
+     "0.5", ",", "2", ",", ".01", ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"\[Gamma]", ",", "2", ",", "\"\<frequency \[Gamma]\>\""}], 
+      "}"}], ",", "1", ",", "3", ",", ".01", ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"\[Chi]", ",", "0", ",", "\"\<phase \[Chi]\>\""}], "}"}], ",", 
+     "0", ",", 
+     RowBox[{"2", "Pi"}], ",", ".01", ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}], ",", 
+   "
+", "Delimiter", ",", "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"pr", ",", "4.2", ",", "\"\<range\>\""}], "}"}], ",", "0.2", 
+     ",", "8", ",", ".01", ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"bx", ",", "True", ",", "\"\<show box\>\""}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"True", ",", "False"}], "}"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"ControlPlacement", "\[Rule]", "Left"}], ",", 
+   RowBox[{"AutorunSequencing", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{"2", ",", "4", ",", "6", ",", "8"}], "}"}]}]}], " ", 
+  "]"}]], "Input",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.411220949921875*^9, 3.411220955328125*^9}, {
+   3.411221010109375*^9, 3.41122102203125*^9}, {3.4112220519892473`*^9, 
+   3.4112220836298723`*^9}, {3.4112496455435047`*^9, 
+   3.4112497180965157`*^9}, {3.411310902949664*^9, 3.4113109077308836`*^9}}],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`a$$ = 2, $CellContext`b$$ = 
+    1.46, $CellContext`bx$$ = True, $CellContext`c$$ = 
+    1.75, $CellContext`pr$$ = 4.2, $CellContext`tmax$$ = 
+    270, $CellContext`tmin$$ = 1, $CellContext`\[Alpha]$$ = 
+    1.96, $CellContext`\[Beta]$$ = 1.95, $CellContext`\[Gamma]$$ = 
+    2, $CellContext`\[Phi]$$ = 0, $CellContext`\[Chi]$$ = 
+    0, $CellContext`\[Psi]$$ = 1.5, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`tmin$$], 1, "\!\(\*SubscriptBox[\(t\), \(min\)]\)"}, 
+      1, 480, 1}, {{
+       Hold[$CellContext`tmax$$], 270, 
+       "\!\(\*SubscriptBox[\(t\), \(max\)]\)"}, 1.1, 500, 1}, {
+      Hold[
+       Style["x", Bold]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`a$$], 2, "amplitude a"}, 0.5, 2, 0.01}, {{
+       Hold[$CellContext`\[Alpha]$$], 1.96, "frequency \[Alpha]"}, 1, 3, 
+      0.01}, {{
+       Hold[$CellContext`\[Phi]$$], 0, "phase \[Phi]"}, 0, 2 Pi, 0.01}, {
+      Hold[
+       Style["y", Bold]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`b$$], 1.46, "amplitude b"}, 0.5, 2, 0.01}, {{
+       Hold[$CellContext`\[Beta]$$], 1.95, "frequency \[Beta]"}, 1, 3, 
+      0.01}, {{
+       Hold[$CellContext`\[Psi]$$], 1.5, "phase \[Psi]"}, 0, 2 Pi, 0.01}, {
+      Hold[
+       Style["z", Bold]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`c$$], 1.75, "amplitude c"}, 0.5, 2, 0.01}, {{
+       Hold[$CellContext`\[Gamma]$$], 2, "frequency \[Gamma]"}, 1, 3, 
+      0.01}, {{
+       Hold[$CellContext`\[Chi]$$], 0, "phase \[Chi]"}, 0, 2 Pi, 0.01}, {{
+       Hold[$CellContext`pr$$], 4.2, "range"}, 0.2, 8, 0.01}, {{
+       Hold[$CellContext`bx$$], True, "show box"}, {True, False}}}, 
+    Typeset`size$$ = {400., {198., 202.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    True, $CellContext`tmin$3969$$ = 0, $CellContext`tmax$3970$$ = 
+    0, $CellContext`a$3971$$ = 0, $CellContext`\[Alpha]$3972$$ = 
+    0, $CellContext`\[Phi]$3973$$ = 0, $CellContext`b$3974$$ = 
+    0, $CellContext`\[Beta]$3975$$ = 0, $CellContext`\[Psi]$3976$$ = 
+    0, $CellContext`c$3977$$ = 0, $CellContext`\[Gamma]$3978$$ = 
+    0, $CellContext`bx$3979$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`a$$ = 2, $CellContext`b$$ = 
+        1.46, $CellContext`bx$$ = True, $CellContext`c$$ = 
+        1.75, $CellContext`pr$$ = 4.2, $CellContext`tmax$$ = 
+        270, $CellContext`tmin$$ = 1, $CellContext`\[Alpha]$$ = 
+        1.96, $CellContext`\[Beta]$$ = 1.95, $CellContext`\[Gamma]$$ = 
+        2, $CellContext`\[Phi]$$ = 0, $CellContext`\[Chi]$$ = 
+        0, $CellContext`\[Psi]$$ = 1.5}, "ControllerVariables" :> {
+        Hold[$CellContext`tmin$$, $CellContext`tmin$3969$$, 0], 
+        Hold[$CellContext`tmax$$, $CellContext`tmax$3970$$, 0], 
+        Hold[$CellContext`a$$, $CellContext`a$3971$$, 0], 
+        Hold[$CellContext`\[Alpha]$$, $CellContext`\[Alpha]$3972$$, 0], 
+        Hold[$CellContext`\[Phi]$$, $CellContext`\[Phi]$3973$$, 0], 
+        Hold[$CellContext`b$$, $CellContext`b$3974$$, 0], 
+        Hold[$CellContext`\[Beta]$$, $CellContext`\[Beta]$3975$$, 0], 
+        Hold[$CellContext`\[Psi]$$, $CellContext`\[Psi]$3976$$, 0], 
+        Hold[$CellContext`c$$, $CellContext`c$3977$$, 0], 
+        Hold[$CellContext`\[Gamma]$$, $CellContext`\[Gamma]$3978$$, 0], 
+        Hold[$CellContext`bx$$, $CellContext`bx$3979$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      ParametricPlot3D[
+       0.008 $CellContext`t {$CellContext`a$$ 
+          
+          Sin[$CellContext`\[Alpha]$$ $CellContext`t + 
+$CellContext`\[Phi]$$], $CellContext`b$$ 
+          Sin[$CellContext`\[Beta]$$ $CellContext`t + $CellContext`\[Psi]$$], 
+$CellContext`c$$ 
+          Sin[$CellContext`\[Gamma]$$ $CellContext`t + 
+$CellContext`\[Chi]$$]}, {$CellContext`t, 
+         Min[$CellContext`tmin$$, $CellContext`tmax$$] - 1, 
+         Max[$CellContext`tmin$$, $CellContext`tmax$$]}, Axes -> None, 
+        Boxed -> $CellContext`bx$$, PlotRange -> $CellContext`pr$$ {-1, 1}, 
+        ImageSize -> {400, 400}, SphericalRegion -> True, PerformanceGoal -> 
+        "Quality"], 
+      "Specifications" :> {{{$CellContext`tmin$$, 1, 
+          "\!\(\*SubscriptBox[\(t\), \(min\)]\)"}, 1, 480, 1, Appearance -> 
+         "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`tmax$$, 270, 
+          "\!\(\*SubscriptBox[\(t\), \(max\)]\)"}, 1.1, 500, 1, Appearance -> 
+         "Labeled", ImageSize -> Tiny}, Delimiter, 
+        Style[
+        "x", Bold], {{$CellContext`a$$, 2, "amplitude a"}, 0.5, 2, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Alpha]$$, 1.96, "frequency \[Alpha]"}, 1, 3, 
+         0.01, Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Phi]$$, 0, "phase \[Phi]"}, 0, 2 Pi, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, Delimiter, 
+        Style[
+        "y", Bold], {{$CellContext`b$$, 1.46, "amplitude b"}, 0.5, 2, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Beta]$$, 1.95, "frequency \[Beta]"}, 1, 3, 
+         0.01, Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Psi]$$, 1.5, "phase \[Psi]"}, 0, 2 Pi, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, Delimiter, 
+        Style[
+        "z", Bold], {{$CellContext`c$$, 1.75, "amplitude c"}, 0.5, 2, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Gamma]$$, 2, "frequency \[Gamma]"}, 1, 3, 
+         0.01, Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Chi]$$, 0, "phase \[Chi]"}, 0, 2 Pi, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, 
+        Delimiter, {{$CellContext`pr$$, 4.2, "range"}, 0.2, 8, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`bx$$, True, "show box"}, {True, False}}}, 
+      "Options" :> {
+       ControlPlacement -> Left, AutorunSequencing -> {2, 4, 6, 8}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{628., {225., 230.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->132452708]
+}, {2}]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateCaptionSection"],
+
+Cell[TextData[{
+ "Damped 3D Lissajous figures are parametric curves using ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"t", "(", 
+    RowBox[{
+     RowBox[{"a", " ", 
+      RowBox[{"sin", "(", 
+       RowBox[{
+        RowBox[{"\[Alpha]", " ", "t"}], "+", "\[Phi]"}], ")"}]}], ",", 
+     RowBox[{"b", " ", 
+      RowBox[{"sin", "(", 
+       RowBox[{
+        RowBox[{"\[Beta]", " ", "t"}], "+", "\[Psi]"}], ")"}]}], ",", 
+     RowBox[{"c", " ", 
+      RowBox[{"sin", "(", 
+       RowBox[{
+        RowBox[{"\[Gamma]", " ", "t"}], "+", "\[Chi]"}], ")"}]}]}], ")"}], 
+   TraditionalForm]], "InlineMath"],
+ ", in contrast to \"normal\" 3D Lissajous figures that use ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"(", 
+    RowBox[{
+     RowBox[{"a", " ", 
+      RowBox[{"sin", "(", 
+       RowBox[{
+        RowBox[{"\[Alpha]", " ", "t"}], "+", "\[Phi]"}], ")"}]}], ",", 
+     RowBox[{"b", " ", 
+      RowBox[{"sin", "(", 
+       RowBox[{
+        RowBox[{"\[Beta]", " ", "t"}], "+", "\[Psi]"}], ")"}]}], ",", 
+     RowBox[{"c", " ", 
+      RowBox[{"sin", "(", 
+       RowBox[{
+        RowBox[{"\[Gamma]", " ", "t"}], "+", "\[Chi]"}], ")"}]}]}], ")"}], 
+   TraditionalForm]], "InlineMath"],
+ "."
+}], "ManipulateCaption",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.411221115046875*^9, 3.411221208421875*^9}, {
+   3.4112221242079973`*^9, 3.4112221744267473`*^9}, {3.4112458553702154`*^9, 
+   3.4112460045841904`*^9}, {3.4112460412861414`*^9, 
+   3.4112460578637357`*^9}, {3.411249809863902*^9, 3.4112498365987906`*^9}, {
+   3.4113108715279903`*^9, 3.411310886871642*^9}}]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ThumbnailSection"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`a$$ = 2, $CellContext`b$$ = 
+    1.46, $CellContext`bx$$ = True, $CellContext`c$$ = 
+    1.75, $CellContext`pr$$ = 4.2, $CellContext`tmax$$ = 
+    270, $CellContext`tmin$$ = 1, $CellContext`\[Alpha]$$ = 
+    1.96, $CellContext`\[Beta]$$ = 1.95, $CellContext`\[Gamma]$$ = 
+    2, $CellContext`\[Phi]$$ = 0, $CellContext`\[Chi]$$ = 
+    0, $CellContext`\[Psi]$$ = 1.5, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`tmin$$], 1, "\!\(\*SubscriptBox[\(t\), \(min\)]\)"}, 
+      1, 480, 1}, {{
+       Hold[$CellContext`tmax$$], 270, 
+       "\!\(\*SubscriptBox[\(t\), \(max\)]\)"}, 1.1, 500, 1}, {
+      Hold[
+       Style["x", Bold]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`a$$], 2, "amplitude a"}, 0.5, 2, 0.01}, {{
+       Hold[$CellContext`\[Alpha]$$], 1.96, "frequency \[Alpha]"}, 1, 3, 
+      0.01}, {{
+       Hold[$CellContext`\[Phi]$$], 0, "phase \[Phi]"}, 0, 2 Pi, 0.01}, {
+      Hold[
+       Style["y", Bold]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`b$$], 1.46, "amplitude b"}, 0.5, 2, 0.01}, {{
+       Hold[$CellContext`\[Beta]$$], 1.95, "frequency \[Beta]"}, 1, 3, 
+      0.01}, {{
+       Hold[$CellContext`\[Psi]$$], 1.5, "phase \[Psi]"}, 0, 2 Pi, 0.01}, {
+      Hold[
+       Style["z", Bold]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`c$$], 1.75, "amplitude c"}, 0.5, 2, 0.01}, {{
+       Hold[$CellContext`\[Gamma]$$], 2, "frequency \[Gamma]"}, 1, 3, 
+      0.01}, {{
+       Hold[$CellContext`\[Chi]$$], 0, "phase \[Chi]"}, 0, 2 Pi, 0.01}, {{
+       Hold[$CellContext`pr$$], 4.2, "range"}, 0.2, 8, 0.01}, {{
+       Hold[$CellContext`bx$$], True, "show box"}, {True, False}}}, 
+    Typeset`size$$ = {400., {198., 202.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    True, $CellContext`tmin$4093$$ = 0, $CellContext`tmax$4094$$ = 
+    0, $CellContext`a$4095$$ = 0, $CellContext`\[Alpha]$4096$$ = 
+    0, $CellContext`\[Phi]$4097$$ = 0, $CellContext`b$4098$$ = 
+    0, $CellContext`\[Beta]$4099$$ = 0, $CellContext`\[Psi]$4100$$ = 
+    0, $CellContext`c$4101$$ = 0, $CellContext`\[Gamma]$4102$$ = 
+    0, $CellContext`bx$4103$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`a$$ = 2, $CellContext`b$$ = 
+        1.46, $CellContext`bx$$ = True, $CellContext`c$$ = 
+        1.75, $CellContext`pr$$ = 4.2, $CellContext`tmax$$ = 
+        270, $CellContext`tmin$$ = 1, $CellContext`\[Alpha]$$ = 
+        1.96, $CellContext`\[Beta]$$ = 1.95, $CellContext`\[Gamma]$$ = 
+        2, $CellContext`\[Phi]$$ = 0, $CellContext`\[Chi]$$ = 
+        0, $CellContext`\[Psi]$$ = 1.5}, "ControllerVariables" :> {
+        Hold[$CellContext`tmin$$, $CellContext`tmin$4093$$, 0], 
+        Hold[$CellContext`tmax$$, $CellContext`tmax$4094$$, 0], 
+        Hold[$CellContext`a$$, $CellContext`a$4095$$, 0], 
+        Hold[$CellContext`\[Alpha]$$, $CellContext`\[Alpha]$4096$$, 0], 
+        Hold[$CellContext`\[Phi]$$, $CellContext`\[Phi]$4097$$, 0], 
+        Hold[$CellContext`b$$, $CellContext`b$4098$$, 0], 
+        Hold[$CellContext`\[Beta]$$, $CellContext`\[Beta]$4099$$, 0], 
+        Hold[$CellContext`\[Psi]$$, $CellContext`\[Psi]$4100$$, 0], 
+        Hold[$CellContext`c$$, $CellContext`c$4101$$, 0], 
+        Hold[$CellContext`\[Gamma]$$, $CellContext`\[Gamma]$4102$$, 0], 
+        Hold[$CellContext`bx$$, $CellContext`bx$4103$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      ParametricPlot3D[
+       0.008 $CellContext`t {$CellContext`a$$ 
+          
+          Sin[$CellContext`\[Alpha]$$ $CellContext`t + 
+$CellContext`\[Phi]$$], $CellContext`b$$ 
+          Sin[$CellContext`\[Beta]$$ $CellContext`t + $CellContext`\[Psi]$$], 
+$CellContext`c$$ 
+          Sin[$CellContext`\[Gamma]$$ $CellContext`t + 
+$CellContext`\[Chi]$$]}, {$CellContext`t, 
+         Min[$CellContext`tmin$$, $CellContext`tmax$$] - 1, 
+         Max[$CellContext`tmin$$, $CellContext`tmax$$]}, Axes -> None, 
+        Boxed -> $CellContext`bx$$, PlotRange -> $CellContext`pr$$ {-1, 1}, 
+        ImageSize -> {400, 400}, SphericalRegion -> True, PerformanceGoal -> 
+        "Quality"], 
+      "Specifications" :> {{{$CellContext`tmin$$, 1, 
+          "\!\(\*SubscriptBox[\(t\), \(min\)]\)"}, 1, 480, 1, Appearance -> 
+         "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`tmax$$, 270, 
+          "\!\(\*SubscriptBox[\(t\), \(max\)]\)"}, 1.1, 500, 1, Appearance -> 
+         "Labeled", ImageSize -> Tiny}, Delimiter, 
+        Style[
+        "x", Bold], {{$CellContext`a$$, 2, "amplitude a"}, 0.5, 2, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Alpha]$$, 1.96, "frequency \[Alpha]"}, 1, 3, 
+         0.01, Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Phi]$$, 0, "phase \[Phi]"}, 0, 2 Pi, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, Delimiter, 
+        Style[
+        "y", Bold], {{$CellContext`b$$, 1.46, "amplitude b"}, 0.5, 2, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Beta]$$, 1.95, "frequency \[Beta]"}, 1, 3, 
+         0.01, Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Psi]$$, 1.5, "phase \[Psi]"}, 0, 2 Pi, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, Delimiter, 
+        Style[
+        "z", Bold], {{$CellContext`c$$, 1.75, "amplitude c"}, 0.5, 2, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Gamma]$$, 2, "frequency \[Gamma]"}, 1, 3, 
+         0.01, Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Chi]$$, 0, "phase \[Chi]"}, 0, 2 Pi, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, 
+        Delimiter, {{$CellContext`pr$$, 4.2, "range"}, 0.2, 8, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`bx$$, True, "show box"}, {True, False}}}, 
+      "Options" :> {
+       ControlPlacement -> Left, AutorunSequencing -> {2, 4, 6, 8}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{628., {225., 230.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->192079118]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "SnapshotsSection"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`a$$ = 2, $CellContext`b$$ = 
+    2, $CellContext`bx$$ = True, $CellContext`c$$ = 1.1, $CellContext`pr$$ = 
+    3.5, $CellContext`tmax$$ = 211, $CellContext`tmin$$ = 
+    1, $CellContext`\[Alpha]$$ = 1.5, $CellContext`\[Beta]$$ = 
+    1, $CellContext`\[Gamma]$$ = 2.99, $CellContext`\[Phi]$$ = 
+    4, $CellContext`\[Chi]$$ = 0, $CellContext`\[Psi]$$ = 0, Typeset`show$$ = 
+    True, Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`tmin$$], 1, "\!\(\*SubscriptBox[\(t\), \(min\)]\)"}, 
+      1, 480, 1}, {{
+       Hold[$CellContext`tmax$$], 211, 
+       "\!\(\*SubscriptBox[\(t\), \(max\)]\)"}, 1.1, 500, 1}, {
+      Hold[
+       Style["x", Bold]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`a$$], 2, "amplitude a"}, 0.5, 2, 0.01}, {{
+       Hold[$CellContext`\[Alpha]$$], 1.5, "frequency \[Alpha]"}, 1, 3, 
+      0.01}, {{
+       Hold[$CellContext`\[Phi]$$], 4, "phase \[Phi]"}, 0, 2 Pi, 0.01}, {
+      Hold[
+       Style["y", Bold]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`b$$], 2, "amplitude b"}, 0.5, 2, 0.01}, {{
+       Hold[$CellContext`\[Beta]$$], 1, "frequency \[Beta]"}, 1, 3, 0.01}, {{
+       Hold[$CellContext`\[Psi]$$], 0, "phase \[Psi]"}, 0, 2 Pi, 0.01}, {
+      Hold[
+       Style["z", Bold]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`c$$], 1.1, "amplitude c"}, 0.5, 2, 0.01}, {{
+       Hold[$CellContext`\[Gamma]$$], 2.99, "frequency \[Gamma]"}, 1, 3, 
+      0.01}, {{
+       Hold[$CellContext`\[Chi]$$], 0, "phase \[Chi]"}, 0, 2 Pi, 0.01}, {{
+       Hold[$CellContext`pr$$], 3.5, "range"}, 0.2, 8, 0.01}, {{
+       Hold[$CellContext`bx$$], True, "show box"}, {True, False}}}, 
+    Typeset`size$$ = {400., {198., 202.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    True, $CellContext`tmin$4217$$ = 0, $CellContext`tmax$4218$$ = 
+    0, $CellContext`a$4219$$ = 0, $CellContext`\[Alpha]$4220$$ = 
+    0, $CellContext`\[Phi]$4221$$ = 0, $CellContext`b$4222$$ = 
+    0, $CellContext`\[Beta]$4223$$ = 0, $CellContext`\[Psi]$4224$$ = 
+    0, $CellContext`c$4225$$ = 0, $CellContext`\[Gamma]$4226$$ = 
+    0, $CellContext`bx$4227$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`a$$ = 2, $CellContext`b$$ = 
+        2, $CellContext`bx$$ = True, $CellContext`c$$ = 
+        1.1, $CellContext`pr$$ = 3.5, $CellContext`tmax$$ = 
+        211, $CellContext`tmin$$ = 1, $CellContext`\[Alpha]$$ = 
+        1.5, $CellContext`\[Beta]$$ = 1, $CellContext`\[Gamma]$$ = 
+        2.99, $CellContext`\[Phi]$$ = 4, $CellContext`\[Chi]$$ = 
+        0, $CellContext`\[Psi]$$ = 0}, "ControllerVariables" :> {
+        Hold[$CellContext`tmin$$, $CellContext`tmin$4217$$, 0], 
+        Hold[$CellContext`tmax$$, $CellContext`tmax$4218$$, 0], 
+        Hold[$CellContext`a$$, $CellContext`a$4219$$, 0], 
+        Hold[$CellContext`\[Alpha]$$, $CellContext`\[Alpha]$4220$$, 0], 
+        Hold[$CellContext`\[Phi]$$, $CellContext`\[Phi]$4221$$, 0], 
+        Hold[$CellContext`b$$, $CellContext`b$4222$$, 0], 
+        Hold[$CellContext`\[Beta]$$, $CellContext`\[Beta]$4223$$, 0], 
+        Hold[$CellContext`\[Psi]$$, $CellContext`\[Psi]$4224$$, 0], 
+        Hold[$CellContext`c$$, $CellContext`c$4225$$, 0], 
+        Hold[$CellContext`\[Gamma]$$, $CellContext`\[Gamma]$4226$$, 0], 
+        Hold[$CellContext`bx$$, $CellContext`bx$4227$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      ParametricPlot3D[
+       0.008 $CellContext`t {$CellContext`a$$ 
+          
+          Sin[$CellContext`\[Alpha]$$ $CellContext`t + 
+$CellContext`\[Phi]$$], $CellContext`b$$ 
+          Sin[$CellContext`\[Beta]$$ $CellContext`t + $CellContext`\[Psi]$$], 
+$CellContext`c$$ 
+          Sin[$CellContext`\[Gamma]$$ $CellContext`t + 
+$CellContext`\[Chi]$$]}, {$CellContext`t, 
+         Min[$CellContext`tmin$$, $CellContext`tmax$$] - 1, 
+         Max[$CellContext`tmin$$, $CellContext`tmax$$]}, Axes -> None, 
+        Boxed -> $CellContext`bx$$, PlotRange -> $CellContext`pr$$ {-1, 1}, 
+        ImageSize -> {400, 400}, SphericalRegion -> True, PerformanceGoal -> 
+        "Quality"], 
+      "Specifications" :> {{{$CellContext`tmin$$, 1, 
+          "\!\(\*SubscriptBox[\(t\), \(min\)]\)"}, 1, 480, 1, Appearance -> 
+         "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`tmax$$, 211, 
+          "\!\(\*SubscriptBox[\(t\), \(max\)]\)"}, 1.1, 500, 1, Appearance -> 
+         "Labeled", ImageSize -> Tiny}, Delimiter, 
+        Style[
+        "x", Bold], {{$CellContext`a$$, 2, "amplitude a"}, 0.5, 2, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Alpha]$$, 1.5, "frequency \[Alpha]"}, 1, 3, 
+         0.01, Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Phi]$$, 4, "phase \[Phi]"}, 0, 2 Pi, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, Delimiter, 
+        Style[
+        "y", Bold], {{$CellContext`b$$, 2, "amplitude b"}, 0.5, 2, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Beta]$$, 1, "frequency \[Beta]"}, 1, 3, 0.01,
+          Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Psi]$$, 0, "phase \[Psi]"}, 0, 2 Pi, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, Delimiter, 
+        Style[
+        "z", Bold], {{$CellContext`c$$, 1.1, "amplitude c"}, 0.5, 2, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Gamma]$$, 2.99, "frequency \[Gamma]"}, 1, 3, 
+         0.01, Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Chi]$$, 0, "phase \[Chi]"}, 0, 2 Pi, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, 
+        Delimiter, {{$CellContext`pr$$, 3.5, "range"}, 0.2, 8, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`bx$$, True, "show box"}, {True, False}}}, 
+      "Options" :> {
+       ControlPlacement -> Left, AutorunSequencing -> {2, 4, 6, 8}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{628., {225., 230.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->84342553],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`a$$ = 2, $CellContext`b$$ = 
+    1.46, $CellContext`bx$$ = True, $CellContext`c$$ = 
+    1.75, $CellContext`pr$$ = 4.2, $CellContext`tmax$$ = 
+    270, $CellContext`tmin$$ = 1, $CellContext`\[Alpha]$$ = 
+    1.96, $CellContext`\[Beta]$$ = 1.95, $CellContext`\[Gamma]$$ = 
+    2, $CellContext`\[Phi]$$ = 0, $CellContext`\[Chi]$$ = 
+    0, $CellContext`\[Psi]$$ = 1.5, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`tmin$$], 1, "\!\(\*SubscriptBox[\(t\), \(min\)]\)"}, 
+      1, 480, 1}, {{
+       Hold[$CellContext`tmax$$], 270, 
+       "\!\(\*SubscriptBox[\(t\), \(max\)]\)"}, 1.1, 500, 1}, {
+      Hold[
+       Style["x", Bold]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`a$$], 2, "amplitude a"}, 0.5, 2, 0.01}, {{
+       Hold[$CellContext`\[Alpha]$$], 1.96, "frequency \[Alpha]"}, 1, 3, 
+      0.01}, {{
+       Hold[$CellContext`\[Phi]$$], 0, "phase \[Phi]"}, 0, 2 Pi, 0.01}, {
+      Hold[
+       Style["y", Bold]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`b$$], 1.46, "amplitude b"}, 0.5, 2, 0.01}, {{
+       Hold[$CellContext`\[Beta]$$], 1.95, "frequency \[Beta]"}, 1, 3, 
+      0.01}, {{
+       Hold[$CellContext`\[Psi]$$], 1.5, "phase \[Psi]"}, 0, 2 Pi, 0.01}, {
+      Hold[
+       Style["z", Bold]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`c$$], 1.75, "amplitude c"}, 0.5, 2, 0.01}, {{
+       Hold[$CellContext`\[Gamma]$$], 2, "frequency \[Gamma]"}, 1, 3, 
+      0.01}, {{
+       Hold[$CellContext`\[Chi]$$], 0, "phase \[Chi]"}, 0, 2 Pi, 0.01}, {{
+       Hold[$CellContext`pr$$], 4.2, "range"}, 0.2, 8, 0.01}, {{
+       Hold[$CellContext`bx$$], True, "show box"}, {True, False}}}, 
+    Typeset`size$$ = {400., {198., 202.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    True, $CellContext`tmin$4341$$ = 0, $CellContext`tmax$4342$$ = 
+    0, $CellContext`a$4343$$ = 0, $CellContext`\[Alpha]$4344$$ = 
+    0, $CellContext`\[Phi]$4345$$ = 0, $CellContext`b$4346$$ = 
+    0, $CellContext`\[Beta]$4347$$ = 0, $CellContext`\[Psi]$4348$$ = 
+    0, $CellContext`c$4349$$ = 0, $CellContext`\[Gamma]$4350$$ = 
+    0, $CellContext`bx$4351$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`a$$ = 2, $CellContext`b$$ = 
+        1.46, $CellContext`bx$$ = True, $CellContext`c$$ = 
+        1.75, $CellContext`pr$$ = 4.2, $CellContext`tmax$$ = 
+        270, $CellContext`tmin$$ = 1, $CellContext`\[Alpha]$$ = 
+        1.96, $CellContext`\[Beta]$$ = 1.95, $CellContext`\[Gamma]$$ = 
+        2, $CellContext`\[Phi]$$ = 0, $CellContext`\[Chi]$$ = 
+        0, $CellContext`\[Psi]$$ = 1.5}, "ControllerVariables" :> {
+        Hold[$CellContext`tmin$$, $CellContext`tmin$4341$$, 0], 
+        Hold[$CellContext`tmax$$, $CellContext`tmax$4342$$, 0], 
+        Hold[$CellContext`a$$, $CellContext`a$4343$$, 0], 
+        Hold[$CellContext`\[Alpha]$$, $CellContext`\[Alpha]$4344$$, 0], 
+        Hold[$CellContext`\[Phi]$$, $CellContext`\[Phi]$4345$$, 0], 
+        Hold[$CellContext`b$$, $CellContext`b$4346$$, 0], 
+        Hold[$CellContext`\[Beta]$$, $CellContext`\[Beta]$4347$$, 0], 
+        Hold[$CellContext`\[Psi]$$, $CellContext`\[Psi]$4348$$, 0], 
+        Hold[$CellContext`c$$, $CellContext`c$4349$$, 0], 
+        Hold[$CellContext`\[Gamma]$$, $CellContext`\[Gamma]$4350$$, 0], 
+        Hold[$CellContext`bx$$, $CellContext`bx$4351$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      ParametricPlot3D[
+       0.008 $CellContext`t {$CellContext`a$$ 
+          
+          Sin[$CellContext`\[Alpha]$$ $CellContext`t + 
+$CellContext`\[Phi]$$], $CellContext`b$$ 
+          Sin[$CellContext`\[Beta]$$ $CellContext`t + $CellContext`\[Psi]$$], 
+$CellContext`c$$ 
+          Sin[$CellContext`\[Gamma]$$ $CellContext`t + 
+$CellContext`\[Chi]$$]}, {$CellContext`t, 
+         Min[$CellContext`tmin$$, $CellContext`tmax$$] - 1, 
+         Max[$CellContext`tmin$$, $CellContext`tmax$$]}, Axes -> None, 
+        Boxed -> $CellContext`bx$$, PlotRange -> $CellContext`pr$$ {-1, 1}, 
+        ImageSize -> {400, 400}, SphericalRegion -> True, PerformanceGoal -> 
+        "Quality"], 
+      "Specifications" :> {{{$CellContext`tmin$$, 1, 
+          "\!\(\*SubscriptBox[\(t\), \(min\)]\)"}, 1, 480, 1, Appearance -> 
+         "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`tmax$$, 270, 
+          "\!\(\*SubscriptBox[\(t\), \(max\)]\)"}, 1.1, 500, 1, Appearance -> 
+         "Labeled", ImageSize -> Tiny}, Delimiter, 
+        Style[
+        "x", Bold], {{$CellContext`a$$, 2, "amplitude a"}, 0.5, 2, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Alpha]$$, 1.96, "frequency \[Alpha]"}, 1, 3, 
+         0.01, Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Phi]$$, 0, "phase \[Phi]"}, 0, 2 Pi, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, Delimiter, 
+        Style[
+        "y", Bold], {{$CellContext`b$$, 1.46, "amplitude b"}, 0.5, 2, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Beta]$$, 1.95, "frequency \[Beta]"}, 1, 3, 
+         0.01, Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Psi]$$, 1.5, "phase \[Psi]"}, 0, 2 Pi, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, Delimiter, 
+        Style[
+        "z", Bold], {{$CellContext`c$$, 1.75, "amplitude c"}, 0.5, 2, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Gamma]$$, 2, "frequency \[Gamma]"}, 1, 3, 
+         0.01, Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Chi]$$, 0, "phase \[Chi]"}, 0, 2 Pi, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, 
+        Delimiter, {{$CellContext`pr$$, 4.2, "range"}, 0.2, 8, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`bx$$, True, "show box"}, {True, False}}}, 
+      "Options" :> {
+       ControlPlacement -> Left, AutorunSequencing -> {2, 4, 6, 8}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{628., {225., 230.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->15166575],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`a$$ = 1, $CellContext`b$$ = 
+    1, $CellContext`bx$$ = True, $CellContext`c$$ = 1, $CellContext`pr$$ = 
+    2.05, $CellContext`tmax$$ = 252.2, $CellContext`tmin$$ = 
+    1., $CellContext`\[Alpha]$$ = 2.003, $CellContext`\[Beta]$$ = 
+    2.06, $CellContext`\[Gamma]$$ = 2., $CellContext`\[Phi]$$ = 
+    0, $CellContext`\[Chi]$$ = 5.56, $CellContext`\[Psi]$$ = 3.8, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`tmin$$], 1., "\!\(\*SubscriptBox[\(t\), \(min\)]\)"},
+       1, 480, 1}, {{
+       Hold[$CellContext`tmax$$], 252.2, 
+       "\!\(\*SubscriptBox[\(t\), \(max\)]\)"}, 1.1, 500, 1}, {
+      Hold[
+       Style["x", Bold]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`a$$], 1, "amplitude a"}, 0.5, 2, 0.01}, {{
+       Hold[$CellContext`\[Alpha]$$], 2.003, "frequency \[Alpha]"}, 1, 3, 
+      0.01}, {{
+       Hold[$CellContext`\[Phi]$$], 0, "phase \[Phi]"}, 0, 2 Pi, 0.01}, {
+      Hold[
+       Style["y", Bold]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`b$$], 1, "amplitude b"}, 0.5, 2, 0.01}, {{
+       Hold[$CellContext`\[Beta]$$], 2.06, "frequency \[Beta]"}, 1, 3, 
+      0.01}, {{
+       Hold[$CellContext`\[Psi]$$], 3.8, "phase \[Psi]"}, 0, 2 Pi, 0.01}, {
+      Hold[
+       Style["z", Bold]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`c$$], 1, "amplitude c"}, 0.5, 2, 0.01}, {{
+       Hold[$CellContext`\[Gamma]$$], 2., "frequency \[Gamma]"}, 1, 3, 
+      0.01}, {{
+       Hold[$CellContext`\[Chi]$$], 5.56, "phase \[Chi]"}, 0, 2 Pi, 0.01}, {{
+       Hold[$CellContext`pr$$], 2.05, "range"}, 0.2, 8, 0.01}, {{
+       Hold[$CellContext`bx$$], True, "show box"}, {True, False}}}, 
+    Typeset`size$$ = {400., {198., 202.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    True, $CellContext`tmin$4465$$ = 0, $CellContext`tmax$4466$$ = 
+    0, $CellContext`a$4467$$ = 0, $CellContext`\[Alpha]$4468$$ = 
+    0, $CellContext`\[Phi]$4469$$ = 0, $CellContext`b$4470$$ = 
+    0, $CellContext`\[Beta]$4471$$ = 0, $CellContext`\[Psi]$4472$$ = 
+    0, $CellContext`c$4473$$ = 0, $CellContext`\[Gamma]$4474$$ = 
+    0, $CellContext`bx$4475$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`a$$ = 1, $CellContext`b$$ = 
+        1, $CellContext`bx$$ = True, $CellContext`c$$ = 1, $CellContext`pr$$ = 
+        2.05, $CellContext`tmax$$ = 252.2, $CellContext`tmin$$ = 
+        1., $CellContext`\[Alpha]$$ = 2.003, $CellContext`\[Beta]$$ = 
+        2.06, $CellContext`\[Gamma]$$ = 2., $CellContext`\[Phi]$$ = 
+        0, $CellContext`\[Chi]$$ = 5.56, $CellContext`\[Psi]$$ = 3.8}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`tmin$$, $CellContext`tmin$4465$$, 0], 
+        Hold[$CellContext`tmax$$, $CellContext`tmax$4466$$, 0], 
+        Hold[$CellContext`a$$, $CellContext`a$4467$$, 0], 
+        Hold[$CellContext`\[Alpha]$$, $CellContext`\[Alpha]$4468$$, 0], 
+        Hold[$CellContext`\[Phi]$$, $CellContext`\[Phi]$4469$$, 0], 
+        Hold[$CellContext`b$$, $CellContext`b$4470$$, 0], 
+        Hold[$CellContext`\[Beta]$$, $CellContext`\[Beta]$4471$$, 0], 
+        Hold[$CellContext`\[Psi]$$, $CellContext`\[Psi]$4472$$, 0], 
+        Hold[$CellContext`c$$, $CellContext`c$4473$$, 0], 
+        Hold[$CellContext`\[Gamma]$$, $CellContext`\[Gamma]$4474$$, 0], 
+        Hold[$CellContext`bx$$, $CellContext`bx$4475$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      ParametricPlot3D[
+       0.008 $CellContext`t {$CellContext`a$$ 
+          
+          Sin[$CellContext`\[Alpha]$$ $CellContext`t + 
+$CellContext`\[Phi]$$], $CellContext`b$$ 
+          Sin[$CellContext`\[Beta]$$ $CellContext`t + $CellContext`\[Psi]$$], 
+$CellContext`c$$ 
+          Sin[$CellContext`\[Gamma]$$ $CellContext`t + 
+$CellContext`\[Chi]$$]}, {$CellContext`t, 
+         Min[$CellContext`tmin$$, $CellContext`tmax$$] - 1, 
+         Max[$CellContext`tmin$$, $CellContext`tmax$$]}, Axes -> None, 
+        Boxed -> $CellContext`bx$$, PlotRange -> $CellContext`pr$$ {-1, 1}, 
+        ImageSize -> {400, 400}, SphericalRegion -> True, PerformanceGoal -> 
+        "Quality"], 
+      "Specifications" :> {{{$CellContext`tmin$$, 1., 
+          "\!\(\*SubscriptBox[\(t\), \(min\)]\)"}, 1, 480, 1, Appearance -> 
+         "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`tmax$$, 252.2, 
+          "\!\(\*SubscriptBox[\(t\), \(max\)]\)"}, 1.1, 500, 1, Appearance -> 
+         "Labeled", ImageSize -> Tiny}, Delimiter, 
+        Style[
+        "x", Bold], {{$CellContext`a$$, 1, "amplitude a"}, 0.5, 2, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Alpha]$$, 2.003, "frequency \[Alpha]"}, 1, 3,
+          0.01, Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Phi]$$, 0, "phase \[Phi]"}, 0, 2 Pi, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, Delimiter, 
+        Style[
+        "y", Bold], {{$CellContext`b$$, 1, "amplitude b"}, 0.5, 2, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Beta]$$, 2.06, "frequency \[Beta]"}, 1, 3, 
+         0.01, Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Psi]$$, 3.8, "phase \[Psi]"}, 0, 2 Pi, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, Delimiter, 
+        Style[
+        "z", Bold], {{$CellContext`c$$, 1, "amplitude c"}, 0.5, 2, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Gamma]$$, 2., "frequency \[Gamma]"}, 1, 3, 
+         0.01, Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Chi]$$, 5.56, "phase \[Chi]"}, 0, 2 Pi, 0.01,
+          Appearance -> "Labeled", ImageSize -> Tiny}, 
+        Delimiter, {{$CellContext`pr$$, 2.05, "range"}, 0.2, 8, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`bx$$, True, "show box"}, {True, False}}}, 
+      "Options" :> {
+       ControlPlacement -> Left, AutorunSequencing -> {2, 4, 6, 8}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{628., {225., 230.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->69608663],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`a$$ = 1.3, $CellContext`b$$ = 
+    0.8, $CellContext`bx$$ = True, $CellContext`c$$ = 1.2, $CellContext`pr$$ =
+     2.0500000000000003`, $CellContext`tmax$$ = 194., $CellContext`tmin$$ = 
+    1, $CellContext`\[Alpha]$$ = 1.87, $CellContext`\[Beta]$$ = 
+    2.8, $CellContext`\[Gamma]$$ = 2.834, $CellContext`\[Phi]$$ = 
+    Rational[1, 4] Pi, $CellContext`\[Chi]$$ = 1.42, $CellContext`\[Psi]$$ = 
+    Rational[1, 4] Pi, Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`tmin$$], 1, "\!\(\*SubscriptBox[\(t\), \(min\)]\)"}, 
+      1, 480, 1}, {{
+       Hold[$CellContext`tmax$$], 194., 
+       "\!\(\*SubscriptBox[\(t\), \(max\)]\)"}, 1.1, 500, 1}, {
+      Hold[
+       Style["x", Bold]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`a$$], 1.3, "amplitude a"}, 0.5, 2, 0.01}, {{
+       Hold[$CellContext`\[Alpha]$$], 1.87, "frequency \[Alpha]"}, 1, 3, 
+      0.01}, {{
+       Hold[$CellContext`\[Phi]$$], Rational[1, 4] Pi, "phase \[Phi]"}, 0, 2 
+      Pi, 0.01}, {
+      Hold[
+       Style["y", Bold]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`b$$], 0.8, "amplitude b"}, 0.5, 2, 0.01}, {{
+       Hold[$CellContext`\[Beta]$$], 2.8, "frequency \[Beta]"}, 1, 3, 
+      0.01}, {{
+       Hold[$CellContext`\[Psi]$$], Rational[1, 4] Pi, "phase \[Psi]"}, 0, 2 
+      Pi, 0.01}, {
+      Hold[
+       Style["z", Bold]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`c$$], 1.2, "amplitude c"}, 0.5, 2, 0.01}, {{
+       Hold[$CellContext`\[Gamma]$$], 2.834, "frequency \[Gamma]"}, 1, 3, 
+      0.01}, {{
+       Hold[$CellContext`\[Chi]$$], 1.42, "phase \[Chi]"}, 0, 2 Pi, 0.01}, {{
+       Hold[$CellContext`pr$$], 2.0500000000000003`, "range"}, 0.2, 8, 
+      0.01}, {{
+       Hold[$CellContext`bx$$], True, "show box"}, {True, False}}}, 
+    Typeset`size$$ = {400., {198., 202.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    True, $CellContext`tmin$4589$$ = 0, $CellContext`tmax$4590$$ = 
+    0, $CellContext`a$4591$$ = 0, $CellContext`\[Alpha]$4592$$ = 
+    0, $CellContext`\[Phi]$4593$$ = 0, $CellContext`b$4594$$ = 
+    0, $CellContext`\[Beta]$4595$$ = 0, $CellContext`\[Psi]$4596$$ = 
+    0, $CellContext`c$4597$$ = 0, $CellContext`\[Gamma]$4598$$ = 
+    0, $CellContext`bx$4599$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`a$$ = 1.3, $CellContext`b$$ = 
+        0.8, $CellContext`bx$$ = True, $CellContext`c$$ = 
+        1.2, $CellContext`pr$$ = 2.0500000000000003`, $CellContext`tmax$$ = 
+        194., $CellContext`tmin$$ = 1, $CellContext`\[Alpha]$$ = 
+        1.87, $CellContext`\[Beta]$$ = 2.8, $CellContext`\[Gamma]$$ = 
+        2.834, $CellContext`\[Phi]$$ = 
+        Rational[1, 4] Pi, $CellContext`\[Chi]$$ = 
+        1.42, $CellContext`\[Psi]$$ = Rational[1, 4] Pi}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`tmin$$, $CellContext`tmin$4589$$, 0], 
+        Hold[$CellContext`tmax$$, $CellContext`tmax$4590$$, 0], 
+        Hold[$CellContext`a$$, $CellContext`a$4591$$, 0], 
+        Hold[$CellContext`\[Alpha]$$, $CellContext`\[Alpha]$4592$$, 0], 
+        Hold[$CellContext`\[Phi]$$, $CellContext`\[Phi]$4593$$, 0], 
+        Hold[$CellContext`b$$, $CellContext`b$4594$$, 0], 
+        Hold[$CellContext`\[Beta]$$, $CellContext`\[Beta]$4595$$, 0], 
+        Hold[$CellContext`\[Psi]$$, $CellContext`\[Psi]$4596$$, 0], 
+        Hold[$CellContext`c$$, $CellContext`c$4597$$, 0], 
+        Hold[$CellContext`\[Gamma]$$, $CellContext`\[Gamma]$4598$$, 0], 
+        Hold[$CellContext`bx$$, $CellContext`bx$4599$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      ParametricPlot3D[
+       0.008 $CellContext`t {$CellContext`a$$ 
+          Sin[$CellContext`\[Alpha]$$ $CellContext`t + 
+$CellContext`\[Phi]$$], $CellContext`b$$ 
+          Sin[$CellContext`\[Beta]$$ $CellContext`t + $CellContext`\[Psi]$$], 
+$CellContext`c$$ 
+          Sin[$CellContext`\[Gamma]$$ $CellContext`t + 
+$CellContext`\[Chi]$$]}, {$CellContext`t, 
+         Min[$CellContext`tmin$$, $CellContext`tmax$$] - 1, 
+         Max[$CellContext`tmin$$, $CellContext`tmax$$]}, Axes -> None, 
+        Boxed -> $CellContext`bx$$, PlotRange -> $CellContext`pr$$ {-1, 1}, 
+        ImageSize -> {400, 400}, SphericalRegion -> True, PerformanceGoal -> 
+        "Quality"], 
+      "Specifications" :> {{{$CellContext`tmin$$, 1, 
+          "\!\(\*SubscriptBox[\(t\), \(min\)]\)"}, 1, 480, 1, Appearance -> 
+         "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`tmax$$, 194., 
+          "\!\(\*SubscriptBox[\(t\), \(max\)]\)"}, 1.1, 500, 1, Appearance -> 
+         "Labeled", ImageSize -> Tiny}, Delimiter, 
+        Style[
+        "x", Bold], {{$CellContext`a$$, 1.3, "amplitude a"}, 0.5, 2, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Alpha]$$, 1.87, "frequency \[Alpha]"}, 1, 3, 
+         0.01, Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Phi]$$, Rational[1, 4] Pi, "phase \[Phi]"}, 
+         0, 2 Pi, 0.01, Appearance -> "Labeled", ImageSize -> Tiny}, 
+        Delimiter, 
+        Style[
+        "y", Bold], {{$CellContext`b$$, 0.8, "amplitude b"}, 0.5, 2, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Beta]$$, 2.8, "frequency \[Beta]"}, 1, 3, 
+         0.01, Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Psi]$$, Rational[1, 4] Pi, "phase \[Psi]"}, 
+         0, 2 Pi, 0.01, Appearance -> "Labeled", ImageSize -> Tiny}, 
+        Delimiter, 
+        Style[
+        "z", Bold], {{$CellContext`c$$, 1.2, "amplitude c"}, 0.5, 2, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Gamma]$$, 2.834, "frequency \[Gamma]"}, 1, 3,
+          0.01, Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Chi]$$, 1.42, "phase \[Chi]"}, 0, 2 Pi, 0.01,
+          Appearance -> "Labeled", ImageSize -> Tiny}, 
+        Delimiter, {{$CellContext`pr$$, 2.0500000000000003`, "range"}, 0.2, 8,
+          0.01, Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`bx$$, True, "show box"}, {True, False}}}, 
+      "Options" :> {
+       ControlPlacement -> Left, AutorunSequencing -> {2, 4, 6, 8}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{628., {225., 230.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->143624096],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`a$$ = 1, $CellContext`b$$ = 
+    1, $CellContext`bx$$ = True, $CellContext`c$$ = 1, $CellContext`pr$$ = 
+    2, $CellContext`tmax$$ = 250, $CellContext`tmin$$ = 
+    1., $CellContext`\[Alpha]$$ = 1.4, $CellContext`\[Beta]$$ = 
+    2.8, $CellContext`\[Gamma]$$ = 2.1, $CellContext`\[Phi]$$ = 
+    0., $CellContext`\[Chi]$$ = 0, $CellContext`\[Psi]$$ = 0, Typeset`show$$ =
+     True, Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`tmin$$], 1., "\!\(\*SubscriptBox[\(t\), \(min\)]\)"},
+       1, 480, 1}, {{
+       Hold[$CellContext`tmax$$], 250, 
+       "\!\(\*SubscriptBox[\(t\), \(max\)]\)"}, 1.1, 500, 1}, {
+      Hold[
+       Style["x", Bold]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`a$$], 1, "amplitude a"}, 0.5, 2, 0.01}, {{
+       Hold[$CellContext`\[Alpha]$$], 1.4, "frequency \[Alpha]"}, 1, 3, 
+      0.01}, {{
+       Hold[$CellContext`\[Phi]$$], 0., "phase \[Phi]"}, 0, 2 Pi, 0.01}, {
+      Hold[
+       Style["y", Bold]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`b$$], 1, "amplitude b"}, 0.5, 2, 0.01}, {{
+       Hold[$CellContext`\[Beta]$$], 2.8, "frequency \[Beta]"}, 1, 3, 
+      0.01}, {{
+       Hold[$CellContext`\[Psi]$$], 0, "phase \[Psi]"}, 0, 2 Pi, 0.01}, {
+      Hold[
+       Style["z", Bold]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`c$$], 1, "amplitude c"}, 0.5, 2, 0.01}, {{
+       Hold[$CellContext`\[Gamma]$$], 2.1, "frequency \[Gamma]"}, 1, 3, 
+      0.01}, {{
+       Hold[$CellContext`\[Chi]$$], 0, "phase \[Chi]"}, 0, 2 Pi, 0.01}, {{
+       Hold[$CellContext`pr$$], 2, "range"}, 0.2, 8, 0.01}, {{
+       Hold[$CellContext`bx$$], True, "show box"}, {True, False}}}, 
+    Typeset`size$$ = {400., {198., 202.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    True, $CellContext`tmin$4713$$ = 0, $CellContext`tmax$4714$$ = 
+    0, $CellContext`a$4715$$ = 0, $CellContext`\[Alpha]$4716$$ = 
+    0, $CellContext`\[Phi]$4717$$ = 0, $CellContext`b$4718$$ = 
+    0, $CellContext`\[Beta]$4719$$ = 0, $CellContext`\[Psi]$4720$$ = 
+    0, $CellContext`c$4721$$ = 0, $CellContext`\[Gamma]$4722$$ = 
+    0, $CellContext`bx$4723$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`a$$ = 1, $CellContext`b$$ = 
+        1, $CellContext`bx$$ = True, $CellContext`c$$ = 1, $CellContext`pr$$ = 
+        2, $CellContext`tmax$$ = 250, $CellContext`tmin$$ = 
+        1., $CellContext`\[Alpha]$$ = 1.4, $CellContext`\[Beta]$$ = 
+        2.8, $CellContext`\[Gamma]$$ = 2.1, $CellContext`\[Phi]$$ = 
+        0., $CellContext`\[Chi]$$ = 0, $CellContext`\[Psi]$$ = 0}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`tmin$$, $CellContext`tmin$4713$$, 0], 
+        Hold[$CellContext`tmax$$, $CellContext`tmax$4714$$, 0], 
+        Hold[$CellContext`a$$, $CellContext`a$4715$$, 0], 
+        Hold[$CellContext`\[Alpha]$$, $CellContext`\[Alpha]$4716$$, 0], 
+        Hold[$CellContext`\[Phi]$$, $CellContext`\[Phi]$4717$$, 0], 
+        Hold[$CellContext`b$$, $CellContext`b$4718$$, 0], 
+        Hold[$CellContext`\[Beta]$$, $CellContext`\[Beta]$4719$$, 0], 
+        Hold[$CellContext`\[Psi]$$, $CellContext`\[Psi]$4720$$, 0], 
+        Hold[$CellContext`c$$, $CellContext`c$4721$$, 0], 
+        Hold[$CellContext`\[Gamma]$$, $CellContext`\[Gamma]$4722$$, 0], 
+        Hold[$CellContext`bx$$, $CellContext`bx$4723$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      ParametricPlot3D[
+       0.008 $CellContext`t {$CellContext`a$$ 
+          
+          Sin[$CellContext`\[Alpha]$$ $CellContext`t + 
+$CellContext`\[Phi]$$], $CellContext`b$$ 
+          Sin[$CellContext`\[Beta]$$ $CellContext`t + $CellContext`\[Psi]$$], 
+$CellContext`c$$ 
+          Sin[$CellContext`\[Gamma]$$ $CellContext`t + 
+$CellContext`\[Chi]$$]}, {$CellContext`t, 
+         Min[$CellContext`tmin$$, $CellContext`tmax$$] - 1, 
+         Max[$CellContext`tmin$$, $CellContext`tmax$$]}, Axes -> None, 
+        Boxed -> $CellContext`bx$$, PlotRange -> $CellContext`pr$$ {-1, 1}, 
+        ImageSize -> {400, 400}, SphericalRegion -> True, PerformanceGoal -> 
+        "Quality"], 
+      "Specifications" :> {{{$CellContext`tmin$$, 1., 
+          "\!\(\*SubscriptBox[\(t\), \(min\)]\)"}, 1, 480, 1, Appearance -> 
+         "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`tmax$$, 250, 
+          "\!\(\*SubscriptBox[\(t\), \(max\)]\)"}, 1.1, 500, 1, Appearance -> 
+         "Labeled", ImageSize -> Tiny}, Delimiter, 
+        Style[
+        "x", Bold], {{$CellContext`a$$, 1, "amplitude a"}, 0.5, 2, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Alpha]$$, 1.4, "frequency \[Alpha]"}, 1, 3, 
+         0.01, Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Phi]$$, 0., "phase \[Phi]"}, 0, 2 Pi, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, Delimiter, 
+        Style[
+        "y", Bold], {{$CellContext`b$$, 1, "amplitude b"}, 0.5, 2, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Beta]$$, 2.8, "frequency \[Beta]"}, 1, 3, 
+         0.01, Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Psi]$$, 0, "phase \[Psi]"}, 0, 2 Pi, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, Delimiter, 
+        Style[
+        "z", Bold], {{$CellContext`c$$, 1, "amplitude c"}, 0.5, 2, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Gamma]$$, 2.1, "frequency \[Gamma]"}, 1, 3, 
+         0.01, Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Chi]$$, 0, "phase \[Chi]"}, 0, 2 Pi, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, 
+        Delimiter, {{$CellContext`pr$$, 2, "range"}, 0.2, 8, 0.01, Appearance -> 
+         "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`bx$$, True, "show box"}, {True, False}}}, 
+      "Options" :> {
+       ControlPlacement -> Left, AutorunSequencing -> {2, 4, 6, 8}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{628., {225., 230.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->11300105],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`a$$ = 2, $CellContext`b$$ = 
+    2, $CellContext`bx$$ = True, $CellContext`c$$ = 1, $CellContext`pr$$ = 
+    5.2, $CellContext`tmax$$ = 321, $CellContext`tmin$$ = 
+    1., $CellContext`\[Alpha]$$ = 1.5, $CellContext`\[Beta]$$ = 
+    1, $CellContext`\[Gamma]$$ = 2.98, $CellContext`\[Phi]$$ = 
+    4.65, $CellContext`\[Chi]$$ = 0, $CellContext`\[Psi]$$ = 4.46, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`tmin$$], 1., "\!\(\*SubscriptBox[\(t\), \(min\)]\)"},
+       1, 480, 1}, {{
+       Hold[$CellContext`tmax$$], 321, 
+       "\!\(\*SubscriptBox[\(t\), \(max\)]\)"}, 1.1, 500, 1}, {
+      Hold[
+       Style["x", Bold]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`a$$], 2, "amplitude a"}, 0.5, 2, 0.01}, {{
+       Hold[$CellContext`\[Alpha]$$], 1.5, "frequency \[Alpha]"}, 1, 3, 
+      0.01}, {{
+       Hold[$CellContext`\[Phi]$$], 4.65, "phase \[Phi]"}, 0, 2 Pi, 0.01}, {
+      Hold[
+       Style["y", Bold]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`b$$], 2, "amplitude b"}, 0.5, 2, 0.01}, {{
+       Hold[$CellContext`\[Beta]$$], 1, "frequency \[Beta]"}, 1, 3, 0.01}, {{
+       Hold[$CellContext`\[Psi]$$], 4.46, "phase \[Psi]"}, 0, 2 Pi, 0.01}, {
+      Hold[
+       Style["z", Bold]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`c$$], 1, "amplitude c"}, 0.5, 2, 0.01}, {{
+       Hold[$CellContext`\[Gamma]$$], 2.98, "frequency \[Gamma]"}, 1, 3, 
+      0.01}, {{
+       Hold[$CellContext`\[Chi]$$], 0, "phase \[Chi]"}, 0, 2 Pi, 0.01}, {{
+       Hold[$CellContext`pr$$], 5.2, "range"}, 0.2, 8, 0.01}, {{
+       Hold[$CellContext`bx$$], True, "show box"}, {True, False}}}, 
+    Typeset`size$$ = {400., {198., 202.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    True, $CellContext`tmin$4837$$ = 0, $CellContext`tmax$4838$$ = 
+    0, $CellContext`a$4839$$ = 0, $CellContext`\[Alpha]$4840$$ = 
+    0, $CellContext`\[Phi]$4841$$ = 0, $CellContext`b$4842$$ = 
+    0, $CellContext`\[Beta]$4843$$ = 0, $CellContext`\[Psi]$4844$$ = 
+    0, $CellContext`c$4845$$ = 0, $CellContext`\[Gamma]$4846$$ = 
+    0, $CellContext`bx$4847$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`a$$ = 2, $CellContext`b$$ = 
+        2, $CellContext`bx$$ = True, $CellContext`c$$ = 1, $CellContext`pr$$ = 
+        5.2, $CellContext`tmax$$ = 321, $CellContext`tmin$$ = 
+        1., $CellContext`\[Alpha]$$ = 1.5, $CellContext`\[Beta]$$ = 
+        1, $CellContext`\[Gamma]$$ = 2.98, $CellContext`\[Phi]$$ = 
+        4.65, $CellContext`\[Chi]$$ = 0, $CellContext`\[Psi]$$ = 4.46}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`tmin$$, $CellContext`tmin$4837$$, 0], 
+        Hold[$CellContext`tmax$$, $CellContext`tmax$4838$$, 0], 
+        Hold[$CellContext`a$$, $CellContext`a$4839$$, 0], 
+        Hold[$CellContext`\[Alpha]$$, $CellContext`\[Alpha]$4840$$, 0], 
+        Hold[$CellContext`\[Phi]$$, $CellContext`\[Phi]$4841$$, 0], 
+        Hold[$CellContext`b$$, $CellContext`b$4842$$, 0], 
+        Hold[$CellContext`\[Beta]$$, $CellContext`\[Beta]$4843$$, 0], 
+        Hold[$CellContext`\[Psi]$$, $CellContext`\[Psi]$4844$$, 0], 
+        Hold[$CellContext`c$$, $CellContext`c$4845$$, 0], 
+        Hold[$CellContext`\[Gamma]$$, $CellContext`\[Gamma]$4846$$, 0], 
+        Hold[$CellContext`bx$$, $CellContext`bx$4847$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      ParametricPlot3D[
+       0.008 $CellContext`t {$CellContext`a$$ 
+          
+          Sin[$CellContext`\[Alpha]$$ $CellContext`t + 
+$CellContext`\[Phi]$$], $CellContext`b$$ 
+          Sin[$CellContext`\[Beta]$$ $CellContext`t + $CellContext`\[Psi]$$], 
+$CellContext`c$$ 
+          Sin[$CellContext`\[Gamma]$$ $CellContext`t + 
+$CellContext`\[Chi]$$]}, {$CellContext`t, 
+         Min[$CellContext`tmin$$, $CellContext`tmax$$] - 1, 
+         Max[$CellContext`tmin$$, $CellContext`tmax$$]}, Axes -> None, 
+        Boxed -> $CellContext`bx$$, PlotRange -> $CellContext`pr$$ {-1, 1}, 
+        ImageSize -> {400, 400}, SphericalRegion -> True, PerformanceGoal -> 
+        "Quality"], 
+      "Specifications" :> {{{$CellContext`tmin$$, 1., 
+          "\!\(\*SubscriptBox[\(t\), \(min\)]\)"}, 1, 480, 1, Appearance -> 
+         "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`tmax$$, 321, 
+          "\!\(\*SubscriptBox[\(t\), \(max\)]\)"}, 1.1, 500, 1, Appearance -> 
+         "Labeled", ImageSize -> Tiny}, Delimiter, 
+        Style[
+        "x", Bold], {{$CellContext`a$$, 2, "amplitude a"}, 0.5, 2, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Alpha]$$, 1.5, "frequency \[Alpha]"}, 1, 3, 
+         0.01, Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Phi]$$, 4.65, "phase \[Phi]"}, 0, 2 Pi, 0.01,
+          Appearance -> "Labeled", ImageSize -> Tiny}, Delimiter, 
+        Style[
+        "y", Bold], {{$CellContext`b$$, 2, "amplitude b"}, 0.5, 2, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Beta]$$, 1, "frequency \[Beta]"}, 1, 3, 0.01,
+          Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Psi]$$, 4.46, "phase \[Psi]"}, 0, 2 Pi, 0.01,
+          Appearance -> "Labeled", ImageSize -> Tiny}, Delimiter, 
+        Style[
+        "z", Bold], {{$CellContext`c$$, 1, "amplitude c"}, 0.5, 2, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Gamma]$$, 2.98, "frequency \[Gamma]"}, 1, 3, 
+         0.01, Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Chi]$$, 0, "phase \[Chi]"}, 0, 2 Pi, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, 
+        Delimiter, {{$CellContext`pr$$, 5.2, "range"}, 0.2, 8, 0.01, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`bx$$, True, "show box"}, {True, False}}}, 
+      "Options" :> {
+       ControlPlacement -> Left, AutorunSequencing -> {2, 4, 6, 8}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{628., {225., 230.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->447477379]
+}, Open  ]],
+
+Cell["", "DetailsSection"],
+
+Cell[CellGroupData[{
+
+Cell["", "ControlSuggestionsSection"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Resize Images"]}],
+  "\"Click inside an image to reveal its orange resize frame.\\nDrag any of 
+the orange resize handles to resize the image.\"",
+  ActionDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.35696210375764*^9, 3.4112221828486223`*^9},
+ FontFamily->"Verdana",
+ CellTags->"ResizeImages"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Rotate and Zoom in 3D"]}],
+  RowBox[{
+   "\"Drag a 3D graphic to rotate it. Starting the drag near the center 
+tumbles\\nthe graphic; starting near a corner turns it parallel to the plane 
+of the screen.\\nHold down \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" (or \"", 
+    FrameBox[
+    "Cmd", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" on Mac) and drag up and down to zoom.\""}],
+  ActionDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.35696210375764*^9, 3.411221426484375*^9},
+ FontFamily->"Verdana",
+ CellTags->"RotateAndZoomIn3D"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Drag Locators"]}],
+  RowBox[{"\"Drag any locator (\"", 
+    GraphicsBox[
+     LocatorBox[
+      Scaled[{0.5, 0.5}]], ImageSize -> 20], 
+    "\", etc.) to move it around.\""}],
+  ActionDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"DragLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Create and Delete Locators"]}],
+  RowBox[{"\"Insert a new locator in the graphic by holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key\\nand clicking where you want it to be. Delete a locator by 
+clicking it\\nwhile holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" key.\""}],
+  ActionDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"CreateAndDeleteLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Slider Zoom"]}],
+  RowBox[{"\"Hold down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key while moving a slider to make fine adjustments in the slider 
+value.\\nHold \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" and/or \"", 
+    FrameBox[
+    "Shift", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" at the same time as \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" to make ever finer adjustments.\""}],
+  ActionDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"SliderZoom"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Gamepad Controls"]}],
+  "\"Control this Demonstration with a gamepad or other\\nhuman interface 
+device connected to your computer.\"",
+  ActionDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.35696210375764*^9, 3.3895522232313623`*^9, 
+  3.4112221841767473`*^9},
+ FontFamily->"Verdana",
+ CellTags->"GamepadControls"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Automatic Animation"]}],
+  RowBox[{"\"Animate a slider in this Demonstration by clicking the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJzzTSzJSM1NLMlMTlRwL0osyMhMLlZwyy8CCjEzMjAwcIKwAgOI/R/IhBKc\n
+/4EAyGAG0f+nTZsGwgysIJIRKsWKLAXGIHFmEpUgLADxWUAkI24jZs+eTaEt\n
+IG+wQKRmzJgBlYf5lhEA30OqWA=="], "Graphics", ImageSize -> {9, 9}, ImageMargins -> 
+      0], BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"button\\nnext to the slider, and then clicking the play button that 
+appears.\\nAnimate all controls by selecting \"", 
+    StyleBox["Autorun", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0], BoxBaselineShift -> 
+     0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  ActionDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"AutomaticAnimation"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Bookmark Animation"]}],
+  RowBox[{
+   "\"See a prepared animation of this Demonstration by selecting\\n\"", 
+    StyleBox["Animate Bookmarks", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0], BoxBaselineShift -> 
+     0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  ActionDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+
+Cell["", "SearchTermsSection"],
+
+Cell[CellGroupData[{
+
+Cell["", "RelatedLinksSection"],
+
+Cell[TextData[ButtonBox["Lissajous Figures",
+ BaseStyle->"Hyperlink",
+ ButtonData->{
+   URL["http://demonstrations.wolfram.com/LissajousFigures/"], 
+   None}]], "RelatedLinks",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.4112222188798723`*^9, 3.4112222237236223`*^9}},
+ CellID->61660258],
+
+Cell[TextData[ButtonBox["3D Lissajous Figures",
+ BaseStyle->"Hyperlink",
+ ButtonData->{
+   URL["http://demonstrations.wolfram.com/3DLissajousFigures/"], 
+   None}]], "RelatedLinks",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.4112222188798723`*^9, 3.4112222393486223`*^9}},
+ CellID->28093314],
+
+Cell[TextData[ButtonBox["Lissajous Curve",
+ BaseStyle->"Hyperlink",
+ ButtonData->{
+   URL["http://mathworld.wolfram.com/LissajousCurve.html"], 
+   None}]], "RelatedLinks",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.411221508546875*^9, 3.411221508546875*^9}, {
+   3.4112222443329973`*^9, 3.4112222569267473`*^9}},
+ CellID->468303069]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "AuthorSection"],
+
+Cell[TextData[{
+ "Contributed by: ",
+ ButtonBox["Ralf Schaper",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://demonstrations.wolfram.com/author.html?author=Ralf+Schaper"], 
+    None},
+  ButtonNote->
+   "http://demonstrations.wolfram.com/author.html?author=Ralf+Schaper"]
+}], "Author",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.411221597203125*^9, 3.411221603296875*^9}}]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{737, 681},
+WindowMargins->{{10, Automatic}, {Automatic, 0}},
+FrontEndVersion->"6.0 for Microsoft Windows (32-bit) (January 9, 2008)",
+StyleDefinitions->FrontEnd`FileName[{"Wolfram"}, "Demonstration.nb", 
+  CharacterEncoding -> "WindowsANSI"]
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{
+ "ResizeImages"->{
+  Cell[64972, 1306, 375, 9, 22, "ControlSuggestions",
+   CellTags->"ResizeImages"]},
+ "RotateAndZoomIn3D"->{
+  Cell[65350, 1317, 739, 17, 22, "ControlSuggestions",
+   CellTags->"RotateAndZoomIn3D"]},
+ "DragLocators"->{
+  Cell[66092, 1336, 339, 11, 22, "ControlSuggestions",
+   CellTags->"DragLocators"]},
+ "CreateAndDeleteLocators"->{
+  Cell[66434, 1349, 636, 15, 22, "ControlSuggestions",
+   CellTags->"CreateAndDeleteLocators"]},
+ "SliderZoom"->{
+  Cell[67073, 1366, 843, 21, 22, "ControlSuggestions",
+   CellTags->"SliderZoom"]},
+ "GamepadControls"->{
+  Cell[67919, 1389, 394, 10, 22, "ControlSuggestions",
+   CellTags->"GamepadControls"]},
+ "AutomaticAnimation"->{
+  Cell[68316, 1401, 1411, 31, 22, "ControlSuggestions",
+   CellTags->"AutomaticAnimation"]},
+ "BookmarkAnimation"->{
+  Cell[69730, 1434, 881, 21, 22, "ControlSuggestions",
+   CellTags->"BookmarkAnimation"]}
+ }
+*)
+(*CellTagsIndex
+CellTagsIndex->{
+ {"ResizeImages", 72491, 1523},
+ {"RotateAndZoomIn3D", 72600, 1526},
+ {"DragLocators", 72710, 1529},
+ {"CreateAndDeleteLocators", 72826, 1532},
+ {"SliderZoom", 72940, 1535},
+ {"GamepadControls", 73046, 1538},
+ {"AutomaticAnimation", 73160, 1541},
+ {"BookmarkAnimation", 73277, 1544}
+ }
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[590, 23, 187, 3, 74, "DemoTitle"],
+Cell[780, 28, 33, 0, 156, "InitializationSection"],
+Cell[CellGroupData[{
+Cell[838, 32, 29, 0, 188, "ManipulateSection"],
+Cell[CellGroupData[{
+Cell[892, 36, 6760, 168, 588, "Input"],
+Cell[7655, 206, 6909, 127, 467, "Output",
+ CellID->132452708]
+}, {2}]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[14610, 339, 36, 0, 136, "ManipulateCaptionSection"],
+Cell[14649, 341, 1552, 44, 39, "ManipulateCaption"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[16238, 390, 28, 0, 168, "ThumbnailSection"],
+Cell[16269, 392, 6909, 127, 467, "Output",
+ CellID->192079118]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[23215, 524, 28, 0, 138, "SnapshotsSection"],
+Cell[23246, 526, 6868, 125, 467, "Output",
+ CellID->84342553],
+Cell[30117, 653, 6908, 127, 467, "Output",
+ CellID->15166575],
+Cell[37028, 782, 6913, 126, 467, "Output",
+ CellID->69608663],
+Cell[43944, 910, 7160, 132, 467, "Output",
+ CellID->143624096],
+Cell[51107, 1044, 6869, 126, 467, "Output",
+ CellID->11300105],
+Cell[57979, 1172, 6887, 125, 467, "Output",
+ CellID->447477379]
+}, Open  ]],
+Cell[64881, 1300, 26, 0, 232, "DetailsSection"],
+Cell[CellGroupData[{
+Cell[64932, 1304, 37, 0, 108, "ControlSuggestionsSection"],
+Cell[64972, 1306, 375, 9, 22, "ControlSuggestions",
+ CellTags->"ResizeImages"],
+Cell[65350, 1317, 739, 17, 22, "ControlSuggestions",
+ CellTags->"RotateAndZoomIn3D"],
+Cell[66092, 1336, 339, 11, 22, "ControlSuggestions",
+ CellTags->"DragLocators"],
+Cell[66434, 1349, 636, 15, 22, "ControlSuggestions",
+ CellTags->"CreateAndDeleteLocators"],
+Cell[67073, 1366, 843, 21, 22, "ControlSuggestions",
+ CellTags->"SliderZoom"],
+Cell[67919, 1389, 394, 10, 22, "ControlSuggestions",
+ CellTags->"GamepadControls"],
+Cell[68316, 1401, 1411, 31, 22, "ControlSuggestions",
+ CellTags->"AutomaticAnimation"],
+Cell[69730, 1434, 881, 21, 22, "ControlSuggestions",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+Cell[70626, 1458, 30, 0, 152, "SearchTermsSection"],
+Cell[CellGroupData[{
+Cell[70681, 1462, 31, 0, 126, "RelatedLinksSection"],
+Cell[70715, 1464, 289, 7, 22, "RelatedLinks",
+ CellID->61660258],
+Cell[71007, 1473, 294, 7, 22, "RelatedLinks",
+ CellID->28093314],
+Cell[71304, 1482, 335, 8, 22, "RelatedLinks",
+ CellID->468303069]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[71676, 1495, 25, 0, 136, "AuthorSection"],
+Cell[71704, 1497, 386, 11, 22, "Author"]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)

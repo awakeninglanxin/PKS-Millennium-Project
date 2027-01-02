@@ -1,0 +1,2614 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Mathematica 8.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       157,          7]
+NotebookDataLength[    112838,       2566]
+NotebookOptionsPosition[    108475,       2433]
+NotebookOutlinePosition[    110132,       2485]
+CellTagsIndexPosition[    109796,       2473]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["Pendulum Waves", "DemoTitle",
+ CellChangeTimes->{{3.516054673631669*^9, 3.516054682076231*^9}}],
+
+Cell["", "InitializationSection"],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateSection"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"Manipulate", "[", "
+", 
+  RowBox[{
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "vv", ",", "periods", ",", "y0", ",", "\[Theta]val", ",", "bottom", ",",
+        "perFcn", ",", "lens", ",", "frameHt", ",", "legSz", ",", "rad", ",", 
+       "rodSz", ",", "LL", ",", "xRange", ",", "frameSpan", ",", 
+       "stringColor", ",", "frame", ",", "cols", ",", "isz"}], "}"}], ",", 
+     "
+", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"Pendulums", "[", 
+        RowBox[{
+        "time_", ",", "nPend_", ",", " ", "\[Theta]0_", ",", " ", "v_"}], 
+        "]"}], " ", ":=", " ", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"vv", "=", 
+          RowBox[{"v", "/.", " ", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"0", "\[Rule]", 
+              RowBox[{"{", 
+               RowBox[{"0", ",", 
+                RowBox[{"-", "1.8"}], "  ", ",", "0.14"}], " ", "}"}]}], ",", 
+             " ", 
+             RowBox[{"1", "\[Rule]", 
+              RowBox[{"{", 
+               RowBox[{"2", ",", "0", "  ", ",", 
+                RowBox[{"0.14", " ", "2"}]}], " ", "}"}]}], ",", 
+             RowBox[{"2", " ", "\[Rule]", 
+              RowBox[{"{", 
+               RowBox[{"0", ",", "0", ",", "2"}], " ", "}"}]}]}], "}"}]}]}], 
+         ";", "
+", 
+         RowBox[{"Graphics3D", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"Specularity", "[", 
+              RowBox[{"White", ",", "20"}], "]"}], ",", "frame", ",", 
+             "
+", 
+             RowBox[{"Table", "[", 
+              RowBox[{
+               RowBox[{
+                RowBox[{"y0", "=", 
+                 RowBox[{"50", "-", 
+                  RowBox[{"6", "i"}]}]}], ";", 
+                RowBox[{"\[Theta]val", "=", 
+                 RowBox[{
+                  RowBox[{"PendulumFcn", "[", 
+                   RowBox[{
+                    RowBox[{"lens", "[", 
+                    RowBox[{"[", "i", "]"}], "]"}], ",", " ", "\[Theta]0"}], 
+                   "]"}], "/.", " ", 
+                  RowBox[{"t", "\[Rule]", "time"}]}]}], ";", 
+                "
+", 
+                RowBox[{"bottom", "=", " ", 
+                 RowBox[{
+                  RowBox[{"{", 
+                   RowBox[{"0", ",", "y0", ",", 
+                    RowBox[{"-", "5"}]}], "}"}], "+", 
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{
+                    RowBox[{"lens", "[", 
+                    RowBox[{"[", "i", "]"}], "]"}], " ", 
+                    RowBox[{"Sin", "[", "\[Theta]val", "]"}]}], ",", " ", "0",
+                     ",", 
+                    RowBox[{
+                    RowBox[{"-", 
+                    RowBox[{"lens", "[", 
+                    RowBox[{"[", "i", "]"}], "]"}]}], " ", 
+                    RowBox[{"Cos", "[", "\[Theta]val", "]"}]}]}], "}"}]}]}], 
+                ";", "
+", 
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{
+                   RowBox[{"cols", "[", 
+                    RowBox[{"[", "i", "]"}], "]"}], ";", "stringColor"}], ",", 
+                  RowBox[{
+                   RowBox[{"Cylinder", "[", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{"0", ",", "y0", ",", 
+                    RowBox[{"-", "5"}]}], "}"}], ",", "bottom"}], "}"}], ",", 
+                    "rodSz"}], "]"}], ";", 
+                   RowBox[{"Line", "[", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{"0", ",", "y0", ",", 
+                    RowBox[{"-", "5"}]}], "}"}], ",", "bottom"}], "}"}], 
+                    "]"}]}], ",", 
+                  RowBox[{"cols", "[", 
+                   RowBox[{"[", "i", "]"}], "]"}], ",", " ", 
+                  RowBox[{"Sphere", "[", 
+                   RowBox[{"bottom", ",", "rad"}], "]"}]}], "}"}]}], ",", " ", 
+               RowBox[{"{", 
+                RowBox[{"i", ",", "nPend"}], "}"}]}], "]"}]}], "}"}], ",", 
+           "
+", " ", 
+           RowBox[{"Axes", "\[Rule]", "False"}], ",", 
+           RowBox[{"AxesLabel", "\[Rule]", 
+            RowBox[{"{", 
+             RowBox[{"\"\<x\>\"", ",", "\"\<y\>\"", ",", "\"\<z\>\""}], 
+             "}"}]}], ",", 
+           RowBox[{"Boxed", "\[Rule]", "False"}], ",", " ", 
+           RowBox[{"PlotRange", "\[Rule]", " ", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"-", "xRange"}], ",", "xRange"}], "}"}], ",", " ", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"frameSpan", "-", "2"}], ",", "52"}], "}"}], ",", " ", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{"-", "frameHt"}], "-", "2"}], ",", ".3"}], "}"}]}], 
+             "}"}]}], ",", "
+", " ", 
+           RowBox[{"ViewPoint", "\[Rule]", " ", "vv"}], ",", " ", 
+           RowBox[{"BoxRatios", "\[Rule]", "Automatic"}], ",", " ", 
+           RowBox[{"Lighting", " ", "\[Rule]", " ", "\"\<Neutral\>\""}], ",", 
+           
+           RowBox[{"ViewVertical", " ", "\[Rule]", 
+            RowBox[{"If", "[", 
+             RowBox[{
+              RowBox[{"v", "\[Equal]", "2"}], ",", " ", 
+              RowBox[{"{", 
+               RowBox[{"1", ",", "0", ",", "0"}], "}"}], ",", 
+              RowBox[{"{", 
+               RowBox[{"0", ",", "0", ",", "1"}], "}"}]}], "]"}]}], ",", 
+           RowBox[{"ImageSize", "\[Rule]", "300"}]}], "]"}]}], ")"}]}], ";", 
+      "
+", "
+", 
+      RowBox[{"periods", "=", 
+       RowBox[{"60", "/", 
+        RowBox[{"Range", "[", 
+         RowBox[{
+          RowBox[{"51", "+", "nPend", "-", "1"}], ",", "51", ",", 
+          RowBox[{"-", "1"}]}], "]"}]}]}], " ", ";", "
+", 
+      RowBox[{"perFcn", " ", "=", " ", 
+       RowBox[{
+        SqrtBox[
+         FractionBox[
+          RowBox[{"32", "L"}], 
+          RowBox[{"g", 
+           RowBox[{"(", 
+            RowBox[{"1", "-", 
+             RowBox[{"Cos", "[", "\[Theta]0", "]"}]}], ")"}]}]]], " ", 
+        RowBox[{"EllipticF", "[", 
+         RowBox[{
+          FractionBox["\[Theta]0", "2"], ",", 
+          SuperscriptBox[
+           RowBox[{"Csc", "[", 
+            FractionBox["\[Theta]0", "2"], "]"}], "2"]}], "]"}]}]}], ";", 
+      "
+", 
+      RowBox[{"lens", "=", 
+       RowBox[{"Chop", "[", 
+        RowBox[{
+         RowBox[{"Table", "[", 
+          RowBox[{
+           RowBox[{"L", "/.", 
+            RowBox[{"First", "@", 
+             RowBox[{"Solve", "[", 
+              RowBox[{
+               RowBox[{
+                RowBox[{"periods", "[", 
+                 RowBox[{"[", "i", "]"}], "]"}], " ", "\[Equal]", "perFcn"}], 
+               ",", " ", "L"}], "]"}]}]}], ",", " ", 
+           RowBox[{"{", 
+            RowBox[{"i", ",", "nPend"}], "}"}]}], "]"}], "//", "N"}], "]"}]}],
+       ";", "
+", 
+      RowBox[{"frameHt", "=", 
+       RowBox[{
+        RowBox[{"lens", "[", 
+         RowBox[{"[", 
+          RowBox[{"-", "1"}], "]"}], "]"}], "+", 
+        RowBox[{"2", " ", "rad"}], "+", "5"}]}], ";", 
+      RowBox[{"legSz", "=", ".45"}], ";", 
+      RowBox[{"rad", "=", "1.3"}], ";", 
+      RowBox[{"rodSz", "=", ".2"}], ";", 
+      RowBox[{"LL", "=", "28"}], ";", 
+      RowBox[{"xRange", "=", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"\[Theta]0", "\[Equal]", 
+          RowBox[{"60", " ", "Degree"}]}], ",", " ", "30", ",", " ", "27"}], 
+        "]"}]}], ";", "
+", 
+      RowBox[{"frameSpan", " ", "=", " ", 
+       RowBox[{"50", "-", " ", 
+        RowBox[{"6", " ", "nPend"}], "-", "rad", "-", "2"}]}], ";", 
+      "
+", 
+      RowBox[{"stringColor", "=", 
+       RowBox[{"GrayLevel", "[", "0.5", "]"}]}], ";", "
+", 
+      RowBox[{"frame", "=", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"Black", ",", " ", 
+           RowBox[{"Cuboid", "[", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"-", "xRange"}], ",", "50", ",", 
+               RowBox[{
+                RowBox[{"-", "frameHt"}], "-", "6"}]}], "}"}], ",", 
+             RowBox[{"{", 
+              RowBox[{"xRange", ",", "50", ",", "0"}], "}"}]}], "]"}], ",", 
+           "Gray", ",", 
+           RowBox[{"Cuboid", "[", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"-", "xRange"}], ",", "frameSpan", ",", 
+               RowBox[{
+                RowBox[{"-", "frameHt"}], "-", "6"}]}], "}"}], ",", 
+             RowBox[{"{", 
+              RowBox[{"xRange", ",", "50", ",", 
+               RowBox[{
+                RowBox[{"-", "frameHt"}], "-", "6"}]}], "}"}]}], "]"}], ",", 
+           "Gray", ",", "
+", 
+           RowBox[{"Cuboid", "[", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"-", "27"}], ",", "frameSpan", ",", 
+               RowBox[{
+                RowBox[{"-", "frameHt"}], "-", "6"}]}], "}"}], ",", 
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"-", "xRange"}], ",", "50", ",", "0"}], "}"}]}], 
+            "]"}]}], "}"}], ",", "
+", 
+         RowBox[{"Cylinder", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{"0", ",", "50", ",", 
+               RowBox[{"-", "4"}]}], "}"}], ",", 
+             RowBox[{"{", 
+              RowBox[{"0", ",", "frameSpan", ",", 
+               RowBox[{"-", "4"}]}], "}"}]}], "}"}], ",", " ", "legSz"}], 
+          "]"}], ",", " ", 
+         RowBox[{"Cylinder", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{"0", ",", "frameSpan", ",", 
+               RowBox[{"-", "5"}]}], "}"}], ",", " ", 
+             RowBox[{"{", 
+              RowBox[{"20", ",", " ", "frameSpan", ",", 
+               RowBox[{"-", "frameHt"}]}], "}"}]}], "}"}], ",", "legSz"}], 
+          "]"}], ",", "
+", 
+         RowBox[{"Cylinder", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{"0", ",", "frameSpan", ",", 
+               RowBox[{"-", "5"}]}], "}"}], ",", " ", 
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"-", "20"}], ",", " ", "frameSpan", ",", 
+               RowBox[{"-", "frameHt"}]}], "}"}]}], "}"}], ",", "legSz"}], 
+          "]"}], ",", "
+", 
+         RowBox[{"Cylinder", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{"0", ",", "50", ",", 
+               RowBox[{"-", "5"}]}], "}"}], ",", " ", 
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"-", "20"}], ",", " ", "50", ",", 
+               RowBox[{"-", "frameHt"}]}], "}"}]}], "}"}], ",", "legSz"}], 
+          "]"}], ",", 
+         RowBox[{"Cylinder", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{"0", ",", "50", ",", 
+               RowBox[{"-", "5"}]}], "}"}], ",", " ", 
+             RowBox[{"{", 
+              RowBox[{"20", ",", " ", "50", ",", 
+               RowBox[{"-", "frameHt"}]}], "}"}]}], "}"}], ",", "legSz"}], 
+          "]"}], ",", "
+", 
+         RowBox[{"Darker", "@", "Brown"}], ",", 
+         RowBox[{"Cuboid", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"-", "27"}], ",", " ", 
+             RowBox[{"frameSpan", "-", "2"}], ",", " ", 
+             RowBox[{"-", "frameHt"}]}], "}"}], ",", " ", 
+           RowBox[{"{", 
+            RowBox[{"xRange", ",", "52", " ", ",", " ", 
+             RowBox[{
+              RowBox[{"-", "frameHt"}], "-", "2"}]}], "}"}]}], "]"}]}], 
+        "}"}]}], ";", "
+", 
+      RowBox[{"cols", "=", 
+       RowBox[{"Flatten", "@", 
+        RowBox[{"Table", "[", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"Red", ",", " ", "Blue", ",", " ", "Pink", ",", " ", 
+            RowBox[{"LightBlue", ";", " ", 
+             RowBox[{"RGBColor", "[", 
+              RowBox[{".4", ",", ".4", ",", "1"}], "]"}], ";", 
+             RowBox[{"Darker", "@", "Cyan"}]}]}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"Ceiling", "[", 
+            RowBox[{"nPend", "/", "4"}], "]"}], "}"}]}], "]"}]}]}], ";", 
+      "
+", 
+      RowBox[{"isz", "=", 
+       RowBox[{"{", 
+        RowBox[{"360", ",", 
+         RowBox[{"If", "[", 
+          RowBox[{"showGraphsQ", ",", "445", ",", " ", "340"}], "]"}]}], 
+        "}"}]}], ";", "
+", 
+      RowBox[{"Pane", "[", "
+", 
+       RowBox[{
+        RowBox[{"Column", "[", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"Style", "[", 
+            RowBox[{
+             RowBox[{"StringForm", "[", 
+              RowBox[{
+              "\"\<One complete cycle takes 60 seconds; time = `` 
+seconds.\>\"", ",", " ", 
+               RowBox[{"NumberForm", "[", 
+                RowBox[{"tTime", ",", 
+                 RowBox[{"{", 
+                  RowBox[{"3", ",", "1"}], "}"}]}], "]"}]}], "]"}], ",", " ", 
+             
+             RowBox[{"FontFamily", "\[Rule]", "\"\<Times\>\""}]}], "]"}], ",",
+            "
+", 
+           RowBox[{"Spacer", "[", 
+            RowBox[{"{", 
+             RowBox[{"0", ",", "5"}], "}"}], "]"}], ",", 
+           RowBox[{"Pendulums", "[", 
+            RowBox[{
+            "tTime", ",", " ", "nPend", ",", " ", "\[Theta]0", ",", "v"}], 
+            "]"}], ",", " ", "
+", "
+", 
+           RowBox[{"If", "[", 
+            RowBox[{"showGraphsQ", ",", 
+             RowBox[{"Spacer", "[", "20", "]"}], ",", "\"\<\>\""}], "]"}], 
+           ",", "
+", 
+           RowBox[{"If", "[", 
+            RowBox[{"showGraphsQ", ",", "
+", 
+             RowBox[{"Plot", "[", 
+              RowBox[{
+               RowBox[{"Evaluate", "[", 
+                RowBox[{"Table", "[", 
+                 RowBox[{
+                  RowBox[{
+                   RowBox[{"PendulumFcn", "[", 
+                    RowBox[{
+                    RowBox[{
+                    "lens", "\[LeftDoubleBracket]", "i", 
+                    "\[RightDoubleBracket]"}], ",", "\[Theta]0"}], "]"}], "/.",
+                    " ", 
+                   RowBox[{"t", "\[Rule]", " ", "tt"}]}], ",", " ", 
+                  RowBox[{"{", 
+                   RowBox[{"i", ",", "nPend"}], "}"}]}], "]"}], "]"}], ",", 
+               RowBox[{"{", 
+                RowBox[{"tt", ",", 
+                 RowBox[{"Max", "[", 
+                  RowBox[{"0", ",", 
+                   RowBox[{"tTime", "-", "1"}]}], "]"}], ",", 
+                 RowBox[{"Min", "[", 
+                  RowBox[{"60", ",", 
+                   RowBox[{"tTime", "+", "1"}]}], "]"}]}], "}"}], ",", 
+               RowBox[{"Frame", "\[Rule]", "True"}], ",", 
+               RowBox[{"Axes", "\[Rule]", "False"}], ",", 
+               RowBox[{"PlotPoints", "\[Rule]", "10"}], ",", " ", 
+               RowBox[{"AspectRatio", "\[Rule]", ".5"}], ",", 
+               RowBox[{"FrameTicks", "\[Rule]", 
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{"{", 
+                   RowBox[{"None", ",", "None"}], "}"}], ",", 
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{"Take", "[", 
+                    RowBox[{
+                    RowBox[{"Select", "[", 
+                    RowBox[{
+                    RowBox[{"DeleteCases", "[", 
+                    RowBox[{
+                    RowBox[{
+                    RowBox[{"Round", "@", "tTime"}], "+", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"-", "1"}], ",", "0", ",", "1"}], "}"}]}], ",", 
+                    RowBox[{
+                    RowBox[{"-", "1"}], "|", "61"}]}], "]"}], ",", 
+                    RowBox[{
+                    RowBox[{
+                    RowBox[{"tTime", "-", "1"}], "\[LessEqual]", "#", 
+                    "\[LessEqual]", 
+                    RowBox[{"tTime", "+", "1"}]}], "&"}]}], "]"}], ",", "2"}],
+                     "]"}], ",", " ", "None"}], "}"}]}], "}"}]}], ",", 
+               RowBox[{"ImageSize", "\[Rule]", "260"}], ",", 
+               RowBox[{"PlotStyle", "\[Rule]", " ", "cols"}], ",", " ", 
+               RowBox[{"Axes", "\[Rule]", "False"}], ",", 
+               RowBox[{"PlotRange", "\[Rule]", " ", 
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{"tTime", "-", "1.02"}], ",", 
+                    RowBox[{"tTime", "+", "1.02"}]}], "}"}], ",", 
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{
+                    RowBox[{"-", "\[Theta]0"}], "-", ".04"}], ",", " ", 
+                    RowBox[{"\[Theta]0", "+", ".04"}]}], "}"}]}], "}"}]}], 
+               ",", 
+               RowBox[{"PlotRangePadding", "\[Rule]", " ", ".01"}], ",", 
+               RowBox[{"FrameStyle", "\[Rule]", 
+                RowBox[{"Directive", "[", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"Thickness", "[", "0", "]"}], ",", "White"}], 
+                  "}"}], "]"}]}], ",", 
+               RowBox[{"FrameTicksStyle", "\[Rule]", "Black"}], ",", 
+               RowBox[{"LabelStyle", "\[Rule]", "Black"}], ",", 
+               RowBox[{"FrameLabel", "\[Rule]", 
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{"Style", "[", " ", 
+                    RowBox[{"\"\<angle\>\"", ",", " ", "Black"}], "]"}], ",", 
+                    " ", "None"}], "}"}], ",", 
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{"Style", "[", 
+                    RowBox[{"\"\<time\>\"", ",", "Black"}], "]"}], ",", 
+                    "None"}], "}"}]}], "}"}]}], ",", 
+               RowBox[{"Epilog", " ", "\[Rule]", " ", 
+                RowBox[{"{", 
+                 RowBox[{"Black", ",", " ", 
+                  RowBox[{"PointSize", "[", "0.025", "]"}], ",", " ", 
+                  RowBox[{"Table", "[", 
+                   RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"EdgeForm", "[", "Black", "]"}], ",", 
+                    RowBox[{"FaceForm", "[", "]"}], ",", " ", 
+                    RowBox[{"Rectangle", "[", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"tTime", "-", "1.02"}], ",", " ", 
+                    RowBox[{
+                    RowBox[{"-", "\[Theta]0"}], "-", ".04"}]}], "}"}], ",", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"tTime", "+", "1.02"}], ",", 
+                    RowBox[{"\[Theta]0", "+", ".04"}]}], "}"}]}], "]"}], ",", 
+                    " ", 
+                    RowBox[{"cols", "[", 
+                    RowBox[{"[", "i", "]"}], "]"}], ",", 
+                    RowBox[{"Point", "[", 
+                    RowBox[{"{", 
+                    RowBox[{"tTime", ",", " ", 
+                    RowBox[{
+                    RowBox[{"PendulumFcn", "[", 
+                    RowBox[{
+                    RowBox[{
+                    "lens", "\[LeftDoubleBracket]", "i", 
+                    "\[RightDoubleBracket]"}], ",", "\[Theta]0"}], "]"}], "/.",
+                     " ", 
+                    RowBox[{"t", "\[Rule]", " ", "tTime"}]}]}], "}"}], 
+                    "]"}]}], "}"}], ",", " ", 
+                    RowBox[{"{", 
+                    RowBox[{"i", ",", "nPend"}], "}"}]}], "]"}]}], "}"}]}]}], 
+              "]"}], ",", " ", "\"\<\>\""}], "]"}]}], "}"}], "]"}], ",", 
+        RowBox[{"ImageSize", "\[Rule]", " ", "isz"}], ",", 
+        RowBox[{"Alignment", "\[Rule]", 
+         RowBox[{"{", 
+          RowBox[{"Center", ",", "Center"}], "}"}]}]}], "]"}]}]}], "]"}], ",",
+    " ", "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"nPend", ",", "15", ",", " ", "\"\<number of pendulums\>\""}], 
+      "}"}], ",", " ", "15", ",", "25", ",", "1", ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"tTime", ",", "0", ",", "\"\<time\>\""}], "}"}], ",", "0", ",", 
+     "60", ",", 
+     RowBox[{"ControlType", "\[Rule]", "Animator"}], ",", 
+     RowBox[{"DefaultDuration", "\[Rule]", 
+      RowBox[{"60", "/", 
+       RowBox[{"(", 
+        RowBox[{".5", " ", "+", " ", 
+         RowBox[{".2", " ", 
+          RowBox[{
+           RowBox[{"(", 
+            RowBox[{"nPend", "-", "10"}], ")"}], "/", "14"}]}]}], ")"}]}]}], 
+     "  ", ",", 
+     RowBox[{"AnimationRunning", "\[Rule]", "False"}]}], "}"}], ",", 
+   "
+", "
+", 
+   RowBox[{"Row", "[", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"Control", "@", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"v", ",", "0", ",", "\"\<view\>\""}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"0", "\[Rule]", "\"\<front\>\""}], ",", 
+           RowBox[{"1", "\[Rule]", "\"\<side\>\""}], ",", " ", 
+           RowBox[{"2", "\[Rule]", " ", "\"\<top\>\""}]}], "}"}], ",", 
+         "Setter"}], "}"}]}], ",", 
+      RowBox[{"Spacer", "[", "25", "]"}], ",", "
+", 
+      RowBox[{"Control", "@", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"\[Theta]0", ",", " ", 
+           RowBox[{"20", " ", "Degree"}], ",", " ", "\"\<initial angle\>\""}],
+           "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"10", " ", "Degree"}], ",", 
+           RowBox[{"20", " ", "Degree"}], ",", 
+           RowBox[{"30", " ", "Degree"}], ",", " ", 
+           RowBox[{"60", " ", "Degree"}]}], "}"}]}], "}"}]}], ",", 
+      RowBox[{"Spacer", "@", "25"}], ",", 
+      RowBox[{"Control", "@", " ", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"showGraphsQ", ",", 
+           RowBox[{"!", "False"}], ",", " ", 
+           "\"\<plots of pendulum angles\>\""}], "}"}], ",", " ", 
+         RowBox[{"{", 
+          RowBox[{"False", ",", " ", "True"}], "}"}]}], "}"}]}]}], "}"}], 
+    "]"}], ",", " ", "
+", 
+   RowBox[{"TrackedSymbols", "\[Rule]", "True"}], ",", "
+", 
+   
+   RowBox[{"Initialization", "\[RuleDelayed]", 
+    RowBox[{"(", "
+", 
+     RowBox[{
+      RowBox[{"g", "=", "980"}], ";", "
+", 
+      RowBox[{
+       RowBox[{"PendulumFcn", "[", 
+        RowBox[{
+         RowBox[{"L_", "?", "NumericQ"}], ",", " ", "\[Theta]0_"}], "]"}], ":=",
+        "  ", 
+       RowBox[{
+        RowBox[{"PendulumFcn", "[", 
+         RowBox[{"L", ",", " ", "\[Theta]0"}], "]"}], "=", " ", 
+        RowBox[{
+         RowBox[{"\[Theta]", "[", "t", "]"}], " ", "/.", 
+         RowBox[{"First", "@", " ", 
+          RowBox[{"NDSolve", "[", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{
+               RowBox[{
+                SuperscriptBox["\[Theta]", "\[Prime]\[Prime]",
+                 MultilineFunction->None], "[", "t", "]"}], "\[Equal]", 
+               RowBox[{
+                RowBox[{"-", 
+                 FractionBox["g", "L"]}], " ", 
+                RowBox[{"Sin", "[", 
+                 RowBox[{"\[Theta]", "[", "t", "]"}], "]"}]}]}], ",", 
+              RowBox[{
+               RowBox[{"\[Theta]", "[", "0", "]"}], " ", "\[Equal]", 
+               "\[Theta]0"}], ",", " ", 
+              RowBox[{
+               RowBox[{
+                RowBox[{"\[Theta]", "'"}], "[", "0", "]"}], "\[Equal]", 
+               "0"}]}], "}"}], ",", " ", 
+            RowBox[{"\[Theta]", "[", "t", "]"}], ",", " ", 
+            RowBox[{"{", 
+             RowBox[{"t", ",", "0", ",", "60"}], "}"}]}], "]"}]}]}]}]}], 
+      ";"}], ")"}]}]}], "]"}]], "Input",
+ CellChangeTimes->{{3.516054775368931*^9, 3.516054792679964*^9}, {
+   3.5160548262486773`*^9, 3.5160548440520077`*^9}, 3.51606085423025*^9, {
+   3.516060988272435*^9, 3.516060993069606*^9}, {3.5160610564105473`*^9, 
+   3.516061066211115*^9}, {3.516061209592153*^9, 3.516061223818142*^9}, {
+   3.516061254979107*^9, 3.5160612666242847`*^9}, 3.516061603118162*^9, 
+   3.516061672067679*^9, 3.516061748399754*^9, {3.516061842596586*^9, 
+   3.5160618676180267`*^9}, {3.516061954479661*^9, 3.5160619878157997`*^9}, {
+   3.516062081251215*^9, 3.51606210220231*^9}, {3.516062503338399*^9, 
+   3.5160625304175043`*^9}, 3.516062689385715*^9, 3.516062815543868*^9, 
+   3.516063396686346*^9, {3.516063893223895*^9, 3.5160639551911592`*^9}, {
+   3.516123682960663*^9, 3.516123734209392*^9}, {3.516123945576827*^9, 
+   3.516123998507029*^9}, {3.516124501122869*^9, 3.5161245057889977`*^9}, {
+   3.5161245420825233`*^9, 3.516124556324225*^9}, {3.516124586942853*^9, 
+   3.516124658121038*^9}, {3.5161249291779757`*^9, 3.516124966125051*^9}, {
+   3.516127411568069*^9, 3.516127411643227*^9}, {3.516129216557111*^9, 
+   3.5161292184280376`*^9}, 3.516129339429278*^9, 3.516129399857729*^9, {
+   3.516130137729282*^9, 3.516130138226984*^9}, {3.516130279199133*^9, 
+   3.516130292852083*^9}, {3.516130333577654*^9, 3.516130401159277*^9}, 
+   3.516135849652301*^9, {3.516136775616514*^9, 3.516136790391275*^9}, 
+   3.516137544839555*^9, {3.516138925502022*^9, 3.516138938843658*^9}, {
+   3.5161389973501177`*^9, 3.5161390648806677`*^9}, 3.516139131413291*^9, 
+   3.516139504860713*^9, 3.516139555286598*^9, {3.5161395912020893`*^9, 
+   3.516139625208561*^9}, {3.516139656504665*^9, 3.5161396693930607`*^9}, {
+   3.516139883439804*^9, 3.516139894892395*^9}, {3.516140030079987*^9, 
+   3.516140035599436*^9}, {3.5161401711677513`*^9, 3.516140171445763*^9}, {
+   3.516140237236183*^9, 3.5161402378816233`*^9}, {3.5161420844769373`*^9, 
+   3.516142129847764*^9}, {3.516142167373918*^9, 3.516142169396707*^9}, {
+   3.516142208302827*^9, 3.516142284774415*^9}, {3.516142315409836*^9, 
+   3.516142527063908*^9}, {3.516142595899523*^9, 3.516142605402906*^9}, {
+   3.516142650626051*^9, 3.5161427397542677`*^9}, {3.516143766911483*^9, 
+   3.51614379434135*^9}, {3.5161438260893793`*^9, 3.516143860690914*^9}, {
+   3.5165295228462677`*^9, 3.5165295865504303`*^9}, {3.516529630368196*^9, 
+   3.516529640653308*^9}, {3.516529704537487*^9, 3.516529721249745*^9}, {
+   3.516529758617728*^9, 3.516529828143094*^9}, {3.516530182950103*^9, 
+   3.51653021762432*^9}, {3.516530313131839*^9, 3.51653042332432*^9}, {
+   3.5165304955593863`*^9, 3.5165305004984083`*^9}, {3.5165320723851223`*^9, 
+   3.516532188987389*^9}, {3.516633794170415*^9, 3.516633844787058*^9}, {
+   3.5166338754989367`*^9, 3.516633926848975*^9}, {3.516633962986722*^9, 
+   3.5166339696644506`*^9}, {3.516634094622113*^9, 3.516634095856471*^9}, {
+   3.516634221371649*^9, 3.516634237925619*^9}, 3.51699139607784*^9, {
+   3.516991441660398*^9, 3.5169916193121614`*^9}},
+ CellID->719657261],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`nPend$$ = 15, $CellContext`showGraphsQ$$ = 
+    True, $CellContext`tTime$$ = 0, $CellContext`v$$ = 
+    0, $CellContext`\[Theta]0$$ = 20 Degree, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`nPend$$], 15, "number of pendulums"}, 15, 25, 1}, {{
+       Hold[$CellContext`tTime$$], 0, "time"}, 0, 60}, {{
+       Hold[$CellContext`v$$], 0, "view"}, {
+      0 -> "front", 1 -> "side", 2 -> "top"}}, {{
+       Hold[$CellContext`\[Theta]0$$], 20 Degree, "initial angle"}, {
+      10 Degree, 20 Degree, 30 Degree, 60 Degree}}, {{
+       Hold[$CellContext`showGraphsQ$$], True, "plots of pendulum angles"}, {
+      False, True}}, {
+      Hold[
+       Row[{
+         Manipulate`Place[1], 
+         Spacer[25], 
+         Manipulate`Place[2], 
+         Spacer[25], 
+         Manipulate`Place[3]}]], Manipulate`Dump`ThisIsNotAControl}}, 
+    Typeset`size$$ = {360., {220., 225.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`nPend$37723$$ = 0, $CellContext`tTime$37724$$ = 
+    0, $CellContext`v$37725$$ = False, $CellContext`\[Theta]0$37726$$ = 
+    0, $CellContext`showGraphsQ$37727$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     2, StandardForm, 
+      "Variables" :> {$CellContext`nPend$$ = 15, $CellContext`showGraphsQ$$ = 
+        True, $CellContext`tTime$$ = 0, $CellContext`v$$ = 
+        0, $CellContext`\[Theta]0$$ = 20 Degree}, "ControllerVariables" :> {
+        Hold[$CellContext`nPend$$, $CellContext`nPend$37723$$, 0], 
+        Hold[$CellContext`tTime$$, $CellContext`tTime$37724$$, 0], 
+        Hold[$CellContext`v$$, $CellContext`v$37725$$, False], 
+        Hold[$CellContext`\[Theta]0$$, $CellContext`\[Theta]0$37726$$, 0], 
+        Hold[$CellContext`showGraphsQ$$, $CellContext`showGraphsQ$37727$$, 
+         False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Module[{$CellContext`vv$, $CellContext`periods$, $CellContext`y0$, 
+$CellContext`\[Theta]val$, $CellContext`bottom$, $CellContext`perFcn$, 
+$CellContext`lens$, $CellContext`frameHt$, $CellContext`legSz$, 
+$CellContext`rad$, $CellContext`rodSz$, $CellContext`LL$, 
+$CellContext`xRange$, $CellContext`frameSpan$, $CellContext`stringColor$, 
+$CellContext`frame$, $CellContext`cols$, $CellContext`isz$}, 
+$CellContext`Pendulums[
+           Pattern[$CellContext`time$, 
+            Blank[]], 
+           Pattern[$CellContext`nPend$, 
+            Blank[]], 
+           Pattern[$CellContext`\[Theta]0$, 
+            Blank[]], 
+           Pattern[$CellContext`v$, 
+            Blank[]]] := ($CellContext`vv$ = 
+           ReplaceAll[$CellContext`v$, {
+             0 -> {0, -1.8, 0.14}, 1 -> {2, 0, 0.14 2}, 2 -> {0, 0, 2}}]; 
+          Graphics3D[{
+             Specularity[White, 20], $CellContext`frame$, 
+             
+             Table[$CellContext`y0$ = 
+               50 - 6 $CellContext`i; $CellContext`\[Theta]val$ = ReplaceAll[
+                 $CellContext`PendulumFcn[
+                  
+                  Part[$CellContext`lens$, $CellContext`i], $CellContext`
+\[Theta]0$], $CellContext`t -> $CellContext`time$]; $CellContext`bottom$ = {
+                 0, $CellContext`y0$, -5} + {
+                 Part[$CellContext`lens$, $CellContext`i] 
+                  Sin[$CellContext`\[Theta]val$], 
+                  0, (-Part[$CellContext`lens$, $CellContext`i]) 
+                  Cos[$CellContext`\[Theta]val$]}; {
+               Part[$CellContext`cols$, $CellContext`i]; 
+$CellContext`stringColor$, 
+                Cylinder[{{
+                   0, $CellContext`y0$, -5}, $CellContext`bottom$}, 
+$CellContext`rodSz$]; Line[{{0, $CellContext`y0$, -5}, $CellContext`bottom$}], 
+                Part[$CellContext`cols$, $CellContext`i], 
+                
+                Sphere[$CellContext`bottom$, $CellContext`rad$]}, 
+{$CellContext`i, $CellContext`nPend$}]}, Axes -> False, 
+            AxesLabel -> {"x", "y", "z"}, Boxed -> False, 
+            PlotRange -> {{-$CellContext`xRange$, $CellContext`xRange$}, 
+{$CellContext`frameSpan$ - 2, 52}, {-$CellContext`frameHt$ - 2, 0.3}}, 
+            ViewPoint -> $CellContext`vv$, BoxRatios -> Automatic, Lighting -> 
+            "Neutral", ViewVertical -> 
+            If[$CellContext`v$ == 2, {1, 0, 0}, {0, 0, 1}], ImageSize -> 
+            300]); $CellContext`periods$ = 
+         60/Range[
+          51 + $CellContext`nPend$$ - 1, 
+           51, -1]; $CellContext`perFcn$ = (
+            32 ($CellContext`L/($CellContext`g (1 - 
+              Cos[$CellContext`\[Theta]0$$]))))^Rational[1, 2] 
+          EllipticF[$CellContext`\[Theta]0$$/2, 
+            Csc[$CellContext`\[Theta]0$$/2]^2]; $CellContext`lens$ = Chop[
+           N[
+            Table[
+             ReplaceAll[$CellContext`L, 
+              First[
+               Solve[
+               Part[$CellContext`periods$, $CellContext`i] == 
+$CellContext`perFcn$, $CellContext`L]]], {$CellContext`i, 
+$CellContext`nPend$$}]]]; $CellContext`frameHt$ = 
+         Part[$CellContext`lens$, -1] + 2 $CellContext`rad$ + 
+          5; $CellContext`legSz$ = 0.45; $CellContext`rad$ = 
+         1.3; $CellContext`rodSz$ = 0.2; $CellContext`LL$ = 
+         28; $CellContext`xRange$ = 
+         If[$CellContext`\[Theta]0$$ == 60 Degree, 30, 
+           27]; $CellContext`frameSpan$ = 
+         50 - 6 $CellContext`nPend$$ - $CellContext`rad$ - 
+          2; $CellContext`stringColor$ = 
+         GrayLevel[0.5]; $CellContext`frame$ = {{Black, 
+            
+            Cuboid[{-$CellContext`xRange$, 50, -$CellContext`frameHt$ - 
+              6}, {$CellContext`xRange$, 50, 0}], Gray, 
+            
+            Cuboid[{-$CellContext`xRange$, $CellContext`frameSpan$, 
+-$CellContext`frameHt$ - 6}, {$CellContext`xRange$, 
+              50, -$CellContext`frameHt$ - 6}], Gray, 
+            
+            Cuboid[{-27, $CellContext`frameSpan$, -$CellContext`frameHt$ - 
+              6}, {-$CellContext`xRange$, 50, 0}]}, 
+           
+           Cylinder[{{0, 50, -4}, {
+             0, $CellContext`frameSpan$, -4}}, $CellContext`legSz$], 
+           Cylinder[{{0, $CellContext`frameSpan$, -5}, {
+             20, $CellContext`frameSpan$, -$CellContext`frameHt$}}, 
+$CellContext`legSz$], 
+           
+           Cylinder[{{
+             0, $CellContext`frameSpan$, -5}, {-20, $CellContext`frameSpan$, 
+-$CellContext`frameHt$}}, $CellContext`legSz$], 
+           
+           Cylinder[{{0, 
+             50, -5}, {-20, 
+              50, -$CellContext`frameHt$}}, $CellContext`legSz$], 
+           
+           Cylinder[{{0, 50, -5}, {
+             20, 50, -$CellContext`frameHt$}}, $CellContext`legSz$], 
+           Darker[Brown], 
+           
+           Cuboid[{-27, $CellContext`frameSpan$ - 
+             2, -$CellContext`frameHt$}, {$CellContext`xRange$, 
+             52, -$CellContext`frameHt$ - 2}]}; $CellContext`cols$ = Flatten[
+           
+           Table[{Red, Blue, Pink, LightBlue; RGBColor[0.4, 0.4, 1]; 
+             Darker[Cyan]}, {
+             Ceiling[$CellContext`nPend$$/4]}]]; $CellContext`isz$ = {360, 
+           If[$CellContext`showGraphsQ$$, 445, 340]}; Pane[
+          Column[{
+            Style[
+             StringForm[
+             "One complete cycle takes 60 seconds; time = `` seconds.", 
+              NumberForm[$CellContext`tTime$$, {3, 1}]], FontFamily -> 
+             "Times"], 
+            Spacer[{0, 5}], 
+            $CellContext`Pendulums[$CellContext`tTime$$, 
+$CellContext`nPend$$, $CellContext`\[Theta]0$$, $CellContext`v$$], 
+            If[$CellContext`showGraphsQ$$, 
+             Spacer[20], ""], 
+            If[$CellContext`showGraphsQ$$, 
+             Plot[
+              Evaluate[
+               Table[
+                ReplaceAll[
+                 $CellContext`PendulumFcn[
+                  
+                  Part[$CellContext`lens$, $CellContext`i], $CellContext`
+\[Theta]0$$], $CellContext`t -> $CellContext`tt], {$CellContext`i, 
+$CellContext`nPend$$}]], {$CellContext`tt, 
+               Max[0, $CellContext`tTime$$ - 1], 
+               Min[60, $CellContext`tTime$$ + 1]}, Frame -> True, Axes -> 
+              False, PlotPoints -> 10, AspectRatio -> 0.5, 
+              FrameTicks -> {{None, None}, {
+                 Take[
+                  Select[
+                   DeleteCases[Round[$CellContext`tTime$$] + {-1, 0, 1}, 
+                    Alternatives[-1, 61]], $CellContext`tTime$$ - 
+                    1 <= # <= $CellContext`tTime$$ + 1& ], 2], None}}, 
+              ImageSize -> 260, PlotStyle -> $CellContext`cols$, Axes -> 
+              False, PlotRange -> {{$CellContext`tTime$$ - 
+                 1.02, $CellContext`tTime$$ + 
+                 1.02}, {-$CellContext`\[Theta]0$$ - 
+                 0.04, $CellContext`\[Theta]0$$ + 0.04}}, PlotRangePadding -> 
+              0.01, FrameStyle -> Directive[{
+                 Thickness[0], White}], FrameTicksStyle -> Black, LabelStyle -> 
+              Black, FrameLabel -> {{
+                 Style["angle", Black], None}, {
+                 Style["time", Black], None}}, Epilog -> {Black, 
+                PointSize[0.025], 
+                Table[{
+                  EdgeForm[Black], 
+                  FaceForm[], 
+                  
+                  Rectangle[{$CellContext`tTime$$ - 
+                    1.02, -$CellContext`\[Theta]0$$ - 
+                    0.04}, {$CellContext`tTime$$ + 
+                    1.02, $CellContext`\[Theta]0$$ + 0.04}], 
+                  Part[$CellContext`cols$, $CellContext`i], 
+                  Point[{$CellContext`tTime$$, 
+                    ReplaceAll[
+                    $CellContext`PendulumFcn[
+                    
+                    Part[$CellContext`lens$, $CellContext`i], $CellContext`
+\[Theta]0$$], $CellContext`t -> $CellContext`tTime$$]}]}, {$CellContext`i, 
+$CellContext`nPend$$}]}], ""]}], ImageSize -> $CellContext`isz$, 
+          Alignment -> {Center, Center}]], 
+      "Specifications" :> {{{$CellContext`nPend$$, 15, "number of pendulums"},
+          15, 25, 1, Appearance -> 
+         "Labeled"}, {{$CellContext`tTime$$, 0, "time"}, 0, 60, ControlType -> 
+         Animator, DefaultDuration -> 
+         Dynamic[60/(0.5 + 0.2 (($CellContext`nPend$$ - 10)/14))], 
+         AnimationRunning -> False}, {{$CellContext`v$$, 0, "view"}, {
+         0 -> "front", 1 -> "side", 2 -> "top"}, ControlType -> Setter, 
+         ControlPlacement -> 
+         1}, {{$CellContext`\[Theta]0$$, 20 Degree, "initial angle"}, {
+         10 Degree, 20 Degree, 30 Degree, 60 Degree}, ControlPlacement -> 
+         2}, {{$CellContext`showGraphsQ$$, True, 
+          "plots of pendulum angles"}, {False, True}, ControlPlacement -> 3}, 
+        
+        Row[{
+          Manipulate`Place[1], 
+          Spacer[25], 
+          Manipulate`Place[2], 
+          Spacer[25], 
+          Manipulate`Place[3]}]}, "Options" :> {TrackedSymbols -> True}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{466., {290., 295.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>(($CellContext`g = 980; $CellContext`PendulumFcn[
+         PatternTest[
+          Pattern[$CellContext`L, 
+           Blank[]], NumericQ], 
+         Pattern[$CellContext`\[Theta]0, 
+          
+          Blank[]]] := ($CellContext`PendulumFcn[$CellContext`L, 
+$CellContext`\[Theta]0] = ReplaceAll[
+          $CellContext`\[Theta][$CellContext`t], 
+          First[
+           
+           NDSolve[{
+            Derivative[
+              2][$CellContext`\[Theta]][$CellContext`t] == 
+(-($CellContext`g/$CellContext`L)) Sin[
+                $CellContext`\[Theta][$CellContext`t]], $CellContext`\[Theta][
+              0] == $CellContext`\[Theta]0, 
+             Derivative[1][$CellContext`\[Theta]][0] == 0}, 
+            $CellContext`\[Theta][$CellContext`t], {$CellContext`t, 0, 
+             60}]]]); Null); Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->617960635]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateCaptionSection"],
+
+Cell["
+Set in motion 15 to 25 uncoupled pendulums with monotonically increasing 
+lengths  from the same initial angle, chosen between 10\[Degree] and 60
+\[Degree]. This produces a stunning visual display including traveling waves, 
+standing waves, and simulated chaotic motion.
+", "ManipulateCaption",
+ CellChangeTimes->{
+  3.5155999776809177`*^9, {3.5156206389632587`*^9, 3.515620775053184*^9}, {
+   3.515620824907295*^9, 3.515620863904608*^9}, {3.5156208953301287`*^9, 
+   3.515620920598872*^9}, {3.515620973614911*^9, 3.515621044118548*^9}, {
+   3.5156211036025257`*^9, 3.5156211120825033`*^9}, {3.515621230886773*^9, 
+   3.5156212308906813`*^9}, {3.5156228112068233`*^9, 3.515622813574703*^9}, 
+   3.515623018664115*^9, {3.515623305403303*^9, 3.515623306490549*^9}, {
+   3.51606491793045*^9, 3.516064925599951*^9}, {3.51606497061122*^9, 
+   3.516065011699459*^9}, {3.516065085375902*^9, 3.5160651365621557`*^9}, {
+   3.5160652100773287`*^9, 3.5160652139631433`*^9}, 3.516066005018896*^9, {
+   3.516123231834812*^9, 3.5161233000761766`*^9}, {3.516134325607191*^9, 
+   3.516134394776094*^9}, {3.5161350916369667`*^9, 3.51613511896463*^9}, {
+   3.516142761369158*^9, 3.516142762008788*^9}, {3.516142922420775*^9, 
+   3.5161429248837137`*^9}, {3.516190299748478*^9, 3.516190327962761*^9}, {
+   3.5176736726828747`*^9, 3.5176737085578747`*^9}},
+ CellID->1623754788],
+
+Cell[TextData[{
+ "The lengths of the pendulums are adjusted so that their oscillation 
+completes an integer number of cycles in 60 seconds. For small angles, the 
+angular frequency and length are related by the approximate formula ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"\[Omega]", "=", 
+    RowBox[{
+     FractionBox["1", 
+      RowBox[{"2", "\[Pi]"}]], 
+     SqrtBox[
+      FractionBox["g", "L"]]}]}], TraditionalForm]], "InlineMath"],
+ ", but this Demonstration uses the exact relation ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"\[Omega]", "=", 
+    RowBox[{
+     SqrtBox[
+      FractionBox[
+       RowBox[{"32", " ", "L"}], 
+       RowBox[{"g", "(", 
+        RowBox[{"1", "-", 
+         RowBox[{"cos", " ", 
+          SubscriptBox["\[Theta]", "0"]}]}], ")"}]]], 
+     RowBox[{"F", "(", 
+      RowBox[{
+       FractionBox[
+        SubscriptBox["\[Theta]", "0"], "2"], "|", 
+       RowBox[{
+        SuperscriptBox["csc", "2"], "(", 
+        FractionBox[
+         SubscriptBox["\[Theta]", "0"], "2"], ")"}]}], ")"}]}]}], 
+   TraditionalForm]], "InlineMath"],
+ ", where ",
+ Cell[BoxData[
+  FormBox["F", TraditionalForm]], "InlineMath"],
+ " denotes the elliptic integral of the first kind and numerical solutions 
+are found for the classic pendulum differential equation ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{
+    SuperscriptBox["\[Theta]", 
+     RowBox[{
+     "\[VeryThinSpace]\[VeryThinSpace]\[VeryThinSpace]", 
+      "\[Prime]\[Prime]"}]], "=", 
+    RowBox[{
+     RowBox[{"-", 
+      FractionBox["g", "L"]}], "sin", " ", "\[Theta]"}]}], TraditionalForm]], 
+  "InlineMath"],
+ "."
+}], "ManipulateCaption",
+ CellChangeTimes->{
+  3.5155999776809177`*^9, {3.5156206389632587`*^9, 3.515620775053184*^9}, {
+   3.515620824907295*^9, 3.515620863904608*^9}, {3.5156208953301287`*^9, 
+   3.515620920598872*^9}, {3.515620973614911*^9, 3.515621044118548*^9}, {
+   3.5156211036025257`*^9, 3.5156211120825033`*^9}, {3.515621230886773*^9, 
+   3.5156213484035873`*^9}, {3.515621484285018*^9, 3.515621516202359*^9}, {
+   3.515621943069377*^9, 3.515621956397255*^9}, {3.515622001253932*^9, 
+   3.5156222600328903`*^9}, {3.515622297426114*^9, 3.515622333659214*^9}, {
+   3.5156223671886997`*^9, 3.515622415054426*^9}, {3.5156224951031637`*^9, 
+   3.515622694741973*^9}, {3.51562284188326*^9, 3.515622869008978*^9}, {
+   3.515623272386216*^9, 3.515623273570527*^9}, {3.515623352533846*^9, 
+   3.515623353396366*^9}, {3.5156263991235933`*^9, 3.515626409678825*^9}, {
+   3.516065228469591*^9, 3.5160653205761747`*^9}, {3.516066886420782*^9, 
+   3.5160669064261103`*^9}, {3.5160670624573812`*^9, 
+   3.5160670651094217`*^9}, {3.516123308474224*^9, 3.51612344296592*^9}, {
+   3.516134423538509*^9, 3.5161344251289997`*^9}, {3.516134472746757*^9, 
+   3.5161345014040203`*^9}, {3.516142807912156*^9, 3.51614294509337*^9}, {
+   3.5161429797329617`*^9, 3.516142994781641*^9}, {3.516143405475*^9, 
+   3.5161434895343513`*^9}, {3.516143523387168*^9, 3.5161435900851507`*^9}, 
+   3.516144036222557*^9, {3.516190366445684*^9, 3.516190371949513*^9}, {
+   3.516190404414627*^9, 3.5161904204069147`*^9}, {3.5176737280266247`*^9, 
+   3.5176737659016247`*^9}},
+ CellID->1383378601],
+
+Cell["
+Once set in motion, the pendulums quickly fall out of sync. But after 60 
+seconds (neglecting friction and air resistance), they have all undergone an 
+integral number of cycles and return to their starting configuration. Another 
+interesting configuration occurs at 30 seconds, when the pendulums are at 
+alternating maximum phases. The states at 12, 15, 20, 24, 36, 40, 45, and 48 
+seconds also show some organization. The oscillations 
+can\[NonBreakingSpace]be observed from the front, side, or top.
+", "ManipulateCaption",
+ CellChangeTimes->{
+  3.5155999776809177`*^9, {3.5156206389632587`*^9, 3.515620775053184*^9}, {
+   3.515620824907295*^9, 3.515620863904608*^9}, {3.5156208953301287`*^9, 
+   3.515620920598872*^9}, {3.515620973614911*^9, 3.515621044118548*^9}, {
+   3.5156211036025257`*^9, 3.5156211120825033`*^9}, {3.515621230886773*^9, 
+   3.5156213484035873`*^9}, {3.515621484285018*^9, 3.515621516202359*^9}, {
+   3.515621943069377*^9, 3.515621956397255*^9}, {3.515622001253932*^9, 
+   3.5156222600328903`*^9}, {3.515622297426114*^9, 3.515622333659214*^9}, {
+   3.5156223671886997`*^9, 3.515622415054426*^9}, {3.5156224951031637`*^9, 
+   3.515622694741973*^9}, {3.51562284188326*^9, 3.515622869008978*^9}, {
+   3.515623272386216*^9, 3.515623273570527*^9}, {3.515623352533846*^9, 
+   3.515623353396366*^9}, {3.5156263991235933`*^9, 3.515626409678825*^9}, {
+   3.516065228469591*^9, 3.5160653205761747`*^9}, {3.516066886420782*^9, 
+   3.5160669064261103`*^9}, {3.5160670624573812`*^9, 
+   3.5160670651094217`*^9}, {3.516123308474224*^9, 3.51612344296592*^9}, {
+   3.516134423538509*^9, 3.5161344251289997`*^9}, {3.516134472746757*^9, 
+   3.5161345014040203`*^9}, {3.516142807912156*^9, 3.51614294509337*^9}, {
+   3.5161429797329617`*^9, 3.516142994781641*^9}, {3.516143405475*^9, 
+   3.5161434895343513`*^9}, {3.516143523387168*^9, 3.5161435900851507`*^9}, 
+   3.516144036222557*^9, {3.516190366445684*^9, 3.516190371949513*^9}, {
+   3.516190404414627*^9, 3.5161904204069147`*^9}, {3.5176737280266247`*^9, 
+   3.5176737605578747`*^9}, {3.5176737907609997`*^9, 3.5176737948859997`*^9}},
+ 
+ CellID->92798605],
+
+Cell["
+You can also choose to view a plot of all the pendulum angles against time. 
+This shows the sinusoidal paths of the individual pendulums, color coded to 
+match the corresponding pendulum balls. Note how the chaotic motion becomes 
+ordered at certain times.
+", "ManipulateCaption",
+ CellChangeTimes->{
+  3.516060872437519*^9, 3.516062799596246*^9, {3.516065666749124*^9, 
+   3.516065879710101*^9}, {3.516066811396937*^9, 3.516066829785074*^9}, {
+   3.516142786437502*^9, 3.516142791539723*^9}, {3.5161904440640507`*^9, 
+   3.516190483296788*^9}, 3.5176735923547497`*^9},
+ CellID->369214301]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ThumbnailSection"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`nPend$$ = 15, $CellContext`showGraphsQ$$ = 
+    True, $CellContext`tTime$$ = 20, $CellContext`v$$ = 
+    0, $CellContext`\[Theta]0$$ = 20 Degree, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`nPend$$], 15, "number of pendulums"}, 15, 25, 1}, {{
+       Hold[$CellContext`tTime$$], 20, "time"}, 0, 60}, {{
+       Hold[$CellContext`v$$], 0, "view"}, {
+      0 -> "front", 1 -> "side", 2 -> "top"}}, {{
+       Hold[$CellContext`\[Theta]0$$], 20 Degree, "initial angle"}, {
+      10 Degree, 20 Degree, 30 Degree, 60 Degree}}, {{
+       Hold[$CellContext`showGraphsQ$$], True, "plots of pendulum angles"}, {
+      False, True}}, {
+      Hold[
+       Row[{
+         Manipulate`Place[1], 
+         Spacer[25], 
+         Manipulate`Place[2], 
+         Spacer[25], 
+         Manipulate`Place[3]}]], Manipulate`Dump`ThisIsNotAControl}}, 
+    Typeset`size$$ = {360., {220., 225.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`nPend$37799$$ = 0, $CellContext`tTime$37800$$ = 
+    0, $CellContext`v$37801$$ = False, $CellContext`\[Theta]0$37802$$ = 
+    0, $CellContext`showGraphsQ$37803$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     2, StandardForm, 
+      "Variables" :> {$CellContext`nPend$$ = 15, $CellContext`showGraphsQ$$ = 
+        True, $CellContext`tTime$$ = 20, $CellContext`v$$ = 
+        0, $CellContext`\[Theta]0$$ = 20 Degree}, "ControllerVariables" :> {
+        Hold[$CellContext`nPend$$, $CellContext`nPend$37799$$, 0], 
+        Hold[$CellContext`tTime$$, $CellContext`tTime$37800$$, 0], 
+        Hold[$CellContext`v$$, $CellContext`v$37801$$, False], 
+        Hold[$CellContext`\[Theta]0$$, $CellContext`\[Theta]0$37802$$, 0], 
+        Hold[$CellContext`showGraphsQ$$, $CellContext`showGraphsQ$37803$$, 
+         False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Module[{$CellContext`vv$, $CellContext`periods$, $CellContext`y0$, 
+$CellContext`\[Theta]val$, $CellContext`bottom$, $CellContext`perFcn$, 
+$CellContext`lens$, $CellContext`frameHt$, $CellContext`legSz$, 
+$CellContext`rad$, $CellContext`rodSz$, $CellContext`LL$, 
+$CellContext`xRange$, $CellContext`frameSpan$, $CellContext`stringColor$, 
+$CellContext`frame$, $CellContext`cols$, $CellContext`isz$}, 
+$CellContext`Pendulums[
+           Pattern[$CellContext`time$, 
+            Blank[]], 
+           Pattern[$CellContext`nPend$, 
+            Blank[]], 
+           Pattern[$CellContext`\[Theta]0$, 
+            Blank[]], 
+           Pattern[$CellContext`v$, 
+            Blank[]]] := ($CellContext`vv$ = 
+           ReplaceAll[$CellContext`v$, {
+             0 -> {0, -1.8, 0.14}, 1 -> {2, 0, 0.14 2}, 2 -> {0, 0, 2}}]; 
+          Graphics3D[{
+             Specularity[White, 20], $CellContext`frame$, 
+             
+             Table[$CellContext`y0$ = 
+               50 - 6 $CellContext`i; $CellContext`\[Theta]val$ = ReplaceAll[
+                 $CellContext`PendulumFcn[
+                  
+                  Part[$CellContext`lens$, $CellContext`i], $CellContext`
+\[Theta]0$], $CellContext`t -> $CellContext`time$]; $CellContext`bottom$ = {
+                 0, $CellContext`y0$, -5} + {
+                 Part[$CellContext`lens$, $CellContext`i] 
+                  Sin[$CellContext`\[Theta]val$], 
+                  0, (-Part[$CellContext`lens$, $CellContext`i]) 
+                  Cos[$CellContext`\[Theta]val$]}; {
+               Part[$CellContext`cols$, $CellContext`i]; 
+$CellContext`stringColor$, 
+                Cylinder[{{
+                   0, $CellContext`y0$, -5}, $CellContext`bottom$}, 
+$CellContext`rodSz$]; Line[{{0, $CellContext`y0$, -5}, $CellContext`bottom$}], 
+                Part[$CellContext`cols$, $CellContext`i], 
+                
+                Sphere[$CellContext`bottom$, $CellContext`rad$]}, 
+{$CellContext`i, $CellContext`nPend$}]}, Axes -> False, 
+            AxesLabel -> {"x", "y", "z"}, Boxed -> False, 
+            PlotRange -> {{-$CellContext`xRange$, $CellContext`xRange$}, 
+{$CellContext`frameSpan$ - 2, 52}, {-$CellContext`frameHt$ - 2, 0.3}}, 
+            ViewPoint -> $CellContext`vv$, BoxRatios -> Automatic, Lighting -> 
+            "Neutral", ViewVertical -> 
+            If[$CellContext`v$ == 2, {1, 0, 0}, {0, 0, 1}], ImageSize -> 
+            300]); $CellContext`periods$ = 
+         60/Range[
+          51 + $CellContext`nPend$$ - 1, 
+           51, -1]; $CellContext`perFcn$ = (
+            32 ($CellContext`L/($CellContext`g (1 - 
+              Cos[$CellContext`\[Theta]0$$]))))^Rational[1, 2] 
+          EllipticF[$CellContext`\[Theta]0$$/2, 
+            Csc[$CellContext`\[Theta]0$$/2]^2]; $CellContext`lens$ = Chop[
+           N[
+            Table[
+             ReplaceAll[$CellContext`L, 
+              First[
+               Solve[
+               Part[$CellContext`periods$, $CellContext`i] == 
+$CellContext`perFcn$, $CellContext`L]]], {$CellContext`i, 
+$CellContext`nPend$$}]]]; $CellContext`frameHt$ = 
+         Part[$CellContext`lens$, -1] + 2 $CellContext`rad$ + 
+          5; $CellContext`legSz$ = 0.45; $CellContext`rad$ = 
+         1.3; $CellContext`rodSz$ = 0.2; $CellContext`LL$ = 
+         28; $CellContext`xRange$ = 
+         If[$CellContext`\[Theta]0$$ == 60 Degree, 30, 
+           27]; $CellContext`frameSpan$ = 
+         50 - 6 $CellContext`nPend$$ - $CellContext`rad$ - 
+          2; $CellContext`stringColor$ = 
+         GrayLevel[0.5]; $CellContext`frame$ = {{Black, 
+            
+            Cuboid[{-$CellContext`xRange$, 50, -$CellContext`frameHt$ - 
+              6}, {$CellContext`xRange$, 50, 0}], Gray, 
+            
+            Cuboid[{-$CellContext`xRange$, $CellContext`frameSpan$, 
+-$CellContext`frameHt$ - 6}, {$CellContext`xRange$, 
+              50, -$CellContext`frameHt$ - 6}], Gray, 
+            
+            Cuboid[{-27, $CellContext`frameSpan$, -$CellContext`frameHt$ - 
+              6}, {-$CellContext`xRange$, 50, 0}]}, 
+           
+           Cylinder[{{0, 50, -4}, {
+             0, $CellContext`frameSpan$, -4}}, $CellContext`legSz$], 
+           Cylinder[{{0, $CellContext`frameSpan$, -5}, {
+             20, $CellContext`frameSpan$, -$CellContext`frameHt$}}, 
+$CellContext`legSz$], 
+           
+           Cylinder[{{
+             0, $CellContext`frameSpan$, -5}, {-20, $CellContext`frameSpan$, 
+-$CellContext`frameHt$}}, $CellContext`legSz$], 
+           
+           Cylinder[{{0, 
+             50, -5}, {-20, 
+              50, -$CellContext`frameHt$}}, $CellContext`legSz$], 
+           
+           Cylinder[{{0, 50, -5}, {
+             20, 50, -$CellContext`frameHt$}}, $CellContext`legSz$], 
+           Darker[Brown], 
+           
+           Cuboid[{-27, $CellContext`frameSpan$ - 
+             2, -$CellContext`frameHt$}, {$CellContext`xRange$, 
+             52, -$CellContext`frameHt$ - 2}]}; $CellContext`cols$ = Flatten[
+           
+           Table[{Red, Blue, Pink, LightBlue; RGBColor[0.4, 0.4, 1]; 
+             Darker[Cyan]}, {
+             Ceiling[$CellContext`nPend$$/4]}]]; $CellContext`isz$ = {360, 
+           If[$CellContext`showGraphsQ$$, 445, 340]}; Pane[
+          Column[{
+            Style[
+             StringForm[
+             "One complete cycle takes 60 seconds; time = `` seconds.", 
+              NumberForm[$CellContext`tTime$$, {3, 1}]], FontFamily -> 
+             "Times"], 
+            Spacer[{0, 5}], 
+            $CellContext`Pendulums[$CellContext`tTime$$, 
+$CellContext`nPend$$, $CellContext`\[Theta]0$$, $CellContext`v$$], 
+            If[$CellContext`showGraphsQ$$, 
+             Spacer[20], ""], 
+            If[$CellContext`showGraphsQ$$, 
+             Plot[
+              Evaluate[
+               Table[
+                ReplaceAll[
+                 $CellContext`PendulumFcn[
+                  
+                  Part[$CellContext`lens$, $CellContext`i], $CellContext`
+\[Theta]0$$], $CellContext`t -> $CellContext`tt], {$CellContext`i, 
+$CellContext`nPend$$}]], {$CellContext`tt, 
+               Max[0, $CellContext`tTime$$ - 1], 
+               Min[60, $CellContext`tTime$$ + 1]}, Frame -> True, Axes -> 
+              False, PlotPoints -> 10, AspectRatio -> 0.5, 
+              FrameTicks -> {{None, None}, {
+                 Take[
+                  Select[
+                   DeleteCases[Round[$CellContext`tTime$$] + {-1, 0, 1}, 
+                    Alternatives[-1, 61]], $CellContext`tTime$$ - 
+                    1 <= # <= $CellContext`tTime$$ + 1& ], 2], None}}, 
+              ImageSize -> 260, PlotStyle -> $CellContext`cols$, Axes -> 
+              False, PlotRange -> {{$CellContext`tTime$$ - 
+                 1.02, $CellContext`tTime$$ + 
+                 1.02}, {-$CellContext`\[Theta]0$$ - 
+                 0.04, $CellContext`\[Theta]0$$ + 0.04}}, PlotRangePadding -> 
+              0.01, FrameStyle -> Directive[{
+                 Thickness[0], White}], FrameTicksStyle -> Black, LabelStyle -> 
+              Black, FrameLabel -> {{
+                 Style["angle", Black], None}, {
+                 Style["time", Black], None}}, Epilog -> {Black, 
+                PointSize[0.025], 
+                Table[{
+                  EdgeForm[Black], 
+                  FaceForm[], 
+                  
+                  Rectangle[{$CellContext`tTime$$ - 
+                    1.02, -$CellContext`\[Theta]0$$ - 
+                    0.04}, {$CellContext`tTime$$ + 
+                    1.02, $CellContext`\[Theta]0$$ + 0.04}], 
+                  Part[$CellContext`cols$, $CellContext`i], 
+                  Point[{$CellContext`tTime$$, 
+                    ReplaceAll[
+                    $CellContext`PendulumFcn[
+                    
+                    Part[$CellContext`lens$, $CellContext`i], $CellContext`
+\[Theta]0$$], $CellContext`t -> $CellContext`tTime$$]}]}, {$CellContext`i, 
+$CellContext`nPend$$}]}], ""]}], ImageSize -> $CellContext`isz$, 
+          Alignment -> {Center, Center}]], 
+      "Specifications" :> {{{$CellContext`nPend$$, 15, "number of pendulums"},
+          15, 25, 1, Appearance -> 
+         "Labeled"}, {{$CellContext`tTime$$, 20, "time"}, 0, 60, ControlType -> 
+         Animator, DefaultDuration -> 
+         Dynamic[60/(0.5 + 0.2 (($CellContext`nPend$$ - 10)/14))], 
+         AnimationRunning -> False}, {{$CellContext`v$$, 0, "view"}, {
+         0 -> "front", 1 -> "side", 2 -> "top"}, ControlType -> Setter, 
+         ControlPlacement -> 
+         1}, {{$CellContext`\[Theta]0$$, 20 Degree, "initial angle"}, {
+         10 Degree, 20 Degree, 30 Degree, 60 Degree}, ControlPlacement -> 
+         2}, {{$CellContext`showGraphsQ$$, True, 
+          "plots of pendulum angles"}, {False, True}, ControlPlacement -> 3}, 
+        
+        Row[{
+          Manipulate`Place[1], 
+          Spacer[25], 
+          Manipulate`Place[2], 
+          Spacer[25], 
+          Manipulate`Place[3]}]}, "Options" :> {TrackedSymbols -> True}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{466., {290., 295.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>(($CellContext`g = 980; $CellContext`PendulumFcn[
+         PatternTest[
+          Pattern[$CellContext`L, 
+           Blank[]], NumericQ], 
+         Pattern[$CellContext`\[Theta]0, 
+          
+          Blank[]]] := ($CellContext`PendulumFcn[$CellContext`L, 
+$CellContext`\[Theta]0] = ReplaceAll[
+          $CellContext`\[Theta][$CellContext`t], 
+          First[
+           
+           NDSolve[{
+            Derivative[
+              2][$CellContext`\[Theta]][$CellContext`t] == 
+(-($CellContext`g/$CellContext`L)) Sin[
+                $CellContext`\[Theta][$CellContext`t]], $CellContext`\[Theta][
+              0] == $CellContext`\[Theta]0, 
+             Derivative[1][$CellContext`\[Theta]][0] == 0}, 
+            $CellContext`\[Theta][$CellContext`t], {$CellContext`t, 0, 
+             60}]]]); Null); Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->467060189]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "SnapshotsSection"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`nPend$$ = 15, $CellContext`showGraphsQ$$ = 
+    True, $CellContext`tTime$$ = 0., $CellContext`v$$ = 
+    0, $CellContext`\[Theta]0$$ = 20 Degree, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`nPend$$], 15, "number of pendulums"}, 15, 25, 1}, {{
+       Hold[$CellContext`tTime$$], 0., "time"}, 0, 60}, {{
+       Hold[$CellContext`v$$], 0, "view"}, {
+      0 -> "front", 1 -> "side", 2 -> "top"}}, {{
+       Hold[$CellContext`\[Theta]0$$], 20 Degree, "initial angle"}, {
+      10 Degree, 20 Degree, 30 Degree, 60 Degree}}, {{
+       Hold[$CellContext`showGraphsQ$$], True, "plots of pendulum angles"}, {
+      False, True}}, {
+      Hold[
+       Row[{
+         Manipulate`Place[1], 
+         Spacer[25], 
+         Manipulate`Place[2], 
+         Spacer[25], 
+         Manipulate`Place[3]}]], Manipulate`Dump`ThisIsNotAControl}}, 
+    Typeset`size$$ = {360., {220., 225.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`nPend$37875$$ = 0, $CellContext`tTime$37876$$ = 
+    0, $CellContext`v$37877$$ = False, $CellContext`\[Theta]0$37878$$ = 
+    0, $CellContext`showGraphsQ$37879$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     2, StandardForm, 
+      "Variables" :> {$CellContext`nPend$$ = 15, $CellContext`showGraphsQ$$ = 
+        True, $CellContext`tTime$$ = 0., $CellContext`v$$ = 
+        0, $CellContext`\[Theta]0$$ = 20 Degree}, "ControllerVariables" :> {
+        Hold[$CellContext`nPend$$, $CellContext`nPend$37875$$, 0], 
+        Hold[$CellContext`tTime$$, $CellContext`tTime$37876$$, 0], 
+        Hold[$CellContext`v$$, $CellContext`v$37877$$, False], 
+        Hold[$CellContext`\[Theta]0$$, $CellContext`\[Theta]0$37878$$, 0], 
+        Hold[$CellContext`showGraphsQ$$, $CellContext`showGraphsQ$37879$$, 
+         False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Module[{$CellContext`vv$, $CellContext`periods$, $CellContext`y0$, 
+$CellContext`\[Theta]val$, $CellContext`bottom$, $CellContext`perFcn$, 
+$CellContext`lens$, $CellContext`frameHt$, $CellContext`legSz$, 
+$CellContext`rad$, $CellContext`rodSz$, $CellContext`LL$, 
+$CellContext`xRange$, $CellContext`frameSpan$, $CellContext`stringColor$, 
+$CellContext`frame$, $CellContext`cols$, $CellContext`isz$}, 
+$CellContext`Pendulums[
+           Pattern[$CellContext`time$, 
+            Blank[]], 
+           Pattern[$CellContext`nPend$, 
+            Blank[]], 
+           Pattern[$CellContext`\[Theta]0$, 
+            Blank[]], 
+           Pattern[$CellContext`v$, 
+            Blank[]]] := ($CellContext`vv$ = 
+           ReplaceAll[$CellContext`v$, {
+             0 -> {0, -1.8, 0.14}, 1 -> {2, 0, 0.14 2}, 2 -> {0, 0, 2}}]; 
+          Graphics3D[{
+             Specularity[White, 20], $CellContext`frame$, 
+             
+             Table[$CellContext`y0$ = 
+               50 - 6 $CellContext`i; $CellContext`\[Theta]val$ = ReplaceAll[
+                 $CellContext`PendulumFcn[
+                  
+                  Part[$CellContext`lens$, $CellContext`i], $CellContext`
+\[Theta]0$], $CellContext`t -> $CellContext`time$]; $CellContext`bottom$ = {
+                 0, $CellContext`y0$, -5} + {
+                 Part[$CellContext`lens$, $CellContext`i] 
+                  Sin[$CellContext`\[Theta]val$], 
+                  0, (-Part[$CellContext`lens$, $CellContext`i]) 
+                  Cos[$CellContext`\[Theta]val$]}; {
+               Part[$CellContext`cols$, $CellContext`i]; 
+$CellContext`stringColor$, 
+                Cylinder[{{
+                   0, $CellContext`y0$, -5}, $CellContext`bottom$}, 
+$CellContext`rodSz$]; Line[{{0, $CellContext`y0$, -5}, $CellContext`bottom$}], 
+                Part[$CellContext`cols$, $CellContext`i], 
+                
+                Sphere[$CellContext`bottom$, $CellContext`rad$]}, 
+{$CellContext`i, $CellContext`nPend$}]}, Axes -> False, 
+            AxesLabel -> {"x", "y", "z"}, Boxed -> False, 
+            PlotRange -> {{-$CellContext`xRange$, $CellContext`xRange$}, 
+{$CellContext`frameSpan$ - 2, 52}, {-$CellContext`frameHt$ - 2, 0.3}}, 
+            ViewPoint -> $CellContext`vv$, BoxRatios -> Automatic, Lighting -> 
+            "Neutral", ViewVertical -> 
+            If[$CellContext`v$ == 2, {1, 0, 0}, {0, 0, 1}], ImageSize -> 
+            300]); $CellContext`periods$ = 
+         60/Range[
+          51 + $CellContext`nPend$$ - 1, 
+           51, -1]; $CellContext`perFcn$ = (
+            32 ($CellContext`L/($CellContext`g (1 - 
+              Cos[$CellContext`\[Theta]0$$]))))^Rational[1, 2] 
+          EllipticF[$CellContext`\[Theta]0$$/2, 
+            Csc[$CellContext`\[Theta]0$$/2]^2]; $CellContext`lens$ = Chop[
+           N[
+            Table[
+             ReplaceAll[$CellContext`L, 
+              First[
+               Solve[
+               Part[$CellContext`periods$, $CellContext`i] == 
+$CellContext`perFcn$, $CellContext`L]]], {$CellContext`i, 
+$CellContext`nPend$$}]]]; $CellContext`frameHt$ = 
+         Part[$CellContext`lens$, -1] + 2 $CellContext`rad$ + 
+          5; $CellContext`legSz$ = 0.45; $CellContext`rad$ = 
+         1.3; $CellContext`rodSz$ = 0.2; $CellContext`LL$ = 
+         28; $CellContext`xRange$ = 
+         If[$CellContext`\[Theta]0$$ == 60 Degree, 30, 
+           27]; $CellContext`frameSpan$ = 
+         50 - 6 $CellContext`nPend$$ - $CellContext`rad$ - 
+          2; $CellContext`stringColor$ = 
+         GrayLevel[0.5]; $CellContext`frame$ = {{Black, 
+            
+            Cuboid[{-$CellContext`xRange$, 50, -$CellContext`frameHt$ - 
+              6}, {$CellContext`xRange$, 50, 0}], Gray, 
+            
+            Cuboid[{-$CellContext`xRange$, $CellContext`frameSpan$, 
+-$CellContext`frameHt$ - 6}, {$CellContext`xRange$, 
+              50, -$CellContext`frameHt$ - 6}], Gray, 
+            
+            Cuboid[{-27, $CellContext`frameSpan$, -$CellContext`frameHt$ - 
+              6}, {-$CellContext`xRange$, 50, 0}]}, 
+           
+           Cylinder[{{0, 50, -4}, {
+             0, $CellContext`frameSpan$, -4}}, $CellContext`legSz$], 
+           Cylinder[{{0, $CellContext`frameSpan$, -5}, {
+             20, $CellContext`frameSpan$, -$CellContext`frameHt$}}, 
+$CellContext`legSz$], 
+           
+           Cylinder[{{
+             0, $CellContext`frameSpan$, -5}, {-20, $CellContext`frameSpan$, 
+-$CellContext`frameHt$}}, $CellContext`legSz$], 
+           
+           Cylinder[{{0, 
+             50, -5}, {-20, 
+              50, -$CellContext`frameHt$}}, $CellContext`legSz$], 
+           
+           Cylinder[{{0, 50, -5}, {
+             20, 50, -$CellContext`frameHt$}}, $CellContext`legSz$], 
+           Darker[Brown], 
+           
+           Cuboid[{-27, $CellContext`frameSpan$ - 
+             2, -$CellContext`frameHt$}, {$CellContext`xRange$, 
+             52, -$CellContext`frameHt$ - 2}]}; $CellContext`cols$ = Flatten[
+           
+           Table[{Red, Blue, Pink, LightBlue; RGBColor[0.4, 0.4, 1]; 
+             Darker[Cyan]}, {
+             Ceiling[$CellContext`nPend$$/4]}]]; $CellContext`isz$ = {360, 
+           If[$CellContext`showGraphsQ$$, 445, 340]}; Pane[
+          Column[{
+            Style[
+             StringForm[
+             "One complete cycle takes 60 seconds; time = `` seconds.", 
+              NumberForm[$CellContext`tTime$$, {3, 1}]], FontFamily -> 
+             "Times"], 
+            Spacer[{0, 5}], 
+            $CellContext`Pendulums[$CellContext`tTime$$, 
+$CellContext`nPend$$, $CellContext`\[Theta]0$$, $CellContext`v$$], 
+            If[$CellContext`showGraphsQ$$, 
+             Spacer[20], ""], 
+            If[$CellContext`showGraphsQ$$, 
+             Plot[
+              Evaluate[
+               Table[
+                ReplaceAll[
+                 $CellContext`PendulumFcn[
+                  
+                  Part[$CellContext`lens$, $CellContext`i], $CellContext`
+\[Theta]0$$], $CellContext`t -> $CellContext`tt], {$CellContext`i, 
+$CellContext`nPend$$}]], {$CellContext`tt, 
+               Max[0, $CellContext`tTime$$ - 1], 
+               Min[60, $CellContext`tTime$$ + 1]}, Frame -> True, Axes -> 
+              False, PlotPoints -> 10, AspectRatio -> 0.5, 
+              FrameTicks -> {{None, None}, {
+                 Take[
+                  Select[
+                   DeleteCases[Round[$CellContext`tTime$$] + {-1, 0, 1}, 
+                    Alternatives[-1, 61]], $CellContext`tTime$$ - 
+                    1 <= # <= $CellContext`tTime$$ + 1& ], 2], None}}, 
+              ImageSize -> 260, PlotStyle -> $CellContext`cols$, Axes -> 
+              False, PlotRange -> {{$CellContext`tTime$$ - 
+                 1.02, $CellContext`tTime$$ + 
+                 1.02}, {-$CellContext`\[Theta]0$$ - 
+                 0.04, $CellContext`\[Theta]0$$ + 0.04}}, PlotRangePadding -> 
+              0.01, FrameStyle -> Directive[{
+                 Thickness[0], White}], FrameTicksStyle -> Black, LabelStyle -> 
+              Black, FrameLabel -> {{
+                 Style["angle", Black], None}, {
+                 Style["time", Black], None}}, Epilog -> {Black, 
+                PointSize[0.025], 
+                Table[{
+                  EdgeForm[Black], 
+                  FaceForm[], 
+                  
+                  Rectangle[{$CellContext`tTime$$ - 
+                    1.02, -$CellContext`\[Theta]0$$ - 
+                    0.04}, {$CellContext`tTime$$ + 
+                    1.02, $CellContext`\[Theta]0$$ + 0.04}], 
+                  Part[$CellContext`cols$, $CellContext`i], 
+                  Point[{$CellContext`tTime$$, 
+                    ReplaceAll[
+                    $CellContext`PendulumFcn[
+                    
+                    Part[$CellContext`lens$, $CellContext`i], $CellContext`
+\[Theta]0$$], $CellContext`t -> $CellContext`tTime$$]}]}, {$CellContext`i, 
+$CellContext`nPend$$}]}], ""]}], ImageSize -> $CellContext`isz$, 
+          Alignment -> {Center, Center}]], 
+      "Specifications" :> {{{$CellContext`nPend$$, 15, "number of pendulums"},
+          15, 25, 1, Appearance -> 
+         "Labeled"}, {{$CellContext`tTime$$, 0., "time"}, 0, 60, ControlType -> 
+         Animator, DefaultDuration -> 
+         Dynamic[60/(0.5 + 0.2 (($CellContext`nPend$$ - 10)/14))], 
+         AnimationRunning -> False}, {{$CellContext`v$$, 0, "view"}, {
+         0 -> "front", 1 -> "side", 2 -> "top"}, ControlType -> Setter, 
+         ControlPlacement -> 
+         1}, {{$CellContext`\[Theta]0$$, 20 Degree, "initial angle"}, {
+         10 Degree, 20 Degree, 30 Degree, 60 Degree}, ControlPlacement -> 
+         2}, {{$CellContext`showGraphsQ$$, True, 
+          "plots of pendulum angles"}, {False, True}, ControlPlacement -> 3}, 
+        
+        Row[{
+          Manipulate`Place[1], 
+          Spacer[25], 
+          Manipulate`Place[2], 
+          Spacer[25], 
+          Manipulate`Place[3]}]}, "Options" :> {TrackedSymbols -> True}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{466., {290., 295.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>(($CellContext`g = 980; $CellContext`PendulumFcn[
+         PatternTest[
+          Pattern[$CellContext`L, 
+           Blank[]], NumericQ], 
+         Pattern[$CellContext`\[Theta]0, 
+          
+          Blank[]]] := ($CellContext`PendulumFcn[$CellContext`L, 
+$CellContext`\[Theta]0] = ReplaceAll[
+          $CellContext`\[Theta][$CellContext`t], 
+          First[
+           
+           NDSolve[{
+            Derivative[
+              2][$CellContext`\[Theta]][$CellContext`t] == 
+(-($CellContext`g/$CellContext`L)) Sin[
+                $CellContext`\[Theta][$CellContext`t]], $CellContext`\[Theta][
+              0] == $CellContext`\[Theta]0, 
+             Derivative[1][$CellContext`\[Theta]][0] == 0}, 
+            $CellContext`\[Theta][$CellContext`t], {$CellContext`t, 0, 
+             60}]]]); Null); Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->137202468],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`nPend$$ = 15, $CellContext`showGraphsQ$$ = 
+    True, $CellContext`tTime$$ = 30, $CellContext`v$$ = 
+    0, $CellContext`\[Theta]0$$ = 20 Degree, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`nPend$$], 15, "number of pendulums"}, 15, 25, 1}, {{
+       Hold[$CellContext`tTime$$], 30, "time"}, 0, 60}, {{
+       Hold[$CellContext`v$$], 0, "view"}, {
+      0 -> "front", 1 -> "side", 2 -> "top"}}, {{
+       Hold[$CellContext`\[Theta]0$$], 20 Degree, "initial angle"}, {
+      10 Degree, 20 Degree, 30 Degree, 60 Degree}}, {{
+       Hold[$CellContext`showGraphsQ$$], True, "plots of pendulum angles"}, {
+      False, True}}, {
+      Hold[
+       Row[{
+         Manipulate`Place[1], 
+         Spacer[25], 
+         Manipulate`Place[2], 
+         Spacer[25], 
+         Manipulate`Place[3]}]], Manipulate`Dump`ThisIsNotAControl}}, 
+    Typeset`size$$ = {360., {220., 225.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`nPend$37951$$ = 0, $CellContext`tTime$37952$$ = 
+    0, $CellContext`v$37953$$ = False, $CellContext`\[Theta]0$37954$$ = 
+    0, $CellContext`showGraphsQ$37955$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     2, StandardForm, 
+      "Variables" :> {$CellContext`nPend$$ = 15, $CellContext`showGraphsQ$$ = 
+        True, $CellContext`tTime$$ = 30, $CellContext`v$$ = 
+        0, $CellContext`\[Theta]0$$ = 20 Degree}, "ControllerVariables" :> {
+        Hold[$CellContext`nPend$$, $CellContext`nPend$37951$$, 0], 
+        Hold[$CellContext`tTime$$, $CellContext`tTime$37952$$, 0], 
+        Hold[$CellContext`v$$, $CellContext`v$37953$$, False], 
+        Hold[$CellContext`\[Theta]0$$, $CellContext`\[Theta]0$37954$$, 0], 
+        Hold[$CellContext`showGraphsQ$$, $CellContext`showGraphsQ$37955$$, 
+         False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Module[{$CellContext`vv$, $CellContext`periods$, $CellContext`y0$, 
+$CellContext`\[Theta]val$, $CellContext`bottom$, $CellContext`perFcn$, 
+$CellContext`lens$, $CellContext`frameHt$, $CellContext`legSz$, 
+$CellContext`rad$, $CellContext`rodSz$, $CellContext`LL$, 
+$CellContext`xRange$, $CellContext`frameSpan$, $CellContext`stringColor$, 
+$CellContext`frame$, $CellContext`cols$, $CellContext`isz$}, 
+$CellContext`Pendulums[
+           Pattern[$CellContext`time$, 
+            Blank[]], 
+           Pattern[$CellContext`nPend$, 
+            Blank[]], 
+           Pattern[$CellContext`\[Theta]0$, 
+            Blank[]], 
+           Pattern[$CellContext`v$, 
+            Blank[]]] := ($CellContext`vv$ = 
+           ReplaceAll[$CellContext`v$, {
+             0 -> {0, -1.8, 0.14}, 1 -> {2, 0, 0.14 2}, 2 -> {0, 0, 2}}]; 
+          Graphics3D[{
+             Specularity[White, 20], $CellContext`frame$, 
+             
+             Table[$CellContext`y0$ = 
+               50 - 6 $CellContext`i; $CellContext`\[Theta]val$ = ReplaceAll[
+                 $CellContext`PendulumFcn[
+                  
+                  Part[$CellContext`lens$, $CellContext`i], $CellContext`
+\[Theta]0$], $CellContext`t -> $CellContext`time$]; $CellContext`bottom$ = {
+                 0, $CellContext`y0$, -5} + {
+                 Part[$CellContext`lens$, $CellContext`i] 
+                  Sin[$CellContext`\[Theta]val$], 
+                  0, (-Part[$CellContext`lens$, $CellContext`i]) 
+                  Cos[$CellContext`\[Theta]val$]}; {
+               Part[$CellContext`cols$, $CellContext`i]; 
+$CellContext`stringColor$, 
+                Cylinder[{{
+                   0, $CellContext`y0$, -5}, $CellContext`bottom$}, 
+$CellContext`rodSz$]; Line[{{0, $CellContext`y0$, -5}, $CellContext`bottom$}], 
+                Part[$CellContext`cols$, $CellContext`i], 
+                
+                Sphere[$CellContext`bottom$, $CellContext`rad$]}, 
+{$CellContext`i, $CellContext`nPend$}]}, Axes -> False, 
+            AxesLabel -> {"x", "y", "z"}, Boxed -> False, 
+            PlotRange -> {{-$CellContext`xRange$, $CellContext`xRange$}, 
+{$CellContext`frameSpan$ - 2, 52}, {-$CellContext`frameHt$ - 2, 0.3}}, 
+            ViewPoint -> $CellContext`vv$, BoxRatios -> Automatic, Lighting -> 
+            "Neutral", ViewVertical -> 
+            If[$CellContext`v$ == 2, {1, 0, 0}, {0, 0, 1}], ImageSize -> 
+            300]); $CellContext`periods$ = 
+         60/Range[
+          51 + $CellContext`nPend$$ - 1, 
+           51, -1]; $CellContext`perFcn$ = (
+            32 ($CellContext`L/($CellContext`g (1 - 
+              Cos[$CellContext`\[Theta]0$$]))))^Rational[1, 2] 
+          EllipticF[$CellContext`\[Theta]0$$/2, 
+            Csc[$CellContext`\[Theta]0$$/2]^2]; $CellContext`lens$ = Chop[
+           N[
+            Table[
+             ReplaceAll[$CellContext`L, 
+              First[
+               Solve[
+               Part[$CellContext`periods$, $CellContext`i] == 
+$CellContext`perFcn$, $CellContext`L]]], {$CellContext`i, 
+$CellContext`nPend$$}]]]; $CellContext`frameHt$ = 
+         Part[$CellContext`lens$, -1] + 2 $CellContext`rad$ + 
+          5; $CellContext`legSz$ = 0.45; $CellContext`rad$ = 
+         1.3; $CellContext`rodSz$ = 0.2; $CellContext`LL$ = 
+         28; $CellContext`xRange$ = 
+         If[$CellContext`\[Theta]0$$ == 60 Degree, 30, 
+           27]; $CellContext`frameSpan$ = 
+         50 - 6 $CellContext`nPend$$ - $CellContext`rad$ - 
+          2; $CellContext`stringColor$ = 
+         GrayLevel[0.5]; $CellContext`frame$ = {{Black, 
+            
+            Cuboid[{-$CellContext`xRange$, 50, -$CellContext`frameHt$ - 
+              6}, {$CellContext`xRange$, 50, 0}], Gray, 
+            
+            Cuboid[{-$CellContext`xRange$, $CellContext`frameSpan$, 
+-$CellContext`frameHt$ - 6}, {$CellContext`xRange$, 
+              50, -$CellContext`frameHt$ - 6}], Gray, 
+            
+            Cuboid[{-27, $CellContext`frameSpan$, -$CellContext`frameHt$ - 
+              6}, {-$CellContext`xRange$, 50, 0}]}, 
+           
+           Cylinder[{{0, 50, -4}, {
+             0, $CellContext`frameSpan$, -4}}, $CellContext`legSz$], 
+           Cylinder[{{0, $CellContext`frameSpan$, -5}, {
+             20, $CellContext`frameSpan$, -$CellContext`frameHt$}}, 
+$CellContext`legSz$], 
+           
+           Cylinder[{{
+             0, $CellContext`frameSpan$, -5}, {-20, $CellContext`frameSpan$, 
+-$CellContext`frameHt$}}, $CellContext`legSz$], 
+           
+           Cylinder[{{0, 
+             50, -5}, {-20, 
+              50, -$CellContext`frameHt$}}, $CellContext`legSz$], 
+           
+           Cylinder[{{0, 50, -5}, {
+             20, 50, -$CellContext`frameHt$}}, $CellContext`legSz$], 
+           Darker[Brown], 
+           
+           Cuboid[{-27, $CellContext`frameSpan$ - 
+             2, -$CellContext`frameHt$}, {$CellContext`xRange$, 
+             52, -$CellContext`frameHt$ - 2}]}; $CellContext`cols$ = Flatten[
+           
+           Table[{Red, Blue, Pink, LightBlue; RGBColor[0.4, 0.4, 1]; 
+             Darker[Cyan]}, {
+             Ceiling[$CellContext`nPend$$/4]}]]; $CellContext`isz$ = {360, 
+           If[$CellContext`showGraphsQ$$, 445, 340]}; Pane[
+          Column[{
+            Style[
+             StringForm[
+             "One complete cycle takes 60 seconds; time = `` seconds.", 
+              NumberForm[$CellContext`tTime$$, {3, 1}]], FontFamily -> 
+             "Times"], 
+            Spacer[{0, 5}], 
+            $CellContext`Pendulums[$CellContext`tTime$$, 
+$CellContext`nPend$$, $CellContext`\[Theta]0$$, $CellContext`v$$], 
+            If[$CellContext`showGraphsQ$$, 
+             Spacer[20], ""], 
+            If[$CellContext`showGraphsQ$$, 
+             Plot[
+              Evaluate[
+               Table[
+                ReplaceAll[
+                 $CellContext`PendulumFcn[
+                  
+                  Part[$CellContext`lens$, $CellContext`i], $CellContext`
+\[Theta]0$$], $CellContext`t -> $CellContext`tt], {$CellContext`i, 
+$CellContext`nPend$$}]], {$CellContext`tt, 
+               Max[0, $CellContext`tTime$$ - 1], 
+               Min[60, $CellContext`tTime$$ + 1]}, Frame -> True, Axes -> 
+              False, PlotPoints -> 10, AspectRatio -> 0.5, 
+              FrameTicks -> {{None, None}, {
+                 Take[
+                  Select[
+                   DeleteCases[Round[$CellContext`tTime$$] + {-1, 0, 1}, 
+                    Alternatives[-1, 61]], $CellContext`tTime$$ - 
+                    1 <= # <= $CellContext`tTime$$ + 1& ], 2], None}}, 
+              ImageSize -> 260, PlotStyle -> $CellContext`cols$, Axes -> 
+              False, PlotRange -> {{$CellContext`tTime$$ - 
+                 1.02, $CellContext`tTime$$ + 
+                 1.02}, {-$CellContext`\[Theta]0$$ - 
+                 0.04, $CellContext`\[Theta]0$$ + 0.04}}, PlotRangePadding -> 
+              0.01, FrameStyle -> Directive[{
+                 Thickness[0], White}], FrameTicksStyle -> Black, LabelStyle -> 
+              Black, FrameLabel -> {{
+                 Style["angle", Black], None}, {
+                 Style["time", Black], None}}, Epilog -> {Black, 
+                PointSize[0.025], 
+                Table[{
+                  EdgeForm[Black], 
+                  FaceForm[], 
+                  
+                  Rectangle[{$CellContext`tTime$$ - 
+                    1.02, -$CellContext`\[Theta]0$$ - 
+                    0.04}, {$CellContext`tTime$$ + 
+                    1.02, $CellContext`\[Theta]0$$ + 0.04}], 
+                  Part[$CellContext`cols$, $CellContext`i], 
+                  Point[{$CellContext`tTime$$, 
+                    ReplaceAll[
+                    $CellContext`PendulumFcn[
+                    
+                    Part[$CellContext`lens$, $CellContext`i], $CellContext`
+\[Theta]0$$], $CellContext`t -> $CellContext`tTime$$]}]}, {$CellContext`i, 
+$CellContext`nPend$$}]}], ""]}], ImageSize -> $CellContext`isz$, 
+          Alignment -> {Center, Center}]], 
+      "Specifications" :> {{{$CellContext`nPend$$, 15, "number of pendulums"},
+          15, 25, 1, Appearance -> 
+         "Labeled"}, {{$CellContext`tTime$$, 30, "time"}, 0, 60, ControlType -> 
+         Animator, DefaultDuration -> 
+         Dynamic[60/(0.5 + 0.2 (($CellContext`nPend$$ - 10)/14))], 
+         AnimationRunning -> False}, {{$CellContext`v$$, 0, "view"}, {
+         0 -> "front", 1 -> "side", 2 -> "top"}, ControlType -> Setter, 
+         ControlPlacement -> 
+         1}, {{$CellContext`\[Theta]0$$, 20 Degree, "initial angle"}, {
+         10 Degree, 20 Degree, 30 Degree, 60 Degree}, ControlPlacement -> 
+         2}, {{$CellContext`showGraphsQ$$, True, 
+          "plots of pendulum angles"}, {False, True}, ControlPlacement -> 3}, 
+        
+        Row[{
+          Manipulate`Place[1], 
+          Spacer[25], 
+          Manipulate`Place[2], 
+          Spacer[25], 
+          Manipulate`Place[3]}]}, "Options" :> {TrackedSymbols -> True}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{466., {290., 295.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>(($CellContext`g = 980; $CellContext`PendulumFcn[
+         PatternTest[
+          Pattern[$CellContext`L, 
+           Blank[]], NumericQ], 
+         Pattern[$CellContext`\[Theta]0, 
+          
+          Blank[]]] := ($CellContext`PendulumFcn[$CellContext`L, 
+$CellContext`\[Theta]0] = ReplaceAll[
+          $CellContext`\[Theta][$CellContext`t], 
+          First[
+           
+           NDSolve[{
+            Derivative[
+              2][$CellContext`\[Theta]][$CellContext`t] == 
+(-($CellContext`g/$CellContext`L)) Sin[
+                $CellContext`\[Theta][$CellContext`t]], $CellContext`\[Theta][
+              0] == $CellContext`\[Theta]0, 
+             Derivative[1][$CellContext`\[Theta]][0] == 0}, 
+            $CellContext`\[Theta][$CellContext`t], {$CellContext`t, 0, 
+             60}]]]); Null); Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->350110957],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`nPend$$ = 15, $CellContext`showGraphsQ$$ = 
+    True, $CellContext`tTime$$ = 30, $CellContext`v$$ = 
+    2, $CellContext`\[Theta]0$$ = 20 Degree, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`nPend$$], 15, "number of pendulums"}, 15, 25, 1}, {{
+       Hold[$CellContext`tTime$$], 30, "time"}, 0, 60}, {{
+       Hold[$CellContext`v$$], 2, "view"}, {
+      0 -> "front", 1 -> "side", 2 -> "top"}}, {{
+       Hold[$CellContext`\[Theta]0$$], 20 Degree, "initial angle"}, {
+      10 Degree, 20 Degree, 30 Degree, 60 Degree}}, {{
+       Hold[$CellContext`showGraphsQ$$], True, "plots of pendulum angles"}, {
+      False, True}}, {
+      Hold[
+       Row[{
+         Manipulate`Place[1], 
+         Spacer[25], 
+         Manipulate`Place[2], 
+         Spacer[25], 
+         Manipulate`Place[3]}]], Manipulate`Dump`ThisIsNotAControl}}, 
+    Typeset`size$$ = {360., {220., 225.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`nPend$38027$$ = 0, $CellContext`tTime$38028$$ = 
+    0, $CellContext`v$38029$$ = False, $CellContext`\[Theta]0$38030$$ = 
+    0, $CellContext`showGraphsQ$38031$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     2, StandardForm, 
+      "Variables" :> {$CellContext`nPend$$ = 15, $CellContext`showGraphsQ$$ = 
+        True, $CellContext`tTime$$ = 30, $CellContext`v$$ = 
+        2, $CellContext`\[Theta]0$$ = 20 Degree}, "ControllerVariables" :> {
+        Hold[$CellContext`nPend$$, $CellContext`nPend$38027$$, 0], 
+        Hold[$CellContext`tTime$$, $CellContext`tTime$38028$$, 0], 
+        Hold[$CellContext`v$$, $CellContext`v$38029$$, False], 
+        Hold[$CellContext`\[Theta]0$$, $CellContext`\[Theta]0$38030$$, 0], 
+        Hold[$CellContext`showGraphsQ$$, $CellContext`showGraphsQ$38031$$, 
+         False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Module[{$CellContext`vv$, $CellContext`periods$, $CellContext`y0$, 
+$CellContext`\[Theta]val$, $CellContext`bottom$, $CellContext`perFcn$, 
+$CellContext`lens$, $CellContext`frameHt$, $CellContext`legSz$, 
+$CellContext`rad$, $CellContext`rodSz$, $CellContext`LL$, 
+$CellContext`xRange$, $CellContext`frameSpan$, $CellContext`stringColor$, 
+$CellContext`frame$, $CellContext`cols$, $CellContext`isz$}, 
+$CellContext`Pendulums[
+           Pattern[$CellContext`time$, 
+            Blank[]], 
+           Pattern[$CellContext`nPend$, 
+            Blank[]], 
+           Pattern[$CellContext`\[Theta]0$, 
+            Blank[]], 
+           Pattern[$CellContext`v$, 
+            Blank[]]] := ($CellContext`vv$ = 
+           ReplaceAll[$CellContext`v$, {
+             0 -> {0, -1.8, 0.14}, 1 -> {2, 0, 0.14 2}, 2 -> {0, 0, 2}}]; 
+          Graphics3D[{
+             Specularity[White, 20], $CellContext`frame$, 
+             
+             Table[$CellContext`y0$ = 
+               50 - 6 $CellContext`i; $CellContext`\[Theta]val$ = ReplaceAll[
+                 $CellContext`PendulumFcn[
+                  
+                  Part[$CellContext`lens$, $CellContext`i], $CellContext`
+\[Theta]0$], $CellContext`t -> $CellContext`time$]; $CellContext`bottom$ = {
+                 0, $CellContext`y0$, -5} + {
+                 Part[$CellContext`lens$, $CellContext`i] 
+                  Sin[$CellContext`\[Theta]val$], 
+                  0, (-Part[$CellContext`lens$, $CellContext`i]) 
+                  Cos[$CellContext`\[Theta]val$]}; {
+               Part[$CellContext`cols$, $CellContext`i]; 
+$CellContext`stringColor$, 
+                Cylinder[{{
+                   0, $CellContext`y0$, -5}, $CellContext`bottom$}, 
+$CellContext`rodSz$]; Line[{{0, $CellContext`y0$, -5}, $CellContext`bottom$}], 
+                Part[$CellContext`cols$, $CellContext`i], 
+                
+                Sphere[$CellContext`bottom$, $CellContext`rad$]}, 
+{$CellContext`i, $CellContext`nPend$}]}, Axes -> False, 
+            AxesLabel -> {"x", "y", "z"}, Boxed -> False, 
+            PlotRange -> {{-$CellContext`xRange$, $CellContext`xRange$}, 
+{$CellContext`frameSpan$ - 2, 52}, {-$CellContext`frameHt$ - 2, 0.3}}, 
+            ViewPoint -> $CellContext`vv$, BoxRatios -> Automatic, Lighting -> 
+            "Neutral", ViewVertical -> 
+            If[$CellContext`v$ == 2, {1, 0, 0}, {0, 0, 1}], ImageSize -> 
+            300]); $CellContext`periods$ = 
+         60/Range[
+          51 + $CellContext`nPend$$ - 1, 
+           51, -1]; $CellContext`perFcn$ = (
+            32 ($CellContext`L/($CellContext`g (1 - 
+              Cos[$CellContext`\[Theta]0$$]))))^Rational[1, 2] 
+          EllipticF[$CellContext`\[Theta]0$$/2, 
+            Csc[$CellContext`\[Theta]0$$/2]^2]; $CellContext`lens$ = Chop[
+           N[
+            Table[
+             ReplaceAll[$CellContext`L, 
+              First[
+               Solve[
+               Part[$CellContext`periods$, $CellContext`i] == 
+$CellContext`perFcn$, $CellContext`L]]], {$CellContext`i, 
+$CellContext`nPend$$}]]]; $CellContext`frameHt$ = 
+         Part[$CellContext`lens$, -1] + 2 $CellContext`rad$ + 
+          5; $CellContext`legSz$ = 0.45; $CellContext`rad$ = 
+         1.3; $CellContext`rodSz$ = 0.2; $CellContext`LL$ = 
+         28; $CellContext`xRange$ = 
+         If[$CellContext`\[Theta]0$$ == 60 Degree, 30, 
+           27]; $CellContext`frameSpan$ = 
+         50 - 6 $CellContext`nPend$$ - $CellContext`rad$ - 
+          2; $CellContext`stringColor$ = 
+         GrayLevel[0.5]; $CellContext`frame$ = {{Black, 
+            
+            Cuboid[{-$CellContext`xRange$, 50, -$CellContext`frameHt$ - 
+              6}, {$CellContext`xRange$, 50, 0}], Gray, 
+            
+            Cuboid[{-$CellContext`xRange$, $CellContext`frameSpan$, 
+-$CellContext`frameHt$ - 6}, {$CellContext`xRange$, 
+              50, -$CellContext`frameHt$ - 6}], Gray, 
+            
+            Cuboid[{-27, $CellContext`frameSpan$, -$CellContext`frameHt$ - 
+              6}, {-$CellContext`xRange$, 50, 0}]}, 
+           
+           Cylinder[{{0, 50, -4}, {
+             0, $CellContext`frameSpan$, -4}}, $CellContext`legSz$], 
+           Cylinder[{{0, $CellContext`frameSpan$, -5}, {
+             20, $CellContext`frameSpan$, -$CellContext`frameHt$}}, 
+$CellContext`legSz$], 
+           
+           Cylinder[{{
+             0, $CellContext`frameSpan$, -5}, {-20, $CellContext`frameSpan$, 
+-$CellContext`frameHt$}}, $CellContext`legSz$], 
+           
+           Cylinder[{{0, 
+             50, -5}, {-20, 
+              50, -$CellContext`frameHt$}}, $CellContext`legSz$], 
+           
+           Cylinder[{{0, 50, -5}, {
+             20, 50, -$CellContext`frameHt$}}, $CellContext`legSz$], 
+           Darker[Brown], 
+           
+           Cuboid[{-27, $CellContext`frameSpan$ - 
+             2, -$CellContext`frameHt$}, {$CellContext`xRange$, 
+             52, -$CellContext`frameHt$ - 2}]}; $CellContext`cols$ = Flatten[
+           
+           Table[{Red, Blue, Pink, LightBlue; RGBColor[0.4, 0.4, 1]; 
+             Darker[Cyan]}, {
+             Ceiling[$CellContext`nPend$$/4]}]]; $CellContext`isz$ = {360, 
+           If[$CellContext`showGraphsQ$$, 445, 340]}; Pane[
+          Column[{
+            Style[
+             StringForm[
+             "One complete cycle takes 60 seconds; time = `` seconds.", 
+              NumberForm[$CellContext`tTime$$, {3, 1}]], FontFamily -> 
+             "Times"], 
+            Spacer[{0, 5}], 
+            $CellContext`Pendulums[$CellContext`tTime$$, 
+$CellContext`nPend$$, $CellContext`\[Theta]0$$, $CellContext`v$$], 
+            If[$CellContext`showGraphsQ$$, 
+             Spacer[20], ""], 
+            If[$CellContext`showGraphsQ$$, 
+             Plot[
+              Evaluate[
+               Table[
+                ReplaceAll[
+                 $CellContext`PendulumFcn[
+                  
+                  Part[$CellContext`lens$, $CellContext`i], $CellContext`
+\[Theta]0$$], $CellContext`t -> $CellContext`tt], {$CellContext`i, 
+$CellContext`nPend$$}]], {$CellContext`tt, 
+               Max[0, $CellContext`tTime$$ - 1], 
+               Min[60, $CellContext`tTime$$ + 1]}, Frame -> True, Axes -> 
+              False, PlotPoints -> 10, AspectRatio -> 0.5, 
+              FrameTicks -> {{None, None}, {
+                 Take[
+                  Select[
+                   DeleteCases[Round[$CellContext`tTime$$] + {-1, 0, 1}, 
+                    Alternatives[-1, 61]], $CellContext`tTime$$ - 
+                    1 <= # <= $CellContext`tTime$$ + 1& ], 2], None}}, 
+              ImageSize -> 260, PlotStyle -> $CellContext`cols$, Axes -> 
+              False, PlotRange -> {{$CellContext`tTime$$ - 
+                 1.02, $CellContext`tTime$$ + 
+                 1.02}, {-$CellContext`\[Theta]0$$ - 
+                 0.04, $CellContext`\[Theta]0$$ + 0.04}}, PlotRangePadding -> 
+              0.01, FrameStyle -> Directive[{
+                 Thickness[0], White}], FrameTicksStyle -> Black, LabelStyle -> 
+              Black, FrameLabel -> {{
+                 Style["angle", Black], None}, {
+                 Style["time", Black], None}}, Epilog -> {Black, 
+                PointSize[0.025], 
+                Table[{
+                  EdgeForm[Black], 
+                  FaceForm[], 
+                  
+                  Rectangle[{$CellContext`tTime$$ - 
+                    1.02, -$CellContext`\[Theta]0$$ - 
+                    0.04}, {$CellContext`tTime$$ + 
+                    1.02, $CellContext`\[Theta]0$$ + 0.04}], 
+                  Part[$CellContext`cols$, $CellContext`i], 
+                  Point[{$CellContext`tTime$$, 
+                    ReplaceAll[
+                    $CellContext`PendulumFcn[
+                    
+                    Part[$CellContext`lens$, $CellContext`i], $CellContext`
+\[Theta]0$$], $CellContext`t -> $CellContext`tTime$$]}]}, {$CellContext`i, 
+$CellContext`nPend$$}]}], ""]}], ImageSize -> $CellContext`isz$, 
+          Alignment -> {Center, Center}]], 
+      "Specifications" :> {{{$CellContext`nPend$$, 15, "number of pendulums"},
+          15, 25, 1, Appearance -> 
+         "Labeled"}, {{$CellContext`tTime$$, 30, "time"}, 0, 60, ControlType -> 
+         Animator, DefaultDuration -> 
+         Dynamic[60/(0.5 + 0.2 (($CellContext`nPend$$ - 10)/14))], 
+         AnimationRunning -> False}, {{$CellContext`v$$, 2, "view"}, {
+         0 -> "front", 1 -> "side", 2 -> "top"}, ControlType -> Setter, 
+         ControlPlacement -> 
+         1}, {{$CellContext`\[Theta]0$$, 20 Degree, "initial angle"}, {
+         10 Degree, 20 Degree, 30 Degree, 60 Degree}, ControlPlacement -> 
+         2}, {{$CellContext`showGraphsQ$$, True, 
+          "plots of pendulum angles"}, {False, True}, ControlPlacement -> 3}, 
+        
+        Row[{
+          Manipulate`Place[1], 
+          Spacer[25], 
+          Manipulate`Place[2], 
+          Spacer[25], 
+          Manipulate`Place[3]}]}, "Options" :> {TrackedSymbols -> True}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{466., {290., 295.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>(($CellContext`g = 980; $CellContext`PendulumFcn[
+         PatternTest[
+          Pattern[$CellContext`L, 
+           Blank[]], NumericQ], 
+         Pattern[$CellContext`\[Theta]0, 
+          
+          Blank[]]] := ($CellContext`PendulumFcn[$CellContext`L, 
+$CellContext`\[Theta]0] = ReplaceAll[
+          $CellContext`\[Theta][$CellContext`t], 
+          First[
+           
+           NDSolve[{
+            Derivative[
+              2][$CellContext`\[Theta]][$CellContext`t] == 
+(-($CellContext`g/$CellContext`L)) Sin[
+                $CellContext`\[Theta][$CellContext`t]], $CellContext`\[Theta][
+              0] == $CellContext`\[Theta]0, 
+             Derivative[1][$CellContext`\[Theta]][0] == 0}, 
+            $CellContext`\[Theta][$CellContext`t], {$CellContext`t, 0, 
+             60}]]]); Null); Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->109016538]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "DetailsSection"],
+
+Cell["References:", "DetailNotes",
+ CellChangeTimes->{{3.514481090368919*^9, 3.514481096344743*^9}, {
+  3.516066468062908*^9, 3.516066468064456*^9}, {3.5161465395889683`*^9, 
+  3.516146539590476*^9}},
+ CellID->1404108821],
+
+Cell[TextData[{
+ "R. E. Berg, \"Pendulum Waves: A Demonstration of Wave Motion Using Pendula,
+\" ",
+ StyleBox["American Journal of Physics",
+  FontSlant->"Italic"],
+ ", ",
+ StyleBox["59",
+  FontWeight->"Bold"],
+ "(2), 1991 pp. 186\[Dash]187."
+}], "DetailNotes",
+ CellChangeTimes->{{3.516146546388061*^9, 3.516146629854191*^9}, {
+  3.516146691846183*^9, 3.516146700961142*^9}, {3.5176738187609997`*^9, 
+  3.5176738341047497`*^9}},
+ CellID->67130793],
+
+Cell[TextData[{
+ "J. A. Flaten and K. A. Parendo, \"Pendulum waves: A lesson in Aliasing,\" 
+",
+ StyleBox["American Journal of Physics",
+  FontSlant->"Italic"],
+ ", ",
+ StyleBox["69",
+  FontWeight->"Bold"],
+ "(7), 2001 pp. 778\[Dash]782."
+}], "DetailNotes",
+ CellChangeTimes->{{3.5160664701070127`*^9, 3.51606650873477*^9}, {
+   3.5160665472338037`*^9, 3.516066593050165*^9}, {3.516066627252906*^9, 
+   3.5160667331116953`*^9}, 3.516067162202511*^9, {3.5176738408078747`*^9, 
+   3.5176738410734997`*^9}},
+ CellID->9582536],
+
+Cell[TextData[ButtonBox["Harvard Natural Sciences Lecture Demonstrations",
+ BaseStyle->"Hyperlink",
+ ButtonData->{
+   URL["http://sciencedemonstrations.fas.harvard.edu/icb/icb.do?keyword=
+k16940&pageid=icb.page80863&pageContentId=icb.pagecontent341734&state=
+maximize&view=view.do&viewParam_name=indepth.html#a_icb_pagecontent341734"], 
+   None},
+ ButtonNote->
+  "http://sciencedemonstrations.fas.harvard.edu/icb/icb.do?keyword=k16940&
+pageid=icb.page80863&pageContentId=icb.pagecontent341734&state=maximize&view=
+view.do&viewParam_name=indepth.html#a_icb_pagecontent341734"]], "DetailNotes",
+
+ CellChangeTimes->{
+  3.514481132093171*^9, {3.5144811919943647`*^9, 3.514481191999003*^9}},
+ CellID->159157664],
+
+Cell[TextData[{
+ "Pendulum Waves: ",
+ ButtonBox["YouTube",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://www.youtube.com/watch?v=yVkdfJ9PkRQ"], None},
+  ButtonNote->"http://www.youtube.com/watch?v=yVkdfJ9PkRQ"]
+}], "DetailNotes",
+ CellChangeTimes->{{3.5144813153101797`*^9, 3.514481362690714*^9}, {
+  3.5161436070742683`*^9, 3.516143607076478*^9}},
+ CellID->1345718333],
+
+Cell[TextData[{
+ "Citadel Physics Department Wave Pendulum: ",
+ ButtonBox["YouTube",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://www.youtube.com/watch?v=1M8ciWSgc_k"], None},
+  ButtonNote->"http://www.youtube.com/watch?v=1M8ciWSgc_k"]
+}], "DetailNotes",
+ CellChangeTimes->{
+  3.51614360801053*^9, {3.516143728566979*^9, 3.516143736826765*^9}},
+ CellID->336800829]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ControlSuggestionsSection"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Resize Images"]}],
+  "\"Click inside an image to reveal its orange resize frame.\\nDrag any of 
+the orange resize handles to resize the image.\"",
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"ResizeImages"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Rotate and Zoom in 3D"]}],
+  RowBox[{
+   "\"Drag a 3D graphic to rotate it. Starting the drag near the center 
+tumbles\\nthe graphic; starting near a corner turns it parallel to the plane 
+of the screen.\\nHold down \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" (or \"", 
+    FrameBox[
+    "Cmd", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" on Mac) and drag up and down to zoom.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.516066778733498*^9},
+ FontFamily->"Verdana",
+ CellTags->"RotateAndZoomIn3D"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Drag Locators"]}],
+  RowBox[{"\"Drag any locator (\"", 
+    GraphicsBox[
+     LocatorBox[
+      Scaled[{0.5, 0.5}]], ImageSize -> 20], 
+    "\", etc.) to move it around.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"DragLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Create and Delete Locators"]}],
+  RowBox[{"\"Insert a new locator in the graphic by holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key\\nand clicking where you want it to be. Delete a locator by 
+clicking it\\nwhile holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" key.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"CreateAndDeleteLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Slider Zoom"]}],
+  RowBox[{"\"Hold down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key while moving a slider to make fine adjustments in the slider 
+value.\\nHold \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" and/or \"", 
+    FrameBox[
+    "Shift", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" at the same time as \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" to make ever finer adjustments.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.5176738530891247`*^9},
+ FontFamily->"Verdana",
+ CellTags->"SliderZoom"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Gamepad Controls"]}],
+  "\"Control this Demonstration with a gamepad or other\\nhuman interface 
+device connected to your computer.\"",
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.35696210375764*^9, 3.3895522232313623`*^9, 
+  3.5176738520578747`*^9},
+ FontFamily->"Verdana",
+ CellTags->"GamepadControls"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Automatic Animation"]}],
+  RowBox[{"\"Animate a slider in this Demonstration by clicking the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJzzTSzJSM1NLMlMTlRwL0osyMhMLlZwyy8CCjEzMjAwcIKwAgOI/R/IhBKc\n
+/4EAyGAG0f+nTZsGwgysIJIRKsWKLAXGIHFmEpUgLADxWUAkI24jZs+eTaEt\n
+IG+wQKRmzJgBlYf5lhEA30OqWA=="], "Graphics", ImageSize -> {9, 9}, ImageMargins -> 
+      0, CellBaseline -> Baseline], BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"button\\nnext to the slider, and then clicking the play button that 
+appears.\\nAnimate all controls by selecting \"", 
+    StyleBox["Autorun", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0, CellBaseline -> Baseline], 
+     BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.516066785529933*^9},
+ FontFamily->"Verdana",
+ CellTags->"AutomaticAnimation"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Bookmark Animation"]}],
+  RowBox[{
+   "\"See a prepared animation of this Demonstration by selecting\\n\"", 
+    StyleBox["Animate Bookmarks", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0, CellBaseline -> Baseline], 
+     BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "SearchTermsSection"],
+
+Cell["pendulum", "SearchTerms",
+ CellChangeTimes->{{3.516146738514608*^9, 3.5161467418183613`*^9}},
+ CellID->838323276],
+
+Cell["harmonic motion ", "SearchTerms",
+ CellChangeTimes->{{3.516146747533084*^9, 3.5161467519467707`*^9}, 
+   3.516146786038373*^9},
+ CellID->59091765]
+}, Open  ]],
+
+Cell["", "RelatedLinksSection"],
+
+Cell[CellGroupData[{
+
+Cell["", "AuthorSection"],
+
+Cell[TextData[{
+ "Contributed by: ",
+ ButtonBox["Stan Wagon",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://demonstrations.wolfram.com/author.html?author=Stan+Wagon"], 
+    None},
+  ButtonNote->
+   "http://demonstrations.wolfram.com/author.html?author=Stan+Wagon"],
+ " (Macalester College) and ",
+ ButtonBox["S. M. Blinder",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://demonstrations.wolfram.com/author.html?author=S.+M.+Blinder"],
+     None},
+  ButtonNote->
+   "http://demonstrations.wolfram.com/author.html?author=S.+M.+Blinder"]
+}], "Author",
+ CellChangeTimes->{{3.516065900815287*^9, 3.516065914710862*^9}, {
+  3.5161430028912582`*^9, 3.5161430059514713`*^9}, {3.5169914129125233`*^9, 
+  3.5169914265378857`*^9}}]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{700, Automatic},
+WindowMargins->{{10, Automatic}, {0, 0}},
+ShowSelection->True,
+Magnification->1.,
+FrontEndVersion->"8.0 for Microsoft Windows (32-bit) (February 23, 2011)",
+StyleDefinitions->FrontEnd`FileName[{"Wolfram"}, "Demonstration.nb", 
+  CharacterEncoding -> "WindowsANSI"]
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{
+ "ResizeImages"->{
+  Cell[101537, 2236, 312, 8, 22, "ControlSuggestions",
+   CellTags->"ResizeImages"]},
+ "RotateAndZoomIn3D"->{
+  Cell[101852, 2246, 719, 17, 22, "ControlSuggestions",
+   CellTags->"RotateAndZoomIn3D"]},
+ "DragLocators"->{
+  Cell[102574, 2265, 340, 11, 22, "ControlSuggestions",
+   CellTags->"DragLocators"]},
+ "CreateAndDeleteLocators"->{
+  Cell[102917, 2278, 637, 15, 22, "ControlSuggestions",
+   CellTags->"CreateAndDeleteLocators"]},
+ "SliderZoom"->{
+  Cell[103557, 2295, 887, 22, 22, "ControlSuggestions",
+   CellTags->"SliderZoom"]},
+ "GamepadControls"->{
+  Cell[104447, 2319, 395, 10, 22, "ControlSuggestions",
+   CellTags->"GamepadControls"]},
+ "AutomaticAnimation"->{
+  Cell[104845, 2331, 1505, 32, 22, "ControlSuggestions",
+   CellTags->"AutomaticAnimation"]},
+ "BookmarkAnimation"->{
+  Cell[106353, 2365, 908, 21, 22, "ControlSuggestions",
+   CellTags->"BookmarkAnimation"]}
+ }
+*)
+(*CellTagsIndex
+CellTagsIndex->{
+ {"ResizeImages", 108888, 2446},
+ {"RotateAndZoomIn3D", 108998, 2449},
+ {"DragLocators", 109109, 2452},
+ {"CreateAndDeleteLocators", 109226, 2455},
+ {"SliderZoom", 109341, 2458},
+ {"GamepadControls", 109448, 2461},
+ {"AutomaticAnimation", 109563, 2464},
+ {"BookmarkAnimation", 109681, 2467}
+ }
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[579, 22, 101, 1, 74, "DemoTitle"],
+Cell[683, 25, 33, 0, 266, "InitializationSection"],
+Cell[CellGroupData[{
+Cell[741, 29, 29, 0, 188, "ManipulateSection"],
+Cell[CellGroupData[{
+Cell[795, 33, 27627, 638, 1647, "Input",
+ CellID->719657261],
+Cell[28425, 673, 12555, 261, 597, "Output",
+ CellID->617960635]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[41029, 940, 36, 0, 166, "ManipulateCaptionSection"],
+Cell[41068, 942, 1373, 21, 52, "ManipulateCaption",
+ CellID->1623754788],
+Cell[42444, 965, 3149, 73, 158, "ManipulateCaption",
+ CellID->1383378601],
+Cell[45596, 1040, 2135, 32, 97, "ManipulateCaption",
+ CellID->92798605],
+Cell[47734, 1074, 605, 11, 52, "ManipulateCaption",
+ CellID->369214301]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[48376, 1090, 28, 0, 168, "ThumbnailSection"],
+Cell[48407, 1092, 12559, 261, 597, "Output",
+ CellID->467060189]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[61003, 1358, 28, 0, 138, "SnapshotsSection"],
+Cell[61034, 1360, 12559, 261, 597, "Output",
+ CellID->137202468],
+Cell[73596, 1623, 12559, 261, 597, "Output",
+ CellID->350110957],
+Cell[86158, 1886, 12559, 261, 597, "Output",
+ CellID->109016538]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[98754, 2152, 26, 0, 332, "DetailsSection"],
+Cell[98783, 2154, 221, 4, 22, "DetailNotes",
+ CellID->1404108821],
+Cell[99007, 2160, 449, 13, 37, "DetailNotes",
+ CellID->67130793],
+Cell[99459, 2175, 523, 14, 37, "DetailNotes",
+ CellID->9582536],
+Cell[99985, 2191, 711, 14, 22, "DetailNotes",
+ CellID->159157664],
+Cell[100699, 2207, 381, 10, 22, "DetailNotes",
+ CellID->1345718333],
+Cell[101083, 2219, 377, 10, 22, "DetailNotes",
+ CellID->336800829]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[101497, 2234, 37, 0, 120, "ControlSuggestionsSection"],
+Cell[101537, 2236, 312, 8, 22, "ControlSuggestions",
+ CellTags->"ResizeImages"],
+Cell[101852, 2246, 719, 17, 22, "ControlSuggestions",
+ CellTags->"RotateAndZoomIn3D"],
+Cell[102574, 2265, 340, 11, 22, "ControlSuggestions",
+ CellTags->"DragLocators"],
+Cell[102917, 2278, 637, 15, 22, "ControlSuggestions",
+ CellTags->"CreateAndDeleteLocators"],
+Cell[103557, 2295, 887, 22, 22, "ControlSuggestions",
+ CellTags->"SliderZoom"],
+Cell[104447, 2319, 395, 10, 22, "ControlSuggestions",
+ CellTags->"GamepadControls"],
+Cell[104845, 2331, 1505, 32, 22, "ControlSuggestions",
+ CellTags->"AutomaticAnimation"],
+Cell[106353, 2365, 908, 21, 22, "ControlSuggestions",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[107298, 2391, 30, 0, 152, "SearchTermsSection"],
+Cell[107331, 2393, 119, 2, 22, "SearchTerms",
+ CellID->838323276],
+Cell[107453, 2397, 152, 3, 22, "SearchTerms",
+ CellID->59091765]
+}, Open  ]],
+Cell[107620, 2403, 31, 0, 138, "RelatedLinksSection"],
+Cell[CellGroupData[{
+Cell[107676, 2407, 25, 0, 124, "AuthorSection"],
+Cell[107704, 2409, 743, 20, 22, "Author"]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)

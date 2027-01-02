@@ -1,0 +1,1413 @@
+(* Input *)
+ringsegment", "[", 
+   RowBox[{"pr_", ",", "pos_", ",", 
+    RowBox[{"{", 
+     RowBox[{"r1_", ",", "r2_"}], "}"}], ",", 
+    RowBox[{"{", 
+     RowBox[{"a1_", ",", "a2_", ",", "ar_"}], "}"}]}], "]"}], ":=", 
+  RowBox[{"pr", "[", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"pos", "+", "#"}], "&"}], "/@", 
+    RowBox[{"(", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"Join", "[", 
+        RowBox[{
+         RowBox[{"r1", " ", "#"}], ",", 
+         RowBox[{"Reverse", "@", 
+          RowBox[{"(", 
+           RowBox[{"r2", " ", "#"}], ")"}]}]}], "]"}], "&"}], "[", 
+      RowBox[{"Table", "[", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"Cos", "[", "a", "]"}], ",", 
+          RowBox[{"Sin", "[", "a", "]"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"a", ",", "a1", ",", "a2", ",", "ar"}], "}"}]}], "]"}], 
+      "]"}], ")"}]}], "]
+
+(* Input *)
+bringo", "[", "bv_List", "]"}], ":=", 
+  RowBox[{"Flatten", "[", 
+   RowBox[{
+    RowBox[{
+     RowBox[{
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"Sign", "[", 
+          RowBox[{"First", "[", "#", "]"}], "]"}], ">", "0"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"Abs", "[", 
+             RowBox[{"First", "[", "#", "]"}], "]"}], "-", "1"}], ",", 
+           RowBox[{"Abs", "[", 
+            RowBox[{"Last", "[", "#", "]"}], "]"}]}], "}"}], "}"}], ",", 
+        RowBox[{"{", "}"}]}], "]"}], "&"}], "/@", 
+     RowBox[{"Split", "[", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"Range", "[", 
+         RowBox[{"Length", "[", "bv", "]"}], "]"}], "*", "2", 
+        RowBox[{"(", 
+         RowBox[{"bv", "-", 
+          RowBox[{"1", "/", "2"}]}], ")"}]}], ",", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"Sign", "[", "#1", "]"}], "\[Equal]", 
+         RowBox[{"Sign", "[", "#2", "]"}]}], "&"}]}], "]"}]}], ",", "1"}], 
+   "]
+
+(* Input *)
+Manipulate", "[", 
+  RowBox[{
+   RowBox[{"With", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"b", "=", 
+       RowBox[{"Mod", "[", 
+        RowBox[{
+         RowBox[{"Plus", "@@@", 
+          RowBox[{"IntegerDigits", "[", 
+           RowBox[{
+            RowBox[{"Range", "[", 
+             RowBox[{"n", ",", 
+              RowBox[{"n", "+", "k", "-", "1"}]}], "]"}], ",", "2"}], "]"}]}],
+          ",", "2"}], "]"}]}], "}"}], ",", 
+     RowBox[{"Graphics", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"Table", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"EdgeForm", "[", 
+              RowBox[{"RGBColor", "[", 
+               RowBox[{"1", ",", ".21", ",", "0"}], "]"}], "]"}], ",", 
+             RowBox[{"RGBColor", "[", 
+              RowBox[{"1", ",", ".21", ",", "0"}], "]"}], ",", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"ringsegment", "[", 
+                RowBox[{"Polygon", ",", 
+                 RowBox[{
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{"Cos", "[", 
+                    RowBox[{"a", "+", 
+                    RowBox[{"2", 
+                    RowBox[{"Pi", "/", "6"}]}]}], "]"}], ",", 
+                    RowBox[{"Sin", "[", 
+                    RowBox[{"a", "+", 
+                    RowBox[{"2", 
+                    RowBox[{"Pi", "/", "6"}]}]}], "]"}]}], "}"}], 
+                  RowBox[{"4", "/", "2"}]}], ",", "#", ",", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"a", "+", 
+                    RowBox[{"2", 
+                    RowBox[{"Pi", "/", "6"}]}], "+", 
+                    RowBox[{"3", 
+                    RowBox[{"Pi", "/", "3"}]}]}], ",", 
+                   RowBox[{"a", "+", 
+                    RowBox[{"2", 
+                    RowBox[{"Pi", "/", "6"}]}], "+", 
+                    RowBox[{"4", 
+                    RowBox[{"Pi", "/", "3"}]}]}], ",", 
+                   RowBox[{"2", 
+                    RowBox[{"Pi", "/", "60"}]}]}], "}"}]}], "]"}], "&"}], "/@",
+               
+              RowBox[{"(", 
+               RowBox[{
+                RowBox[{"1", "/", "2"}], "+", 
+                RowBox[{
+                 RowBox[{"bringo", "[", "b", "]"}], "/", "k"}]}], ")"}]}], 
+             ",", 
+             RowBox[{"EdgeForm", "[", 
+              RowBox[{"RGBColor", "[", 
+               RowBox[{".12", ",", ".61", ",", ".78"}], "]"}], "]"}], ",", 
+             RowBox[{"RGBColor", "[", 
+              RowBox[{".12", ",", ".61", ",", ".78"}], "]"}], ",", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"ringsegment", "[", 
+                RowBox[{"Polygon", ",", 
+                 RowBox[{
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{"Cos", "[", 
+                    RowBox[{"a", "+", 
+                    RowBox[{"2", 
+                    RowBox[{"Pi", "/", "6"}]}]}], "]"}], ",", 
+                    RowBox[{"Sin", "[", 
+                    RowBox[{"a", "+", 
+                    RowBox[{"2", 
+                    RowBox[{"Pi", "/", "6"}]}]}], "]"}]}], "}"}], 
+                  RowBox[{"4", "/", "2"}]}], ",", "#", ",", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"a", "+", 
+                    RowBox[{"Pi", "/", "3"}]}], ",", 
+                   RowBox[{"a", "+", 
+                    RowBox[{"3", 
+                    RowBox[{"Pi", "/", "3"}]}]}], ",", 
+                   RowBox[{"2", 
+                    RowBox[{"Pi", "/", "60"}]}]}], "}"}]}], "]"}], "&"}], "/@",
+               
+              RowBox[{"(", 
+               RowBox[{
+                RowBox[{"1", "/", "2"}], "+", 
+                RowBox[{
+                 RowBox[{"bringo", "[", 
+                  RowBox[{"1", "-", "b"}], "]"}], "/", "k"}]}], ")"}]}]}], 
+            "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"a", ",", "0", ",", 
+             RowBox[{
+              RowBox[{"2", "Pi"}], "-", 
+              RowBox[{"2", 
+               RowBox[{"Pi", "/", "6"}]}]}], ",", 
+             RowBox[{"4", 
+              RowBox[{"Pi", "/", "6"}]}]}], "}"}]}], "]"}], ",", 
+         "
+", 
+         RowBox[{"Table", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"RGBColor", "[", 
+              RowBox[{".12", ",", ".61", ",", ".78"}], "]"}], ",", 
+             RowBox[{"EdgeForm", "[", 
+              RowBox[{"RGBColor", "[", 
+               RowBox[{".12", ",", ".61", ",", ".78"}], "]"}], "]"}], ",", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"ringsegment", "[", 
+                RowBox[{"Polygon", ",", 
+                 RowBox[{
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{"Cos", "[", 
+                    RowBox[{"a", "+", 
+                    RowBox[{"2", 
+                    RowBox[{"Pi", "/", "6"}]}]}], "]"}], ",", 
+                    RowBox[{"Sin", "[", 
+                    RowBox[{"a", "+", 
+                    RowBox[{"2", 
+                    RowBox[{"Pi", "/", "6"}]}]}], "]"}]}], "}"}], 
+                  RowBox[{"4", "/", "2"}]}], ",", "#", ",", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"a", "+", 
+                    RowBox[{"2", 
+                    RowBox[{"Pi", "/", "6"}]}], "+", 
+                    RowBox[{"3", 
+                    RowBox[{"Pi", "/", "3"}]}]}], ",", 
+                   RowBox[{"a", "+", 
+                    RowBox[{"2", 
+                    RowBox[{"Pi", "/", "6"}]}], "+", 
+                    RowBox[{"4", 
+                    RowBox[{"Pi", "/", "3"}]}]}], ",", 
+                   RowBox[{"2", 
+                    RowBox[{"Pi", "/", "60"}]}]}], "}"}]}], "]"}], "&"}], "/@",
+               
+              RowBox[{"(", 
+               RowBox[{
+                RowBox[{"1", "/", "2"}], "+", 
+                RowBox[{
+                 RowBox[{"bringo", "[", 
+                  RowBox[{"1", "-", 
+                   RowBox[{"Reverse", "@", "b"}]}], "]"}], "/", "k"}]}], 
+               ")"}]}], ",", 
+             RowBox[{"EdgeForm", "[", 
+              RowBox[{"RGBColor", "[", 
+               RowBox[{"1", ",", ".21", ",", "0"}], "]"}], "]"}], ",", 
+             RowBox[{"RGBColor", "[", 
+              RowBox[{"1", ",", ".21", ",", "0"}], "]"}], ",", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"ringsegment", "[", 
+                RowBox[{"Polygon", ",", 
+                 RowBox[{
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{"Cos", "[", 
+                    RowBox[{"a", "+", 
+                    RowBox[{"2", 
+                    RowBox[{"Pi", "/", "6"}]}]}], "]"}], ",", 
+                    RowBox[{"Sin", "[", 
+                    RowBox[{"a", "+", 
+                    RowBox[{"2", 
+                    RowBox[{"Pi", "/", "6"}]}]}], "]"}]}], "}"}], 
+                  RowBox[{"4", "/", "2"}]}], ",", "#", ",", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"a", "+", 
+                    RowBox[{"Pi", "/", "3"}]}], ",", 
+                   RowBox[{"a", "+", 
+                    RowBox[{"3", 
+                    RowBox[{"Pi", "/", "3"}]}]}], ",", 
+                   RowBox[{"2", 
+                    RowBox[{"Pi", "/", "60"}]}]}], "}"}]}], "]"}], "&"}], "/@",
+               
+              RowBox[{"(", 
+               RowBox[{
+                RowBox[{"1", "/", "2"}], "+", 
+                RowBox[{
+                 RowBox[{"bringo", "[", 
+                  RowBox[{"Reverse", "@", "b"}], "]"}], "/", "k"}]}], 
+               ")"}]}]}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"a", ",", 
+             RowBox[{"2", 
+              RowBox[{"Pi", "/", "6"}]}], ",", 
+             RowBox[{
+              RowBox[{"2", "Pi"}], "-", 
+              RowBox[{"2", 
+               RowBox[{"Pi", "/", "6"}]}]}], ",", 
+             RowBox[{"4", 
+              RowBox[{"Pi", "/", "6"}]}]}], "}"}]}], "]"}], ",", 
+         "
+", 
+         RowBox[{"RGBColor", "[", 
+          RowBox[{".67", ",", ".75", ",", ".15"}], "]"}], ",", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"ringsegment", "[", 
+            RowBox[{"Polygon", ",", 
+             RowBox[{"{", 
+              RowBox[{"0", ",", "0"}], "}"}], ",", "#", ",", 
+             RowBox[{"{", 
+              RowBox[{"0", ",", 
+               RowBox[{"2", "Pi"}], ",", 
+               RowBox[{"2", 
+                RowBox[{"Pi", "/", "60"}]}]}], "}"}]}], "]"}], "&"}], "/@", 
+          RowBox[{"(", 
+           RowBox[{
+            RowBox[{"3", "/", "2"}], "+", 
+            RowBox[{
+             RowBox[{"bringo", "[", 
+              RowBox[{"If", "[", 
+               RowBox[{
+                RowBox[{"OddQ", "[", 
+                 RowBox[{"Total", "[", "b", "]"}], "]"}], ",", 
+                RowBox[{"1", "-", "b"}], ",", "b"}], "]"}], "]"}], "/", 
+             "k"}]}], ")"}]}], ",", "
+", 
+         RowBox[{"EdgeForm", "[", 
+          RowBox[{"RGBColor", "[", 
+           RowBox[{".12", ",", ".61", ",", ".78"}], "]"}], "]"}], ",", 
+         RowBox[{"RGBColor", "[", 
+          RowBox[{".12", ",", ".61", ",", ".78"}], "]"}], ",", 
+         RowBox[{"Table", "[", 
+          RowBox[{
+           RowBox[{"{", "
+", 
+            RowBox[{
+             RowBox[{
+              RowBox[{
+               RowBox[{"ringsegment", "[", 
+                RowBox[{"Polygon", ",", 
+                 RowBox[{
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{"Cos", "[", 
+                    RowBox[{"a", "+", 
+                    RowBox[{"2", 
+                    RowBox[{"Pi", "/", "6"}]}]}], "]"}], ",", 
+                    RowBox[{"Sin", "[", 
+                    RowBox[{"a", "+", 
+                    RowBox[{"2", 
+                    RowBox[{"Pi", "/", "6"}]}]}], "]"}]}], "}"}], 
+                  RowBox[{"4", "/", "2"}]}], ",", "#", ",", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"a", "-", 
+                    RowBox[{"Pi", "/", "3"}]}], ",", 
+                   RowBox[{"a", "+", 
+                    RowBox[{"Pi", "/", "3"}]}], ",", 
+                   RowBox[{"2", 
+                    RowBox[{"Pi", "/", "60"}]}]}], "}"}]}], "]"}], "&"}], "/@",
+               
+              RowBox[{"(", 
+               RowBox[{
+                RowBox[{"1", "/", "2"}], "+", 
+                RowBox[{
+                 RowBox[{"bringo", "[", 
+                  RowBox[{"1", "-", "b"}], "]"}], "/", "k"}]}], ")"}]}], ",", 
+             
+             RowBox[{
+              RowBox[{
+               RowBox[{"ringsegment", "[", 
+                RowBox[{"Polygon", ",", 
+                 RowBox[{
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{"Cos", "[", "a", "]"}], ",", 
+                    RowBox[{"Sin", "[", "a", "]"}]}], "}"}], 
+                  RowBox[{"4", "/", "2"}]}], ",", "#", ",", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"a", "+", 
+                    RowBox[{"2", 
+                    RowBox[{"Pi", "/", "3"}]}]}], ",", 
+                   RowBox[{"a", "+", 
+                    RowBox[{"3", 
+                    RowBox[{"Pi", "/", "3"}]}]}], ",", 
+                   RowBox[{"2", 
+                    RowBox[{"Pi", "/", "60"}]}]}], "}"}]}], "]"}], "&"}], "/@",
+               
+              RowBox[{"(", 
+               RowBox[{
+                RowBox[{"1", "/", "2"}], "+", 
+                RowBox[{
+                 RowBox[{"bringo", "[", 
+                  RowBox[{"1", "-", 
+                   RowBox[{"Reverse", "@", "b"}]}], "]"}], "/", "k"}]}], 
+               ")"}]}]}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"a", ",", "0", ",", 
+             RowBox[{
+              RowBox[{"2", "Pi"}], "-", 
+              RowBox[{"2", 
+               RowBox[{"Pi", "/", "6"}]}]}], ",", 
+             RowBox[{"4", 
+              RowBox[{"Pi", "/", "6"}]}]}], "}"}]}], "]"}], ",", 
+         "
+", 
+         RowBox[{"EdgeForm", "[", 
+          RowBox[{"RGBColor", "[", 
+           RowBox[{"1", ",", ".21", ",", "0"}], "]"}], "]"}], ",", 
+         RowBox[{"RGBColor", "[", 
+          RowBox[{"1", ",", ".21", ",", "0"}], "]"}], ",", 
+         RowBox[{"Table", "[", 
+          RowBox[{
+           RowBox[{"{", "
+", 
+            RowBox[{
+             RowBox[{
+              RowBox[{
+               RowBox[{"ringsegment", "[", 
+                RowBox[{"Polygon", ",", 
+                 RowBox[{
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{"Cos", "[", 
+                    RowBox[{"a", "+", 
+                    RowBox[{"2", 
+                    RowBox[{"Pi", "/", "6"}]}]}], "]"}], ",", 
+                    RowBox[{"Sin", "[", 
+                    RowBox[{"a", "+", 
+                    RowBox[{"2", 
+                    RowBox[{"Pi", "/", "6"}]}]}], "]"}]}], "}"}], 
+                  RowBox[{"4", "/", "2"}]}], ",", "#", ",", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"a", "-", 
+                    RowBox[{"Pi", "/", "3"}]}], ",", 
+                   RowBox[{"a", "+", 
+                    RowBox[{"Pi", "/", "3"}]}], ",", 
+                   RowBox[{"2", 
+                    RowBox[{"Pi", "/", "60"}]}]}], "}"}]}], "]"}], "&"}], "/@",
+               
+              RowBox[{"(", 
+               RowBox[{
+                RowBox[{"1", "/", "2"}], "+", 
+                RowBox[{
+                 RowBox[{"bringo", "[", 
+                  RowBox[{"Reverse", "@", "b"}], "]"}], "/", "k"}]}], ")"}]}],
+              ",", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"ringsegment", "[", 
+                RowBox[{"Polygon", ",", 
+                 RowBox[{
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{"Cos", "[", "a", "]"}], ",", 
+                    RowBox[{"Sin", "[", "a", "]"}]}], "}"}], 
+                  RowBox[{"4", "/", "2"}]}], ",", "#", ",", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"a", "+", 
+                    RowBox[{"2", 
+                    RowBox[{"Pi", "/", "3"}]}]}], ",", 
+                   RowBox[{"a", "+", 
+                    RowBox[{"3", 
+                    RowBox[{"Pi", "/", "3"}]}]}], ",", 
+                   RowBox[{"2", 
+                    RowBox[{"Pi", "/", "60"}]}]}], "}"}]}], "]"}], "&"}], "/@",
+               
+              RowBox[{"(", 
+               RowBox[{
+                RowBox[{"1", "/", "2"}], "+", 
+                RowBox[{
+                 RowBox[{"bringo", "[", "b", "]"}], "/", "k"}]}], ")"}]}]}], 
+            "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"a", ",", 
+             RowBox[{"2", 
+              RowBox[{"Pi", "/", "6"}]}], ",", 
+             RowBox[{
+              RowBox[{"2", "Pi"}], "-", 
+              RowBox[{"2", 
+               RowBox[{"Pi", "/", "6"}]}]}], ",", 
+             RowBox[{"4", 
+              RowBox[{"Pi", "/", "6"}]}]}], "}"}]}], "]"}]}], "}"}], ",", 
+       RowBox[{"PlotRange", "\[Rule]", "4"}]}], "]"}]}], "]"}], ",", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"n", ",", "10000001", ",", ""\<first index\>""}], "}"}], ",", 
+     "0", ",", 
+     RowBox[{
+      RowBox[{"-", "1"}], "+", 
+      RowBox[{"2", "^", "31"}]}], ",", "1"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"k", ",", "6", ",", ""\<range\>""}], "}"}], ",", "3", ",", 
+     "8", ",", "1"}], "}"}], ",", 
+   RowBox[{"SaveDefinitions", "\[Rule]", "True"}], ",", 
+   RowBox[{"ContinuousAction", "\[Rule]", "False"}]}], "]
+
+(* Output *)
+TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`k$$ = 8, $CellContext`n$$ = 2147483647, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`n$$], 2147483647, "first index"}, 0, 2147483647, 
+      1}, {{
+       Hold[$CellContext`k$$], 8, "range"}, 3, 8, 1}}, Typeset`size$$ = {
+    360., {178., 182.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = False, $CellContext`n$6941$$ = 
+    0, $CellContext`k$6942$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`k$$ = 8, $CellContext`n$$ = 2147483647}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`n$$, $CellContext`n$6941$$, 0], 
+        Hold[$CellContext`k$$, $CellContext`k$6942$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> With[{$CellContext`b$ = Mod[
+           Apply[Plus, 
+            IntegerDigits[
+             Range[$CellContext`n$$, $CellContext`n$$ + $CellContext`k$$ - 1],
+              2], {1}], 2]}, 
+        Graphics[{
+          Table[{
+            EdgeForm[
+             RGBColor[1, 0.21, 0]], 
+            RGBColor[1, 0.21, 0], 
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a + 
+               2 (Pi/6) + 3 (Pi/3), $CellContext`a + 2 (Pi/6) + 4 (Pi/3), 
+               2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[$CellContext`b$]/$CellContext`k$$], 
+            EdgeForm[
+             RGBColor[0.12, 0.61, 0.78]], 
+            RGBColor[0.12, 0.61, 0.78], 
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a + 
+               Pi/3, $CellContext`a + 3 (Pi/3), 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[
+               1 - $CellContext`b$]/$CellContext`k$$]}, {$CellContext`a, 0, 
+            2 Pi - 2 (Pi/6), 4 (Pi/6)}], 
+          Table[{
+            RGBColor[0.12, 0.61, 0.78], 
+            EdgeForm[
+             RGBColor[0.12, 0.61, 0.78]], 
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a + 
+               2 (Pi/6) + 3 (Pi/3), $CellContext`a + 2 (Pi/6) + 4 (Pi/3), 
+               2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[
+               1 - Reverse[$CellContext`b$]]/$CellContext`k$$], 
+            EdgeForm[
+             RGBColor[1, 0.21, 0]], 
+            RGBColor[1, 0.21, 0], 
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a + 
+               Pi/3, $CellContext`a + 3 (Pi/3), 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[
+                Reverse[$CellContext`b$]]/$CellContext`k$$]}, {$CellContext`a,
+             2 (Pi/6), 2 Pi - 2 (Pi/6), 4 (Pi/6)}], 
+          RGBColor[0.67, 0.75, 0.15], 
+          
+          Map[$CellContext`ringsegment[
+           Polygon, {0, 0}, #, {0, 2 Pi, 2 (Pi/60)}]& , 
+           3/2 + $CellContext`bringo[
+              If[
+               OddQ[
+                Total[$CellContext`b$]], 
+               1 - $CellContext`b$, $CellContext`b$]]/$CellContext`k$$], 
+          EdgeForm[
+           RGBColor[0.12, 0.61, 0.78]], 
+          RGBColor[0.12, 0.61, 0.78], 
+          Table[{
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a - 
+               Pi/3, $CellContext`a + Pi/3, 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[1 - $CellContext`b$]/$CellContext`k$$],
+             
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a], 
+                Sin[$CellContext`a]} (4/2), #, {$CellContext`a + 
+               2 (Pi/3), $CellContext`a + 3 (Pi/3), 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[
+               1 - Reverse[$CellContext`b$]]/$CellContext`k$$]}, 
+{$CellContext`a, 0, 2 Pi - 2 (Pi/6), 4 (Pi/6)}], 
+          EdgeForm[
+           RGBColor[1, 0.21, 0]], 
+          RGBColor[1, 0.21, 0], 
+          Table[{
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a - 
+               Pi/3, $CellContext`a + Pi/3, 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[
+                Reverse[$CellContext`b$]]/$CellContext`k$$], 
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a], 
+                Sin[$CellContext`a]} (4/2), #, {$CellContext`a + 
+               2 (Pi/3), $CellContext`a + 3 (Pi/3), 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[$CellContext`b$]/$CellContext`k$$]}, 
+{$CellContext`a, 2 (Pi/6), 2 Pi - 2 (Pi/6), 4 (Pi/6)}]}, PlotRange -> 4]], 
+      "Specifications" :> {{{$CellContext`n$$, 2147483647, "first index"}, 0, 
+         2147483647, 1}, {{$CellContext`k$$, 8, "range"}, 3, 8, 1}}, 
+      "Options" :> {ContinuousAction -> False}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{404., {235., 240.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`ringsegment[
+         Pattern[$CellContext`pr, 
+          Blank[]], 
+         Pattern[$CellContext`pos, 
+          Blank[]], {
+          Pattern[$CellContext`r1, 
+           Blank[]], 
+          Pattern[$CellContext`r2, 
+           Blank[]]}, {
+          Pattern[$CellContext`a1, 
+           Blank[]], 
+          Pattern[$CellContext`a2, 
+           Blank[]], 
+          Pattern[$CellContext`ar, 
+           Blank[]]}] := $CellContext`pr[
+         Map[$CellContext`pos + #& , 
+          (Join[$CellContext`r1 #, 
+           Reverse[$CellContext`r2 #]]& )[
+           Table[{
+             Cos[$CellContext`a], 
+             
+             Sin[$CellContext`a]}, {$CellContext`a, $CellContext`a1, 
+$CellContext`a2, $CellContext`ar}]]]], $CellContext`bringo[
+         Pattern[$CellContext`bv, 
+          Blank[List]]] := Flatten[
+         Map[If[Sign[
+             First[#]] > 0, {{Abs[
+               First[#]] - 1, 
+             Abs[
+              Last[#]]}}, {}]& , 
+          Split[Range[
+             Length[$CellContext`bv]] 2 ($CellContext`bv - 1/2), Sign[#] == 
+           Sign[#2]& ]], 1], Attributes[PlotRange] = {ReadProtected}}; 
+     Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]
+
+(* Output *)
+TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`k$$ = 6, $CellContext`n$$ = 1061609148, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`n$$], 1061609148, "first index"}, 0, 2147483647, 
+      1}, {{
+       Hold[$CellContext`k$$], 6, "range"}, 3, 8, 1}}, Typeset`size$$ = {
+    360., {178., 182.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = False, $CellContext`n$6997$$ = 
+    0, $CellContext`k$6998$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`k$$ = 6, $CellContext`n$$ = 1061609148}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`n$$, $CellContext`n$6997$$, 0], 
+        Hold[$CellContext`k$$, $CellContext`k$6998$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> With[{$CellContext`b$ = Mod[
+           Apply[Plus, 
+            IntegerDigits[
+             Range[$CellContext`n$$, $CellContext`n$$ + $CellContext`k$$ - 1],
+              2], {1}], 2]}, 
+        Graphics[{
+          Table[{
+            EdgeForm[
+             RGBColor[1, 0.21, 0]], 
+            RGBColor[1, 0.21, 0], 
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a + 
+               2 (Pi/6) + 3 (Pi/3), $CellContext`a + 2 (Pi/6) + 4 (Pi/3), 
+               2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[$CellContext`b$]/$CellContext`k$$], 
+            EdgeForm[
+             RGBColor[0.12, 0.61, 0.78]], 
+            RGBColor[0.12, 0.61, 0.78], 
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a + 
+               Pi/3, $CellContext`a + 3 (Pi/3), 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[
+               1 - $CellContext`b$]/$CellContext`k$$]}, {$CellContext`a, 0, 
+            2 Pi - 2 (Pi/6), 4 (Pi/6)}], 
+          Table[{
+            RGBColor[0.12, 0.61, 0.78], 
+            EdgeForm[
+             RGBColor[0.12, 0.61, 0.78]], 
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a + 
+               2 (Pi/6) + 3 (Pi/3), $CellContext`a + 2 (Pi/6) + 4 (Pi/3), 
+               2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[
+               1 - Reverse[$CellContext`b$]]/$CellContext`k$$], 
+            EdgeForm[
+             RGBColor[1, 0.21, 0]], 
+            RGBColor[1, 0.21, 0], 
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a + 
+               Pi/3, $CellContext`a + 3 (Pi/3), 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[
+                Reverse[$CellContext`b$]]/$CellContext`k$$]}, {$CellContext`a,
+             2 (Pi/6), 2 Pi - 2 (Pi/6), 4 (Pi/6)}], 
+          RGBColor[0.67, 0.75, 0.15], 
+          
+          Map[$CellContext`ringsegment[
+           Polygon, {0, 0}, #, {0, 2 Pi, 2 (Pi/60)}]& , 
+           3/2 + $CellContext`bringo[
+              If[
+               OddQ[
+                Total[$CellContext`b$]], 
+               1 - $CellContext`b$, $CellContext`b$]]/$CellContext`k$$], 
+          EdgeForm[
+           RGBColor[0.12, 0.61, 0.78]], 
+          RGBColor[0.12, 0.61, 0.78], 
+          Table[{
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a - 
+               Pi/3, $CellContext`a + Pi/3, 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[1 - $CellContext`b$]/$CellContext`k$$],
+             
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a], 
+                Sin[$CellContext`a]} (4/2), #, {$CellContext`a + 
+               2 (Pi/3), $CellContext`a + 3 (Pi/3), 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[
+               1 - Reverse[$CellContext`b$]]/$CellContext`k$$]}, 
+{$CellContext`a, 0, 2 Pi - 2 (Pi/6), 4 (Pi/6)}], 
+          EdgeForm[
+           RGBColor[1, 0.21, 0]], 
+          RGBColor[1, 0.21, 0], 
+          Table[{
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a - 
+               Pi/3, $CellContext`a + Pi/3, 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[
+                Reverse[$CellContext`b$]]/$CellContext`k$$], 
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a], 
+                Sin[$CellContext`a]} (4/2), #, {$CellContext`a + 
+               2 (Pi/3), $CellContext`a + 3 (Pi/3), 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[$CellContext`b$]/$CellContext`k$$]}, 
+{$CellContext`a, 2 (Pi/6), 2 Pi - 2 (Pi/6), 4 (Pi/6)}]}, PlotRange -> 4]], 
+      "Specifications" :> {{{$CellContext`n$$, 1061609148, "first index"}, 0, 
+         2147483647, 1}, {{$CellContext`k$$, 6, "range"}, 3, 8, 1}}, 
+      "Options" :> {ContinuousAction -> False}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{404., {235., 240.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`ringsegment[
+         Pattern[$CellContext`pr, 
+          Blank[]], 
+         Pattern[$CellContext`pos, 
+          Blank[]], {
+          Pattern[$CellContext`r1, 
+           Blank[]], 
+          Pattern[$CellContext`r2, 
+           Blank[]]}, {
+          Pattern[$CellContext`a1, 
+           Blank[]], 
+          Pattern[$CellContext`a2, 
+           Blank[]], 
+          Pattern[$CellContext`ar, 
+           Blank[]]}] := $CellContext`pr[
+         Map[$CellContext`pos + #& , 
+          (Join[$CellContext`r1 #, 
+           Reverse[$CellContext`r2 #]]& )[
+           Table[{
+             Cos[$CellContext`a], 
+             
+             Sin[$CellContext`a]}, {$CellContext`a, $CellContext`a1, 
+$CellContext`a2, $CellContext`ar}]]]], $CellContext`bringo[
+         Pattern[$CellContext`bv, 
+          Blank[List]]] := Flatten[
+         Map[If[Sign[
+             First[#]] > 0, {{Abs[
+               First[#]] - 1, 
+             Abs[
+              Last[#]]}}, {}]& , 
+          Split[Range[
+             Length[$CellContext`bv]] 2 ($CellContext`bv - 1/2), Sign[#] == 
+           Sign[#2]& ]], 1], Attributes[PlotRange] = {ReadProtected}}; 
+     Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]
+
+(* Output *)
+TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`k$$ = 6, $CellContext`n$$ = 1013078444, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`n$$], 1013078444, "first index"}, 0, 2147483647, 
+      1}, {{
+       Hold[$CellContext`k$$], 6, "range"}, 3, 8, 1}}, Typeset`size$$ = {
+    360., {178., 182.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = False, $CellContext`n$7053$$ = 
+    0, $CellContext`k$7054$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`k$$ = 6, $CellContext`n$$ = 1013078444}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`n$$, $CellContext`n$7053$$, 0], 
+        Hold[$CellContext`k$$, $CellContext`k$7054$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> With[{$CellContext`b$ = Mod[
+           Apply[Plus, 
+            IntegerDigits[
+             Range[$CellContext`n$$, $CellContext`n$$ + $CellContext`k$$ - 1],
+              2], {1}], 2]}, 
+        Graphics[{
+          Table[{
+            EdgeForm[
+             RGBColor[1, 0.21, 0]], 
+            RGBColor[1, 0.21, 0], 
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a + 
+               2 (Pi/6) + 3 (Pi/3), $CellContext`a + 2 (Pi/6) + 4 (Pi/3), 
+               2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[$CellContext`b$]/$CellContext`k$$], 
+            EdgeForm[
+             RGBColor[0.12, 0.61, 0.78]], 
+            RGBColor[0.12, 0.61, 0.78], 
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a + 
+               Pi/3, $CellContext`a + 3 (Pi/3), 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[
+               1 - $CellContext`b$]/$CellContext`k$$]}, {$CellContext`a, 0, 
+            2 Pi - 2 (Pi/6), 4 (Pi/6)}], 
+          Table[{
+            RGBColor[0.12, 0.61, 0.78], 
+            EdgeForm[
+             RGBColor[0.12, 0.61, 0.78]], 
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a + 
+               2 (Pi/6) + 3 (Pi/3), $CellContext`a + 2 (Pi/6) + 4 (Pi/3), 
+               2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[
+               1 - Reverse[$CellContext`b$]]/$CellContext`k$$], 
+            EdgeForm[
+             RGBColor[1, 0.21, 0]], 
+            RGBColor[1, 0.21, 0], 
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a + 
+               Pi/3, $CellContext`a + 3 (Pi/3), 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[
+                Reverse[$CellContext`b$]]/$CellContext`k$$]}, {$CellContext`a,
+             2 (Pi/6), 2 Pi - 2 (Pi/6), 4 (Pi/6)}], 
+          RGBColor[0.67, 0.75, 0.15], 
+          
+          Map[$CellContext`ringsegment[
+           Polygon, {0, 0}, #, {0, 2 Pi, 2 (Pi/60)}]& , 
+           3/2 + $CellContext`bringo[
+              If[
+               OddQ[
+                Total[$CellContext`b$]], 
+               1 - $CellContext`b$, $CellContext`b$]]/$CellContext`k$$], 
+          EdgeForm[
+           RGBColor[0.12, 0.61, 0.78]], 
+          RGBColor[0.12, 0.61, 0.78], 
+          Table[{
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a - 
+               Pi/3, $CellContext`a + Pi/3, 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[1 - $CellContext`b$]/$CellContext`k$$],
+             
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a], 
+                Sin[$CellContext`a]} (4/2), #, {$CellContext`a + 
+               2 (Pi/3), $CellContext`a + 3 (Pi/3), 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[
+               1 - Reverse[$CellContext`b$]]/$CellContext`k$$]}, 
+{$CellContext`a, 0, 2 Pi - 2 (Pi/6), 4 (Pi/6)}], 
+          EdgeForm[
+           RGBColor[1, 0.21, 0]], 
+          RGBColor[1, 0.21, 0], 
+          Table[{
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a - 
+               Pi/3, $CellContext`a + Pi/3, 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[
+                Reverse[$CellContext`b$]]/$CellContext`k$$], 
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a], 
+                Sin[$CellContext`a]} (4/2), #, {$CellContext`a + 
+               2 (Pi/3), $CellContext`a + 3 (Pi/3), 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[$CellContext`b$]/$CellContext`k$$]}, 
+{$CellContext`a, 2 (Pi/6), 2 Pi - 2 (Pi/6), 4 (Pi/6)}]}, PlotRange -> 4]], 
+      "Specifications" :> {{{$CellContext`n$$, 1013078444, "first index"}, 0, 
+         2147483647, 1}, {{$CellContext`k$$, 6, "range"}, 3, 8, 1}}, 
+      "Options" :> {ContinuousAction -> False}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{404., {235., 240.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`ringsegment[
+         Pattern[$CellContext`pr, 
+          Blank[]], 
+         Pattern[$CellContext`pos, 
+          Blank[]], {
+          Pattern[$CellContext`r1, 
+           Blank[]], 
+          Pattern[$CellContext`r2, 
+           Blank[]]}, {
+          Pattern[$CellContext`a1, 
+           Blank[]], 
+          Pattern[$CellContext`a2, 
+           Blank[]], 
+          Pattern[$CellContext`ar, 
+           Blank[]]}] := $CellContext`pr[
+         Map[$CellContext`pos + #& , 
+          (Join[$CellContext`r1 #, 
+           Reverse[$CellContext`r2 #]]& )[
+           Table[{
+             Cos[$CellContext`a], 
+             
+             Sin[$CellContext`a]}, {$CellContext`a, $CellContext`a1, 
+$CellContext`a2, $CellContext`ar}]]]], $CellContext`bringo[
+         Pattern[$CellContext`bv, 
+          Blank[List]]] := Flatten[
+         Map[If[Sign[
+             First[#]] > 0, {{Abs[
+               First[#]] - 1, 
+             Abs[
+              Last[#]]}}, {}]& , 
+          Split[Range[
+             Length[$CellContext`bv]] 2 ($CellContext`bv - 1/2), Sign[#] == 
+           Sign[#2]& ]], 1], Attributes[PlotRange] = {ReadProtected}}; 
+     Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]
+
+(* Output *)
+TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`k$$ = 6, $CellContext`n$$ = 10000001, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`n$$], 10000001, "first index"}, 0, 2147483647, 1}, {{
+      
+       Hold[$CellContext`k$$], 6, "range"}, 3, 8, 1}}, Typeset`size$$ = {
+    360., {178., 182.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = False, $CellContext`n$7109$$ = 
+    0, $CellContext`k$7110$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`k$$ = 6, $CellContext`n$$ = 10000001}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`n$$, $CellContext`n$7109$$, 0], 
+        Hold[$CellContext`k$$, $CellContext`k$7110$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> With[{$CellContext`b$ = Mod[
+           Apply[Plus, 
+            IntegerDigits[
+             Range[$CellContext`n$$, $CellContext`n$$ + $CellContext`k$$ - 1],
+              2], {1}], 2]}, 
+        Graphics[{
+          Table[{
+            EdgeForm[
+             RGBColor[1, 0.21, 0]], 
+            RGBColor[1, 0.21, 0], 
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a + 
+               2 (Pi/6) + 3 (Pi/3), $CellContext`a + 2 (Pi/6) + 4 (Pi/3), 
+               2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[$CellContext`b$]/$CellContext`k$$], 
+            EdgeForm[
+             RGBColor[0.12, 0.61, 0.78]], 
+            RGBColor[0.12, 0.61, 0.78], 
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a + 
+               Pi/3, $CellContext`a + 3 (Pi/3), 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[
+               1 - $CellContext`b$]/$CellContext`k$$]}, {$CellContext`a, 0, 
+            2 Pi - 2 (Pi/6), 4 (Pi/6)}], 
+          Table[{
+            RGBColor[0.12, 0.61, 0.78], 
+            EdgeForm[
+             RGBColor[0.12, 0.61, 0.78]], 
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a + 
+               2 (Pi/6) + 3 (Pi/3), $CellContext`a + 2 (Pi/6) + 4 (Pi/3), 
+               2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[
+               1 - Reverse[$CellContext`b$]]/$CellContext`k$$], 
+            EdgeForm[
+             RGBColor[1, 0.21, 0]], 
+            RGBColor[1, 0.21, 0], 
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a + 
+               Pi/3, $CellContext`a + 3 (Pi/3), 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[
+                Reverse[$CellContext`b$]]/$CellContext`k$$]}, {$CellContext`a,
+             2 (Pi/6), 2 Pi - 2 (Pi/6), 4 (Pi/6)}], 
+          RGBColor[0.67, 0.75, 0.15], 
+          
+          Map[$CellContext`ringsegment[
+           Polygon, {0, 0}, #, {0, 2 Pi, 2 (Pi/60)}]& , 
+           3/2 + $CellContext`bringo[
+              If[
+               OddQ[
+                Total[$CellContext`b$]], 
+               1 - $CellContext`b$, $CellContext`b$]]/$CellContext`k$$], 
+          EdgeForm[
+           RGBColor[0.12, 0.61, 0.78]], 
+          RGBColor[0.12, 0.61, 0.78], 
+          Table[{
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a - 
+               Pi/3, $CellContext`a + Pi/3, 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[1 - $CellContext`b$]/$CellContext`k$$],
+             
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a], 
+                Sin[$CellContext`a]} (4/2), #, {$CellContext`a + 
+               2 (Pi/3), $CellContext`a + 3 (Pi/3), 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[
+               1 - Reverse[$CellContext`b$]]/$CellContext`k$$]}, 
+{$CellContext`a, 0, 2 Pi - 2 (Pi/6), 4 (Pi/6)}], 
+          EdgeForm[
+           RGBColor[1, 0.21, 0]], 
+          RGBColor[1, 0.21, 0], 
+          Table[{
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a - 
+               Pi/3, $CellContext`a + Pi/3, 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[
+                Reverse[$CellContext`b$]]/$CellContext`k$$], 
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a], 
+                Sin[$CellContext`a]} (4/2), #, {$CellContext`a + 
+               2 (Pi/3), $CellContext`a + 3 (Pi/3), 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[$CellContext`b$]/$CellContext`k$$]}, 
+{$CellContext`a, 2 (Pi/6), 2 Pi - 2 (Pi/6), 4 (Pi/6)}]}, PlotRange -> 4]], 
+      "Specifications" :> {{{$CellContext`n$$, 10000001, "first index"}, 0, 
+         2147483647, 1}, {{$CellContext`k$$, 6, "range"}, 3, 8, 1}}, 
+      "Options" :> {ContinuousAction -> False}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{404., {235., 240.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`ringsegment[
+         Pattern[$CellContext`pr, 
+          Blank[]], 
+         Pattern[$CellContext`pos, 
+          Blank[]], {
+          Pattern[$CellContext`r1, 
+           Blank[]], 
+          Pattern[$CellContext`r2, 
+           Blank[]]}, {
+          Pattern[$CellContext`a1, 
+           Blank[]], 
+          Pattern[$CellContext`a2, 
+           Blank[]], 
+          Pattern[$CellContext`ar, 
+           Blank[]]}] := $CellContext`pr[
+         Map[$CellContext`pos + #& , 
+          (Join[$CellContext`r1 #, 
+           Reverse[$CellContext`r2 #]]& )[
+           Table[{
+             Cos[$CellContext`a], 
+             
+             Sin[$CellContext`a]}, {$CellContext`a, $CellContext`a1, 
+$CellContext`a2, $CellContext`ar}]]]], $CellContext`bringo[
+         Pattern[$CellContext`bv, 
+          Blank[List]]] := Flatten[
+         Map[If[Sign[
+             First[#]] > 0, {{Abs[
+               First[#]] - 1, 
+             Abs[
+              Last[#]]}}, {}]& , 
+          Split[Range[
+             Length[$CellContext`bv]] 2 ($CellContext`bv - 1/2), Sign[#] == 
+           Sign[#2]& ]], 1], Attributes[PlotRange] = {ReadProtected}}; 
+     Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]
+
+(* Output *)
+TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`k$$ = 6, $CellContext`n$$ = 2147483647, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`n$$], 2147483647, "first index"}, 0, 2147483647, 
+      1}, {{
+       Hold[$CellContext`k$$], 6, "range"}, 3, 8, 1}}, Typeset`size$$ = {
+    360., {178., 182.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = False, $CellContext`n$7165$$ = 
+    0, $CellContext`k$7166$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`k$$ = 6, $CellContext`n$$ = 2147483647}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`n$$, $CellContext`n$7165$$, 0], 
+        Hold[$CellContext`k$$, $CellContext`k$7166$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> With[{$CellContext`b$ = Mod[
+           Apply[Plus, 
+            IntegerDigits[
+             Range[$CellContext`n$$, $CellContext`n$$ + $CellContext`k$$ - 1],
+              2], {1}], 2]}, 
+        Graphics[{
+          Table[{
+            EdgeForm[
+             RGBColor[1, 0.21, 0]], 
+            RGBColor[1, 0.21, 0], 
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a + 
+               2 (Pi/6) + 3 (Pi/3), $CellContext`a + 2 (Pi/6) + 4 (Pi/3), 
+               2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[$CellContext`b$]/$CellContext`k$$], 
+            EdgeForm[
+             RGBColor[0.12, 0.61, 0.78]], 
+            RGBColor[0.12, 0.61, 0.78], 
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a + 
+               Pi/3, $CellContext`a + 3 (Pi/3), 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[
+               1 - $CellContext`b$]/$CellContext`k$$]}, {$CellContext`a, 0, 
+            2 Pi - 2 (Pi/6), 4 (Pi/6)}], 
+          Table[{
+            RGBColor[0.12, 0.61, 0.78], 
+            EdgeForm[
+             RGBColor[0.12, 0.61, 0.78]], 
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a + 
+               2 (Pi/6) + 3 (Pi/3), $CellContext`a + 2 (Pi/6) + 4 (Pi/3), 
+               2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[
+               1 - Reverse[$CellContext`b$]]/$CellContext`k$$], 
+            EdgeForm[
+             RGBColor[1, 0.21, 0]], 
+            RGBColor[1, 0.21, 0], 
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a + 
+               Pi/3, $CellContext`a + 3 (Pi/3), 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[
+                Reverse[$CellContext`b$]]/$CellContext`k$$]}, {$CellContext`a,
+             2 (Pi/6), 2 Pi - 2 (Pi/6), 4 (Pi/6)}], 
+          RGBColor[0.67, 0.75, 0.15], 
+          
+          Map[$CellContext`ringsegment[
+           Polygon, {0, 0}, #, {0, 2 Pi, 2 (Pi/60)}]& , 
+           3/2 + $CellContext`bringo[
+              If[
+               OddQ[
+                Total[$CellContext`b$]], 
+               1 - $CellContext`b$, $CellContext`b$]]/$CellContext`k$$], 
+          EdgeForm[
+           RGBColor[0.12, 0.61, 0.78]], 
+          RGBColor[0.12, 0.61, 0.78], 
+          Table[{
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a - 
+               Pi/3, $CellContext`a + Pi/3, 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[1 - $CellContext`b$]/$CellContext`k$$],
+             
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a], 
+                Sin[$CellContext`a]} (4/2), #, {$CellContext`a + 
+               2 (Pi/3), $CellContext`a + 3 (Pi/3), 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[
+               1 - Reverse[$CellContext`b$]]/$CellContext`k$$]}, 
+{$CellContext`a, 0, 2 Pi - 2 (Pi/6), 4 (Pi/6)}], 
+          EdgeForm[
+           RGBColor[1, 0.21, 0]], 
+          RGBColor[1, 0.21, 0], 
+          Table[{
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a + 2 (Pi/6)], 
+                Sin[$CellContext`a + 2 (Pi/6)]} (4/2), #, {$CellContext`a - 
+               Pi/3, $CellContext`a + Pi/3, 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[
+                Reverse[$CellContext`b$]]/$CellContext`k$$], 
+            Map[$CellContext`ringsegment[Polygon, {
+                Cos[$CellContext`a], 
+                Sin[$CellContext`a]} (4/2), #, {$CellContext`a + 
+               2 (Pi/3), $CellContext`a + 3 (Pi/3), 2 (Pi/60)}]& , 
+             1/2 + $CellContext`bringo[$CellContext`b$]/$CellContext`k$$]}, 
+{$CellContext`a, 2 (Pi/6), 2 Pi - 2 (Pi/6), 4 (Pi/6)}]}, PlotRange -> 4]], 
+      "Specifications" :> {{{$CellContext`n$$, 2147483647, "first index"}, 0, 
+         2147483647, 1}, {{$CellContext`k$$, 6, "range"}, 3, 8, 1}}, 
+      "Options" :> {ContinuousAction -> False}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{404., {235., 240.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`ringsegment[
+         Pattern[$CellContext`pr, 
+          Blank[]], 
+         Pattern[$CellContext`pos, 
+          Blank[]], {
+          Pattern[$CellContext`r1, 
+           Blank[]], 
+          Pattern[$CellContext`r2, 
+           Blank[]]}, {
+          Pattern[$CellContext`a1, 
+           Blank[]], 
+          Pattern[$CellContext`a2, 
+           Blank[]], 
+          Pattern[$CellContext`ar, 
+           Blank[]]}] := $CellContext`pr[
+         Map[$CellContext`pos + #& , 
+          (Join[$CellContext`r1 #, 
+           Reverse[$CellContext`r2 #]]& )[
+           Table[{
+             Cos[$CellContext`a], 
+             
+             Sin[$CellContext`a]}, {$CellContext`a, $CellContext`a1, 
+$CellContext`a2, $CellContext`ar}]]]], $CellContext`bringo[
+         Pattern[$CellContext`bv, 
+          Blank[List]]] := Flatten[
+         Map[If[Sign[
+             First[#]] > 0, {{Abs[
+               First[#]] - 1, 
+             Abs[
+              Last[#]]}}, {}]& , 
+          Split[Range[
+             Length[$CellContext`bv]] 2 ($CellContext`bv - 1/2), Sign[#] == 
+           Sign[#2]& ]], 1], Attributes[PlotRange] = {ReadProtected}}; 
+     Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]
+
+(* ControlSuggestions *)
+TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Resize Images"]}],
+  "\"Click inside an image to reveal its orange resize frame.\\nDrag any of 
+the orange resize handles to resize the image.\"",
+  ActionDelay->0.35]
+
+(* ControlSuggestions *)
+TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Rotate and Zoom in 3D"]}],
+  RowBox[{
+   "\"Drag a 3D graphic to rotate it. Starting the drag near the center 
+tumbles\\nthe graphic; starting near a corner turns it parallel to the plane 
+of the screen.\\nHold down \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" (or \"", 
+    FrameBox[
+    "Cmd", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" on Mac) and drag up and down to zoom.\""}],
+  ActionDelay->0.35]
+
+(* ControlSuggestions *)
+TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Drag Locators"]}],
+  RowBox[{"\"Drag any locator (\"", 
+    GraphicsBox[
+     LocatorBox[
+      Scaled[{0.5, 0.5}]], ImageSize -> 20], 
+    "\", etc.) to move it around.\""}],
+  ActionDelay->0.35]
+
+(* ControlSuggestions *)
+TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Create and Delete Locators"]}],
+  RowBox[{"\"Insert a new locator in the graphic by holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key\\nand clicking where you want it to be. Delete a locator by 
+clicking it\\nwhile holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" key.\""}],
+  ActionDelay->0.35]
+
+(* ControlSuggestions *)
+TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Slider Zoom"]}],
+  RowBox[{"\"Hold down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key while moving a slider to make fine adjustments in the slider 
+value.\\nHold \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" and/or \"", 
+    FrameBox[
+    "Shift", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" at the same time as \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" to make ever finer adjustments.\""}],
+  ActionDelay->0.35]
+
+(* ControlSuggestions *)
+TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Gamepad Controls"]}],
+  "\"Control this Demonstration with a gamepad or other\\nhuman interface 
+device connected to your computer.\"",
+  ActionDelay->0.35]
+
+(* ControlSuggestions *)
+TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Automatic Animation"]}],
+  RowBox[{"\"Animate a slider in this Demonstration by clicking the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJzzTSzJSM1NLMlMTlRwL0osyMhMLlZwyy8CCjEzMjAwcIKwAgOI/R/IhBKc\n
+/4EAyGAG0f+nTZsGwgysIJIRKsWKLAXGIHFmEpUgLADxWUAkI24jZs+eTaEt\n
+IG+wQKRmzJgBlYf5lhEA30OqWA=="], "Graphics", ImageSize -> {9, 9}, ImageMargins -> 
+      0], BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"button\\nnext to the slider, and then clicking the play button that 
+appears.\\nAnimate all controls by selecting \"", 
+    StyleBox["Autorun", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0], BoxBaselineShift -> 
+     0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  ActionDelay->0.35]
+
+(* ControlSuggestions *)
+TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Bookmark Animation"]}],
+  RowBox[{
+   "\"See a prepared animation of this Demonstration by selecting\\n\"", 
+    StyleBox["Animate Bookmarks", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0], BoxBaselineShift -> 
+     0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  ActionDelay->0.35]

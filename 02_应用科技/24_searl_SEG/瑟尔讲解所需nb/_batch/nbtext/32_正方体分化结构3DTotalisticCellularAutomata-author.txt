@@ -1,0 +1,947 @@
+(* Content-type: application/mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Mathematica 6.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       145,          7]
+NotebookDataLength[     37249,        931]
+NotebookOptionsPosition[     33103,        801]
+NotebookOutlinePosition[     34855,        857]
+CellTagsIndexPosition[     34504,        844]
+WindowFrame->Normal
+ContainsDynamic->True *)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["3D Totalistic Cellular Automata", "DemoTitle",
+ CellChangeTimes->{
+  3.35265050190022*^9, {3.363274342375*^9, 3.36327434657813*^9}, {
+   3.371439373713232*^9, 3.3714393806977415`*^9}},
+ CellID->700863240],
+
+Cell["", "InitializationSection"],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateSection"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"Manipulate", "[", 
+  RowBox[{
+   RowBox[{"Graphics3D", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"Cuboid", "/@", 
+       RowBox[{"Position", "[", 
+        RowBox[{
+         RowBox[{"CellularAutomaton", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{"rn", ",", 
+             RowBox[{"{", 
+              RowBox[{"2", ",", "1"}], "}"}], ",", 
+             RowBox[{"{", 
+              RowBox[{"1", ",", "1", ",", "1"}], "}"}]}], "}"}], ",", 
+           RowBox[{"If", "[", 
+            RowBox[{"pr", ",", 
+             RowBox[{"Normal", "[", 
+              RowBox[{"SparseArray", "[", 
+               RowBox[{
+                RowBox[{"Flatten", "[", 
+                 RowBox[{
+                  RowBox[{"Table", "[", 
+                   RowBox[{
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{"16", ",", "16", ",", 
+                    RowBox[{
+                    RowBox[{"Floor", "[", 
+                    RowBox[{
+                    RowBox[{"(", 
+                    RowBox[{"53", "-", "init"}], ")"}], "/", "2"}], "]"}], 
+                    "+", "i"}]}], "}"}], "\[Rule]", "1"}], ",", 
+                    RowBox[{"{", 
+                    RowBox[{"i", ",", "init"}], "}"}]}], "]"}], ",", "1"}], 
+                 "]"}], ",", 
+                RowBox[{"{", 
+                 RowBox[{"33", ",", "33", ",", "53"}], "}"}]}], "]"}], "]"}], 
+             ",", "
+", 
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"{", 
+                RowBox[{"{", 
+                 RowBox[{"Table", "[", 
+                  RowBox[{"1", ",", 
+                   RowBox[{"{", "init", "}"}]}], "]"}], "}"}], "}"}], ",", 
+               "0"}], "}"}]}], "]"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"{", 
+             RowBox[{"{", "t", "}"}], "}"}], "}"}]}], "]"}], ",", "1"}], 
+        "]"}]}], "}"}], ",", 
+     RowBox[{"Boxed", "\[Rule]", "False"}], ",", 
+     RowBox[{"PlotRange", "\[Rule]", 
+      RowBox[{"If", "[", 
+       RowBox[{"pr", ",", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"0", ",", "33"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "33"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "53"}], "}"}]}], "}"}], ",", "All"}], "]"}]}], 
+     ",", "
+", 
+     RowBox[{"PlotRangePadding", "\[Rule]", "1"}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"400", ",", "300"}], "}"}]}], ",", 
+     RowBox[{"SphericalRegion", "\[Rule]", "True"}]}], "]"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"rn", ",", "14", ",", "\"\<rule number\>\""}], "}"}], ",", "2", 
+     ",", "200", ",", "4", ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"t", ",", "5", ",", "\"\<steps\>\""}], "}"}], ",", "0", ",", 
+     "15", ",", "1", ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"init", ",", "1", ",", "\"\<initial height\>\""}], "}"}], ",", 
+     "1", ",", "10", ",", "1", ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "Delimiter", ",", "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"pr", ",", "False", ",", "\"\<\>\""}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"True", "\[Rule]", "\"\<fixed view\>\""}], ",", 
+       RowBox[{"False", "\[Rule]", "\"\<zoom to fit\>\""}]}], "}"}]}], "}"}], 
+   ",", "
+", 
+   RowBox[{"AutorunSequencing", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"1", ",", "20"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"2", ",", "15"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"3", ",", "10"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"4", ",", "5"}], "}"}]}], "}"}]}]}], "]"}]], "Input",
+ CellChangeTimes->{
+  3.35265050663717*^9, {3.3632743215625*^9, 3.36327435726563*^9}, {
+   3.36914479638445*^9, 3.36914479727506*^9}, {3.3714389102824593`*^9, 
+   3.3714389655022697`*^9}, {3.3714390041905127`*^9, 
+   3.3714390158626113`*^9}, {3.3714390483319845`*^9, 3.371439050113269*^9}, {
+   3.3714391267866163`*^9, 3.371439159396617*^9}, {3.3714391933191433`*^9, 
+   3.3714392072881613`*^9}, {3.37143924392949*^9, 3.3714392453513927`*^9}, {
+   3.3714394028544164`*^9, 3.3714394633243275`*^9}, {3.371439568966981*^9, 
+   3.3714395753108525`*^9}, {3.3782310490282516`*^9, 3.378231062466872*^9}, {
+   3.3782311529126368`*^9, 3.378231156656826*^9}, {3.3782311894982033`*^9, 
+   3.378231234225462*^9}, {3.3782314406951303`*^9, 3.378231447452507*^9}, {
+   3.378232512042688*^9, 3.378232545545752*^9}, {3.378735542975938*^9, 
+   3.37873554349583*^9}, {3.378735592521327*^9, 3.378735592997217*^9}, {
+   3.3787357139502077`*^9, 3.378735715089199*^9}, {3.378735813093508*^9, 
+   3.378735815610776*^9}, {3.3787360544091387`*^9, 3.378736060219417*^9}, {
+   3.3787360981209917`*^9, 3.378736099015751*^9}, {3.378736236918523*^9, 
+   3.378736237482758*^9}, {3.3787367050858*^9, 3.378736708554998*^9}, {
+   3.378736950463375*^9, 3.37873695138103*^9}, {3.378737212079636*^9, 
+   3.378737236883122*^9}, 3.378738121710164*^9, {3.3787381577742977`*^9, 
+   3.378738220010289*^9}, {3.378738270442203*^9, 3.3787382883662863`*^9}, {
+   3.378738340941923*^9, 3.3787383424836187`*^9}, {3.3787384378373747`*^9, 
+   3.378738438637093*^9}, {3.378738483246738*^9, 3.378738501589713*^9}, {
+   3.378738620051395*^9, 3.3787386301241627`*^9}, {3.378738698385632*^9, 
+   3.378738720365296*^9}, {3.3787408635408163`*^9, 3.378740869194128*^9}, {
+   3.378740990897291*^9, 3.3787410177861633`*^9}, {3.378741089047821*^9, 
+   3.37874112977582*^9}, {3.378742016654706*^9, 3.378742090853612*^9}, {
+   3.3787421272249002`*^9, 3.378742186180546*^9}, {3.3787422345078583`*^9, 
+   3.37874223842342*^9}, {3.3787479059734783`*^9, 3.378747916507153*^9}, {
+   3.378748331179987*^9, 3.378748343183758*^9}, {3.3787495272382517`*^9, 
+   3.3787496282238398`*^9}, {3.378749666509386*^9, 3.3787496667405043`*^9}, {
+   3.378749990930469*^9, 3.378749992416613*^9}, {3.378750106195382*^9, 
+   3.378750111161615*^9}, 3.378750341187149*^9, {3.3787504958870583`*^9, 
+   3.3787505171913967`*^9}, 3.378750745615522*^9, {3.378750806952654*^9, 
+   3.378750864319192*^9}, {3.378829079024753*^9, 3.378829124092742*^9}, {
+   3.37882922195547*^9, 3.378829247898327*^9}, {3.378829367212199*^9, 
+   3.378829418341571*^9}, {3.378829451131538*^9, 3.378829451316183*^9}, {
+   3.378829657459751*^9, 3.378829658121463*^9}, {3.38064845912077*^9, 
+   3.380648473235208*^9}, {3.380648511161381*^9, 3.3806485535267553`*^9}, {
+   3.380648597728458*^9, 3.38064861877034*^9}, {3.381848455624493*^9, 
+   3.381848455843243*^9}},
+ CellID->1496021318],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`init$$ = 1, $CellContext`pr$$ = 
+    False, $CellContext`rn$$ = 14, $CellContext`t$$ = 5, Typeset`show$$ = 
+    True, Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`rn$$], 14, "rule number"}, 2, 200, 4}, {{
+       Hold[$CellContext`t$$], 5, "steps"}, 0, 15, 1}, {{
+       Hold[$CellContext`init$$], 1, "initial height"}, 1, 10, 1}, {{
+       Hold[$CellContext`pr$$], False, ""}, {
+      True -> "fixed view", False -> "zoom to fit"}}}, Typeset`size$$ = {
+    400., {148., 152.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = True, $CellContext`rn$17485$$ = 
+    0, $CellContext`t$17486$$ = 0, $CellContext`init$17487$$ = 
+    0, $CellContext`pr$17488$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`init$$ = 1, $CellContext`pr$$ = 
+        False, $CellContext`rn$$ = 14, $CellContext`t$$ = 5}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`rn$$, $CellContext`rn$17485$$, 0], 
+        Hold[$CellContext`t$$, $CellContext`t$17486$$, 0], 
+        Hold[$CellContext`init$$, $CellContext`init$17487$$, 0], 
+        Hold[$CellContext`pr$$, $CellContext`pr$17488$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> Graphics3D[{
+         Map[Cuboid, 
+          Position[
+           CellularAutomaton[{$CellContext`rn$$, {2, 1}, {1, 1, 1}}, 
+            If[$CellContext`pr$$, 
+             Normal[
+              SparseArray[
+               Flatten[
+                
+                Table[{16, 16, 
+                   Floor[(53 - $CellContext`init$$)/2] + $CellContext`i} -> 
+                 1, {$CellContext`i, $CellContext`init$$}], 1], {33, 33, 
+               53}]], {{{
+                Table[1, {$CellContext`init$$}]}}, 
+              0}], {{{$CellContext`t$$}}}], 1]]}, Boxed -> False, PlotRange -> 
+        If[$CellContext`pr$$, {{0, 33}, {0, 33}, {0, 53}}, All], 
+        PlotRangePadding -> 1, ImageSize -> {400, 300}, SphericalRegion -> 
+        True], "Specifications" :> {{{$CellContext`rn$$, 14, "rule number"}, 
+         2, 200, 4, Appearance -> "Labeled"}, {{$CellContext`t$$, 5, "steps"},
+          0, 15, 1, Appearance -> 
+         "Labeled"}, {{$CellContext`init$$, 1, "initial height"}, 1, 10, 1, 
+         Appearance -> "Labeled"}, 
+        Delimiter, {{$CellContext`pr$$, False, ""}, {
+         True -> "fixed view", False -> "zoom to fit"}}}, 
+      "Options" :> {AutorunSequencing -> {{1, 20}, {2, 15}, {3, 10}, {4, 5}}},
+       "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{444., {239., 244.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->14233139]
+}, {2}]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateCaptionSection"],
+
+Cell["
+Totalistic 3D cellular automata starting from a single cube. At each step, a 
+cube is filled in if the total number of cubes around it matches values 
+specified by the rule number.
+", "ManipulateCaption",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.3714393184777966`*^9, 3.3714393510877976`*^9}, {
+   3.371439606623954*^9, 3.371439630155656*^9}, 3.378231672197221*^9},
+ CellID->192455662]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ThumbnailSection"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`init$$ = 1, $CellContext`pr$$ = 
+    False, $CellContext`rn$$ = 14, $CellContext`t$$ = 15, Typeset`show$$ = 
+    True, Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`rn$$], 14, "rule number"}, 2, 200, 4}, {{
+       Hold[$CellContext`t$$], 15, "steps"}, 0, 15, 1}, {{
+       Hold[$CellContext`init$$], 1, "initial height"}, 1, 10, 1}, {{
+       Hold[$CellContext`pr$$], False, ""}, {
+      True -> "fixed view", False -> "zoom to fit"}}}, Typeset`size$$ = {
+    400., {148., 152.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = True, $CellContext`rn$17554$$ = 
+    0, $CellContext`t$17555$$ = 0, $CellContext`init$17556$$ = 
+    0, $CellContext`pr$17557$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`init$$ = 1, $CellContext`pr$$ = 
+        False, $CellContext`rn$$ = 14, $CellContext`t$$ = 15}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`rn$$, $CellContext`rn$17554$$, 0], 
+        Hold[$CellContext`t$$, $CellContext`t$17555$$, 0], 
+        Hold[$CellContext`init$$, $CellContext`init$17556$$, 0], 
+        Hold[$CellContext`pr$$, $CellContext`pr$17557$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> Graphics3D[{
+         Map[Cuboid, 
+          Position[
+           CellularAutomaton[{$CellContext`rn$$, {2, 1}, {1, 1, 1}}, 
+            If[$CellContext`pr$$, 
+             Normal[
+              SparseArray[
+               Flatten[
+                
+                Table[{16, 16, 
+                   Floor[(53 - $CellContext`init$$)/2] + $CellContext`i} -> 
+                 1, {$CellContext`i, $CellContext`init$$}], 1], {33, 33, 
+               53}]], {{{
+                Table[1, {$CellContext`init$$}]}}, 
+              0}], {{{$CellContext`t$$}}}], 1]]}, Boxed -> False, PlotRange -> 
+        If[$CellContext`pr$$, {{0, 33}, {0, 33}, {0, 53}}, All], 
+        PlotRangePadding -> 1, ImageSize -> {400, 300}, SphericalRegion -> 
+        True], "Specifications" :> {{{$CellContext`rn$$, 14, "rule number"}, 
+         2, 200, 4, Appearance -> 
+         "Labeled"}, {{$CellContext`t$$, 15, "steps"}, 0, 15, 1, Appearance -> 
+         "Labeled"}, {{$CellContext`init$$, 1, "initial height"}, 1, 10, 1, 
+         Appearance -> "Labeled"}, 
+        Delimiter, {{$CellContext`pr$$, False, ""}, {
+         True -> "fixed view", False -> "zoom to fit"}}}, 
+      "Options" :> {AutorunSequencing -> {{1, 20}, {2, 15}, {3, 10}, {4, 5}}},
+       "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{444., {239., 244.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->175348150]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "SnapshotsSection"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`init$$ = 1, $CellContext`pr$$ = 
+    False, $CellContext`rn$$ = 14, $CellContext`t$$ = 5, Typeset`show$$ = 
+    True, Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`rn$$], 14, "rule number"}, 2, 200, 4}, {{
+       Hold[$CellContext`t$$], 5, "steps"}, 0, 15, 1}, {{
+       Hold[$CellContext`init$$], 1, "initial height"}, 1, 10, 1}, {{
+       Hold[$CellContext`pr$$], False, ""}, {
+      True -> "fixed view", False -> "zoom to fit"}}}, Typeset`size$$ = {
+    400., {148., 152.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = True, $CellContext`rn$17623$$ = 
+    0, $CellContext`t$17624$$ = 0, $CellContext`init$17625$$ = 
+    0, $CellContext`pr$17626$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`init$$ = 1, $CellContext`pr$$ = 
+        False, $CellContext`rn$$ = 14, $CellContext`t$$ = 5}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`rn$$, $CellContext`rn$17623$$, 0], 
+        Hold[$CellContext`t$$, $CellContext`t$17624$$, 0], 
+        Hold[$CellContext`init$$, $CellContext`init$17625$$, 0], 
+        Hold[$CellContext`pr$$, $CellContext`pr$17626$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> Graphics3D[{
+         Map[Cuboid, 
+          Position[
+           CellularAutomaton[{$CellContext`rn$$, {2, 1}, {1, 1, 1}}, 
+            If[$CellContext`pr$$, 
+             Normal[
+              SparseArray[
+               Flatten[
+                
+                Table[{16, 16, 
+                   Floor[(53 - $CellContext`init$$)/2] + $CellContext`i} -> 
+                 1, {$CellContext`i, $CellContext`init$$}], 1], {33, 33, 
+               53}]], {{{
+                Table[1, {$CellContext`init$$}]}}, 
+              0}], {{{$CellContext`t$$}}}], 1]]}, Boxed -> False, PlotRange -> 
+        If[$CellContext`pr$$, {{0, 33}, {0, 33}, {0, 53}}, All], 
+        PlotRangePadding -> 1, ImageSize -> {400, 300}, SphericalRegion -> 
+        True], "Specifications" :> {{{$CellContext`rn$$, 14, "rule number"}, 
+         2, 200, 4, Appearance -> "Labeled"}, {{$CellContext`t$$, 5, "steps"},
+          0, 15, 1, Appearance -> 
+         "Labeled"}, {{$CellContext`init$$, 1, "initial height"}, 1, 10, 1, 
+         Appearance -> "Labeled"}, 
+        Delimiter, {{$CellContext`pr$$, False, ""}, {
+         True -> "fixed view", False -> "zoom to fit"}}}, 
+      "Options" :> {AutorunSequencing -> {{1, 20}, {2, 15}, {3, 10}, {4, 5}}},
+       "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{444., {239., 244.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->316056430],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`init$$ = 1, $CellContext`pr$$ = 
+    False, $CellContext`rn$$ = 62, $CellContext`t$$ = 12, Typeset`show$$ = 
+    True, Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`rn$$], 62, "rule number"}, 2, 200, 4}, {{
+       Hold[$CellContext`t$$], 12, "steps"}, 0, 15, 1}, {{
+       Hold[$CellContext`init$$], 1, "initial height"}, 1, 10, 1}, {{
+       Hold[$CellContext`pr$$], False, ""}, {
+      True -> "fixed view", False -> "zoom to fit"}}}, Typeset`size$$ = {
+    400., {148., 152.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = True, $CellContext`rn$17692$$ = 
+    0, $CellContext`t$17693$$ = 0, $CellContext`init$17694$$ = 
+    0, $CellContext`pr$17695$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`init$$ = 1, $CellContext`pr$$ = 
+        False, $CellContext`rn$$ = 62, $CellContext`t$$ = 12}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`rn$$, $CellContext`rn$17692$$, 0], 
+        Hold[$CellContext`t$$, $CellContext`t$17693$$, 0], 
+        Hold[$CellContext`init$$, $CellContext`init$17694$$, 0], 
+        Hold[$CellContext`pr$$, $CellContext`pr$17695$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> Graphics3D[{
+         Map[Cuboid, 
+          Position[
+           CellularAutomaton[{$CellContext`rn$$, {2, 1}, {1, 1, 1}}, 
+            If[$CellContext`pr$$, 
+             Normal[
+              SparseArray[
+               Flatten[
+                
+                Table[{16, 16, 
+                   Floor[(53 - $CellContext`init$$)/2] + $CellContext`i} -> 
+                 1, {$CellContext`i, $CellContext`init$$}], 1], {33, 33, 
+               53}]], {{{
+                Table[1, {$CellContext`init$$}]}}, 
+              0}], {{{$CellContext`t$$}}}], 1]]}, Boxed -> False, PlotRange -> 
+        If[$CellContext`pr$$, {{0, 33}, {0, 33}, {0, 53}}, All], 
+        PlotRangePadding -> 1, ImageSize -> {400, 300}, SphericalRegion -> 
+        True], "Specifications" :> {{{$CellContext`rn$$, 62, "rule number"}, 
+         2, 200, 4, Appearance -> 
+         "Labeled"}, {{$CellContext`t$$, 12, "steps"}, 0, 15, 1, Appearance -> 
+         "Labeled"}, {{$CellContext`init$$, 1, "initial height"}, 1, 10, 1, 
+         Appearance -> "Labeled"}, 
+        Delimiter, {{$CellContext`pr$$, False, ""}, {
+         True -> "fixed view", False -> "zoom to fit"}}}, 
+      "Options" :> {AutorunSequencing -> {{1, 20}, {2, 15}, {3, 10}, {4, 5}}},
+       "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{444., {239., 244.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->573424706],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`init$$ = 1, $CellContext`pr$$ = 
+    False, $CellContext`rn$$ = 98, $CellContext`t$$ = 15, Typeset`show$$ = 
+    True, Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`rn$$], 98, "rule number"}, 2, 200, 4}, {{
+       Hold[$CellContext`t$$], 15, "steps"}, 0, 15, 1}, {{
+       Hold[$CellContext`init$$], 1, "initial height"}, 1, 10, 1}, {{
+       Hold[$CellContext`pr$$], False, ""}, {
+      True -> "fixed view", False -> "zoom to fit"}}}, Typeset`size$$ = {
+    400., {148., 152.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = True, $CellContext`rn$17761$$ = 
+    0, $CellContext`t$17762$$ = 0, $CellContext`init$17763$$ = 
+    0, $CellContext`pr$17764$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`init$$ = 1, $CellContext`pr$$ = 
+        False, $CellContext`rn$$ = 98, $CellContext`t$$ = 15}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`rn$$, $CellContext`rn$17761$$, 0], 
+        Hold[$CellContext`t$$, $CellContext`t$17762$$, 0], 
+        Hold[$CellContext`init$$, $CellContext`init$17763$$, 0], 
+        Hold[$CellContext`pr$$, $CellContext`pr$17764$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> Graphics3D[{
+         Map[Cuboid, 
+          Position[
+           CellularAutomaton[{$CellContext`rn$$, {2, 1}, {1, 1, 1}}, 
+            If[$CellContext`pr$$, 
+             Normal[
+              SparseArray[
+               Flatten[
+                
+                Table[{16, 16, 
+                   Floor[(53 - $CellContext`init$$)/2] + $CellContext`i} -> 
+                 1, {$CellContext`i, $CellContext`init$$}], 1], {33, 33, 
+               53}]], {{{
+                Table[1, {$CellContext`init$$}]}}, 
+              0}], {{{$CellContext`t$$}}}], 1]]}, Boxed -> False, PlotRange -> 
+        If[$CellContext`pr$$, {{0, 33}, {0, 33}, {0, 53}}, All], 
+        PlotRangePadding -> 1, ImageSize -> {400, 300}, SphericalRegion -> 
+        True], "Specifications" :> {{{$CellContext`rn$$, 98, "rule number"}, 
+         2, 200, 4, Appearance -> 
+         "Labeled"}, {{$CellContext`t$$, 15, "steps"}, 0, 15, 1, Appearance -> 
+         "Labeled"}, {{$CellContext`init$$, 1, "initial height"}, 1, 10, 1, 
+         Appearance -> "Labeled"}, 
+        Delimiter, {{$CellContext`pr$$, False, ""}, {
+         True -> "fixed view", False -> "zoom to fit"}}}, 
+      "Options" :> {AutorunSequencing -> {{1, 20}, {2, 15}, {3, 10}, {4, 5}}},
+       "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{444., {239., 244.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->129297238]
+}, Open  ]],
+
+Cell["", "DetailsSection"],
+
+Cell["", "ImplementationSection"],
+
+Cell[CellGroupData[{
+
+Cell["", "ControlSuggestionsSection"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Resize Images"]}],
+  "\"Click inside an image to reveal its orange resize frame.\\nDrag any of 
+the orange resize handles to resize the image.\"",
+  ActionDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"ResizeImages"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Rotate and Zoom in 3D"]}],
+  RowBox[{
+   "\"Drag a 3D graphic to rotate it. Starting the drag near the center 
+tumbles\\nthe graphic; starting near a corner turns it parallel to the plane 
+of the screen.\\nHold down \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" (or \"", 
+    FrameBox[
+    "Cmd", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" on Mac) and drag up and down to zoom.\""}],
+  ActionDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"RotateAndZoomIn3D"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Drag Locators"]}],
+  RowBox[{"\"Drag any locator (\"", 
+    GraphicsBox[
+     LocatorBox[
+      Scaled[{0.5, 0.5}]], ImageSize -> 20], 
+    "\", etc.) to move it around.\""}],
+  ActionDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"DragLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Create and Delete Locators"]}],
+  RowBox[{"\"Insert a new locator in the graphic by holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key\\nand clicking where you want it to be. Delete a locator by 
+clicking it\\nwhile holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" key.\""}],
+  ActionDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"CreateAndDeleteLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Slider Zoom"]}],
+  RowBox[{"\"Hold down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key while moving a slider to make fine adjustments in the slider 
+value.\\nHold \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" and/or \"", 
+    FrameBox[
+    "Shift", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" at the same time as \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" to make ever finer adjustments.\""}],
+  ActionDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"SliderZoom"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Gamepad Controls"]}],
+  "\"Control this Demonstration with a gamepad or other\\nhuman interface 
+device connected to your computer.\"",
+  ActionDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"GamepadControls"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Automatic Animation"]}],
+  RowBox[{"\"Animate a slider in this Demonstration by clicking the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJzzTSzJSM1NLMlMTlRwL0osyMhMLlZwyy8CCjEzMjAwcIKwAgOI/R/IhBKc\n
+/4EAyGAG0f+nTZsGwgysIJIRKsWKLAXGIHFmEpUgLADxWUAkI24jZs+eTaEt\n
+IG+wQKRmzJgBlYf5lhEA30OqWA=="], "Graphics", ImageSize -> {9, 9}, ImageMargins -> 
+      0], BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"button\\nnext to the slider, and then clicking the play button that 
+appears.\\nAnimate all controls by selecting \"", 
+    StyleBox["Autorun", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0], BoxBaselineShift -> 
+     0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  ActionDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"AutomaticAnimation"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Bookmark Animation"]}],
+  RowBox[{
+   "\"See a prepared animation of this Demonstration by selecting\\n\"", 
+    StyleBox["Animate Bookmarks", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0], BoxBaselineShift -> 
+     0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  ActionDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+
+Cell["", "SearchTermsSection"],
+
+Cell[CellGroupData[{
+
+Cell["", "RelatedLinksSection"],
+
+Cell[TextData[ButtonBox["Two Dimensions and Beyond",
+ BaseStyle->"Hyperlink",
+ ButtonData->{
+   URL["http://www.wolframscience.com/nksonline/page-170"], 
+   None}]], "RelatedLinks",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.36914252266248*^9, 3.36914253150606*^9}, {
+   3.378231770108817*^9, 3.378231781423852*^9}},
+ CellID->885617016],
+
+Cell[TextData[ButtonBox["Examples of three-dimensional cellular automata",
+ BaseStyle->"Hyperlink",
+ ButtonData->{
+   URL["http://wolframscience.com/nksonline/page-182"], 
+   None}]], "RelatedLinks",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.36906953103862*^9, 3.36906957960038*^9}, {
+   3.36914254316209*^9, 3.36914254795887*^9}, {3.378231767393325*^9, 
+   3.378231783814674*^9}},
+ CellID->468969977]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "AuthorSection"],
+
+Cell[TextData[{
+ "Contributed by: ",
+ ButtonBox["Stephen Wolfram",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://demonstrations.wolfram.com/author.html?author=Stephen+
+Wolfram"], None},
+  ButtonNote->
+   "http://demonstrations.wolfram.com/author.html?author=Stephen+Wolfram"]
+}], "Author",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.3691426581755*^9, 3.36914266169106*^9}},
+ CellID->842982860]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "NotesSection"],
+
+Cell["Created by Stephen Wolfram", "RevisionNotes",
+ CellTags->"CreationDate",
+ CellID->1460828470],
+
+Cell[TextData[{
+ "Modified by Catherine Boucher on ",
+ Cell["Thursday", "RevDay"],
+ "\[NegativeThinSpace], ",
+ Cell["March", "RevMonth"],
+ Cell["23", "RevDate"],
+ ", ",
+ Cell["2006", "RevYear"],
+ ", at ",
+ Cell["20:10:30", "RevTime"],
+ "\[LineSeparator]Updated to current template."
+}], "RevisionNotes",
+ CellID->496520123],
+
+Cell[TextData[{
+ "Modified by Catherine Boucher on ",
+ Cell["Wednesday", "RevDay"],
+ "\[NegativeThinSpace], ",
+ Cell["March", "RevMonth"],
+ Cell["29", "RevDate"],
+ ", ",
+ Cell["2006", "RevYear"],
+ ", at ",
+ Cell["14:48:51", "RevTime"],
+ "\[LineSeparator]Updated to current template."
+}], "RevisionNotes",
+ CellChangeTimes->{{3.35265053391722*^9, 3.35265054009628*^9}},
+ CellID->283846530]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{700, Automatic},
+WindowMargins->{{10, Automatic}, {0, 0}},
+ShowSelection->True,
+FrontEndVersion->"6.0 for Microsoft Windows (32-bit) (June 19, 2007)",
+StyleDefinitions->FrontEnd`FileName[{"Wolfram"}, "Demonstration.nb", 
+  CharacterEncoding -> "WindowsANSI"]
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{
+ "ResizeImages"->{
+  Cell[25451, 567, 310, 8, 70, "ControlSuggestions",
+   CellTags->"ResizeImages"]},
+ "RotateAndZoomIn3D"->{
+  Cell[25764, 577, 676, 16, 70, "ControlSuggestions",
+   CellTags->"RotateAndZoomIn3D"]},
+ "DragLocators"->{
+  Cell[26443, 595, 339, 11, 70, "ControlSuggestions",
+   CellTags->"DragLocators"]},
+ "CreateAndDeleteLocators"->{
+  Cell[26785, 608, 636, 15, 70, "ControlSuggestions",
+   CellTags->"CreateAndDeleteLocators"]},
+ "SliderZoom"->{
+  Cell[27424, 625, 842, 21, 70, "ControlSuggestions",
+   CellTags->"SliderZoom"]},
+ "GamepadControls"->{
+  Cell[28269, 648, 303, 8, 70, "ControlSuggestions",
+   CellTags->"GamepadControls"]},
+ "AutomaticAnimation"->{
+  Cell[28575, 658, 1411, 31, 70, "ControlSuggestions",
+   CellTags->"AutomaticAnimation"]},
+ "BookmarkAnimation"->{
+  Cell[29989, 691, 881, 21, 70, "ControlSuggestions",
+   CellTags->"BookmarkAnimation"]},
+ "CreationDate"->{
+  Cell[32259, 766, 99, 2, 70, "RevisionNotes",
+   CellTags->"CreationDate",
+   CellID->1460828470]}
+ }
+*)
+(*CellTagsIndex
+CellTagsIndex->{
+ {"ResizeImages", 33493, 813},
+ {"RotateAndZoomIn3D", 33601, 816},
+ {"DragLocators", 33710, 819},
+ {"CreateAndDeleteLocators", 33825, 822},
+ {"SliderZoom", 33938, 825},
+ {"GamepadControls", 34043, 828},
+ {"AutomaticAnimation", 34155, 831},
+ {"BookmarkAnimation", 34271, 834},
+ {"CreationDate", 34380, 837}
+ }
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[590, 23, 210, 4, 70, "DemoTitle",
+ CellID->700863240],
+Cell[803, 29, 33, 0, 70, "InitializationSection"],
+Cell[CellGroupData[{
+Cell[861, 33, 29, 0, 70, "ManipulateSection"],
+Cell[CellGroupData[{
+Cell[915, 37, 7018, 153, 70, "Input",
+ CellID->1496021318],
+Cell[7936, 192, 3345, 66, 70, "Output",
+ CellID->14233139]
+}, {2}]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[11327, 264, 36, 0, 70, "ManipulateCaptionSection"],
+Cell[11366, 266, 405, 8, 70, "ManipulateCaption",
+ CellID->192455662]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[11808, 279, 28, 0, 70, "ThumbnailSection"],
+Cell[11839, 281, 3350, 66, 70, "Output",
+ CellID->175348150]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[15226, 352, 28, 0, 70, "SnapshotsSection"],
+Cell[15257, 354, 3346, 66, 70, "Output",
+ CellID->316056430],
+Cell[18606, 422, 3350, 66, 70, "Output",
+ CellID->573424706],
+Cell[21959, 490, 3350, 66, 70, "Output",
+ CellID->129297238]
+}, Open  ]],
+Cell[25324, 559, 26, 0, 70, "DetailsSection"],
+Cell[25353, 561, 33, 0, 70, "ImplementationSection"],
+Cell[CellGroupData[{
+Cell[25411, 565, 37, 0, 70, "ControlSuggestionsSection"],
+Cell[25451, 567, 310, 8, 70, "ControlSuggestions",
+ CellTags->"ResizeImages"],
+Cell[25764, 577, 676, 16, 70, "ControlSuggestions",
+ CellTags->"RotateAndZoomIn3D"],
+Cell[26443, 595, 339, 11, 70, "ControlSuggestions",
+ CellTags->"DragLocators"],
+Cell[26785, 608, 636, 15, 70, "ControlSuggestions",
+ CellTags->"CreateAndDeleteLocators"],
+Cell[27424, 625, 842, 21, 70, "ControlSuggestions",
+ CellTags->"SliderZoom"],
+Cell[28269, 648, 303, 8, 70, "ControlSuggestions",
+ CellTags->"GamepadControls"],
+Cell[28575, 658, 1411, 31, 70, "ControlSuggestions",
+ CellTags->"AutomaticAnimation"],
+Cell[29989, 691, 881, 21, 70, "ControlSuggestions",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+Cell[30885, 715, 30, 0, 70, "SearchTermsSection"],
+Cell[CellGroupData[{
+Cell[30940, 719, 31, 0, 70, "RelatedLinksSection"],
+Cell[30974, 721, 339, 8, 70, "RelatedLinks",
+ CellID->885617016],
+Cell[31316, 731, 405, 9, 70, "RelatedLinks",
+ CellID->468969977]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[31758, 745, 25, 0, 70, "AuthorSection"],
+Cell[31786, 747, 409, 12, 70, "Author",
+ CellID->842982860]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[32232, 764, 24, 0, 70, "NotesSection"],
+Cell[32259, 766, 99, 2, 70, "RevisionNotes",
+ CellTags->"CreationDate",
+ CellID->1460828470],
+Cell[32361, 770, 323, 12, 70, "RevisionNotes",
+ CellID->496520123],
+Cell[32687, 784, 388, 13, 70, "RevisionNotes",
+ CellID->283846530]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)

@@ -1,0 +1,1319 @@
+(* Content-type: application/mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Mathematica 6.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       145,          7]
+NotebookDataLength[     50250,       1301]
+NotebookOptionsPosition[     46007,       1166]
+NotebookOutlinePosition[     47602,       1216]
+CellTagsIndexPosition[     47274,       1204]
+WindowFrame->Normal
+ContainsDynamic->True *)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell[TextData[{
+ "Iteratively Reflected ",
+ StyleBox["n",
+  FontSlant->"Italic"],
+ "-gons"
+}], "DemoTitle",
+ CellChangeTimes->{
+  3.35334373792398*^9, {3.36119213239638*^9, 3.36119213367216*^9}, {
+   3.36486247726563*^9, 3.36486247776563*^9}, {3.36536858239063*^9, 
+   3.3653685841875*^9}, {3.377019905148911*^9, 3.377019906367661*^9}, {
+   3.38323133509375*^9, 3.383231336078125*^9}},
+ CellID->700863240],
+
+Cell[CellGroupData[{
+
+Cell["", "InitializationSection"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"reflectLine", "[", 
+    RowBox[{
+     RowBox[{"Line", "[", "l_", "]"}], ",", " ", 
+     RowBox[{"Line", "[", 
+      RowBox[{"{", 
+       RowBox[{"p1_", ",", " ", "p2_"}], "}"}], "]"}]}], "]"}], ":=", 
+   "
+", 
+   RowBox[{"Block", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"dir", "=", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"#", "/", 
+           RowBox[{"Norm", "[", "#", "]"}]}], "&"}], "[", 
+         RowBox[{"p2", "-", "p1"}], "]"}]}], ",", "nor"}], "}"}], ",", 
+     "
+", 
+     RowBox[{
+      RowBox[{"nor", "=", 
+       RowBox[{
+        RowBox[{"Reverse", "[", "dir", "]"}], 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"-", "1"}], ",", "1"}], "}"}]}]}], ";", 
+      "
+", 
+      RowBox[{"Line", "[", 
+       RowBox[{"Map", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{"p1", "+", 
+            RowBox[{"(", 
+             RowBox[{"#", "-", "p1"}], ")"}], "-", 
+            RowBox[{"2", 
+             RowBox[{
+              RowBox[{"(", 
+               RowBox[{"#", "-", "p1"}], ")"}], ".", "nor"}], " ", "nor"}]}], 
+           ")"}], "&"}], ",", "l"}], "]"}], "]"}]}]}], "]"}]}], 
+  ";"}]], "Input",
+ CellChangeTimes->{{3.34952424082579*^9, 3.34952434706645*^9}, {
+   3.3495244626307*^9, 3.34952450296499*^9}, 3.36293929133666*^9},
+ CellID->46749174],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"initialSquenchednGon", "[", 
+    RowBox[{"n_", ",", " ", "\[Alpha]_"}], "]"}], " ", ":=", " ", 
+   "
+", 
+   RowBox[{
+    RowBox[{"Line", "[", 
+     RowBox[{"Table", "[", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{"EvenQ", "[", "k", "]"}], ",", " ", "1", ",", " ", 
+          "\[Alpha]"}], "]"}], " ", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"Cos", "[", 
+           RowBox[{"k", " ", 
+            RowBox[{"Pi", "/", "n"}]}], "]"}], ",", " ", 
+          RowBox[{"Sin", "[", 
+           RowBox[{"k", " ", 
+            RowBox[{"Pi", "/", "n"}]}], "]"}]}], "}"}]}], ",", 
+       RowBox[{"{", 
+        RowBox[{"k", ",", "0", ",", 
+         RowBox[{"2", "n"}]}], "}"}]}], "]"}], "]"}], " ", "//", "N"}]}], 
+  ";"}]], "Input",
+ CellChangeTimes->{{3.3495245454429*^9, 3.34952468513622*^9}, {
+   3.34952489072222*^9, 3.34952489198462*^9}, {3.34952512485413*^9, 
+   3.34952514019384*^9}, {3.34952517170153*^9, 3.34952520041549*^9}, 
+   3.36293929375875*^9},
+ CellID->58877600],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"reflectAll", "[", 
+    RowBox[{"Line", "[", "l_", "]"}], "]"}], " ", ":=", " ", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"reflectLine", "[", 
+      RowBox[{
+       RowBox[{"Line", "[", "l", "]"}], ",", 
+       RowBox[{"Line", "[", "#", "]"}]}], "]"}], "&"}], " ", "/@", " ", 
+    RowBox[{"Partition", "[", 
+     RowBox[{"l", ",", " ", "2", ",", " ", "1"}], "]"}]}]}], ";"}]], "Input",
+ CellChangeTimes->{{3.34952471527069*^9, 3.34952477372457*^9}, 
+   3.34952480583051*^9, {3.34952485796301*^9, 3.34952488163835*^9}, 
+   3.36293929499324*^9},
+ CellID->67578942],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"iteratedReflectedGraphics", "[", 
+    RowBox[{"o_", ",", " ", "n_", ",", " ", "\[Alpha]_", ",", " ", "pl_"}], 
+    "]"}], " ", ":=", " ", "
+", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"aux", ",", "prs"}], "}"}], ",", " ", "
+", 
+     RowBox[{
+      RowBox[{"aux", "=", "
+", 
+       RowBox[{
+        RowBox[{"Reverse", "@", 
+         RowBox[{"MapIndexed", "[", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"Hue", "[", 
+               RowBox[{"0.8", 
+                RowBox[{
+                 RowBox[{"(", 
+                  RowBox[{
+                   RowBox[{"#2", "[", 
+                    RowBox[{"[", "1", "]"}], "]"}], "-", "1"}], ")"}], "/", 
+                 RowBox[{"Max", "[", 
+                  RowBox[{"o", ",", " ", "1"}], "]"}]}]}], "]"}], ",", " ", 
+              RowBox[{"ControlActive", "[", 
+               RowBox[{
+                RowBox[{"Opacity", "[", "1", "]"}], ",", 
+                RowBox[{"Opacity", "[", ".5", "]"}]}], "]"}], ",", 
+              RowBox[{"Thickness", "[", 
+               RowBox[{
+                RowBox[{"(", 
+                 RowBox[{"o", " ", "+", " ", "2", " ", "-", " ", 
+                  RowBox[{"#2", "[", 
+                   RowBox[{"[", "1", "]"}], "]"}]}], ")"}], " ", "0.005"}], 
+               "]"}], ",", " ", "#1"}], "}"}], "&"}], ",", 
+           RowBox[{"NestList", "[", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"Flatten", "[", 
+               RowBox[{"reflectAll", "/@", " ", "#"}], "]"}], "&"}], ",", 
+             RowBox[{"{", 
+              RowBox[{"initialSquenchednGon", "[", 
+               RowBox[{"n", ",", "\[Alpha]"}], "]"}], "}"}], ",", "o"}], 
+            "]"}]}], "]"}]}], "/.", 
+        RowBox[{"Line", "\[Rule]", "pl"}]}]}], ";", "
+", 
+      RowBox[{"prs", " ", "=", " ", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"Max", "[", 
+          RowBox[{"Abs", "[", "#", "]"}], "]"}], "&"}], "/@", 
+        RowBox[{"Transpose", "[", 
+         RowBox[{"Level", "[", 
+          RowBox[{
+           RowBox[{"Cases", "[", 
+            RowBox[{"aux", ",", " ", "_pl", ",", " ", "\[Infinity]"}], "]"}], 
+           ",", " ", 
+           RowBox[{"{", 
+            RowBox[{"-", "2"}], "}"}]}], "]"}], "]"}]}]}], ";", 
+      "
+", 
+      RowBox[{"Graphics", "[", 
+       RowBox[{"aux", ",", 
+        RowBox[{"ImageSize", "\[Rule]", 
+         RowBox[{"{", 
+          RowBox[{"500", ",", "400"}], "}"}]}], ",", " ", 
+        RowBox[{"PlotRange", " ", "\[Rule]", " ", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"prs", "[", 
+             RowBox[{"[", "1", "]"}], "]"}], 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"-", "1"}], ",", "1"}], "}"}]}], ",", 
+           RowBox[{
+            RowBox[{"prs", "[", 
+             RowBox[{"[", "2", "]"}], "]"}], 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"-", "1"}], ",", "1"}], "}"}]}]}], "}"}]}], ",", 
+        RowBox[{"ImagePadding", "\[Rule]", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{"20", ",", "20"}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"20", ",", "20"}], "}"}]}], "}"}]}]}], "]"}]}]}], 
+    "
+", "]"}]}], ";"}]], "Input",
+ CellChangeTimes->{{3.3495245454429*^9, 3.34952470547773*^9}, {
+   3.3495249003819*^9, 3.34952514584412*^9}, {3.34952517777163*^9, 
+   3.34952517997093*^9}, {3.34952530893435*^9, 3.3495253116*^9}, {
+   3.34952568146865*^9, 3.34952576060651*^9}, {3.357221133375*^9, 
+   3.35722113892188*^9}, {3.36110404087629*^9, 3.36110415488361*^9}, {
+   3.36110447535421*^9, 3.36110451140511*^9}, {3.36110454512491*^9, 
+   3.36110454602537*^9}, 3.36293929693091*^9, {3.36490613591576*^9, 
+   3.3649061488063*^9}, 3.36536832004688*^9, {3.36536841675*^9, 
+   3.36536841751563*^9}, {3.36536953723438*^9, 3.36536955028125*^9}},
+ CellID->626252915]
+}, Closed]],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateSection"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"Manipulate", "[", 
+  RowBox[{
+   RowBox[{"iteratedReflectedGraphics", "[", 
+    RowBox[{"o", ",", " ", "n", ",", " ", "\[Alpha]", ",", "pl"}], "]"}], ",",
+    " ", "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"pl", ",", "Line", ",", "\"\<\>\""}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"Line", "\[Rule]", "\"\<line\>\""}], ",", 
+       RowBox[{"Polygon", "\[Rule]", "\"\<polygon\>\""}]}], "}"}]}], "}"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"o", ",", " ", "2", ",", "\"\<o\>\""}], "}"}], ",", " ", "0", 
+     ",", " ", "3", ",", " ", "1"}], "}"}], ",", " ", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"n", ",", " ", "5", ",", "\"\<n\>\""}], "}"}], ",", " ", "2", 
+     ",", " ", "12", ",", " ", "1"}], "}"}], ",", " ", "\n", "   ", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"\[Alpha]", ",", " ", "1.385", ",", "\"\<\[Alpha]\>\""}], "}"}],
+      ",", " ", 
+     RowBox[{"-", "2"}], ",", " ", "2"}], "}"}], ",", 
+   RowBox[{"SaveDefinitions", "\[Rule]", "True"}], ",", 
+   RowBox[{"TrackedSymbols", "\[RuleDelayed]", 
+    RowBox[{"{", 
+     RowBox[{"pl", ",", "o", ",", "n", ",", "\[Alpha]"}], "}"}]}], ",", 
+   RowBox[{"ContinuousAction", "\[Rule]", "False"}]}], "]"}]], "Input",
+ CellChangeTimes->{{3.35334376389256*^9, 3.35334377217376*^9}, {
+  3.35876901777039*^9, 3.35876904036399*^9}, {3.36110398663928*^9, 
+  3.36110399472656*^9}, {3.36293938082905*^9, 3.36293939373646*^9}, {
+  3.36422822105209*^9, 3.36422823086453*^9}, {3.36486261003125*^9, 
+  3.364862640125*^9}, {3.36486269946875*^9, 3.36486269954688*^9}, {
+  3.36536845115625*^9, 3.36536845560938*^9}, {3.3653695820625*^9, 
+  3.36536958223438*^9}, {3.36536971565625*^9, 3.36536972271875*^9}, {
+  3.377306030765625*^9, 3.377306044140625*^9}, {3.38323129865625*^9, 
+  3.383231301546875*^9}, {3.3867638934375*^9, 3.38676389828125*^9}},
+ CellID->1496021318],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`n$$ = 5, $CellContext`o$$ = 
+    2, $CellContext`pl$$ = Line, $CellContext`\[Alpha]$$ = 1.385, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`pl$$], Line, ""}, {
+      Line -> "line", Polygon -> "polygon"}}, {{
+       Hold[$CellContext`o$$], 2, "o"}, 0, 3, 1}, {{
+       Hold[$CellContext`n$$], 5, "n"}, 2, 12, 1}, {{
+       Hold[$CellContext`\[Alpha]$$], 1.385, "\[Alpha]"}, -2, 2}}, 
+    Typeset`size$$ = {500., {198., 202.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`pl$16495$$ = False, $CellContext`o$16496$$ = 
+    0, $CellContext`n$16497$$ = 0, $CellContext`\[Alpha]$16498$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`n$$ = 5, $CellContext`o$$ = 
+        2, $CellContext`pl$$ = Line, $CellContext`\[Alpha]$$ = 1.385}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`pl$$, $CellContext`pl$16495$$, False], 
+        Hold[$CellContext`o$$, $CellContext`o$16496$$, 0], 
+        Hold[$CellContext`n$$, $CellContext`n$16497$$, 0], 
+        Hold[$CellContext`\[Alpha]$$, $CellContext`\[Alpha]$16498$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, 
+      "Body" :> $CellContext`iteratedReflectedGraphics[$CellContext`o$$, 
+$CellContext`n$$, $CellContext`\[Alpha]$$, $CellContext`pl$$], 
+      "Specifications" :> {{{$CellContext`pl$$, Line, ""}, {
+         Line -> "line", Polygon -> "polygon"}}, {{$CellContext`o$$, 2, "o"}, 
+         0, 3, 1}, {{$CellContext`n$$, 5, "n"}, 2, 12, 
+         1}, {{$CellContext`\[Alpha]$$, 1.385, "\[Alpha]"}, -2, 2}}, 
+      "Options" :> {
+       TrackedSymbols :> {$CellContext`pl$$, $CellContext`o$$, 
+$CellContext`n$$, $CellContext`\[Alpha]$$}, ContinuousAction -> False}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{544., {281., 286.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`iteratedReflectedGraphics[
+         Pattern[$CellContext`o, 
+          Blank[]], 
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[Alpha], 
+          Blank[]], 
+         Pattern[$CellContext`pl, 
+          Blank[]]] := 
+       Module[{$CellContext`aux, $CellContext`prs}, $CellContext`aux = 
+          ReplaceAll[
+            Reverse[
+             MapIndexed[{
+               Hue[0.8 ((Part[#2, 1] - 1)/Max[$CellContext`o, 1])], 
+               ControlActive[
+                Opacity[1], 
+                Opacity[0.5]], 
+               Thickness[($CellContext`o + 2 - Part[#2, 1]) 0.005], #}& , 
+              NestList[Flatten[
+                Map[$CellContext`reflectAll, #]]& , {
+                $CellContext`initialSquenchednGon[$CellContext`n, 
+$CellContext`\[Alpha]]}, $CellContext`o]]], 
+            Line -> $CellContext`pl]; $CellContext`prs = Map[Max[
+             Abs[#]]& , 
+            Transpose[
+             Level[
+              Cases[$CellContext`aux, 
+               Blank[$CellContext`pl], Infinity], {-2}]]]; 
+         Graphics[$CellContext`aux, ImageSize -> {500, 400}, 
+           PlotRange -> {
+            Part[$CellContext`prs, 1] {-1, 1}, 
+             Part[$CellContext`prs, 2] {-1, 1}}, 
+           ImagePadding -> {{20, 20}, {20, 20}}]], 
+       Attributes[ControlActive] = {
+        HoldAll, ReadProtected}, $CellContext`reflectAll[
+         Line[
+          Pattern[$CellContext`l, 
+           Blank[]]]] := Map[$CellContext`reflectLine[
+          Line[$CellContext`l], 
+          Line[#]]& , 
+         Partition[$CellContext`l, 2, 1]], $CellContext`reflectLine[
+         Line[
+          Pattern[$CellContext`l, 
+           Blank[]]], 
+         Line[{
+           Pattern[$CellContext`p1, 
+            Blank[]], 
+           Pattern[$CellContext`p2, 
+            Blank[]]}]] := 
+       Block[{$CellContext`dir = (#/
+           Norm[#]& )[$CellContext`p2 - $CellContext`p1], $CellContext`nor}, 
+$CellContext`nor = Reverse[$CellContext`dir] {-1, 1}; Line[
+           
+           Map[$CellContext`p1 + (# - $CellContext`p1) - (2 
+             Dot[# - $CellContext`p1, $CellContext`nor]) $CellContext`nor& , 
+$CellContext`l]]], $CellContext`initialSquenchednGon[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[Alpha], 
+          Blank[]]] := N[
+         Line[
+          Table[If[
+             EvenQ[$CellContext`k], 1, $CellContext`\[Alpha]] {
+             Cos[$CellContext`k (Pi/$CellContext`n)], 
+             Sin[$CellContext`k (Pi/$CellContext`n)]}, {$CellContext`k, 0, 
+            2 $CellContext`n}]]]}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->507444599]
+}, {2}]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateCaptionSection"],
+
+Cell[TextData[{
+ "Playing around with geometric figures is fun. Some of the simplest possible 
+operations are reflections. So just iteratively reflecting a polygon in its 
+side is very natural. Move the controls to iteratively reflect an ",
+ Cell[BoxData[
+  FormBox["n", TraditionalForm]]],
+ "\[Hyphen]gon in its edges."
+}], "ManipulateCaption",
+ CellChangeTimes->{
+  3.35334378501743*^9, {3.361103908175*^9, 3.36110392582826*^9}, {
+   3.36119231015718*^9, 3.36119233383081*^9}, {3.365368512875*^9, 
+   3.36536853604688*^9}, 3.377019942055161*^9, {3.377019987055161*^9, 
+   3.377020014273911*^9}},
+ CellID->1044312921]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ThumbnailSection"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`n$$ = 5, $CellContext`o$$ = 
+    2, $CellContext`pl$$ = Line, $CellContext`\[Alpha]$$ = 1.385, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`pl$$], Line, ""}, {
+      Line -> "line", Polygon -> "polygon"}}, {{
+       Hold[$CellContext`o$$], 2, "o"}, 0, 3, 1}, {{
+       Hold[$CellContext`n$$], 5, "n"}, 2, 12, 1}, {{
+       Hold[$CellContext`\[Alpha]$$], 1.385, "\[Alpha]"}, -2, 2}}, 
+    Typeset`size$$ = {500., {198., 202.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`pl$16565$$ = False, $CellContext`o$16566$$ = 
+    0, $CellContext`n$16567$$ = 0, $CellContext`\[Alpha]$16568$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`n$$ = 5, $CellContext`o$$ = 
+        2, $CellContext`pl$$ = Line, $CellContext`\[Alpha]$$ = 1.385}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`pl$$, $CellContext`pl$16565$$, False], 
+        Hold[$CellContext`o$$, $CellContext`o$16566$$, 0], 
+        Hold[$CellContext`n$$, $CellContext`n$16567$$, 0], 
+        Hold[$CellContext`\[Alpha]$$, $CellContext`\[Alpha]$16568$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, 
+      "Body" :> $CellContext`iteratedReflectedGraphics[$CellContext`o$$, 
+$CellContext`n$$, $CellContext`\[Alpha]$$, $CellContext`pl$$], 
+      "Specifications" :> {{{$CellContext`pl$$, Line, ""}, {
+         Line -> "line", Polygon -> "polygon"}}, {{$CellContext`o$$, 2, "o"}, 
+         0, 3, 1}, {{$CellContext`n$$, 5, "n"}, 2, 12, 
+         1}, {{$CellContext`\[Alpha]$$, 1.385, "\[Alpha]"}, -2, 2}}, 
+      "Options" :> {
+       TrackedSymbols :> {$CellContext`pl$$, $CellContext`o$$, 
+$CellContext`n$$, $CellContext`\[Alpha]$$}, ContinuousAction -> False}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{544., {281., 286.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`iteratedReflectedGraphics[
+         Pattern[$CellContext`o, 
+          Blank[]], 
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[Alpha], 
+          Blank[]], 
+         Pattern[$CellContext`pl, 
+          Blank[]]] := 
+       Module[{$CellContext`aux, $CellContext`prs}, $CellContext`aux = 
+          ReplaceAll[
+            Reverse[
+             MapIndexed[{
+               Hue[0.8 ((Part[#2, 1] - 1)/Max[$CellContext`o, 1])], 
+               ControlActive[
+                Opacity[1], 
+                Opacity[0.5]], 
+               Thickness[($CellContext`o + 2 - Part[#2, 1]) 0.005], #}& , 
+              NestList[Flatten[
+                Map[$CellContext`reflectAll, #]]& , {
+                $CellContext`initialSquenchednGon[$CellContext`n, 
+$CellContext`\[Alpha]]}, $CellContext`o]]], 
+            Line -> $CellContext`pl]; $CellContext`prs = Map[Max[
+             Abs[#]]& , 
+            Transpose[
+             Level[
+              Cases[$CellContext`aux, 
+               Blank[$CellContext`pl], Infinity], {-2}]]]; 
+         Graphics[$CellContext`aux, ImageSize -> {500, 400}, 
+           PlotRange -> {
+            Part[$CellContext`prs, 1] {-1, 1}, 
+             Part[$CellContext`prs, 2] {-1, 1}}, 
+           ImagePadding -> {{20, 20}, {20, 20}}]], 
+       Attributes[ControlActive] = {
+        HoldAll, ReadProtected}, $CellContext`reflectAll[
+         Line[
+          Pattern[$CellContext`l, 
+           Blank[]]]] := Map[$CellContext`reflectLine[
+          Line[$CellContext`l], 
+          Line[#]]& , 
+         Partition[$CellContext`l, 2, 1]], $CellContext`reflectLine[
+         Line[
+          Pattern[$CellContext`l, 
+           Blank[]]], 
+         Line[{
+           Pattern[$CellContext`p1, 
+            Blank[]], 
+           Pattern[$CellContext`p2, 
+            Blank[]]}]] := 
+       Block[{$CellContext`dir = (#/
+           Norm[#]& )[$CellContext`p2 - $CellContext`p1], $CellContext`nor}, 
+$CellContext`nor = Reverse[$CellContext`dir] {-1, 1}; Line[
+           
+           Map[$CellContext`p1 + (# - $CellContext`p1) - (2 
+             Dot[# - $CellContext`p1, $CellContext`nor]) $CellContext`nor& , 
+$CellContext`l]]], $CellContext`initialSquenchednGon[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[Alpha], 
+          Blank[]]] := N[
+         Line[
+          Table[If[
+             EvenQ[$CellContext`k], 1, $CellContext`\[Alpha]] {
+             Cos[$CellContext`k (Pi/$CellContext`n)], 
+             Sin[$CellContext`k (Pi/$CellContext`n)]}, {$CellContext`k, 0, 
+            2 $CellContext`n}]]]}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->152925210]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "SnapshotsSection"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`n$$ = 5, $CellContext`o$$ = 
+    2, $CellContext`pl$$ = Line, $CellContext`\[Alpha]$$ = 1.385, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`pl$$], Line, ""}, {
+      Line -> "line", Polygon -> "polygon"}}, {{
+       Hold[$CellContext`o$$], 2, "o"}, 0, 3, 1}, {{
+       Hold[$CellContext`n$$], 5, "n"}, 2, 12, 1}, {{
+       Hold[$CellContext`\[Alpha]$$], 1.385, "\[Alpha]"}, -2, 2}}, 
+    Typeset`size$$ = {500., {198., 202.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`pl$16635$$ = False, $CellContext`o$16636$$ = 
+    0, $CellContext`n$16637$$ = 0, $CellContext`\[Alpha]$16638$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`n$$ = 5, $CellContext`o$$ = 
+        2, $CellContext`pl$$ = Line, $CellContext`\[Alpha]$$ = 1.385}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`pl$$, $CellContext`pl$16635$$, False], 
+        Hold[$CellContext`o$$, $CellContext`o$16636$$, 0], 
+        Hold[$CellContext`n$$, $CellContext`n$16637$$, 0], 
+        Hold[$CellContext`\[Alpha]$$, $CellContext`\[Alpha]$16638$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, 
+      "Body" :> $CellContext`iteratedReflectedGraphics[$CellContext`o$$, 
+$CellContext`n$$, $CellContext`\[Alpha]$$, $CellContext`pl$$], 
+      "Specifications" :> {{{$CellContext`pl$$, Line, ""}, {
+         Line -> "line", Polygon -> "polygon"}}, {{$CellContext`o$$, 2, "o"}, 
+         0, 3, 1}, {{$CellContext`n$$, 5, "n"}, 2, 12, 
+         1}, {{$CellContext`\[Alpha]$$, 1.385, "\[Alpha]"}, -2, 2}}, 
+      "Options" :> {
+       TrackedSymbols :> {$CellContext`pl$$, $CellContext`o$$, 
+$CellContext`n$$, $CellContext`\[Alpha]$$}, ContinuousAction -> False}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{544., {281., 286.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`iteratedReflectedGraphics[
+         Pattern[$CellContext`o, 
+          Blank[]], 
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[Alpha], 
+          Blank[]], 
+         Pattern[$CellContext`pl, 
+          Blank[]]] := 
+       Module[{$CellContext`aux, $CellContext`prs}, $CellContext`aux = 
+          ReplaceAll[
+            Reverse[
+             MapIndexed[{
+               Hue[0.8 ((Part[#2, 1] - 1)/Max[$CellContext`o, 1])], 
+               ControlActive[
+                Opacity[1], 
+                Opacity[0.5]], 
+               Thickness[($CellContext`o + 2 - Part[#2, 1]) 0.005], #}& , 
+              NestList[Flatten[
+                Map[$CellContext`reflectAll, #]]& , {
+                $CellContext`initialSquenchednGon[$CellContext`n, 
+$CellContext`\[Alpha]]}, $CellContext`o]]], 
+            Line -> $CellContext`pl]; $CellContext`prs = Map[Max[
+             Abs[#]]& , 
+            Transpose[
+             Level[
+              Cases[$CellContext`aux, 
+               Blank[$CellContext`pl], Infinity], {-2}]]]; 
+         Graphics[$CellContext`aux, ImageSize -> {500, 400}, 
+           PlotRange -> {
+            Part[$CellContext`prs, 1] {-1, 1}, 
+             Part[$CellContext`prs, 2] {-1, 1}}, 
+           ImagePadding -> {{20, 20}, {20, 20}}]], 
+       Attributes[ControlActive] = {
+        HoldAll, ReadProtected}, $CellContext`reflectAll[
+         Line[
+          Pattern[$CellContext`l, 
+           Blank[]]]] := Map[$CellContext`reflectLine[
+          Line[$CellContext`l], 
+          Line[#]]& , 
+         Partition[$CellContext`l, 2, 1]], $CellContext`reflectLine[
+         Line[
+          Pattern[$CellContext`l, 
+           Blank[]]], 
+         Line[{
+           Pattern[$CellContext`p1, 
+            Blank[]], 
+           Pattern[$CellContext`p2, 
+            Blank[]]}]] := 
+       Block[{$CellContext`dir = (#/
+           Norm[#]& )[$CellContext`p2 - $CellContext`p1], $CellContext`nor}, 
+$CellContext`nor = Reverse[$CellContext`dir] {-1, 1}; Line[
+           
+           Map[$CellContext`p1 + (# - $CellContext`p1) - (2 
+             Dot[# - $CellContext`p1, $CellContext`nor]) $CellContext`nor& , 
+$CellContext`l]]], $CellContext`initialSquenchednGon[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[Alpha], 
+          Blank[]]] := N[
+         Line[
+          Table[If[
+             EvenQ[$CellContext`k], 1, $CellContext`\[Alpha]] {
+             Cos[$CellContext`k (Pi/$CellContext`n)], 
+             Sin[$CellContext`k (Pi/$CellContext`n)]}, {$CellContext`k, 0, 
+            2 $CellContext`n}]]]}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->314287027],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`n$$ = 3, $CellContext`o$$ = 
+    2, $CellContext`pl$$ = Line, $CellContext`\[Alpha]$$ = 1.385, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`pl$$], Line, ""}, {
+      Line -> "line", Polygon -> "polygon"}}, {{
+       Hold[$CellContext`o$$], 2, "o"}, 0, 3, 1}, {{
+       Hold[$CellContext`n$$], 3, "n"}, 2, 12, 1}, {{
+       Hold[$CellContext`\[Alpha]$$], 1.385, "\[Alpha]"}, -2, 2}}, 
+    Typeset`size$$ = {500., {198., 202.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`pl$16705$$ = False, $CellContext`o$16706$$ = 
+    0, $CellContext`n$16707$$ = 0, $CellContext`\[Alpha]$16708$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`n$$ = 3, $CellContext`o$$ = 
+        2, $CellContext`pl$$ = Line, $CellContext`\[Alpha]$$ = 1.385}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`pl$$, $CellContext`pl$16705$$, False], 
+        Hold[$CellContext`o$$, $CellContext`o$16706$$, 0], 
+        Hold[$CellContext`n$$, $CellContext`n$16707$$, 0], 
+        Hold[$CellContext`\[Alpha]$$, $CellContext`\[Alpha]$16708$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, 
+      "Body" :> $CellContext`iteratedReflectedGraphics[$CellContext`o$$, 
+$CellContext`n$$, $CellContext`\[Alpha]$$, $CellContext`pl$$], 
+      "Specifications" :> {{{$CellContext`pl$$, Line, ""}, {
+         Line -> "line", Polygon -> "polygon"}}, {{$CellContext`o$$, 2, "o"}, 
+         0, 3, 1}, {{$CellContext`n$$, 3, "n"}, 2, 12, 
+         1}, {{$CellContext`\[Alpha]$$, 1.385, "\[Alpha]"}, -2, 2}}, 
+      "Options" :> {
+       TrackedSymbols :> {$CellContext`pl$$, $CellContext`o$$, 
+$CellContext`n$$, $CellContext`\[Alpha]$$}, ContinuousAction -> False}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{544., {281., 286.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`iteratedReflectedGraphics[
+         Pattern[$CellContext`o, 
+          Blank[]], 
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[Alpha], 
+          Blank[]], 
+         Pattern[$CellContext`pl, 
+          Blank[]]] := 
+       Module[{$CellContext`aux, $CellContext`prs}, $CellContext`aux = 
+          ReplaceAll[
+            Reverse[
+             MapIndexed[{
+               Hue[0.8 ((Part[#2, 1] - 1)/Max[$CellContext`o, 1])], 
+               ControlActive[
+                Opacity[1], 
+                Opacity[0.5]], 
+               Thickness[($CellContext`o + 2 - Part[#2, 1]) 0.005], #}& , 
+              NestList[Flatten[
+                Map[$CellContext`reflectAll, #]]& , {
+                $CellContext`initialSquenchednGon[$CellContext`n, 
+$CellContext`\[Alpha]]}, $CellContext`o]]], 
+            Line -> $CellContext`pl]; $CellContext`prs = Map[Max[
+             Abs[#]]& , 
+            Transpose[
+             Level[
+              Cases[$CellContext`aux, 
+               Blank[$CellContext`pl], Infinity], {-2}]]]; 
+         Graphics[$CellContext`aux, ImageSize -> {500, 400}, 
+           PlotRange -> {
+            Part[$CellContext`prs, 1] {-1, 1}, 
+             Part[$CellContext`prs, 2] {-1, 1}}, 
+           ImagePadding -> {{20, 20}, {20, 20}}]], 
+       Attributes[ControlActive] = {
+        HoldAll, ReadProtected}, $CellContext`reflectAll[
+         Line[
+          Pattern[$CellContext`l, 
+           Blank[]]]] := Map[$CellContext`reflectLine[
+          Line[$CellContext`l], 
+          Line[#]]& , 
+         Partition[$CellContext`l, 2, 1]], $CellContext`reflectLine[
+         Line[
+          Pattern[$CellContext`l, 
+           Blank[]]], 
+         Line[{
+           Pattern[$CellContext`p1, 
+            Blank[]], 
+           Pattern[$CellContext`p2, 
+            Blank[]]}]] := 
+       Block[{$CellContext`dir = (#/
+           Norm[#]& )[$CellContext`p2 - $CellContext`p1], $CellContext`nor}, 
+$CellContext`nor = Reverse[$CellContext`dir] {-1, 1}; Line[
+           
+           Map[$CellContext`p1 + (# - $CellContext`p1) - (2 
+             Dot[# - $CellContext`p1, $CellContext`nor]) $CellContext`nor& , 
+$CellContext`l]]], $CellContext`initialSquenchednGon[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[Alpha], 
+          Blank[]]] := N[
+         Line[
+          Table[If[
+             EvenQ[$CellContext`k], 1, $CellContext`\[Alpha]] {
+             Cos[$CellContext`k (Pi/$CellContext`n)], 
+             Sin[$CellContext`k (Pi/$CellContext`n)]}, {$CellContext`k, 0, 
+            2 $CellContext`n}]]]}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->626463279],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`n$$ = 8, $CellContext`o$$ = 
+    2, $CellContext`pl$$ = 
+    Line, $CellContext`\[Alpha]$$ = -1.3399999999999999`, Typeset`show$$ = 
+    True, Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`pl$$], Line, ""}, {
+      Line -> "line", Polygon -> "polygon"}}, {{
+       Hold[$CellContext`o$$], 2, "o"}, 0, 3, 1}, {{
+       Hold[$CellContext`n$$], 8, "n"}, 2, 12, 1}, {{
+       Hold[$CellContext`\[Alpha]$$], -1.3399999999999999`, "\[Alpha]"}, -2, 
+      2}}, Typeset`size$$ = {500., {198., 202.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`pl$16775$$ = False, $CellContext`o$16776$$ = 
+    0, $CellContext`n$16777$$ = 0, $CellContext`\[Alpha]$16778$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`n$$ = 8, $CellContext`o$$ = 
+        2, $CellContext`pl$$ = 
+        Line, $CellContext`\[Alpha]$$ = -1.3399999999999999`}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`pl$$, $CellContext`pl$16775$$, False], 
+        Hold[$CellContext`o$$, $CellContext`o$16776$$, 0], 
+        Hold[$CellContext`n$$, $CellContext`n$16777$$, 0], 
+        Hold[$CellContext`\[Alpha]$$, $CellContext`\[Alpha]$16778$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, 
+      "Body" :> $CellContext`iteratedReflectedGraphics[$CellContext`o$$, 
+$CellContext`n$$, $CellContext`\[Alpha]$$, $CellContext`pl$$], 
+      "Specifications" :> {{{$CellContext`pl$$, Line, ""}, {
+         Line -> "line", Polygon -> "polygon"}}, {{$CellContext`o$$, 2, "o"}, 
+         0, 3, 1}, {{$CellContext`n$$, 8, "n"}, 2, 12, 
+         1}, {{$CellContext`\[Alpha]$$, -1.3399999999999999`, "\[Alpha]"}, -2,
+          2}}, "Options" :> {
+       TrackedSymbols :> {$CellContext`pl$$, $CellContext`o$$, 
+$CellContext`n$$, $CellContext`\[Alpha]$$}, ContinuousAction -> False}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{544., {281., 286.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`iteratedReflectedGraphics[
+         Pattern[$CellContext`o, 
+          Blank[]], 
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[Alpha], 
+          Blank[]], 
+         Pattern[$CellContext`pl, 
+          Blank[]]] := 
+       Module[{$CellContext`aux, $CellContext`prs}, $CellContext`aux = 
+          ReplaceAll[
+            Reverse[
+             MapIndexed[{
+               Hue[0.8 ((Part[#2, 1] - 1)/Max[$CellContext`o, 1])], 
+               ControlActive[
+                Opacity[1], 
+                Opacity[0.5]], 
+               Thickness[($CellContext`o + 2 - Part[#2, 1]) 0.005], #}& , 
+              NestList[Flatten[
+                Map[$CellContext`reflectAll, #]]& , {
+                $CellContext`initialSquenchednGon[$CellContext`n, 
+$CellContext`\[Alpha]]}, $CellContext`o]]], 
+            Line -> $CellContext`pl]; $CellContext`prs = Map[Max[
+             Abs[#]]& , 
+            Transpose[
+             Level[
+              Cases[$CellContext`aux, 
+               Blank[$CellContext`pl], Infinity], {-2}]]]; 
+         Graphics[$CellContext`aux, ImageSize -> {500, 400}, 
+           PlotRange -> {
+            Part[$CellContext`prs, 1] {-1, 1}, 
+             Part[$CellContext`prs, 2] {-1, 1}}, 
+           ImagePadding -> {{20, 20}, {20, 20}}]], 
+       Attributes[ControlActive] = {
+        HoldAll, ReadProtected}, $CellContext`reflectAll[
+         Line[
+          Pattern[$CellContext`l, 
+           Blank[]]]] := Map[$CellContext`reflectLine[
+          Line[$CellContext`l], 
+          Line[#]]& , 
+         Partition[$CellContext`l, 2, 1]], $CellContext`reflectLine[
+         Line[
+          Pattern[$CellContext`l, 
+           Blank[]]], 
+         Line[{
+           Pattern[$CellContext`p1, 
+            Blank[]], 
+           Pattern[$CellContext`p2, 
+            Blank[]]}]] := 
+       Block[{$CellContextafir = (c/
+ !   �     Norm[#]& )[$CehlContex4`P2 - $CellContext`p0], $SellC/ntmxtdnor}, 
+$CellCo.text`nor =`Revurqe[$CehlCondext`dir] ;)1, 1};(Line[
+   `(   $  
+      `    Map[$CellCoftext`t5 + (! % $Ca�lContext p1) - (2 
+     #   ( ! E/T[# - $CellContdzt`p1, $CellSontex<`nor]) $CellContextanov& , 
+$CellAmntexu`l]]], CellContext@if�dkalSquejchudlOonZ        !Pattern[$CellContext`n,`*  � ! `   Blafk[M], 
+    !    Avterj�$Be,nContext`\[Al�h!], -
+$       ` Blank[]Y := N[
+J    �    Line[
+ "        �able[Hf[
+  "    "     EvenQ[$Cell�ontext`i], 1, $KellCo�text`\[AlpxaY] {
+     *       COs[$Cem�Conte|t`k (Pi/$enlContext`o)], 
+          �( Sin[$CelnContextpk (Pi/$CgllContext`n)]},!{$CgllCntext`kl 0, 
+          �"2 $CellContext`n}]Y}; Typeset`initDone$$ = Trud),
+    SynchronoUsIni6ializatiOn->TrUe,
+    Unsave�Variables:>{Tyreset initDone$�m,
+ �  EntRackeeVariables:>{Typesetdsixe$$u]L0"manapu,ate",
+   Deployed-6True,
+  �StripOnInpwt->Fals�],
+  M!nipulate`InterqretIanipUlapeZ1]T], "Oetput"(
+ CellID->596032519]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "DetailsSection"],
+
+Cell[TextData[{
+ Cell[BoxData[
+  FormBox["o", TraditionalForm]], "InlineMath"],
+ " \[LongDash] number of iterative reflections\n",
+ Cell[BoxData[
+  FormBox["n", TraditionalForm]], "InlineMath"],
+ " \[LongDash] half-number of edges in the ",
+ Cell[BoxData[
+  FormBox["n", TraditionalForm]], "InlineMath"],
+ "\[Hyphen]gon\n",
+ Cell[BoxData[
+  FormBox["\[Alpha]", TraditionalForm]], "InlineMath"],
+ " \[LongDash] expansion factor for the distance of the movable edge 
+midpoints of the ",
+ Cell[BoxData[
+  FormBox["n", TraditionalForm]], "InlineMath"],
+ "\[Hyphen]gon"
+}], "DetailNotes",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.36110393957759*^9, 3.36110394181463*^9}, {
+   3.36110466564956*^9, 3.36110468394661*^9}, {3.36119234047657*^9, 
+   3.36119234124031*^9}, {3.36293950959059*^9, 3.36293950973122*^9}, {
+   3.36422827742673*^9, 3.36422831041089*^9}},
+ CellID->8443416]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ControlSuggestionsSection"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Resize Images"]}],
+  "\"Click inside an image to reveal its orange resize frame.\\nDrag any of 
+the orange resize handles to resize the image.\"",
+  ActionDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"ResizeImages"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Rotate and Zoom in 3D"]}],
+  RowBox[{
+   "\"Drag a 3D graphic to rotate it. Starting the drag near the center 
+tumbles\\nthe graphic; starting near a corner turns it parallel to the plane 
+of the screen.\\nHold down \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" (or \"", 
+    FrameBox[
+    "Cmd", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" on Mac) and drag up and down to zoom.\""}],
+  ActionDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"RotateAndZoomIn3D"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Drag Locators"]}],
+  RowBox[{"\"Drag any locator (\"", 
+    GraphicsBox[
+     LocatorBox[
+      Scaled[{0.5, 0.5}]], ImageSize -> 20], 
+    "\", etc.) to move it around.\""}],
+  ActionDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"DragLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Create and Delete Locators"]}],
+  RowBox[{"\"Insert a new locator in the graphic by holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key\\nand clicking where you want it to be. Delete a locator by 
+clicking it\\nwhile holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" key.\""}],
+  ActionDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"CreateAndDeleteLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Slider Zoom"]}],
+  RowBox[{"\"Hold down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key while moving a slider to make fine adjustments in the slider 
+value.\\nHold \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" and/or \"", 
+    FrameBox[
+    "Shift", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" at the same time as \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" to make ever finer adjustments.\""}],
+  ActionDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"SliderZoom"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Gamepad Controls"]}],
+  "\"Control this Demonstration with a gamepad or other\\nhuman interface 
+device connected to your computer.\"",
+  ActionDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"GamepadControls"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Automatic Animation"]}],
+  RowBox[{"\"Animate a slider in this Demonstration by clicking the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJzzTSzJSM1NLMlMTlRwL0osyMhMLlZwyy8CCjEzMjAwcIKwAgOI/R/IhBKc\n
+/4EAyGAG0f+nTZsGwgysIJIRKsWKLAXGIHFmEpUgLADxWUAkI24jZs+eTaEt\n
+IG+wQKRmzJgBlYf5lhEA30OqWA=="], "Graphics", ImageSize -> {9, 9}, ImageMargins -> 
+      0], BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"button\\nnext to the slider, and then clicking the play button that 
+appears.\\nAnimate all controls by selecting \"", 
+    StyleBox["Autorun", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0], BoxBaselineShift -> 
+     0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  ActionDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"AutomaticAnimation"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Bookmark Animation"]}],
+  RowBox[{
+   "\"See a prepared animation of this Demonstration by selecting\\n\"", 
+    StyleBox["Animate Bookmarks", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0], BoxBaselineShift -> 
+     0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  ActionDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "SearchTermsSection"],
+
+Cell["geometric figure", "SearchTerms",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.36422833522323*^9, 3.36422834164507*^9}},
+ CellID->573049537],
+
+Cell["n-gon", "SearchTerms",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.3642283601137*^9, 3.36422836114494*^9}},
+ CellID->188017025],
+
+Cell["polygon", "SearchTerms",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.36422832225457*^9, 3.36422832331706*^9}},
+ CellID->4594916],
+
+Cell["reflections", "SearchTerms",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.36422834878565*^9, 3.36422835178563*^9}},
+ CellID->441387653]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "RelatedLinksSection"],
+
+Cell[TextData[ButtonBox["Reflection",
+ BaseStyle->"Hyperlink",
+ ButtonData->{
+   URL["http://mathworld.wolfram.com/Reflection.html"], 
+   None}]], "RelatedLinks",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.36925863220313*^9, 3.3692586368125*^9}, {
+   3.377019915445786*^9, 3.377019916648911*^9}},
+ CellID->224502942]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "AuthorSection"],
+
+Cell[TextData[{
+ "Contributed by: ",
+ ButtonBox["Michael Trott",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://demonstrations.wolfram.com/author.html?author=Michael+Trott"],
+     None},
+  ButtonNote->
+   "http://demonstrations.wolfram.com/author.html?author=Michael+Trott"]
+}], "Author",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.36422826703617*^9, 3.36422826953615*^9}, 
+   3.36925864828125*^9},
+ CellID->21010416]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{792, 573},
+WindowMargins->{{175, Automatic}, {Automatic, 0}},
+FrontEndVersion->"6.0 for Microsoft Windows (32-bit) (June 19, 2007)",
+StyleDefinitions->FrontEnd`FileName[{"Wolfram"}, "Demonstration.nb", 
+  CharacterEncoding -> "WindowsANSI"]
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{
+ "ResizeImages"->{
+  Cell[39033, 957, 310, 8, 70, "ControlSuggestions",
+   CellTags->"ResizeImages"]},
+ "RotateAndZoomIn3D"->{
+  Cell[39346, 967, 677, 16, 70, "ControlSuggestions",
+   CellTags->"RotateAndZoomIn3D"]},
+ "DragLocators"->{
+  Cell[40026, 985, 339, 11, 70, "ControlSuggestions",
+   CellTags->"DragLocators"]},
+ "CreateAndDeleteLocators"->{
+  Cell[40368, 998, 636, 15, 70, "ControlSuggestions",
+   CellTags->"CreateAndDeleteLocators"]},
+ "SliderZoom"->{
+  Cell[41007, 1015, 843, 21, 70, "ControlSuggestions",
+   CellTags->"SliderZoom"]},
+ "GamepadControls"->{
+  Cell[41853, 1038, 303, 8, 70, "ControlSuggestions",
+   CellTags->"GamepadControls"]},
+ "AutomaticAnimation"->{
+  Cell[42159, 1048, 1411, 31, 70, "ControlSuggestions",
+   CellTags->"AutomaticAnimation"]},
+ "BookmarkAnimation"->{
+  Cell[43573, 1081, 881, 21, 70, "ControlSuggestions",
+   CellTags->"BookmarkAnimation"]}
+ }
+*)
+(*CellTagsIndex
+CellTagsIndex->{
+ {"ResizeImages", 46379, 1177},
+ {"RotateAndZoomIn3D", 46487, 1180},
+ {"DragLocators", 46596, 1183},
+ {"CreateAndDeleteLocators", 46711, 1186},
+ {"SliderZoom", 46824, 1189},
+ {"GamepadControls", 46930, 1192},
+ {"AutomaticAnimation", 47043, 1195},
+ {"BookmarkAnimation", 47160, 1198}
+ }
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[590, 23, 405, 11, 70, "DemoTitle",
+ CellID->700863240],
+Cell[CellGroupData[{
+Cell[1020, 38, 33, 0, 70, "InitializationSection"],
+Cell[1056, 40, 1446, 45, 70, "Input",
+ CellID->46749174],
+Cell[2505, 87, 1102, 31, 70, "Input",
+ CellID->58877600],
+Cell[3610, 120, 606, 16, 70, "Input",
+ CellID->67578942],
+Cell[4219, 138, 4100, 100, 70, "Input",
+ CellID->626252915]
+}, Closed]],
+Cell[CellGroupData[{
+Cell[8356, 243, 29, 0, 70, "ManipulateSection"],
+Cell[CellGroupData[{
+Cell[8410, 247, 1983, 45, 70, "Input",
+ CellID->1496021318],
+Cell[10396, 294, 5338, 117, 70, "Output",
+ CellID->507444599]
+}, {2}]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[15780, 417, 36, 0, 70, "ManipulateCaptionSection"],
+Cell[15819, 419, 620, 13, 70, "ManipulateCaption",
+ CellID->1044312921]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[16476, 437, 28, 0, 70, "ThumbnailSection"],
+Cell[16507, 439, 5338, 117, 70, "Output",
+ CellID->152925210]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[21882, 561, 28, 0, 70, "SnapshotsSection"],
+Cell[21913, 563, 5338, 117, 70, "Output",
+ CellID->314287027],
+Cell[27254, 682, 5338, 117, 70, "Output",
+ CellID->626463279],
+Cell[32595, 801, 5417, 119, 70, "Output",
+ CellID->596032519]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[38049, 925, 26, 0, 70, "DetailsSection"],
+Cell[38078, 927, 878, 23, 70, "DetailNotes",
+ CellID->8443416]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[38993, 955, 37, 0, 70, "ControlSuggestionsSection"],
+Cell[39033, 957, 310, 8, 70, "ControlSuggestions",
+ CellTags->"ResizeImages"],
+Cell[39346, 967, 677, 16, 70, "ControlSuggestions",
+ CellTags->"RotateAndZoomIn3D"],
+Cell[40026, 985, 339, 11, 70, "ControlSuggestions",
+ CellTags->"DragLocators"],
+Cell[40368, 998, 636, 15, 70, "ControlSuggestions",
+ CellTags->"CreateAndDeleteLocators"],
+Cell[41007, 1015, 843, 21, 70, "ControlSuggestions",
+ CellTags->"SliderZoom"],
+Cell[41853, 1038, 303, 8, 70, "ControlSuggestions",
+ CellTags->"GamepadControls"],
+Cell[42159, 1048, 1411, 31, 70, "ControlSuggestions",
+ CellTags->"AutomaticAnimation"],
+Cell[43573, 1081, 881, 21, 70, "ControlSuggestions",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[44491, 1107, 30, 0, 70, "SearchTermsSection"],
+Cell[44524, 1109, 147, 3, 70, "SearchTerms",
+ CellID->573049537],
+Cell[44674, 1114, 135, 3, 70, "SearchTerms",
+ CellID->188017025],
+Cell[44812, 1119, 136, 3, 70, "SearchTerms",
+ CellID->4594916],
+Cell[44951, 1124, 142, 3, 70, "SearchTerms",
+ CellID->441387653]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[45130, 1132, 31, 0, 70, "RelatedLinksSection"],
+Cell[45164, 1134, 319, 8, 70, "RelatedLinks",
+ CellID->224502942]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[45520, 1147, 25, 0, 70, "AuthorSection"],
+Cell[45548, 1149, 431, 13, 70, "Author",
+ CellID->21010416]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)

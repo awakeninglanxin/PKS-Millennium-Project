@@ -1,0 +1,4260 @@
+(* Content-type: application/mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Mathematica 7.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       145,          7]
+NotebookDataLength[    183407,       4090]
+NotebookOptionsPosition[    179414,       3969]
+NotebookOutlinePosition[    181034,       4019]
+CellTagsIndexPosition[    180698,       4007]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell[TextData[{
+ "Linear Combinations of ",
+ StyleBox["f",
+  FontSlant->"Italic"],
+ " Orbitals"
+}], "DemoTitle",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.47411803077101*^9, 3.4741180399489527`*^9}, {
+   3.4743728738111033`*^9, 3.4743728760843306`*^9}, 3.476647694835621*^9, 
+   3.478014266982819*^9}],
+
+Cell["", "InitializationSection"],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateSection"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"Manipulate", "[", " ", "
+", 
+  RowBox[{
+   RowBox[{"Grid", "[", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"Pane", "[", "
+", 
+        RowBox[{
+         RowBox[{"Grid", "[", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"Text", "@", "\"\<color key\>\""}], " ", ",", 
+              "SpanFromLeft"}], "}"}], ",", "
+", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"Text", "@", 
+               RowBox[{"Style", "[", " ", 
+                RowBox[{"\"\<real and positive\>\"", ",", "Blue"}], " ", 
+                "]"}]}], ",", 
+              RowBox[{"Text", "@", 
+               RowBox[{"Style", "[", " ", 
+                RowBox[{"\"\<imaginary and positive\>\"", ",", "Green"}], " ",
+                 "]"}]}]}], "}"}], ",", "
+", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"Text", "@", 
+               RowBox[{"Style", "[", " ", 
+                RowBox[{"\"\<real and negative\>\"", ",", "Red"}], " ", 
+                "]"}]}], ",", 
+              RowBox[{"Text", "@", 
+               RowBox[{"Style", "[", " ", 
+                RowBox[{"\"\<imaginary and negative\>\"", ",", "Brown"}], " ",
+                 "]"}]}]}], "}"}], ",", "
+", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"Text", "@", "\"\<linear combination: \>\""}], ",", 
+              RowBox[{"Text", "@", 
+               RowBox[{"Dynamic", "[", " ", 
+                RowBox[{"If", "[", " ", 
+                 RowBox[{
+                  RowBox[{"(", 
+                   RowBox[{"Absm\[ScriptL]", ">", "0"}], ")"}], ",", 
+                  RowBox[{"LCSymbol", "[", " ", 
+                   RowBox[{
+                   "4", ",", "3", ",", "Absm\[ScriptL]", ",", "LCSign"}], " ",
+                    "]"}], ",", " ", 
+                  RowBox[{"NonLCSymbol", "[", " ", 
+                   RowBox[{
+                   "4", ",", "3", ",", "Absm\[ScriptL]", ",", "LCSign"}], " ",
+                    "]"}]}], " ", "]"}], " ", "]"}]}]}], "}"}]}], "}"}], 
+          "]"}], ",", 
+         RowBox[{"ImageSize", "\[Rule]", 
+          RowBox[{"{", 
+           RowBox[{"600", ",", "100"}], "}"}]}]}], "]"}], "}"}], ",", 
+      "
+", 
+      RowBox[{"{", 
+       RowBox[{"GraphicsGrid", "[", "
+", 
+        RowBox[{
+         RowBox[{"If", "[", " ", "
+", 
+          RowBox[{
+           RowBox[{"(", 
+            RowBox[{"Absm\[ScriptL]", ">", "0"}], ")"}], ",", 
+           "
+", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"LCPictureRow", "[", " ", 
+              RowBox[{
+              "4", ",", "3", ",", " ", "Absm\[ScriptL]", ",", " ", "LCSign"}],
+               " ", "]"}], ",", "LCSpanRow", ",", "LCSpanRow", ",", 
+             "LCSpanRow", ",", "LCSpanRow"}], "}"}], ",", 
+           "
+", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"NonLCPictureRow", "[", " ", 
+              RowBox[{
+              "4", ",", " ", "3", ",", " ", "Absm\[ScriptL]", ",", " ", 
+               "LCSign"}], " ", "]"}], ",", "NonLCSpanRow", ",", 
+             "NonLCSpanRow"}], "}"}]}], "
+", "]"}], ",", 
+         RowBox[{"Frame", "\[Rule]", "True"}], ",", 
+         RowBox[{"ImageSize", "\[Rule]", 
+          RowBox[{"{", 
+           RowBox[{"600", ",", "250"}], "}"}]}]}], "
+", 
+        "]"}], "}"}]}], "}"}], "]"}], ",", "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "Absm\[ScriptL]", ",", "1", ",", 
+       "\"\<absolute value of \!\(\*SubscriptBox[\(m\), \(\[ScriptL]\)]\), 
+|\!\(\*SubscriptBox[\(m\), \(\[ScriptL]\)]\)|:\>\""}], "}"}], ",", "0", ",", 
+     "3", ",", "1", ",", 
+     RowBox[{"ControlType", "\[Rule]", "SetterBar"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "LCSign", ",", "1", ",", " ", "\"\<sign of linear combination:\>\""}], 
+      " ", "}"}], ",", " ", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "\[Rule]", "\"\<+\>\""}], ",", 
+       RowBox[{"2", "\[Rule]", "\"\<-\>\""}]}], "}"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"TrackedSymbols", "\[RuleDelayed]", 
+    RowBox[{"{", 
+     RowBox[{"Absm\[ScriptL]", ",", "LCSign"}], "}"}]}], ",", 
+   "
+", 
+   RowBox[{"SynchronousInitialization", "\[Rule]", "False"}], ",", 
+   "
+", 
+   RowBox[{"Initialization", "\[RuleDelayed]", 
+    RowBox[{"(", "
+", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"AOFtn", "[", " ", 
+        RowBox[{"3", ",", "\"\<ml\>\"", ",", 
+         RowBox[{"-", "3"}], ",", "\[Theta]_", ",", " ", "\[Phi]_"}], " ", 
+        "]"}], " ", ":=", " ", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"Cos", "[", 
+          RowBox[{"3", "*", "\[Phi]"}], "]"}], "*", 
+         RowBox[{
+          RowBox[{"Sin", "[", "\[Theta]", "]"}], "^", "3"}]}], " ", "-", " ", 
+        RowBox[{"I", "*", 
+         RowBox[{"Sin", "[", 
+          RowBox[{"3", "*", "\[Phi]"}], "]"}], "*", 
+         RowBox[{
+          RowBox[{"Sin", "[", "\[Theta]", "]"}], "^", "3"}]}]}]}], ";", 
+      "
+", 
+      RowBox[{
+       RowBox[{"AOFtn", "[", " ", 
+        RowBox[{"3", ",", "\"\<ml\>\"", ",", 
+         RowBox[{"-", "2"}], ",", "\[Theta]_", ",", " ", "\[Phi]_"}], " ", 
+        "]"}], " ", ":=", " ", 
+       RowBox[{
+        RowBox[{"2", "*", 
+         RowBox[{"Sqrt", "[", "2", "]"}], "*", 
+         RowBox[{"Cos", "[", 
+          RowBox[{"2", "*", "\[Phi]"}], "]"}], "*", 
+         RowBox[{"Cos", "[", "\[Theta]", "]"}], "*", 
+         RowBox[{
+          RowBox[{"Sin", "[", "\[Theta]", "]"}], "^", "2"}]}], " ", "-", " ", 
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{"2", "*", "I"}], ")"}], "*", 
+         RowBox[{"Sqrt", "[", "2", "]"}], "*", 
+         RowBox[{"Cos", "[", "\[Theta]", "]"}], "*", 
+         RowBox[{"Sin", "[", 
+          RowBox[{"2", "*", "\[Phi]"}], "]"}], "*", 
+         RowBox[{
+          RowBox[{"Sin", "[", "\[Theta]", "]"}], "^", "2"}]}]}]}], ";", 
+      RowBox[{
+       RowBox[{"AOFtn", "[", " ", 
+        RowBox[{"3", ",", "\"\<ml\>\"", ",", 
+         RowBox[{"-", "1"}], ",", "\[Theta]_", ",", " ", "\[Phi]_"}], " ", 
+        "]"}], " ", ":=", " ", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"-", "8"}], "*", 
+           RowBox[{"Cos", "[", "\[Phi]", "]"}], "*", 
+           RowBox[{"Sin", "[", "\[Theta]", "]"}]}], ")"}], "/", "11"}], " ", 
+        "+", " ", 
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{"40", "*", 
+           RowBox[{"Cos", "[", "\[Phi]", "]"}], "*", 
+           RowBox[{
+            RowBox[{"Cos", "[", "\[Theta]", "]"}], "^", "2"}], "*", 
+           RowBox[{"Sin", "[", "\[Theta]", "]"}]}], ")"}], "/", "11"}], " ", 
+        "+", " ", 
+        RowBox[{"I", "*", 
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"8", "*", 
+              RowBox[{"Sin", "[", "\[Phi]", "]"}], "*", 
+              RowBox[{"Sin", "[", "\[Theta]", "]"}]}], ")"}], "/", "11"}], 
+           " ", "-", " ", 
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"40", "*", 
+              RowBox[{
+               RowBox[{"Cos", "[", "\[Theta]", "]"}], "^", "2"}], "*", 
+              RowBox[{"Sin", "[", "\[Phi]", "]"}], "*", 
+              RowBox[{"Sin", "[", "\[Theta]", "]"}]}], ")"}], "/", "11"}]}], 
+          ")"}]}]}]}], ";", 
+      RowBox[{
+       RowBox[{"AOFtn", "[", " ", 
+        RowBox[{
+        "3", ",", "\"\<ml\>\"", ",", "0", ",", "\[Theta]_", ",", " ", 
+         "\[Phi]_"}], " ", "]"}], " ", ":=", " ", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"-", "3"}], "*", 
+           RowBox[{"Cos", "[", "\[Theta]", "]"}]}], ")"}], "/", "2"}], " ", 
+        "+", " ", 
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{"5", "*", 
+           RowBox[{
+            RowBox[{"Cos", "[", "\[Theta]", "]"}], "^", "3"}]}], ")"}], "/", 
+         "2"}]}]}], ";", 
+      RowBox[{
+       RowBox[{"AOFtn", "[", " ", 
+        RowBox[{
+        "3", ",", "\"\<ml\>\"", ",", "1", ",", "\[Theta]_", ",", " ", 
+         "\[Phi]_"}], " ", "]"}], " ", ":=", " ", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{"8", "*", 
+           RowBox[{"Cos", "[", "\[Phi]", "]"}], "*", 
+           RowBox[{"Sin", "[", "\[Theta]", "]"}]}], ")"}], "/", "11"}], " ", 
+        "-", " ", 
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{"40", "*", 
+           RowBox[{"Cos", "[", "\[Phi]", "]"}], "*", 
+           RowBox[{
+            RowBox[{"Cos", "[", "\[Theta]", "]"}], "^", "2"}], "*", 
+           RowBox[{"Sin", "[", "\[Theta]", "]"}]}], ")"}], "/", "11"}], " ", 
+        "+", " ", 
+        RowBox[{"I", "*", 
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"8", "*", 
+              RowBox[{"Sin", "[", "\[Phi]", "]"}], "*", 
+              RowBox[{"Sin", "[", "\[Theta]", "]"}]}], ")"}], "/", "11"}], 
+           " ", "-", " ", 
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"40", "*", 
+              RowBox[{
+               RowBox[{"Cos", "[", "\[Theta]", "]"}], "^", "2"}], "*", 
+              RowBox[{"Sin", "[", "\[Phi]", "]"}], "*", 
+              RowBox[{"Sin", "[", "\[Theta]", "]"}]}], ")"}], "/", "11"}]}], 
+          ")"}]}]}]}], ";", 
+      RowBox[{
+       RowBox[{"AOFtn", "[", " ", 
+        RowBox[{
+        "3", ",", "\"\<ml\>\"", ",", "2", ",", "\[Theta]_", ",", " ", 
+         "\[Phi]_"}], " ", "]"}], " ", ":=", " ", 
+       RowBox[{
+        RowBox[{"2", "*", 
+         RowBox[{"Sqrt", "[", "2", "]"}], "*", 
+         RowBox[{"Cos", "[", 
+          RowBox[{"2", "*", "\[Phi]"}], "]"}], "*", 
+         RowBox[{"Cos", "[", "\[Theta]", "]"}], "*", 
+         RowBox[{
+          RowBox[{"Sin", "[", "\[Theta]", "]"}], "^", "2"}]}], " ", "+", " ", 
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{"2", "*", "I"}], ")"}], "*", 
+         RowBox[{"Sqrt", "[", "2", "]"}], "*", 
+         RowBox[{"Cos", "[", "\[Theta]", "]"}], "*", 
+         RowBox[{"Sin", "[", 
+          RowBox[{"2", "*", "\[Phi]"}], "]"}], "*", 
+         RowBox[{
+          RowBox[{"Sin", "[", "\[Theta]", "]"}], "^", "2"}]}]}]}], ";", 
+      RowBox[{
+       RowBox[{"AOFtn", "[", " ", 
+        RowBox[{
+        "3", ",", "\"\<ml\>\"", ",", "3", ",", "\[Theta]_", ",", " ", 
+         "\[Phi]_"}], "]"}], " ", ":=", " ", 
+       RowBox[{
+        RowBox[{"-", 
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"Cos", "[", 
+            RowBox[{"3", "*", "\[Phi]"}], "]"}], "*", 
+           RowBox[{
+            RowBox[{"Sin", "[", "\[Theta]", "]"}], "^", "3"}]}], ")"}]}], " ",
+         "-", " ", 
+        RowBox[{"I", "*", 
+         RowBox[{"Sin", "[", 
+          RowBox[{"3", "*", "\[Phi]"}], "]"}], "*", 
+         RowBox[{
+          RowBox[{"Sin", "[", "\[Theta]", "]"}], "^", "3"}]}]}]}], ";", 
+      "
+", "
+", 
+      RowBox[{
+       RowBox[{"AOFtn", "[", " ", 
+        RowBox[{
+        "3", ",", "\"\<lc\>\"", ",", "0", ",", "\[Theta]_", ",", " ", 
+         "\[Phi]_"}], " ", "]"}], " ", ":=", " ", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"-", "3"}], "*", 
+           RowBox[{"Cos", "[", "\[Theta]", "]"}]}], ")"}], "/", "2"}], " ", 
+        "+", " ", 
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{"5", "*", 
+           RowBox[{
+            RowBox[{"Cos", "[", "\[Theta]", "]"}], "^", "3"}]}], ")"}], "/", 
+         "2"}]}]}], ";", "
+", 
+      RowBox[{
+       RowBox[{"AOFtn", "[", " ", 
+        RowBox[{
+        "3", ",", "\"\<lc\>\"", ",", "1", ",", "\[Theta]_", ",", " ", 
+         "\[Phi]_"}], " ", "]"}], " ", ":=", " ", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{"8", "*", 
+           RowBox[{"Cos", "[", "\[Phi]", "]"}], "*", 
+           RowBox[{"Sin", "[", "\[Theta]", "]"}]}], ")"}], "/", "11"}], " ", 
+        "-", " ", 
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{"40", "*", 
+           RowBox[{"Cos", "[", "\[Phi]", "]"}], "*", 
+           RowBox[{
+            RowBox[{"Cos", "[", "\[Theta]", "]"}], "^", "2"}], "*", 
+           RowBox[{"Sin", "[", "\[Theta]", "]"}]}], ")"}], "/", "11"}]}]}], 
+      ";", 
+      RowBox[{
+       RowBox[{"AOFtn", "[", " ", 
+        RowBox[{
+        "3", ",", "\"\<lc\>\"", ",", "2", ",", "\[Theta]_", ",", " ", 
+         "\[Phi]_"}], " ", "]"}], " ", ":=", " ", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"-", "8"}], "*", 
+           RowBox[{"Sin", "[", "\[Phi]", "]"}], "*", 
+           RowBox[{"Sin", "[", "\[Theta]", "]"}]}], ")"}], "/", "11"}], " ", 
+        "+", " ", 
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{"40", "*", 
+           RowBox[{
+            RowBox[{"Cos", "[", "\[Theta]", "]"}], "^", "2"}], "*", 
+           RowBox[{"Sin", "[", "\[Phi]", "]"}], "*", 
+           RowBox[{"Sin", "[", "\[Theta]", "]"}]}], ")"}], "/", "11"}]}]}], 
+      ";", 
+      RowBox[{
+       RowBox[{"AOFtn", "[", " ", 
+        RowBox[{
+        "3", ",", "\"\<lc\>\"", ",", "3", ",", "\[Theta]_", ",", " ", 
+         "\[Phi]_"}], " ", "]"}], " ", ":=", " ", 
+       RowBox[{
+        RowBox[{"-", "2"}], "*", 
+        RowBox[{"Sqrt", "[", "2", "]"}], "*", 
+        RowBox[{"Cos", "[", "\[Theta]", "]"}], "*", 
+        RowBox[{"Sin", "[", 
+         RowBox[{"2", "*", "\[Phi]"}], "]"}], "*", 
+        RowBox[{
+         RowBox[{"Sin", "[", "\[Theta]", "]"}], "^", "2"}]}]}], ";", 
+      RowBox[{
+       RowBox[{"AOFtn", "[", " ", 
+        RowBox[{
+        "3", ",", "\"\<lc\>\"", ",", "4", ",", "\[Theta]_", ",", " ", 
+         "\[Phi]_"}], " ", "]"}], " ", ":=", " ", 
+       RowBox[{"2", "*", 
+        RowBox[{"Sqrt", "[", "2", "]"}], "*", 
+        RowBox[{"Cos", "[", 
+         RowBox[{"2", "*", "\[Phi]"}], "]"}], "*", 
+        RowBox[{"Cos", "[", "\[Theta]", "]"}], "*", 
+        RowBox[{
+         RowBox[{"Sin", "[", "\[Theta]", "]"}], "^", "2"}]}]}], ";", 
+      "
+", 
+      RowBox[{
+       RowBox[{"AOFtn", "[", " ", 
+        RowBox[{
+        "3", ",", "\"\<lc\>\"", ",", "5", ",", "\[Theta]_", ",", " ", 
+         "\[Phi]_"}], " ", "]"}], " ", ":=", " ", 
+       RowBox[{"-", 
+        RowBox[{"(", 
+         RowBox[{
+          RowBox[{"Cos", "[", 
+           RowBox[{"3", "*", "\[Phi]"}], "]"}], "*", 
+          RowBox[{
+           RowBox[{"Sin", "[", "\[Theta]", "]"}], "^", "3"}]}], ")"}]}]}], 
+      ";", "
+", 
+      RowBox[{
+       RowBox[{"AOFtn", "[", " ", 
+        RowBox[{
+        "3", ",", "\"\<lc\>\"", ",", "6", ",", "\[Theta]_", ",", " ", 
+         "\[Phi]_"}], " ", "]"}], " ", ":=", " ", 
+       RowBox[{
+        RowBox[{"Sin", "[", 
+         RowBox[{"3", "*", "\[Phi]"}], "]"}], "*", 
+        RowBox[{
+         RowBox[{"Sin", "[", "\[Theta]", "]"}], "^", "3"}]}]}], ";", 
+      "
+", "
+", 
+      RowBox[{
+       RowBox[{"LCNumber", "[", " ", 
+        RowBox[{"ml_", ",", " ", "LCSign_"}], " ", "]"}], " ", ":=", " ", 
+       RowBox[{"Which", "[", 
+        RowBox[{
+         RowBox[{"ml", "\[Equal]", "0"}], ",", "0", ",", 
+         RowBox[{
+          RowBox[{"ml", "\[Equal]", "1"}], "&&", 
+          RowBox[{"LCSign", "\[Equal]", "2"}]}], ",", "1", ",", 
+         RowBox[{
+          RowBox[{"ml", "\[Equal]", "1"}], "&&", 
+          RowBox[{"LCSign", "\[Equal]", "1"}]}], ",", "2", ",", 
+         RowBox[{
+          RowBox[{"ml", "\[Equal]", "2"}], "&&", 
+          RowBox[{"LCSign", "\[Equal]", "2"}]}], ",", "3", ",", 
+         RowBox[{
+          RowBox[{"ml", "\[Equal]", "2"}], "&&", 
+          RowBox[{"LCSign", "\[Equal]", "1"}]}], ",", "4", ",", 
+         RowBox[{
+          RowBox[{"ml", "\[Equal]", "3"}], "&&", 
+          RowBox[{"LCSign", "\[Equal]", "2"}]}], ",", "5", ",", 
+         RowBox[{
+          RowBox[{"ml", "\[Equal]", "3"}], "&&", 
+          RowBox[{"LCSign", "\[Equal]", "1"}]}], ",", "6"}], " ", "]"}]}], 
+      ";", "
+", "
+", 
+      RowBox[{
+       RowBox[{"LCSymbol", "[", " ", 
+        RowBox[{"\[ScriptL]_", ",", " ", "LCn_"}], " ", "]"}], " ", ":=", 
+       RowBox[{"Which", "[", " ", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"\[ScriptL]", "\[Equal]", "3"}], "&&", 
+          RowBox[{"LCn", "\[Equal]", "0"}]}], ",", 
+         SuperscriptBox[
+          RowBox[{"Style", "[", 
+           RowBox[{"\"\<z\>\"", ",", "Italic"}], "]"}], "3"], ",", 
+         RowBox[{
+          RowBox[{"\[ScriptL]", "\[Equal]", "3"}], "&&", 
+          RowBox[{"LCn", "\[Equal]", "1"}]}], ",", 
+         RowBox[{"Row", "[", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"Style", "[", 
+             RowBox[{"\"\<x\>\"", ",", "Italic"}], "]"}], ",", 
+            SuperscriptBox[
+             RowBox[{"Style", "[", 
+              RowBox[{"\"\<z\>\"", ",", "Italic"}], "]"}], "2"]}], "}"}], 
+          "]"}], ",", 
+         RowBox[{
+          RowBox[{"\[ScriptL]", "\[Equal]", "3"}], "&&", 
+          RowBox[{"LCn", "\[Equal]", "2"}]}], ",", 
+         RowBox[{"Row", "[", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"Style", "[", 
+             RowBox[{"\"\<y\>\"", ",", "Italic"}], "]"}], ",", 
+            SuperscriptBox[
+             RowBox[{"Style", "[", 
+              RowBox[{"\"\<z\>\"", ",", "Italic"}], "]"}], "2"]}], "}"}], 
+          "]"}], ",", 
+         RowBox[{
+          RowBox[{"\[ScriptL]", "\[Equal]", "3"}], "&&", 
+          RowBox[{"LCn", "\[Equal]", "3"}]}], ",", 
+         RowBox[{"Row", "[", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"Style", "[", 
+             RowBox[{"\"\<x\>\"", ",", "Italic"}], "]"}], ",", 
+            RowBox[{"Style", "[", 
+             RowBox[{"\"\<y\>\"", ",", "Italic"}], "]"}], ",", 
+            RowBox[{"Style", "[", 
+             RowBox[{"\"\<z\>\"", ",", "Italic"}], "]"}]}], "}"}], "]"}], ",", 
+         RowBox[{
+          RowBox[{"\[ScriptL]", "\[Equal]", "3"}], "&&", 
+          RowBox[{"LCn", "\[Equal]", "4"}]}], ",", 
+         RowBox[{"Row", "[", 
+          RowBox[{"{", 
+           RowBox[{
+            SuperscriptBox[
+             RowBox[{"Style", "[", 
+              RowBox[{"\"\<x\>\"", ",", "Italic"}], "]"}], "2"], ",", 
+            RowBox[{"Style", "[", 
+             RowBox[{"\"\<z\>\"", ",", "Italic"}], "]"}], ",", "\"\< - \>\"", 
+            ",", 
+            SuperscriptBox[
+             RowBox[{"Style", "[", 
+              RowBox[{"\"\<y\>\"", ",", "Italic"}], "]"}], "2"], ",", 
+            RowBox[{"Style", "[", 
+             RowBox[{"\"\<z\>\"", ",", "Italic"}], "]"}]}], "}"}], "]"}], ",", 
+         RowBox[{
+          RowBox[{"\[ScriptL]", "\[Equal]", "3"}], "&&", 
+          RowBox[{"LCn", "\[Equal]", "5"}]}], ",", 
+         RowBox[{"Row", "[", 
+          RowBox[{"{", 
+           RowBox[{
+            SuperscriptBox[
+             RowBox[{"Style", "[", 
+              RowBox[{"\"\<x\>\"", ",", "Italic"}], "]"}], "3"], ",", 
+            "\"\< - \>\"", ",", 
+            RowBox[{"Style", "[", 
+             RowBox[{"\"\<x\>\"", ",", "Italic"}], "]"}], ",", 
+            SuperscriptBox[
+             RowBox[{"Style", "[", 
+              RowBox[{"\"\<y\>\"", ",", "Italic"}], "]"}], "2"]}], "}"}], 
+          "]"}], ",", 
+         RowBox[{
+          RowBox[{"\[ScriptL]", "\[Equal]", "3"}], "&&", 
+          RowBox[{"LCn", "\[Equal]", "6"}]}], ",", 
+         RowBox[{"Row", "[", 
+          RowBox[{"{", 
+           RowBox[{
+            SuperscriptBox[
+             RowBox[{"Style", "[", 
+              RowBox[{"\"\<x\>\"", ",", "Italic"}], "]"}], "2"], ",", 
+            RowBox[{"Style", "[", 
+             RowBox[{"\"\<y\>\"", ",", "Italic"}], "]"}], ",", "\"\< - \>\"", 
+            ",", 
+            SuperscriptBox[
+             RowBox[{"Style", "[", 
+              RowBox[{"\"\<y\>\"", ",", "Italic"}], "]"}], "3"]}], "}"}], 
+          "]"}]}], "
+", "]"}]}], ";", "
+",
+       "
+", 
+      RowBox[{
+       RowBox[{"ComplexAOSymbol", "[", " ", 
+        RowBox[{"n_", ",", " ", "\[ScriptL]_", ",", " ", "m\[ScriptL]_"}], 
+        " ", "]"}], " ", ":=", " ", 
+       RowBox[{"Row", "[", 
+        RowBox[{"{", 
+         RowBox[{"n", ",", 
+          RowBox[{"Subscript", "[", " ", 
+           RowBox[{
+            RowBox[{"Style", "[", 
+             RowBox[{"\"\<f\>\"", ",", "Italic"}], "]"}], ",", 
+            RowBox[{"Row", "[", 
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"Which", "[", " ", 
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"Sign", "[", " ", "m\[ScriptL]", " ", "]"}], 
+                  "\[Equal]", 
+                  RowBox[{"-", "1"}]}], ",", "\"\<-\>\"", ",", 
+                 RowBox[{
+                  RowBox[{"Sign", "[", " ", "m\[ScriptL]", " ", "]"}], 
+                  "\[Equal]", 
+                  RowBox[{"+", "1"}]}], ",", "\"\<+\>\"", ",", 
+                 "
+", 
+                 RowBox[{
+                  RowBox[{"Sign", "[", " ", "m\[ScriptL]", " ", "]"}], 
+                  "\[Equal]", "0"}], ",", "\"\<\>\""}], "]"}], ",", 
+               RowBox[{"Abs", "[", " ", "m\[ScriptL]", " ", "]"}]}], " ", 
+              "}"}], "]"}]}], "]"}]}], "}"}], "]"}]}], ";", 
+      "
+", "
+", 
+      RowBox[{
+       RowBox[{"RealAOSymbol", "[", " ", 
+        RowBox[{"n_", ",", " ", "\[ScriptL]_", ",", " ", "LCn_"}], " ", "]"}],
+        " ", ":=", " ", 
+       RowBox[{"Row", "[", 
+        RowBox[{"{", 
+         RowBox[{"n", ",", 
+          RowBox[{"Subscript", "[", " ", 
+           RowBox[{
+            RowBox[{"Style", "[", 
+             RowBox[{"\"\<f\>\"", ",", "Italic"}], "]"}], " ", ",", 
+            RowBox[{"LCSymbol", "[", " ", 
+             RowBox[{"\[ScriptL]", ",", " ", "LCn"}], " ", "]"}]}], " ", 
+           "]"}]}], "}"}], "]"}]}], ";", "
+", 
+      "
+", 
+      RowBox[{
+       RowBox[{"FourColorFunction", "[", "  ", 
+        RowBox[{"t_", ",", " ", "p_", ",", " ", "l_", ",", "ml_"}], " ", 
+        "]"}], " ", ":=", " ", 
+       RowBox[{"(", " ", "
+", 
+        RowBox[{
+         RowBox[{"theta", " ", "=", " ", "t"}], ";", "
+", 
+         RowBox[{"phi", " ", "=", " ", "p"}], ";", "
+", 
+         RowBox[{"ftnvalue", " ", "=", "  ", 
+          RowBox[{"AOFtn", "[", " ", 
+           RowBox[{
+           "l", ",", " ", "\"\<ml\>\"", ",", "ml", ",", " ", "theta", ",", 
+            " ", "phi"}], " ", "]"}]}], ";", "
+", 
+         RowBox[{"realpos", " ", "=", " ", 
+          RowBox[{"If", "[", " ", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"Re", "[", " ", "ftnvalue", " ", "]"}], ">", "0"}], ",", 
+            " ", 
+            RowBox[{"Re", "[", " ", "ftnvalue", " ", "]"}], ",", "0"}], " ", 
+           "]"}]}], ";", " ", "
+", 
+         RowBox[{"realneg", " ", "=", " ", 
+          RowBox[{"If", "[", " ", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"-", 
+              RowBox[{"Re", "[", " ", "ftnvalue", " ", "]"}]}], ">", "0"}], 
+            ",", " ", 
+            RowBox[{"-", 
+             RowBox[{"Re", "[", " ", "ftnvalue", " ", "]"}]}], ",", "0"}], 
+           " ", "]"}]}], ";", " ", "
+", 
+         RowBox[{"imagpos", " ", "=", " ", 
+          RowBox[{"If", "[", " ", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"Im", "[", " ", "ftnvalue", " ", "]"}], ">", "0"}], ",", 
+            " ", 
+            RowBox[{"Im", "[", " ", "ftnvalue", " ", "]"}], ",", "0"}], 
+           "]"}]}], ";", "
+", 
+         RowBox[{"imagneg", " ", "=", " ", 
+          RowBox[{"If", "[", " ", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"-", 
+              RowBox[{"Im", "[", " ", "ftnvalue", " ", "]"}]}], ">", "0"}], 
+            ",", "  ", 
+            RowBox[{"-", 
+             RowBox[{"Im", "[", " ", "ftnvalue", " ", "]"}]}], ",", "0"}], 
+           "  ", "]"}]}], ";", " ", "
+", 
+         RowBox[{"realposcolor", " ", "=", " ", 
+          RowBox[{"RGBColor", "[", " ", 
+           RowBox[{
+            RowBox[{"1", "-", "realpos"}], ",", 
+            RowBox[{"1", "-", "realpos"}], ",", "1"}], "]"}]}], ";", 
+         "
+", 
+         RowBox[{"realnegcolor", " ", "=", " ", 
+          RowBox[{"RGBColor", "[", " ", 
+           RowBox[{"1", ",", 
+            RowBox[{"1", "-", "realneg"}], ",", 
+            RowBox[{"1", "-", "realneg"}]}], "]"}]}], ";", 
+         "
+", 
+         RowBox[{"imagposcolor", " ", "=", " ", 
+          RowBox[{"RGBColor", "[", " ", 
+           RowBox[{
+            RowBox[{"1", "-", "imagpos"}], ",", "1", ",", 
+            RowBox[{"1", "-", "imagpos"}]}], "]"}]}], ";", 
+         "
+", 
+         RowBox[{"imagnegcolor", " ", "=", " ", 
+          RowBox[{"RGBColor", "[", "   ", 
+           RowBox[{
+            RowBox[{"1", "-", 
+             RowBox[{"0.4", "*", "imagneg"}]}], ",", 
+            RowBox[{"1", "-", 
+             RowBox[{"0.6", "*", "imagneg"}]}], ",", 
+            RowBox[{"1", "-", 
+             RowBox[{"0.8", "*", "imagneg"}]}]}], " ", "]"}]}], ";", 
+         "
+", "
+", 
+         RowBox[{"If", "[", " ", 
+          RowBox[{
+           RowBox[{"ml", "\[Equal]", "0"}], ",", "
+", 
+           RowBox[{"(", "
+", 
+            RowBox[{"Which", "[", "
+", 
+             RowBox[{
+              RowBox[{"(", 
+               RowBox[{"realpos", "\[NotEqual]", " ", "0"}], ")"}], ",", " ", 
+              RowBox[{"RGBColor", "[", 
+               RowBox[{"0", ",", "0", ",", "1"}], "]"}], " ", ",", 
+              "
+", 
+              RowBox[{"(", 
+               RowBox[{"realneg", "\[NotEqual]", " ", "0"}], ")"}], ",", "  ", 
+              RowBox[{"RGBColor", "[", " ", 
+               RowBox[{"1", ",", "0", ",", "0"}], "]"}]}], 
+             "
+", "]"}], "
+", ")"}], ",", 
+           "
+", "
+", 
+           RowBox[{"Darker", "[", "
+", 
+            RowBox[{
+             RowBox[{"Which", "[", "
+", 
+              RowBox[{
+               RowBox[{
+                RowBox[{"(", 
+                 RowBox[{"realpos", "\[NotEqual]", "0"}], ")"}], "&&", 
+                RowBox[{"(", 
+                 RowBox[{"imagpos", "\[NotEqual]", "0"}], ")"}]}], ",", 
+               "
+", " ", 
+               RowBox[{"Blend", "[", " ", 
+                RowBox[{"{", 
+                 RowBox[{"realposcolor", ",", "imagposcolor"}], "}"}], " ", 
+                "]"}], " ", ",", "
+", 
+               RowBox[{
+                RowBox[{"(", 
+                 RowBox[{"realpos", "\[NotEqual]", "0"}], ")"}], "&&", 
+                RowBox[{"(", 
+                 RowBox[{"imagneg", "\[NotEqual]", "0"}], ")"}]}], ",", 
+               "
+", " ", 
+               RowBox[{"Blend", "[", " ", 
+                RowBox[{"{", 
+                 RowBox[{"realposcolor", ",", "imagnegcolor"}], "}"}], " ", 
+                "]"}], ",", "
+", 
+               RowBox[{
+                RowBox[{"(", 
+                 RowBox[{"realneg", "\[NotEqual]", "0"}], ")"}], "&&", 
+                RowBox[{"(", 
+                 RowBox[{"imagpos", "\[NotEqual]", "0"}], ")"}]}], ",", 
+               "
+", " ", 
+               RowBox[{"Blend", "[", " ", 
+                RowBox[{"{", 
+                 RowBox[{"realnegcolor", ",", "imagposcolor"}], "}"}], " ", 
+                "]"}], ",", "
+", 
+               RowBox[{
+                RowBox[{"(", 
+                 RowBox[{"realneg", "\[NotEqual]", "0"}], ")"}], "&&", 
+                RowBox[{"(", 
+                 RowBox[{"imagneg", "\[NotEqual]", "0"}], ")"}]}], ",", 
+               "
+", " ", 
+               RowBox[{"Blend", "[", " ", 
+                RowBox[{"{", 
+                 RowBox[{"realnegcolor", ",", "imagnegcolor"}], "}"}], " ", 
+                "]"}], " ", ",", "
+", 
+               RowBox[{"(", 
+                RowBox[{"realpos", "\[NotEqual]", " ", "0"}], ")"}], ",", 
+               "realposcolor", " ", ",", "
+", 
+               RowBox[{"(", 
+                RowBox[{"realneg", "\[NotEqual]", " ", "0"}], ")"}], ",", " ",
+                "realnegcolor", ",", "
+", 
+               RowBox[{"(", 
+                RowBox[{"imagpos", "\[NotEqual]", " ", "0"}], ")"}], ",", " ",
+                "imagposcolor", " ", ",", "
+", 
+               RowBox[{"(", 
+                RowBox[{"imagneg", "\[NotEqual]", " ", "0"}], ")"}], ",", " ",
+                "imagnegcolor", " ", ",", "
+", "True", ",", 
+               "White"}], "]"}], ",", "
+", "0.1"}], "]"}]}],
+           "
+", "]"}]}], "
+", ")"}]}], 
+      ";", "
+", "
+", 
+      RowBox[{
+       RowBox[{"IntermedFtn", "[", " ", 
+        RowBox[{"l_", ",", " ", "ml_", ",", "t_", ",", "p_"}], " ", "]"}], 
+       " ", ":=", " ", 
+       RowBox[{"Module", "[", " ", 
+        RowBox[{
+         RowBox[{"{", "}"}], ",", 
+         RowBox[{"FourColorFunction", "[", " ", 
+          RowBox[{"t", ",", " ", "p", ",", " ", "l", ",", " ", "ml"}], " ", 
+          "]"}]}], " ", "]"}]}], ";", "
+", 
+      "
+", 
+      RowBox[{
+       RowBox[{"AOplot", "[", " ", 
+        RowBox[{"n_", ",", " ", "l_", ",", " ", "\"\<ml\>\"", ",", "ml_"}], 
+        " ", "]"}], " ", ":=", 
+       RowBox[{"Module", "[", " ", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"ColoredPlot", ",", "intl", ",", "intml"}], "}"}], ",", 
+         "
+", 
+         RowBox[{"(", "
+", 
+          RowBox[{
+           RowBox[{"intl", "=", "l"}], ";", "
+", 
+           RowBox[{"intml", "=", "ml"}], ";", "
+", 
+           RowBox[{"ColoredPlot", " ", "=", " ", 
+            RowBox[{"SphericalPlot3D", "[", " ", "
+", 
+             RowBox[{
+              RowBox[{"Abs", "[", "  ", 
+               RowBox[{"AOFtn", "[", " ", 
+                RowBox[{
+                "l", ",", " ", "\"\<ml\>\"", ",", "ml", ",", " ", "\[Theta]", 
+                 ",", " ", "\[Phi]"}], " ", "]"}], " ", "]"}], " ", ",", 
+              "
+", 
+              RowBox[{"{", 
+               RowBox[{"\[Theta]", ",", "0", ",", "\[Pi]"}], "}"}], ",", " ", 
+              RowBox[{"{", 
+               RowBox[{"\[Phi]", ",", " ", "0", ",", " ", 
+                RowBox[{"2", " ", "\[Pi]"}]}], "}"}], ",", 
+              "
+", 
+              RowBox[{"ColorFunction", "\[Rule]", " ", 
+               RowBox[{"Function", "[", " ", 
+                RowBox[{
+                 RowBox[{"{", 
+                  RowBox[{
+                  "x", ",", "y", ",", "z", ",", "t", ",", "p", ",", "r"}], 
+                  "}"}], ",", " ", 
+                 RowBox[{"IntermedFtn", "[", " ", 
+                  RowBox[{"l", ",", " ", "ml", ",", "t", ",", "p"}], " ", 
+                  "]"}]}], " ", "]"}]}], ",", "
+", 
+              RowBox[{"ColorFunctionScaling", "\[Rule]", "False"}], ",", 
+              "
+", " ", 
+              RowBox[{"PlotRange", "\[Rule]", 
+               RowBox[{"{", 
+                RowBox[{
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"-", "1"}], ",", "1"}], "}"}], ",", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"-", "1"}], ",", "1"}], "}"}], ",", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"-", "1"}], ",", "1"}], "}"}]}], "}"}]}], ",", 
+              "
+", 
+              RowBox[{"Ticks", "\[Rule]", "None"}], ",", 
+              "
+", 
+              RowBox[{"AxesLabel", "\[Rule]", 
+               RowBox[{"{", 
+                RowBox[{"x", ",", "y", ",", "z"}], "}"}]}], ",", 
+              "
+", 
+              RowBox[{"PlotLabel", "\[Rule]", " ", 
+               RowBox[{"ComplexAOSymbol", "[", " ", 
+                RowBox[{"n", ",", " ", "l", ",", " ", "ml"}], " ", "]"}]}], 
+              ",", "
+", 
+              RowBox[{"Mesh", "\[Rule]", "False"}], ",", 
+              "
+", " ", 
+              RowBox[{"BoxRatios", "\[Rule]", 
+               RowBox[{"{", 
+                RowBox[{"1", ",", "1", ",", "1"}], "}"}]}], ",", 
+              "
+", 
+              RowBox[{"PerformanceGoal", "\[Rule]", "\"\<Quality\>\""}]}], 
+             "
+", " ", "]"}]}], ";", "
+", 
+           "
+", 
+           RowBox[{"Show", "[", " ", "ColoredPlot", " ", "]"}]}], 
+          "
+", ")"}]}], "
+", "]"}]}], ";",
+       "
+", "
+", 
+      RowBox[{
+       RowBox[{"AOplot", "[", " ", 
+        RowBox[{"n_", ",", " ", "l_", ",", " ", "\"\<lc\>\"", ",", "LCn_"}], 
+        " ", "]"}], " ", ":=", " ", 
+       RowBox[{"Module", "[", " ", "
+", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+          "RePosplot", ",", "ReNegplot", ",", "ImPosplot", ",", "ImNegplot"}],
+           "}"}], ",", "
+", "
+", 
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"RePosplot", " ", "=", " ", 
+            RowBox[{"SphericalPlot3D", "[", " ", 
+             RowBox[{
+              RowBox[{"Evaluate", "[", "
+", 
+               RowBox[{"If", "[", " ", "
+", 
+                RowBox[{
+                 RowBox[{"(", 
+                  RowBox[{
+                   RowBox[{"Re", "[", " ", 
+                    RowBox[{"AOFtn", "[", " ", 
+                    RowBox[{
+                    "l", ",", " ", "\"\<lc\>\"", ",", "LCn", ",", " ", 
+                    "\[Theta]", ",", " ", "\[Phi]"}], " ", "]"}], " ", "]"}], 
+                   " ", ">", " ", "0"}], ")"}], ",", "
+", 
+                 RowBox[{"(", 
+                  RowBox[{"Re", "[", " ", 
+                   RowBox[{"AOFtn", "[", " ", 
+                    RowBox[{
+                    "l", ",", " ", "\"\<lc\>\"", ",", "LCn", ",", " ", 
+                    "\[Theta]", ",", " ", "\[Phi]"}], " ", "]"}], " ", "]"}], 
+                  ")"}], ",", "0"}], " ", "]"}], "
+", "]"}],
+               ",", "
+", 
+              RowBox[{"{", 
+               RowBox[{"\[Theta]", ",", "0", ",", "\[Pi]"}], " ", "}"}], ",", 
+              " ", 
+              RowBox[{"{", 
+               RowBox[{"\[Phi]", ",", " ", "0", ",", " ", 
+                RowBox[{"2", " ", "\[Pi]"}]}], " ", "}"}], ",", 
+              "
+", 
+              RowBox[{"PlotStyle", "\[Rule]", "Blue"}], ",", 
+              "
+", " ", 
+              RowBox[{"PlotRange", "\[Rule]", "1"}], ",", 
+              "
+", 
+              RowBox[{"Ticks", "\[Rule]", "None"}], ",", 
+              "
+", 
+              RowBox[{"AxesLabel", "\[Rule]", 
+               RowBox[{"{", 
+                RowBox[{"x", ",", "y", ",", "z"}], "}"}]}], ",", 
+              RowBox[{"PlotLabel", "\[Rule]", " ", 
+               RowBox[{"RealAOSymbol", "[", " ", 
+                RowBox[{"n", ",", " ", "l", ",", " ", "LCn"}], " ", "]"}]}], 
+              ",", "
+", 
+              RowBox[{"Mesh", "\[Rule]", "False"}], ",", 
+              "
+", 
+              RowBox[{"BoxRatios", "\[Rule]", 
+               RowBox[{"{", 
+                RowBox[{"1", ",", "1", ",", "1"}], "}"}]}], ",", 
+              RowBox[{"PerformanceGoal", "\[Rule]", "\"\<Quality\>\""}]}], 
+             RowBox[{"(*", 
+              RowBox[{",", 
+               RowBox[{"MaxRecursion", "\[Rule]", "0"}]}], "*)"}], 
+             "
+", "]"}]}], ";", "
+", 
+           "
+", 
+           RowBox[{"ReNegplot", " ", "=", " ", 
+            RowBox[{"SphericalPlot3D", "[", " ", 
+             RowBox[{
+              RowBox[{"Evaluate", "[", 
+               RowBox[{"If", "[", " ", 
+                RowBox[{
+                 RowBox[{"(", 
+                  RowBox[{
+                   RowBox[{"-", 
+                    RowBox[{"Re", "[", " ", 
+                    RowBox[{"AOFtn", "[", " ", 
+                    RowBox[{
+                    "l", ",", " ", "\"\<lc\>\"", ",", "LCn", ",", " ", 
+                    "\[Theta]", ",", " ", "\[Phi]"}], " ", "]"}], " ", 
+                    "]"}]}], " ", ">", " ", "0"}], ")"}], ",", 
+                 RowBox[{"(", 
+                  RowBox[{"-", 
+                   RowBox[{"Re", "[", " ", 
+                    RowBox[{"AOFtn", "[", " ", 
+                    RowBox[{
+                    "l", ",", " ", "\"\<lc\>\"", ",", "LCn", ",", " ", 
+                    "\[Theta]", ",", " ", "\[Phi]"}], " ", "]"}], " ", 
+                    "]"}]}], ")"}], ",", "0"}], " ", "]"}], "]"}], ",", 
+              RowBox[{"{", 
+               RowBox[{"\[Theta]", ",", "0", ",", "\[Pi]"}], " ", "}"}], ",", 
+              " ", 
+              RowBox[{"{", 
+               RowBox[{"\[Phi]", ",", " ", "0", ",", " ", 
+                RowBox[{"2", " ", "\[Pi]"}]}], " ", "}"}], ",", 
+              RowBox[{"PlotStyle", "\[Rule]", " ", "Red"}], ",", 
+              RowBox[{"Mesh", "\[Rule]", "False"}], ",", 
+              RowBox[{"PerformanceGoal", "\[Rule]", "\"\<Quality\>\""}]}], 
+             RowBox[{"(*", 
+              RowBox[{",", 
+               RowBox[{"MaxRecursion", "\[Rule]", "0"}]}], "*)"}], "]"}]}], 
+           ";", "
+", "
+", 
+           RowBox[{"ImPosplot", " ", "=", " ", 
+            RowBox[{"SphericalPlot3D", "[", " ", 
+             RowBox[{
+              RowBox[{"Evaluate", "[", 
+               RowBox[{"If", "[", " ", 
+                RowBox[{
+                 RowBox[{"(", 
+                  RowBox[{
+                   RowBox[{"Im", "[", " ", 
+                    RowBox[{"AOFtn", "[", " ", 
+                    RowBox[{
+                    "l", ",", "\"\<lc\>\"", ",", "LCn", ",", " ", "\[Theta]", 
+                    ",", " ", "\[Phi]"}], " ", "]"}], " ", "]"}], " ", ">", 
+                   " ", "0"}], ")"}], ",", 
+                 RowBox[{"(", 
+                  RowBox[{"Im", "[", " ", 
+                   RowBox[{"AOFtn", "[", " ", 
+                    RowBox[{
+                    "l", ",", " ", "\"\<lc\>\"", ",", "LCn", ",", " ", 
+                    "\[Theta]", ",", " ", "\[Phi]"}], " ", "]"}], " ", "]"}], 
+                  ")"}], ",", "0"}], " ", "]"}], "]"}], ",", 
+              RowBox[{"{", 
+               RowBox[{"\[Theta]", ",", "0", ",", "\[Pi]"}], " ", "}"}], ",", 
+              " ", 
+              RowBox[{"{", 
+               RowBox[{"\[Phi]", ",", " ", "0", ",", " ", 
+                RowBox[{"2", " ", "\[Pi]"}]}], "}"}], ",", 
+              RowBox[{"PlotStyle", "\[Rule]", " ", "Green"}], ",", 
+              RowBox[{"Mesh", "\[Rule]", "False"}], ",", 
+              RowBox[{"MaxRecursion", "\[Rule]", "0"}], ",", 
+              RowBox[{"PerformanceGoal", "\[Rule]", "\"\<Quality\>\""}]}], 
+             "]"}]}], ";", "
+", "
+", 
+           RowBox[{"ImNegplot", " ", "=", " ", 
+            RowBox[{"SphericalPlot3D", "[", " ", 
+             RowBox[{
+              RowBox[{"Evaluate", "[", 
+               RowBox[{"If", "[", " ", 
+                RowBox[{
+                 RowBox[{"(", 
+                  RowBox[{
+                   RowBox[{"-", 
+                    RowBox[{"Im", "[", " ", 
+                    RowBox[{"AOFtn", "[", " ", 
+                    RowBox[{
+                    "l", ",", " ", "\"\<lc\>\"", ",", "LCn", ",", " ", 
+                    "\[Theta]", ",", " ", "\[Phi]"}], " ", "]"}], " ", 
+                    "]"}]}], " ", ">", " ", "0"}], ")"}], ",", 
+                 RowBox[{"(", 
+                  RowBox[{"-", 
+                   RowBox[{"Im", "[", " ", 
+                    RowBox[{"AOFtn", "[", " ", 
+                    RowBox[{
+                    "l", ",", " ", "\"\<lc\>\"", ",", "LCn", ",", " ", 
+                    "\[Theta]", ",", " ", "\[Phi]"}], " ", "]"}], " ", 
+                    "]"}]}], ")"}], ",", "0"}], " ", "]"}], "]"}], ",", 
+              RowBox[{"{", 
+               RowBox[{"\[Theta]", ",", "0", ",", "\[Pi]"}], "}"}], ",", " ", 
+              RowBox[{"{", 
+               RowBox[{"\[Phi]", ",", " ", "0", ",", " ", 
+                RowBox[{"2", " ", "\[Pi]"}]}], " ", "}"}], ",", 
+              RowBox[{"PlotStyle", "\[Rule]", "Brown"}], 
+              RowBox[{"(*", "Yellow", "*)"}], ",", 
+              RowBox[{"Mesh", "\[Rule]", "False"}], ",", 
+              RowBox[{"MaxRecursion", "\[Rule]", "0"}], ",", 
+              RowBox[{"PerformanceGoal", "\[Rule]", "\"\<Quality\>\""}]}], 
+             "]"}]}], ";", "
+", "
+", 
+           RowBox[{"Show", "[", " ", 
+            RowBox[{
+            "RePosplot", ",", " ", "ReNegplot", ",", " ", "ImPosplot", ",", 
+             "ImNegplot"}], " ", "]"}]}], "
+", ")"}]}], 
+        "
+", "]"}]}], ";", "
+", 
+      "
+", 
+      RowBox[{
+       RowBox[{"Picture", "[", 
+        RowBox[{"4", ",", " ", "3", ",", " ", "\"\<ml\>\"", ",", "ml_"}], " ",
+         "]"}], " ", ":=", " ", 
+       RowBox[{"AOplot", "[", 
+        RowBox[{"4", ",", " ", "3", ",", " ", "\"\<ml\>\"", ",", "ml"}], " ", 
+        "]"}]}], ";", "
+", 
+      RowBox[{
+       RowBox[{"Picture", "[", 
+        RowBox[{"4", ",", " ", "3", ",", " ", "\"\<lc\>\"", ",", "LCn_"}], 
+        " ", "]"}], " ", ":=", " ", 
+       RowBox[{"AOplot", "[", " ", 
+        RowBox[{"4", ",", "3", ",", " ", "\"\<lc\>\"", ",", "LCn"}], " ", 
+        "]"}]}], ";", "
+", "
+", 
+      RowBox[{
+       RowBox[{"LCPictureRow", "[", " ", 
+        RowBox[{
+        "n_", ",", "\[ScriptL]_", ",", " ", "Absm\[ScriptL]_", ",", " ", 
+         "LCSign_"}], " ", "]"}], " ", ":=", 
+       RowBox[{"{", "
+", 
+        RowBox[{
+         RowBox[{"Show", "[", " ", 
+          RowBox[{"Picture", "[", " ", 
+           RowBox[{"n", ",", "\[ScriptL]", ",", "\"\<ml\>\"", ",", 
+            RowBox[{"+", "Absm\[ScriptL]"}]}], " ", "]"}], " ", "]"}], ",", 
+         "
+", "SpanFromLeft", ",", "SpanFromLeft", ",", 
+         "SpanFromLeft", ",", "SpanFromLeft", ",", "
+", 
+         RowBox[{"Show", "[", " ", 
+          RowBox[{"Graphics", "[", " ", 
+           RowBox[{"Text", "[", " ", 
+            RowBox[{"If", "[", " ", 
+             RowBox[{
+              RowBox[{"(", 
+               RowBox[{"LCSign", "\[Equal]", "1"}], ")"}], ",", "\"\<+\>\"", 
+              ",", "\"\<-\>\""}], " ", "]"}], " ", "]"}], " ", "]"}], " ", 
+          "]"}], ",", "
+", 
+         RowBox[{"Show", "[", " ", 
+          RowBox[{"Picture", "[", " ", 
+           RowBox[{"n", ",", "\[ScriptL]", ",", "\"\<ml\>\"", ",", 
+            RowBox[{"-", "Absm\[ScriptL]"}]}], " ", "]"}], " ", "]"}], ",", 
+         "
+", "SpanFromLeft", ",", "SpanFromLeft", ",", 
+         "SpanFromLeft", ",", "SpanFromLeft", ",", "
+", 
+         RowBox[{"Show", "[", " ", 
+          RowBox[{"Graphics", "[", " ", 
+           RowBox[{"Text", "[", " ", "\"\< = \>\"", " ", "]"}], " ", "]"}], 
+          " ", "]"}], ",", "
+", 
+         RowBox[{"Show", "[", 
+          RowBox[{"Picture", "[", " ", 
+           RowBox[{"n", ",", "\[ScriptL]", ",", "\"\<lc\>\"", ",", " ", 
+            RowBox[{"LCNumber", "[", " ", 
+             RowBox[{"Absm\[ScriptL]", ",", " ", "LCSign"}], " ", "]"}]}], 
+           "  ", "]"}], " ", "]"}], ",", "
+", 
+         "SpanFromLeft", ",", "SpanFromLeft", ",", "SpanFromLeft", ",", 
+         "SpanFromLeft"}], "
+", "}"}]}], ";", 
+      "
+", "
+", 
+      RowBox[{"LCSpanRow", " ", "=", " ", 
+       RowBox[{"{", 
+        RowBox[{
+        "SpanFromAbove", ",", "SpanFromBoth", ",", "SpanFromBoth", ",", 
+         "SpanFromBoth", ",", "SpanFromBoth", ",", "SpanFromAbove", ",", 
+         "SpanFromAbove", ",", "SpanFromBoth", ",", "SpanFromBoth", ",", 
+         "SpanFromBoth", ",", "SpanFromBoth", ",", "SpanFromAbove", ",", 
+         "SpanFromAbove", ",", "SpanFromBoth", ",", "SpanFromBoth", ",", 
+         "SpanFromBoth", ",", "SpanFromBoth"}], "}"}]}], ";", 
+      "
+", "
+", 
+      RowBox[{
+       RowBox[{"NonLCPictureRow", "[", " ", 
+        RowBox[{
+        "n_", ",", "\[ScriptL]_", ",", " ", "Absm\[ScriptL]_", ",", " ", 
+         "LCSign_"}], " ", "]"}], " ", ":=", " ", 
+       RowBox[{"{", "
+", 
+        RowBox[{
+         RowBox[{"Show", "[", " ", 
+          RowBox[{"Picture", "[", " ", 
+           RowBox[{"n", ",", "\[ScriptL]", ",", "\"\<ml\>\"", ",", 
+            RowBox[{"+", "Absm\[ScriptL]"}]}], " ", "]"}], " ", "]"}], ",", 
+         "
+", "SpanFromLeft", ",", "SpanFromLeft", ",", 
+         "SpanFromLeft", ",", "SpanFromLeft", ",", "
+", 
+         RowBox[{"Show", "[", " ", 
+          RowBox[{"Graphics", "[", " ", 
+           RowBox[{"Text", "[", " ", 
+            RowBox[{"\"\< = \>\"", ",", " ", 
+             RowBox[{"{", 
+              RowBox[{"2", ",", "2"}], "}"}]}], " ", "]"}], " ", "]"}], " ", 
+          "]"}], ",", "
+", 
+         RowBox[{"Show", "[", " ", 
+          RowBox[{"Picture", "[", " ", 
+           RowBox[{"n", ",", "\[ScriptL]", ",", "\"\<lc\>\"", ",", " ", 
+            RowBox[{"LCNumber", "[", " ", 
+             RowBox[{"Absm\[ScriptL]", ",", " ", "LCSign"}], " ", "]"}]}], 
+           " ", "]"}], " ", "]"}], ",", "
+", "SpanFromLeft",
+          ",", "SpanFromLeft", ",", "SpanFromLeft", ",", "SpanFromLeft"}], 
+        "
+", "}"}]}], ";", "
+", 
+      "
+", 
+      RowBox[{"NonLCSpanRow", " ", "=", " ", 
+       RowBox[{"{", "
+", 
+        RowBox[{
+        "SpanFromAbove", ",", "SpanFromBoth", ",", "SpanFromBoth", ",", 
+         "SpanFromBoth", ",", "SpanFromBoth", ",", "SpanFromAbove", ",", 
+         "SpanFromAbove", ",", "SpanFromBoth", ",", "SpanFromBoth", ",", 
+         "SpanFromBoth", ",", "SpanFromBoth"}], "}"}]}], ";", 
+      "
+", "
+", 
+      RowBox[{
+       RowBox[{"LCSymbol", "[", 
+        RowBox[{
+        "n_", ",", "\[ScriptL]_", ",", "Absm\[ScriptL]_", ",", "LCSign_"}], 
+        "]"}], ":=", 
+       RowBox[{"Row", "[", "
+", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"LCStringConstants", "\[LeftDoubleBracket]", 
+           RowBox[{"\[ScriptL]", ",", 
+            RowBox[{"LCNumber", "[", 
+             RowBox[{"Absm\[ScriptL]", ",", "LCSign"}], "]"}]}], 
+           "\[RightDoubleBracket]"}], ",", "\"\<(\>\"", ",", " ", 
+          RowBox[{"ComplexAOSymbol", "[", 
+           RowBox[{"n", ",", "\[ScriptL]", ",", 
+            RowBox[{"+", "Absm\[ScriptL]"}]}], "]"}], ",", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{"LCSign", "\[Equal]", "1"}], ",", "\"\<+\>\"", ",", 
+            "\"\<-\>\""}], "]"}], ",", 
+          RowBox[{"ComplexAOSymbol", "[", 
+           RowBox[{"n", ",", "\[ScriptL]", ",", 
+            RowBox[{"-", "Absm\[ScriptL]"}]}], "]"}], ",", "\"\<)\>\"", ",", 
+          "\"\< = \>\"", ",", 
+          RowBox[{"RealAOSymbol", "[", 
+           RowBox[{"n", ",", "\[ScriptL]", ",", 
+            RowBox[{"LCNumber", "[", 
+             RowBox[{"Absm\[ScriptL]", ",", "LCSign"}], "]"}]}], "]"}]}], 
+         "}"}], "]"}]}], ";", "
+", "
+", 
+      RowBox[{
+       RowBox[{"NonLCSymbol", "[", 
+        RowBox[{
+        "n_", ",", "\[ScriptL]_", ",", "Absm\[ScriptL]_", ",", "LCSign_"}], 
+        "]"}], ":=", " ", 
+       RowBox[{"Row", "[", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"ComplexAOSymbol", "[", 
+           RowBox[{"n", ",", "\[ScriptL]", ",", 
+            RowBox[{"+", "Absm\[ScriptL]"}]}], "]"}], ",", "\"\< = \>\"", ",", 
+          RowBox[{"RealAOSymbol", "[", 
+           RowBox[{"n", ",", "\[ScriptL]", ",", 
+            RowBox[{"LCNumber", "[", 
+             RowBox[{"Absm\[ScriptL]", ",", "LCSign"}], "]"}]}], " ", "]"}]}],
+          "}"}], "]"}]}], ";", "
+", "
+", 
+      RowBox[{"LCStringConstants", " ", "=", " ", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"1", ",", 
+           RowBox[{"Style", "[", 
+            RowBox[{"\"\<i\>\"", ",", "Italic"}], "]"}]}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"1", ",", 
+           RowBox[{"Style", "[", 
+            RowBox[{"\"\<i\>\"", ",", "Italic"}], "]"}], ",", 
+           RowBox[{"Style", "[", 
+            RowBox[{"\"\<i\>\"", ",", "Italic"}], "]"}], ",", "1"}], "}"}], 
+         ",", 
+         RowBox[{"{", 
+          RowBox[{"1", ",", 
+           RowBox[{"Style", "[", 
+            RowBox[{"\"\<i\>\"", ",", "Italic"}], "]"}], ",", 
+           RowBox[{"Style", "[", 
+            RowBox[{"\"\<i\>\"", ",", "Italic"}], "]"}], ",", "1", ",", "1", 
+           ",", 
+           RowBox[{"Style", "[", 
+            RowBox[{"\"\<i\>\"", ",", "Italic"}], "]"}]}], "}"}]}], "}"}]}], 
+      ";"}], "
+", ")"}]}]}], "
+", 
+  "]"}]], "Input",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.474372882459968*^9, 3.474372987358457*^9}, {
+   3.474640126563528*^9, 3.47464027373002*^9}, {3.474640456738155*^9, 
+   3.47464054582648*^9}, {3.474640576727503*^9, 3.474640581037754*^9}, {
+   3.474640620949698*^9, 3.474640673534069*^9}, {3.4746407487838173`*^9, 
+   3.4746407733561172`*^9}, {3.4746410040114202`*^9, 3.474641011420752*^9}, {
+   3.474641063006856*^9, 3.474641073099516*^9}, {3.474641149134076*^9, 
+   3.47464124370017*^9}, {3.474642282363678*^9, 3.4746422999274406`*^9}, {
+   3.474642337265728*^9, 3.4746423637565613`*^9}, {3.4746424956759167`*^9, 
+   3.474642534457201*^9}, {3.474642580439766*^9, 3.474642622272653*^9}, {
+   3.474643333665448*^9, 3.474643373199297*^9}, {3.474643435748056*^9, 
+   3.4746434793275833`*^9}, {3.474643577444331*^9, 3.474643600246335*^9}, {
+   3.4746468894353437`*^9, 3.474646896347699*^9}, {3.474646968899804*^9, 
+   3.474646975591275*^9}, {3.47464705247224*^9, 3.474647060347011*^9}, {
+   3.474647109286075*^9, 3.4746471157811337`*^9}, {3.4746554281126943`*^9, 
+   3.4746555265445366`*^9}, {3.47465557238512*^9, 3.474655573627244*^9}, {
+   3.474661087888919*^9, 3.474661133717044*^9}, {3.474661383998294*^9, 
+   3.474661404982669*^9}, {3.474661543404544*^9, 3.474661544654544*^9}, {
+   3.475932912469419*^9, 3.475933083448822*^9}, 3.4759331321575212`*^9, {
+   3.4759331665852137`*^9, 3.475933167794488*^9}, {3.4759332300838003`*^9, 
+   3.475933236470912*^9}, {3.475933451203432*^9, 3.475933602981833*^9}, {
+   3.475933822273857*^9, 3.4759339762188683`*^9}, {3.475934105568548*^9, 
+   3.475934141315393*^9}, {3.47593423508187*^9, 3.4759342650336246`*^9}, {
+   3.475934301229621*^9, 3.475934308975827*^9}, {3.475934388890518*^9, 
+   3.475934424996784*^9}, {3.4759345828462667`*^9, 3.475934624218507*^9}, {
+   3.4759346680663548`*^9, 3.47593470187754*^9}, {3.475935266060198*^9, 
+   3.4759353262318783`*^9}, {3.475935472315282*^9, 3.475935718255121*^9}, {
+   3.4759357670279083`*^9, 3.475935776316226*^9}, {3.475935807809588*^9, 
+   3.4759358446661587`*^9}, {3.475935896039976*^9, 3.4759359457954473`*^9}, {
+   3.475936196298855*^9, 3.4759362639960747`*^9}, {3.4759364861717978`*^9, 
+   3.4759365312775497`*^9}, {3.476647434467792*^9, 3.476647500410603*^9}, {
+   3.4766475310403137`*^9, 3.476647549634924*^9}, {3.478005596755258*^9, 
+   3.478005597727438*^9}, {3.4780056296853867`*^9, 3.4780056992510843`*^9}, {
+   3.478005730896751*^9, 3.478005755764638*^9}, {3.4780057904379187`*^9, 
+   3.478005855422415*^9}, {3.478005915965704*^9, 3.478005929572165*^9}, {
+   3.478005963586959*^9, 3.478005965283472*^9}, {3.4780060038363047`*^9, 
+   3.478006070755884*^9}, {3.478006811828293*^9, 3.4780068833277693`*^9}, {
+   3.478006970289672*^9, 3.4780071250277443`*^9}, {3.4780071715294952`*^9, 
+   3.478007215082052*^9}, {3.478007247768458*^9, 3.478007523498436*^9}, {
+   3.478007588749078*^9, 3.478007595038274*^9}, {3.478007672052969*^9, 
+   3.478007672977828*^9}, {3.478007809549453*^9, 3.478007979228785*^9}, {
+   3.478008047882081*^9, 3.478008082318158*^9}, {3.47800818922386*^9, 
+   3.478008191885721*^9}, {3.478008239418737*^9, 3.4780085200609627`*^9}, {
+   3.478008554432061*^9, 3.4780086218876457`*^9}, {3.4780086732219057`*^9, 
+   3.478008723887924*^9}, {3.478008816921076*^9, 3.47800884669586*^9}, {
+   3.478008934686005*^9, 3.47800897810046*^9}, {3.478009043897378*^9, 
+   3.478009061550064*^9}, {3.478009097367772*^9, 3.478009112032733*^9}, {
+   3.478009298524007*^9, 3.478009300348365*^9}, {3.4780094367569923`*^9, 
+   3.478009438333592*^9}, {3.478013147693369*^9, 3.478013148065797*^9}, {
+   3.4780133959640837`*^9, 3.478013429041584*^9}, {3.47801354509937*^9, 
+   3.478013884619907*^9}, {3.478013935678076*^9, 3.478014131526104*^9}, {
+   3.4780142725940247`*^9, 3.4780143134058723`*^9}, {3.478014391686158*^9, 
+   3.47801440034368*^9}, {3.478014435776657*^9, 3.4780145242779713`*^9}, {
+   3.478021910807796*^9, 3.478022006520516*^9}, {3.4789540624819937`*^9, 
+   3.478954077078453*^9}, {3.4789541887406187`*^9, 3.478954267503494*^9}, {
+   3.4789543765393963`*^9, 3.478954553155056*^9}, {3.478976822379446*^9, 
+   3.4789768524163218`*^9}, {3.478976895105235*^9, 3.478977090166075*^9}, {
+   3.4789771285989013`*^9, 3.4789772960004177`*^9}, {3.4789773696208506`*^9, 
+   3.4789775578467927`*^9}, {3.4789777272335005`*^9, 3.4789779558087*^9}, 
+   3.478978118135371*^9, {3.478978342071575*^9, 3.47897837130595*^9}, {
+   3.479475852721242*^9, 3.479475863503778*^9}, {3.4795620226088843`*^9, 
+   3.4795620489115143`*^9}},
+ CellID->471935716],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`Absm\[ScriptL]$$ = 
+    1, $CellContext`LCSign$$ = 1, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`Absm\[ScriptL]$$], 1, 
+       "absolute value of \!\(\*SubscriptBox[\(m\), \(\[ScriptL]\)]\), 
+|\!\(\*SubscriptBox[\(m\), \(\[ScriptL]\)]\)|:"}, 0, 3, 1}, {{
+       Hold[$CellContext`LCSign$$], 1, "sign of linear combination:"}, {
+      1 -> "+", 2 -> "-"}}}, Typeset`size$$ = Automatic, Typeset`update$$ = 0,
+     Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`Absm\[ScriptL]$89575$$ = 
+    0, $CellContext`LCSign$89576$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`Absm\[ScriptL]$$ = 
+        1, $CellContext`LCSign$$ = 1}, "ControllerVariables" :> {
+        Hold[$CellContext`Absm\[ScriptL]$$, 
+$CellContext`Absm\[ScriptL]$89575$$, 0], 
+        Hold[$CellContext`LCSign$$, $CellContext`LCSign$89576$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> Grid[{{
+          Pane[
+           Grid[{{
+              Text["color key"], SpanFromLeft}, {
+              Text[
+               Style["real and positive", Blue]], 
+              Text[
+               Style["imaginary and positive", Green]]}, {
+              Text[
+               Style["real and negative", Red]], 
+              Text[
+               Style["imaginary and negative", Brown]]}, {
+              Text["linear combination: "], 
+              Text[
+               Dynamic[
+                If[$CellContext`Absm\[ScriptL]$$ > 0, 
+                 $CellContext`LCSymbol[
+                 4, 3, $CellContext`Absm\[ScriptL]$$, $CellContext`LCSign$$], 
+                 $CellContext`NonLCSymbol[
+                 4, 3, $CellContext`Absm\[ScriptL]$$, 
+$CellContext`LCSign$$]]]]}}], ImageSize -> {600, 100}]}, {
+          GraphicsGrid[
+           If[$CellContext`Absm\[ScriptL]$$ > 0, {
+             $CellContext`LCPictureRow[
+             4, 3, $CellContext`Absm\[ScriptL]$$, $CellContext`LCSign$$], 
+$CellContext`LCSpanRow, $CellContext`LCSpanRow, $CellContext`LCSpanRow, 
+$CellContext`LCSpanRow}, {
+             $CellContext`NonLCPictureRow[
+             4, 3, $CellContext`Absm\[ScriptL]$$, $CellContext`LCSign$$], 
+$CellContext`NonLCSpanRow, $CellContext`NonLCSpanRow}], Frame -> True, 
+           ImageSize -> {600, 250}]}}], 
+      "Specifications" :> {{{$CellContext`Absm\[ScriptL]$$, 1, 
+          "absolute value of \!\(\*SubscriptBox[\(m\), \(\[ScriptL]\)]\), |\!
+\(\*SubscriptBox[\(m\), \(\[ScriptL]\)]\)|:"}, 0, 3, 1, ControlType -> 
+         SetterBar}, {{$CellContext`LCSign$$, 1, 
+          "sign of linear combination:"}, {1 -> "+", 2 -> "-"}}}, 
+      "Options" :> {
+       TrackedSymbols :> {$CellContext`Absm\[ScriptL]$$, 
+$CellContext`LCSign$$}, SynchronousInitialization -> False}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{649., {232., 237.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>(($CellContext`AOFtn[3, "ml", -3, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := 
+       Cos[3 $CellContext`\[Phi]] Sin[$CellContext`\[Theta]]^3 - I 
+        Sin[3 $CellContext`\[Phi]] 
+        Sin[$CellContext`\[Theta]]^3; $CellContext`AOFtn[3, "ml", -2, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := 
+       2 Sqrt[2] Cos[2 $CellContext`\[Phi]] Cos[$CellContext`\[Theta]] 
+         Sin[$CellContext`\[Theta]]^2 - (2 I) Sqrt[2] 
+        Cos[$CellContext`\[Theta]] Sin[2 $CellContext`\[Phi]] 
+        Sin[$CellContext`\[Theta]]^2; $CellContext`AOFtn[3, "ml", -1, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := ((-8) Cos[$CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]])/
+         11 + (40 Cos[$CellContext`\[Phi]] Cos[$CellContext`\[Theta]]^2 
+          Sin[$CellContext`\[Theta]])/11 + 
+        I ((8 Sin[$CellContext`\[Phi]] Sin[$CellContext`\[Theta]])/11 - (40 
+           Cos[$CellContext`\[Theta]]^2 Sin[$CellContext`\[Phi]] 
+           Sin[$CellContext`\[Theta]])/11); $CellContext`AOFtn[3, "ml", 0, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := ((-3) Cos[$CellContext`\[Theta]])/
+         2 + (5 Cos[$CellContext`\[Theta]]^3)/2; $CellContext`AOFtn[
+        3, "ml", 1, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := (8 Cos[$CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]])/11 - (40 Cos[$CellContext`\[Phi]] 
+         Cos[$CellContext`\[Theta]]^2 Sin[$CellContext`\[Theta]])/11 + 
+        I ((8 Sin[$CellContext`\[Phi]] Sin[$CellContext`\[Theta]])/11 - (40 
+           Cos[$CellContext`\[Theta]]^2 Sin[$CellContext`\[Phi]] 
+           Sin[$CellContext`\[Theta]])/11); $CellContext`AOFtn[3, "ml", 2, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := 
+       2 Sqrt[2] Cos[2 $CellContext`\[Phi]] Cos[$CellContext`\[Theta]] 
+         Sin[$CellContext`\[Theta]]^2 + (2 I) Sqrt[2] 
+         Cos[$CellContext`\[Theta]] Sin[2 $CellContext`\[Phi]] 
+         Sin[$CellContext`\[Theta]]^2; $CellContext`AOFtn[3, "ml", 3, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := -(Cos[3 $CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]]^3) - I Sin[3 $CellContext`\[Phi]] 
+        Sin[$CellContext`\[Theta]]^3; $CellContext`AOFtn[3, "lc", 0, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := ((-3) Cos[$CellContext`\[Theta]])/
+         2 + (5 Cos[$CellContext`\[Theta]]^3)/2; $CellContext`AOFtn[
+        3, "lc", 1, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := (8 Cos[$CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]])/11 - (40 Cos[$CellContext`\[Phi]] 
+         Cos[$CellContext`\[Theta]]^2 Sin[$CellContext`\[Theta]])/
+        11; $CellContext`AOFtn[3, "lc", 2, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := ((-8) Sin[$CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]])/
+         11 + (40 Cos[$CellContext`\[Theta]]^2 Sin[$CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]])/11; $CellContext`AOFtn[3, "lc", 3, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := (-2) Sqrt[2] Cos[$CellContext`\[Theta]] 
+        Sin[2 $CellContext`\[Phi]] 
+        Sin[$CellContext`\[Theta]]^2; $CellContext`AOFtn[3, "lc", 4, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := 
+       2 Sqrt[2] Cos[2 $CellContext`\[Phi]] Cos[$CellContext`\[Theta]] 
+        Sin[$CellContext`\[Theta]]^2; $CellContext`AOFtn[3, "lc", 5, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := -(Cos[3 $CellContext`\[Phi]] 
+         Sin[$CellContext`\[Theta]]^3); $CellContext`AOFtn[3, "lc", 6, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := 
+       Sin[3 $CellContext`\[Phi]] 
+        Sin[$CellContext`\[Theta]]^3; $CellContext`LCNumber[
+         Pattern[$CellContext`ml, 
+          Blank[]], 
+         Pattern[$CellContext`LCSign, 
+          Blank[]]] := Which[$CellContext`ml == 0, 0, 
+         And[$CellContext`ml == 1, $CellContext`LCSign == 2], 1, 
+         And[$CellContext`ml == 1, $CellContext`LCSign == 1], 2, 
+         And[$CellContext`ml == 2, $CellContext`LCSign == 2], 3, 
+         And[$CellContext`ml == 2, $CellContext`LCSign == 1], 4, 
+         And[$CellContext`ml == 3, $CellContext`LCSign == 2], 5, 
+         And[$CellContext`ml == 3, $CellContext`LCSign == 1], 
+         6]; $CellContext`LCSymbol[
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCn, 
+          Blank[]]] := Which[
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 0], 
+         Style["z", Italic]^3, 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 1], 
+         Row[{
+           Style["x", Italic], Style["z", Italic]^2}], 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 2], 
+         Row[{
+           Style["y", Italic], Style["z", Italic]^2}], 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 3], 
+         Row[{
+           Style["x", Italic], 
+           Style["y", Italic], 
+           Style["z", Italic]}], 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 4], 
+         Row[{Style["x", Italic]^2, 
+           Style["z", Italic], " - ", Style["y", Italic]^2, 
+           Style["z", Italic]}], 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 5], 
+         Row[{Style["x", Italic]^3, " - ", 
+           Style["x", Italic], Style["y", Italic]^2}], 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 6], 
+         Row[{Style["x", Italic]^2, 
+           Style["y", Italic], " - ", 
+           Style["y", Italic]^3}]]; $CellContext`ComplexAOSymbol[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`m\[ScriptL], 
+          Blank[]]] := Row[{$CellContext`n, 
+          Subscript[
+           Style["f", Italic], 
+           Row[{
+             Which[
+             Sign[$CellContext`m\[ScriptL]] == -1, "-", 
+              Sign[$CellContext`m\[ScriptL]] == Plus[1], "+", 
+              Sign[$CellContext`m\[ScriptL]] == 0, ""], 
+             Abs[$CellContext`m\[ScriptL]]}]]}]; $CellContext`RealAOSymbol[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCn, 
+          Blank[]]] := Row[{$CellContext`n, 
+          Subscript[
+           Style["f", Italic], 
+           $CellContext`LCSymbol[$CellContext`\[ScriptL], 
+$CellContext`LCn]]}]; $CellContext`FourColorFunction[
+         Pattern[$CellContext`t, 
+          Blank[]], 
+         Pattern[$CellContext`p, 
+          Blank[]], 
+         Pattern[$CellContext`l, 
+          Blank[]], 
+         Pattern[$CellContext`ml, 
+          
+          Blank[]]] := ($CellContext`theta = $CellContext`t; $CellContext`phi = 
+$CellContext`p; $CellContext`ftnvalue = $CellContext`AOFtn[$CellContext`l, 
+           "ml", $CellContext`ml, $CellContext`theta, $CellContext`phi]; 
+$CellContext`realpos = If[Re[$CellContext`ftnvalue] > 0, 
+           Re[$CellContext`ftnvalue], 0]; $CellContext`realneg = 
+         If[-Re[$CellContext`ftnvalue] > 0, -Re[$CellContext`ftnvalue], 
+           0]; $CellContext`imagpos = If[Im[$CellContext`ftnvalue] > 0, 
+           Im[$CellContext`ftnvalue], 0]; $CellContext`imagneg = 
+         If[-Im[$CellContext`ftnvalue] > 0, -Im[$CellContext`ftnvalue], 
+           0]; $CellContext`realposcolor = 
+         RGBColor[
+          1 - $CellContext`realpos, 1 - $CellContext`realpos, 
+           1]; $CellContext`realnegcolor = 
+         RGBColor[
+          1, 1 - $CellContext`realneg, 
+           1 - $CellContext`realneg]; $CellContext`imagposcolor = 
+         RGBColor[
+          1 - $CellContext`imagpos, 1, 
+           1 - $CellContext`imagpos]; $CellContext`imagnegcolor = 
+         RGBColor[
+          1 - 0.4 $CellContext`imagneg, 1 - 0.6 $CellContext`imagneg, 1 - 
+           0.8 $CellContext`imagneg]; If[$CellContext`ml == 0, 
+          Which[$CellContext`realpos != 0, 
+           RGBColor[0, 0, 1], $CellContext`realneg != 0, 
+           RGBColor[1, 0, 0]], 
+          Darker[
+           Which[
+            And[$CellContext`realpos != 0, $CellContext`imagpos != 0], 
+            Blend[{$CellContext`realposcolor, $CellContext`imagposcolor}], 
+            And[$CellContext`realpos != 0, $CellContext`imagneg != 0], 
+            Blend[{$CellContext`realposcolor, $CellContext`imagnegcolor}], 
+            And[$CellContext`realneg != 0, $CellContext`imagpos != 0], 
+            Blend[{$CellContext`realnegcolor, $CellContext`imagposcolor}], 
+            And[$CellContext`realneg != 0, $CellContext`imagneg != 0], 
+            
+            Blend[{$CellContext`realnegcolor, $CellContext`imagnegcolor}], 
+$CellContext`realpos != 0, $CellContext`realposcolor, $CellContext`realneg != 
+            0, $CellContext`realnegcolor, $CellContext`imagpos != 
+            0, $CellContext`imagposcolor, $CellContext`imagneg != 
+            0, $CellContext`imagnegcolor, True, White], 
+           0.1]]); $CellContext`IntermedFtn[
+         Pattern[$CellContext`l, 
+          Blank[]], 
+         Pattern[$CellContext`ml, 
+          Blank[]], 
+         Pattern[$CellContext`t, 
+          Blank[]], 
+         Pattern[$CellContext`p, 
+          Blank[]]] := Module[{}, 
+         $CellContext`FourColorFunction[$CellContext`t, $CellContext`p, 
+$CellContext`l, $CellContext`ml]]; $CellContext`AOplot[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`l, 
+          Blank[]], "ml", 
+         Pattern[$CellContext`ml, 
+          Blank[]]] := 
+       Module[{$CellContext`ColoredPlot, $CellContext`intl, 
+$CellContext`intml}, $CellContext`intl = $CellContext`l; $CellContext`intml = 
+$CellContext`ml; $CellContext`ColoredPlot = SphericalPlot3D[
+            Abs[
+             $CellContext`AOFtn[$CellContext`l, 
+              "ml", $CellContext`ml, $CellContext`\[Theta], $CellContext`
+\[Phi]]], {$CellContext`\[Theta], 0, Pi}, {$CellContext`\[Phi], 0, 2 Pi}, 
+            ColorFunction -> 
+            Function[{$CellContext`x, $CellContext`y, $CellContext`z, 
+$CellContext`t, $CellContext`p, $CellContext`r}, 
+              $CellContext`IntermedFtn[$CellContext`l, $CellContext`ml, 
+$CellContext`t, $CellContext`p]], ColorFunctionScaling -> False, 
+            PlotRange -> {{-1, 1}, {-1, 1}, {-1, 1}}, Ticks -> None, 
+            AxesLabel -> {$CellContext`x, $CellContext`y, $CellContext`z}, 
+            PlotLabel -> $CellContext`ComplexAOSymbol[$CellContext`n, 
+$CellContext`l, $CellContext`ml], Mesh -> False, BoxRatios -> {1, 1, 1}, 
+            PerformanceGoal -> "Quality"]; 
+         Show[$CellContext`ColoredPlot]]; $CellContext`AOplot[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`l, 
+          Blank[]], "lc", 
+         Pattern[$CellContext`LCn, 
+          Blank[]]] := 
+       Module[{$CellContext`RePosplot, $CellContext`ReNegplot, 
+$CellContext`ImPosplot, $CellContext`ImNegplot}, $CellContext`RePosplot = 
+          SphericalPlot3D[
+            Evaluate[
+             If[Re[
+                $CellContext`AOFtn[$CellContext`l, 
+                 "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]] > 0, 
+              Re[
+               $CellContext`AOFtn[$CellContext`l, 
+                "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]], 0]], {$CellContext`\[Theta], 0, Pi}, {$CellContext`\[Phi], 0, 2 Pi},
+             PlotStyle -> Blue, PlotRange -> 1, Ticks -> None, 
+            AxesLabel -> {$CellContext`x, $CellContext`y, $CellContext`z}, 
+            PlotLabel -> $CellContext`RealAOSymbol[$CellContext`n, 
+$CellContext`l, $CellContext`LCn], Mesh -> False, BoxRatios -> {1, 1, 1}, 
+            PerformanceGoal -> "Quality"]; $CellContext`ReNegplot = 
+          SphericalPlot3D[
+            Evaluate[
+             If[-Re[
+                 $CellContext`AOFtn[$CellContext`l, 
+                  "lc", $CellContext`LCn, $CellContext`\[Theta], 
+$CellContext`\[Phi]]] > 0, -Re[
+                $CellContext`AOFtn[$CellContext`l, 
+                 "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]], 0]], {$CellContext`\[Theta], 0, Pi}, {$CellContext`\[Phi], 0, 2 Pi},
+             PlotStyle -> Red, Mesh -> False, PerformanceGoal -> 
+            "Quality"]; $CellContext`ImPosplot = SphericalPlot3D[
+            Evaluate[
+             If[Im[
+                $CellContext`AOFtn[$CellContext`l, 
+                 "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]] > 0, 
+              Im[
+               $CellContext`AOFtn[$CellContext`l, 
+                "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]], 0]], {$CellContext`\[Theta], 0, Pi}, {$CellContext`\[Phi], 0, 2 Pi},
+             PlotStyle -> Green, Mesh -> False, MaxRecursion -> 0, 
+            PerformanceGoal -> "Quality"]; $CellContext`ImNegplot = 
+          SphericalPlot3D[
+            Evaluate[
+             If[-Im[
+                 $CellContext`AOFtn[$CellContext`l, 
+                  "lc", $CellContext`LCn, $CellContext`\[Theta], 
+$CellContext`\[Phi]]] > 0, -Im[
+                $CellContext`AOFtn[$CellContext`l, 
+                 "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]], 0]], {$CellContext`\[Theta], 0, Pi}, {$CellContext`\[Phi], 0, 2 Pi},
+             PlotStyle -> Brown, Mesh -> False, MaxRecursion -> 0, 
+            PerformanceGoal -> "Quality"]; 
+         Show[$CellContext`RePosplot, $CellContext`ReNegplot, 
+$CellContext`ImPosplot, $CellContext`ImNegplot]]; $CellContext`Picture[
+        4, 3, "ml", 
+         Pattern[$CellContext`ml, 
+          Blank[]]] := $CellContext`AOplot[
+        4, 3, "ml", $CellContext`ml]; $CellContext`Picture[4, 3, "lc", 
+         Pattern[$CellContext`LCn, 
+          Blank[]]] := $CellContext`AOplot[
+        4, 3, "lc", $CellContext`LCn]; $CellContext`LCPictureRow[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`Absm\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCSign, 
+          Blank[]]] := {
+         Show[
+          $CellContext`Picture[$CellContext`n, $CellContext`\[ScriptL], "ml", 
+           Plus[$CellContext`Absm\[ScriptL]]]], SpanFromLeft, SpanFromLeft, 
+         SpanFromLeft, SpanFromLeft, 
+         Show[
+          Graphics[
+           Text[
+            If[$CellContext`LCSign == 1, "+", "-"]]]], 
+         Show[
+          $CellContext`Picture[$CellContext`n, $CellContext`\[ScriptL], 
+           "ml", -$CellContext`Absm\[ScriptL]]], SpanFromLeft, SpanFromLeft, 
+         SpanFromLeft, SpanFromLeft, 
+         Show[
+          Graphics[
+           Text[" = "]]], 
+         Show[
+          $CellContext`Picture[$CellContext`n, $CellContext`\[ScriptL], "lc", 
+           $CellContext`LCNumber[$CellContext`Absm\[ScriptL], 
+$CellContext`LCSign]]], SpanFromLeft, SpanFromLeft, SpanFromLeft, 
+         SpanFromLeft}; $CellContext`LCSpanRow = {
+        SpanFromAbove, SpanFromBoth, SpanFromBoth, SpanFromBoth, SpanFromBoth,
+          SpanFromAbove, SpanFromAbove, SpanFromBoth, SpanFromBoth, 
+         SpanFromBoth, SpanFromBoth, SpanFromAbove, SpanFromAbove, 
+         SpanFromBoth, SpanFromBoth, SpanFromBoth, 
+         SpanFromBoth}; $CellContext`NonLCPictureRow[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`Absm\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCSign, 
+          Blank[]]] := {
+         Show[
+          $CellContext`Picture[$CellContext`n, $CellContext`\[ScriptL], "ml", 
+           Plus[$CellContext`Absm\[ScriptL]]]], SpanFromLeft, SpanFromLeft, 
+         SpanFromLeft, SpanFromLeft, 
+         Show[
+          Graphics[
+           Text[" = ", {2, 2}]]], 
+         Show[
+          $CellContext`Picture[$CellContext`n, $CellContext`\[ScriptL], "lc", 
+           $CellContext`LCNumber[$CellContext`Absm\[ScriptL], 
+$CellContext`LCSign]]], SpanFromLeft, SpanFromLeft, SpanFromLeft, 
+         SpanFromLeft}; $CellContext`NonLCSpanRow = {
+        SpanFromAbove, SpanFromBoth, SpanFromBoth, SpanFromBoth, SpanFromBoth,
+          SpanFromAbove, SpanFromAbove, SpanFromBoth, SpanFromBoth, 
+         SpanFromBoth, SpanFromBoth}; $CellContext`LCSymbol[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`Absm\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCSign, 
+          Blank[]]] := Row[{
+          Part[$CellContext`LCStringConstants, $CellContext`\[ScriptL], 
+           $CellContext`LCNumber[$CellContext`Absm\[ScriptL], 
+$CellContext`LCSign]], "(", 
+          $CellContext`ComplexAOSymbol[$CellContext`n, 
+$CellContext`\[ScriptL], 
+           Plus[$CellContext`Absm\[ScriptL]]], 
+          If[$CellContext`LCSign == 1, "+", "-"], 
+          $CellContext`ComplexAOSymbol[$CellContext`n, 
+$CellContext`\[ScriptL], -$CellContext`Absm\[ScriptL]], ")", " = ", 
+          $CellContext`RealAOSymbol[$CellContext`n, $CellContext`\[ScriptL], 
+           $CellContext`LCNumber[$CellContext`Absm\[ScriptL], 
+$CellContext`LCSign]]}]; $CellContext`NonLCSymbol[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`Absm\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCSign, 
+          Blank[]]] := Row[{
+          $CellContext`ComplexAOSymbol[$CellContext`n, 
+$CellContext`\[ScriptL], 
+           Plus[$CellContext`Absm\[ScriptL]]], " = ", 
+          $CellContext`RealAOSymbol[$CellContext`n, $CellContext`\[ScriptL], 
+           $CellContext`LCNumber[$CellContext`Absm\[ScriptL], 
+$CellContext`LCSign]]}]; $CellContext`LCStringConstants = {{1, 
+          Style["i", Italic]}, {1, 
+          Style["i", Italic], 
+          Style["i", Italic], 1}, {1, 
+          Style["i", Italic], 
+          Style["i", Italic], 1, 1, 
+          Style["i", Italic]}}; Null); Typeset`initDone$$ = True),
+    SynchronousInitialization->False,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->233052304]
+}, {2}]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateCaptionSection"],
+
+Cell[TextData[{
+ "It is less common to find the ",
+ Cell[BoxData[
+  FormBox["f", TraditionalForm]], "InlineMath",
+  FormatType->"TraditionalForm"],
+ " atomic orbitals illustrated in chemistry textbooks than the ",
+ Cell[BoxData[
+  FormBox["s", TraditionalForm]], "InlineMath",
+  FormatType->"TraditionalForm"],
+ ", ",
+ Cell[BoxData[
+  FormBox["p", TraditionalForm]], "InlineMath",
+  FormatType->"TraditionalForm"],
+ ", and ",
+ Cell[BoxData[
+  FormBox["d", TraditionalForm]], "InlineMath",
+  FormatType->"TraditionalForm"],
+ " orbitals. Boundary surface pictures of any of these atomic orbitals 
+typically only show the real part of these complex functions and often leave 
+out the sign information as well. The one-electron wavefunctions resulting 
+from the solution of the Schr\[ODoubleDot]dinger equation for the hydrogen 
+atom are complex functions except when ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{
+    SubscriptBox["m", "\[ScriptL]"], "=", "0"}], TraditionalForm]], 
+  "InlineMath"],
+ ". The real forms of ",
+ Cell[BoxData[
+  FormBox["f", TraditionalForm]], "InlineMath",
+  FormatType->"TraditionalForm"],
+ " atomic orbitals can be constructed by taking appropriate linear 
+combinations of the complex forms. Here, boundary surfaces of the ",
+ Cell[BoxData[
+  FormBox["f", TraditionalForm]], "InlineMath",
+  FormatType->"TraditionalForm"],
+ " orbitals are colored to indicate the real and imaginary components as well 
+as the positive and negative signs."
+}], "ManipulateCaption",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.4741205500584507`*^9, 3.474120693582526*^9}, {
+   3.474120992271573*^9, 3.47412099283176*^9}, {3.474121073768949*^9, 
+   3.474121134943699*^9}, {3.474121171455984*^9, 3.4741211836555347`*^9}, {
+   3.474121241730917*^9, 3.47412132178087*^9}, {3.474292281579307*^9, 
+   3.4742923944516153`*^9}, {3.474292518115595*^9, 3.474292547688661*^9}, {
+   3.474655564623344*^9, 3.4746555892308044`*^9}, {3.474661693248294*^9, 
+   3.474661697529544*^9}, {3.4780127430953503`*^9, 3.478012960873138*^9}, {
+   3.4780130250940933`*^9, 3.478013053695554*^9}, {3.478014761317349*^9, 
+   3.4780148199901133`*^9}, {3.478022046065984*^9, 3.478022048115795*^9}, {
+   3.478022110696291*^9, 3.478022145353486*^9}, {3.478022204393043*^9, 
+   3.478022206689783*^9}, {3.4789781582913637`*^9, 3.478978217369111*^9}},
+ CellID->670786399]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ThumbnailSection"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`Absm\[ScriptL]$$ = 
+    1, $CellContext`LCSign$$ = 1, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`Absm\[ScriptL]$$], 1, 
+       "absolute value of \!\(\*SubscriptBox[\(m\), \(\[ScriptL]\)]\), 
+|\!\(\*SubscriptBox[\(m\), \(\[ScriptL]\)]\)|:"}, 0, 3, 1}, {{
+       Hold[$CellContext`LCSign$$], 1, "sign of linear combination:"}, {
+      1 -> "+", 2 -> "-"}}}, Typeset`size$$ = Automatic, Typeset`update$$ = 0,
+     Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`Absm\[ScriptL]$89630$$ = 
+    0, $CellContext`LCSign$89631$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`Absm\[ScriptL]$$ = 
+        1, $CellContext`LCSign$$ = 1}, "ControllerVariables" :> {
+        Hold[$CellContext`Absm\[ScriptL]$$, 
+$CellContext`Absm\[ScriptL]$89630$$, 0], 
+        Hold[$CellContext`LCSign$$, $CellContext`LCSign$89631$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> Grid[{{
+          Pane[
+           Grid[{{
+              Text["color key"], SpanFromLeft}, {
+              Text[
+               Style["real and positive", Blue]], 
+              Text[
+               Style["imaginary and positive", Green]]}, {
+              Text[
+               Style["real and negative", Red]], 
+              Text[
+               Style["imaginary and negative", Brown]]}, {
+              Text["linear combination: "], 
+              Text[
+               Dynamic[
+                If[$CellContext`Absm\[ScriptL]$$ > 0, 
+                 $CellContext`LCSymbol[
+                 4, 3, $CellContext`Absm\[ScriptL]$$, $CellContext`LCSign$$], 
+                 $CellContext`NonLCSymbol[
+                 4, 3, $CellContext`Absm\[ScriptL]$$, 
+$CellContext`LCSign$$]]]]}}], ImageSize -> {600, 100}]}, {
+          GraphicsGrid[
+           If[$CellContext`Absm\[ScriptL]$$ > 0, {
+             $CellContext`LCPictureRow[
+             4, 3, $CellContext`Absm\[ScriptL]$$, $CellContext`LCSign$$], 
+$CellContext`LCSpanRow, $CellContext`LCSpanRow, $CellContext`LCSpanRow, 
+$CellContext`LCSpanRow}, {
+             $CellContext`NonLCPictureRow[
+             4, 3, $CellContext`Absm\[ScriptL]$$, $CellContext`LCSign$$], 
+$CellContext`NonLCSpanRow, $CellContext`NonLCSpanRow}], Frame -> True, 
+           ImageSize -> {600, 250}]}}], 
+      "Specifications" :> {{{$CellContext`Absm\[ScriptL]$$, 1, 
+          "absolute value of \!\(\*SubscriptBox[\(m\), \(\[ScriptL]\)]\), |\!
+\(\*SubscriptBox[\(m\), \(\[ScriptL]\)]\)|:"}, 0, 3, 1, ControlType -> 
+         SetterBar}, {{$CellContext`LCSign$$, 1, 
+          "sign of linear combination:"}, {1 -> "+", 2 -> "-"}}}, 
+      "Options" :> {
+       TrackedSymbols :> {$CellContext`Absm\[ScriptL]$$, 
+$CellContext`LCSign$$}, SynchronousInitialization -> False}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{649., {232., 237.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>(($CellContext`AOFtn[3, "ml", -3, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := 
+       Cos[3 $CellContext`\[Phi]] Sin[$CellContext`\[Theta]]^3 - I 
+        Sin[3 $CellContext`\[Phi]] 
+        Sin[$CellContext`\[Theta]]^3; $CellContext`AOFtn[3, "ml", -2, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := 
+       2 Sqrt[2] Cos[2 $CellContext`\[Phi]] Cos[$CellContext`\[Theta]] 
+         Sin[$CellContext`\[Theta]]^2 - (2 I) Sqrt[2] 
+        Cos[$CellContext`\[Theta]] Sin[2 $CellContext`\[Phi]] 
+        Sin[$CellContext`\[Theta]]^2; $CellContext`AOFtn[3, "ml", -1, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := ((-8) Cos[$CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]])/
+         11 + (40 Cos[$CellContext`\[Phi]] Cos[$CellContext`\[Theta]]^2 
+          Sin[$CellContext`\[Theta]])/11 + 
+        I ((8 Sin[$CellContext`\[Phi]] Sin[$CellContext`\[Theta]])/11 - (40 
+           Cos[$CellContext`\[Theta]]^2 Sin[$CellContext`\[Phi]] 
+           Sin[$CellContext`\[Theta]])/11); $CellContext`AOFtn[3, "ml", 0, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := ((-3) Cos[$CellContext`\[Theta]])/
+         2 + (5 Cos[$CellContext`\[Theta]]^3)/2; $CellContext`AOFtn[
+        3, "ml", 1, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := (8 Cos[$CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]])/11 - (40 Cos[$CellContext`\[Phi]] 
+         Cos[$CellContext`\[Theta]]^2 Sin[$CellContext`\[Theta]])/11 + 
+        I ((8 Sin[$CellContext`\[Phi]] Sin[$CellContext`\[Theta]])/11 - (40 
+           Cos[$CellContext`\[Theta]]^2 Sin[$CellContext`\[Phi]] 
+           Sin[$CellContext`\[Theta]])/11); $CellContext`AOFtn[3, "ml", 2, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := 
+       2 Sqrt[2] Cos[2 $CellContext`\[Phi]] Cos[$CellContext`\[Theta]] 
+         Sin[$CellContext`\[Theta]]^2 + (2 I) Sqrt[2] 
+         Cos[$CellContext`\[Theta]] Sin[2 $CellContext`\[Phi]] 
+         Sin[$CellContext`\[Theta]]^2; $CellContext`AOFtn[3, "ml", 3, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := -(Cos[3 $CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]]^3) - I Sin[3 $CellContext`\[Phi]] 
+        Sin[$CellContext`\[Theta]]^3; $CellContext`AOFtn[3, "lc", 0, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := ((-3) Cos[$CellContext`\[Theta]])/
+         2 + (5 Cos[$CellContext`\[Theta]]^3)/2; $CellContext`AOFtn[
+        3, "lc", 1, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := (8 Cos[$CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]])/11 - (40 Cos[$CellContext`\[Phi]] 
+         Cos[$CellContext`\[Theta]]^2 Sin[$CellContext`\[Theta]])/
+        11; $CellContext`AOFtn[3, "lc", 2, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := ((-8) Sin[$CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]])/
+         11 + (40 Cos[$CellContext`\[Theta]]^2 Sin[$CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]])/11; $CellContext`AOFtn[3, "lc", 3, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := (-2) Sqrt[2] Cos[$CellContext`\[Theta]] 
+        Sin[2 $CellContext`\[Phi]] 
+        Sin[$CellContext`\[Theta]]^2; $CellContext`AOFtn[3, "lc", 4, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := 
+       2 Sqrt[2] Cos[2 $CellContext`\[Phi]] Cos[$CellContext`\[Theta]] 
+        Sin[$CellContext`\[Theta]]^2; $CellContext`AOFtn[3, "lc", 5, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := -(Cos[3 $CellContext`\[Phi]] 
+         Sin[$CellContext`\[Theta]]^3); $CellContext`AOFtn[3, "lc", 6, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := 
+       Sin[3 $CellContext`\[Phi]] 
+        Sin[$CellContext`\[Theta]]^3; $CellContext`LCNumber[
+         Pattern[$CellContext`ml, 
+          Blank[]], 
+         Pattern[$CellContext`LCSign, 
+          Blank[]]] := Which[$CellContext`ml == 0, 0, 
+         And[$CellContext`ml == 1, $CellContext`LCSign == 2], 1, 
+         And[$CellContext`ml == 1, $CellContext`LCSign == 1], 2, 
+         And[$CellContext`ml == 2, $CellContext`LCSign == 2], 3, 
+         And[$CellContext`ml == 2, $CellContext`LCSign == 1], 4, 
+         And[$CellContext`ml == 3, $CellContext`LCSign == 2], 5, 
+         And[$CellContext`ml == 3, $CellContext`LCSign == 1], 
+         6]; $CellContext`LCSymbol[
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCn, 
+          Blank[]]] := Which[
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 0], 
+         Style["z", Italic]^3, 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 1], 
+         Row[{
+           Style["x", Italic], Style["z", Italic]^2}], 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 2], 
+         Row[{
+           Style["y", Italic], Style["z", Italic]^2}], 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 3], 
+         Row[{
+           Style["x", Italic], 
+           Style["y", Italic], 
+           Style["z", Italic]}], 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 4], 
+         Row[{Style["x", Italic]^2, 
+           Style["z", Italic], " - ", Style["y", Italic]^2, 
+           Style["z", Italic]}], 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 5], 
+         Row[{Style["x", Italic]^3, " - ", 
+           Style["x", Italic], Style["y", Italic]^2}], 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 6], 
+         Row[{Style["x", Italic]^2, 
+           Style["y", Italic], " - ", 
+           Style["y", Italic]^3}]]; $CellContext`ComplexAOSymbol[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`m\[ScriptL], 
+          Blank[]]] := Row[{$CellContext`n, 
+          Subscript[
+           Style["f", Italic], 
+           Row[{
+             Which[
+             Sign[$CellContext`m\[ScriptL]] == -1, "-", 
+              Sign[$CellContext`m\[ScriptL]] == Plus[1], "+", 
+              Sign[$CellContext`m\[ScriptL]] == 0, ""], 
+             Abs[$CellContext`m\[ScriptL]]}]]}]; $CellContext`RealAOSymbol[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCn, 
+          Blank[]]] := Row[{$CellContext`n, 
+          Subscript[
+           Style["f", Italic], 
+           $CellContext`LCSymbol[$CellContext`\[ScriptL], 
+$CellContext`LCn]]}]; $CellContext`FourColorFunction[
+         Pattern[$CellContext`t, 
+          Blank[]], 
+         Pattern[$CellContext`p, 
+          Blank[]], 
+         Pattern[$CellContext`l, 
+          Blank[]], 
+         Pattern[$CellContext`ml, 
+          
+          Blank[]]] := ($CellContext`theta = $CellContext`t; $CellContext`phi = 
+$CellContext`p; $CellContext`ftnvalue = $CellContext`AOFtn[$CellContext`l, 
+           "ml", $CellContext`ml, $CellContext`theta, $CellContext`phi]; 
+$CellContext`realpos = If[Re[$CellContext`ftnvalue] > 0, 
+           Re[$CellContext`ftnvalue], 0]; $CellContext`realneg = 
+         If[-Re[$CellContext`ftnvalue] > 0, -Re[$CellContext`ftnvalue], 
+           0]; $CellContext`imagpos = If[Im[$CellContext`ftnvalue] > 0, 
+           Im[$CellContext`ftnvalue], 0]; $CellContext`imagneg = 
+         If[-Im[$CellContext`ftnvalue] > 0, -Im[$CellContext`ftnvalue], 
+           0]; $CellContext`realposcolor = 
+         RGBColor[
+          1 - $CellContext`realpos, 1 - $CellContext`realpos, 
+           1]; $CellContext`realnegcolor = 
+         RGBColor[
+          1, 1 - $CellContext`realneg, 
+           1 - $CellContext`realneg]; $CellContext`imagposcolor = 
+         RGBColor[
+          1 - $CellContext`imagpos, 1, 
+           1 - $CellContext`imagpos]; $CellContext`imagnegcolor = 
+         RGBColor[
+          1 - 0.4 $CellContext`imagneg, 1 - 0.6 $CellContext`imagneg, 1 - 
+           0.8 $CellContext`imagneg]; If[$CellContext`ml == 0, 
+          Which[$CellContext`realpos != 0, 
+           RGBColor[0, 0, 1], $CellContext`realneg != 0, 
+           RGBColor[1, 0, 0]], 
+          Darker[
+           Which[
+            And[$CellContext`realpos != 0, $CellContext`imagpos != 0], 
+            Blend[{$CellContext`realposcolor, $CellContext`imagposcolor}], 
+            And[$CellContext`realpos != 0, $CellContext`imagneg != 0], 
+            Blend[{$CellContext`realposcolor, $CellContext`imagnegcolor}], 
+            And[$CellContext`realneg != 0, $CellContext`imagpos != 0], 
+            Blend[{$CellContext`realnegcolor, $CellContext`imagposcolor}], 
+            And[$CellContext`realneg != 0, $CellContext`imagneg != 0], 
+            
+            Blend[{$CellContext`realnegcolor, $CellContext`imagnegcolor}], 
+$CellContext`realpos != 0, $CellContext`realposcolor, $CellContext`realneg != 
+            0, $CellContext`realnegcolor, $CellContext`imagpos != 
+            0, $CellContext`imagposcolor, $CellContext`imagneg != 
+            0, $CellContext`imagnegcolor, True, White], 
+           0.1]]); $CellContext`IntermedFtn[
+         Pattern[$CellContext`l, 
+          Blank[]], 
+         Pattern[$CellContext`ml, 
+          Blank[]], 
+         Pattern[$CellContext`t, 
+          Blank[]], 
+         Pattern[$CellContext`p, 
+          Blank[]]] := Module[{}, 
+         $CellContext`FourColorFunction[$CellContext`t, $CellContext`p, 
+$CellContext`l, $CellContext`ml]]; $CellContext`AOplot[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`l, 
+          Blank[]], "ml", 
+         Pattern[$CellContext`ml, 
+          Blank[]]] := 
+       Module[{$CellContext`ColoredPlot, $CellContext`intl, 
+$CellContext`intml}, $CellContext`intl = $CellContext`l; $CellContext`intml = 
+$CellContext`ml; $CellContext`ColoredPlot = SphericalPlot3D[
+            Abs[
+             $CellContext`AOFtn[$CellContext`l, 
+              "ml", $CellContext`ml, $CellContext`\[Theta], $CellContext`
+\[Phi]]], {$CellContext`\[Theta], 0, Pi}, {$CellContext`\[Phi], 0, 2 Pi}, 
+            ColorFunction -> 
+            Function[{$CellContext`x, $CellContext`y, $CellContext`z, 
+$CellContext`t, $CellContext`p, $CellContext`r}, 
+              $CellContext`IntermedFtn[$CellContext`l, $CellContext`ml, 
+$CellContext`t, $CellContext`p]], ColorFunctionScaling -> False, 
+            PlotRange -> {{-1, 1}, {-1, 1}, {-1, 1}}, Ticks -> None, 
+            AxesLabel -> {$CellContext`x, $CellContext`y, $CellContext`z}, 
+            PlotLabel -> $CellContext`ComplexAOSymbol[$CellContext`n, 
+$CellContext`l, $CellContext`ml], Mesh -> False, BoxRatios -> {1, 1, 1}, 
+            PerformanceGoal -> "Quality"]; 
+         Show[$CellContext`ColoredPlot]]; $CellContext`AOplot[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`l, 
+          Blank[]], "lc", 
+         Pattern[$CellContext`LCn, 
+          Blank[]]] := 
+       Module[{$CellContext`RePosplot, $CellContext`ReNegplot, 
+$CellContext`ImPosplot, $CellContext`ImNegplot}, $CellContext`RePosplot = 
+          SphericalPlot3D[
+            Evaluate[
+             If[Re[
+                $CellContext`AOFtn[$CellContext`l, 
+                 "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]] > 0, 
+              Re[
+               $CellContext`AOFtn[$CellContext`l, 
+                "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]], 0]], {$CellContext`\[Theta], 0, Pi}, {$CellContext`\[Phi], 0, 2 Pi},
+             PlotStyle -> Blue, PlotRange -> 1, Ticks -> None, 
+            AxesLabel -> {$CellContext`x, $CellContext`y, $CellContext`z}, 
+            PlotLabel -> $CellContext`RealAOSymbol[$CellContext`n, 
+$CellContext`l, $CellContext`LCn], Mesh -> False, BoxRatios -> {1, 1, 1}, 
+            PerformanceGoal -> "Quality"]; $CellContext`ReNegplot = 
+          SphericalPlot3D[
+            Evaluate[
+             If[-Re[
+                 $CellContext`AOFtn[$CellContext`l, 
+                  "lc", $CellContext`LCn, $CellContext`\[Theta], 
+$CellContext`\[Phi]]] > 0, -Re[
+                $CellContext`AOFtn[$CellContext`l, 
+                 "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]], 0]], {$CellContext`\[Theta], 0, Pi}, {$CellContext`\[Phi], 0, 2 Pi},
+             PlotStyle -> Red, Mesh -> False, PerformanceGoal -> 
+            "Quality"]; $CellContext`ImPosplot = SphericalPlot3D[
+            Evaluate[
+             If[Im[
+                $CellContext`AOFtn[$CellContext`l, 
+                 "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]] > 0, 
+              Im[
+               $CellContext`AOFtn[$CellContext`l, 
+                "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]], 0]], {$CellContext`\[Theta], 0, Pi}, {$CellContext`\[Phi], 0, 2 Pi},
+             PlotStyle -> Green, Mesh -> False, MaxRecursion -> 0, 
+            PerformanceGoal -> "Quality"]; $CellContext`ImNegplot = 
+          SphericalPlot3D[
+            Evaluate[
+             If[-Im[
+                 $CellContext`AOFtn[$CellContext`l, 
+                  "lc", $CellContext`LCn, $CellContext`\[Theta], 
+$CellContext`\[Phi]]] > 0, -Im[
+                $CellContext`AOFtn[$CellContext`l, 
+                 "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]], 0]], {$CellContext`\[Theta], 0, Pi}, {$CellContext`\[Phi], 0, 2 Pi},
+             PlotStyle -> Brown, Mesh -> False, MaxRecursion -> 0, 
+            PerformanceGoal -> "Quality"]; 
+         Show[$CellContext`RePosplot, $CellContext`ReNegplot, 
+$CellContext`ImPosplot, $CellContext`ImNegplot]]; $CellContext`Picture[
+        4, 3, "ml", 
+         Pattern[$CellContext`ml, 
+          Blank[]]] := $CellContext`AOplot[
+        4, 3, "ml", $CellContext`ml]; $CellContext`Picture[4, 3, "lc", 
+         Pattern[$CellContext`LCn, 
+          Blank[]]] := $CellContext`AOplot[
+        4, 3, "lc", $CellContext`LCn]; $CellContext`LCPictureRow[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`Absm\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCSign, 
+          Blank[]]] := {
+         Show[
+          $CellContext`Picture[$CellContext`n, $CellContext`\[ScriptL], "ml", 
+           Plus[$CellContext`Absm\[ScriptL]]]], SpanFromLeft, SpanFromLeft, 
+         SpanFromLeft, SpanFromLeft, 
+         Show[
+          Graphics[
+           Text[
+            If[$CellContext`LCSign == 1, "+", "-"]]]], 
+         Show[
+          $CellContext`Picture[$CellContext`n, $CellContext`\[ScriptL], 
+           "ml", -$CellContext`Absm\[ScriptL]]], SpanFromLeft, SpanFromLeft, 
+         SpanFromLeft, SpanFromLeft, 
+         Show[
+          Graphics[
+           Text[" = "]]], 
+         Show[
+          $CellContext`Picture[$CellContext`n, $CellContext`\[ScriptL], "lc", 
+           $CellContext`LCNumber[$CellContext`Absm\[ScriptL], 
+$CellContext`LCSign]]], SpanFromLeft, SpanFromLeft, SpanFromLeft, 
+         SpanFromLeft}; $CellContext`LCSpanRow = {
+        SpanFromAbove, SpanFromBoth, SpanFromBoth, SpanFromBoth, SpanFromBoth,
+          SpanFromAbove, SpanFromAbove, SpanFromBoth, SpanFromBoth, 
+         SpanFromBoth, SpanFromBoth, SpanFromAbove, SpanFromAbove, 
+         SpanFromBoth, SpanFromBoth, SpanFromBoth, 
+         SpanFromBoth}; $CellContext`NonLCPictureRow[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`Absm\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCSign, 
+          Blank[]]] := {
+         Show[
+          $CellContext`Picture[$CellContext`n, $CellContext`\[ScriptL], "ml", 
+           Plus[$CellContext`Absm\[ScriptL]]]], SpanFromLeft, SpanFromLeft, 
+         SpanFromLeft, SpanFromLeft, 
+         Show[
+          Graphics[
+           Text[" = ", {2, 2}]]], 
+         Show[
+          $CellContext`Picture[$CellContext`n, $CellContext`\[ScriptL], "lc", 
+           $CellContext`LCNumber[$CellContext`Absm\[ScriptL], 
+$CellContext`LCSign]]], SpanFromLeft, SpanFromLeft, SpanFromLeft, 
+         SpanFromLeft}; $CellContext`NonLCSpanRow = {
+        SpanFromAbove, SpanFromBoth, SpanFromBoth, SpanFromBoth, SpanFromBoth,
+          SpanFromAbove, SpanFromAbove, SpanFromBoth, SpanFromBoth, 
+         SpanFromBoth, SpanFromBoth}; $CellContext`LCSymbol[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`Absm\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCSign, 
+          Blank[]]] := Row[{
+          Part[$CellContext`LCStringConstants, $CellContext`\[ScriptL], 
+           $CellContext`LCNumber[$CellContext`Absm\[ScriptL], 
+$CellContext`LCSign]], "(", 
+          $CellContext`ComplexAOSymbol[$CellContext`n, 
+$CellContext`\[ScriptL], 
+           Plus[$CellContext`Absm\[ScriptL]]], 
+          If[$CellContext`LCSign == 1, "+", "-"], 
+          $CellContext`ComplexAOSymbol[$CellContext`n, 
+$CellContext`\[ScriptL], -$CellContext`Absm\[ScriptL]], ")", " = ", 
+          $CellContext`RealAOSymbol[$CellContext`n, $CellContext`\[ScriptL], 
+           $CellContext`LCNumber[$CellContext`Absm\[ScriptL], 
+$CellContext`LCSign]]}]; $CellContext`NonLCSymbol[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`Absm\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCSign, 
+          Blank[]]] := Row[{
+          $CellContext`ComplexAOSymbol[$CellContext`n, 
+$CellContext`\[ScriptL], 
+           Plus[$CellContext`Absm\[ScriptL]]], " = ", 
+          $CellContext`RealAOSymbol[$CellContext`n, $CellContext`\[ScriptL], 
+           $CellContext`LCNumber[$CellContext`Absm\[ScriptL], 
+$CellContext`LCSign]]}]; $CellContext`LCStringConstants = {{1, 
+          Style["i", Italic]}, {1, 
+          Style["i", Italic], 
+          Style["i", Italic], 1}, {1, 
+          Style["i", Italic], 
+          Style["i", Italic], 1, 1, 
+          Style["i", Italic]}}; Null); Typeset`initDone$$ = True),
+    SynchronousInitialization->False,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->385439233]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "SnapshotsSection"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`Absm\[ScriptL]$$ = 
+    3, $CellContext`LCSign$$ = 1, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`Absm\[ScriptL]$$], 3, 
+       "absolute value of \!\(\*SubscriptBox[\(m\), \(\[ScriptL]\)]\), 
+|\!\(\*SubscriptBox[\(m\), \(\[ScriptL]\)]\)|:"}, 0, 3, 1}, {{
+       Hold[$CellContext`LCSign$$], 1, "sign of linear combination:"}, {
+      1 -> "+", 2 -> "-"}}}, Typeset`size$$ = Automatic, Typeset`update$$ = 0,
+     Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`Absm\[ScriptL]$89685$$ = 
+    0, $CellContext`LCSign$89686$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`Absm\[ScriptL]$$ = 
+        3, $CellContext`LCSign$$ = 1}, "ControllerVariables" :> {
+        Hold[$CellContext`Absm\[ScriptL]$$, 
+$CellContext`Absm\[ScriptL]$89685$$, 0], 
+        Hold[$CellContext`LCSign$$, $CellContext`LCSign$89686$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> Grid[{{
+          Pane[
+           Grid[{{
+              Text["color key"], SpanFromLeft}, {
+              Text[
+               Style["real and positive", Blue]], 
+              Text[
+               Style["imaginary and positive", Green]]}, {
+              Text[
+               Style["real and negative", Red]], 
+              Text[
+               Style["imaginary and negative", Brown]]}, {
+              Text["linear combination: "], 
+              Text[
+               Dynamic[
+                If[$CellContext`Absm\[ScriptL]$$ > 0, 
+                 $CellContext`LCSymbol[
+                 4, 3, $CellContext`Absm\[ScriptL]$$, $CellContext`LCSign$$], 
+                 $CellContext`NonLCSymbol[
+                 4, 3, $CellContext`Absm\[ScriptL]$$, 
+$CellContext`LCSign$$]]]]}}], ImageSize -> {600, 100}]}, {
+          GraphicsGrid[
+           If[$CellContext`Absm\[ScriptL]$$ > 0, {
+             $CellContext`LCPictureRow[
+             4, 3, $CellContext`Absm\[ScriptL]$$, $CellContext`LCSign$$], 
+$CellContext`LCSpanRow, $CellContext`LCSpanRow, $CellContext`LCSpanRow, 
+$CellContext`LCSpanRow}, {
+             $CellContext`NonLCPictureRow[
+             4, 3, $CellContext`Absm\[ScriptL]$$, $CellContext`LCSign$$], 
+$CellContext`NonLCSpanRow, $CellContext`NonLCSpanRow}], Frame -> True, 
+           ImageSize -> {600, 250}]}}], 
+      "Specifications" :> {{{$CellContext`Absm\[ScriptL]$$, 3, 
+          "absolute value of \!\(\*SubscriptBox[\(m\), \(\[ScriptL]\)]\), |\!
+\(\*SubscriptBox[\(m\), \(\[ScriptL]\)]\)|:"}, 0, 3, 1, ControlType -> 
+         SetterBar}, {{$CellContext`LCSign$$, 1, 
+          "sign of linear combination:"}, {1 -> "+", 2 -> "-"}}}, 
+      "Options" :> {
+       TrackedSymbols :> {$CellContext`Absm\[ScriptL]$$, 
+$CellContext`LCSign$$}, SynchronousInitialization -> False}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{649., {232., 237.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>(($CellContext`AOFtn[3, "ml", -3, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := 
+       Cos[3 $CellContext`\[Phi]] Sin[$CellContext`\[Theta]]^3 - I 
+        Sin[3 $CellContext`\[Phi]] 
+        Sin[$CellContext`\[Theta]]^3; $CellContext`AOFtn[3, "ml", -2, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := 
+       2 Sqrt[2] Cos[2 $CellContext`\[Phi]] Cos[$CellContext`\[Theta]] 
+         Sin[$CellContext`\[Theta]]^2 - (2 I) Sqrt[2] 
+        Cos[$CellContext`\[Theta]] Sin[2 $CellContext`\[Phi]] 
+        Sin[$CellContext`\[Theta]]^2; $CellContext`AOFtn[3, "ml", -1, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := ((-8) Cos[$CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]])/
+         11 + (40 Cos[$CellContext`\[Phi]] Cos[$CellContext`\[Theta]]^2 
+          Sin[$CellContext`\[Theta]])/11 + 
+        I ((8 Sin[$CellContext`\[Phi]] Sin[$CellContext`\[Theta]])/11 - (40 
+           Cos[$CellContext`\[Theta]]^2 Sin[$CellContext`\[Phi]] 
+           Sin[$CellContext`\[Theta]])/11); $CellContext`AOFtn[3, "ml", 0, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := ((-3) Cos[$CellContext`\[Theta]])/
+         2 + (5 Cos[$CellContext`\[Theta]]^3)/2; $CellContext`AOFtn[
+        3, "ml", 1, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := (8 Cos[$CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]])/11 - (40 Cos[$CellContext`\[Phi]] 
+         Cos[$CellContext`\[Theta]]^2 Sin[$CellContext`\[Theta]])/11 + 
+        I ((8 Sin[$CellContext`\[Phi]] Sin[$CellContext`\[Theta]])/11 - (40 
+           Cos[$CellContext`\[Theta]]^2 Sin[$CellContext`\[Phi]] 
+           Sin[$CellContext`\[Theta]])/11); $CellContext`AOFtn[3, "ml", 2, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := 
+       2 Sqrt[2] Cos[2 $CellContext`\[Phi]] Cos[$CellContext`\[Theta]] 
+         Sin[$CellContext`\[Theta]]^2 + (2 I) Sqrt[2] 
+         Cos[$CellContext`\[Theta]] Sin[2 $CellContext`\[Phi]] 
+         Sin[$CellContext`\[Theta]]^2; $CellContext`AOFtn[3, "ml", 3, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := -(Cos[3 $CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]]^3) - I Sin[3 $CellContext`\[Phi]] 
+        Sin[$CellContext`\[Theta]]^3; $CellContext`AOFtn[3, "lc", 0, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := ((-3) Cos[$CellContext`\[Theta]])/
+         2 + (5 Cos[$CellContext`\[Theta]]^3)/2; $CellContext`AOFtn[
+        3, "lc", 1, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := (8 Cos[$CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]])/11 - (40 Cos[$CellContext`\[Phi]] 
+         Cos[$CellContext`\[Theta]]^2 Sin[$CellContext`\[Theta]])/
+        11; $CellContext`AOFtn[3, "lc", 2, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := ((-8) Sin[$CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]])/
+         11 + (40 Cos[$CellContext`\[Theta]]^2 Sin[$CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]])/11; $CellContext`AOFtn[3, "lc", 3, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := (-2) Sqrt[2] Cos[$CellContext`\[Theta]] 
+        Sin[2 $CellContext`\[Phi]] 
+        Sin[$CellContext`\[Theta]]^2; $CellContext`AOFtn[3, "lc", 4, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := 
+       2 Sqrt[2] Cos[2 $CellContext`\[Phi]] Cos[$CellContext`\[Theta]] 
+        Sin[$CellContext`\[Theta]]^2; $CellContext`AOFtn[3, "lc", 5, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := -(Cos[3 $CellContext`\[Phi]] 
+         Sin[$CellContext`\[Theta]]^3); $CellContext`AOFtn[3, "lc", 6, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := 
+       Sin[3 $CellContext`\[Phi]] 
+        Sin[$CellContext`\[Theta]]^3; $CellContext`LCNumber[
+         Pattern[$CellContext`ml, 
+          Blank[]], 
+         Pattern[$CellContext`LCSign, 
+          Blank[]]] := Which[$CellContext`ml == 0, 0, 
+         And[$CellContext`ml == 1, $CellContext`LCSign == 2], 1, 
+         And[$CellContext`ml == 1, $CellContext`LCSign == 1], 2, 
+         And[$CellContext`ml == 2, $CellContext`LCSign == 2], 3, 
+         And[$CellContext`ml == 2, $CellContext`LCSign == 1], 4, 
+         And[$CellContext`ml == 3, $CellContext`LCSign == 2], 5, 
+         And[$CellContext`ml == 3, $CellContext`LCSign == 1], 
+         6]; $CellContext`LCSymbol[
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCn, 
+          Blank[]]] := Which[
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 0], 
+         Style["z", Italic]^3, 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 1], 
+         Row[{
+           Style["x", Italic], Style["z", Italic]^2}], 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 2], 
+         Row[{
+           Style["y", Italic], Style["z", Italic]^2}], 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 3], 
+         Row[{
+           Style["x", Italic], 
+           Style["y", Italic], 
+           Style["z", Italic]}], 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 4], 
+         Row[{Style["x", Italic]^2, 
+           Style["z", Italic], " - ", Style["y", Italic]^2, 
+           Style["z", Italic]}], 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 5], 
+         Row[{Style["x", Italic]^3, " - ", 
+           Style["x", Italic], Style["y", Italic]^2}], 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 6], 
+         Row[{Style["x", Italic]^2, 
+           Style["y", Italic], " - ", 
+           Style["y", Italic]^3}]]; $CellContext`ComplexAOSymbol[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`m\[ScriptL], 
+          Blank[]]] := Row[{$CellContext`n, 
+          Subscript[
+           Style["f", Italic], 
+           Row[{
+             Which[
+             Sign[$CellContext`m\[ScriptL]] == -1, "-", 
+              Sign[$CellContext`m\[ScriptL]] == Plus[1], "+", 
+              Sign[$CellContext`m\[ScriptL]] == 0, ""], 
+             Abs[$CellContext`m\[ScriptL]]}]]}]; $CellContext`RealAOSymbol[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCn, 
+          Blank[]]] := Row[{$CellContext`n, 
+          Subscript[
+           Style["f", Italic], 
+           $CellContext`LCSymbol[$CellContext`\[ScriptL], 
+$CellContext`LCn]]}]; $CellContext`FourColorFunction[
+         Pattern[$CellContext`t, 
+          Blank[]], 
+         Pattern[$CellContext`p, 
+          Blank[]], 
+         Pattern[$CellContext`l, 
+          Blank[]], 
+         Pattern[$CellContext`ml, 
+          
+          Blank[]]] := ($CellContext`theta = $CellContext`t; $CellContext`phi = 
+$CellContext`p; $CellContext`ftnvalue = $CellContext`AOFtn[$CellContext`l, 
+           "ml", $CellContext`ml, $CellContext`theta, $CellContext`phi]; 
+$CellContext`realpos = If[Re[$CellContext`ftnvalue] > 0, 
+           Re[$CellContext`ftnvalue], 0]; $CellContext`realneg = 
+         If[-Re[$CellContext`ftnvalue] > 0, -Re[$CellContext`ftnvalue], 
+           0]; $CellContext`imagpos = If[Im[$CellContext`ftnvalue] > 0, 
+           Im[$CellContext`ftnvalue], 0]; $CellContext`imagneg = 
+         If[-Im[$CellContext`ftnvalue] > 0, -Im[$CellContext`ftnvalue], 
+           0]; $CellContext`realposcolor = 
+         RGBColor[
+          1 - $CellContext`realpos, 1 - $CellContext`realpos, 
+           1]; $CellContext`realnegcolor = 
+         RGBColor[
+          1, 1 - $CellContext`realneg, 
+           1 - $CellContext`realneg]; $CellContext`imagposcolor = 
+         RGBColor[
+          1 - $CellContext`imagpos, 1, 
+           1 - $CellContext`imagpos]; $CellContext`imagnegcolor = 
+         RGBColor[
+          1 - 0.4 $CellContext`imagneg, 1 - 0.6 $CellContext`imagneg, 1 - 
+           0.8 $CellContext`imagneg]; If[$CellContext`ml == 0, 
+          Which[$CellContext`realpos != 0, 
+           RGBColor[0, 0, 1], $CellContext`realneg != 0, 
+           RGBColor[1, 0, 0]], 
+          Darker[
+           Which[
+            And[$CellContext`realpos != 0, $CellContext`imagpos != 0], 
+            Blend[{$CellContext`realposcolor, $CellContext`imagposcolor}], 
+            And[$CellContext`realpos != 0, $CellContext`imagneg != 0], 
+            Blend[{$CellContext`realposcolor, $CellContext`imagnegcolor}], 
+            And[$CellContext`realneg != 0, $CellContext`imagpos != 0], 
+            Blend[{$CellContext`realnegcolor, $CellContext`imagposcolor}], 
+            And[$CellContext`realneg != 0, $CellContext`imagneg != 0], 
+            
+            Blend[{$CellContext`realnegcolor, $CellContext`imagnegcolor}], 
+$CellContext`realpos != 0, $CellContext`realposcolor, $CellContext`realneg != 
+            0, $CellContext`realnegcolor, $CellContext`imagpos != 
+            0, $CellContext`imagposcolor, $CellContext`imagneg != 
+            0, $CellContext`imagnegcolor, True, White], 
+           0.1]]); $CellContext`IntermedFtn[
+         Pattern[$CellContext`l, 
+          Blank[]], 
+         Pattern[$CellContext`ml, 
+          Blank[]], 
+         Pattern[$CellContext`t, 
+          Blank[]], 
+         Pattern[$CellContext`p, 
+          Blank[]]] := Module[{}, 
+         $CellContext`FourColorFunction[$CellContext`t, $CellContext`p, 
+$CellContext`l, $CellContext`ml]]; $CellContext`AOplot[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`l, 
+          Blank[]], "ml", 
+         Pattern[$CellContext`ml, 
+          Blank[]]] := 
+       Module[{$CellContext`ColoredPlot, $CellContext`intl, 
+$CellContext`intml}, $CellContext`intl = $CellContext`l; $CellContext`intml = 
+$CellContext`ml; $CellContext`ColoredPlot = SphericalPlot3D[
+            Abs[
+             $CellContext`AOFtn[$CellContext`l, 
+              "ml", $CellContext`ml, $CellContext`\[Theta], $CellContext`
+\[Phi]]], {$CellContext`\[Theta], 0, Pi}, {$CellContext`\[Phi], 0, 2 Pi}, 
+            ColorFunction -> 
+            Function[{$CellContext`x, $CellContext`y, $CellContext`z, 
+$CellContext`t, $CellContext`p, $CellContext`r}, 
+              $CellContext`IntermedFtn[$CellContext`l, $CellContext`ml, 
+$CellContext`t, $CellContext`p]], ColorFunctionScaling -> False, 
+            PlotRange -> {{-1, 1}, {-1, 1}, {-1, 1}}, Ticks -> None, 
+            AxesLabel -> {$CellContext`x, $CellContext`y, $CellContext`z}, 
+            PlotLabel -> $CellContext`ComplexAOSymbol[$CellContext`n, 
+$CellContext`l, $CellContext`ml], Mesh -> False, BoxRatios -> {1, 1, 1}, 
+            PerformanceGoal -> "Quality"]; 
+         Show[$CellContext`ColoredPlot]]; $CellContext`AOplot[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`l, 
+          Blank[]], "lc", 
+         Pattern[$CellContext`LCn, 
+          Blank[]]] := 
+       Module[{$CellContext`RePosplot, $CellContext`ReNegplot, 
+$CellContext`ImPosplot, $CellContext`ImNegplot}, $CellContext`RePosplot = 
+          SphericalPlot3D[
+            Evaluate[
+             If[Re[
+                $CellContext`AOFtn[$CellContext`l, 
+                 "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]] > 0, 
+              Re[
+               $CellContext`AOFtn[$CellContext`l, 
+                "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]], 0]], {$CellContext`\[Theta], 0, Pi}, {$CellContext`\[Phi], 0, 2 Pi},
+             PlotStyle -> Blue, PlotRange -> 1, Ticks -> None, 
+            AxesLabel -> {$CellContext`x, $CellContext`y, $CellContext`z}, 
+            PlotLabel -> $CellContext`RealAOSymbol[$CellContext`n, 
+$CellContext`l, $CellContext`LCn], Mesh -> False, BoxRatios -> {1, 1, 1}, 
+            PerformanceGoal -> "Quality"]; $CellContext`ReNegplot = 
+          SphericalPlot3D[
+            Evaluate[
+             If[-Re[
+                 $CellContext`AOFtn[$CellContext`l, 
+                  "lc", $CellContext`LCn, $CellContext`\[Theta], 
+$CellContext`\[Phi]]] > 0, -Re[
+                $CellContext`AOFtn[$CellContext`l, 
+                 "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]], 0]], {$CellContext`\[Theta], 0, Pi}, {$CellContext`\[Phi], 0, 2 Pi},
+             PlotStyle -> Red, Mesh -> False, PerformanceGoal -> 
+            "Quality"]; $CellContext`ImPosplot = SphericalPlot3D[
+            Evaluate[
+             If[Im[
+                $CellContext`AOFtn[$CellContext`l, 
+                 "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]] > 0, 
+              Im[
+               $CellContext`AOFtn[$CellContext`l, 
+                "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]], 0]], {$CellContext`\[Theta], 0, Pi}, {$CellContext`\[Phi], 0, 2 Pi},
+             PlotStyle -> Green, Mesh -> False, MaxRecursion -> 0, 
+            PerformanceGoal -> "Quality"]; $CellContext`ImNegplot = 
+          SphericalPlot3D[
+            Evaluate[
+             If[-Im[
+                 $CellContext`AOFtn[$CellContext`l, 
+                  "lc", $CellContext`LCn, $CellContext`\[Theta], 
+$CellContext`\[Phi]]] > 0, -Im[
+                $CellContext`AOFtn[$CellContext`l, 
+                 "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]], 0]], {$CellContext`\[Theta], 0, Pi}, {$CellContext`\[Phi], 0, 2 Pi},
+             PlotStyle -> Brown, Mesh -> False, MaxRecursion -> 0, 
+            PerformanceGoal -> "Quality"]; 
+         Show[$CellContext`RePosplot, $CellContext`ReNegplot, 
+$CellContext`ImPosplot, $CellContext`ImNegplot]]; $CellContext`Picture[
+        4, 3, "ml", 
+         Pattern[$CellContext`ml, 
+          Blank[]]] := $CellContext`AOplot[
+        4, 3, "ml", $CellContext`ml]; $CellContext`Picture[4, 3, "lc", 
+         Pattern[$CellContext`LCn, 
+          Blank[]]] := $CellContext`AOplot[
+        4, 3, "lc", $CellContext`LCn]; $CellContext`LCPictureRow[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`Absm\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCSign, 
+          Blank[]]] := {
+         Show[
+          $CellContext`Picture[$CellContext`n, $CellContext`\[ScriptL], "ml", 
+           Plus[$CellContext`Absm\[ScriptL]]]], SpanFromLeft, SpanFromLeft, 
+         SpanFromLeft, SpanFromLeft, 
+         Show[
+          Graphics[
+           Text[
+            If[$CellContext`LCSign == 1, "+", "-"]]]], 
+         Show[
+          $CellContext`Picture[$CellContext`n, $CellContext`\[ScriptL], 
+           "ml", -$CellContext`Absm\[ScriptL]]], SpanFromLeft, SpanFromLeft, 
+         SpanFromLeft, SpanFromLeft, 
+         Show[
+          Graphics[
+           Text[" = "]]], 
+         Show[
+          $CellContext`Picture[$CellContext`n, $CellContext`\[ScriptL], "lc", 
+           $CellContext`LCNumber[$CellContext`Absm\[ScriptL], 
+$CellContext`LCSign]]], SpanFromLeft, SpanFromLeft, SpanFromLeft, 
+         SpanFromLeft}; $CellContext`LCSpanRow = {
+        SpanFromAbove, SpanFromBoth, SpanFromBoth, SpanFromBoth, SpanFromBoth,
+          SpanFromAbove, SpanFromAbove, SpanFromBoth, SpanFromBoth, 
+         SpanFromBoth, SpanFromBoth, SpanFromAbove, SpanFromAbove, 
+         SpanFromBoth, SpanFromBoth, SpanFromBoth, 
+         SpanFromBoth}; $CellContext`NonLCPictureRow[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`Absm\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCSign, 
+          Blank[]]] := {
+         Show[
+          $CellContext`Picture[$CellContext`n, $CellContext`\[ScriptL], "ml", 
+           Plus[$CellContext`Absm\[ScriptL]]]], SpanFromLeft, SpanFromLeft, 
+         SpanFromLeft, SpanFromLeft, 
+         Show[
+          Graphics[
+           Text[" = ", {2, 2}]]], 
+         Show[
+          $CellContext`Picture[$CellContext`n, $CellContext`\[ScriptL], "lc", 
+           $CellContext`LCNumber[$CellContext`Absm\[ScriptL], 
+$CellContext`LCSign]]], SpanFromLeft, SpanFromLeft, SpanFromLeft, 
+         SpanFromLeft}; $CellContext`NonLCSpanRow = {
+        SpanFromAbove, SpanFromBoth, SpanFromBoth, SpanFromBoth, SpanFromBoth,
+          SpanFromAbove, SpanFromAbove, SpanFromBoth, SpanFromBoth, 
+         SpanFromBoth, SpanFromBoth}; $CellContext`LCSymbol[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`Absm\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCSign, 
+          Blank[]]] := Row[{
+          Part[$CellContext`LCStringConstants, $CellContext`\[ScriptL], 
+           $CellContext`LCNumber[$CellContext`Absm\[ScriptL], 
+$CellContext`LCSign]], "(", 
+          $CellContext`ComplexAOSymbol[$CellContext`n, 
+$CellContext`\[ScriptL], 
+           Plus[$CellContext`Absm\[ScriptL]]], 
+          If[$CellContext`LCSign == 1, "+", "-"], 
+          $CellContext`ComplexAOSymbol[$CellContext`n, 
+$CellContext`\[ScriptL], -$CellContext`Absm\[ScriptL]], ")", " = ", 
+          $CellContext`RealAOSymbol[$CellContext`n, $CellContext`\[ScriptL], 
+           $CellContext`LCNumber[$CellContext`Absm\[ScriptL], 
+$CellContext`LCSign]]}]; $CellContext`NonLCSymbol[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`Absm\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCSign, 
+          Blank[]]] := Row[{
+          $CellContext`ComplexAOSymbol[$CellContext`n, 
+$CellContext`\[ScriptL], 
+           Plus[$CellContext`Absm\[ScriptL]]], " = ", 
+          $CellContext`RealAOSymbol[$CellContext`n, $CellContext`\[ScriptL], 
+           $CellContext`LCNumber[$CellContext`Absm\[ScriptL], 
+$CellContext`LCSign]]}]; $CellContext`LCStringConstants = {{1, 
+          Style["i", Italic]}, {1, 
+          Style["i", Italic], 
+          Style["i", Italic], 1}, {1, 
+          Style["i", Italic], 
+          Style["i", Italic], 1, 1, 
+          Style["i", Italic]}}; Null); Typeset`initDone$$ = True),
+    SynchronousInitialization->False,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->150429739],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`Absm\[ScriptL]$$ = 
+    2, $CellContext`LCSign$$ = 1, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`Absm\[ScriptL]$$], 2, 
+       "absolute value of \!\(\*SubscriptBox[\(m\), \(\[ScriptL]\)]\), 
+|\!\(\*SubscriptBox[\(m\), \(\[ScriptL]\)]\)|:"}, 0, 3, 1}, {{
+       Hold[$CellContext`LCSign$$], 1, "sign of linear combination:"}, {
+      1 -> "+", 2 -> "-"}}}, Typeset`size$$ = Automatic, Typeset`update$$ = 0,
+     Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`Absm\[ScriptL]$89740$$ = 
+    0, $CellContext`LCSign$89741$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`Absm\[ScriptL]$$ = 
+        2, $CellContext`LCSign$$ = 1}, "ControllerVariables" :> {
+        Hold[$CellContext`Absm\[ScriptL]$$, 
+$CellContext`Absm\[ScriptL]$89740$$, 0], 
+        Hold[$CellContext`LCSign$$, $CellContext`LCSign$89741$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> Grid[{{
+          Pane[
+           Grid[{{
+              Text["color key"], SpanFromLeft}, {
+              Text[
+               Style["real and positive", Blue]], 
+              Text[
+               Style["imaginary and positive", Green]]}, {
+              Text[
+               Style["real and negative", Red]], 
+              Text[
+               Style["imaginary and negative", Brown]]}, {
+              Text["linear combination: "], 
+              Text[
+               Dynamic[
+                If[$CellContext`Absm\[ScriptL]$$ > 0, 
+                 $CellContext`LCSymbol[
+                 4, 3, $CellContext`Absm\[ScriptL]$$, $CellContext`LCSign$$], 
+                 $CellContext`NonLCSymbol[
+                 4, 3, $CellContext`Absm\[ScriptL]$$, 
+$CellContext`LCSign$$]]]]}}], ImageSize -> {600, 100}]}, {
+          GraphicsGrid[
+           If[$CellContext`Absm\[ScriptL]$$ > 0, {
+             $CellContext`LCPictureRow[
+             4, 3, $CellContext`Absm\[ScriptL]$$, $CellContext`LCSign$$], 
+$CellContext`LCSpanRow, $CellContext`LCSpanRow, $CellContext`LCSpanRow, 
+$CellContext`LCSpanRow}, {
+             $CellContext`NonLCPictureRow[
+             4, 3, $CellContext`Absm\[ScriptL]$$, $CellContext`LCSign$$], 
+$CellContext`NonLCSpanRow, $CellContext`NonLCSpanRow}], Frame -> True, 
+           ImageSize -> {600, 250}]}}], 
+      "Specifications" :> {{{$CellContext`Absm\[ScriptL]$$, 2, 
+          "absolute value of \!\(\*SubscriptBox[\(m\), \(\[ScriptL]\)]\), |\!
+\(\*SubscriptBox[\(m\), \(\[ScriptL]\)]\)|:"}, 0, 3, 1, ControlType -> 
+         SetterBar}, {{$CellContext`LCSign$$, 1, 
+          "sign of linear combination:"}, {1 -> "+", 2 -> "-"}}}, 
+      "Options" :> {
+       TrackedSymbols :> {$CellContext`Absm\[ScriptL]$$, 
+$CellContext`LCSign$$}, SynchronousInitialization -> False}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{649., {232., 237.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>(($CellContext`AOFtn[3, "ml", -3, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := 
+       Cos[3 $CellContext`\[Phi]] Sin[$CellContext`\[Theta]]^3 - I 
+        Sin[3 $CellContext`\[Phi]] 
+        Sin[$CellContext`\[Theta]]^3; $CellContext`AOFtn[3, "ml", -2, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := 
+       2 Sqrt[2] Cos[2 $CellContext`\[Phi]] Cos[$CellContext`\[Theta]] 
+         Sin[$CellContext`\[Theta]]^2 - (2 I) Sqrt[2] 
+        Cos[$CellContext`\[Theta]] Sin[2 $CellContext`\[Phi]] 
+        Sin[$CellContext`\[Theta]]^2; $CellContext`AOFtn[3, "ml", -1, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := ((-8) Cos[$CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]])/
+         11 + (40 Cos[$CellContext`\[Phi]] Cos[$CellContext`\[Theta]]^2 
+          Sin[$CellContext`\[Theta]])/11 + 
+        I ((8 Sin[$CellContext`\[Phi]] Sin[$CellContext`\[Theta]])/11 - (40 
+           Cos[$CellContext`\[Theta]]^2 Sin[$CellContext`\[Phi]] 
+           Sin[$CellContext`\[Theta]])/11); $CellContext`AOFtn[3, "ml", 0, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := ((-3) Cos[$CellContext`\[Theta]])/
+         2 + (5 Cos[$CellContext`\[Theta]]^3)/2; $CellContext`AOFtn[
+        3, "ml", 1, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := (8 Cos[$CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]])/11 - (40 Cos[$CellContext`\[Phi]] 
+         Cos[$CellContext`\[Theta]]^2 Sin[$CellContext`\[Theta]])/11 + 
+        I ((8 Sin[$CellContext`\[Phi]] Sin[$CellContext`\[Theta]])/11 - (40 
+           Cos[$CellContext`\[Theta]]^2 Sin[$CellContext`\[Phi]] 
+           Sin[$CellContext`\[Theta]])/11); $CellContext`AOFtn[3, "ml", 2, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := 
+       2 Sqrt[2] Cos[2 $CellContext`\[Phi]] Cos[$CellContext`\[Theta]] 
+         Sin[$CellContext`\[Theta]]^2 + (2 I) Sqrt[2] 
+         Cos[$CellContext`\[Theta]] Sin[2 $CellContext`\[Phi]] 
+         Sin[$CellContext`\[Theta]]^2; $CellContext`AOFtn[3, "ml", 3, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := -(Cos[3 $CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]]^3) - I Sin[3 $CellContext`\[Phi]] 
+        Sin[$CellContext`\[Theta]]^3; $CellContext`AOFtn[3, "lc", 0, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := ((-3) Cos[$CellContext`\[Theta]])/
+         2 + (5 Cos[$CellContext`\[Theta]]^3)/2; $CellContext`AOFtn[
+        3, "lc", 1, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := (8 Cos[$CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]])/11 - (40 Cos[$CellContext`\[Phi]] 
+         Cos[$CellContext`\[Theta]]^2 Sin[$CellContext`\[Theta]])/
+        11; $CellContext`AOFtn[3, "lc", 2, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := ((-8) Sin[$CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]])/
+         11 + (40 Cos[$CellContext`\[Theta]]^2 Sin[$CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]])/11; $CellContext`AOFtn[3, "lc", 3, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := (-2) Sqrt[2] Cos[$CellContext`\[Theta]] 
+        Sin[2 $CellContext`\[Phi]] 
+        Sin[$CellContext`\[Theta]]^2; $CellContext`AOFtn[3, "lc", 4, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := 
+       2 Sqrt[2] Cos[2 $CellContext`\[Phi]] Cos[$CellContext`\[Theta]] 
+        Sin[$CellContext`\[Theta]]^2; $CellContext`AOFtn[3, "lc", 5, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := -(Cos[3 $CellContext`\[Phi]] 
+         Sin[$CellContext`\[Theta]]^3); $CellContext`AOFtn[3, "lc", 6, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := 
+       Sin[3 $CellContext`\[Phi]] 
+        Sin[$CellContext`\[Theta]]^3; $CellContext`LCNumber[
+         Pattern[$CellContext`ml, 
+          Blank[]], 
+         Pattern[$CellContext`LCSign, 
+          Blank[]]] := Which[$CellContext`ml == 0, 0, 
+         And[$CellContext`ml == 1, $CellContext`LCSign == 2], 1, 
+         And[$CellContext`ml == 1, $CellContext`LCSign == 1], 2, 
+         And[$CellContext`ml == 2, $CellContext`LCSign == 2], 3, 
+         And[$CellContext`ml == 2, $CellContext`LCSign == 1], 4, 
+         And[$CellContext`ml == 3, $CellContext`LCSign == 2], 5, 
+         And[$CellContext`ml == 3, $CellContext`LCSign == 1], 
+         6]; $CellContext`LCSymbol[
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCn, 
+          Blank[]]] := Which[
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 0], 
+         Style["z", Italic]^3, 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 1], 
+         Row[{
+           Style["x", Italic], Style["z", Italic]^2}], 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 2], 
+         Row[{
+           Style["y", Italic], Style["z", Italic]^2}], 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 3], 
+         Row[{
+           Style["x", Italic], 
+           Style["y", Italic], 
+           Style["z", Italic]}], 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 4], 
+         Row[{Style["x", Italic]^2, 
+           Style["z", Italic], " - ", Style["y", Italic]^2, 
+           Style["z", Italic]}], 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 5], 
+         Row[{Style["x", Italic]^3, " - ", 
+           Style["x", Italic], Style["y", Italic]^2}], 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 6], 
+         Row[{Style["x", Italic]^2, 
+           Style["y", Italic], " - ", 
+           Style["y", Italic]^3}]]; $CellContext`ComplexAOSymbol[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`m\[ScriptL], 
+          Blank[]]] := Row[{$CellContext`n, 
+          Subscript[
+           Style["f", Italic], 
+           Row[{
+             Which[
+             Sign[$CellContext`m\[ScriptL]] == -1, "-", 
+              Sign[$CellContext`m\[ScriptL]] == Plus[1], "+", 
+              Sign[$CellContext`m\[ScriptL]] == 0, ""], 
+             Abs[$CellContext`m\[ScriptL]]}]]}]; $CellContext`RealAOSymbol[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCn, 
+          Blank[]]] := Row[{$CellContext`n, 
+          Subscript[
+           Style["f", Italic], 
+           $CellContext`LCSymbol[$CellContext`\[ScriptL], 
+$CellContext`LCn]]}]; $CellContext`FourColorFunction[
+         Pattern[$CellContext`t, 
+          Blank[]], 
+         Pattern[$CellContext`p, 
+          Blank[]], 
+         Pattern[$CellContext`l, 
+          Blank[]], 
+         Pattern[$CellContext`ml, 
+          
+          Blank[]]] := ($CellContext`theta = $CellContext`t; $CellContext`phi = 
+$CellContext`p; $CellContext`ftnvalue = $CellContext`AOFtn[$CellContext`l, 
+           "ml", $CellContext`ml, $CellContext`theta, $CellContext`phi]; 
+$CellContext`realpos = If[Re[$CellContext`ftnvalue] > 0, 
+           Re[$CellContext`ftnvalue], 0]; $CellContext`realneg = 
+         If[-Re[$CellContext`ftnvalue] > 0, -Re[$CellContext`ftnvalue], 
+           0]; $CellContext`imagpos = If[Im[$CellContext`ftnvalue] > 0, 
+           Im[$CellContext`ftnvalue], 0]; $CellContext`imagneg = 
+         If[-Im[$CellContext`ftnvalue] > 0, -Im[$CellContext`ftnvalue], 
+           0]; $CellContext`realposcolor = 
+         RGBColor[
+          1 - $CellContext`realpos, 1 - $CellContext`realpos, 
+           1]; $CellContext`realnegcolor = 
+         RGBColor[
+          1, 1 - $CellContext`realneg, 
+           1 - $CellContext`realneg]; $CellContext`imagposcolor = 
+         RGBColor[
+          1 - $CellContext`imagpos, 1, 
+           1 - $CellContext`imagpos]; $CellContext`imagnegcolor = 
+         RGBColor[
+          1 - 0.4 $CellContext`imagneg, 1 - 0.6 $CellContext`imagneg, 1 - 
+           0.8 $CellContext`imagneg]; If[$CellContext`ml == 0, 
+          Which[$CellContext`realpos != 0, 
+           RGBColor[0, 0, 1], $CellContext`realneg != 0, 
+           RGBColor[1, 0, 0]], 
+          Darker[
+           Which[
+            And[$CellContext`realpos != 0, $CellContext`imagpos != 0], 
+            Blend[{$CellContext`realposcolor, $CellContext`imagposcolor}], 
+            And[$CellContext`realpos != 0, $CellContext`imagneg != 0], 
+            Blend[{$CellContext`realposcolor, $CellContext`imagnegcolor}], 
+            And[$CellContext`realneg != 0, $CellContext`imagpos != 0], 
+            Blend[{$CellContext`realnegcolor, $CellContext`imagposcolor}], 
+            And[$CellContext`realneg != 0, $CellContext`imagneg != 0], 
+            
+            Blend[{$CellContext`realnegcolor, $CellContext`imagnegcolor}], 
+$CellContext`realpos != 0, $CellContext`realposcolor, $CellContext`realneg != 
+            0, $CellContext`realnegcolor, $CellContext`imagpos != 
+            0, $CellContext`imagposcolor, $CellContext`imagneg != 
+            0, $CellContext`imagnegcolor, True, White], 
+           0.1]]); $CellContext`IntermedFtn[
+         Pattern[$CellContext`l, 
+          Blank[]], 
+         Pattern[$CellContext`ml, 
+          Blank[]], 
+         Pattern[$CellContext`t, 
+          Blank[]], 
+         Pattern[$CellContext`p, 
+          Blank[]]] := Module[{}, 
+         $CellContext`FourColorFunction[$CellContext`t, $CellContext`p, 
+$CellContext`l, $CellContext`ml]]; $CellContext`AOplot[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`l, 
+          Blank[]], "ml", 
+         Pattern[$CellContext`ml, 
+          Blank[]]] := 
+       Module[{$CellContext`ColoredPlot, $CellContext`intl, 
+$CellContext`intml}, $CellContext`intl = $CellContext`l; $CellContext`intml = 
+$CellContext`ml; $CellContext`ColoredPlot = SphericalPlot3D[
+            Abs[
+             $CellContext`AOFtn[$CellContext`l, 
+              "ml", $CellContext`ml, $CellContext`\[Theta], $CellContext`
+\[Phi]]], {$CellContext`\[Theta], 0, Pi}, {$CellContext`\[Phi], 0, 2 Pi}, 
+            ColorFunction -> 
+            Function[{$CellContext`x, $CellContext`y, $CellContext`z, 
+$CellContext`t, $CellContext`p, $CellContext`r}, 
+              $CellContext`IntermedFtn[$CellContext`l, $CellContext`ml, 
+$CellContext`t, $CellContext`p]], ColorFunctionScaling -> False, 
+            PlotRange -> {{-1, 1}, {-1, 1}, {-1, 1}}, Ticks -> None, 
+            AxesLabel -> {$CellContext`x, $CellContext`y, $CellContext`z}, 
+            PlotLabel -> $CellContext`ComplexAOSymbol[$CellContext`n, 
+$CellContext`l, $CellContext`ml], Mesh -> False, BoxRatios -> {1, 1, 1}, 
+            PerformanceGoal -> "Quality"]; 
+         Show[$CellContext`ColoredPlot]]; $CellContext`AOplot[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`l, 
+          Blank[]], "lc", 
+         Pattern[$CellContext`LCn, 
+          Blank[]]] := 
+       Module[{$CellContext`RePosplot, $CellContext`ReNegplot, 
+$CellContext`ImPosplot, $CellContext`ImNegplot}, $CellContext`RePosplot = 
+          SphericalPlot3D[
+            Evaluate[
+             If[Re[
+                $CellContext`AOFtn[$CellContext`l, 
+                 "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]] > 0, 
+              Re[
+               $CellContext`AOFtn[$CellContext`l, 
+                "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]], 0]], {$CellContext`\[Theta], 0, Pi}, {$CellContext`\[Phi], 0, 2 Pi},
+             PlotStyle -> Blue, PlotRange -> 1, Ticks -> None, 
+            AxesLabel -> {$CellContext`x, $CellContext`y, $CellContext`z}, 
+            PlotLabel -> $CellContext`RealAOSymbol[$CellContext`n, 
+$CellContext`l, $CellContext`LCn], Mesh -> False, BoxRatios -> {1, 1, 1}, 
+            PerformanceGoal -> "Quality"]; $CellContext`ReNegplot = 
+          SphericalPlot3D[
+            Evaluate[
+             If[-Re[
+                 $CellContext`AOFtn[$CellContext`l, 
+                  "lc", $CellContext`LCn, $CellContext`\[Theta], 
+$CellContext`\[Phi]]] > 0, -Re[
+                $CellContext`AOFtn[$CellContext`l, 
+                 "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]], 0]], {$CellContext`\[Theta], 0, Pi}, {$CellContext`\[Phi], 0, 2 Pi},
+             PlotStyle -> Red, Mesh -> False, PerformanceGoal -> 
+            "Quality"]; $CellContext`ImPosplot = SphericalPlot3D[
+            Evaluate[
+             If[Im[
+                $CellContext`AOFtn[$CellContext`l, 
+                 "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]] > 0, 
+              Im[
+               $CellContext`AOFtn[$CellContext`l, 
+                "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]], 0]], {$CellContext`\[Theta], 0, Pi}, {$CellContext`\[Phi], 0, 2 Pi},
+             PlotStyle -> Green, Mesh -> False, MaxRecursion -> 0, 
+            PerformanceGoal -> "Quality"]; $CellContext`ImNegplot = 
+          SphericalPlot3D[
+            Evaluate[
+             If[-Im[
+                 $CellContext`AOFtn[$CellContext`l, 
+                  "lc", $CellContext`LCn, $CellContext`\[Theta], 
+$CellContext`\[Phi]]] > 0, -Im[
+                $CellContext`AOFtn[$CellContext`l, 
+                 "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]], 0]], {$CellContext`\[Theta], 0, Pi}, {$CellContext`\[Phi], 0, 2 Pi},
+             PlotStyle -> Brown, Mesh -> False, MaxRecursion -> 0, 
+            PerformanceGoal -> "Quality"]; 
+         Show[$CellContext`RePosplot, $CellContext`ReNegplot, 
+$CellContext`ImPosplot, $CellContext`ImNegplot]]; $CellContext`Picture[
+        4, 3, "ml", 
+         Pattern[$CellContext`ml, 
+          Blank[]]] := $CellContext`AOplot[
+        4, 3, "ml", $CellContext`ml]; $CellContext`Picture[4, 3, "lc", 
+         Pattern[$CellContext`LCn, 
+          Blank[]]] := $CellContext`AOplot[
+        4, 3, "lc", $CellContext`LCn]; $CellContext`LCPictureRow[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`Absm\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCSign, 
+          Blank[]]] := {
+         Show[
+          $CellContext`Picture[$CellContext`n, $CellContext`\[ScriptL], "ml", 
+           Plus[$CellContext`Absm\[ScriptL]]]], SpanFromLeft, SpanFromLeft, 
+         SpanFromLeft, SpanFromLeft, 
+         Show[
+          Graphics[
+           Text[
+            If[$CellContext`LCSign == 1, "+", "-"]]]], 
+         Show[
+          $CellContext`Picture[$CellContext`n, $CellContext`\[ScriptL], 
+           "ml", -$CellContext`Absm\[ScriptL]]], SpanFromLeft, SpanFromLeft, 
+         SpanFromLeft, SpanFromLeft, 
+         Show[
+          Graphics[
+           Text[" = "]]], 
+         Show[
+          $CellContext`Picture[$CellContext`n, $CellContext`\[ScriptL], "lc", 
+           $CellContext`LCNumber[$CellContext`Absm\[ScriptL], 
+$CellContext`LCSign]]], SpanFromLeft, SpanFromLeft, SpanFromLeft, 
+         SpanFromLeft}; $CellContext`LCSpanRow = {
+        SpanFromAbove, SpanFromBoth, SpanFromBoth, SpanFromBoth, SpanFromBoth,
+          SpanFromAbove, SpanFromAbove, SpanFromBoth, SpanFromBoth, 
+         SpanFromBoth, SpanFromBoth, SpanFromAbove, SpanFromAbove, 
+         SpanFromBoth, SpanFromBoth, SpanFromBoth, 
+         SpanFromBoth}; $CellContext`NonLCPictureRow[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`Absm\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCSign, 
+          Blank[]]] := {
+         Show[
+          $CellContext`Picture[$CellContext`n, $CellContext`\[ScriptL], "ml", 
+           Plus[$CellContext`Absm\[ScriptL]]]], SpanFromLeft, SpanFromLeft, 
+         SpanFromLeft, SpanFromLeft, 
+         Show[
+          Graphics[
+           Text[" = ", {2, 2}]]], 
+         Show[
+          $CellContext`Picture[$CellContext`n, $CellContext`\[ScriptL], "lc", 
+           $CellContext`LCNumber[$CellContext`Absm\[ScriptL], 
+$CellContext`LCSign]]], SpanFromLeft, SpanFromLeft, SpanFromLeft, 
+         SpanFromLeft}; $CellContext`NonLCSpanRow = {
+        SpanFromAbove, SpanFromBoth, SpanFromBoth, SpanFromBoth, SpanFromBoth,
+          SpanFromAbove, SpanFromAbove, SpanFromBoth, SpanFromBoth, 
+         SpanFromBoth, SpanFromBoth}; $CellContext`LCSymbol[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`Absm\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCSign, 
+          Blank[]]] := Row[{
+          Part[$CellContext`LCStringConstants, $CellContext`\[ScriptL], 
+           $CellContext`LCNumber[$CellContext`Absm\[ScriptL], 
+$CellContext`LCSign]], "(", 
+          $CellContext`ComplexAOSymbol[$CellContext`n, 
+$CellContext`\[ScriptL], 
+           Plus[$CellContext`Absm\[ScriptL]]], 
+          If[$CellContext`LCSign == 1, "+", "-"], 
+          $CellContext`ComplexAOSymbol[$CellContext`n, 
+$CellContext`\[ScriptL], -$CellContext`Absm\[ScriptL]], ")", " = ", 
+          $CellContext`RealAOSymbol[$CellContext`n, $CellContext`\[ScriptL], 
+           $CellContext`LCNumber[$CellContext`Absm\[ScriptL], 
+$CellContext`LCSign]]}]; $CellContext`NonLCSymbol[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`Absm\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCSign, 
+          Blank[]]] := Row[{
+          $CellContext`ComplexAOSymbol[$CellContext`n, 
+$CellContext`\[ScriptL], 
+           Plus[$CellContext`Absm\[ScriptL]]], " = ", 
+          $CellContext`RealAOSymbol[$CellContext`n, $CellContext`\[ScriptL], 
+           $CellContext`LCNumber[$CellContext`Absm\[ScriptL], 
+$CellContext`LCSign]]}]; $CellContext`LCStringConstants = {{1, 
+          Style["i", Italic]}, {1, 
+          Style["i", Italic], 
+          Style["i", Italic], 1}, {1, 
+          Style["i", Italic], 
+          Style["i", Italic], 1, 1, 
+          Style["i", Italic]}}; Null); Typeset`initDone$$ = True),
+    SynchronousInitialization->False,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->399102061],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`Absm\[ScriptL]$$ = 
+    0, $CellContext`LCSign$$ = 1, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`Absm\[ScriptL]$$], 0, 
+       "absolute value of \!\(\*SubscriptBox[\(m\), \(\[ScriptL]\)]\), 
+|\!\(\*SubscriptBox[\(m\), \(\[ScriptL]\)]\)|:"}, 0, 3, 1}, {{
+       Hold[$CellContext`LCSign$$], 1, "sign of linear combination:"}, {
+      1 -> "+", 2 -> "-"}}}, Typeset`size$$ = Automatic, Typeset`update$$ = 0,
+     Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`Absm\[ScriptL]$89795$$ = 
+    0, $CellContext`LCSign$89796$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`Absm\[ScriptL]$$ = 
+        0, $CellContext`LCSign$$ = 1}, "ControllerVariables" :> {
+        Hold[$CellContext`Absm\[ScriptL]$$, 
+$CellContext`Absm\[ScriptL]$89795$$, 0], 
+        Hold[$CellContext`LCSign$$, $CellContext`LCSign$89796$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> Grid[{{
+          Pane[
+           Grid[{{
+              Text["color key"], SpanFromLeft}, {
+              Text[
+               Style["real and positive", Blue]], 
+              Text[
+               Style["imaginary and positive", Green]]}, {
+              Text[
+               Style["real and negative", Red]], 
+              Text[
+               Style["imaginary and negative", Brown]]}, {
+              Text["linear combination: "], 
+              Text[
+               Dynamic[
+                If[$CellContext`Absm\[ScriptL]$$ > 0, 
+                 $CellContext`LCSymbol[
+                 4, 3, $CellContext`Absm\[ScriptL]$$, $CellContext`LCSign$$], 
+                 $CellContext`NonLCSymbol[
+                 4, 3, $CellContext`Absm\[ScriptL]$$, 
+$CellContext`LCSign$$]]]]}}], ImageSize -> {600, 100}]}, {
+          GraphicsGrid[
+           If[$CellContext`Absm\[ScriptL]$$ > 0, {
+             $CellContext`LCPictureRow[
+             4, 3, $CellContext`Absm\[ScriptL]$$, $CellContext`LCSign$$], 
+$CellContext`LCSpanRow, $CellContext`LCSpanRow, $CellContext`LCSpanRow, 
+$CellContext`LCSpanRow}, {
+             $CellContext`NonLCPictureRow[
+             4, 3, $CellContext`Absm\[ScriptL]$$, $CellContext`LCSign$$], 
+$CellContext`NonLCSpanRow, $CellContext`NonLCSpanRow}], Frame -> True, 
+           ImageSize -> {600, 250}]}}], 
+      "Specifications" :> {{{$CellContext`Absm\[ScriptL]$$, 0, 
+          "absolute value of \!\(\*SubscriptBox[\(m\), \(\[ScriptL]\)]\), |\!
+\(\*SubscriptBox[\(m\), \(\[ScriptL]\)]\)|:"}, 0, 3, 1, ControlType -> 
+         SetterBar}, {{$CellContext`LCSign$$, 1, 
+          "sign of linear combination:"}, {1 -> "+", 2 -> "-"}}}, 
+      "Options" :> {
+       TrackedSymbols :> {$CellContext`Absm\[ScriptL]$$, 
+$CellContext`LCSign$$}, SynchronousInitialization -> False}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{649., {232., 237.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>(($CellContext`AOFtn[3, "ml", -3, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := 
+       Cos[3 $CellContext`\[Phi]] Sin[$CellContext`\[Theta]]^3 - I 
+        Sin[3 $CellContext`\[Phi]] 
+        Sin[$CellContext`\[Theta]]^3; $CellContext`AOFtn[3, "ml", -2, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := 
+       2 Sqrt[2] Cos[2 $CellContext`\[Phi]] Cos[$CellContext`\[Theta]] 
+         Sin[$CellContext`\[Theta]]^2 - (2 I) Sqrt[2] 
+        Cos[$CellContext`\[Theta]] Sin[2 $CellContext`\[Phi]] 
+        Sin[$CellContext`\[Theta]]^2; $CellContext`AOFtn[3, "ml", -1, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := ((-8) Cos[$CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]])/
+         11 + (40 Cos[$CellContext`\[Phi]] Cos[$CellContext`\[Theta]]^2 
+          Sin[$CellContext`\[Theta]])/11 + 
+        I ((8 Sin[$CellContext`\[Phi]] Sin[$CellContext`\[Theta]])/11 - (40 
+           Cos[$CellContext`\[Theta]]^2 Sin[$CellContext`\[Phi]] 
+           Sin[$CellContext`\[Theta]])/11); $CellContext`AOFtn[3, "ml", 0, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := ((-3) Cos[$CellContext`\[Theta]])/
+         2 + (5 Cos[$CellContext`\[Theta]]^3)/2; $CellContext`AOFtn[
+        3, "ml", 1, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := (8 Cos[$CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]])/11 - (40 Cos[$CellContext`\[Phi]] 
+         Cos[$CellContext`\[Theta]]^2 Sin[$CellContext`\[Theta]])/11 + 
+        I ((8 Sin[$CellContext`\[Phi]] Sin[$CellContext`\[Theta]])/11 - (40 
+           Cos[$CellContext`\[Theta]]^2 Sin[$CellContext`\[Phi]] 
+           Sin[$CellContext`\[Theta]])/11); $CellContext`AOFtn[3, "ml", 2, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := 
+       2 Sqrt[2] Cos[2 $CellContext`\[Phi]] Cos[$CellContext`\[Theta]] 
+         Sin[$CellContext`\[Theta]]^2 + (2 I) Sqrt[2] 
+         Cos[$CellContext`\[Theta]] Sin[2 $CellContext`\[Phi]] 
+         Sin[$CellContext`\[Theta]]^2; $CellContext`AOFtn[3, "ml", 3, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := -(Cos[3 $CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]]^3) - I Sin[3 $CellContext`\[Phi]] 
+        Sin[$CellContext`\[Theta]]^3; $CellContext`AOFtn[3, "lc", 0, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := ((-3) Cos[$CellContext`\[Theta]])/
+         2 + (5 Cos[$CellContext`\[Theta]]^3)/2; $CellContext`AOFtn[
+        3, "lc", 1, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := (8 Cos[$CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]])/11 - (40 Cos[$CellContext`\[Phi]] 
+         Cos[$CellContext`\[Theta]]^2 Sin[$CellContext`\[Theta]])/
+        11; $CellContext`AOFtn[3, "lc", 2, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := ((-8) Sin[$CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]])/
+         11 + (40 Cos[$CellContext`\[Theta]]^2 Sin[$CellContext`\[Phi]] 
+          Sin[$CellContext`\[Theta]])/11; $CellContext`AOFtn[3, "lc", 3, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := (-2) Sqrt[2] Cos[$CellContext`\[Theta]] 
+        Sin[2 $CellContext`\[Phi]] 
+        Sin[$CellContext`\[Theta]]^2; $CellContext`AOFtn[3, "lc", 4, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := 
+       2 Sqrt[2] Cos[2 $CellContext`\[Phi]] Cos[$CellContext`\[Theta]] 
+        Sin[$CellContext`\[Theta]]^2; $CellContext`AOFtn[3, "lc", 5, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := -(Cos[3 $CellContext`\[Phi]] 
+         Sin[$CellContext`\[Theta]]^3); $CellContext`AOFtn[3, "lc", 6, 
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]] := 
+       Sin[3 $CellContext`\[Phi]] 
+        Sin[$CellContext`\[Theta]]^3; $CellContext`LCNumber[
+         Pattern[$CellContext`ml, 
+          Blank[]], 
+         Pattern[$CellContext`LCSign, 
+          Blank[]]] := Which[$CellContext`ml == 0, 0, 
+         And[$CellContext`ml == 1, $CellContext`LCSign == 2], 1, 
+         And[$CellContext`ml == 1, $CellContext`LCSign == 1], 2, 
+         And[$CellContext`ml == 2, $CellContext`LCSign == 2], 3, 
+         And[$CellContext`ml == 2, $CellContext`LCSign == 1], 4, 
+         And[$CellContext`ml == 3, $CellContext`LCSign == 2], 5, 
+         And[$CellContext`ml == 3, $CellContext`LCSign == 1], 
+         6]; $CellContext`LCSymbol[
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCn, 
+          Blank[]]] := Which[
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 0], 
+         Style["z", Italic]^3, 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 1], 
+         Row[{
+           Style["x", Italic], Style["z", Italic]^2}], 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 2], 
+         Row[{
+           Style["y", Italic], Style["z", Italic]^2}], 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 3], 
+         Row[{
+           Style["x", Italic], 
+           Style["y", Italic], 
+           Style["z", Italic]}], 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 4], 
+         Row[{Style["x", Italic]^2, 
+           Style["z", Italic], " - ", Style["y", Italic]^2, 
+           Style["z", Italic]}], 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 5], 
+         Row[{Style["x", Italic]^3, " - ", 
+           Style["x", Italic], Style["y", Italic]^2}], 
+         And[$CellContext`\[ScriptL] == 3, $CellContext`LCn == 6], 
+         Row[{Style["x", Italic]^2, 
+           Style["y", Italic], " - ", 
+           Style["y", Italic]^3}]]; $CellContext`ComplexAOSymbol[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`m\[ScriptL], 
+          Blank[]]] := Row[{$CellContext`n, 
+          Subscript[
+           Style["f", Italic], 
+           Row[{
+             Which[
+             Sign[$CellContext`m\[ScriptL]] == -1, "-", 
+              Sign[$CellContext`m\[ScriptL]] == Plus[1], "+", 
+              Sign[$CellContext`m\[ScriptL]] == 0, ""], 
+             Abs[$CellContext`m\[ScriptL]]}]]}]; $CellContext`RealAOSymbol[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCn, 
+          Blank[]]] := Row[{$CellContext`n, 
+          Subscript[
+           Style["f", Italic], 
+           $CellContext`LCSymbol[$CellContext`\[ScriptL], 
+$CellContext`LCn]]}]; $CellContext`FourColorFunction[
+         Pattern[$CellContext`t, 
+          Blank[]], 
+         Pattern[$CellContext`p, 
+          Blank[]], 
+         Pattern[$CellContext`l, 
+          Blank[]], 
+         Pattern[$CellContext`ml, 
+          
+          Blank[]]] := ($CellContext`theta = $CellContext`t; $CellContext`phi = 
+$CellContext`p; $CellContext`ftnvalue = $CellContext`AOFtn[$CellContext`l, 
+           "ml", $CellContext`ml, $CellContext`theta, $CellContext`phi]; 
+$CellContext`realpos = If[Re[$CellContext`ftnvalue] > 0, 
+           Re[$CellContext`ftnvalue], 0]; $CellContext`realneg = 
+         If[-Re[$CellContext`ftnvalue] > 0, -Re[$CellContext`ftnvalue], 
+           0]; $CellContext`imagpos = If[Im[$CellContext`ftnvalue] > 0, 
+           Im[$CellContext`ftnvalue], 0]; $CellContext`imagneg = 
+         If[-Im[$CellContext`ftnvalue] > 0, -Im[$CellContext`ftnvalue], 
+           0]; $CellContext`realposcolor = 
+         RGBColor[
+          1 - $CellContext`realpos, 1 - $CellContext`realpos, 
+           1]; $CellContext`realnegcolor = 
+         RGBColor[
+          1, 1 - $CellContext`realneg, 
+           1 - $CellContext`realneg]; $CellContext`imagposcolor = 
+         RGBColor[
+          1 - $CellContext`imagpos, 1, 
+           1 - $CellContext`imagpos]; $CellContext`imagnegcolor = 
+         RGBColor[
+          1 - 0.4 $CellContext`imagneg, 1 - 0.6 $CellContext`imagneg, 1 - 
+           0.8 $CellContext`imagneg]; If[$CellContext`ml == 0, 
+          Which[$CellContext`realpos != 0, 
+           RGBColor[0, 0, 1], $CellContext`realneg != 0, 
+           RGBColor[1, 0, 0]], 
+          Darker[
+           Which[
+            And[$CellContext`realpos != 0, $CellContext`imagpos != 0], 
+            Blend[{$CellContext`realposcolor, $CellContext`imagposcolor}], 
+            And[$CellContext`realpos != 0, $CellContext`imagneg != 0], 
+            Blend[{$CellContext`realposcolor, $CellContext`imagnegcolor}], 
+            And[$CellContext`realneg != 0, $CellContext`imagpos != 0], 
+            Blend[{$CellContext`realnegcolor, $CellContext`imagposcolor}], 
+            And[$CellContext`realneg != 0, $CellContext`imagneg != 0], 
+            
+            Blend[{$CellContext`realnegcolor, $CellContext`imagnegcolor}], 
+$CellContext`realpos != 0, $CellContext`realposcolor, $CellContext`realneg != 
+            0, $CellContext`realnegcolor, $CellContext`imagpos != 
+            0, $CellContext`imagposcolor, $CellContext`imagneg != 
+            0, $CellContext`imagnegcolor, True, White], 
+           0.1]]); $CellContext`IntermedFtn[
+         Pattern[$CellContext`l, 
+          Blank[]], 
+         Pattern[$CellContext`ml, 
+          Blank[]], 
+         Pattern[$CellContext`t, 
+          Blank[]], 
+         Pattern[$CellContext`p, 
+          Blank[]]] := Module[{}, 
+         $CellContext`FourColorFunction[$CellContext`t, $CellContext`p, 
+$CellContext`l, $CellContext`ml]]; $CellContext`AOplot[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`l, 
+          Blank[]], "ml", 
+         Pattern[$CellContext`ml, 
+          Blank[]]] := 
+       Module[{$CellContext`ColoredPlot, $CellContext`intl, 
+$CellContext`intml}, $CellContext`intl = $CellContext`l; $CellContext`intml = 
+$CellContext`ml; $CellContext`ColoredPlot = SphericalPlot3D[
+            Abs[
+             $CellContext`AOFtn[$CellContext`l, 
+              "ml", $CellContext`ml, $CellContext`\[Theta], $CellContext`
+\[Phi]]], {$CellContext`\[Theta], 0, Pi}, {$CellContext`\[Phi], 0, 2 Pi}, 
+            ColorFunction -> 
+            Function[{$CellContext`x, $CellContext`y, $CellContext`z, 
+$CellContext`t, $CellContext`p, $CellContext`r}, 
+              $CellContext`IntermedFtn[$CellContext`l, $CellContext`ml, 
+$CellContext`t, $CellContext`p]], ColorFunctionScaling -> False, 
+            PlotRange -> {{-1, 1}, {-1, 1}, {-1, 1}}, Ticks -> None, 
+            AxesLabel -> {$CellContext`x, $CellContext`y, $CellContext`z}, 
+            PlotLabel -> $CellContext`ComplexAOSymbol[$CellContext`n, 
+$CellContext`l, $CellContext`ml], Mesh -> False, BoxRatios -> {1, 1, 1}, 
+            PerformanceGoal -> "Quality"]; 
+         Show[$CellContext`ColoredPlot]]; $CellContext`AOplot[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`l, 
+          Blank[]], "lc", 
+         Pattern[$CellContext`LCn, 
+          Blank[]]] := 
+       Module[{$CellContext`RePosplot, $CellContext`ReNegplot, 
+$CellContext`ImPosplot, $CellContext`ImNegplot}, $CellContext`RePosplot = 
+          SphericalPlot3D[
+            Evaluate[
+             If[Re[
+                $CellContext`AOFtn[$CellContext`l, 
+                 "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]] > 0, 
+              Re[
+               $CellContext`AOFtn[$CellContext`l, 
+                "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]], 0]], {$CellContext`\[Theta], 0, Pi}, {$CellContext`\[Phi], 0, 2 Pi},
+             PlotStyle -> Blue, PlotRange -> 1, Ticks -> None, 
+            AxesLabel -> {$CellContext`x, $CellContext`y, $CellContext`z}, 
+            PlotLabel -> $CellContext`RealAOSymbol[$CellContext`n, 
+$CellContext`l, $CellContext`LCn], Mesh -> False, BoxRatios -> {1, 1, 1}, 
+            PerformanceGoal -> "Quality"]; $CellContext`ReNegplot = 
+          SphericalPlot3D[
+            Evaluate[
+             If[-Re[
+                 $CellContext`AOFtn[$CellContext`l, 
+                  "lc", $CellContext`LCn, $CellContext`\[Theta], 
+$CellContext`\[Phi]]] > 0, -Re[
+                $CellContext`AOFtn[$CellContext`l, 
+                 "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]], 0]], {$CellContext`\[Theta], 0, Pi}, {$CellContext`\[Phi], 0, 2 Pi},
+             PlotStyle -> Red, Mesh -> False, PerformanceGoal -> 
+            "Quality"]; $CellContext`ImPosplot = SphericalPlot3D[
+            Evaluate[
+             If[Im[
+                $CellContext`AOFtn[$CellContext`l, 
+                 "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]] > 0, 
+              Im[
+               $CellContext`AOFtn[$CellContext`l, 
+                "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]], 0]], {$CellContext`\[Theta], 0, Pi}, {$CellContext`\[Phi], 0, 2 Pi},
+             PlotStyle -> Green, Mesh -> False, MaxRecursion -> 0, 
+            PerformanceGoal -> "Quality"]; $CellContext`ImNegplot = 
+          SphericalPlot3D[
+            Evaluate[
+             If[-Im[
+                 $CellContext`AOFtn[$CellContext`l, 
+                  "lc", $CellContext`LCn, $CellContext`\[Theta], 
+$CellContext`\[Phi]]] > 0, -Im[
+                $CellContext`AOFtn[$CellContext`l, 
+                 "lc", $CellContext`LCn, $CellContext`\[Theta], $CellContext`
+\[Phi]]], 0]], {$CellContext`\[Theta], 0, Pi}, {$CellContext`\[Phi], 0, 2 Pi},
+             PlotStyle -> Brown, Mesh -> False, MaxRecursion -> 0, 
+            PerformanceGoal -> "Quality"]; 
+         Show[$CellContext`RePosplot, $CellContext`ReNegplot, 
+$CellContext`ImPosplot, $CellContext`ImNegplot]]; $CellContext`Picture[
+        4, 3, "ml", 
+         Pattern[$CellContext`ml, 
+          Blank[]]] := $CellContext`AOplot[
+        4, 3, "ml", $CellContext`ml]; $CellContext`Picture[4, 3, "lc", 
+         Pattern[$CellContext`LCn, 
+          Blank[]]] := $CellContext`AOplot[
+        4, 3, "lc", $CellContext`LCn]; $CellContext`LCPictureRow[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`Absm\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCSign, 
+          Blank[]]] := {
+         Show[
+          $CellContext`Picture[$CellContext`n, $CellContext`\[ScriptL], "ml", 
+           Plus[$CellContext`Absm\[ScriptL]]]], SpanFromLeft, SpanFromLeft, 
+         SpanFromLeft, SpanFromLeft, 
+         Show[
+          Graphics[
+           Text[
+            If[$CellContext`LCSign == 1, "+", "-"]]]], 
+         Show[
+          $CellContext`Picture[$CellContext`n, $CellContext`\[ScriptL], 
+           "ml", -$CellContext`Absm\[ScriptL]]], SpanFromLeft, SpanFromLeft, 
+         SpanFromLeft, SpanFromLeft, 
+         Show[
+          Graphics[
+           Text[" = "]]], 
+         Show[
+          $CellContext`Picture[$CellContext`n, $CellContext`\[ScriptL], "lc", 
+           $CellContext`LCNumber[$CellContext`Absm\[ScriptL], 
+$CellContext`LCSign]]], SpanFromLeft, SpanFromLeft, SpanFromLeft, 
+         SpanFromLeft}; $CellContext`LCSpanRow = {
+        SpanFromAbove, SpanFromBoth, SpanFromBoth, SpanFromBoth, SpanFromBoth,
+          SpanFromAbove, SpanFromAbove, SpanFromBoth, SpanFromBoth, 
+         SpanFromBoth, SpanFromBoth, SpanFromAbove, SpanFromAbove, 
+         SpanFromBoth, SpanFromBoth, SpanFromBoth, 
+         SpanFromBoth}; $CellContext`NonLCPictureRow[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`Absm\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCSign, 
+          Blank[]]] := {
+         Show[
+          $CellContext`Picture[$CellContext`n, $CellContext`\[ScriptL], "ml", 
+           Plus[$CellContext`Absm\[ScriptL]]]], SpanFromLeft, SpanFromLeft, 
+         SpanFromLeft, SpanFromLeft, 
+         Show[
+          Graphics[
+           Text[" = ", {2, 2}]]], 
+         Show[
+          $CellContext`Picture[$CellContext`n, $CellContext`\[ScriptL], "lc", 
+           $CellContext`LCNumber[$CellContext`Absm\[ScriptL], 
+$CellContext`LCSign]]], SpanFromLeft, SpanFromLeft, SpanFromLeft, 
+         SpanFromLeft}; $CellContext`NonLCSpanRow = {
+        SpanFromAbove, SpanFromBoth, SpanFromBoth, SpanFromBoth, SpanFromBoth,
+          SpanFromAbove, SpanFromAbove, SpanFromBoth, SpanFromBoth, 
+         SpanFromBoth, SpanFromBoth}; $CellContext`LCSymbol[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`Absm\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCSign, 
+          Blank[]]] := Row[{
+          Part[$CellContext`LCStringConstants, $CellContext`\[ScriptL], 
+           $CellContext`LCNumber[$CellContext`Absm\[ScriptL], 
+$CellContext`LCSign]], "(", 
+          $CellContext`ComplexAOSymbol[$CellContext`n, 
+$CellContext`\[ScriptL], 
+           Plus[$CellContext`Absm\[ScriptL]]], 
+          If[$CellContext`LCSign == 1, "+", "-"], 
+          $CellContext`ComplexAOSymbol[$CellContext`n, 
+$CellContext`\[ScriptL], -$CellContext`Absm\[ScriptL]], ")", " = ", 
+          $CellContext`RealAOSymbol[$CellContext`n, $CellContext`\[ScriptL], 
+           $CellContext`LCNumber[$CellContext`Absm\[ScriptL], 
+$CellContext`LCSign]]}]; $CellContext`NonLCSymbol[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`Absm\[ScriptL], 
+          Blank[]], 
+         Pattern[$CellContext`LCSign, 
+          Blank[]]] := Row[{
+          $CellContext`ComplexAOSymbol[$CellContext`n, 
+$CellContext`\[ScriptL], 
+           Plus[$CellContext`Absm\[ScriptL]]], " = ", 
+          $CellContext`RealAOSymbol[$CellContext`n, $CellContext`\[ScriptL], 
+           $CellContext`LCNumber[$CellContext`Absm\[ScriptL], 
+$CellContext`LCSign]]}]; $CellContext`LCStringConstants = {{1, 
+          Style["i", Italic]}, {1, 
+          Style["i", Italic], 
+          Style["i", Italic], 1}, {1, 
+          Style["i", Italic], 
+          Style["i", Italic], 1, 1, 
+          Style["i", Italic]}}; Null); Typeset`initDone$$ = True),
+    SynchronousInitialization->False,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->43395607]
+}, Open  ]],
+
+Cell["", "DetailsSection"],
+
+Cell[CellGroupData[{
+
+Cell["", "ControlSuggestionsSection"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Resize Images"]}],
+  "\"Click inside an image to reveal its orange resize frame.\\nDrag any of 
+the orange resize handles to resize the image.\"",
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.35696210375764*^9, 3.474120806171033*^9},
+ FontFamily->"Verdana",
+ CellTags->"ResizeImages"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Rotate and Zoom in 3D"]}],
+  RowBox[{
+   "\"Drag a 3D graphic to rotate it. Starting the drag near the center 
+tumbles\\nthe graphic; starting near a corner turns it parallel to the plane 
+of the screen.\\nHold down \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" (or \"", 
+    FrameBox[
+    "Cmd", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" on Mac) and drag up and down to zoom.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.35696210375764*^9, 3.4741208071318398`*^9},
+ FontFamily->"Verdana",
+ CellTags->"RotateAndZoomIn3D"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Drag Locators"]}],
+  RowBox[{"\"Drag any locator (\"", 
+    GraphicsBox[
+     LocatorBox[
+      Scaled[{0.5, 0.5}]], ImageSize -> 20], 
+    "\", etc.) to move it around.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"DragLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Create and Delete Locators"]}],
+  RowBox[{"\"Insert a new locator in the graphic by holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key\\nand clicking where you want it to be. Delete a locator by 
+clicking it\\nwhile holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" key.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"CreateAndDeleteLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Slider Zoom"]}],
+  RowBox[{"\"Hold down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key while moving a slider to make fine adjustments in the slider 
+value.\\nHold \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" and/or \"", 
+    FrameBox[
+    "Shift", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" at the same time as \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" to make ever finer adjustments.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"SliderZoom"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Gamepad Controls"]}],
+  "\"Control this Demonstration with a gamepad or other\\nhuman interface 
+device connected to your computer.\"",
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.35696210375764*^9, 3.3895522232313623`*^9},
+ FontFamily->"Verdana",
+ CellTags->"GamepadControls"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Automatic Animation"]}],
+  RowBox[{"\"Animate a slider in this Demonstration by clicking the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJzzTSzJSM1NLMlMTlRwL0osyMhMLlZwyy8CCjEzMjAwcIKwAgOI/R/IhBKc\n
+/4EAyGAG0f+nTZsGwgysIJIRKsWKLAXGIHFmEpUgLADxWUAkI24jZs+eTaEt\n
+IG+wQKRmzJgBlYf5lhEA30OqWA=="], "Graphics", ImageSize -> {9, 9}, ImageMargins -> 
+      0, CellBaseline -> Baseline], BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"button\\nnext to the slider, and then clicking the play button that 
+appears.\\nAnimate all controls by selecting \"", 
+    StyleBox["Autorun", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0, CellBaseline -> Baseline], 
+     BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"AutomaticAnimation"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Bookmark Animation"]}],
+  RowBox[{
+   "\"See a prepared animation of this Demonstration by selecting\\n\"", 
+    StyleBox["Animate Bookmarks", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0, CellBaseline -> Baseline], 
+     BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "SearchTermsSection"],
+
+Cell["physical chemistry", "SearchTerms",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.474292621738674*^9, 3.474292624124949*^9}},
+ CellID->2008433664],
+
+Cell["real atomic orbital", "SearchTerms",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.474292625787939*^9, 3.4742926369748573`*^9}},
+ CellID->1596627302],
+
+Cell["complex atomic orbital", "SearchTerms",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.4742926297632513`*^9, 3.474292634312848*^9}},
+ CellID->1706895449],
+
+Cell["f orbital", "SearchTerms",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.474292639019311*^9, 3.474292641287978*^9}, 
+   3.478009557760064*^9, 3.4780147362155237`*^9},
+ CellID->1705254717],
+
+Cell["linear combination of atomic orbitals", "SearchTerms",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.4742926565836067`*^9, 3.474292661513101*^9}},
+ CellID->2046759404]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "RelatedLinksSection"],
+
+Cell[TextData[ButtonBox["Electron Orbital",
+ BaseStyle->"Hyperlink",
+ ButtonData->{
+   URL["http://scienceworld.wolfram.com/physics/ElectronOrbital.html"], None},
+ ButtonNote->
+  "http://scienceworld.wolfram.com/physics/ElectronOrbital.html"]], 
+"RelatedLinks",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.478954640649805*^9, 3.4789546485585957`*^9}},
+ CellID->27987581]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "AuthorSection"],
+
+Cell[TextData[{
+ "Contributed by: ",
+ ButtonBox["Lisa M. Goss",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://demonstrations.wolfram.com/author.html?author=Lisa+M.+Goss"], 
+    None},
+  ButtonNote->
+   "http://demonstrations.wolfram.com/author.html?author=Lisa+M.+Goss"]
+}], "Author",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.47412083742048*^9, 3.474120841131221*^9}}]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{817, 1014},
+WindowMargins->{{39, Automatic}, {Automatic, -4}},
+FrontEndVersion->"7.0 for Microsoft Windows (64-bit) (February 18, 2009)",
+StyleDefinitions->FrontEnd`FileName[{"Wolfram"}, "Demonstration.nb", 
+  CharacterEncoding -> "WindowsANSI"]
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{
+ "ResizeImages"->{
+  Cell[171880, 3752, 374, 9, 22, "ControlSuggestions",
+   CellTags->"ResizeImages"]},
+ "RotateAndZoomIn3D"->{
+  Cell[172257, 3763, 742, 17, 22, "ControlSuggestions",
+   CellTags->"RotateAndZoomIn3D"]},
+ "DragLocators"->{
+  Cell[173002, 3782, 340, 11, 22, "ControlSuggestions",
+   CellTags->"DragLocators"]},
+ "CreateAndDeleteLocators"->{
+  Cell[173345, 3795, 637, 15, 22, "ControlSuggestions",
+   CellTags->"CreateAndDeleteLocators"]},
+ "SliderZoom"->{
+  Cell[173985, 3812, 844, 21, 22, "ControlSuggestions",
+   CellTags->"SliderZoom"]},
+ "GamepadControls"->{
+  Cell[174832, 3835, 369, 9, 22, "ControlSuggestions",
+   CellTags->"GamepadControls"]},
+ "AutomaticAnimation"->{
+  Cell[175204, 3846, 1464, 31, 22, "ControlSuggestions",
+   CellTags->"AutomaticAnimation"]},
+ "BookmarkAnimation"->{
+  Cell[176671, 3879, 908, 21, 22, "ControlSuggestions",
+   CellTags->"BookmarkAnimation"]}
+ }
+*)
+(*CellTagsIndex
+CellTagsIndex->{
+ {"ResizeImages", 179791, 3980},
+ {"RotateAndZoomIn3D", 179901, 3983},
+ {"DragLocators", 180012, 3986},
+ {"CreateAndDeleteLocators", 180129, 3989},
+ {"SliderZoom", 180244, 3992},
+ {"GamepadControls", 180351, 3995},
+ {"AutomaticAnimation", 180465, 3998},
+ {"BookmarkAnimation", 180583, 4001}
+ }
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[567, 22, 305, 9, 74, "DemoTitle"],
+Cell[875, 33, 33, 0, 266, "InitializationSection"],
+Cell[CellGroupData[{
+Cell[933, 37, 29, 0, 188, "ManipulateSection"],
+Cell[CellGroupData[{
+Cell[987, 41, 54731, 1213, 4033, "Input",
+ CellID->471935716],
+Cell[55721, 1256, 22696, 482, 481, "Output",
+ CellID->233052304]
+}, {2}]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[78463, 1744, 36, 0, 166, "ManipulateCaptionSection"],
+Cell[78502, 1746, 2347, 51, 116, "ManipulateCaption",
+ CellID->670786399]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[80886, 1802, 28, 0, 168, "ThumbnailSection"],
+Cell[80917, 1804, 22696, 482, 481, "Output",
+ CellID->385439233]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[103650, 2291, 28, 0, 138, "SnapshotsSection"],
+Cell[103681, 2293, 22696, 482, 481, "Output",
+ CellID->150429739],
+Cell[126380, 2777, 22696, 482, 481, "Output",
+ CellID->399102061],
+Cell[149079, 3261, 22695, 482, 481, "Output",
+ CellID->43395607]
+}, Open  ]],
+Cell[171789, 3746, 26, 0, 332, "DetailsSection"],
+Cell[CellGroupData[{
+Cell[171840, 3750, 37, 0, 108, "ControlSuggestionsSection"],
+Cell[171880, 3752, 374, 9, 22, "ControlSuggestions",
+ CellTags->"ResizeImages"],
+Cell[172257, 3763, 742, 17, 22, "ControlSuggestions",
+ CellTags->"RotateAndZoomIn3D"],
+Cell[173002, 3782, 340, 11, 22, "ControlSuggestions",
+ CellTags->"DragLocators"],
+Cell[173345, 3795, 637, 15, 22, "ControlSuggestions",
+ CellTags->"CreateAndDeleteLocators"],
+Cell[173985, 3812, 844, 21, 22, "ControlSuggestions",
+ CellTags->"SliderZoom"],
+Cell[174832, 3835, 369, 9, 22, "ControlSuggestions",
+ CellTags->"GamepadControls"],
+Cell[175204, 3846, 1464, 31, 22, "ControlSuggestions",
+ CellTags->"AutomaticAnimation"],
+Cell[176671, 3879, 908, 21, 22, "ControlSuggestions",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[177616, 3905, 30, 0, 152, "SearchTermsSection"],
+Cell[177649, 3907, 152, 3, 22, "SearchTerms",
+ CellID->2008433664],
+Cell[177804, 3912, 155, 3, 22, "SearchTerms",
+ CellID->1596627302],
+Cell[177962, 3917, 158, 3, 22, "SearchTerms",
+ CellID->1706895449],
+Cell[178123, 3922, 193, 4, 22, "SearchTerms",
+ CellID->1705254717],
+Cell[178319, 3928, 173, 3, 22, "SearchTerms",
+ CellID->2046759404]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[178529, 3936, 31, 0, 138, "RelatedLinksSection"],
+Cell[178563, 3938, 373, 9, 22, "RelatedLinks",
+ CellID->27987581]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[178973, 3952, 25, 0, 136, "AuthorSection"],
+Cell[179001, 3954, 385, 11, 22, "Author"]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)

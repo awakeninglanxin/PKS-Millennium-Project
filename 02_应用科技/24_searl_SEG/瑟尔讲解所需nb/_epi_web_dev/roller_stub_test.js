@@ -125,11 +125,11 @@ const IDS = [
   ['bGif', 'button'], ['gifNote', 'p']
 ];
 IDS.forEach(function (p) { reg(p[0], p[1]); });
-/* 轮表：最多 24 行，逐行的 td / 输入桩提前注册（n 变时按 data-n 切片）。
+/* 轮表：最多 32 行（★ n 上限 24→32），逐行的 td / 输入桩提前注册（n 变时按 data-n 切片）。
    ★ app 在 buildWheelUI 的「快路径」里是用 getElementById('ws'+i) 回刷的，
      所以这些桩必须同时进 REG，否则回刷验证不到。 */
 const WP_CELLS = [], WR_CELLS = [], WO_CELLS = [], WD_CELLS = [], WS_CELLS = [];
-for (let i = 0; i < 24; i++) {
+for (let i = 0; i < 32; i++) {
   WP_CELLS.push(reg('wp' + i, 'td'));
   WR_CELLS.push(reg('wr' + i, 'td'));
   const o = reg('wo' + i, 'input'); o.setAttribute('data-w', 'on'); o.setAttribute('data-i', String(i));
@@ -453,15 +453,18 @@ ok('boot() 幂等（再调一次不重复绑定）', (function () {
 })());
 
 const S = RS.S;
-ok('默认（统一模型）：n=4, r=0.5, ρ=1', S.uni.n === 4 && near(S.uni.r, 0.5) && near(S.uni.rho, 1));
-ok('默认：① R = n·r = 2、k = ρ = 1、整数比恒锁定',
-   near(S.v1.R, 2) && near(S.v1.r, 0.5) && near(S.v1.k, 1) && S.v1.ratio === true && S.v1.p === 1 && S.v1.q === 4);
-ok('默认：② 六元组 = 统一核（A=2.5, ωA=1, B=0.5, ωB=5）且处于锁定态',
-   near(S.v2.A, 2.5) && near(S.v2.wA, 1) && near(S.v2.B, 0.5) && near(S.v2.wB, 5) && S.uni.lock2 === true);
-ok('默认：③ n、r 与统一模型同源（4 / 0.5，m=101）',
-   S.v3.n === 4 && near(S.v3.r, 0.5) && S.v3.m === 101);
-ok('默认：④ 转子 4 个、全开、方向全正、角速 = n+1 = 5',
-   S.v4.on.join() === '1,1,1,1' && S.v4.d.join() === '1,1,1,1' && S.v4.s.join() === '5,5,5,5');
+ok('默认（统一模型）：n=12（★ 2026-12-29 老师要求开页即 n=12），r=0.5, ρ=1',
+   S.uni.n === 12 && near(S.uni.r, 0.5) && near(S.uni.rho, 1));
+ok('默认：① R = n·r = 6、k = ρ = 1、整数比恒锁定',
+   near(S.v1.R, 6) && near(S.v1.r, 0.5) && near(S.v1.k, 1) && S.v1.ratio === true && S.v1.p === 1 && S.v1.q === 12);
+ok('默认：② 六元组 = 统一核（A=6.5, ωA=1, B=0.5, ωB=13）且处于锁定态',
+   near(S.v2.A, 6.5) && near(S.v2.wA, 1) && near(S.v2.B, 0.5) && near(S.v2.wB, 13) && S.uni.lock2 === true);
+ok('默认：③ n、r 与统一模型同源（12 / 0.5，m=101）',
+   S.v3.n === 12 && near(S.v3.r, 0.5) && S.v3.m === 101);
+ok('默认：④ 转子 12 个、全开、方向全正、角速 = n+1 = 13',
+   S.v4.on.join() === new Array(12).fill(1).join() &&
+   S.v4.d.join() === new Array(12).fill(1).join() &&
+   S.v4.s.join() === new Array(12).fill(13).join());
 ok('原版默认 θ4 = 0.0001（boot 后已被 τ 驱动，故查 ORIG）', RS.ORIG.v4.th === 0.0001);
 ok('初始 τ = 0.55（开屏即有内容）', near(S.tau, 0.55));
 
@@ -478,6 +481,27 @@ ok('滑条 n 同步到 ③ 的滑条', near(parseFloat(doc.getElementById('vN').
    'vN=' + doc.getElementById('vN').value + ' sN=' + doc.getElementById('sN').value);
 ok('① 的 R 派生标签已刷新', doc.getElementById('Rdisp').textContent === '3.00',
    'Rdisp=' + doc.getElementById('Rdisp').textContent);
+
+/* ★ n 上限 = 32 滚筒（2026-12-29 老师要求）：滑条/数字框 max=32、夹取在 UNI_LIM.n[1]=32 */
+ok('滑条 max：sUn / vUn / sN / vN 都是 32（原 24）',
+   ['sUn', 'vUn', 'sN', 'vN'].every(id => doc.getElementById(id).max === '32'),
+   ['sUn', 'vUn', 'sN', 'vN'].map(id => doc.getElementById(id).max).join(','));
+sUn.value = '32'; sUn._fire('input');
+ok('滑条 n=32 ⇒ ① R = 32×r、④ 数组长度 = 32、③ n=32',
+   S.uni.n === 32 && near(S.v1.R, 32 * S.uni.r) && S.v4.on.length === 32 &&
+   S.v4.s.length === 32 && S.v3.n === 32);
+ok('n=32 ⇒ 轮表建了 32 行、Ndisp4=32', doc.querySelectorAll('#t4 [id^="wp"]').length === 32 &&
+   doc.getElementById('Ndisp4').textContent === '32',
+   'rows=' + doc.querySelectorAll('#t4 [id^="wp"]').length + ' Ndisp4=' + doc.getElementById('Ndisp4').textContent);
+sUn.value = '33'; sUn._fire('input');
+ok('n=33 被夹到上限 32（不是 33 也不是 24）', S.uni.n === 32 && S.v4.on.length === 32, 'n=' + S.uni.n);
+sUn.value = '99'; sUn._fire('input');
+ok('n=99 也夹到 32', S.uni.n === 32, 'n=' + S.uni.n);
+sUn.value = '32'; sUn._fire('input');
+ok('n=32 ⇒ 32 条波形 / 32 个转子配色两两不同',
+   (function () { const cs = []; for (let i = 0; i < 32; i++) cs.push(RS.wheelColor(i).map(v => v.toFixed(4)).join(',')); return new Set(cs).size === 32; })());
+sUn.value = '6'; sUn._fire('input');
+ok('n 复原为 6（后续断言的前提）', S.uni.n === 6 && S.v4.on.length === 6);
 
 const sur = doc.getElementById('sur');
 sur.value = '0.25'; sur._fire('input');
@@ -638,7 +662,7 @@ ok('④ 角速夹到 [0,40]', (function () {
 doc.getElementById('segP4_rev')._fire('click');
 ok('④ 预设「交替反向」⇒ 方向 1,−1,1,−1…', S.v4.d[0] === 1 && S.v4.d[1] === -1 && S.v4.d[2] === 1);
 doc.getElementById('segP4_orig')._fire('click');
-ok('④ 预设「原版四轮」⇒ 全开、方向全正、角速都为 1',
+ok('④ 预设「原版角速（全 1）」⇒ 全开、方向全正、角速都为 1',
    S.v4.on.slice(0, S.uni.n).every(v => v === 1) &&
    S.v4.d.slice(0, S.uni.n).every(v => v === 1) &&
    S.v4.s.slice(0, S.uni.n).every(v => near(v, 1)));
@@ -720,13 +744,16 @@ S.speed = 4; S.tau = 0.9; advance(1.0);
 ok('τ 溢出后回绕（loop=true）', S.tau < 1 && S.tau >= 0, 'τ=' + S.tau);
 S.loop = false; S.tau = 0.98; S.speed = 1; advance(1.0);
 ok('loop=false 时到 1 停住并暂停', S.playing === false && near(S.tau, 1, 1e-6), 'τ=' + S.tau);
-S.loop = true; S.playing = false;
+S.loop = false; S.playing = false;
 
-/* 循环按钮 */
+/* 循环按钮：★ 2026-12-29 默认不循环（开页 loop=false，按钮不带 on） */
+ok('默认不循环：defState().loop === false', RS.defState().loop === false);
+ok('默认态 S.loop === false 且「循环」按钮未点亮', S.loop === false &&
+   !doc.getElementById('bLoop').classList.contains('on'));
 doc.getElementById('bLoop')._fire('click');
-ok('循环按钮切换', S.loop === false);
+ok('循环按钮切换 → 开（点亮）', S.loop === true && doc.getElementById('bLoop').classList.contains('on'));
 doc.getElementById('bLoop')._fire('click');
-ok('循环按钮切回', S.loop === true);
+ok('循环按钮切回 → 关（熄灭）', S.loop === false && !doc.getElementById('bLoop').classList.contains('on'));
 
 /* 速度 */
 const sp = doc.getElementById('sSpeed');
@@ -743,9 +770,9 @@ S.v1.skin = 'nb2';
 S.uni.n = 15; S.uni.r = 0.9; S.uni.rho = 0.3;
 S.v3.m = 7; S.v2.A = 99;
 doc.getElementById('bOrig')._fire('click');
-ok('「恢复三份原版默认」复位全部',
-   S.v1.skin === 'nb1' && S.uni.n === 4 && near(S.uni.r, 0.5) && near(S.uni.rho, 1) &&
-   near(S.v2.A, 2.5) && S.v3.n === 4 && S.v3.m === 101);
+ok('「恢复原版默认」复位全部（回到 n=12 默认态）',
+   S.v1.skin === 'nb1' && S.uni.n === 12 && near(S.uni.r, 0.5) && near(S.uni.rho, 1) &&
+   near(S.v2.A, 6.5) && S.v3.n === 12 && S.v3.m === 101);
 ok('恢复默认后仍是「原地对象」（拖滑条依旧有效）', (function () {
   const s = doc.getElementById('sUn');
   s.value = '5'; s._fire('input');
@@ -791,6 +818,51 @@ ok('niceStep 单调', RS.niceStep(100, 6) > RS.niceStep(10, 6));
 /* rgba */
 ok('rgba 数组', RS.rgba([0, 0, 1], 0.5) === 'rgba(0,0,255,0.5)');
 ok('rgba 十六进制', RS.rgba('#5e81b5', 1) === 'rgba(94,129,181,1)');
+
+/* ④ 转子配色：wheelColor(i) 必须整体落在 rgba() 的入参量纲 0~1 内，
+   且 i≥4（n>4 才会用到）在白底上不能退化成纯白 —— 2026-12-29 修过一次
+   「n=12 只剩 4 个滚筒 / 4 条波」：hsv2rgb 返回 0~255，rgba 又 ×255 ⇒ 全白。 */
+(function () {
+  let inRange = true, allWhite = [], dup = [], seen = {};
+  for (let i = 0; i < 24; i++) {
+    const c = RS.wheelColor(i);
+    if (!Array.isArray(c) || c.length !== 3 || !c.every(v => isFinite(v) && v >= 0 && v <= 1)) inRange = false;
+    const s = RS.rgba(c, 1), m = s.match(/rgba\((\d+),(\d+),(\d+),/);
+    const rgb = m ? [+m[1], +m[2], +m[3]] : [0, 0, 0];
+    if (rgb.every(v => v >= 250)) allWhite.push(i);
+    const key = rgb.join(',');
+    if (seen[key] !== undefined) dup.push(seen[key] + '=' + i);
+    seen[key] = i;
+  }
+  ok('wheelColor(0..23) 三通道全部 ∈ [0,1]（rgba 入参量纲）', inRange);
+  ok('wheelColor(i≥4) 经 rgba 后不是纯白（白底上必须看得见）', allWhite.length === 0, '纯白: ' + allWhite.join(','));
+  ok('wheelColor(0..23) 两两不同色（不撞色）', dup.length === 0, dup.join(' '));
+  /* i≥4 的色相按黄金角跳：相邻两轮颜色差足够大（视觉上能分辨） */
+  function chroma(c) { return Math.max.apply(null, c) - Math.min.apply(null, c); }
+  ok('wheelColor(i≥4) 足够饱和（chroma > 0.25）', [4, 5, 6, 7, 8, 12, 20].every(i => chroma(RS.wheelColor(i)) > 0.25));
+})();
+
+/* ④ n=12 回归：通路上「画了 12 个转子、12 条波」的调用数必须跟着 n 走（不是被夹到 4） */
+(function () {
+  const S2 = RS.S, u0 = { n: S2.uni.n, r: S2.uni.r };
+  S2.v4.s.fill(S2.uni.n + 1); S2.v4.d.fill(1); S2.uni.n = 4; S2.uni.r = 0.5; RS.syncFromUniAll();
+  S2.uni.n = 12; S2.uni.r = 0.5;
+  RS.syncFromUniAll();
+  ok('n=12 ⇒ v4.on / d / s 三个逐轮数组长度都是 12',
+     S2.v4.on.length === 12 && S2.v4.d.length === 12 && S2.v4.s.length === 12);
+  ok('n=12 ⇒ 逐轮角速全部 = n+1 = 13（标准外摆线）', S2.v4.s.every(v => v === 13));
+  const c4a = doc.getElementById('cv4a').getContext(), c4b = doc.getElementById('cv4b').getContext();
+  const a0 = c4a._calls.length, b0 = c4b._calls.length;
+  const o = RS.drawV4();
+  ok('n=12 ⇒ drawV4 返回 nW=12、centers=12、pts=12', o.nW === 12 && o.centers.length === 12 && o.pts.length === 12);
+  /* 转子圆 + 笔尖点都走 arc：12 圆 + 12 点 + 1 定子圆 = 25 */
+  const arcs = c4a._calls.slice(a0).filter(x => x[0] === 'arc').length;
+  ok('n=12 ⇒ cv4a 画了 12 个转子圆 + 12 个笔尖 + 1 定子 = 25 个 arc', arcs === 25, arcs + ' arcs');
+  /* 波形：每条波 = 一条 poly，桩里 stroke 记成 noop，用 moveTo（每段路径起点）数 */
+  const moveB = c4b._calls.slice(b0).filter(x => x[0] === 'moveTo').length;
+  ok('n=12 ⇒ cv4b 的 moveTo 次数 ≥ 12 条波形 + 坐标轴两线', moveB >= 12 + 2, moveB + ' moveTo');
+  S2.uni.n = u0.n; S2.uni.r = u0.r; RS.syncFromUniAll();
+})();
 
 /* rAF 已排程 */
 ok('boot 后排了 rAF', rafCount >= 1);

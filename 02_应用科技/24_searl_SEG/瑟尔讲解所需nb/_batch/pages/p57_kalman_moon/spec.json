@@ -1,0 +1,110 @@
+{
+ "nb": "卫星绕月运动轨迹.txt",
+ "file": "卫星绕月运动轨迹.html",
+ "doc": "卫星绕月卡尔曼滤波_网页版使用与原理说明.md",
+ "title": "卫星绕月运动轨迹与卡尔曼滤波",
+ "zh": "卫星绕月卡尔曼滤波",
+ "en": "Lunar Orbit Kalman Filter",
+ "sub": "自建 nb《卫星绕月运动轨迹》复刻 · 中心引力轨道 + 4 状态卡尔曼滤波估计",
+ "formula": "a_r=gN/|r−r_p|²，θ_a=atan2(x_p−x,y_p−y)，a−=constAccel·v̂；x_{k+1}=F·x_k，F=[[1,.01,0,0],[0,1,0,0],[0,0,1,.01],[0,0,0,1]]，H=[[1,0,0,0],[0,0,1,0]]",
+ "tips": "gN∈[−4,4] 引力强度；constAccel∈[0,8] 恒定负加速度；meascov 测量噪声指数；nPtsData 测量点数；tInterval 测量间隔步数。",
+ "notes": "原版 DynamicModule 交互式噪声测量在网页用确定性伪噪声序列替代以便复现；黄金基准用 NumPy 矩阵运算独立互验 Kalman 增益与状态估计。",
+ "desc": "月球引力下卫星真实轨道、含噪观测与卡尔曼滤波重建轨迹，附 MSE 与速度曲线。",
+ "keys": "卫星 月球 轨道 卡尔曼滤波 噪声 估计 MSE",
+ "tech": "纯 2D Canvas",
+ "mode": "2d",
+ "orbit": false,
+ "params": [
+  {
+   "id": "gN",
+   "label": "引力强度 gN",
+   "min": -4,
+   "max": 4,
+   "step": 0.1,
+   "def": 2,
+   "vary": true
+  },
+  {
+   "id": "constAccel",
+   "label": "恒定负加速度",
+   "min": 0,
+   "max": 8,
+   "step": 0.1,
+   "def": 0,
+   "vary": true
+  },
+  {
+   "id": "measExp",
+   "label": "噪声指数",
+   "min": -6,
+   "max": -1,
+   "step": 0.1,
+   "def": -3.5,
+   "vary": true
+  },
+  {
+   "id": "nPtsData",
+   "label": "测量点数",
+   "min": 10,
+   "max": 100,
+   "step": 1,
+   "def": 35,
+   "vary": true
+  },
+  {
+   "id": "tInterval",
+   "label": "测量间隔",
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "def": 0,
+   "vary": true
+  }
+ ],
+ "presets": [
+  {
+   "name": "原版 gN=2",
+   "values": {
+    "gN": 2,
+    "constAccel": 0,
+    "measExp": -3.5,
+    "nPtsData": 35,
+    "tInterval": 0
+   }
+  },
+  {
+   "name": "强引力 gN=4",
+   "values": {
+    "gN": 4,
+    "constAccel": 0,
+    "measExp": -3.5,
+    "nPtsData": 35,
+    "tInterval": 0
+   }
+  },
+  {
+   "name": "带推力 constAccel=2",
+   "values": {
+    "gN": 2,
+    "constAccel": 2,
+    "measExp": -3,
+    "nPtsData": 40,
+    "tInterval": 0
+   }
+  }
+ ],
+ "gifGroups": [
+  {
+   "tag": "g2",
+   "state": {
+    "gN": 2
+   }
+  },
+  {
+   "tag": "g4",
+   "state": {
+    "gN": 4
+   }
+  }
+ ]
+}

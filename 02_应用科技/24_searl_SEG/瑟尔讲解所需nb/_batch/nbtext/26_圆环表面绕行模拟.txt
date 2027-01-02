@@ -1,0 +1,2304 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Mathematica 8.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       157,          7]
+NotebookDataLength[     99080,       2254]
+NotebookOptionsPosition[     94555,       2112]
+NotebookOutlinePosition[     96166,       2163]
+CellTagsIndexPosition[     95838,       2151]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["Torus Paths", "DemoTitle",
+ CellChangeTimes->{{3.5140432908697042`*^9, 3.514043292658393*^9}}],
+
+Cell[CellGroupData[{
+
+Cell["", "InitializationSection"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"Torus", "[", 
+   RowBox[{"u_", ",", "v_", ",", "R_"}], "]"}], ":=", 
+  RowBox[{"{", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"Cos", "[", "u", "]"}], 
+     RowBox[{"(", 
+      RowBox[{"1", "+", 
+       RowBox[{"R", " ", 
+        RowBox[{"Cos", "[", "v", "]"}]}]}], ")"}]}], ",", 
+    RowBox[{
+     RowBox[{"Sin", "[", "u", "]"}], 
+     RowBox[{"(", 
+      RowBox[{"1", "+", 
+       RowBox[{"R", " ", 
+        RowBox[{"Cos", "[", "v", "]"}]}]}], ")"}]}], ",", 
+    RowBox[{"R", " ", 
+     RowBox[{"Sin", "[", "v", "]"}]}]}], "}"}]}]], "Input",
+ InitializationCell->True,
+ CellChangeTimes->{{3.514045971377179*^9, 3.514045989107318*^9}, {
+  3.514046058202612*^9, 3.514046087958148*^9}, {3.5140461354228773`*^9, 
+  3.514046184953306*^9}, {3.514046544883218*^9, 3.514046617660964*^9}, {
+  3.514047726104372*^9, 3.514047793395973*^9}, {3.514047998833091*^9, 
+  3.51404800886488*^9}, {3.51404865424057*^9, 3.51404870638694*^9}, {
+  3.514048815074411*^9, 3.514048816412397*^9}, {3.5140488548992577`*^9, 
+  3.514048953285687*^9}, {3.5230327821768293`*^9, 3.523032783620368*^9}},
+ CellID->1541199709],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"TorusNormal", "[", 
+   RowBox[{"u_", ",", "v_"}], "]"}], ":=", 
+  RowBox[{
+   RowBox[{"Torus", "[", 
+    RowBox[{"u", ",", "v", ",", "1"}], "]"}], "-", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"Cos", "[", "u", "]"}], ",", 
+     RowBox[{"Sin", "[", "u", "]"}], ",", "0"}], "}"}]}]}]], "Input",
+ InitializationCell->True,
+ CellChangeTimes->{{3.514045971377179*^9, 3.514045989107318*^9}, {
+  3.514046058202612*^9, 3.514046087958148*^9}, {3.5140461354228773`*^9, 
+  3.514046184953306*^9}, {3.514046544883218*^9, 3.514046617660964*^9}, {
+  3.514047726104372*^9, 3.514047793395973*^9}, {3.514047998833091*^9, 
+  3.51404800886488*^9}, {3.51404865424057*^9, 3.51404870638694*^9}, {
+  3.514048815074411*^9, 3.514048816412397*^9}, {3.5140488548992577`*^9, 
+  3.514048953285687*^9}, {3.5230327821768293`*^9, 3.52303279038276*^9}},
+ CellID->1165823039],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"TorusPath", "[", 
+   RowBox[{"a_", ",", "R_", ",", "n_", ",", "k_"}], "]"}], ":=", 
+  RowBox[{"Torus", "[", 
+   RowBox[{
+    RowBox[{"n", " ", "a"}], ",", 
+    RowBox[{"k", " ", "a"}], ",", "R"}], "]"}]}]], "Input",
+ InitializationCell->True,
+ CellChangeTimes->{{3.514045971377179*^9, 3.514045989107318*^9}, {
+  3.514046058202612*^9, 3.514046087958148*^9}, {3.5140461354228773`*^9, 
+  3.514046184953306*^9}, {3.514046544883218*^9, 3.514046617660964*^9}, {
+  3.514047726104372*^9, 3.514047793395973*^9}, {3.514047998833091*^9, 
+  3.51404800886488*^9}, {3.51404865424057*^9, 3.51404870638694*^9}, {
+  3.514048815074411*^9, 3.514048816412397*^9}, {3.5140488548992577`*^9, 
+  3.514048953285687*^9}, {3.5230327821768293`*^9, 3.5230327985576077`*^9}},
+ CellID->347021245],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"TorusPathDirection", "[", 
+   RowBox[{"a", ",", "R", ",", "n", ",", "k"}], "]"}], ":=", 
+  RowBox[{"D", "[", 
+   RowBox[{
+    RowBox[{"TorusPath", "[", 
+     RowBox[{"a", ",", "R", ",", "n", ",", "k"}], "]"}], ",", "a"}], 
+   "]"}]}]], "Input",
+ InitializationCell->True,
+ CellChangeTimes->{{3.514045971377179*^9, 3.514045989107318*^9}, {
+  3.514046058202612*^9, 3.514046087958148*^9}, {3.5140461354228773`*^9, 
+  3.514046184953306*^9}, {3.514046544883218*^9, 3.514046617660964*^9}, {
+  3.514047726104372*^9, 3.514047793395973*^9}, {3.514047998833091*^9, 
+  3.51404800886488*^9}, {3.51404865424057*^9, 3.51404870638694*^9}, {
+  3.514048815074411*^9, 3.514048816412397*^9}, {3.5140488548992577`*^9, 
+  3.514048953285687*^9}, {3.5230327821768293`*^9, 3.523032804407324*^9}},
+ CellID->1967963110],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"TorusPathPoints", "[", 
+    RowBox[{"R_", ",", "n_", ",", "k_", ",", "p_", ",", "s_"}], "]"}], ":=", 
+   RowBox[{"Table", "[", 
+    RowBox[{
+     RowBox[{"TorusPath", "[", 
+      RowBox[{
+       RowBox[{"2", "\[Pi]", 
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{"i", "+", "s"}], ")"}], "/", "p"}]}], ",", "R", ",", "n", 
+       ",", "k"}], "]"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"i", ",", "0", ",", 
+       RowBox[{"p", "-", "1"}]}], "}"}]}], "]"}]}], 
+  ";"}], "
+", 
+ RowBox[{
+  RowBox[{"close", "[", 
+   RowBox[{"{", 
+    RowBox[{"a_", ",", "z___"}], "}"}], "]"}], ":=", 
+  RowBox[{"{", 
+   RowBox[{"a", ",", "z", ",", "a"}], "}"}]}]}], "Input",
+ InitializationCell->True,
+ CellChangeTimes->{{3.514045971377179*^9, 3.514045989107318*^9}, {
+  3.514046058202612*^9, 3.514046087958148*^9}, {3.5140461354228773`*^9, 
+  3.514046184953306*^9}, {3.514046544883218*^9, 3.514046617660964*^9}, {
+  3.514047726104372*^9, 3.514047793395973*^9}, {3.514047998833091*^9, 
+  3.51404800886488*^9}, {3.51404865424057*^9, 3.51404870638694*^9}, {
+  3.514048815074411*^9, 3.514048816412397*^9}, {3.5140488548992577`*^9, 
+  3.514048953285687*^9}, {3.5230327821768293`*^9, 3.5230328090400457`*^9}, {
+  3.523883142000765*^9, 3.523883145281093*^9}},
+ CellID->12858676]
+}, Closed]],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateSection"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"Manipulate", "[", "
+", 
+  RowBox[{
+   RowBox[{"Block", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "select", ",", "torus", ",", "path", ",", "around", ",", "through", ",",
+        "MyTube", ",", "tube", ",", "pts", ",", "points", ",", "lines", ",", 
+       "tubes", ",", "scene"}], "}"}], ",", "
+", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"select", "[", 
+        RowBox[{"what_", ",", "obj_", ",", "alt_"}], "]"}], ":=", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"MemberQ", "[", 
+           RowBox[{"show", ",", "what"}], "]"}], "||", 
+          RowBox[{"MemberQ", "[", 
+           RowBox[{"extra", ",", "what"}], "]"}]}], ",", "obj", ",", "alt"}], 
+        "]"}]}], ";", "
+", 
+      RowBox[{"torus", "=", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"Opacity", "[", "t", "]"}], ",", "Cyan", ",", 
+         RowBox[{
+          RowBox[{"ParametricPlot3D", "[", 
+           RowBox[{
+            RowBox[{"Torus", "[", 
+             RowBox[{"u", ",", "v", ",", "R"}], "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"u", ",", "0", ",", 
+              RowBox[{"2", "\[Pi]"}]}], "}"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"v", ",", "0", ",", 
+              RowBox[{"2", "\[Pi]"}]}], "}"}], ",", 
+            RowBox[{"Mesh", "\[Rule]", 
+             RowBox[{"select", "[", 
+              RowBox[{"\"\<mesh\>\"", ",", "Automatic", ",", "None"}], 
+              "]"}]}]}], "]"}], "[", 
+          RowBox[{"[", "1", "]"}], "]"}]}], "}"}]}], ";", 
+      "
+", 
+      RowBox[{"path", "=", 
+       RowBox[{"{", 
+        RowBox[{"Thick", ",", 
+         RowBox[{
+          RowBox[{"ParametricPlot3D", "[", 
+           RowBox[{
+            RowBox[{"TorusPath", "[", 
+             RowBox[{"a", ",", "R", ",", "n", ",", "k"}], "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"a", ",", "0", ",", 
+              RowBox[{"2", "\[Pi]"}]}], "}"}], ",", 
+            RowBox[{"PlotStyle", "\[Rule]", "Black"}]}], "]"}], "[", 
+          RowBox[{"[", "1", "]"}], "]"}]}], "}"}]}], ";", 
+      "
+", 
+      RowBox[{"around", "=", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"select", "[", 
+          RowBox[{"\"\<torus\>\"", ",", "Thick", ",", 
+           RowBox[{"{", "}"}]}], "]"}], ",", 
+         RowBox[{
+          RowBox[{"ParametricPlot3D", "[", 
+           RowBox[{
+            RowBox[{"Torus", "[", 
+             RowBox[{"a", ",", "\[Pi]", ",", "R"}], "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"a", ",", "0", ",", 
+              RowBox[{"2", "\[Pi]"}]}], "}"}], ",", 
+            RowBox[{"PlotStyle", "\[Rule]", 
+             RowBox[{"select", "[", 
+              RowBox[{"\"\<torus\>\"", ",", "Yellow", ",", "Blue"}], 
+              "]"}]}]}], "]"}], "[", 
+          RowBox[{"[", "1", "]"}], "]"}]}], "}"}]}], ";", 
+      "
+", 
+      RowBox[{"through", "=", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"select", "[", 
+          RowBox[{"\"\<torus\>\"", ",", "Thick", ",", 
+           RowBox[{"{", "}"}]}], "]"}], ",", 
+         RowBox[{
+          RowBox[{"ParametricPlot3D", "[", 
+           RowBox[{
+            RowBox[{"TorusPath", "[", 
+             RowBox[{"a", ",", "R", ",", "0", ",", "1"}], "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"a", ",", "0", ",", 
+              RowBox[{"2", "\[Pi]"}]}], "}"}], ",", 
+            RowBox[{"PlotStyle", "\[Rule]", 
+             RowBox[{"select", "[", 
+              RowBox[{"\"\<torus\>\"", ",", "Yellow", ",", "Blue"}], 
+              "]"}]}]}], "]"}], "[", 
+          RowBox[{"[", "1", "]"}], "]"}]}], "}"}]}], ";", 
+      "
+", 
+      RowBox[{
+       RowBox[{"MyTube", "[", "x_", "]"}], ":=", 
+       RowBox[{"Tube", "[", 
+        RowBox[{"x", ",", "r"}], "]"}]}], ";", "
+", 
+      RowBox[{"tube", "=", 
+       RowBox[{"select", "[", 
+        RowBox[{"\"\<tube\>\"", ",", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"ParametricPlot3D", "[", 
+             RowBox[{
+              RowBox[{"TorusPath", "[", 
+               RowBox[{"a", ",", "R", ",", "n", ",", "k"}], "]"}], ",", 
+              RowBox[{"{", 
+               RowBox[{"a", ",", "0", ",", 
+                RowBox[{"2", "\[Pi]"}]}], "}"}], ",", 
+              RowBox[{"PlotStyle", "\[Rule]", "White"}]}], "]"}], "[", 
+            RowBox[{"[", "1", "]"}], "]"}], "/.", 
+           RowBox[{"Line", "\[Rule]", "MyTube"}]}], "}"}], ",", 
+         RowBox[{"{", "}"}]}], "]"}]}], ";", "
+", 
+      RowBox[{"pts", "=", 
+       RowBox[{"TorusPathPoints", "[", 
+        RowBox[{"R", ",", "n", ",", "k", ",", "p", ",", "s"}], "]"}]}], ";", 
+      "
+", 
+      RowBox[{"points", "=", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"select", "[", 
+          RowBox[{"\"\<torus\>\"", ",", "Yellow", ",", "Red"}], "]"}], ",", 
+         RowBox[{"PointSize", "[", "Large", "]"}], ",", 
+         RowBox[{"Point", "[", "pts", "]"}]}], "}"}]}], ";", 
+      "
+", 
+      RowBox[{"lines", "=", 
+       RowBox[{"{", 
+        RowBox[{"Thick", ",", 
+         RowBox[{"Line", "[", 
+          RowBox[{"close", "[", "pts", "]"}], "]"}]}], "}"}]}], ";", 
+      "
+", 
+      RowBox[{"tubes", "=", 
+       RowBox[{"{", 
+        RowBox[{"Green", ",", 
+         RowBox[{"Map", "[", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"Tube", "[", 
+             RowBox[{"#", ",", "r"}], "]"}], "&"}], ",", 
+           RowBox[{"Partition", "[", 
+            RowBox[{
+             RowBox[{"close", "[", "pts", "]"}], ",", "2", ",", "1"}], 
+            "]"}]}], "]"}]}], "}"}]}], ";", "
+", 
+      RowBox[{"scene", "=", 
+       RowBox[{"{", "
+", 
+        RowBox[{
+         RowBox[{"select", "[", 
+          RowBox[{"\"\<torus\>\"", ",", 
+           RowBox[{"Tooltip", "[", 
+            RowBox[{"torus", ",", "\"\<torus\>\""}], "]"}], ",", 
+           RowBox[{"{", "}"}]}], "]"}], ",", "
+", 
+         RowBox[{"select", "[", 
+          RowBox[{"\"\<path\>\"", ",", 
+           RowBox[{"Tooltip", "[", 
+            RowBox[{"path", ",", "\"\<path\>\""}], "]"}], ",", 
+           RowBox[{"{", "}"}]}], "]"}], ",", "
+", 
+         RowBox[{"select", "[", 
+          RowBox[{"\"\<around\>\"", ",", 
+           RowBox[{"Tooltip", "[", 
+            RowBox[{"around", ",", "\"\<around ths hole\>\""}], "]"}], ",", 
+           RowBox[{"{", "}"}]}], "]"}], ",", "
+", 
+         RowBox[{"select", "[", 
+          RowBox[{"\"\<through\>\"", ",", 
+           RowBox[{"Tooltip", "[", 
+            RowBox[{"through", ",", "\"\<through the hole\>\""}], "]"}], ",", 
+           RowBox[{"{", "}"}]}], "]"}], ",", "
+", 
+         RowBox[{"Tooltip", "[", 
+          RowBox[{"tube", ",", "\"\<tube\>\""}], "]"}], ",", 
+         "
+", 
+         RowBox[{"select", "[", 
+          RowBox[{"\"\<points\>\"", ",", 
+           RowBox[{"Tooltip", "[", 
+            RowBox[{"points", ",", "\"\<point\>\""}], "]"}], ",", 
+           RowBox[{"{", "}"}]}], "]"}], ",", "
+", 
+         RowBox[{"select", "[", 
+          RowBox[{"\"\<lines\>\"", ",", "lines", ",", 
+           RowBox[{"{", "}"}]}], "]"}], ",", "
+", 
+         RowBox[{"select", "[", 
+          RowBox[{"\"\<tubes\>\"", ",", "tubes", ",", 
+           RowBox[{"{", "}"}]}], "]"}]}], "
+", "}"}]}], ";",
+       "
+", 
+      RowBox[{"Graphics3D", "[", 
+       RowBox[{"scene", ",", "
+", 
+        RowBox[{"SphericalRegion", "\[Rule]", "True"}], ",", 
+        "
+", 
+        RowBox[{"Boxed", "\[Rule]", "False"}], ",", "
+", 
+        RowBox[{"ImageSize", "\[Rule]", "Medium"}]}], "]"}]}]}], 
+    "
+", "]"}], ",", "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"R", ",", ".5", ",", 
+       RowBox[{"Tooltip", "[", 
+        RowBox[{"\"\<R\>\"", ",", "\"\<torus radius\>\""}], "]"}]}], "}"}], 
+     ",", ".05", ",", "2", ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"n", ",", "2", ",", 
+       RowBox[{"Tooltip", "[", 
+        RowBox[{"\"\<n\>\"", ",", "\"\<number of times around the hole\>\""}],
+         "]"}]}], "}"}], ",", "0", ",", "10", ",", "1", ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"k", ",", "3", ",", 
+       RowBox[{"Tooltip", "[", 
+        RowBox[{
+        "\"\<k\>\"", ",", "\"\<number of times through the hole\>\""}], 
+        "]"}]}], "}"}], ",", "0", ",", "10", ",", "1", ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"r", ",", ".05", ",", 
+       RowBox[{"Tooltip", "[", 
+        RowBox[{"\"\<r\>\"", ",", "\"\<tube radius\>\""}], "]"}]}], "}"}], 
+     ",", ".01", ",", ".5", ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}], ",", 
+     RowBox[{"Enabled", "\[RuleDelayed]", 
+      RowBox[{
+       RowBox[{"MemberQ", "[", 
+        RowBox[{"show", ",", " ", "\"\<tube\>\""}], "]"}], "||", 
+       RowBox[{"MemberQ", "[", 
+        RowBox[{"show", ",", "\"\<tubes\>\""}], "]"}]}]}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"p", ",", "24", ",", 
+       RowBox[{"Tooltip", "[", 
+        RowBox[{"\"\<points\>\"", ",", "\"\<number of points on path\>\""}], 
+        "]"}]}], "}"}], ",", "1", ",", "100", ",", "1", ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"s", ",", "0", ",", 
+       RowBox[{"Tooltip", "[", 
+        RowBox[{"\"\<shift\>\"", ",", "\"\<point shift\>\""}], "]"}]}], "}"}],
+      ",", "0", ",", "1", ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"t", ",", ".8", ",", 
+       RowBox[{"Tooltip", "[", 
+        RowBox[{"\"\<torus opacity\>\"", ",", "\"\<t\>\""}], "]"}]}], "}"}], 
+     ",", "0", ",", "1", ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}], ",", 
+     RowBox[{"Enabled", "\[RuleDelayed]", 
+      RowBox[{"MemberQ", "[", 
+       RowBox[{"show", ",", " ", "\"\<torus\>\""}], "]"}]}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"show", ",", 
+       RowBox[{"{", 
+        RowBox[{"\"\<torus\>\"", ",", "\"\<path\>\""}], "}"}]}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+      "\"\<torus\>\"", ",", "\"\<path\>\"", ",", "\"\<tube\>\"", ",", " ", 
+       "\"\<points\>\"", ",", "\"\<lines\>\"", ",", "\"\<tubes\>\""}], "}"}], 
+     ",", 
+     RowBox[{"ControlType", "\[Rule]", "TogglerBar"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"extra", ",", 
+       RowBox[{"{", "\"\<mesh\>\"", "}"}]}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"\"\<mesh\>\"", ",", "\"\<around\>\"", ",", "\"\<through\>\""}],
+       "}"}], ",", 
+     RowBox[{"ControlType", "\[Rule]", "TogglerBar"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"SaveDefinitions", "\[Rule]", "True"}], ",", "
+", 
+   RowBox[{"TrackedSymbols", "\[RuleDelayed]", 
+    RowBox[{"{", 
+     RowBox[{
+     "R", ",", "n", ",", "k", ",", "r", ",", "p", ",", "s", ",", "t", ",", 
+      "show", ",", "extra"}], "}"}]}], ",", "
+", 
+   RowBox[{"AutorunSequencing", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{"1", ",", "2", ",", "3"}], "}"}]}]}], "
+", 
+  "]"}]], "Input",
+ CellChangeTimes->{{3.514042853875827*^9, 3.51404299489681*^9}, {
+   3.5140430394107428`*^9, 3.514043231663816*^9}, {3.5140434013098288`*^9, 
+   3.514043425403982*^9}, {3.514043487480917*^9, 3.5140434955369*^9}, 
+   3.5140435491218*^9, {3.514043611683202*^9, 3.5140436786851*^9}, 
+   3.514043728421493*^9, {3.514043777946869*^9, 3.514044009892502*^9}, {
+   3.514044058741963*^9, 3.514044060011141*^9}, {3.514044091163042*^9, 
+   3.514044102808569*^9}, {3.514044138054524*^9, 3.514044152326357*^9}, {
+   3.514044183502389*^9, 3.5140442081456013`*^9}, {3.5140443003763523`*^9, 
+   3.514044397448349*^9}, {3.5140444296271973`*^9, 3.514044735414524*^9}, 
+   3.514044813655841*^9, {3.5140449416999702`*^9, 3.514044976788064*^9}, {
+   3.514045159707951*^9, 3.5140451656334753`*^9}, {3.514045247701912*^9, 
+   3.51404524975314*^9}, {3.514045327917148*^9, 3.514045377768799*^9}, {
+   3.514045438693961*^9, 3.514045500181655*^9}, {3.514045814993*^9, 
+   3.5140458193736467`*^9}, {3.514045887129181*^9, 3.514045887956984*^9}, {
+   3.514046006479302*^9, 3.514046043569087*^9}, {3.514046200518907*^9, 
+   3.514046235491518*^9}, {3.514046305378825*^9, 3.514046307619238*^9}, 
+   3.5140466412608232`*^9, {3.5140471499322233`*^9, 3.514047153035409*^9}, {
+   3.5140473227329597`*^9, 3.514047433575547*^9}, {3.514047572353653*^9, 
+   3.514047712477284*^9}, {3.5140477700181007`*^9, 3.514047780553299*^9}, {
+   3.5140478130338173`*^9, 3.5140478570973043`*^9}, {3.514047898189616*^9, 
+   3.514047958200427*^9}, {3.51404803894179*^9, 3.514048043434737*^9}, {
+   3.5140481364653673`*^9, 3.514048178724608*^9}, {3.51404824568044*^9, 
+   3.514048285882699*^9}, {3.514048348356975*^9, 3.514048349215865*^9}, {
+   3.51404844971684*^9, 3.514048456393812*^9}, {3.514048702014544*^9, 
+   3.5140487985618067`*^9}, {3.5140489597098293`*^9, 3.514048981435498*^9}, {
+   3.514049138118086*^9, 3.514049165731392*^9}, {3.514049380283239*^9, 
+   3.514049380919702*^9}, {3.51404941622792*^9, 3.514049416801321*^9}, {
+   3.514049565018659*^9, 3.514049613250999*^9}, {3.514049695341196*^9, 
+   3.51404971936196*^9}, {3.514049772991653*^9, 3.5140497739319143`*^9}, {
+   3.514049827559782*^9, 3.514050011108038*^9}, {3.514050239225774*^9, 
+   3.5140502719134207`*^9}, {3.514050313668022*^9, 3.5140503280008783`*^9}, {
+   3.514050391589716*^9, 3.514050409730438*^9}, {3.514050452934681*^9, 
+   3.514050456378201*^9}, {3.514050489031205*^9, 3.514050643730625*^9}, {
+   3.514050945565654*^9, 3.5140509548824167`*^9}, {3.514051028744277*^9, 
+   3.514051084571218*^9}, 3.5140511273266897`*^9, {3.5140511868391247`*^9, 
+   3.514051193188815*^9}, {3.514051243365478*^9, 3.5140512480271187`*^9}, {
+   3.514051285610772*^9, 3.514051300882674*^9}, {3.514051347414732*^9, 
+   3.5140513857951317`*^9}, {3.51405205231851*^9, 3.514052057965221*^9}, 
+   3.514052242727376*^9, {3.5230160501680555`*^9, 3.5230161051735554`*^9}, {
+   3.5230163549755335`*^9, 3.523016461379173*^9}, {3.523017410079033*^9, 
+   3.5230174115911846`*^9}, {3.523032650208537*^9, 3.523032742990406*^9}, {
+   3.523034068118803*^9, 3.523034088851124*^9}, {3.5230341967493563`*^9, 
+   3.523034235134317*^9}, {3.523034294598969*^9, 3.523034296210765*^9}, {
+   3.523268860718192*^9, 3.523268875196167*^9}, {3.523268944142591*^9, 
+   3.523268992943767*^9}, {3.5238831005166173`*^9, 3.523883112917857*^9}, {
+   3.5238832332698913`*^9, 3.5238832453971033`*^9}}],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`extra$$ = {"mesh"}, $CellContext`k$$ = 
+    3, $CellContext`n$$ = 2, $CellContext`p$$ = 24, $CellContext`r$$ = 
+    0.05, $CellContext`R$$ = 0.5, $CellContext`s$$ = 
+    0, $CellContext`show$$ = {"torus", "path"}, $CellContext`t$$ = 0.8, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`R$$], 0.5, 
+       Tooltip["R", "torus radius"]}, 0.05, 2}, {{
+       Hold[$CellContext`n$$], 2, 
+       Tooltip["n", "number of times around the hole"]}, 0, 10, 1}, {{
+       Hold[$CellContext`k$$], 3, 
+       Tooltip["k", "number of times through the hole"]}, 0, 10, 1}, {{
+       Hold[$CellContext`r$$], 0.05, 
+       Tooltip["r", "tube radius"]}, 0.01, 0.5}, {{
+       Hold[$CellContext`p$$], 24, 
+       Tooltip["points", "number of points on path"]}, 1, 100, 1}, {{
+       Hold[$CellContext`s$$], 0, 
+       Tooltip["shift", "point shift"]}, 0, 1}, {{
+       Hold[$CellContext`t$$], 0.8, 
+       Tooltip["torus opacity", "t"]}, 0, 1}, {{
+       Hold[$CellContext`show$$], {"torus", "path"}}, {
+      "torus", "path", "tube", "points", "lines", "tubes"}}, {{
+       Hold[$CellContext`extra$$], {"mesh"}}, {"mesh", "around", "through"}}},
+     Typeset`size$$ = {360., {178., 182.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`R$13247$$ = 0, $CellContext`n$13248$$ = 
+    0, $CellContext`k$13249$$ = 0, $CellContext`r$13250$$ = 
+    0, $CellContext`p$13251$$ = 0, $CellContext`s$13252$$ = 
+    0, $CellContext`t$13253$$ = 0, $CellContext`show$13254$$ = 
+    0, $CellContext`extra$13255$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`extra$$ = {"mesh"}, $CellContext`k$$ = 
+        3, $CellContext`n$$ = 2, $CellContext`p$$ = 24, $CellContext`r$$ = 
+        0.05, $CellContext`R$$ = 0.5, $CellContext`s$$ = 
+        0, $CellContext`show$$ = {"torus", "path"}, $CellContext`t$$ = 0.8}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`R$$, $CellContext`R$13247$$, 0], 
+        Hold[$CellContext`n$$, $CellContext`n$13248$$, 0], 
+        Hold[$CellContext`k$$, $CellContext`k$13249$$, 0], 
+        Hold[$CellContext`r$$, $CellContext`r$13250$$, 0], 
+        Hold[$CellContext`p$$, $CellContext`p$13251$$, 0], 
+        Hold[$CellContext`s$$, $CellContext`s$13252$$, 0], 
+        Hold[$CellContext`t$$, $CellContext`t$13253$$, 0], 
+        Hold[$CellContext`show$$, $CellContext`show$13254$$, 0], 
+        Hold[$CellContext`extra$$, $CellContext`extra$13255$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Block[{$CellContext`select, $CellContext`torus, $CellContext`path, 
+$CellContext`around, $CellContext`through, $CellContext`MyTube, 
+$CellContext`tube, $CellContext`pts, $CellContext`points, $CellContext`lines, 
+$CellContext`tubes, $CellContext`scene}, $CellContext`select[
+           Pattern[$CellContext`what$, 
+            Blank[]], 
+           Pattern[$CellContext`obj$, 
+            Blank[]], 
+           Pattern[$CellContext`alt$, 
+            Blank[]]] := If[
+           Or[
+            MemberQ[$CellContext`show$$, $CellContext`what$], 
+            
+            MemberQ[$CellContext`extra$$, $CellContext`what$]], 
+$CellContext`obj$, $CellContext`alt$]; $CellContext`torus = {
+           Opacity[$CellContext`t$$], Cyan, 
+           Part[
+            ParametricPlot3D[
+             $CellContext`Torus[$CellContext`u, $CellContext`v, 
+$CellContext`R$$], {$CellContext`u, 0, 2 Pi}, {$CellContext`v, 0, 2 Pi}, 
+             Mesh -> $CellContext`select["mesh", Automatic, None]], 
+            1]}; $CellContext`path = {Thick, 
+           Part[
+            ParametricPlot3D[
+             $CellContext`TorusPath[$CellContext`a, $CellContext`R$$, 
+$CellContext`n$$, $CellContext`k$$], {$CellContext`a, 0, 2 Pi}, PlotStyle -> 
+             Black], 1]}; $CellContext`around = {
+           $CellContext`select["torus", Thick, {}], 
+           Part[
+            ParametricPlot3D[
+             $CellContext`Torus[$CellContext`a, 
+              Pi, $CellContext`R$$], {$CellContext`a, 0, 2 Pi}, 
+             PlotStyle -> $CellContext`select["torus", Yellow, Blue]], 
+            1]}; $CellContext`through = {
+           $CellContext`select["torus", Thick, {}], 
+           Part[
+            ParametricPlot3D[
+             $CellContext`TorusPath[$CellContext`a, $CellContext`R$$, 0, 
+              1], {$CellContext`a, 0, 2 Pi}, 
+             PlotStyle -> $CellContext`select["torus", Yellow, Blue]], 
+            1]}; $CellContext`MyTube[
+           Pattern[$CellContext`x$, 
+            Blank[]]] := 
+         Tube[$CellContext`x$, $CellContext`r$$]; $CellContext`tube = 
+$CellContext`select["tube", {
+            ReplaceAll[
+             Part[
+              ParametricPlot3D[
+               $CellContext`TorusPath[$CellContext`a, $CellContext`R$$, 
+$CellContext`n$$, $CellContext`k$$], {$CellContext`a, 0, 2 Pi}, PlotStyle -> 
+               White], 1], 
+             Line -> $CellContext`MyTube]}, {}]; $CellContext`pts = 
+$CellContext`TorusPathPoints[$CellContext`R$$, $CellContext`n$$, 
+$CellContext`k$$, $CellContext`p$$, $CellContext`s$$]; $CellContext`points = {
+           $CellContext`select["torus", Yellow, Red], 
+           PointSize[Large], 
+           Point[$CellContext`pts]}; $CellContext`lines = {Thick, 
+           Line[
+            $CellContext`close[$CellContext`pts]]}; $CellContext`tubes = {
+          Green, 
+           Map[Tube[#, $CellContext`r$$]& , 
+            Partition[
+             $CellContext`close[$CellContext`pts], 2, 
+             1]]}; $CellContext`scene = {
+           $CellContext`select["torus", 
+            Tooltip[$CellContext`torus, "torus"], {}], 
+           $CellContext`select["path", 
+            Tooltip[$CellContext`path, "path"], {}], 
+           $CellContext`select["around", 
+            Tooltip[$CellContext`around, "around ths hole"], {}], 
+           $CellContext`select["through", 
+            Tooltip[$CellContext`through, "through the hole"], {}], 
+           Tooltip[$CellContext`tube, "tube"], 
+           $CellContext`select["points", 
+            Tooltip[$CellContext`points, "point"], {}], 
+           $CellContext`select["lines", $CellContext`lines, {}], 
+           $CellContext`select["tubes", $CellContext`tubes, {}]}; 
+        Graphics3D[$CellContext`scene, SphericalRegion -> True, Boxed -> 
+          False, ImageSize -> Medium]], 
+      "Specifications" :> {{{$CellContext`R$$, 0.5, 
+          Tooltip["R", "torus radius"]}, 0.05, 2, Appearance -> "Labeled", 
+         ImageSize -> Tiny}, {{$CellContext`n$$, 2, 
+          Tooltip["n", "number of times around the hole"]}, 0, 10, 1, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, {{$CellContext`k$$, 3, 
+          Tooltip["k", "number of times through the hole"]}, 0, 10, 1, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`r$$, 0.05, 
+          Tooltip["r", "tube radius"]}, 0.01, 0.5, ImageSize -> Tiny, Enabled :> 
+         Dynamic[
+           Or[
+            MemberQ[$CellContext`show$$, "tube"], 
+            MemberQ[$CellContext`show$$, "tubes"]]]}, {{$CellContext`p$$, 24, 
+          Tooltip["points", "number of points on path"]}, 1, 100, 1, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, {{$CellContext`s$$, 0, 
+          Tooltip["shift", "point shift"]}, 0, 1, Appearance -> "Labeled", 
+         ImageSize -> Tiny}, {{$CellContext`t$$, 0.8, 
+          Tooltip["torus opacity", "t"]}, 0, 1, ImageSize -> Tiny, Enabled :> 
+         Dynamic[
+           MemberQ[$CellContext`show$$, "torus"]]}, {{$CellContext`show$$, {
+          "torus", "path"}}, {
+         "torus", "path", "tube", "points", "lines", "tubes"}, ControlType -> 
+         TogglerBar}, {{$CellContext`extra$$, {"mesh"}}, {
+         "mesh", "around", "through"}, ControlType -> TogglerBar}}, 
+      "Options" :> {
+       TrackedSymbols :> {$CellContext`R$$, $CellContext`n$$, 
+$CellContext`k$$, $CellContext`r$$, $CellContext`p$$, $CellContext`s$$, 
+$CellContext`t$$, $CellContext`show$$, $CellContext`extra$$}, 
+        AutorunSequencing -> {1, 2, 3}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{673., {204., 209.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`Torus[
+         Pattern[$CellContext`u, 
+          Blank[]], 
+         Pattern[$CellContext`v, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]]] := {
+        Cos[$CellContext`u] (1 + $CellContext`R Cos[$CellContext`v]), 
+         Sin[$CellContext`u] (
+          1 + $CellContext`R Cos[$CellContext`v]), $CellContext`R 
+         Sin[$CellContext`v]}, $CellContext`TorusPath[
+         Pattern[$CellContext`a, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`k, 
+          
+          Blank[]]] := $CellContext`Torus[$CellContext`n $CellContext`a, 
+$CellContext`k $CellContext`a, $CellContext`R], $CellContext`TorusPathPoints[
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`k, 
+          Blank[]], 
+         Pattern[$CellContext`p, 
+          Blank[]], 
+         Pattern[$CellContext`s, 
+          Blank[]]] := Table[
+         $CellContext`TorusPath[(2 
+           
+           Pi) (($CellContext`i + $CellContext`s)/$CellContext`p), 
+$CellContext`R, $CellContext`n, $CellContext`k], {$CellContext`i, 
+          0, $CellContext`p - 1}], $CellContext`close[{
+          Pattern[$CellContext`a, 
+           Blank[]], 
+          Pattern[$CellContext`z, 
+           
+           BlankNullSequence[]]}] := {$CellContext`a, $CellContext`z, 
+$CellContext`a}}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->254629708]
+}, {2}]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateCaptionSection"],
+
+Cell[TextData[{
+ "An ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"(", 
+    RowBox[{"n", ",", "k"}], ")"}], TraditionalForm]], "InlineMath"],
+ " torus path is a curve on the surface of a torus that winds ",
+ Cell[BoxData[
+  FormBox["n", TraditionalForm]], "InlineMath"],
+ " times around the hole and ",
+ Cell[BoxData[
+  FormBox["k", TraditionalForm]], "InlineMath"],
+ " times through the hole. In this Demonstration you can vary the radius ",
+ Cell[BoxData[
+  FormBox["R", TraditionalForm]], "InlineMath"],
+ " (thickness) of the torus and the values of ",
+ Cell[BoxData[
+  FormBox["n", TraditionalForm]], "InlineMath"],
+ " and ",
+ Cell[BoxData[
+  FormBox["k", TraditionalForm]], "InlineMath"],
+ ". To help understand the numbers ",
+ Cell[BoxData[
+  FormBox["n", TraditionalForm]], "InlineMath"],
+ " and ",
+ Cell[BoxData[
+  FormBox["k", TraditionalForm]], "InlineMath"],
+ ", you can show the extra elements \"around\", being a circle around the 
+hole, and \"through\", being a circle through the hole. The number ",
+ Cell[BoxData[
+  FormBox["n", TraditionalForm]], "InlineMath"],
+ " is the number of times the curve intersects the \"through\" circle, and 
+the number ",
+ Cell[BoxData[
+  FormBox["k", TraditionalForm]], "InlineMath"],
+ " is the number of times the curve intersects the \"around\" circle. The 
+torus path can be thickened to a tube with radius ",
+ Cell[BoxData[
+  FormBox["r", TraditionalForm]], "InlineMath"],
+ "."
+}], "ManipulateCaption",
+ CellChangeTimes->{{3.514051591552733*^9, 3.5140518505100393`*^9}, {
+  3.514051903640197*^9, 3.514051922215716*^9}, {3.5230176150525284`*^9, 
+  3.5230176794299655`*^9}, {3.523034345707982*^9, 3.5230343557949038`*^9}, {
+  3.5243117276896563`*^9, 3.524311747715521*^9}}],
+
+Cell[TextData[{
+ "You can also show ",
+ Cell[BoxData[
+  FormBox["p", TraditionalForm]], "InlineMath"],
+ " equally spaced points on the torus path, and shift the points along the 
+path. These points can be connected by lines and tubes."
+}], "ManipulateCaption",
+ CellChangeTimes->{{3.514051591552733*^9, 3.514051720260057*^9}, {
+   3.514051853990513*^9, 3.51405189551938*^9}, {3.514051927793035*^9, 
+   3.514051957235059*^9}, 3.5230176854795704`*^9},
+ CellID->1410186983],
+
+Cell["
+A (2, 3) torus path forms a trefoil knot, and a (2, 5) torus path forms a 
+surgeon's knot.
+", "ManipulateCaption",
+ CellChangeTimes->{{3.514051961736195*^9, 3.5140519829290524`*^9}, {
+   3.5140520137795267`*^9, 3.5140520267065372`*^9}, 3.523017701908213*^9, {
+   3.523876332904916*^9, 3.523876333254923*^9}},
+ CellID->1383094989]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ThumbnailSection"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`extra$$ = {"mesh"}, $CellContext`k$$ = 
+    3, $CellContext`n$$ = 2, $CellContext`p$$ = 24, $CellContext`r$$ = 
+    0.05, $CellContext`R$$ = 0.5, $CellContext`s$$ = 
+    0, $CellContext`show$$ = {"torus", "path"}, $CellContext`t$$ = 0.8, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`R$$], 0.5, 
+       Tooltip["R", "torus radius"]}, 0.05, 2}, {{
+       Hold[$CellContext`n$$], 2, 
+       Tooltip["n", "number of times around the hole"]}, 0, 10, 1}, {{
+       Hold[$CellContext`k$$], 3, 
+       Tooltip["k", "number of times through the hole"]}, 0, 10, 1}, {{
+       Hold[$CellContext`r$$], 0.05, 
+       Tooltip["r", "tube radius"]}, 0.01, 0.5}, {{
+       Hold[$CellContext`p$$], 24, 
+       Tooltip["points", "number of points on path"]}, 1, 100, 1}, {{
+       Hold[$CellContext`s$$], 0, 
+       Tooltip["shift", "point shift"]}, 0, 1}, {{
+       Hold[$CellContext`t$$], 0.8, 
+       Tooltip["torus opacity", "t"]}, 0, 1}, {{
+       Hold[$CellContext`show$$], {"torus", "path"}}, {
+      "torus", "path", "tube", "points", "lines", "tubes"}}, {{
+       Hold[$CellContext`extra$$], {"mesh"}}, {"mesh", "around", "through"}}},
+     Typeset`size$$ = {360., {178., 182.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`R$13350$$ = 0, $CellContext`n$13351$$ = 
+    0, $CellContext`k$13352$$ = 0, $CellContext`r$13353$$ = 
+    0, $CellContext`p$13354$$ = 0, $CellContext`s$13355$$ = 
+    0, $CellContext`t$13356$$ = 0, $CellContext`show$13357$$ = 
+    0, $CellContext`extra$13358$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`extra$$ = {"mesh"}, $CellContext`k$$ = 
+        3, $CellContext`n$$ = 2, $CellContext`p$$ = 24, $CellContext`r$$ = 
+        0.05, $CellContext`R$$ = 0.5, $CellContext`s$$ = 
+        0, $CellContext`show$$ = {"torus", "path"}, $CellContext`t$$ = 0.8}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`R$$, $CellContext`R$13350$$, 0], 
+        Hold[$CellContext`n$$, $CellContext`n$13351$$, 0], 
+        Hold[$CellContext`k$$, $CellContext`k$13352$$, 0], 
+        Hold[$CellContext`r$$, $CellContext`r$13353$$, 0], 
+        Hold[$CellContext`p$$, $CellContext`p$13354$$, 0], 
+        Hold[$CellContext`s$$, $CellContext`s$13355$$, 0], 
+        Hold[$CellContext`t$$, $CellContext`t$13356$$, 0], 
+        Hold[$CellContext`show$$, $CellContext`show$13357$$, 0], 
+        Hold[$CellContext`extra$$, $CellContext`extra$13358$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Block[{$CellContext`select, $CellContext`torus, $CellContext`path, 
+$CellContext`around, $CellContext`through, $CellContext`MyTube, 
+$CellContext`tube, $CellContext`pts, $CellContext`points, $CellContext`lines, 
+$CellContext`tubes, $CellContext`scene}, $CellContext`select[
+           Pattern[$CellContext`what$, 
+            Blank[]], 
+           Pattern[$CellContext`obj$, 
+            Blank[]], 
+           Pattern[$CellContext`alt$, 
+            Blank[]]] := If[
+           Or[
+            MemberQ[$CellContext`show$$, $CellContext`what$], 
+            
+            MemberQ[$CellContext`extra$$, $CellContext`what$]], 
+$CellContext`obj$, $CellContext`alt$]; $CellContext`torus = {
+           Opacity[$CellContext`t$$], Cyan, 
+           Part[
+            ParametricPlot3D[
+             $CellContext`Torus[$CellContext`u, $CellContext`v, 
+$CellContext`R$$], {$CellContext`u, 0, 2 Pi}, {$CellContext`v, 0, 2 Pi}, 
+             Mesh -> $CellContext`select["mesh", Automatic, None]], 
+            1]}; $CellContext`path = {Thick, 
+           Part[
+            ParametricPlot3D[
+             $CellContext`TorusPath[$CellContext`a, $CellContext`R$$, 
+$CellContext`n$$, $CellContext`k$$], {$CellContext`a, 0, 2 Pi}, PlotStyle -> 
+             Black], 1]}; $CellContext`around = {
+           $CellContext`select["torus", Thick, {}], 
+           Part[
+            ParametricPlot3D[
+             $CellContext`Torus[$CellContext`a, 
+              Pi, $CellContext`R$$], {$CellContext`a, 0, 2 Pi}, 
+             PlotStyle -> $CellContext`select["torus", Yellow, Blue]], 
+            1]}; $CellContext`through = {
+           $CellContext`select["torus", Thick, {}], 
+           Part[
+            ParametricPlot3D[
+             $CellContext`TorusPath[$CellContext`a, $CellContext`R$$, 0, 
+              1], {$CellContext`a, 0, 2 Pi}, 
+             PlotStyle -> $CellContext`select["torus", Yellow, Blue]], 
+            1]}; $CellContext`MyTube[
+           Pattern[$CellContext`x$, 
+            Blank[]]] := 
+         Tube[$CellContext`x$, $CellContext`r$$]; $CellContext`tube = 
+$CellContext`select["tube", {
+            ReplaceAll[
+             Part[
+              ParametricPlot3D[
+               $CellContext`TorusPath[$CellContext`a, $CellContext`R$$, 
+$CellContext`n$$, $CellContext`k$$], {$CellContext`a, 0, 2 Pi}, PlotStyle -> 
+               White], 1], 
+             Line -> $CellContext`MyTube]}, {}]; $CellContext`pts = 
+$CellContext`TorusPathPoints[$CellContext`R$$, $CellContext`n$$, 
+$CellContext`k$$, $CellContext`p$$, $CellContext`s$$]; $CellContext`points = {
+           $CellContext`select["torus", Yellow, Red], 
+           PointSize[Large], 
+           Point[$CellContext`pts]}; $CellContext`lines = {Thick, 
+           Line[
+            $CellContext`close[$CellContext`pts]]}; $CellContext`tubes = {
+          Green, 
+           Map[Tube[#, $CellContext`r$$]& , 
+            Partition[
+             $CellContext`close[$CellContext`pts], 2, 
+             1]]}; $CellContext`scene = {
+           $CellContext`select["torus", 
+            Tooltip[$CellContext`torus, "torus"], {}], 
+           $CellContext`select["path", 
+            Tooltip[$CellContext`path, "path"], {}], 
+           $CellContext`select["around", 
+            Tooltip[$CellContext`around, "around ths hole"], {}], 
+           $CellContext`select["through", 
+            Tooltip[$CellContext`through, "through the hole"], {}], 
+           Tooltip[$CellContext`tube, "tube"], 
+           $CellContext`select["points", 
+            Tooltip[$CellContext`points, "point"], {}], 
+           $CellContext`select["lines", $CellContext`lines, {}], 
+           $CellContext`select["tubes", $CellContext`tubes, {}]}; 
+        Graphics3D[$CellContext`scene, SphericalRegion -> True, Boxed -> 
+          False, ImageSize -> Medium]], 
+      "Specifications" :> {{{$CellContext`R$$, 0.5, 
+          Tooltip["R", "torus radius"]}, 0.05, 2, Appearance -> "Labeled", 
+         ImageSize -> Tiny}, {{$CellContext`n$$, 2, 
+          Tooltip["n", "number of times around the hole"]}, 0, 10, 1, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, {{$CellContext`k$$, 3, 
+          Tooltip["k", "number of times through the hole"]}, 0, 10, 1, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`r$$, 0.05, 
+          Tooltip["r", "tube radius"]}, 0.01, 0.5, ImageSize -> Tiny, Enabled :> 
+         Dynamic[
+           Or[
+            MemberQ[$CellContext`show$$, "tube"], 
+            MemberQ[$CellContext`show$$, "tubes"]]]}, {{$CellContext`p$$, 24, 
+          Tooltip["points", "number of points on path"]}, 1, 100, 1, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, {{$CellContext`s$$, 0, 
+          Tooltip["shift", "point shift"]}, 0, 1, Appearance -> "Labeled", 
+         ImageSize -> Tiny}, {{$CellContext`t$$, 0.8, 
+          Tooltip["torus opacity", "t"]}, 0, 1, ImageSize -> Tiny, Enabled :> 
+         Dynamic[
+           MemberQ[$CellContext`show$$, "torus"]]}, {{$CellContext`show$$, {
+          "torus", "path"}}, {
+         "torus", "path", "tube", "points", "lines", "tubes"}, ControlType -> 
+         TogglerBar}, {{$CellContext`extra$$, {"mesh"}}, {
+         "mesh", "around", "through"}, ControlType -> TogglerBar}}, 
+      "Options" :> {
+       TrackedSymbols :> {$CellContext`R$$, $CellContext`n$$, 
+$CellContext`k$$, $CellContext`r$$, $CellContext`p$$, $CellContext`s$$, 
+$CellContext`t$$, $CellContext`show$$, $CellContext`extra$$}, 
+        AutorunSequencing -> {1, 2, 3}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{673., {204., 209.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`Torus[
+         Pattern[$CellContext`u, 
+          Blank[]], 
+         Pattern[$CellContext`v, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]]] := {
+        Cos[$CellContext`u] (1 + $CellContext`R Cos[$CellContext`v]), 
+         Sin[$CellContext`u] (
+          1 + $CellContext`R Cos[$CellContext`v]), $CellContext`R 
+         Sin[$CellContext`v]}, $CellContext`TorusPath[
+         Pattern[$CellContext`a, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`k, 
+          
+          Blank[]]] := $CellContext`Torus[$CellContext`n $CellContext`a, 
+$CellContext`k $CellContext`a, $CellContext`R], $CellContext`TorusPathPoints[
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`k, 
+          Blank[]], 
+         Pattern[$CellContext`p, 
+          Blank[]], 
+         Pattern[$CellContext`s, 
+          Blank[]]] := Table[
+         $CellContext`TorusPath[(2 
+           
+           Pi) (($CellContext`i + $CellContext`s)/$CellContext`p), 
+$CellContext`R, $CellContext`n, $CellContext`k], {$CellContext`i, 
+          0, $CellContext`p - 1}], $CellContext`close[{
+          Pattern[$CellContext`a, 
+           Blank[]], 
+          Pattern[$CellContext`z, 
+           
+           BlankNullSequence[]]}] := {$CellContext`a, $CellContext`z, 
+$CellContext`a}}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->348571433]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "SnapshotsSection"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`extra$$ = {
+    "around", "through"}, $CellContext`k$$ = 5, $CellContext`n$$ = 
+    2, $CellContext`p$$ = 24, $CellContext`r$$ = 0.05, $CellContext`R$$ = 
+    0.5, $CellContext`s$$ = 0, $CellContext`show$$ = {
+    "torus", "path"}, $CellContext`t$$ = 1., Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`R$$], 0.5, 
+       Tooltip["R", "torus radius"]}, 0.05, 2}, {{
+       Hold[$CellContext`n$$], 2, 
+       Tooltip["n", "number of times around the hole"]}, 0, 10, 1}, {{
+       Hold[$CellContext`k$$], 5, 
+       Tooltip["k", "number of times through the hole"]}, 0, 10, 1}, {{
+       Hold[$CellContext`r$$], 0.05, 
+       Tooltip["r", "tube radius"]}, 0.01, 0.5}, {{
+       Hold[$CellContext`p$$], 24, 
+       Tooltip["points", "number of points on path"]}, 1, 100, 1}, {{
+       Hold[$CellContext`s$$], 0, 
+       Tooltip["shift", "point shift"]}, 0, 1}, {{
+       Hold[$CellContext`t$$], 1., 
+       Tooltip["torus opacity", "t"]}, 0, 1}, {{
+       Hold[$CellContext`show$$], {"torus", "path"}}, {
+      "torus", "path", "tube", "points", "lines", "tubes"}}, {{
+       Hold[$CellContext`extra$$], {"around", "through"}}, {
+      "mesh", "around", "through"}}}, Typeset`size$$ = {360., {178., 182.}}, 
+    Typeset`update$$ = 0, Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`R$13453$$ = 0, $CellContext`n$13454$$ = 
+    0, $CellContext`k$13455$$ = 0, $CellContext`r$13456$$ = 
+    0, $CellContext`p$13457$$ = 0, $CellContext`s$13458$$ = 
+    0, $CellContext`t$13459$$ = 0, $CellContext`show$13460$$ = 
+    0, $CellContext`extra$13461$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`extra$$ = {
+         "around", "through"}, $CellContext`k$$ = 5, $CellContext`n$$ = 
+        2, $CellContext`p$$ = 24, $CellContext`r$$ = 0.05, $CellContext`R$$ = 
+        0.5, $CellContext`s$$ = 
+        0, $CellContext`show$$ = {"torus", "path"}, $CellContext`t$$ = 1.}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`R$$, $CellContext`R$13453$$, 0], 
+        Hold[$CellContext`n$$, $CellContext`n$13454$$, 0], 
+        Hold[$CellContext`k$$, $CellContext`k$13455$$, 0], 
+        Hold[$CellContext`r$$, $CellContext`r$13456$$, 0], 
+        Hold[$CellContext`p$$, $CellContext`p$13457$$, 0], 
+        Hold[$CellContext`s$$, $CellContext`s$13458$$, 0], 
+        Hold[$CellContext`t$$, $CellContext`t$13459$$, 0], 
+        Hold[$CellContext`show$$, $CellContext`show$13460$$, 0], 
+        Hold[$CellContext`extra$$, $CellContext`extra$13461$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Block[{$CellContext`select, $CellContext`torus, $CellContext`path, 
+$CellContext`around, $CellContext`through, $CellContext`MyTube, 
+$CellContext`tube, $CellContext`pts, $CellContext`points, $CellContext`lines, 
+$CellContext`tubes, $CellContext`scene}, $CellContext`select[
+           Pattern[$CellContext`what$, 
+            Blank[]], 
+           Pattern[$CellContext`obj$, 
+            Blank[]], 
+           Pattern[$CellContext`alt$, 
+            Blank[]]] := If[
+           Or[
+            MemberQ[$CellContext`show$$, $CellContext`what$], 
+            
+            MemberQ[$CellContext`extra$$, $CellContext`what$]], 
+$CellContext`obj$, $CellContext`alt$]; $CellContext`torus = {
+           Opacity[$CellContext`t$$], Cyan, 
+           Part[
+            ParametricPlot3D[
+             $CellContext`Torus[$CellContext`u, $CellContext`v, 
+$CellContext`R$$], {$CellContext`u, 0, 2 Pi}, {$CellContext`v, 0, 2 Pi}, 
+             Mesh -> $CellContext`select["mesh", Automatic, None]], 
+            1]}; $CellContext`path = {Thick, 
+           Part[
+            ParametricPlot3D[
+             $CellContext`TorusPath[$CellContext`a, $CellContext`R$$, 
+$CellContext`n$$, $CellContext`k$$], {$CellContext`a, 0, 2 Pi}, PlotStyle -> 
+             Black], 1]}; $CellContext`around = {
+           $CellContext`select["torus", Thick, {}], 
+           Part[
+            ParametricPlot3D[
+             $CellContext`Torus[$CellContext`a, 
+              Pi, $CellContext`R$$], {$CellContext`a, 0, 2 Pi}, 
+             PlotStyle -> $CellContext`select["torus", Yellow, Blue]], 
+            1]}; $CellContext`through = {
+           $CellContext`select["torus", Thick, {}], 
+           Part[
+            ParametricPlot3D[
+             $CellContext`TorusPath[$CellContext`a, $CellContext`R$$, 0, 
+              1], {$CellContext`a, 0, 2 Pi}, 
+             PlotStyle -> $CellContext`select["torus", Yellow, Blue]], 
+            1]}; $CellContext`MyTube[
+           Pattern[$CellContext`x$, 
+            Blank[]]] := 
+         Tube[$CellContext`x$, $CellContext`r$$]; $CellContext`tube = 
+$CellContext`select["tube", {
+            ReplaceAll[
+             Part[
+              ParametricPlot3D[
+               $CellContext`TorusPath[$CellContext`a, $CellContext`R$$, 
+$CellContext`n$$, $CellContext`k$$], {$CellContext`a, 0, 2 Pi}, PlotStyle -> 
+               White], 1], 
+             Line -> $CellContext`MyTube]}, {}]; $CellContext`pts = 
+$CellContext`TorusPathPoints[$CellContext`R$$, $CellContext`n$$, 
+$CellContext`k$$, $CellContext`p$$, $CellContext`s$$]; $CellContext`points = {
+           $CellContext`select["torus", Yellow, Red], 
+           PointSize[Large], 
+           Point[$CellContext`pts]}; $CellContext`lines = {Thick, 
+           Line[
+            $CellContext`close[$CellContext`pts]]}; $CellContext`tubes = {
+          Green, 
+           Map[Tube[#, $CellContext`r$$]& , 
+            Partition[
+             $CellContext`close[$CellContext`pts], 2, 
+             1]]}; $CellContext`scene = {
+           $CellContext`select["torus", 
+            Tooltip[$CellContext`torus, "torus"], {}], 
+           $CellContext`select["path", 
+            Tooltip[$CellContext`path, "path"], {}], 
+           $CellContext`select["around", 
+            Tooltip[$CellContext`around, "around ths hole"], {}], 
+           $CellContext`select["through", 
+            Tooltip[$CellContext`through, "through the hole"], {}], 
+           Tooltip[$CellContext`tube, "tube"], 
+           $CellContext`select["points", 
+            Tooltip[$CellContext`points, "point"], {}], 
+           $CellContext`select["lines", $CellContext`lines, {}], 
+           $CellContext`select["tubes", $CellContext`tubes, {}]}; 
+        Graphics3D[$CellContext`scene, SphericalRegion -> True, Boxed -> 
+          False, ImageSize -> Medium]], 
+      "Specifications" :> {{{$CellContext`R$$, 0.5, 
+          Tooltip["R", "torus radius"]}, 0.05, 2, Appearance -> "Labeled", 
+         ImageSize -> Tiny}, {{$CellContext`n$$, 2, 
+          Tooltip["n", "number of times around the hole"]}, 0, 10, 1, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, {{$CellContext`k$$, 5, 
+          Tooltip["k", "number of times through the hole"]}, 0, 10, 1, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`r$$, 0.05, 
+          Tooltip["r", "tube radius"]}, 0.01, 0.5, ImageSize -> Tiny, Enabled :> 
+         Dynamic[
+           Or[
+            MemberQ[$CellContext`show$$, "tube"], 
+            MemberQ[$CellContext`show$$, "tubes"]]]}, {{$CellContext`p$$, 24, 
+          Tooltip["points", "number of points on path"]}, 1, 100, 1, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, {{$CellContext`s$$, 0, 
+          Tooltip["shift", "point shift"]}, 0, 1, Appearance -> "Labeled", 
+         ImageSize -> Tiny}, {{$CellContext`t$$, 1., 
+          Tooltip["torus opacity", "t"]}, 0, 1, ImageSize -> Tiny, Enabled :> 
+         Dynamic[
+           MemberQ[$CellContext`show$$, "torus"]]}, {{$CellContext`show$$, {
+          "torus", "path"}}, {
+         "torus", "path", "tube", "points", "lines", "tubes"}, ControlType -> 
+         TogglerBar}, {{$CellContext`extra$$, {"around", "through"}}, {
+         "mesh", "around", "through"}, ControlType -> TogglerBar}}, 
+      "Options" :> {
+       TrackedSymbols :> {$CellContext`R$$, $CellContext`n$$, 
+$CellContext`k$$, $CellContext`r$$, $CellContext`p$$, $CellContext`s$$, 
+$CellContext`t$$, $CellContext`show$$, $CellContext`extra$$}, 
+        AutorunSequencing -> {1, 2, 3}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{673., {204., 209.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`Torus[
+         Pattern[$CellContext`u, 
+          Blank[]], 
+         Pattern[$CellContext`v, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]]] := {
+        Cos[$CellContext`u] (1 + $CellContext`R Cos[$CellContext`v]), 
+         Sin[$CellContext`u] (
+          1 + $CellContext`R Cos[$CellContext`v]), $CellContext`R 
+         Sin[$CellContext`v]}, $CellContext`TorusPath[
+         Pattern[$CellContext`a, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`k, 
+          
+          Blank[]]] := $CellContext`Torus[$CellContext`n $CellContext`a, 
+$CellContext`k $CellContext`a, $CellContext`R], $CellContext`TorusPathPoints[
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`k, 
+          Blank[]], 
+         Pattern[$CellContext`p, 
+          Blank[]], 
+         Pattern[$CellContext`s, 
+          Blank[]]] := Table[
+         $CellContext`TorusPath[(2 
+           Pi) (($CellContext`i + $CellContext`s)/$CellContext`p), 
+$CellContext`R, $CellContext`n, $CellContext`k], {$CellContext`i, 
+          0, $CellContext`p - 1}], $CellContext`close[{
+          Pattern[$CellContext`a, 
+           Blank[]], 
+          Pattern[$CellContext`z, 
+           
+           BlankNullSequence[]]}] := {$CellContext`a, $CellContext`z, 
+$CellContext`a}}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->60488950],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`extra$$ = {}, $CellContext`k$$ = 
+    3, $CellContext`n$$ = 2, $CellContext`p$$ = 24, $CellContext`r$$ = 
+    0.05, $CellContext`R$$ = 0.5, $CellContext`s$$ = 
+    0, $CellContext`show$$ = {"torus", "tube"}, $CellContext`t$$ = 0.8, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`R$$], 0.5, 
+       Tooltip["R", "torus radius"]}, 0.05, 2}, {{
+       Hold[$CellContext`n$$], 2, 
+       Tooltip["n", "number of times around the hole"]}, 0, 10, 1}, {{
+       Hold[$CellContext`k$$], 3, 
+       Tooltip["k", "number of times through the hole"]}, 0, 10, 1}, {{
+       Hold[$CellContext`r$$], 0.05, 
+       Tooltip["r", "tube radius"]}, 0.01, 0.5}, {{
+       Hold[$CellContext`p$$], 24, 
+       Tooltip["points", "number of points on path"]}, 1, 100, 1}, {{
+       Hold[$CellContext`s$$], 0, 
+       Tooltip["shift", "point shift"]}, 0, 1}, {{
+       Hold[$CellContext`t$$], 0.8, 
+       Tooltip["torus opacity", "t"]}, 0, 1}, {{
+       Hold[$CellContext`show$$], {"torus", "tube"}}, {
+      "torus", "path", "tube", "points", "lines", "tubes"}}, {{
+       Hold[$CellContext`extra$$], {}}, {"mesh", "around", "through"}}}, 
+    Typeset`size$$ = {360., {178., 182.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`R$13556$$ = 0, $CellContext`n$13557$$ = 
+    0, $CellContext`k$13558$$ = 0, $CellContext`r$13559$$ = 
+    0, $CellContext`p$13560$$ = 0, $CellContext`s$13561$$ = 
+    0, $CellContext`t$13562$$ = 0, $CellContext`show$13563$$ = 
+    0, $CellContext`extra$13564$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`extra$$ = {}, $CellContext`k$$ = 
+        3, $CellContext`n$$ = 2, $CellContext`p$$ = 24, $CellContext`r$$ = 
+        0.05, $CellContext`R$$ = 0.5, $CellContext`s$$ = 
+        0, $CellContext`show$$ = {"torus", "tube"}, $CellContext`t$$ = 0.8}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`R$$, $CellContext`R$13556$$, 0], 
+        Hold[$CellContext`n$$, $CellContext`n$13557$$, 0], 
+        Hold[$CellContext`k$$, $CellContext`k$13558$$, 0], 
+        Hold[$CellContext`r$$, $CellContext`r$13559$$, 0], 
+        Hold[$CellContext`p$$, $CellContext`p$13560$$, 0], 
+        Hold[$CellContext`s$$, $CellContext`s$13561$$, 0], 
+        Hold[$CellContext`t$$, $CellContext`t$13562$$, 0], 
+        Hold[$CellContext`show$$, $CellContext`show$13563$$, 0], 
+        Hold[$CellContext`extra$$, $CellContext`extra$13564$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Block[{$CellContext`select, $CellContext`torus, $CellContext`path, 
+$CellContext`around, $CellContext`through, $CellContext`MyTube, 
+$CellContext`tube, $CellContext`pts, $CellContext`points, $CellContext`lines, 
+$CellContext`tubes, $CellContext`scene}, $CellContext`select[
+           Pattern[$CellContext`what$, 
+            Blank[]], 
+           Pattern[$CellContext`obj$, 
+            Blank[]], 
+           Pattern[$CellContext`alt$, 
+            Blank[]]] := If[
+           Or[
+            MemberQ[$CellContext`show$$, $CellContext`what$], 
+            
+            MemberQ[$CellContext`extra$$, $CellContext`what$]], 
+$CellContext`obj$, $CellContext`alt$]; $CellContext`torus = {
+           Opacity[$CellContext`t$$], Cyan, 
+           Part[
+            ParametricPlot3D[
+             $CellContext`Torus[$CellContext`u, $CellContext`v, 
+$CellContext`R$$], {$CellContext`u, 0, 2 Pi}, {$CellContext`v, 0, 2 Pi}, 
+             Mesh -> $CellContext`select["mesh", Automatic, None]], 
+            1]}; $CellContext`path = {Thick, 
+           Part[
+            ParametricPlot3D[
+             $CellContext`TorusPath[$CellContext`a, $CellContext`R$$, 
+$CellContext`n$$, $CellContext`k$$], {$CellContext`a, 0, 2 Pi}, PlotStyle -> 
+             Black], 1]}; $CellContext`around = {
+           $CellContext`select["torus", Thick, {}], 
+           Part[
+            ParametricPlot3D[
+             $CellContext`Torus[$CellContext`a, 
+              Pi, $CellContext`R$$], {$CellContext`a, 0, 2 Pi}, 
+             PlotStyle -> $CellContext`select["torus", Yellow, Blue]], 
+            1]}; $CellContext`through = {
+           $CellContext`select["torus", Thick, {}], 
+           Part[
+            ParametricPlot3D[
+             $CellContext`TorusPath[$CellContext`a, $CellContext`R$$, 0, 
+              1], {$CellContext`a, 0, 2 Pi}, 
+             PlotStyle -> $CellContext`select["torus", Yellow, Blue]], 
+            1]}; $CellContext`MyTube[
+           Pattern[$CellContext`x$, 
+            Blank[]]] := 
+         Tube[$CellContext`x$, $CellContext`r$$]; $CellContext`tube = 
+$CellContext`select["tube", {
+            ReplaceAll[
+             Part[
+              ParametricPlot3D[
+               $CellContext`TorusPath[$CellContext`a, $CellContext`R$$, 
+$CellContext`n$$, $CellContext`k$$], {$CellContext`a, 0, 2 Pi}, PlotStyle -> 
+               White], 1], 
+             Line -> $CellContext`MyTube]}, {}]; $CellContext`pts = 
+$CellContext`TorusPathPoints[$CellContext`R$$, $CellContext`n$$, 
+$CellContext`k$$, $CellContext`p$$, $CellContext`s$$]; $CellContext`points = {
+           $CellContext`select["torus", Yellow, Red], 
+           PointSize[Large], 
+           Point[$CellContext`pts]}; $CellContext`lines = {Thick, 
+           Line[
+            $CellContext`close[$CellContext`pts]]}; $CellContext`tubes = {
+          Green, 
+           Map[Tube[#, $CellContext`r$$]& , 
+            Partition[
+             $CellContext`close[$CellContext`pts], 2, 
+             1]]}; $CellContext`scene = {
+           $CellContext`select["torus", 
+            Tooltip[$CellContext`torus, "torus"], {}], 
+           $CellContext`select["path", 
+            Tooltip[$CellContext`path, "path"], {}], 
+           $CellContext`select["around", 
+            Tooltip[$CellContext`around, "around ths hole"], {}], 
+           $CellContext`select["through", 
+            Tooltip[$CellContext`through, "through the hole"], {}], 
+           Tooltip[$CellContext`tube, "tube"], 
+           $CellContext`select["points", 
+            Tooltip[$CellContext`points, "point"], {}], 
+           $CellContext`select["lines", $CellContext`lines, {}], 
+           $CellContext`select["tubes", $CellContext`tubes, {}]}; 
+        Graphics3D[$CellContext`scene, SphericalRegion -> True, Boxed -> 
+          False, ImageSize -> Medium]], 
+      "Specifications" :> {{{$CellContext`R$$, 0.5, 
+          Tooltip["R", "torus radius"]}, 0.05, 2, Appearance -> "Labeled", 
+         ImageSize -> Tiny}, {{$CellContext`n$$, 2, 
+          Tooltip["n", "number of times around the hole"]}, 0, 10, 1, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, {{$CellContext`k$$, 3, 
+          Tooltip["k", "number of times through the hole"]}, 0, 10, 1, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`r$$, 0.05, 
+          Tooltip["r", "tube radius"]}, 0.01, 0.5, ImageSize -> Tiny, Enabled :> 
+         Dynamic[
+           Or[
+            MemberQ[$CellContext`show$$, "tube"], 
+            MemberQ[$CellContext`show$$, "tubes"]]]}, {{$CellContext`p$$, 24, 
+          Tooltip["points", "number of points on path"]}, 1, 100, 1, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, {{$CellContext`s$$, 0, 
+          Tooltip["shift", "point shift"]}, 0, 1, Appearance -> "Labeled", 
+         ImageSize -> Tiny}, {{$CellContext`t$$, 0.8, 
+          Tooltip["torus opacity", "t"]}, 0, 1, ImageSize -> Tiny, Enabled :> 
+         Dynamic[
+           MemberQ[$CellContext`show$$, "torus"]]}, {{$CellContext`show$$, {
+          "torus", "tube"}}, {
+         "torus", "path", "tube", "points", "lines", "tubes"}, ControlType -> 
+         TogglerBar}, {{$CellContext`extra$$, {}}, {
+         "mesh", "around", "through"}, ControlType -> TogglerBar}}, 
+      "Options" :> {
+       TrackedSymbols :> {$CellContext`R$$, $CellContext`n$$, 
+$CellContext`k$$, $CellContext`r$$, $CellContext`p$$, $CellContext`s$$, 
+$CellContext`t$$, $CellContext`show$$, $CellContext`extra$$}, 
+        AutorunSequencing -> {1, 2, 3}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{673., {204., 209.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`Torus[
+         Pattern[$CellContext`u, 
+          Blank[]], 
+         Pattern[$CellContext`v, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]]] := {
+        Cos[$CellContext`u] (1 + $CellContext`R Cos[$CellContext`v]), 
+         Sin[$CellContext`u] (
+          1 + $CellContext`R Cos[$CellContext`v]), $CellContext`R 
+         Sin[$CellContext`v]}, $CellContext`TorusPath[
+         Pattern[$CellContext`a, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`k, 
+          
+          Blank[]]] := $CellContext`Torus[$CellContext`n $CellContext`a, 
+$CellContext`k $CellContext`a, $CellContext`R], $CellContext`TorusPathPoints[
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`k, 
+          Blank[]], 
+         Pattern[$CellContext`p, 
+          Blank[]], 
+         Pattern[$CellContext`s, 
+          Blank[]]] := Table[
+         $CellContext`TorusPath[(2 
+           Pi) (($CellContext`i + $CellContext`s)/$CellContext`p), 
+$CellContext`R, $CellContext`n, $CellContext`k], {$CellContext`i, 
+          0, $CellContext`p - 1}], $CellContext`close[{
+          Pattern[$CellContext`a, 
+           Blank[]], 
+          Pattern[$CellContext`z, 
+           
+           BlankNullSequence[]]}] := {$CellContext`a, $CellContext`z, 
+$CellContext`a}}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->91604106],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`extra$$ = {"mesh"}, $CellContext`k$$ = 
+    1, $CellContext`n$$ = 5, $CellContext`p$$ = 24, $CellContext`r$$ = 
+    0.05, $CellContext`R$$ = 0.8, $CellContext`s$$ = 
+    0, $CellContext`show$$ = {"torus", "path", "points"}, $CellContext`t$$ = 
+    0.8, Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`R$$], 0.8, 
+       Tooltip["R", "torus radius"]}, 0.05, 2}, {{
+       Hold[$CellContext`n$$], 5, 
+       Tooltip["n", "number of times around the hole"]}, 0, 10, 1}, {{
+       Hold[$CellContext`k$$], 1, 
+       Tooltip["k", "number of times through the hole"]}, 0, 10, 1}, {{
+       Hold[$CellContext`r$$], 0.05, 
+       Tooltip["r", "tube radius"]}, 0.01, 0.5}, {{
+       Hold[$CellContext`p$$], 24, 
+       Tooltip["points", "number of points on path"]}, 1, 100, 1}, {{
+       Hold[$CellContext`s$$], 0, 
+       Tooltip["shift", "point shift"]}, 0, 1}, {{
+       Hold[$CellContext`t$$], 0.8, 
+       Tooltip["torus opacity", "t"]}, 0, 1}, {{
+       Hold[$CellContext`show$$], {"torus", "path", "points"}}, {
+      "torus", "path", "tube", "points", "lines", "tubes"}}, {{
+       Hold[$CellContext`extra$$], {"mesh"}}, {"mesh", "around", "through"}}},
+     Typeset`size$$ = {360., {178., 182.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`R$13659$$ = 0, $CellContext`n$13660$$ = 
+    0, $CellContext`k$13661$$ = 0, $CellContext`r$13662$$ = 
+    0, $CellContext`p$13663$$ = 0, $CellContext`s$13664$$ = 
+    0, $CellContext`t$13665$$ = 0, $CellContext`show$13666$$ = 
+    0, $CellContext`extra$13667$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`extra$$ = {"mesh"}, $CellContext`k$$ = 
+        1, $CellContext`n$$ = 5, $CellContext`p$$ = 24, $CellContext`r$$ = 
+        0.05, $CellContext`R$$ = 0.8, $CellContext`s$$ = 
+        0, $CellContext`show$$ = {
+         "torus", "path", "points"}, $CellContext`t$$ = 0.8}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`R$$, $CellContext`R$13659$$, 0], 
+        Hold[$CellContext`n$$, $CellContext`n$13660$$, 0], 
+        Hold[$CellContext`k$$, $CellContext`k$13661$$, 0], 
+        Hold[$CellContext`r$$, $CellContext`r$13662$$, 0], 
+        Hold[$CellContext`p$$, $CellContext`p$13663$$, 0], 
+        Hold[$CellContext`s$$, $CellContext`s$13664$$, 0], 
+        Hold[$CellContext`t$$, $CellContext`t$13665$$, 0], 
+        Hold[$CellContext`show$$, $CellContext`show$13666$$, 0], 
+        Hold[$CellContext`extra$$, $CellContext`extra$13667$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Block[{$CellContext`select, $CellContext`torus, $CellContext`path, 
+$CellContext`around, $CellContext`through, $CellContext`MyTube, 
+$CellContext`tube, $CellContext`pts, $CellContext`points, $CellContext`lines, 
+$CellContext`tubes, $CellContext`scene}, $CellContext`select[
+           Pattern[$CellContext`what$, 
+            Blank[]], 
+           Pattern[$CellContext`obj$, 
+            Blank[]], 
+           Pattern[$CellContext`alt$, 
+            Blank[]]] := If[
+           Or[
+            MemberQ[$CellContext`show$$, $CellContext`what$], 
+            
+            MemberQ[$CellContext`extra$$, $CellContext`what$]], 
+$CellContext`obj$, $CellContext`alt$]; $CellContext`torus = {
+           Opacity[$CellContext`t$$], Cyan, 
+           Part[
+            ParametricPlot3D[
+             $CellContext`Torus[$CellContext`u, $CellContext`v, 
+$CellContext`R$$], {$CellContext`u, 0, 2 Pi}, {$CellContext`v, 0, 2 Pi}, 
+             Mesh -> $CellContext`select["mesh", Automatic, None]], 
+            1]}; $CellContext`path = {Thick, 
+           Part[
+            ParametricPlot3D[
+             $CellContext`TorusPath[$CellContext`a, $CellContext`R$$, 
+$CellContext`n$$, $CellContext`k$$], {$CellContext`a, 0, 2 Pi}, PlotStyle -> 
+             Black], 1]}; $CellContext`around = {
+           $CellContext`select["torus", Thick, {}], 
+           Part[
+            ParametricPlot3D[
+             $CellContext`Torus[$CellContext`a, 
+              Pi, $CellContext`R$$], {$CellContext`a, 0, 2 Pi}, 
+             PlotStyle -> $CellContext`select["torus", Yellow, Blue]], 
+            1]}; $CellContext`through = {
+           $CellContext`select["torus", Thick, {}], 
+           Part[
+            ParametricPlot3D[
+             $CellContext`TorusPath[$CellContext`a, $CellContext`R$$, 0, 
+              1], {$CellContext`a, 0, 2 Pi}, 
+             PlotStyle -> $CellContext`select["torus", Yellow, Blue]], 
+            1]}; $CellContext`MyTube[
+           Pattern[$CellContext`x$, 
+            Blank[]]] := 
+         Tube[$CellContext`x$, $CellContext`r$$]; $CellContext`tube = 
+$CellContext`select["tube", {
+            ReplaceAll[
+             Part[
+              ParametricPlot3D[
+               $CellContext`TorusPath[$CellContext`a, $CellContext`R$$, 
+$CellContext`n$$, $CellContext`k$$], {$CellContext`a, 0, 2 Pi}, PlotStyle -> 
+               White], 1], 
+             Line -> $CellContext`MyTube]}, {}]; $CellContext`pts = 
+$CellContext`TorusPathPoints[$CellContext`R$$, $CellContext`n$$, 
+$CellContext`k$$, $CellContext`p$$, $CellContext`s$$]; $CellContext`points = {
+           $CellContext`select["torus", Yellow, Red], 
+           PointSize[Large], 
+           Point[$CellContext`pts]}; $CellContext`lines = {Thick, 
+           Line[
+            $CellContext`close[$CellContext`pts]]}; $CellContext`tubes = {
+          Green, 
+           Map[Tube[#, $CellContext`r$$]& , 
+            Partition[
+             $CellContext`close[$CellContext`pts], 2, 
+             1]]}; $CellContext`scene = {
+           $CellContext`select["torus", 
+            Tooltip[$CellContext`torus, "torus"], {}], 
+           $CellContext`select["path", 
+            Tooltip[$CellContext`path, "path"], {}], 
+           $CellContext`select["around", 
+            Tooltip[$CellContext`around, "around ths hole"], {}], 
+           $CellContext`select["through", 
+            Tooltip[$CellContext`through, "through the hole"], {}], 
+           Tooltip[$CellContext`tube, "tube"], 
+           $CellContext`select["points", 
+            Tooltip[$CellContext`points, "point"], {}], 
+           $CellContext`select["lines", $CellContext`lines, {}], 
+           $CellContext`select["tubes", $CellContext`tubes, {}]}; 
+        Graphics3D[$CellContext`scene, SphericalRegion -> True, Boxed -> 
+          False, ImageSize -> Medium]], 
+      "Specifications" :> {{{$CellContext`R$$, 0.8, 
+          Tooltip["R", "torus radius"]}, 0.05, 2, Appearance -> "Labeled", 
+         ImageSize -> Tiny}, {{$CellContext`n$$, 5, 
+          Tooltip["n", "number of times around the hole"]}, 0, 10, 1, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, {{$CellContext`k$$, 1, 
+          Tooltip["k", "number of times through the hole"]}, 0, 10, 1, 
+         Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`r$$, 0.05, 
+          Tooltip["r", "tube radius"]}, 0.01, 0.5, ImageSize -> Tiny, Enabled :> 
+         Dynamic[
+           Or[
+            MemberQ[$CellContext`show$$, "tube"], 
+            MemberQ[$CellContext`show$$, "tubes"]]]}, {{$CellContext`p$$, 24, 
+          Tooltip["points", "number of points on path"]}, 1, 100, 1, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, {{$CellContext`s$$, 0, 
+          Tooltip["shift", "point shift"]}, 0, 1, Appearance -> "Labeled", 
+         ImageSize -> Tiny}, {{$CellContext`t$$, 0.8, 
+          Tooltip["torus opacity", "t"]}, 0, 1, ImageSize -> Tiny, Enabled :> 
+         Dynamic[
+           MemberQ[$CellContext`show$$, "torus"]]}, {{$CellContext`show$$, {
+          "torus", "path", "points"}}, {
+         "torus", "path", "tube", "points", "lines", "tubes"}, ControlType -> 
+         TogglerBar}, {{$CellContext`extra$$, {"mesh"}}, {
+         "mesh", "around", "through"}, ControlType -> TogglerBar}}, 
+      "Options" :> {
+       TrackedSymbols :> {$CellContext`R$$, $CellContext`n$$, 
+$CellContext`k$$, $CellContext`r$$, $CellContext`p$$, $CellContext`s$$, 
+$CellContext`t$$, $CellContext`show$$, $CellContext`extra$$}, 
+        AutorunSequencing -> {1, 2, 3}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{673., {204., 209.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`Torus[
+         Pattern[$CellContext`u, 
+          Blank[]], 
+         Pattern[$CellContext`v, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]]] := {
+        Cos[$CellContext`u] (1 + $CellContext`R Cos[$CellContext`v]), 
+         Sin[$CellContext`u] (
+          1 + $CellContext`R Cos[$CellContext`v]), $CellContext`R 
+         Sin[$CellContext`v]}, $CellContext`TorusPath[
+         Pattern[$CellContext`a, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`k, 
+          
+          Blank[]]] := $CellContext`Torus[$CellContext`n $CellContext`a, 
+$CellContext`k $CellContext`a, $CellContext`R], $CellContext`TorusPathPoints[
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`k, 
+          Blank[]], 
+         Pattern[$CellContext`p, 
+          Blank[]], 
+         Pattern[$CellContext`s, 
+          Blank[]]] := Table[
+         $CellContext`TorusPath[(2 
+           
+           Pi) (($CellContext`i + $CellContext`s)/$CellContext`p), 
+$CellContext`R, $CellContext`n, $CellContext`k], {$CellContext`i, 
+          0, $CellContext`p - 1}], $CellContext`close[{
+          Pattern[$CellContext`a, 
+           Blank[]], 
+          Pattern[$CellContext`z, 
+           
+           BlankNullSequence[]]}] := {$CellContext`a, $CellContext`z, 
+$CellContext`a}}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->375275487],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`extra$$ = {"mesh"}, $CellContext`k$$ = 
+    1, $CellContext`n$$ = 5, $CellContext`p$$ = 24, $CellContext`r$$ = 
+    0.1, $CellContext`R$$ = 0.8, $CellContext`s$$ = 0, $CellContext`show$$ = {
+    "tubes"}, $CellContext`t$$ = 0.378, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`R$$], 0.8, 
+       Tooltip["R", "torus radius"]}, 0.05, 2}, {{
+       Hold[$CellContext`n$$], 5, 
+       Tooltip["n", "number of times around the hole"]}, 0, 10, 1}, {{
+       Hold[$CellContext`k$$], 1, 
+       Tooltip["k", "number of times through the hole"]}, 0, 10, 1}, {{
+       Hold[$CellContext`r$$], 0.1, 
+       Tooltip["r", "tube radius"]}, 0.01, 0.5}, {{
+       Hold[$CellContext`p$$], 24, 
+       Tooltip["points", "number of points on path"]}, 1, 100, 1}, {{
+       Hold[$CellContext`s$$], 0, 
+       Tooltip["shift", "point shift"]}, 0, 1}, {{
+       Hold[$CellContext`t$$], 0.378, 
+       Tooltip["torus opacity", "t"]}, 0, 1}, {{
+       Hold[$CellContext`show$$], {"tubes"}}, {
+      "torus", "path", "tube", "points", "lines", "tubes"}}, {{
+       Hold[$CellContext`extra$$], {"mesh"}}, {"mesh", "around", "through"}}},
+     Typeset`size$$ = {360., {178., 182.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`R$13762$$ = 0, $CellContext`n$13763$$ = 
+    0, $CellContext`k$13764$$ = 0, $CellContext`r$13765$$ = 
+    0, $CellContext`p$13766$$ = 0, $CellContext`s$13767$$ = 
+    0, $CellContext`t$13768$$ = 0, $CellContext`show$13769$$ = 
+    0, $CellContext`extra$13770$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`extra$$ = {"mesh"}, $CellContext`k$$ = 
+        1, $CellContext`n$$ = 5, $CellContext`p$$ = 24, $CellContext`r$$ = 
+        0.1, $CellContext`R$$ = 0.8, $CellContext`s$$ = 
+        0, $CellContext`show$$ = {"tubes"}, $CellContext`t$$ = 0.378}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`R$$, $CellContext`R$13762$$, 0], 
+        Hold[$CellContext`n$$, $CellContext`n$13763$$, 0], 
+        Hold[$CellContext`k$$, $CellContext`k$13764$$, 0], 
+        Hold[$CellContext`r$$, $CellContext`r$13765$$, 0], 
+        Hold[$CellContext`p$$, $CellContext`p$13766$$, 0], 
+        Hold[$CellContext`s$$, $CellContext`s$13767$$, 0], 
+        Hold[$CellContext`t$$, $CellContext`t$13768$$, 0], 
+        Hold[$CellContext`show$$, $CellContext`show$13769$$, 0], 
+        Hold[$CellContext`extra$$, $CellContext`extra$13770$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Block[{$CellContext`select, $CellContext`torus, $CellContext`path, 
+$CellContext`around, $CellContext`through, $CellContext`MyTube, 
+$CellContext`tube, $CellContext`pts, $CellContext`points, $CellContext`lines, 
+$CellContext`tubes, $CellContext`scene}, $CellContext`select[
+           Pattern[$CellContext`what$, 
+            Blank[]], 
+           Pattern[$CellContext`obj$, 
+            Blank[]], 
+           Pattern[$CellContext`alt$, 
+            Blank[]]] := If[
+           Or[
+            MemberQ[$CellContext`show$$, $CellContext`what$], 
+            
+            MemberQ[$CellContext`extra$$, $CellContext`what$]], 
+$CellContext`obj$, $CellContext`alt$]; $CellContext`torus = {
+           Opacity[$CellContext`t$$], Cyan, 
+           Part[
+            ParametricPlot3D[
+             $CellContext`Torus[$CellContext`u, $CellContext`v, 
+$CellContext`R$$], {$CellContext`u, 0, 2 Pi}, {$CellContext`v, 0, 2 Pi}, 
+             Mesh -> $CellContext`select["mesh", Automatic, None]], 
+            1]}; $CellContext`path = {Thick, 
+           Part[
+            ParametricPlot3D[
+             $CellContext`TorusPath[$CellContext`a, $CellContext`R$$, 
+$CellContext`n$$, $CellContext`k$$], {$CellContext`a, 0, 2 Pi}, PlotStyle -> 
+             Black], 1]}; $CellContext`around = {
+           $CellContext`select["torus", Thick, {}], 
+           Part[
+            ParametricPlot3D[
+             $CellContext`Torus[$CellContext`a, 
+              Pi, $CellContext`R$$], {$CellContext`a, 0, 2 Pi}, 
+             PlotStyle -> $CellContext`select["torus", Yellow, Blue]], 
+            1]}; $CellContext`through = {
+           $CellContext`select["torus", Thick, {}], 
+           Part[
+            ParametricPlot3D[
+             $CellContext`TorusPath[$CellContext`a, $CellContext`R$$, 0, 
+              1], {$CellContext`a, 0, 2 Pi}, 
+             PlotStyle -> $CellContext`select["torus", Yellow, Blue]], 
+            1]}; $CellContext`MyTube[
+           Pattern[$CellContext`x$, 
+            Blank[]]] := 
+         Tube[$CellContext`x$, $CellContext`r$$]; $CellContext`tube = 
+$CellContext`select["tube", {
+            ReplaceAll[
+             Part[
+              ParametricPlot3D[
+               $CellContext`TorusPath[$CellContext`a, $CellContext`R$$, 
+$CellContext`n$$, $CellContext`k$$], {$CellContext`a, 0, 2 Pi}, PlotStyle -> 
+               White], 1], 
+             Line -> $CellContext`MyTube]}, {}]; $CellContext`pts = 
+$CellContext`TorusPathPoints[$CellContext`R$$, $CellContext`n$$, 
+$CellContext`k$$, $CellContext`p$$, $CellContext`s$$]; $CellContext`points = {
+           $CellContext`select["torus", Yellow, Red], 
+           PointSize[Large], 
+           Point[$CellContext`pts]}; $CellContext`lines = {Thick, 
+           Line[
+            $CellContext`close[$CellContext`pts]]}; $CellContext`tubes = {
+          Green, 
+           Map[Tube[#, $CellContext`r$$]& , 
+            Partition[
+             $CellContext`close[$CellContext`pts], 2, 
+             1]]}; $CellContext`scene = {
+           $CellContext`select["torus", 
+            Tooltip[$CellContext`torus, "torus"], {}], 
+           $CellContext`select["path", 
+            Tooltip[$CellContext`path, "path"], {}], 
+           $CellContext`select["around", 
+            Tooltip[$CellContext`around, "around ths hole"], {}], 
+           $CellContext`select["through", 
+            Tooltip[$CellContext`through, "through the hole"], {}], 
+           Tooltip[$CellContext`tube, "tube"], 
+           $CellContext`select["points", 
+            Tooltip[$CellContext`points, "point"], {}], 
+           $CellContext`select["lines", $CellContext`lines, {}], 
+           $CellContext`select["tubes", $CellContext`tubes, {}]}; 
+        Graphics3D[$CellContext`scene, SphericalRegion -> True, Boxed -> 
+          False, ImageSize -> Medium]], 
+      "Specifications" :> {{{$CellContext`R$$, 0.8, 
+          Tooltip["R", "torus radius"]}, 0.05, 2, Appearance -> "Labeled", 
+         ImageSize -> Tiny}, {{$CellContext`n$$, 5, 
+          Tooltip["n", "number of times around the hole"]}, 0, 10, 1, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, {{$CellContext`k$$, 1, 
+          Tooltip["k", "number of times through the hole"]}, 0, 10, 1, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, {{$CellContext`r$$, 0.1, 
+          Tooltip["r", "tube radius"]}, 0.01, 0.5, ImageSize -> Tiny, Enabled :> 
+         Dynamic[
+           Or[
+            MemberQ[$CellContext`show$$, "tube"], 
+            MemberQ[$CellContext`show$$, "tubes"]]]}, {{$CellContext`p$$, 24, 
+          Tooltip["points", "number of points on path"]}, 1, 100, 1, 
+         Appearance -> "Labeled", ImageSize -> Tiny}, {{$CellContext`s$$, 0, 
+          Tooltip["shift", "point shift"]}, 0, 1, Appearance -> "Labeled", 
+         ImageSize -> Tiny}, {{$CellContext`t$$, 0.378, 
+          Tooltip["torus opacity", "t"]}, 0, 1, ImageSize -> Tiny, Enabled :> 
+         Dynamic[
+           MemberQ[$CellContext`show$$, "torus"]]}, {{$CellContext`show$$, {
+          "tubes"}}, {"torus", "path", "tube", "points", "lines", "tubes"}, 
+         ControlType -> TogglerBar}, {{$CellContext`extra$$, {"mesh"}}, {
+         "mesh", "around", "through"}, ControlType -> TogglerBar}}, 
+      "Options" :> {
+       TrackedSymbols :> {$CellContext`R$$, $CellContext`n$$, 
+$CellContext`k$$, $CellContext`r$$, $CellContext`p$$, $CellContext`s$$, 
+$CellContext`t$$, $CellContext`show$$, $CellContext`extra$$}, 
+        AutorunSequencing -> {1, 2, 3}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{673., {204., 209.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`Torus[
+         Pattern[$CellContext`u, 
+          Blank[]], 
+         Pattern[$CellContext`v, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]]] := {
+        Cos[$CellContext`u] (1 + $CellContext`R Cos[$CellContext`v]), 
+         Sin[$CellContext`u] (
+          1 + $CellContext`R Cos[$CellContext`v]), $CellContext`R 
+         Sin[$CellContext`v]}, $CellContext`TorusPath[
+         Pattern[$CellContext`a, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`k, 
+          
+          Blank[]]] := $CellContext`Torus[$CellContext`n $CellContext`a, 
+$CellContext`k $CellContext`a, $CellContext`R], $CellContext`TorusPathPoints[
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`k, 
+          Blank[]], 
+         Pattern[$CellContext`p, 
+          Blank[]], 
+         Pattern[$CellContext`s, 
+          Blank[]]] := Table[
+         $CellContext`TorusPath[(2 
+           Pi) (($CellContext`i + $CellContext`s)/$CellContext`p), 
+$CellContext`R, $CellContext`n, $CellContext`k], {$CellContext`i, 
+          0, $CellContext`p - 1}], $CellContext`close[{
+          Pattern[$CellContext`a, 
+           Blank[]], 
+          Pattern[$CellContext`z, 
+           
+           BlankNullSequence[]]}] := {$CellContext`a, $CellContext`z, 
+$CellContext`a}}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->204028508]
+}, Open  ]],
+
+Cell["", "DetailsSection"],
+
+Cell[CellGroupData[{
+
+Cell["", "ControlSuggestionsSection"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Resize Images"]}],
+  "\"Click inside an image to reveal its orange resize frame.\\nDrag any of 
+the orange resize handles to resize the image.\"",
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.514043301521779*^9},
+ FontFamily->"Verdana",
+ CellTags->"ResizeImages"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Rotate and Zoom in 3D"]}],
+  RowBox[{
+   "\"Drag a 3D graphic to rotate it. Starting the drag near the center 
+tumbles\\nthe graphic; starting near a corner turns it parallel to the plane 
+of the screen.\\nHold down \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" (or \"", 
+    FrameBox[
+    "Cmd", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" on Mac) and drag up and down to zoom.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.514043302522314*^9},
+ FontFamily->"Verdana",
+ CellTags->"RotateAndZoomIn3D"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Drag Locators"]}],
+  RowBox[{"\"Drag any locator (\"", 
+    GraphicsBox[
+     LocatorBox[
+      Scaled[{0.5, 0.5}]], ImageSize -> 20], 
+    "\", etc.) to move it around.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"DragLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Create and Delete Locators"]}],
+  RowBox[{"\"Insert a new locator in the graphic by holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key\\nand clicking where you want it to be. Delete a locator by 
+clicking it\\nwhile holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" key.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"CreateAndDeleteLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Slider Zoom"]}],
+  RowBox[{"\"Hold down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key while moving a slider to make fine adjustments in the slider 
+value.\\nHold \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" and/or \"", 
+    FrameBox[
+    "Shift", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" at the same time as \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" to make ever finer adjustments.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"SliderZoom"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Gamepad Controls"]}],
+  "\"Control this Demonstration with a gamepad or other\\nhuman interface 
+device connected to your computer.\"",
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.35696210375764*^9, 3.3895522232313623`*^9, 
+  3.5230177239634185`*^9},
+ FontFamily->"Verdana",
+ CellTags->"GamepadControls"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Automatic Animation"]}],
+  RowBox[{"\"Animate a slider in this Demonstration by clicking the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJzzTSzJSM1NLMlMTlRwL0osyMhMLlZwyy8CCjEzMjAwcIKwAgOI/R/IhBKc\n
+/4EAyGAG0f+nTZsGwgysIJIRKsWKLAXGIHFmEpUgLADxWUAkI24jZs+eTaEt\n
+IG+wQKRmzJgBlYf5lhEA30OqWA=="], "Graphics", ImageSize -> {9, 9}, ImageMargins -> 
+      0, CellBaseline -> Baseline], BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"button\\nnext to the slider, and then clicking the play button that 
+appears.\\nAnimate all controls by selecting \"", 
+    StyleBox["Autorun", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0, CellBaseline -> Baseline], 
+     BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.5230177255555773`*^9},
+ FontFamily->"Verdana",
+ CellTags->"AutomaticAnimation"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Bookmark Animation"]}],
+  RowBox[{
+   "\"See a prepared animation of this Demonstration by selecting\\n\"", 
+    StyleBox["Animate Bookmarks", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0, CellBaseline -> Baseline], 
+     BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "SearchTermsSection"],
+
+Cell["3D geometry", "SearchTerms",
+ CellChangeTimes->{{3.514043322851029*^9, 3.514043338283638*^9}},
+ CellID->1548344994],
+
+Cell["Torus", "SearchTerms",
+ CellChangeTimes->{{3.5140433490344553`*^9, 3.514043351181616*^9}},
+ CellID->1974963459],
+
+Cell["Path", "SearchTerms",
+ CellChangeTimes->{{3.514043352883625*^9, 3.514043353699705*^9}},
+ CellID->1703607381]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "RelatedLinksSection"],
+
+Cell[TextData[ButtonBox["Torus",
+ BaseStyle->"Hyperlink",
+ ButtonData->{
+   URL["http://mathworld.wolfram.com/Torus.html"], None},
+ ButtonNote->"http://mathworld.wolfram.com/Torus.html"]], "RelatedLinks",
+ CellChangeTimes->{{3.523017976112631*^9, 3.5230179924012594`*^9}},
+ CellID->410965265]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "AuthorSection"],
+
+Cell[TextData[{
+ "Contributed by: ",
+ ButtonBox["Tom Verhoeff",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://demonstrations.wolfram.com/author.html?author=Tom+Verhoeff"], 
+    None},
+  ButtonNote->
+   "http://demonstrations.wolfram.com/author.html?author=Tom+Verhoeff"]
+}], "Author",
+ CellChangeTimes->{{3.5227555009375*^9, 3.522755506125*^9}},
+ CellID->10630671],
+
+Cell["Affiliation: Eindhoven University of Technology", "Author",
+ CellChangeTimes->{{3.5230179022542458`*^9, 3.523017907176738*^9}},
+ CellID->150872528]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{831, 853},
+WindowMargins->{{Automatic, 134}, {62, Automatic}},
+FrontEndVersion->"8.0 for Mac OS X x86 (32-bit, 64-bit Kernel) (February 23, 
+2011)",
+StyleDefinitions->FrontEnd`FileName[{"Wolfram"}, "Demonstration.nb", 
+  CharacterEncoding -> "UTF-8"]
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{
+ "ResizeImages"->{
+  Cell[87415, 1906, 353, 9, 29, "ControlSuggestions",
+   CellTags->"ResizeImages"]},
+ "RotateAndZoomIn3D"->{
+  Cell[87771, 1917, 719, 17, 29, "ControlSuggestions",
+   CellTags->"RotateAndZoomIn3D"]},
+ "DragLocators"->{
+  Cell[88493, 1936, 340, 11, 29, "ControlSuggestions",
+   CellTags->"DragLocators"]},
+ "CreateAndDeleteLocators"->{
+  Cell[88836, 1949, 637, 15, 29, "ControlSuggestions",
+   CellTags->"CreateAndDeleteLocators"]},
+ "SliderZoom"->{
+  Cell[89476, 1966, 844, 21, 29, "ControlSuggestions",
+   CellTags->"SliderZoom"]},
+ "GamepadControls"->{
+  Cell[90323, 1989, 395, 10, 29, "ControlSuggestions",
+   CellTags->"GamepadControls"]},
+ "AutomaticAnimation"->{
+  Cell[90721, 2001, 1507, 32, 29, "ControlSuggestions",
+   CellTags->"AutomaticAnimation"]},
+ "BookmarkAnimation"->{
+  Cell[92231, 2035, 908, 21, 29, "ControlSuggestions",
+   CellTags->"BookmarkAnimation"]}
+ }
+*)
+(*CellTagsIndex
+CellTagsIndex->{
+ {"ResizeImages", 94938, 2124},
+ {"RotateAndZoomIn3D", 95047, 2127},
+ {"DragLocators", 95157, 2130},
+ {"CreateAndDeleteLocators", 95273, 2133},
+ {"SliderZoom", 95387, 2136},
+ {"GamepadControls", 95493, 2139},
+ {"AutomaticAnimation", 95607, 2142},
+ {"BookmarkAnimation", 95724, 2145}
+ }
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[579, 22, 100, 1, 74, "DemoTitle"],
+Cell[CellGroupData[{
+Cell[704, 27, 33, 0, 266, "InitializationSection"],
+Cell[740, 29, 1123, 28, 27, "Input",
+ InitializationCell->True,
+ CellID->1541199709],
+Cell[1866, 59, 878, 19, 27, "Input",
+ InitializationCell->True,
+ CellID->1165823039],
+Cell[2747, 80, 800, 16, 27, "Input",
+ InitializationCell->True,
+ CellID->347021245],
+Cell[3550, 98, 828, 17, 27, "Input",
+ InitializationCell->True,
+ CellID->1967963110],
+Cell[4381, 117, 1332, 33, 48, "Input",
+ InitializationCell->True,
+ CellID->12858676]
+}, Closed]],
+Cell[CellGroupData[{
+Cell[5750, 155, 29, 0, 188, "ManipulateSection"],
+Cell[CellGroupData[{
+Cell[5804, 159, 15714, 349, 1068, "Input"],
+Cell[21521, 510, 10502, 216, 425, "Output",
+ CellID->254629708]
+}, {2}]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[32069, 732, 36, 0, 166, "ManipulateCaptionSection"],
+Cell[32108, 734, 1721, 44, 82, "ManipulateCaption"],
+Cell[33832, 780, 471, 10, 36, "ManipulateCaption",
+ CellID->1410186983],
+Cell[34306, 792, 343, 7, 21, "ManipulateCaption",
+ CellID->1383094989]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[34686, 804, 28, 0, 168, "ThumbnailSection"],
+Cell[34717, 806, 10502, 216, 425, "Output",
+ CellID->348571433]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[45256, 1027, 28, 0, 138, "SnapshotsSection"],
+Cell[45287, 1029, 10554, 217, 425, "Output",
+ CellID->60488950],
+Cell[55844, 1248, 10465, 215, 425, "Output",
+ CellID->91604106],
+Cell[66312, 1465, 10552, 217, 425, "Output",
+ CellID->375275487],
+Cell[76867, 1684, 10442, 213, 425, "Output",
+ CellID->204028508]
+}, Open  ]],
+Cell[87324, 1900, 26, 0, 332, "DetailsSection"],
+Cell[CellGroupData[{
+Cell[87375, 1904, 37, 0, 108, "ControlSuggestionsSection"],
+Cell[87415, 1906, 353, 9, 29, "ControlSuggestions",
+ CellTags->"ResizeImages"],
+Cell[87771, 1917, 719, 17, 29, "ControlSuggestions",
+ CellTags->"RotateAndZoomIn3D"],
+Cell[88493, 1936, 340, 11, 29, "ControlSuggestions",
+ CellTags->"DragLocators"],
+Cell[88836, 1949, 637, 15, 29, "ControlSuggestions",
+ CellTags->"CreateAndDeleteLocators"],
+Cell[89476, 1966, 844, 21, 29, "ControlSuggestions",
+ CellTags->"SliderZoom"],
+Cell[90323, 1989, 395, 10, 29, "ControlSuggestions",
+ CellTags->"GamepadControls"],
+Cell[90721, 2001, 1507, 32, 29, "ControlSuggestions",
+ CellTags->"AutomaticAnimation"],
+Cell[92231, 2035, 908, 21, 29, "ControlSuggestions",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[93176, 2061, 30, 0, 152, "SearchTermsSection"],
+Cell[93209, 2063, 121, 2, 21, "SearchTerms",
+ CellID->1548344994],
+Cell[93333, 2067, 117, 2, 21, "SearchTerms",
+ CellID->1974963459],
+Cell[93453, 2071, 114, 2, 21, "SearchTerms",
+ CellID->1703607381]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[93604, 2078, 31, 0, 138, "RelatedLinksSection"],
+Cell[93638, 2080, 292, 6, 21, "RelatedLinks",
+ CellID->410965265]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[93967, 2091, 25, 0, 136, "AuthorSection"],
+Cell[93995, 2093, 376, 11, 21, "Author",
+ CellID->10630671],
+Cell[94374, 2106, 153, 2, 21, "Author",
+ CellID->150872528]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)

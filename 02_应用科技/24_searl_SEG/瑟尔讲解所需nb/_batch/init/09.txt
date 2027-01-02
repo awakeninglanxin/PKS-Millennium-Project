@@ -1,0 +1,7 @@
+FILE: 七彩圆环SevenColoringOfATorus-author.nb
+
+INIT: (graph = Graphics[{{ RGBColor[0, 1, 1], Polygon[{{0, 0}, {1, 0}, {0, 1}}], Polygon[{{13, 0}, {14, 0}, {14, 1}, {10, 5}, {8, 5}}]}, { RGBColor[1, 1, 0.501961], Polygon[{{1, 0}, {3, 0}, {0, 3}, {0, 1}}], Polygon[{{14, 1}, {14, 3}, {12, 5}, {10, 5}}]}, { RGBColor[1, 0.501961, 0.752941], Polygon[{{3, 0}, {5, 0}, {0, 5}, {0, 3}}], Polygon[{{14, 3}, {14, 5}, {12, 5}}]}, { RGBColor[1, 0, 0], Polygon[{{5, 0}, {7, 0}, {2, 5}, {0, 5}}]}, { RGBColor[0, 0, 1], Polygon[{{7, 0}, {9, 0}, {4, 5}, {2, 5}}]}, { RGBColor[0.501961, 0.25098, 0], Polygon[{{9, 0}, {11, 0}, {6, 5}, {4, 5}}]}, { GrayLevel[0.752941], Polygon[{{11, 0}, {13, 0}, {8, 5}, {6, 5}}]}}, PlotRange -> {{0, 14}, {0, 5}}]; tekstur = Image[graph]; pictures = Table[ If[i == 1, graph, ParametricPlot3D[{(2 + Cos[(i - 1) (v/10)]) Cos[(i - 1) (u/10)], (2 + Cos[(i - 1) (v/10)]) Sin[(i - 1) (u/10)], Sin[(i - 1) (v/10)]}, {u, 0, 2 Pi}, {v, 0, 2 Pi}, Mesh -> None, PlotStyle -> { Texture[tekstur]}, PlotRange -> 3 {{-1, 1}, {-1, 1}, {-1, 1}}, Boxed -> False, Axes -> False, SphericalRegion -> True]], {i, 1, 11}]); Typeset`initDone = True
+
+CONTROLS: CTRL i init=1 "rectangle to torus" range=[1,11]
+
+BODY: Show[ Part[pictures, i], ImageSize -> 1.18 {400, 400}]

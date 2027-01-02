@@ -1,0 +1,636 @@
+(* Input *)
+Manipulate", "[", "
+", 
+  RowBox[{
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "vv", ",", "periods", ",", "y0", ",", "\[Theta]val", ",", "bottom", ",",
+        "perFcn", ",", "lens", ",", "frameHt", ",", "legSz", ",", "rad", ",", 
+       "rodSz", ",", "LL", ",", "xRange", ",", "frameSpan", ",", 
+       "stringColor", ",", "frame", ",", "cols", ",", "isz"}], "}"}], ",", 
+     "
+", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"Pendulums", "[", 
+        RowBox[{
+        "time_", ",", "nPend_", ",", " ", "\[Theta]0_", ",", " ", "v_"}], 
+        "]"}], " ", ":=", " ", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"vv", "=", 
+          RowBox[{"v", "/.", " ", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"0", "\[Rule]", 
+              RowBox[{"{", 
+               RowBox[{"0", ",", 
+                RowBox[{"-", "1.8"}], "  ", ",", "0.14"}], " ", "}"}]}], ",", 
+             " ", 
+             RowBox[{"1", "\[Rule]", 
+              RowBox[{"{", 
+               RowBox[{"2", ",", "0", "  ", ",", 
+                RowBox[{"0.14", " ", "2"}]}], " ", "}"}]}], ",", 
+             RowBox[{"2", " ", "\[Rule]", 
+              RowBox[{"{", 
+               RowBox[{"0", ",", "0", ",", "2"}], " ", "}"}]}]}], "}"}]}]}], 
+         ";", "
+", 
+         RowBox[{"Graphics3D", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"Specularity", "[", 
+              RowBox[{"White", ",", "20"}], "]"}], ",", "frame", ",", 
+             "
+", 
+             RowBox[{"Table", "[", 
+              RowBox[{
+               RowBox[{
+                RowBox[{"y0", "=", 
+                 RowBox[{"50", "-", 
+                  RowBox[{"6", "i"}]}]}], ";", 
+                RowBox[{"\[Theta]val", "=", 
+                 RowBox[{
+                  RowBox[{"PendulumFcn", "[", 
+                   RowBox[{
+                    RowBox[{"lens", "[", 
+                    RowBox[{"[", "i", "]"}], "]"}], ",", " ", "\[Theta]0"}], 
+                   "]"}], "/.", " ", 
+                  RowBox[{"t", "\[Rule]", "time"}]}]}], ";", 
+                "
+", 
+                RowBox[{"bottom", "=", " ", 
+                 RowBox[{
+                  RowBox[{"{", 
+                   RowBox[{"0", ",", "y0", ",", 
+                    RowBox[{"-", "5"}]}], "}"}], "+", 
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{
+                    RowBox[{"lens", "[", 
+                    RowBox[{"[", "i", "]"}], "]"}], " ", 
+                    RowBox[{"Sin", "[", "\[Theta]val", "]"}]}], ",", " ", "0",
+                     ",", 
+                    RowBox[{
+                    RowBox[{"-", 
+                    RowBox[{"lens", "[", 
+                    RowBox[{"[", "i", "]"}], "]"}]}], " ", 
+                    RowBox[{"Cos", "[", "\[Theta]val", "]"}]}]}], "}"}]}]}], 
+                ";", "
+", 
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{
+                   RowBox[{"cols", "[", 
+                    RowBox[{"[", "i", "]"}], "]"}], ";", "stringColor"}], ",", 
+                  RowBox[{
+                   RowBox[{"Cylinder", "[", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{"0", ",", "y0", ",", 
+                    RowBox[{"-", "5"}]}], "}"}], ",", "bottom"}], "}"}], ",", 
+                    "rodSz"}], "]"}], ";", 
+                   RowBox[{"Line", "[", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{"0", ",", "y0", ",", 
+                    RowBox[{"-", "5"}]}], "}"}], ",", "bottom"}], "}"}], 
+                    "]"}]}], ",", 
+                  RowBox[{"cols", "[", 
+                   RowBox[{"[", "i", "]"}], "]"}], ",", " ", 
+                  RowBox[{"Sphere", "[", 
+                   RowBox[{"bottom", ",", "rad"}], "]"}]}], "}"}]}], ",", " ", 
+               RowBox[{"{", 
+                RowBox[{"i", ",", "nPend"}], "}"}]}], "]"}]}], "}"}], ",", 
+           "
+", " ", 
+           RowBox[{"Axes", "\[Rule]", "False"}], ",", 
+           RowBox[{"AxesLabel", "\[Rule]", 
+            RowBox[{"{", 
+             RowBox[{""\<x\>"", ",", ""\<y\>"", ",", ""\<z\>""}], 
+             "}"}]}], ",", 
+           RowBox[{"Boxed", "\[Rule]", "False"}], ",", " ", 
+           RowBox[{"PlotRange", "\[Rule]", " ", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"-", "xRange"}], ",", "xRange"}], "}"}], ",", " ", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"frameSpan", "-", "2"}], ",", "52"}], "}"}], ",", " ", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{"-", "frameHt"}], "-", "2"}], ",", ".3"}], "}"}]}], 
+             "}"}]}], ",", "
+", " ", 
+           RowBox[{"ViewPoint", "\[Rule]", " ", "vv"}], ",", " ", 
+           RowBox[{"BoxRatios", "\[Rule]", "Automatic"}], ",", " ", 
+           RowBox[{"Lighting", " ", "\[Rule]", " ", ""\<Neutral\>""}], ",", 
+           
+           RowBox[{"ViewVertical", " ", "\[Rule]", 
+            RowBox[{"If", "[", 
+             RowBox[{
+              RowBox[{"v", "\[Equal]", "2"}], ",", " ", 
+              RowBox[{"{", 
+               RowBox[{"1", ",", "0", ",", "0"}], "}"}], ",", 
+              RowBox[{"{", 
+               RowBox[{"0", ",", "0", ",", "1"}], "}"}]}], "]"}]}], ",", 
+           RowBox[{"ImageSize", "\[Rule]", "300"}]}], "]"}]}], ")"}]}], ";", 
+      "
+", "
+", 
+      RowBox[{"periods", "=", 
+       RowBox[{"60", "/", 
+        RowBox[{"Range", "[", 
+         RowBox[{
+          RowBox[{"51", "+", "nPend", "-", "1"}], ",", "51", ",", 
+          RowBox[{"-", "1"}]}], "]"}]}]}], " ", ";", "
+", 
+      RowBox[{"perFcn", " ", "=", " ", 
+       RowBox[{
+        SqrtBox[
+         FractionBox[
+          RowBox[{"32", "L"}], 
+          RowBox[{"g", 
+           RowBox[{"(", 
+            RowBox[{"1", "-", 
+             RowBox[{"Cos", "[", "\[Theta]0", "]"}]}], ")"}]}]]], " ", 
+        RowBox[{"EllipticF", "[", 
+         RowBox[{
+          FractionBox["\[Theta]0", "2"], ",", 
+          SuperscriptBox[
+           RowBox[{"Csc", "[", 
+            FractionBox["\[Theta]0", "2"], "]"}], "2"]}], "]"}]}]}], ";", 
+      "
+", 
+      RowBox[{"lens", "=", 
+       RowBox[{"Chop", "[", 
+        RowBox[{
+         RowBox[{"Table", "[", 
+          RowBox[{
+           RowBox[{"L", "/.", 
+            RowBox[{"First", "@", 
+             RowBox[{"Solve", "[", 
+              RowBox[{
+               RowBox[{
+                RowBox[{"periods", "[", 
+                 RowBox[{"[", "i", "]"}], "]"}], " ", "\[Equal]", "perFcn"}], 
+               ",", " ", "L"}], "]"}]}]}], ",", " ", 
+           RowBox[{"{", 
+            RowBox[{"i", ",", "nPend"}], "}"}]}], "]"}], "//", "N"}], "]"}]}],
+       ";", "
+", 
+      RowBox[{"frameHt", "=", 
+       RowBox[{
+        RowBox[{"lens", "[", 
+         RowBox[{"[", 
+          RowBox[{"-", "1"}], "]"}], "]"}], "+", 
+        RowBox[{"2", " ", "rad"}], "+", "5"}]}], ";", 
+      RowBox[{"legSz", "=", ".45"}], ";", 
+      RowBox[{"rad", "=", "1.3"}], ";", 
+      RowBox[{"rodSz", "=", ".2"}], ";", 
+      RowBox[{"LL", "=", "28"}], ";", 
+      RowBox[{"xRange", "=", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"\[Theta]0", "\[Equal]", 
+          RowBox[{"60", " ", "Degree"}]}], ",", " ", "30", ",", " ", "27"}], 
+        "]"}]}], ";", "
+", 
+      RowBox[{"frameSpan", " ", "=", " ", 
+       RowBox[{"50", "-", " ", 
+        RowBox[{"6", " ", "nPend"}], "-", "rad", "-", "2"}]}], ";", 
+      "
+", 
+      RowBox[{"stringColor", "=", 
+       RowBox[{"GrayLevel", "[", "0.5", "]"}]}], ";", "
+", 
+      RowBox[{"frame", "=", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"Black", ",", " ", 
+           RowBox[{"Cuboid", "[", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"-", "xRange"}], ",", "50", ",", 
+               RowBox[{
+                RowBox[{"-", "frameHt"}], "-", "6"}]}], "}"}], ",", 
+             RowBox[{"{", 
+              RowBox[{"xRange", ",", "50", ",", "0"}], "}"}]}], "]"}], ",", 
+           "Gray", ",", 
+           RowBox[{"Cuboid", "[", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"-", "xRange"}], ",", "frameSpan", ",", 
+               RowBox[{
+                RowBox[{"-", "frameHt"}], "-", "6"}]}], "}"}], ",", 
+             RowBox[{"{", 
+              RowBox[{"xRange", ",", "50", ",", 
+               RowBox[{
+                RowBox[{"-", "frameHt"}], "-", "6"}]}], "}"}]}], "]"}], ",", 
+           "Gray", ",", "
+", 
+           RowBox[{"Cuboid", "[", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"-", "27"}], ",", "frameSpan", ",", 
+               RowBox[{
+                RowBox[{"-", "frameHt"}], "-", "6"}]}], "}"}], ",", 
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"-", "xRange"}], ",", "50", ",", "0"}], "}"}]}], 
+            "]"}]}], "}"}], ",", "
+", 
+         RowBox[{"Cylinder", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{"0", ",", "50", ",", 
+               RowBox[{"-", "4"}]}], "}"}], ",", 
+             RowBox[{"{", 
+              RowBox[{"0", ",", "frameSpan", ",", 
+               RowBox[{"-", "4"}]}], "}"}]}], "}"}], ",", " ", "legSz"}], 
+          "]"}], ",", " ", 
+         RowBox[{"Cylinder", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{"0", ",", "frameSpan", ",", 
+               RowBox[{"-", "5"}]}], "}"}], ",", " ", 
+             RowBox[{"{", 
+              RowBox[{"20", ",", " ", "frameSpan", ",", 
+               RowBox[{"-", "frameHt"}]}], "}"}]}], "}"}], ",", "legSz"}], 
+          "]"}], ",", "
+", 
+         RowBox[{"Cylinder", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{"0", ",", "frameSpan", ",", 
+               RowBox[{"-", "5"}]}], "}"}], ",", " ", 
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"-", "20"}], ",", " ", "frameSpan", ",", 
+               RowBox[{"-", "frameHt"}]}], "}"}]}], "}"}], ",", "legSz"}], 
+          "]"}], ",", "
+", 
+         RowBox[{"Cylinder", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{"0", ",", "50", ",", 
+               RowBox[{"-", "5"}]}], "}"}], ",", " ", 
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"-", "20"}], ",", " ", "50", ",", 
+               RowBox[{"-", "frameHt"}]}], "}"}]}], "}"}], ",", "legSz"}], 
+          "]"}], ",", 
+         RowBox[{"Cylinder", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{"0", ",", "50", ",", 
+               RowBox[{"-", "5"}]}], "}"}], ",", " ", 
+             RowBox[{"{", 
+              RowBox[{"20", ",", " ", "50", ",", 
+               RowBox[{"-", "frameHt"}]}], "}"}]}], "}"}], ",", "legSz"}], 
+          "]"}], ",", "
+", 
+         RowBox[{"Darker", "@", "Brown"}], ",", 
+         RowBox[{"Cuboid", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"-", "27"}], ",", " ", 
+             RowBox[{"frameSpan", "-", "2"}], ",", " ", 
+             RowBox[{"-", "frameHt"}]}], "}"}], ",", " ", 
+           RowBox[{"{", 
+            RowBox[{"xRange", ",", "52", " ", ",", " ", 
+             RowBox[{
+              RowBox[{"-", "frameHt"}], "-", "2"}]}], "}"}]}], "]"}]}], 
+        "}"}]}], ";", "
+", 
+      RowBox[{"cols", "=", 
+       RowBox[{"Flatten", "@", 
+        RowBox[{"Table", "[", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"Red", ",", " ", "Blue", ",", " ", "Pink", ",", " ", 
+            RowBox[{"LightBlue", ";", " ", 
+             RowBox[{"RGBColor", "[", 
+              RowBox[{".4", ",", ".4", ",", "1"}], "]"}], ";", 
+             RowBox[{"Darker", "@", "Cyan"}]}]}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"Ceiling", "[", 
+            RowBox[{"nPend", "/", "4"}], "]"}], "}"}]}], "]"}]}]}], ";", 
+      "
+", 
+      RowBox[{"isz", "=", 
+       RowBox[{"{", 
+        RowBox[{"360", ",", 
+         RowBox[{"If", "[", 
+          RowBox[{"showGraphsQ", ",", "445", ",", " ", "340"}], "]"}]}], 
+        "}"}]}], ";", "
+", 
+      RowBox[{"Pane", "[", "
+", 
+       RowBox[{
+        RowBox[{"Column", "[", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"Style", "[", 
+            RowBox[{
+             RowBox[{"StringForm", "[", 
+              RowBox[{
+              ""\<One complete cycle takes 60 seconds; time = `` 
+seconds.\>"", ",", " ", 
+               RowBox[{"NumberForm", "[", 
+                RowBox[{"tTime", ",", 
+                 RowBox[{"{", 
+                  RowBox[{"3", ",", "1"}], "}"}]}], "]"}]}], "]"}], ",", " ", 
+             
+             RowBox[{"FontFamily", "\[Rule]", ""\<Times\>""}]}], "]"}], ",",
+            "
+", 
+           RowBox[{"Spacer", "[", 
+            RowBox[{"{", 
+             RowBox[{"0", ",", "5"}], "}"}], "]"}], ",", 
+           RowBox[{"Pendulums", "[", 
+            RowBox[{
+            "tTime", ",", " ", "nPend", ",", " ", "\[Theta]0", ",", "v"}], 
+            "]"}], ",", " ", "
+", "
+", 
+           RowBox[{"If", "[", 
+            RowBox[{"showGraphsQ", ",", 
+             RowBox[{"Spacer", "[", "20", "]"}], ",", ""\<\>""}], "]"}], 
+           ",", "
+", 
+           RowBox[{"If", "[", 
+            RowBox[{"showGraphsQ", ",", "
+", 
+             RowBox[{"Plot", "[", 
+              RowBox[{
+               RowBox[{"Evaluate", "[", 
+                RowBox[{"Table", "[", 
+                 RowBox[{
+                  RowBox[{
+                   RowBox[{"PendulumFcn", "[", 
+                    RowBox[{
+                    RowBox[{
+                    "lens", "\[LeftDoubleBracket]", "i", 
+                    "\[RightDoubleBracket]"}], ",", "\[Theta]0"}], "]"}], "/.",
+                    " ", 
+                   RowBox[{"t", "\[Rule]", " ", "tt"}]}], ",", " ", 
+                  RowBox[{"{", 
+                   RowBox[{"i", ",", "nPend"}], "}"}]}], "]"}], "]"}], ",", 
+               RowBox[{"{", 
+                RowBox[{"tt", ",", 
+                 RowBox[{"Max", "[", 
+                  RowBox[{"0", ",", 
+                   RowBox[{"tTime", "-", "1"}]}], "]"}], ",", 
+                 RowBox[{"Min", "[", 
+                  RowBox[{"60", ",", 
+                   RowBox[{"tTime", "+", "1"}]}], "]"}]}], "}"}], ",", 
+               RowBox[{"Frame", "\[Rule]", "True"}], ",", 
+               RowBox[{"Axes", "\[Rule]", "False"}], ",", 
+               RowBox[{"PlotPoints", "\[Rule]", "10"}], ",", " ", 
+               RowBox[{"AspectRatio", "\[Rule]", ".5"}], ",", 
+               RowBox[{"FrameTicks", "\[Rule]", 
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{"{", 
+                   RowBox[{"None", ",", "None"}], "}"}], ",", 
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{"Take", "[", 
+                    RowBox[{
+                    RowBox[{"Select", "[", 
+                    RowBox[{
+                    RowBox[{"DeleteCases", "[", 
+                    RowBox[{
+                    RowBox[{
+                    RowBox[{"Round", "@", "tTime"}], "+", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"-", "1"}], ",", "0", ",", "1"}], "}"}]}], ",", 
+                    RowBox[{
+                    RowBox[{"-", "1"}], "|", "61"}]}], "]"}], ",", 
+                    RowBox[{
+                    RowBox[{
+                    RowBox[{"tTime", "-", "1"}], "\[LessEqual]", "#", 
+                    "\[LessEqual]", 
+                    RowBox[{"tTime", "+", "1"}]}], "&"}]}], "]"}], ",", "2"}],
+                     "]"}], ",", " ", "None"}], "}"}]}], "}"}]}], ",", 
+               RowBox[{"ImageSize", "\[Rule]", "260"}], ",", 
+               RowBox[{"PlotStyle", "\[Rule]", " ", "cols"}], ",", " ", 
+               RowBox[{"Axes", "\[Rule]", "False"}], ",", 
+               RowBox[{"PlotRange", "\[Rule]", " ", 
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{"tTime", "-", "1.02"}], ",", 
+                    RowBox[{"tTime", "+", "1.02"}]}], "}"}], ",", 
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{
+                    RowBox[{"-", "\[Theta]0"}], "-", ".04"}], ",", " ", 
+                    RowBox[{"\[Theta]0", "+", ".04"}]}], "}"}]}], "}"}]}], 
+               ",", 
+               RowBox[{"PlotRangePadding", "\[Rule]", " ", ".01"}], ",", 
+               RowBox[{"FrameStyle", "\[Rule]", 
+                RowBox[{"Directive", "[", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"Thickness", "[", "0", "]"}], ",", "White"}], 
+                  "}"}], "]"}]}], ",", 
+               RowBox[{"FrameTicksStyle", "\[Rule]", "Black"}], ",", 
+               RowBox[{"LabelStyle", "\[Rule]", "Black"}], ",", 
+               RowBox[{"FrameLabel", "\[Rule]", 
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{"Style", "[", " ", 
+                    RowBox[{""\<angle\>"", ",", " ", "Black"}], "]"}], ",", 
+                    " ", "None"}], "}"}], ",", 
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{"Style", "[", 
+                    RowBox[{""\<time\>"", ",", "Black"}], "]"}], ",", 
+                    "None"}], "}"}]}], "}"}]}], ",", 
+               RowBox[{"Epilog", " ", "\[Rule]", " ", 
+                RowBox[{"{", 
+                 RowBox[{"Black", ",", " ", 
+                  RowBox[{"PointSize", "[", "0.025", "]"}], ",", " ", 
+                  RowBox[{"Table", "[", 
+                   RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"EdgeForm", "[", "Black", "]"}], ",", 
+                    RowBox[{"FaceForm", "[", "]"}], ",", " ", 
+                    RowBox[{"Rectangle", "[", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"tTime", "-", "1.02"}], ",", " ", 
+                    RowBox[{
+                    RowBox[{"-", "\[Theta]0"}], "-", ".04"}]}], "}"}], ",", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"tTime", "+", "1.02"}], ",", 
+                    RowBox[{"\[Theta]0", "+", ".04"}]}], "}"}]}], "]"}], ",", 
+                    " ", 
+                    RowBox[{"cols", "[", 
+                    RowBox[{"[", "i", "]"}], "]"}], ",", 
+                    RowBox[{"Point", "[", 
+                    RowBox[{"{", 
+                    RowBox[{"tTime", ",", " ", 
+                    RowBox[{
+                    RowBox[{"PendulumFcn", "[", 
+                    RowBox[{
+                    RowBox[{
+                    "lens", "\[LeftDoubleBracket]", "i", 
+                    "\[RightDoubleBracket]"}], ",", "\[Theta]0"}], "]"}], "/.",
+                     " ", 
+                    RowBox[{"t", "\[Rule]", " ", "tTime"}]}]}], "}"}], 
+                    "]"}]}], "}"}], ",", " ", 
+                    RowBox[{"{", 
+                    RowBox[{"i", ",", "nPend"}], "}"}]}], "]"}]}], "}"}]}]}], 
+              "]"}], ",", " ", ""\<\>""}], "]"}]}], "}"}], "]"}], ",", 
+        RowBox[{"ImageSize", "\[Rule]", " ", "isz"}], ",", 
+        RowBox[{"Alignment", "\[Rule]", 
+         RowBox[{"{", 
+          RowBox[{"Center", ",", "Center"}], "}"}]}]}], "]"}]}]}], "]"}], ",",
+    " ", "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"nPend", ",", "15", ",", " ", ""\<number of pendulums\>""}], 
+      "}"}], ",", " ", "15", ",", "25", ",", "1", ",", 
+     RowBox[{"Appearance", "\[Rule]", ""\<Labeled\>""}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"tTime", ",", "0", ",", ""\<time\>""}], "}"}], ",", "0", ",", 
+     "60", ",", 
+     RowBox[{"ControlType", "\[Rule]", "Animator"}], ",", 
+     RowBox[{"DefaultDuration", "\[Rule]", 
+      RowBox[{"60", "/", 
+       RowBox[{"(", 
+        RowBox[{".5", " ", "+", " ", 
+         RowBox[{".2", " ", 
+          RowBox[{
+           RowBox[{"(", 
+            RowBox[{"nPend", "-", "10"}], ")"}], "/", "14"}]}]}], ")"}]}]}], 
+     "  ", ",", 
+     RowBox[{"AnimationRunning", "\[Rule]", "False"}]}], "}"}], ",", 
+   "
+", "
+", 
+   RowBox[{"Row", "[", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"Control", "@", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"v", ",", "0", ",", ""\<view\>""}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"0", "\[Rule]", ""\<front\>""}], ",", 
+           RowBox[{"1", "\[Rule]", ""\<side\>""}], ",", " ", 
+           RowBox[{"2", "\[Rule]", " ", ""\<top\>""}]}], "}"}], ",", 
+         "Setter"}], "}"}]}], ",", 
+      RowBox[{"Spacer", "[", "25", "]"}], ",", "
+", 
+      RowBox[{"Control", "@", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"\[Theta]0", ",", " ", 
+           RowBox[{"20", " ", "Degree"}], ",", " ", ""\<initial angle\>""}],
+           "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"10", " ", "Degree"}], ",", 
+           RowBox[{"20", " ", "Degree"}], ",", 
+           RowBox[{"30", " ", "Degree"}], ",", " ", 
+           RowBox[{"60", " ", "Degree"}]}], "}"}]}], "}"}]}], ",", 
+      RowBox[{"Spacer", "@", "25"}], ",", 
+      RowBox[{"Control", "@", " ", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"showGraphsQ", ",", 
+           RowBox[{"!", "False"}], ",", " ", 
+           ""\<plots of pendulum angles\>""}], "}"}], ",", " ", 
+         RowBox[{"{", 
+          RowBox[{"False", ",", " ", "True"}], "}"}]}], "}"}]}]}], "}"}], 
+    "]"}], ",", " ", "
+", 
+   RowBox[{"TrackedSymbols", "\[Rule]", "True"}], ",", "
+", 
+   
+   RowBox[{"Initialization", "\[RuleDelayed]", 
+    RowBox[{"(", "
+", 
+     RowBox[{
+      RowBox[{"g", "=", "980"}], ";", "
+", 
+      RowBox[{
+       RowBox[{"PendulumFcn", "[", 
+        RowBox[{
+         RowBox[{"L_", "?", "NumericQ"}], ",", " ", "\[Theta]0_"}], "]"}], ":=",
+        "  ", 
+       RowBox[{
+        RowBox[{"PendulumFcn", "[", 
+         RowBox[{"L", ",", " ", "\[Theta]0"}], "]"}], "=", " ", 
+        RowBox[{
+         RowBox[{"\[Theta]", "[", "t", "]"}], " ", "/.", 
+         RowBox[{"First", "@", " ", 
+          RowBox[{"NDSolve", "[", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{
+               RowBox[{
+                SuperscriptBox["\[Theta]", "\[Prime]\[Prime]",
+                 MultilineFunction->None], "[", "t", "]"}], "\[Equal]", 
+               RowBox[{
+                RowBox[{"-", 
+                 FractionBox["g", "L"]}], " ", 
+                RowBox[{"Sin", "[", 
+                 RowBox[{"\[Theta]", "[", "t", "]"}], "]"}]}]}], ",", 
+              RowBox[{
+               RowBox[{"\[Theta]", "[", "0", "]"}], " ", "\[Equal]", 
+               "\[Theta]0"}], ",", " ", 
+              RowBox[{
+               RowBox[{
+                RowBox[{"\[Theta]", "'"}], "[", "0", "]"}], "\[Equal]", 
+               "0"}]}], "}"}], ",", " ", 
+            RowBox[{"\[Theta]", "[", "t", "]"}], ",", " ", 
+            RowBox[{"{", 
+             RowBox[{"t", ",", "0", ",", "60"}], "}"}]}], "]"}]}]}]}]}], 
+      ";"}], ")"}]}]}], "]

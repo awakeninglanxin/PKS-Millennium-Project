@@ -1,0 +1,98 @@
+{
+ "nb": "卫星绕地运动.nb",
+ "file": "卫星绕地运动.html",
+ "doc": "卫星绕地运动_网页版使用与原理说明.md",
+ "title": "J2 摄动下的卫星绕地轨道",
+ "zh": "卫星绕地运动",
+ "en": "Spherical Harmonic Gravitational Potential",
+ "sub": "Wolfram Demonstration《The Effect of the Spherical Harmonic Gravitational Potential on Satellite Orbits》复刻",
+ "formula": "Ω'=−1.5J2·n(RE/p)²cos i，ω'=0.75J2·n(RE/p)²(5cos²i−1)，M0'=0.75J2·n(RE/p)²√(1−e²)(3cos²i−1)",
+ "tips": "a0=10000 km、e0=0.1、i0=30°（临界倾角 icrit=acos√(1/5)=63.435°）；a 为轨道圈数（0–499），每圈进动缓慢累积。",
+ "notes": "原版 NDSolve 三阶平均根数方程 + 开普勒轨道转换；网页 RK4 积分并与开普勒方程独立互验。",
+ "desc": "地球扁率 J2 引起的升交点赤经进动与近地点幅角旋转，支持 0–499 圈。",
+ "keys": "卫星 绕地 J2 摄动 进动 轨道 开普勒",
+ "tech": "纯 2D Canvas + 逐像素 z-buffer",
+ "mode": "3d",
+ "orbit": true,
+ "params": [
+  {
+   "id": "a",
+   "label": "轨道圈数 a",
+   "min": 0,
+   "max": 499,
+   "step": 1,
+   "def": 0,
+   "vary": true
+  },
+  {
+   "id": "inc",
+   "label": "轨道倾角",
+   "type": "select",
+   "options": [
+    {
+     "value": "i0",
+     "label": "i0 = 30°"
+    },
+    {
+     "value": "icrit",
+     "label": "临界 63.435°"
+    }
+   ],
+   "def": "i0",
+   "vary": true
+  }
+ ],
+ "presets": [
+  {
+   "name": "原版 a=0 i0",
+   "values": {
+    "a": 0,
+    "inc": "i0"
+   }
+  },
+  {
+   "name": "a=281 i0",
+   "values": {
+    "a": 281,
+    "inc": "i0"
+   }
+  },
+  {
+   "name": "a=309 i0",
+   "values": {
+    "a": 309,
+    "inc": "i0"
+   }
+  },
+  {
+   "name": "a=393 i0",
+   "values": {
+    "a": 393,
+    "inc": "i0"
+   }
+  },
+  {
+   "name": "临界倾角 a=100",
+   "values": {
+    "a": 100,
+    "inc": "icrit"
+   }
+  }
+ ],
+ "gifGroups": [
+  {
+   "tag": "g_a0",
+   "state": {
+    "a": 0,
+    "inc": "i0"
+   }
+  },
+  {
+   "tag": "g_a281",
+   "state": {
+    "a": 281,
+    "inc": "i0"
+   }
+  }
+ ]
+}

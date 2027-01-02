@@ -1,0 +1,5 @@
+FILE: 多定子环内频率变化轨迹模拟.nb
+
+CONTROLS: CTRL n init=123 "rule" range=[0,9999] | CTRL n init=5317 "rule" range=[0,9999] | CTRL n init=8756 "rule" range=[0,9999] | CTRL n init=9999 "rule" range=[0,9999] | CTRL res init=17 "frequency of filling" range=[1,30] | CTRL res init=30 "frequency of filling" range=[1,30] | CTRL res init=6 "frequency of filling" range=[1,30] | CTRL wmax init=1 "filling curves" range=[1,6] | CTRL wmax init=4 "filling curves" range=[1,6] | CTRL wmax init=5 "filling curves" range=[1,6] | CTRL wmax init=6 "filling curves" range=[1,6]
+
+BODY: With[{rd$ = IntegerDigits[n, 10, 4]}, With[{vx$ = N[ Table[ Table[{ Cos[a], Sin[a]} (1 + z 3 + Cos[Part[rd$, z] a]), {a, 0, 2 Pi, 2 (Pi/Round[(1 + res/15 + Total[rd$]/18) 90])}], {z, 1, 4}]]}, Graphics[{ Map[Line, vx$], Table[{ Part[{Red, Green, Blue}, zz], Table[ Line[ Part[vx$, zz] + ( Part[vx$, 1 + zz] - Part[vx$, zz]) Table[(1 + Sin[(2 Pi) (w/wmax) + a res])/ 2, {a, 0, 2 Pi, 2 (Pi/Round[(1 + res/15 + Total[rd$]/18) 90])}]], {w, 1, wmax}]}, {zz, 1, 3}]}, PlotRange -> 14.5, ImageSize -> 400]]]

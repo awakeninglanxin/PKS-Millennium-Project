@@ -1,0 +1,112 @@
+{
+ "nb": "苹果圆环PositionDependentOpacity-author.nb",
+ "file": "苹果圆环.html",
+ "doc": "苹果圆环透明度_网页版使用与原理说明.md",
+ "title": "位置相关透明度苹果圆环",
+ "zh": "苹果圆环透明度",
+ "en": "Position-Dependent Opacity Torus",
+ "sub": "Wolfram Demonstration《Position-Dependent Opacity》复刻 · 视线相关的果形环面透明",
+ "formula": "torus[R][s,t]={cos2πt cos2πs+R cos2πs, cos2πt sin2πs+R sin2πs, sin2πt}；opacity=η−¼(η−1)(−2+|(−2−2R cos2πt+Vx(cos2π(s−t)+cos2π(s+t))+2Vz sin2πt+Vy(sin2π(s−t)+sin2π(s+t)))/dist|)²",
+ "tips": "η 基础不透明度；R 大环半径；ρ 视距；φθ 视线方向；allowRotation 允许交互旋转（默认关闭，忠实原版固定视角）。",
+ "notes": "原版 cfOpacity 编译函数逐项复刻，上幅逐面位置相关透明、下幅全局平均透明；黄金基准用梯形积分独立验算平均透明度。",
+ "desc": "视线与表面位置共同决定的半透明苹果形圆环，含局部与平均透明两幅视图。",
+ "keys": "苹果 圆环 透明度 视线 Hue 位置相关",
+ "tech": "纯 2D Canvas + 逐像素 z-buffer",
+ "mode": "3d",
+ "orbit": true,
+ "params": [
+  {
+   "id": "eta",
+   "label": "基础不透明度 η",
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "def": 0.15,
+   "vary": true
+  },
+  {
+   "id": "R",
+   "label": "大环半径 R",
+   "min": 0.5,
+   "max": 5,
+   "step": 0.05,
+   "def": 3,
+   "vary": true
+  },
+  {
+   "id": "rho",
+   "label": "视距 ρ",
+   "min": 1.1,
+   "max": 5,
+   "step": 0.05,
+   "def": 2.6,
+   "vary": true
+  },
+  {
+   "id": "phi",
+   "label": "视线方位 φ",
+   "min": -3.1416,
+   "max": 0,
+   "step": 0.02,
+   "def": -0.125,
+   "vary": true
+  },
+  {
+   "id": "theta",
+   "label": "视线仰角 θ",
+   "min": -3.1416,
+   "max": 3.1416,
+   "step": 0.02,
+   "def": 1.18,
+   "vary": true
+  }
+ ],
+ "presets": [
+  {
+   "name": "原版 η=0.15 R=3",
+   "values": {
+    "eta": 0.15,
+    "R": 3,
+    "rho": 2.6,
+    "phi": -0.125,
+    "theta": 1.18
+   }
+  },
+  {
+   "name": "η=0.6 R=2",
+   "values": {
+    "eta": 0.6,
+    "R": 2,
+    "rho": 3,
+    "phi": -0.5,
+    "theta": 1.0
+   }
+  },
+  {
+   "name": "小环 R=0.8",
+   "values": {
+    "eta": 0.3,
+    "R": 0.8,
+    "rho": 4,
+    "phi": -0.125,
+    "theta": 1.18
+   }
+  }
+ ],
+ "gifGroups": [
+  {
+   "tag": "g_orig",
+   "state": {
+    "eta": 0.15,
+    "R": 3
+   }
+  },
+  {
+   "tag": "g_eta6",
+   "state": {
+    "eta": 0.6,
+    "R": 2
+   }
+  }
+ ]
+}

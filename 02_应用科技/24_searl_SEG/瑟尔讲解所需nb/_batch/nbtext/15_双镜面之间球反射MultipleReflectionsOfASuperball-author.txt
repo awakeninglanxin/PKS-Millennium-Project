@@ -1,0 +1,2060 @@
+(* Content-type: application/mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Mathematica 6.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       145,          7]
+NotebookDataLength[     86355,       2029]
+NotebookOptionsPosition[     82576,       1914]
+NotebookOutlinePosition[     84180,       1964]
+CellTagsIndexPosition[     83852,       1952]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["Multiple Reflections of a Superball", "DemoTitle",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.39263795435817*^9, 3.3926379662686243`*^9}, {
+   3.392640078141629*^9, 3.392640079389738*^9}, {3.394806101847117*^9, 
+   3.39480610790739*^9}, {3.394807265938048*^9, 3.394807266266053*^9}, {
+   3.394882109541603*^9, 3.3948821206825137`*^9}}],
+
+Cell["", "InitializationSection"],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateSection"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"Manipulate", "[", "\n", 
+  RowBox[{
+   RowBox[{"With", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"R", " ", "=", " ", 
+        RowBox[{
+         RowBox[{"1", "/", "2"}], " ", 
+         RowBox[{"10", "^", "Rexp"}]}]}], ",", " ", 
+       RowBox[{"v0", " ", "=", " ", 
+        RowBox[{"v0\[Omega]0", "[", 
+         RowBox[{"[", "1", "]"}], "]"}]}], ",", " ", 
+       RowBox[{"\[Omega]0", " ", "=", " ", 
+        RowBox[{"v0\[Omega]0", "[", 
+         RowBox[{"[", "2", "]"}], "]"}]}]}], "}"}], ",", " ", 
+     "
+", 
+     RowBox[{"Module", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+        "points", ",", " ", "colors", ",", " ", "xMin", ",", " ", "xMax", ",",
+          " ", 
+         RowBox[{"h", " ", "=", " ", "0.04"}], ",", " ", "den"}], " ", "}"}], 
+       ",", "
+", " ", 
+       RowBox[{
+        RowBox[{"den", " ", "=", " ", 
+         RowBox[{"If", "[", 
+          RowBox[{
+           RowBox[{"\[Omega]0", "\[Equal]", "0"}], ",", "1", ",", 
+           "\[Omega]0"}], "]"}]}], ";", "
+", 
+        RowBox[{"points", " ", "=", " ", 
+         RowBox[{
+          RowBox[{
+           RowBox[{
+            RowBox[{"Append", "[", 
+             RowBox[{
+              RowBox[{"Most", "[", "#", "]"}], ",", " ", 
+              RowBox[{"Mean", "[", 
+               RowBox[{"Take", "[", 
+                RowBox[{"#", ",", " ", 
+                 RowBox[{"-", "2"}]}], "]"}], "]"}]}], "]"}], "&"}], " ", "@",
+            " ", "\n", "               ", 
+           RowBox[{"Table", "[", 
+            RowBox[{
+             RowBox[{"P", "[", 
+              RowBox[{"k", ",", " ", 
+               RowBox[{"{", 
+                RowBox[{"v0", ",", " ", "\[CurlyPhi]0"}], "}"}], ",", " ", 
+               "\[Omega]0", ",", " ", "R", ",", " ", "\[Gamma]"}], "]"}], ",",
+              " ", 
+             RowBox[{"{", 
+              RowBox[{"k", ",", " ", "0", ",", " ", 
+               RowBox[{"kMax", " ", "+", " ", "1"}]}], "}"}]}], "]"}]}], " ", 
+          "//", " ", "N"}]}], ";", "
+", 
+        RowBox[{"If", "[", 
+         RowBox[{"color\[Omega]Q", ",", " ", 
+          RowBox[{"colors", " ", "=", " ", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"ColorData", "[", "\"\<RedBlueTones\>\"", "]"}], " ", "/@",
+              " ", "\n", "                 ", 
+             RowBox[{"(", 
+              RowBox[{
+               RowBox[{"(", 
+                RowBox[{
+                 RowBox[{"ArcTan", "[", 
+                  RowBox[{
+                   RowBox[{"Table", "[", 
+                    RowBox[{
+                    RowBox[{"\[Omega]", "[", 
+                    RowBox[{"k", ",", " ", 
+                    RowBox[{"{", 
+                    RowBox[{"v0", ",", " ", "\[CurlyPhi]0"}], "}"}], ",", " ",
+                     "\[Omega]0", ",", " ", "R", ",", " ", "\[Gamma]"}], 
+                    "]"}], ",", " ", "\n", 
+                    "                                    ", 
+                    RowBox[{"{", 
+                    RowBox[{"k", ",", " ", "0", ",", " ", 
+                    RowBox[{"kMax", " ", "+", " ", "1"}]}], "}"}]}], "]"}], 
+                   "/", "den"}], "]"}], " ", "+", " ", 
+                 RowBox[{"Pi", "/", "2"}]}], ")"}], "/", "Pi"}], ")"}]}], " ",
+             "//", " ", "N"}]}]}], "]"}], ";", "               ", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"xMin", ",", " ", "xMax"}], "}"}], " ", "=", " ", 
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"Min", "[", "#", "]"}], ",", " ", 
+               RowBox[{"Max", "[", "#", "]"}]}], "}"}], "&"}], " ", "@", " ", 
+            RowBox[{"(", 
+             RowBox[{"First", " ", "/@", " ", "points"}], ")"}]}], ")"}], " ",
+           "+", " ", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"-", "2"}], "R"}], ",", " ", 
+            RowBox[{"2", "R"}]}], "}"}]}]}], ";", "
+", 
+        RowBox[{"Graphics", "[", 
+         RowBox[{
+          RowBox[{"{", 
+           StyleBox[
+            RowBox[{"(*", " ", 
+             RowBox[{
+             "initial", " ", "and", " ", "final", " ", "ball", " ", 
+              "position"}], " ", "*)"}], "CodeComment"], "\n", "          ", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"Red", ",", " ", 
+              RowBox[{"Opacity", "[", "0.6", "]"}], ",", " ", 
+              RowBox[{"Disk", "[", 
+               RowBox[{
+                RowBox[{"First", "[", "points", "]"}], ",", " ", "R"}], 
+               "]"}]}], "}"}], ",", "\n", "          ", 
+            RowBox[{"{", 
+             RowBox[{"Blue", ",", " ", 
+              RowBox[{"Opacity", "[", "0.6", "]"}], ",", " ", 
+              RowBox[{"Disk", "[", 
+               RowBox[{
+                RowBox[{"Last", "[", "points", "]"}], ",", " ", "R"}], 
+               "]"}]}], "}"}], ",", "\n", "          ", 
+            StyleBox[
+             RowBox[{"(*", " ", 
+              RowBox[{"ball", " ", "trajectory"}], " ", "*)"}], 
+             "CodeComment"], "\n", "          ", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"Opacity", "[", "0.3", "]"}], ",", " ", "\n", 
+              "           ", 
+              RowBox[{
+               RowBox[{
+                RowBox[{"If", "[", 
+                 RowBox[{"color\[Omega]Q", ",", " ", 
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{"Transpose", "[", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"Most", "[", "colors", "]"}], ",", " ", "#"}], 
+                    "}"}], "]"}], ",", " ", "\n", "                        ", 
+                    RowBox[{"Transpose", "[", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"Blend", " ", "/@", " ", 
+                    RowBox[{"Partition", "[", 
+                    RowBox[{
+                    RowBox[{"Most", "[", "colors", "]"}], ",", " ", "2", ",", 
+                    " ", "1"}], "]"}]}], ",", "\n", 
+                    "                                   ", 
+                    RowBox[{
+                    RowBox[{
+                    RowBox[{"Disk", "[", 
+                    RowBox[{"#", ",", " ", "R"}], "]"}], "&"}], " ", "/@", 
+                    " ", 
+                    RowBox[{"Take", "[", 
+                    RowBox[{"points", ",", " ", 
+                    RowBox[{"{", 
+                    RowBox[{"2", ",", " ", 
+                    RowBox[{"-", "2"}]}], "}"}]}], "]"}]}]}], "}"}], "]"}]}], 
+                   "}"}], ",", " ", "\n", "                       ", 
+                  RowBox[{"{", 
+                   RowBox[{"Gray", ",", " ", "#", ",", " ", 
+                    RowBox[{
+                    RowBox[{
+                    RowBox[{"Disk", "[", 
+                    RowBox[{"#", ",", " ", "R"}], "]"}], "&"}], " ", "/@", 
+                    " ", 
+                    RowBox[{"Take", "[", 
+                    RowBox[{"points", ",", " ", 
+                    RowBox[{"{", 
+                    RowBox[{"2", ",", " ", 
+                    RowBox[{"-", "2"}]}], "}"}]}], "]"}]}]}], "}"}]}], "]"}], 
+                "&"}], " ", "@", " ", "\n", "              ", 
+               RowBox[{"(", 
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"thickLine", "[", 
+                   RowBox[{"#", ",", " ", "R"}], "]"}], "&"}], " ", "/@", " ", 
+                 RowBox[{"Partition", "[", 
+                  RowBox[{"points", ",", " ", "2", ",", " ", "1"}], "]"}]}], 
+                ")"}]}]}], "}"}], ",", "\n", "          ", 
+            StyleBox[
+             RowBox[{"(*", " ", 
+              RowBox[{"lower", " ", "and", " ", "upper", " ", "walls"}], " ", 
+              "*)"}], "CodeComment"], "\n", "          ", 
+            RowBox[{"{", 
+             RowBox[{"Black", ",", " ", 
+              RowBox[{"Rectangle", "[", 
+               RowBox[{
+                RowBox[{"{", 
+                 RowBox[{"xMin", ",", " ", 
+                  RowBox[{"-", "h"}]}], "}"}], ",", " ", 
+                RowBox[{"{", 
+                 RowBox[{"xMax", ",", " ", "0"}], "}"}]}], "]"}], ",", "\n", 
+              "                  ", 
+              RowBox[{"Rectangle", "[", 
+               RowBox[{
+                RowBox[{"{", 
+                 RowBox[{"xMin", ",", " ", "1"}], "}"}], ",", " ", 
+                RowBox[{"{", 
+                 RowBox[{"xMax", ",", " ", 
+                  RowBox[{"1", " ", "+", " ", "h"}]}], "}"}]}], "]"}]}], 
+             "}"}]}], "}"}], ",", "\n", "         ", 
+          RowBox[{"AspectRatio", " ", "\[Rule]", " ", "Automatic"}], ",", " ", 
+          RowBox[{"Frame", " ", "\[Rule]", " ", "False"}], ",", " ", 
+          RowBox[{"PlotRange", " ", "\[Rule]", " ", "All"}], ",", " ", "\n", 
+          "         ", 
+          RowBox[{"PlotRangeClipping", " ", "\[Rule]", " ", "False"}], ",", 
+          RowBox[{"ImageSize", "\[Rule]", 
+           RowBox[{"{", 
+            RowBox[{"350", ",", "350"}], "}"}]}]}], "]"}]}]}], "]"}]}], "]"}],
+    ",", "\n", "         ", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "kMax", ",", " ", "3", ",", " ", "\"\<number of reflections\>\""}], 
+      "}"}], ",", " ", "1", ",", " ", "200", ",", " ", "1", ",", " ", "\n", 
+     "          ", 
+     RowBox[{"Appearance", " ", "\[Rule]", " ", "\"\<Labeled\>\""}], ",", " ", 
+     RowBox[{"ImageSize", " ", "\[Rule]", " ", "Tiny"}]}], "}"}], ",", "\n", 
+   "         ", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"\[Gamma]", ",", " ", 
+       RowBox[{"2", "/", "5"}], ",", " ", 
+       "\"\<moment of inertia factor\>\""}], "}"}], ",", " ", 
+     RowBox[{"10", "^", 
+      RowBox[{"-", "3"}]}], ",", " ", "1", ",", " ", 
+     RowBox[{"ImageSize", " ", "\[Rule]", " ", "Tiny"}]}], "}"}], ",", "\n", 
+   "         ", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"Rexp", ",", " ", 
+       RowBox[{"-", "1.8"}], ",", " ", "\"\<ball radius\>\""}], "}"}], ",", 
+     " ", 
+     RowBox[{"-", "3"}], ",", " ", "0", ",", " ", 
+     RowBox[{"ImageSize", " ", "\[Rule]", " ", "Tiny"}]}], "}"}], ",", "\n", 
+   "         ", "Delimiter", ",", "\n", "         ", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"v0\[Omega]0", ",", " ", 
+       RowBox[{"{", 
+        RowBox[{"2.`", ",", " ", "0.52`"}], "}"}], ",", " ", 
+       "\"\<initial velocity/\\ninitial angular velocity\>\""}], "}"}], ",", 
+     " ", "\n", "          ", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"10", "^", 
+        RowBox[{"-", "4"}]}], ",", " ", 
+       RowBox[{"-", "2"}]}], "}"}], ",", " ", 
+     RowBox[{"{", 
+      RowBox[{"2", ",", " ", "2"}], "}"}], ",", " ", 
+     RowBox[{"ImageSize", " ", "\[Rule]", " ", "Tiny"}]}], "}"}], ",", "\n", 
+   "         ", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "\[CurlyPhi]0", ",", " ", "0.6", ",", " ", 
+       "\"\<initial direction\>\""}], "}"}], ",", " ", "0.05", ",", " ", 
+     RowBox[{"Pi", "/", "2"}], ",", " ", 
+     RowBox[{"ImageSize", " ", "\[Rule]", " ", "Tiny"}]}], "}"}], ",", "\n", 
+   "         ", "Delimiter", ",", "\n", "         ", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "color\[Omega]Q", ",", " ", "False", ",", " ", 
+       "\"\<color by angular velocity\>\""}], "}"}], ",", " ", 
+     RowBox[{"{", 
+      RowBox[{"True", ",", " ", "False"}], "}"}]}], "}"}], ",", "\n", 
+   "         ", 
+   RowBox[{"ControlPlacement", " ", "\[Rule]", " ", "Left"}], ",", 
+   "
+", 
+   RowBox[{"AutorunSequencing", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{"1", ",", "2", ",", "4"}], "}"}]}], ",", "
+", 
+   RowBox[{"Initialization", "\[RuleDelayed]", 
+    RowBox[{"(", "
+", 
+     RowBox[{
+      RowBox[{"A", " ", "=", " ", 
+       RowBox[{"Sqrt", "[", 
+        RowBox[{
+         RowBox[{"vx0", "^", "2"}], " ", "+", " ", 
+         RowBox[{"\[Gamma]", " ", 
+          RowBox[{"\[Omega]0", "^", "2"}]}]}], "]"}]}], ";", 
+      "
+", 
+      RowBox[{"\[Phi]", " ", "=", " ", 
+       RowBox[{"ArcTan", "[", 
+        RowBox[{
+         RowBox[{"Sqrt", "[", "\[Gamma]", "]"}], " ", 
+         RowBox[{"\[Omega]0", "/", "vx0"}]}], "]"}]}], ";", 
+      "
+", 
+      RowBox[{"\[Theta]", " ", "=", " ", 
+       RowBox[{"ArcCos", "[", 
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{"1", " ", "-", " ", "\[Gamma]"}], ")"}], "/", 
+         RowBox[{"(", 
+          RowBox[{"1", " ", "+", " ", "\[Gamma]"}], ")"}]}], "]"}]}], ";", 
+      "
+", 
+      RowBox[{"\[CapitalDelta]t", " ", "=", " ", 
+       RowBox[{
+        RowBox[{"(", 
+         RowBox[{"1", " ", "-", " ", 
+          RowBox[{"2", "R"}]}], ")"}], "/", 
+        RowBox[{"Abs", "[", "vy0", "]"}]}]}], ";", "
+", 
+      RowBox[{
+       RowBox[{"vx", "[", "n_", "]"}], " ", "=", " ", 
+       RowBox[{"A", " ", 
+        RowBox[{"Cos", "[", 
+         RowBox[{
+          RowBox[{"n", " ", "\[Theta]"}], " ", "+", " ", "\[Phi]"}], 
+         "]"}]}]}], ";", "
+", 
+      RowBox[{"(*", " ", 
+       RowBox[{"bounce", " ", "positions"}], " ", "*)"}], 
+      "
+", 
+      RowBox[{
+       RowBox[{"y", "[", "n_", "]"}], " ", "=", " ", 
+       RowBox[{"R", " ", "+", " ", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{"1", " ", "+", " ", 
+            RowBox[{
+             RowBox[{"(", 
+              RowBox[{"-", "1"}], ")"}], "^", "n"}]}], ")"}], "/", "2"}], " ", 
+         RowBox[{"(", 
+          RowBox[{"1", " ", "-", " ", 
+           RowBox[{"2", "R"}]}], ")"}]}]}]}], ";", "
+", 
+      RowBox[{
+       RowBox[{"x", "[", "n_", "]"}], " ", "=", " ", 
+       RowBox[{"0", " ", "+", " ", 
+        RowBox[{"A", " ", 
+         RowBox[{"\[CapitalDelta]t", "/", "2"}], " ", 
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"Sin", "[", 
+            RowBox[{
+             RowBox[{"n", " ", "\[Theta]"}], " ", "+", " ", "\[Phi]", " ", 
+             "-", " ", 
+             RowBox[{"\[Theta]", "/", "2"}]}], "]"}], " ", "-", " ", 
+           RowBox[{"Sin", "[", 
+            RowBox[{"\[Phi]", " ", "+", " ", 
+             RowBox[{"\[Theta]", "/", "2"}]}], "]"}]}], ")"}]}]}]}], ";", 
+      "
+", 
+      RowBox[{"(*", " ", 
+       RowBox[{"angular", " ", "velocities"}], " ", "*)"}], 
+      "
+", 
+      RowBox[{
+       RowBox[{"\[Omega]", "[", 
+        RowBox[{"0", ",", " ", 
+         RowBox[{"{", 
+          RowBox[{"v0_", ",", " ", "\[CurlyPhi]0_"}], "}"}], ",", " ", 
+         "\[Omega]0_", ",", " ", "R_", ",", " ", "\[Gamma]_"}], "]"}], " ", 
+       "=", " ", "\[Omega]0"}], ";", "
+", 
+      RowBox[{
+       RowBox[{"\[Omega]", "[", 
+        RowBox[{"n_", ",", " ", 
+         RowBox[{"{", 
+          RowBox[{"v0_", ",", " ", "\[CurlyPhi]0_"}], "}"}], ",", " ", 
+         "\[Omega]0_", ",", " ", "R_", ",", " ", "\[Gamma]_"}], "]"}], " ", 
+       "=", " ", 
+       RowBox[{"Block", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"vx0", " ", "=", " ", 
+            RowBox[{"v0", " ", 
+             RowBox[{"Cos", "[", "\[CurlyPhi]0", "]"}]}]}], ",", " ", 
+           RowBox[{"vy0", " ", "=", " ", 
+            RowBox[{"v0", " ", 
+             RowBox[{"Sin", "[", 
+              RowBox[{"-", "\[CurlyPhi]0"}], "]"}]}]}]}], "}"}], ",", " ", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"(", 
+            RowBox[{"-", "1"}], ")"}], "^", "n"}], " ", "A", " ", 
+          RowBox[{
+           RowBox[{"Sin", "[", 
+            RowBox[{
+             RowBox[{"n", " ", "\[Theta]"}], " ", "+", " ", "\[Phi]"}], "]"}],
+            "/", 
+           RowBox[{"Sqrt", "[", "\[Gamma]", "]"}]}]}]}], "]"}]}], ";", 
+      "
+", 
+      RowBox[{"(*", " ", 
+       RowBox[{"bounce", " ", "points"}], "*)"}], "
+", 
+      RowBox[{
+       RowBox[{"P", "[", 
+        RowBox[{"0", ",", " ", 
+         RowBox[{"{", 
+          RowBox[{"v0_", ",", " ", "\[CurlyPhi]0_"}], "}"}], ",", " ", 
+         "\[Omega]0_", ",", " ", "R_", ",", " ", "\[Gamma]_"}], "]"}], " ", 
+       "=", " ", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", " ", "0"}], "}"}], " ", "+", " ", 
+        RowBox[{
+         RowBox[{"1", "/", "2"}], " ", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"-", 
+            RowBox[{"Cot", "[", "\[CurlyPhi]0", "]"}]}], ",", " ", "1"}], 
+          "}"}]}]}]}], ";", "
+", 
+      RowBox[{
+       RowBox[{"P", "[", 
+        RowBox[{"n_", ",", " ", 
+         RowBox[{"{", 
+          RowBox[{"v0_", ",", " ", "\[CurlyPhi]0_"}], "}"}], ",", " ", 
+         "\[Omega]0_", ",", " ", "R_", ",", " ", "\[Gamma]_"}], "]"}], " ", 
+       "=", " ", 
+       RowBox[{
+        RowBox[{"Block", "[", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"vx0", " ", "=", " ", 
+             RowBox[{"v0", " ", 
+              RowBox[{"Cos", "[", "\[CurlyPhi]0", "]"}]}]}], ",", " ", 
+            RowBox[{"vy0", " ", "=", " ", 
+             RowBox[{"v0", " ", 
+              RowBox[{"Sin", "[", 
+               RowBox[{"-", "\[CurlyPhi]0"}], "]"}]}]}]}], "}"}], ",", " ", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"x", "[", "n", "]"}], ",", " ", 
+            RowBox[{"y", "[", "n", "]"}]}], "}"}]}], "]"}], " ", "//", " ", 
+        "Simplify"}]}], ";", 
+      RowBox[{
+       RowBox[{"thickLine", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"p1_", ",", " ", "p2_"}], "}"}], ",", " ", "R_"}], "]"}], 
+       " ", ":=", " ", 
+       RowBox[{"With", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"odir", " ", "=", " ", 
+           RowBox[{
+            RowBox[{"Reverse", "[", 
+             RowBox[{"Normalize", "[", 
+              RowBox[{"p2", " ", "-", " ", "p1"}], "]"}], "]"}], " ", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"-", "1"}], ",", " ", "1"}], "}"}]}]}], "}"}], ",", 
+         RowBox[{"Polygon", "[", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"p1", " ", "+", " ", 
+             RowBox[{"R", " ", "odir"}]}], ",", " ", 
+            RowBox[{"p1", " ", "-", " ", 
+             RowBox[{"R", " ", "odir"}]}], ",", " ", 
+            RowBox[{"p2", " ", "-", " ", 
+             RowBox[{"R", " ", "odir"}]}], ",", " ", 
+            RowBox[{"p2", " ", "+", " ", 
+             RowBox[{"R", " ", "odir"}]}]}], "}"}], "]"}]}], "]"}]}]}], 
+     "
+", ")"}]}]}], "]"}]], "Input",
+ CellChangeTimes->{
+  3.35696210375764*^9, 3.392637984959979*^9, {3.392638343230644*^9, 
+   3.392638354990591*^9}, {3.3926384244000177`*^9, 3.392638443335992*^9}, {
+   3.3926384955544863`*^9, 3.3926385023866987`*^9}, {3.392639792975956*^9, 
+   3.392639837878664*^9}, {3.392639970720422*^9, 3.392639976791771*^9}, 
+   3.394805735999013*^9, 3.394806204604371*^9, {3.394806540435865*^9, 
+   3.3948065462379837`*^9}, {3.394806911130029*^9, 3.394806988476803*^9}, {
+   3.3948072804483776`*^9, 3.394807292100375*^9}, {3.394900347493321*^9, 
+   3.39490037105925*^9}, {3.394900403627264*^9, 3.394900431971506*^9}, {
+   3.394900486844838*^9, 3.394900487302449*^9}, {3.399766661703125*^9, 
+   3.399766662703125*^9}, {3.39988411121875*^9, 3.39988414865625*^9}, {
+   3.504973970124634*^9, 3.504974048972788*^9}}],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`color\[Omega]Q$$ = 
+    False, $CellContext`kMax$$ = 
+    3, $CellContext`Rexp$$ = -1.8, $CellContext`v0\[Omega]0$$ = {2., 
+    0.52}, $CellContext`\[Gamma]$$ = Rational[
+    2, 5], $CellContext`\[CurlyPhi]0$$ = 0.6, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`kMax$$], 3, "number of reflections"}, 1, 200, 1}, {{
+       Hold[$CellContext`\[Gamma]$$], 
+       Rational[2, 5], "moment of inertia factor"}, 
+      Rational[1, 1000], 1}, {{
+       Hold[$CellContext`Rexp$$], -1.8, "ball radius"}, -3, 0}, {{
+       Hold[$CellContext`v0\[Omega]0$$], {2., 0.52}, 
+       "initial velocity/\ninitial angular velocity"}, {
+       Rational[1, 10000], -2}, {2, 2}}, {{
+       Hold[$CellContext`\[CurlyPhi]0$$], 0.6, "initial direction"}, 0.05, 
+      Rational[1, 2] Pi}, {{
+       Hold[$CellContext`color\[Omega]Q$$], False, 
+       "color by angular velocity"}, {True, False}}}, Typeset`size$$ = {
+    350., {173., 177.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = False, $CellContext`kMax$204026$$ = 
+    0, $CellContext`\[Gamma]$204027$$ = 0, $CellContext`Rexp$204028$$ = 
+    0, $CellContext`v0\[Omega]0$204029$$ = {0, 
+    0}, $CellContext`\[CurlyPhi]0$204030$$ = 
+    0, $CellContext`color\[Omega]Q$204031$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`color\[Omega]Q$$ = 
+        False, $CellContext`kMax$$ = 
+        3, $CellContext`Rexp$$ = -1.8, $CellContext`v0\[Omega]0$$ = {2., 
+         0.52}, $CellContext`\[Gamma]$$ = 
+        Rational[2, 5], $CellContext`\[CurlyPhi]0$$ = 0.6}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`kMax$$, $CellContext`kMax$204026$$, 0], 
+        Hold[$CellContext`\[Gamma]$$, $CellContext`\[Gamma]$204027$$, 0], 
+        Hold[$CellContext`Rexp$$, $CellContext`Rexp$204028$$, 0], 
+        Hold[$CellContext`v0\[Omega]0$$, $CellContext`v0\[Omega]0$204029$$, {
+         0, 0}], 
+        Hold[$CellContext`\[CurlyPhi]0$$, $CellContext`\[CurlyPhi]0$204030$$, 
+         0], 
+        Hold[$CellContext`color\[Omega]Q$$, 
+$CellContext`color\[Omega]Q$204031$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      With[{$CellContext`R$ = (1/2) 10^$CellContext`Rexp$$, $CellContext`v0$ = 
+         Part[$CellContext`v0\[Omega]0$$, 1], $CellContext`\[Omega]0$ = 
+         Part[$CellContext`v0\[Omega]0$$, 2]}, 
+        Module[{$CellContext`points$, $CellContext`colors$, 
+$CellContext`xMin$, $CellContext`xMax$, $CellContext`h$ = 
+          0.04, $CellContext`den$}, $CellContext`den$ = 
+          If[$CellContext`\[Omega]0$ == 0, 
+            1, $CellContext`\[Omega]0$]; $CellContext`points$ = N[
+            (Append[
+             Most[#], 
+             Mean[
+              Take[#, -2]]]& )[
+             Table[
+              $CellContext`P[$CellContext`k, {$CellContext`v0$, $CellContext`
+\[CurlyPhi]0$$}, $CellContext`\[Omega]0$, $CellContext`R$, $CellContext`
+\[Gamma]$$], {$CellContext`k, 0, $CellContext`kMax$$ + 1}]]]; 
+         If[$CellContext`color\[Omega]Q$$, $CellContext`colors$ = N[
+             Map[
+              ColorData["RedBlueTones"], (ArcTan[Table[
+                   $CellContext`\[Omega][$CellContext`k, {$CellContext`v0$, 
+$CellContext`\[CurlyPhi]0$$}, $CellContext`\[Omega]0$, $CellContext`R$, 
+$CellContext`\[Gamma]$$], {$CellContext`k, 0, $CellContext`kMax$$ + 
+                    1}]/$CellContext`den$] + Pi/2)/
+              Pi]]]; {$CellContext`xMin$, $CellContext`xMax$} = ({
+             Min[#], 
+             Max[#]}& )[
+             Map[First, $CellContext`points$]] + {(-2) $CellContext`R$, 
+             2 $CellContext`R$}; Graphics[{{Red, 
+             Opacity[0.6], 
+             Disk[
+              First[$CellContext`points$], $CellContext`R$]}, {Blue, 
+             Opacity[0.6], 
+             Disk[
+              Last[$CellContext`points$], $CellContext`R$]}, {
+             Opacity[0.3], 
+             (If[$CellContext`color\[Omega]Q$$, {
+               Transpose[{
+                 Most[$CellContext`colors$], #}], 
+               Transpose[{
+                 Map[Blend, 
+                  Partition[
+                   Most[$CellContext`colors$], 2, 1]], 
+                 Map[Disk[#, $CellContext`R$]& , 
+                  Take[$CellContext`points$, {2, -2}]]}]}, {Gray, #, 
+               Map[Disk[#, $CellContext`R$]& , 
+                Take[$CellContext`points$, {2, -2}]]}]& )[
+              Map[$CellContext`thickLine[#, $CellContext`R$]& , 
+               Partition[$CellContext`points$, 2, 1]]]}, {Black, 
+             
+             Rectangle[{$CellContext`xMin$, -$CellContext`h$}, 
+{$CellContext`xMax$, 0}], 
+             
+             Rectangle[{$CellContext`xMin$, 1}, {$CellContext`xMax$, 
+               1 + $CellContext`h$}]}}, AspectRatio -> Automatic, Frame -> 
+           False, PlotRange -> All, PlotRangeClipping -> False, 
+           ImageSize -> {350, 350}]]], 
+      "Specifications" :> {{{$CellContext`kMax$$, 3, "number of reflections"},
+          1, 200, 1, Appearance -> "Labeled", ImageSize -> 
+         Tiny}, {{$CellContext`\[Gamma]$$, 
+          Rational[2, 5], "moment of inertia factor"}, 
+         Rational[1, 1000], 1, ImageSize -> 
+         Tiny}, {{$CellContext`Rexp$$, -1.8, "ball radius"}, -3, 0, ImageSize -> 
+         Tiny}, Delimiter, {{$CellContext`v0\[Omega]0$$, {2., 0.52}, 
+          "initial velocity/\ninitial angular velocity"}, {
+          Rational[1, 10000], -2}, {2, 2}, ImageSize -> 
+         Tiny}, {{$CellContext`\[CurlyPhi]0$$, 0.6, "initial direction"}, 
+         0.05, Rational[1, 2] Pi, ImageSize -> Tiny}, 
+        Delimiter, {{$CellContext`color\[Omega]Q$$, False, 
+          "color by angular velocity"}, {True, False}}}, 
+      "Options" :> {ControlPlacement -> Left, AutorunSequencing -> {1, 2, 4}},
+       "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{664., {204., 209.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>(($CellContext`A = 
+       Sqrt[$CellContext`vx0^2 + $CellContext`\[Gamma]$$ 
+$CellContext`\[Omega]0^2]; $CellContext`\[Phi] = 
+       ArcTan[Sqrt[$CellContext`\[Gamma]$$] 
+($CellContext`\[Omega]0/$CellContext`vx0)]; $CellContext`\[Theta] = 
+       ArcCos[(1 - $CellContext`\[Gamma]$$)/(
+         1 + $CellContext`\[Gamma]$$)]; $CellContext`\[CapitalDelta]t = (1 - 
+         2 $CellContext`R)/Abs[$CellContext`vy0]; $CellContext`vx[
+         Pattern[$CellContext`n, 
+          Blank[]]] = $CellContext`A 
+        Cos[$CellContext`n $CellContext`\[Theta] + $CellContext`\[Phi]]; 
+$CellContext`y[
+         Pattern[$CellContext`n, 
+          Blank[]]] = $CellContext`R + ((1 + (-1)^$CellContext`n)/2) (1 - 
+          2 $CellContext`R); $CellContext`x[
+         Pattern[$CellContext`n, 
+          Blank[]]] = 
+       0 + $CellContext`A ($CellContext`\[CapitalDelta]t/2) (
+          Sin[$CellContext`n $CellContext`\[Theta] + $CellContext`\[Phi] - 
+$CellContext`\[Theta]/2] - 
+          Sin[$CellContext`\[Phi] + $CellContext`\[Theta]/
+            2]); $CellContext`\[Omega][0, {
+          Pattern[$CellContext`v0, 
+           Blank[]], 
+          Pattern[$CellContext`\[CurlyPhi]0, 
+           Blank[]]}, 
+         Pattern[$CellContext`\[Omega]0, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`\[Gamma], 
+          Blank[]]] = $CellContext`\[Omega]0; $CellContext`\[Omega][
+         Pattern[$CellContext`n, 
+          Blank[]], {
+          Pattern[$CellContext`v0, 
+           Blank[]], 
+          Pattern[$CellContext`\[CurlyPhi]0, 
+           Blank[]]}, 
+         Pattern[$CellContext`\[Omega]0, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`\[Gamma], 
+          Blank[]]] = 
+       Block[{$CellContext`vx0 = $CellContext`v0 
+           Cos[$CellContext`\[CurlyPhi]0], $CellContext`vy0 = $CellContext`v0 
+           Sin[-$CellContext`\[CurlyPhi]0]}, (-1)^$CellContext`n 
+$CellContext`A (
+          Sin[$CellContext`n $CellContext`\[Theta] + $CellContext`\[Phi]]/
+          Sqrt[$CellContext`\[Gamma]])]; $CellContext`P[0, {
+          Pattern[$CellContext`v0, 
+           Blank[]], 
+          Pattern[$CellContext`\[CurlyPhi]0, 
+           Blank[]]}, 
+         Pattern[$CellContext`\[Omega]0, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`\[Gamma], 
+          Blank[]]] = {0, 
+         0} + (1/2) {-Cot[$CellContext`\[CurlyPhi]0], 1}; $CellContext`P[
+         Pattern[$CellContext`n, 
+          Blank[]], {
+          Pattern[$CellContext`v0, 
+           Blank[]], 
+          Pattern[$CellContext`\[CurlyPhi]0, 
+           Blank[]]}, 
+         Pattern[$CellContext`\[Omega]0, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`\[Gamma], 
+          Blank[]]] = Simplify[
+         Block[{$CellContext`vx0 = $CellContext`v0 
+            Cos[$CellContext`\[CurlyPhi]0], $CellContext`vy0 = 
+$CellContext`v0 Sin[-$CellContext`\[CurlyPhi]0]}, {
+           $CellContext`x[$CellContext`n], 
+           $CellContext`y[$CellContext`n]}]]; $CellContext`thickLine[{
+          Pattern[$CellContext`p1, 
+           Blank[]], 
+          Pattern[$CellContext`p2, 
+           Blank[]]}, 
+         Pattern[$CellContext`R, 
+          Blank[]]] := With[{$CellContext`odir = Reverse[
+             Normalize[$CellContext`p2 - $CellContext`p1]] {-1, 1}}, 
+         Polygon[{$CellContext`p1 + $CellContext`R $CellContext`odir, 
+$CellContext`p1 - $CellContext`R $CellContext`odir, $CellContext`p2 - 
+$CellContext`R $CellContext`odir, $CellContext`p2 + $CellContext`R 
+$CellContext`odir}]]); Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->432004610]
+}, {2}]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateCaptionSection"],
+
+Cell["
+This Demonstration shows the path of a multiply reflected superball in a 
+horizontal channel (ignoring gravity). At each reflection, the energy and the 
+angular momentum of the ball are conserved, but due to friction, 
+translational and rotational energy can be converted into each other. The 
+initial position of the ball is the red point and the final position is the 
+blue point
+", "ManipulateCaption",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.3948062322917023`*^9, 3.3948062504434843`*^9}, {
+   3.394806336541979*^9, 3.394806352387681*^9}, {3.394807009937721*^9, 
+   3.3948070102344875`*^9}, 3.3948822153255615`*^9, {3.3951614914538593`*^9, 
+   3.3951615251726093`*^9}},
+ CellID->295130238],
+
+Cell["
+The graphic is scaled so that all reflections are shown and angles are not 
+distorted. 
+", "ManipulateCaption",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.394897316904583*^9, 3.394897403404504*^9}, {
+   3.394897435516934*^9, 3.394897465028716*^9}},
+ CellID->98801505]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ThumbnailSection"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`color\[Omega]Q$$ = 
+    False, $CellContext`kMax$$ = 
+    108, $CellContext`Rexp$$ = -2.1, $CellContext`v0\[Omega]0$$ = {1.300035, 
+    0.31999999999999984`}, $CellContext`\[Gamma]$$ = 
+    0.53047, $CellContext`\[CurlyPhi]0$$ = 0.743483, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`kMax$$], 108, "number of reflections"}, 1, 200, 1}, {{
+       Hold[$CellContext`\[Gamma]$$], 0.53047, "moment of inertia factor"}, 
+      Rational[1, 1000], 1}, {{
+       Hold[$CellContext`Rexp$$], -2.1, "ball radius"}, -3, 0}, {{
+       Hold[$CellContext`v0\[Omega]0$$], {1.300035, 0.31999999999999984`}, 
+       "initial velocity/\ninitial angular velocity"}, {
+       Rational[1, 10000], -2}, {2, 2}}, {{
+       Hold[$CellContext`\[CurlyPhi]0$$], 0.743483, "initial direction"}, 
+      0.05, Rational[1, 2] Pi}, {{
+       Hold[$CellContext`color\[Omega]Q$$], False, 
+       "color by angular velocity"}, {True, False}}}, Typeset`size$$ = {
+    350., {173., 177.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = False, $CellContext`kMax$204109$$ = 
+    0, $CellContext`\[Gamma]$204110$$ = 0, $CellContext`Rexp$204111$$ = 
+    0, $CellContext`v0\[Omega]0$204112$$ = {0, 
+    0}, $CellContext`\[CurlyPhi]0$204113$$ = 
+    0, $CellContext`color\[Omega]Q$204114$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`color\[Omega]Q$$ = 
+        False, $CellContext`kMax$$ = 
+        108, $CellContext`Rexp$$ = -2.1, $CellContext`v0\[Omega]0$$ = {
+         1.300035, 0.31999999999999984`}, $CellContext`\[Gamma]$$ = 
+        0.53047, $CellContext`\[CurlyPhi]0$$ = 0.743483}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`kMax$$, $CellContext`kMax$204109$$, 0], 
+        Hold[$CellContext`\[Gamma]$$, $CellContext`\[Gamma]$204110$$, 0], 
+        Hold[$CellContext`Rexp$$, $CellContext`Rexp$204111$$, 0], 
+        Hold[$CellContext`v0\[Omega]0$$, $CellContext`v0\[Omega]0$204112$$, {
+         0, 0}], 
+        Hold[$CellContext`\[CurlyPhi]0$$, $CellContext`\[CurlyPhi]0$204113$$, 
+         0], 
+        Hold[$CellContext`color\[Omega]Q$$, 
+$CellContext`color\[Omega]Q$204114$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      With[{$CellContext`R$ = (1/2) 10^$CellContext`Rexp$$, $CellContext`v0$ = 
+         Part[$CellContext`v0\[Omega]0$$, 1], $CellContext`\[Omega]0$ = 
+         Part[$CellContext`v0\[Omega]0$$, 2]}, 
+        Module[{$CellContext`points$, $CellContext`colors$, 
+$CellContext`xMin$, $CellContext`xMax$, $CellContext`h$ = 
+          0.04, $CellContext`den$}, $CellContext`den$ = 
+          If[$CellContext`\[Omega]0$ == 0, 
+            1, $CellContext`\[Omega]0$]; $CellContext`points$ = N[
+            (Append[
+             Most[#], 
+             Mean[
+              Take[#, -2]]]& )[
+             Table[
+              $CellContext`P[$CellContext`k, {$CellContext`v0$, $CellContext`
+\[CurlyPhi]0$$}, $CellContext`\[Omega]0$, $CellContext`R$, $CellContext`
+\[Gamma]$$], {$CellContext`k, 0, $CellContext`kMax$$ + 1}]]]; 
+         If[$CellContext`color\[Omega]Q$$, $CellContext`colors$ = N[
+             Map[
+              ColorData["RedBlueTones"], (ArcTan[Table[
+                   $CellContext`\[Omega][$CellContext`k, {$CellContext`v0$, 
+$CellContext`\[CurlyPhi]0$$}, $CellContext`\[Omega]0$, $CellContext`R$, 
+$CellContext`\[Gamma]$$], {$CellContext`k, 0, $CellContext`kMax$$ + 
+                    1}]/$CellContext`den$] + Pi/2)/
+              Pi]]]; {$CellContext`xMin$, $CellContext`xMax$} = ({
+             Min[#], 
+             Max[#]}& )[
+             Map[First, $CellContext`points$]] + {(-2) $CellContext`R$, 
+             2 $CellContext`R$}; Graphics[{{Red, 
+             Opacity[0.6], 
+             Disk[
+              First[$CellContext`points$], $CellContext`R$]}, {Blue, 
+             Opacity[0.6], 
+             Disk[
+              Last[$CellContext`points$], $CellContext`R$]}, {
+             Opacity[0.3], 
+             (If[$CellContext`color\[Omega]Q$$, {
+               Transpose[{
+                 Most[$CellContext`colors$], #}], 
+               Transpose[{
+                 Map[Blend, 
+                  Partition[
+                   Most[$CellContext`colors$], 2, 1]], 
+                 Map[Disk[#, $CellContext`R$]& , 
+                  Take[$CellContext`points$, {2, -2}]]}]}, {Gray, #, 
+               Map[Disk[#, $CellContext`R$]& , 
+                Take[$CellContext`points$, {2, -2}]]}]& )[
+              Map[$CellContext`thickLine[#, $CellContext`R$]& , 
+               Partition[$CellContext`points$, 2, 1]]]}, {Black, 
+             
+             Rectangle[{$CellContext`xMin$, -$CellContext`h$}, 
+{$CellContext`xMax$, 0}], 
+             
+             Rectangle[{$CellContext`xMin$, 1}, {$CellContext`xMax$, 
+               1 + $CellContext`h$}]}}, AspectRatio -> Automatic, Frame -> 
+           False, PlotRange -> All, PlotRangeClipping -> False, 
+           ImageSize -> {350, 350}]]], 
+      "Specifications" :> {{{$CellContext`kMax$$, 108, 
+          "number of reflections"}, 1, 200, 1, Appearance -> "Labeled", 
+         ImageSize -> 
+         Tiny}, {{$CellContext`\[Gamma]$$, 0.53047, 
+          "moment of inertia factor"}, 
+         Rational[1, 1000], 1, ImageSize -> 
+         Tiny}, {{$CellContext`Rexp$$, -2.1, "ball radius"}, -3, 0, ImageSize -> 
+         Tiny}, Delimiter, {{$CellContext`v0\[Omega]0$$, {1.300035, 
+          0.31999999999999984`}, 
+          "initial velocity/\ninitial angular velocity"}, {
+          Rational[1, 10000], -2}, {2, 2}, ImageSize -> 
+         Tiny}, {{$CellContext`\[CurlyPhi]0$$, 0.743483, "initial direction"},
+          0.05, Rational[1, 2] Pi, ImageSize -> Tiny}, 
+        Delimiter, {{$CellContext`color\[Omega]Q$$, False, 
+          "color by angular velocity"}, {True, False}}}, 
+      "Options" :> {ControlPlacement -> Left, AutorunSequencing -> {1, 2, 4}},
+       "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{664., {204., 209.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>(($CellContext`A = 
+       Sqrt[$CellContext`vx0^2 + $CellContext`\[Gamma]$$ 
+$CellContext`\[Omega]0^2]; $CellContext`\[Phi] = 
+       ArcTan[Sqrt[$CellContext`\[Gamma]$$] 
+($CellContext`\[Omega]0/$CellContext`vx0)]; $CellContext`\[Theta] = 
+       ArcCos[(1 - $CellContext`\[Gamma]$$)/(
+         1 + $CellContext`\[Gamma]$$)]; $CellContext`\[CapitalDelta]t = (1 - 
+         2 $CellContext`R)/Abs[$CellContext`vy0]; $CellContext`vx[
+         Pattern[$CellContext`n, 
+          Blank[]]] = $CellContext`A 
+        Cos[$CellContext`n $CellContext`\[Theta] + $CellContext`\[Phi]]; 
+$CellContext`y[
+         Pattern[$CellContext`n, 
+          Blank[]]] = $CellContext`R + ((1 + (-1)^$CellContext`n)/2) (1 - 
+          2 $CellContext`R); $CellContext`x[
+         Pattern[$CellContext`n, 
+          Blank[]]] = 
+       0 + $CellContext`A ($CellContext`\[CapitalDelta]t/2) (
+          Sin[$CellContext`n $CellContext`\[Theta] + $CellContext`\[Phi] - 
+$CellContext`\[Theta]/2] - 
+          Sin[$CellContext`\[Phi] + $CellContext`\[Theta]/
+            2]); $CellContext`\[Omega][0, {
+          Pattern[$CellContext`v0, 
+           Blank[]], 
+          Pattern[$CellContext`\[CurlyPhi]0, 
+           Blank[]]}, 
+         Pattern[$CellContext`\[Omega]0, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`\[Gamma], 
+          Blank[]]] = $CellContext`\[Omega]0; $CellContext`\[Omega][
+         Pattern[$CellContext`n, 
+          Blank[]], {
+          Pattern[$CellContext`v0, 
+           Blank[]], 
+          Pattern[$CellContext`\[CurlyPhi]0, 
+           Blank[]]}, 
+         Pattern[$CellContext`\[Omega]0, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`\[Gamma], 
+          Blank[]]] = 
+       Block[{$CellContext`vx0 = $CellContext`v0 
+           Cos[$CellContext`\[CurlyPhi]0], $CellContext`vy0 = $CellContext`v0 
+           Sin[-$CellContext`\[CurlyPhi]0]}, (-1)^$CellContext`n 
+$CellContext`A (
+          Sin[$CellContext`n $CellContext`\[Theta] + $CellContext`\[Phi]]/
+          Sqrt[$CellContext`\[Gamma]])]; $CellContext`P[0, {
+          Pattern[$CellContext`v0, 
+           Blank[]], 
+          Pattern[$CellContext`\[CurlyPhi]0, 
+           Blank[]]}, 
+         Pattern[$CellContext`\[Omega]0, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`\[Gamma], 
+          Blank[]]] = {0, 
+         0} + (1/2) {-Cot[$CellContext`\[CurlyPhi]0], 1}; $CellContext`P[
+         Pattern[$CellContext`n, 
+          Blank[]], {
+          Pattern[$CellContext`v0, 
+           Blank[]], 
+          Pattern[$CellContext`\[CurlyPhi]0, 
+           Blank[]]}, 
+         Pattern[$CellContext`\[Omega]0, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`\[Gamma], 
+          Blank[]]] = Simplify[
+         Block[{$CellContext`vx0 = $CellContext`v0 
+            Cos[$CellContext`\[CurlyPhi]0], $CellContext`vy0 = 
+$CellContext`v0 Sin[-$CellContext`\[CurlyPhi]0]}, {
+           $CellContext`x[$CellContext`n], 
+           $CellContext`y[$CellContext`n]}]]; $CellContext`thickLine[{
+          Pattern[$CellContext`p1, 
+           Blank[]], 
+          Pattern[$CellContext`p2, 
+           Blank[]]}, 
+         Pattern[$CellContext`R, 
+          Blank[]]] := With[{$CellContext`odir = Reverse[
+             Normalize[$CellContext`p2 - $CellContext`p1]] {-1, 1}}, 
+         Polygon[{$CellContext`p1 + $CellContext`R $CellContext`odir, 
+$CellContext`p1 - $CellContext`R $CellContext`odir, $CellContext`p2 - 
+$CellContext`R $CellContext`odir, $CellContext`p2 + $CellContext`R 
+$CellContext`odir}]]); Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->400139662]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "SnapshotsSection"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`color\[Omega]Q$$ = 
+    False, $CellContext`kMax$$ = 
+    55, $CellContext`Rexp$$ = -1.28, $CellContext`v0\[Omega]0$$ = {1.120044, 
+    0.43999999999999995`}, $CellContext`\[Gamma]$$ = 
+    0.768232, $CellContext`\[CurlyPhi]0$$ = 0.408908, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`kMax$$], 55, "number of reflections"}, 1, 200, 1}, {{
+       Hold[$CellContext`\[Gamma]$$], 0.768232, "moment of inertia factor"}, 
+      Rational[1, 1000], 1}, {{
+       Hold[$CellContext`Rexp$$], -1.28, "ball radius"}, -3, 0}, {{
+       Hold[$CellContext`v0\[Omega]0$$], {1.120044, 0.43999999999999995`}, 
+       "initial velocity/\ninitial angular velocity"}, {
+       Rational[1, 10000], -2}, {2, 2}}, {{
+       Hold[$CellContext`\[CurlyPhi]0$$], 0.408908, "initial direction"}, 
+      0.05, Rational[1, 2] Pi}, {{
+       Hold[$CellContext`color\[Omega]Q$$], False, 
+       "color by angular velocity"}, {True, False}}}, Typeset`size$$ = {
+    350., {173., 177.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = False, $CellContext`kMax$204192$$ = 
+    0, $CellContext`\[Gamma]$204193$$ = 0, $CellContext`Rexp$204194$$ = 
+    0, $CellContext`v0\[Omega]0$204195$$ = {0, 
+    0}, $CellContext`\[CurlyPhi]0$204196$$ = 
+    0, $CellContext`color\[Omega]Q$204197$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`color\[Omega]Q$$ = 
+        False, $CellContext`kMax$$ = 
+        55, $CellContext`Rexp$$ = -1.28, $CellContext`v0\[Omega]0$$ = {
+         1.120044, 0.43999999999999995`}, $CellContext`\[Gamma]$$ = 
+        0.768232, $CellContext`\[CurlyPhi]0$$ = 0.408908}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`kMax$$, $CellContext`kMax$204192$$, 0], 
+        Hold[$CellContext`\[Gamma]$$, $CellContext`\[Gamma]$204193$$, 0], 
+        Hold[$CellContext`Rexp$$, $CellContext`Rexp$204194$$, 0], 
+        Hold[$CellContext`v0\[Omega]0$$, $CellContext`v0\[Omega]0$204195$$, {
+         0, 0}], 
+        Hold[$CellContext`\[CurlyPhi]0$$, $CellContext`\[CurlyPhi]0$204196$$, 
+         0], 
+        Hold[$CellContext`color\[Omega]Q$$, 
+$CellContext`color\[Omega]Q$204197$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      With[{$CellContext`R$ = (1/2) 10^$CellContext`Rexp$$, $CellContext`v0$ = 
+         Part[$CellContext`v0\[Omega]0$$, 1], $CellContext`\[Omega]0$ = 
+         Part[$CellContext`v0\[Omega]0$$, 2]}, 
+        Module[{$CellContext`points$, $CellContext`colors$, 
+$CellContext`xMin$, $CellContext`xMax$, $CellContext`h$ = 
+          0.04, $CellContext`den$}, $CellContext`den$ = 
+          If[$CellContext`\[Omega]0$ == 0, 
+            1, $CellContext`\[Omega]0$]; $CellContext`points$ = N[
+            (Append[
+             Most[#], 
+             Mean[
+              Take[#, -2]]]& )[
+             Table[
+              $CellContext`P[$CellContext`k, {$CellContext`v0$, $CellContext`
+\[CurlyPhi]0$$}, $CellContext`\[Omega]0$, $CellContext`R$, $CellContext`
+\[Gamma]$$], {$CellContext`k, 0, $CellContext`kMax$$ + 1}]]]; 
+         If[$CellContext`color\[Omega]Q$$, $CellContext`colors$ = N[
+             Map[
+              ColorData["RedBlueTones"], (ArcTan[Table[
+                   $CellContext`\[Omega][$CellContext`k, {$CellContext`v0$, 
+$CellContext`\[CurlyPhi]0$$}, $CellContext`\[Omega]0$, $CellContext`R$, 
+$CellContext`\[Gamma]$$], {$CellContext`k, 0, $CellContext`kMax$$ + 
+                    1}]/$CellContext`den$] + Pi/2)/
+              Pi]]]; {$CellContext`xMin$, $CellContext`xMax$} = ({
+             Min[#], 
+             Max[#]}& )[
+             Map[First, $CellContext`points$]] + {(-2) $CellContext`R$, 
+             2 $CellContext`R$}; Graphics[{{Red, 
+             Opacity[0.6], 
+             Disk[
+              First[$CellContext`points$], $CellContext`R$]}, {Blue, 
+             Opacity[0.6], 
+             Disk[
+              Last[$CellContext`points$], $CellContext`R$]}, {
+             Opacity[0.3], 
+             (If[$CellContext`color\[Omega]Q$$, {
+               Transpose[{
+                 Most[$CellContext`colors$], #}], 
+               Transpose[{
+                 Map[Blend, 
+                  Partition[
+                   Most[$CellContext`colors$], 2, 1]], 
+                 Map[Disk[#, $CellContext`R$]& , 
+                  Take[$CellContext`points$, {2, -2}]]}]}, {Gray, #, 
+               Map[Disk[#, $CellContext`R$]& , 
+                Take[$CellContext`points$, {2, -2}]]}]& )[
+              Map[$CellContext`thickLine[#, $CellContext`R$]& , 
+               Partition[$CellContext`points$, 2, 1]]]}, {Black, 
+             
+             Rectangle[{$CellContext`xMin$, -$CellContext`h$}, 
+{$CellContext`xMax$, 0}], 
+             
+             Rectangle[{$CellContext`xMin$, 1}, {$CellContext`xMax$, 
+               1 + $CellContext`h$}]}}, AspectRatio -> Automatic, Frame -> 
+           False, PlotRange -> All, PlotRangeClipping -> False, 
+           ImageSize -> {350, 350}]]], 
+      "Specifications" :> {{{$CellContext`kMax$$, 55, 
+          "number of reflections"}, 1, 200, 1, Appearance -> "Labeled", 
+         ImageSize -> 
+         Tiny}, {{$CellContext`\[Gamma]$$, 0.768232, 
+          "moment of inertia factor"}, 
+         Rational[1, 1000], 1, ImageSize -> 
+         Tiny}, {{$CellContext`Rexp$$, -1.28, "ball radius"}, -3, 0, 
+         ImageSize -> Tiny}, 
+        Delimiter, {{$CellContext`v0\[Omega]0$$, {1.120044, 
+          0.43999999999999995`}, 
+          "initial velocity/\ninitial angular velocity"}, {
+          Rational[1, 10000], -2}, {2, 2}, ImageSize -> 
+         Tiny}, {{$CellContext`\[CurlyPhi]0$$, 0.408908, "initial direction"},
+          0.05, Rational[1, 2] Pi, ImageSize -> Tiny}, 
+        Delimiter, {{$CellContext`color\[Omega]Q$$, False, 
+          "color by angular velocity"}, {True, False}}}, 
+      "Options" :> {ControlPlacement -> Left, AutorunSequencing -> {1, 2, 4}},
+       "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{664., {204., 209.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>(($CellContext`A = 
+       Sqrt[$CellContext`vx0^2 + $CellContext`\[Gamma]$$ 
+$CellContext`\[Omega]0^2]; $CellContext`\[Phi] = 
+       ArcTan[Sqrt[$CellContext`\[Gamma]$$] 
+($CellContext`\[Omega]0/$CellContext`vx0)]; $CellContext`\[Theta] = 
+       ArcCos[(1 - $CellContext`\[Gamma]$$)/(
+         1 + $CellContext`\[Gamma]$$)]; $CellContext`\[CapitalDelta]t = (1 - 
+         2 $CellContext`R)/Abs[$CellContext`vy0]; $CellContext`vx[
+         Pattern[$CellContext`n, 
+          Blank[]]] = $CellContext`A 
+        Cos[$CellContext`n $CellContext`\[Theta] + $CellContext`\[Phi]]; 
+$CellContext`y[
+         Pattern[$CellContext`n, 
+          Blank[]]] = $CellContext`R + ((1 + (-1)^$CellContext`n)/2) (1 - 
+          2 $CellContext`R); $CellContext`x[
+         Pattern[$CellContext`n, 
+          Blank[]]] = 
+       0 + $CellContext`A ($CellContext`\[CapitalDelta]t/2) (
+          Sin[$CellContext`n $CellContext`\[Theta] + $CellContext`\[Phi] - 
+$CellContext`\[Theta]/2] - 
+          Sin[$CellContext`\[Phi] + $CellContext`\[Theta]/
+            2]); $CellContext`\[Omega][0, {
+          Pattern[$CellContext`v0, 
+           Blank[]], 
+          Pattern[$CellContext`\[CurlyPhi]0, 
+           Blank[]]}, 
+         Pattern[$CellContext`\[Omega]0, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`\[Gamma], 
+          Blank[]]] = $CellContext`\[Omega]0; $CellContext`\[Omega][
+         Pattern[$CellContext`n, 
+          Blank[]], {
+          Pattern[$CellContext`v0, 
+           Blank[]], 
+          Pattern[$CellContext`\[CurlyPhi]0, 
+           Blank[]]}, 
+         Pattern[$CellContext`\[Omega]0, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`\[Gamma], 
+          Blank[]]] = 
+       Block[{$CellContext`vx0 = $CellContext`v0 
+           Cos[$CellContext`\[CurlyPhi]0], $CellContext`vy0 = $CellContext`v0 
+           Sin[-$CellContext`\[CurlyPhi]0]}, (-1)^$CellContext`n 
+$CellContext`A (
+          Sin[$CellContext`n $CellContext`\[Theta] + $CellContext`\[Phi]]/
+          Sqrt[$CellContext`\[Gamma]])]; $CellContext`P[0, {
+          Pattern[$CellContext`v0, 
+           Blank[]], 
+          Pattern[$CellContext`\[CurlyPhi]0, 
+           Blank[]]}, 
+         Pattern[$CellContext`\[Omega]0, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`\[Gamma], 
+          Blank[]]] = {0, 
+         0} + (1/2) {-Cot[$CellContext`\[CurlyPhi]0], 1}; $CellContext`P[
+         Pattern[$CellContext`n, 
+          Blank[]], {
+          Pattern[$CellContext`v0, 
+           Blank[]], 
+          Pattern[$CellContext`\[CurlyPhi]0, 
+           Blank[]]}, 
+         Pattern[$CellContext`\[Omega]0, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`\[Gamma], 
+          Blank[]]] = Simplify[
+         Block[{$CellContext`vx0 = $CellContext`v0 
+            Cos[$CellContext`\[CurlyPhi]0], $CellContext`vy0 = 
+$CellContext`v0 Sin[-$CellContext`\[CurlyPhi]0]}, {
+           $CellContext`x[$CellContext`n], 
+           $CellContext`y[$CellContext`n]}]]; $CellContext`thickLine[{
+          Pattern[$CellContext`p1, 
+           Blank[]], 
+          Pattern[$CellContext`p2, 
+           Blank[]]}, 
+         Pattern[$CellContext`R, 
+          Blank[]]] := With[{$CellContext`odir = Reverse[
+             Normalize[$CellContext`p2 - $CellContext`p1]] {-1, 1}}, 
+         Polygon[{$CellContext`p1 + $CellContext`R $CellContext`odir, 
+$CellContext`p1 - $CellContext`R $CellContext`odir, $CellContext`p2 - 
+$CellContext`R $CellContext`odir, $CellContext`p2 + $CellContext`R 
+$CellContext`odir}]]); Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->654641166],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`color\[Omega]Q$$ = 
+    True, $CellContext`kMax$$ = 
+    64, $CellContext`Rexp$$ = -2.08, $CellContext`v0\[Omega]0$$ = {
+    1.240038, -0.3599999999999999}, $CellContext`\[Gamma]$$ = 
+    0.336664, $CellContext`\[CurlyPhi]0$$ = 0.743483, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`kMax$$], 64, "number of reflections"}, 1, 200, 1}, {{
+       Hold[$CellContext`\[Gamma]$$], 0.336664, "moment of inertia factor"}, 
+      Rational[1, 1000], 1}, {{
+       Hold[$CellContext`Rexp$$], -2.08, "ball radius"}, -3, 0}, {{
+       Hold[$CellContext`v0\[Omega]0$$], {1.240038, -0.3599999999999999}, 
+       "initial velocity/\ninitial angular velocity"}, {
+       Rational[1, 10000], -2}, {2, 2}}, {{
+       Hold[$CellContext`\[CurlyPhi]0$$], 0.743483, "initial direction"}, 
+      0.05, Rational[1, 2] Pi}, {{
+       Hold[$CellContext`color\[Omega]Q$$], True, 
+       "color by angular velocity"}, {True, False}}}, Typeset`size$$ = {
+    350., {173., 177.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = False, $CellContext`kMax$204275$$ = 
+    0, $CellContext`\[Gamma]$204276$$ = 0, $CellContext`Rexp$204277$$ = 
+    0, $CellContext`v0\[Omega]0$204278$$ = {0, 
+    0}, $CellContext`\[CurlyPhi]0$204279$$ = 
+    0, $CellContext`color\[Omega]Q$204280$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`color\[Omega]Q$$ = 
+        True, $CellContext`kMax$$ = 
+        64, $CellContext`Rexp$$ = -2.08, $CellContext`v0\[Omega]0$$ = {
+         1.240038, -0.3599999999999999}, $CellContext`\[Gamma]$$ = 
+        0.336664, $CellContext`\[CurlyPhi]0$$ = 0.743483}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`kMax$$, $CellContext`kMax$204275$$, 0], 
+        Hold[$CellContext`\[Gamma]$$, $CellContext`\[Gamma]$204276$$, 0], 
+        Hold[$CellContext`Rexp$$, $CellContext`Rexp$204277$$, 0], 
+        Hold[$CellContext`v0\[Omega]0$$, $CellContext`v0\[Omega]0$204278$$, {
+         0, 0}], 
+        Hold[$CellContext`\[CurlyPhi]0$$, $CellContext`\[CurlyPhi]0$204279$$, 
+         0], 
+        Hold[$CellContext`color\[Omega]Q$$, 
+$CellContext`color\[Omega]Q$204280$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      With[{$CellContext`R$ = (1/2) 10^$CellContext`Rexp$$, $CellContext`v0$ = 
+         Part[$CellContext`v0\[Omega]0$$, 1], $CellContext`\[Omega]0$ = 
+         Part[$CellContext`v0\[Omega]0$$, 2]}, 
+        Module[{$CellContext`points$, $CellContext`colors$, 
+$CellContext`xMin$, $CellContext`xMax$, $CellContext`h$ = 
+          0.04, $CellContext`den$}, $CellContext`den$ = 
+          If[$CellContext`\[Omega]0$ == 0, 
+            1, $CellContext`\[Omega]0$]; $CellContext`points$ = N[
+            (Append[
+             Most[#], 
+             Mean[
+              Take[#, -2]]]& )[
+             Table[
+              $CellContext`P[$CellContext`k, {$CellContext`v0$, $CellContext`
+\[CurlyPhi]0$$}, $CellContext`\[Omega]0$, $CellContext`R$, $CellContext`
+\[Gamma]$$], {$CellContext`k, 0, $CellContext`kMax$$ + 1}]]]; 
+         If[$CellContext`color\[Omega]Q$$, $CellContext`colors$ = N[
+             Map[
+              ColorData["RedBlueTones"], (ArcTan[Table[
+                   $CellContext`\[Omega][$CellContext`k, {$CellContext`v0$, 
+$CellContext`\[CurlyPhi]0$$}, $CellContext`\[Omega]0$, $CellContext`R$, 
+$CellContext`\[Gamma]$$], {$CellContext`k, 0, $CellContext`kMax$$ + 
+                    1}]/$CellContext`den$] + Pi/2)/
+              Pi]]]; {$CellContext`xMin$, $CellContext`xMax$} = ({
+             Min[#], 
+             Max[#]}& )[
+             Map[First, $CellContext`points$]] + {(-2) $CellContext`R$, 
+             2 $CellContext`R$}; Graphics[{{Red, 
+             Opacity[0.6], 
+             Disk[
+              First[$CellContext`points$], $CellContext`R$]}, {Blue, 
+             Opacity[0.6], 
+             Disk[
+              Last[$CellContext`points$], $CellContext`R$]}, {
+             Opacity[0.3], 
+             (If[$CellContext`color\[Omega]Q$$, {
+               Transpose[{
+                 Most[$CellContext`colors$], #}], 
+               Transpose[{
+                 Map[Blend, 
+                  Partition[
+                   Most[$CellContext`colors$], 2, 1]], 
+                 Map[Disk[#, $CellContext`R$]& , 
+                  Take[$CellContext`points$, {2, -2}]]}]}, {Gray, #, 
+               Map[Disk[#, $CellContext`R$]& , 
+                Take[$CellContext`points$, {2, -2}]]}]& )[
+              Map[$CellContext`thickLine[#, $CellContext`R$]& , 
+               Partition[$CellContext`points$, 2, 1]]]}, {Black, 
+             
+             Rectangle[{$CellContext`xMin$, -$CellContext`h$}, 
+{$CellContext`xMax$, 0}], 
+             
+             Rectangle[{$CellContext`xMin$, 1}, {$CellContext`xMax$, 
+               1 + $CellContext`h$}]}}, AspectRatio -> Automatic, Frame -> 
+           False, PlotRange -> All, PlotRangeClipping -> False, 
+           ImageSize -> {350, 350}]]], 
+      "Specifications" :> {{{$CellContext`kMax$$, 64, 
+          "number of reflections"}, 1, 200, 1, Appearance -> "Labeled", 
+         ImageSize -> 
+         Tiny}, {{$CellContext`\[Gamma]$$, 0.336664, 
+          "moment of inertia factor"}, 
+         Rational[1, 1000], 1, ImageSize -> 
+         Tiny}, {{$CellContext`Rexp$$, -2.08, "ball radius"}, -3, 0, 
+         ImageSize -> Tiny}, 
+        Delimiter, {{$CellContext`v0\[Omega]0$$, {
+          1.240038, -0.3599999999999999}, 
+          "initial velocity/\ninitial angular velocity"}, {
+          Rational[1, 10000], -2}, {2, 2}, ImageSize -> 
+         Tiny}, {{$CellContext`\[CurlyPhi]0$$, 0.743483, "initial direction"},
+          0.05, Rational[1, 2] Pi, ImageSize -> Tiny}, 
+        Delimiter, {{$CellContext`color\[Omega]Q$$, True, 
+          "color by angular velocity"}, {True, False}}}, 
+      "Options" :> {ControlPlacement -> Left, AutorunSequencing -> {1, 2, 4}},
+       "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{664., {204., 209.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>(($CellContext`A = 
+       Sqrt[$CellContext`vx0^2 + $CellContext`\[Gamma]$$ 
+$CellContext`\[Omega]0^2]; $CellContext`\[Phi] = 
+       ArcTan[Sqrt[$CellContext`\[Gamma]$$] 
+($CellContext`\[Omega]0/$CellContext`vx0)]; $CellContext`\[Theta] = 
+       ArcCos[(1 - $CellContext`\[Gamma]$$)/(
+         1 + $CellContext`\[Gamma]$$)]; $CellContext`\[CapitalDelta]t = (1 - 
+         2 $CellContext`R)/Abs[$CellContext`vy0]; $CellContext`vx[
+         Pattern[$CellContext`n, 
+          Blank[]]] = $CellContext`A 
+        Cos[$CellContext`n $CellContext`\[Theta] + $CellContext`\[Phi]]; 
+$CellContext`y[
+         Pattern[$CellContext`n, 
+          Blank[]]] = $CellContext`R + ((1 + (-1)^$CellContext`n)/2) (1 - 
+          2 $CellContext`R); $CellContext`x[
+         Pattern[$CellContext`n, 
+          Blank[]]] = 
+       0 + $CellContext`A ($CellContext`\[CapitalDelta]t/2) (
+          Sin[$CellContext`n $CellContext`\[Theta] + $CellContext`\[Phi] - 
+$CellContext`\[Theta]/2] - 
+          Sin[$CellContext`\[Phi] + $CellContext`\[Theta]/
+            2]); $CellContext`\[Omega][0, {
+          Pattern[$CellContext`v0, 
+           Blank[]], 
+          Pattern[$CellContext`\[CurlyPhi]0, 
+           Blank[]]}, 
+         Pattern[$CellContext`\[Omega]0, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`\[Gamma], 
+          Blank[]]] = $CellContext`\[Omega]0; $CellContext`\[Omega][
+         Pattern[$CellContext`n, 
+          Blank[]], {
+          Pattern[$CellContext`v0, 
+           Blank[]], 
+          Pattern[$CellContext`\[CurlyPhi]0, 
+           Blank[]]}, 
+         Pattern[$CellContext`\[Omega]0, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`\[Gamma], 
+          Blank[]]] = 
+       Block[{$CellContext`vx0 = $CellContext`v0 
+           Cos[$CellContext`\[CurlyPhi]0], $CellContext`vy0 = $CellContext`v0 
+           Sin[-$CellContext`\[CurlyPhi]0]}, (-1)^$CellContext`n 
+$CellContext`A (
+          Sin[$CellContext`n $CellContext`\[Theta] + $CellContext`\[Phi]]/
+          Sqrt[$CellContext`\[Gamma]])]; $CellContext`P[0, {
+          Pattern[$CellContext`v0, 
+           Blank[]], 
+          Pattern[$CellContext`\[CurlyPhi]0, 
+           Blank[]]}, 
+         Pattern[$CellContext`\[Omega]0, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`\[Gamma], 
+          Blank[]]] = {0, 
+         0} + (1/2) {-Cot[$CellContext`\[CurlyPhi]0], 1}; $CellContext`P[
+         Pattern[$CellContext`n, 
+          Blank[]], {
+          Pattern[$CellContext`v0, 
+           Blank[]], 
+          Pattern[$CellContext`\[CurlyPhi]0, 
+           Blank[]]}, 
+         Pattern[$CellContext`\[Omega]0, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`\[Gamma], 
+          Blank[]]] = Simplify[
+         Block[{$CellContext`vx0 = $CellContext`v0 
+            Cos[$CellContext`\[CurlyPhi]0], $CellContext`vy0 = 
+$CellContext`v0 Sin[-$CellContext`\[CurlyPhi]0]}, {
+           $CellContext`x[$CellContext`n], 
+           $CellContext`y[$CellContext`n]}]]; $CellContext`thickLine[{
+          Pattern[$CellContext`p1, 
+           Blank[]], 
+          Pattern[$CellContext`p2, 
+           Blank[]]}, 
+         Pattern[$CellContext`R, 
+          Blank[]]] := With[{$CellContext`odir = Reverse[
+             Normalize[$CellContext`p2 - $CellContext`p1]] {-1, 1}}, 
+         Polygon[{$CellContext`p1 + $CellContext`R $CellContext`odir, 
+$CellContext`p1 - $CellContext`R $CellContext`odir, $CellContext`p2 - 
+$CellContext`R $CellContext`odir, $CellContext`p2 + $CellContext`R 
+$CellContext`odir}]]); Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->219968980],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`color\[Omega]Q$$ = 
+    False, $CellContext`kMax$$ = 
+    13, $CellContext`Rexp$$ = -1.03, $CellContext`v0\[Omega]0$$ = {
+    1.660017, -0.48}, $CellContext`\[Gamma]$$ = 
+    0.548452, $CellContext`\[CurlyPhi]0$$ = 0.323743, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`kMax$$], 13, "number of reflections"}, 1, 200, 1}, {{
+       Hold[$CellContext`\[Gamma]$$], 0.548452, "moment of inertia factor"}, 
+      Rational[1, 1000], 1}, {{
+       Hold[$CellContext`Rexp$$], -1.03, "ball radius"}, -3, 0}, {{
+       Hold[$CellContext`v0\[Omega]0$$], {1.660017, -0.48}, 
+       "initial velocity/\ninitial angular velocity"}, {
+       Rational[1, 10000], -2}, {2, 2}}, {{
+       Hold[$CellContext`\[CurlyPhi]0$$], 0.323743, "initial direction"}, 
+      0.05, Rational[1, 2] Pi}, {{
+       Hold[$CellContext`color\[Omega]Q$$], False, 
+       "color by angular velocity"}, {True, False}}}, Typeset`size$$ = {
+    350., {173., 177.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = False, $CellContext`kMax$204358$$ = 
+    0, $CellContext`\[Gamma]$204359$$ = 0, $CellContext`Rexp$204360$$ = 
+    0, $CellContext`v0\[Omega]0$204361$$ = {0, 
+    0}, $CellContext`\[CurlyPhi]0$204362$$ = 
+    0, $CellContext`color\[Omega]Q$204363$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`color\[Omega]Q$$ = 
+        False, $CellContext`kMax$$ = 
+        13, $CellContext`Rexp$$ = -1.03, $CellContext`v0\[Omega]0$$ = {
+         1.660017, -0.48}, $CellContext`\[Gamma]$$ = 
+        0.548452, $CellContext`\[CurlyPhi]0$$ = 0.323743}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`kMax$$, $CellContext`kMax$204358$$, 0], 
+        Hold[$CellContext`\[Gamma]$$, $CellContext`\[Gamma]$204359$$, 0], 
+        Hold[$CellContext`Rexp$$, $CellContext`Rexp$204360$$, 0], 
+        Hold[$CellContext`v0\[Omega]0$$, $CellContext`v0\[Omega]0$204361$$, {
+         0, 0}], 
+        Hold[$CellContext`\[CurlyPhi]0$$, $CellContext`\[CurlyPhi]0$204362$$, 
+         0], 
+        Hold[$CellContext`color\[Omega]Q$$, 
+$CellContext`color\[Omega]Q$204363$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      With[{$CellContext`R$ = (1/2) 10^$CellContext`Rexp$$, $CellContext`v0$ = 
+         Part[$CellContext`v0\[Omega]0$$, 1], $CellContext`\[Omega]0$ = 
+         Part[$CellContext`v0\[Omega]0$$, 2]}, 
+        Module[{$CellContext`points$, $CellContext`colors$, 
+$CellContext`xMin$, $CellContext`xMax$, $CellContext`h$ = 
+          0.04, $CellContext`den$}, $CellContext`den$ = 
+          If[$CellContext`\[Omega]0$ == 0, 
+            1, $CellContext`\[Omega]0$]; $CellContext`points$ = N[
+            (Append[
+             Most[#], 
+             Mean[
+              Take[#, -2]]]& )[
+             Table[
+              $CellContext`P[$CellContext`k, {$CellContext`v0$, $CellContext`
+\[CurlyPhi]0$$}, $CellContext`\[Omega]0$, $CellContext`R$, $CellContext`
+\[Gamma]$$], {$CellContext`k, 0, $CellContext`kMax$$ + 1}]]]; 
+         If[$CellContext`color\[Omega]Q$$, $CellContext`colors$ = N[
+             Map[
+              ColorData["RedBlueTones"], (ArcTan[Table[
+                   $CellContext`\[Omega][$CellContext`k, {$CellContext`v0$, 
+$CellContext`\[CurlyPhi]0$$}, $CellContext`\[Omega]0$, $CellContext`R$, 
+$CellContext`\[Gamma]$$], {$CellContext`k, 0, $CellContext`kMax$$ + 
+                    1}]/$CellContext`den$] + Pi/2)/
+              Pi]]]; {$CellContext`xMin$, $CellContext`xMax$} = ({
+             Min[#], 
+             Max[#]}& )[
+             Map[First, $CellContext`points$]] + {(-2) $CellContext`R$, 
+             2 $CellContext`R$}; Graphics[{{Red, 
+             Opacity[0.6], 
+             Disk[
+              First[$CellContext`points$], $CellContext`R$]}, {Blue, 
+             Opacity[0.6], 
+             Disk[
+              Last[$CellContext`points$], $CellContext`R$]}, {
+             Opacity[0.3], 
+             (If[$CellContext`color\[Omega]Q$$, {
+               Transpose[{
+                 Most[$CellContext`colors$], #}], 
+               Transpose[{
+                 Map[Blend, 
+                  Partition[
+                   Most[$CellContext`colors$], 2, 1]], 
+                 Map[Disk[#, $CellContext`R$]& , 
+                  Take[$CellContext`points$, {2, -2}]]}]}, {Gray, #, 
+               Map[Disk[#, $CellContext`R$]& , 
+                Take[$CellContext`points$, {2, -2}]]}]& )[
+              Map[$CellContext`thickLine[#, $CellContext`R$]& , 
+               Partition[$CellContext`points$, 2, 1]]]}, {Black, 
+             
+             Rectangle[{$CellContext`xMin$, -$CellContext`h$}, 
+{$CellContext`xMax$, 0}], 
+             
+             Rectangle[{$CellContext`xMin$, 1}, {$CellContext`xMax$, 
+               1 + $CellContext`h$}]}}, AspectRatio -> Automatic, Frame -> 
+           False, PlotRange -> All, PlotRangeClipping -> False, 
+           ImageSize -> {350, 350}]]], 
+      "Specifications" :> {{{$CellContext`kMax$$, 13, 
+          "number of reflections"}, 1, 200, 1, Appearance -> "Labeled", 
+         ImageSize -> 
+         Tiny}, {{$CellContext`\[Gamma]$$, 0.548452, 
+          "moment of inertia factor"}, 
+         Rational[1, 1000], 1, ImageSize -> 
+         Tiny}, {{$CellContext`Rexp$$, -1.03, "ball radius"}, -3, 0, 
+         ImageSize -> Tiny}, 
+        Delimiter, {{$CellContext`v0\[Omega]0$$, {1.660017, -0.48}, 
+          "initial velocity/\ninitial angular velocity"}, {
+          Rational[1, 10000], -2}, {2, 2}, ImageSize -> 
+         Tiny}, {{$CellContext`\[CurlyPhi]0$$, 0.323743, "initial direction"},
+          0.05, Rational[1, 2] Pi, ImageSize -> Tiny}, 
+        Delimiter, {{$CellContext`color\[Omega]Q$$, False, 
+          "color by angular velocity"}, {True, False}}}, 
+      "Options" :> {ControlPlacement -> Left, AutorunSequencing -> {1, 2, 4}},
+       "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{664., {204., 209.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>(($CellContext`A = 
+       Sqrt[$CellContext`vx0^2 + $CellContext`\[Gamma]$$ 
+$CellContext`\[Omega]0^2]; $CellContext`\[Phi] = 
+       ArcTan[Sqrt[$CellContext`\[Gamma]$$] 
+($CellContext`\[Omega]0/$CellContext`vx0)]; $CellContext`\[Theta] = 
+       ArcCos[(1 - $CellContext`\[Gamma]$$)/(
+         1 + $CellContext`\[Gamma]$$)]; $CellContext`\[CapitalDelta]t = (1 - 
+         2 $CellContext`R)/Abs[$CellContext`vy0]; $CellContext`vx[
+         Pattern[$CellContext`n, 
+          Blank[]]] = $CellContext`A 
+        Cos[$CellContext`n $CellContext`\[Theta] + $CellContext`\[Phi]]; 
+$CellContext`y[
+         Pattern[$CellContext`n, 
+          Blank[]]] = $CellContext`R + ((1 + (-1)^$CellContext`n)/2) (1 - 
+          2 $CellContext`R); $CellContext`x[
+         Pattern[$CellContext`n, 
+          Blank[]]] = 
+       0 + $CellContext`A ($CellContext`\[CapitalDelta]t/2) (
+          Sin[$CellContext`n $CellContext`\[Theta] + $CellContext`\[Phi] - 
+$CellContext`\[Theta]/2] - 
+          Sin[$CellContext`\[Phi] + $CellContext`\[Theta]/
+            2]); $CellContext`\[Omega][0, {
+          Pattern[$CellContext`v0, 
+           Blank[]], 
+          Pattern[$CellContext`\[CurlyPhi]0, 
+           Blank[]]}, 
+         Pattern[$CellContext`\[Omega]0, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`\[Gamma], 
+          Blank[]]] = $CellContext`\[Omega]0; $CellContext`\[Omega][
+         Pattern[$CellContext`n, 
+          Blank[]], {
+          Pattern[$CellContext`v0, 
+           Blank[]], 
+          Pattern[$CellContext`\[CurlyPhi]0, 
+           Blank[]]}, 
+         Pattern[$CellContext`\[Omega]0, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`\[Gamma], 
+          Blank[]]] = 
+       Block[{$CellContext`vx0 = $CellContext`v0 
+           Cos[$CellContext`\[CurlyPhi]0], $CellContext`vy0 = $CellContext`v0 
+           Sin[-$CellContext`\[CurlyPhi]0]}, (-1)^$CellContext`n 
+$CellContext`A (
+          Sin[$CellContext`n $CellContext`\[Theta] + $CellContext`\[Phi]]/
+          Sqrt[$CellContext`\[Gamma]])]; $CellContext`P[0, {
+          Pattern[$CellContext`v0, 
+           Blank[]], 
+          Pattern[$CellContext`\[CurlyPhi]0, 
+           Blank[]]}, 
+         Pattern[$CellContext`\[Omega]0, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`\[Gamma], 
+          Blank[]]] = {0, 
+         0} + (1/2) {-Cot[$CellContext`\[CurlyPhi]0], 1}; $CellContext`P[
+         Pattern[$CellContext`n, 
+          Blank[]], {
+          Pattern[$CellContext`v0, 
+           Blank[]], 
+          Pattern[$CellContext`\[CurlyPhi]0, 
+           Blank[]]}, 
+         Pattern[$CellContext`\[Omega]0, 
+          Blank[]], 
+         Pattern[$CellContext`R, 
+          Blank[]], 
+         Pattern[$CellContext`\[Gamma], 
+          Blank[]]] = Simplify[
+         Block[{$CellContext`vx0 = $CellContext`v0 
+            Cos[$CellContext`\[CurlyPhi]0], $CellContext`vy0 = 
+$CellContext`v0 Sin[-$CellContext`\[CurlyPhi]0]}, {
+           $CellContext`x[$CellContext`n], 
+           $CellContext`y[$CellContext`n]}]]; $CellContext`thickLine[{
+          Pattern[$CellContext`p1, 
+           Blank[]], 
+          Pattern[$CellContext`p2, 
+           Blank[]]}, 
+         Pattern[$CellContext`R, 
+          Blank[]]] := With[{$CellContext`odir = Reverse[
+             Normalize[$CellContext`p2 - $CellContext`p1]] {-1, 1}}, 
+         Polygon[{$CellContext`p1 + $CellContext`R $CellContext`odir, 
+$CellContext`p1 - $CellContext`R $CellContext`odir, $CellContext`p2 - 
+$CellContext`R $CellContext`odir, $CellContext`p2 + $CellContext`R 
+$CellContext`odir}]]); Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->433689288]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "DetailsSection"],
+
+Cell["
+The moment of inertia of the ball is assumed to be variable. The initial 
+value is the one for a solid ball. Balls with a radius\[Hyphen]dependent mass 
+density will have other moments of inertia.
+", "DetailNotes",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.394806256519904*^9, 3.394806325563319*^9}, {
+   3.3954245358753443`*^9, 3.3954245539378443`*^9}},
+ CellID->1714169143],
+
+Cell[TextData[{
+ "More information on this topic can be found in J. M. Tavares, \"",
+ ButtonBox["The Elastic Bounces of a Sphere between Two Parallel Walls",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://dx.doi.org/10.1119/1.2742402"], None}],
+ ",\" ",
+ StyleBox["Am. J. Phys.",
+  FontSlant->"Italic"],
+ ", ",
+ StyleBox["75",
+  FontWeight->"Bold"],
+ "(8), 2007 pp. 690-695."
+}], "DetailNotes",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.3954245819534693`*^9, 3.3954245875315943`*^9}, {
+   3.3954246252347193`*^9, 3.3954246252347193`*^9}},
+ CellID->221720699]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ControlSuggestionsSection"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Resize Images"]}],
+  "\"Click inside an image to reveal its orange resize frame.\\nDrag any of 
+the orange resize handles to resize the image.\"",
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.35696210375764*^9, 3.3948072385261765`*^9},
+ FontFamily->"Verdana",
+ CellTags->"ResizeImages"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Rotate and Zoom in 3D"]}],
+  RowBox[{
+   "\"Drag a 3D graphic to rotate it. Starting the drag near the center 
+tumbles\\nthe graphic; starting near a corner turns it parallel to the plane 
+of the screen.\\nHold down \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" (or \"", 
+    FrameBox[
+    "Cmd", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" on Mac) and drag up and down to zoom.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"RotateAndZoomIn3D"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Drag Locators"]}],
+  RowBox[{"\"Drag any locator (\"", 
+    GraphicsBox[
+     LocatorBox[
+      Scaled[{0.5, 0.5}]], ImageSize -> 20], 
+    "\", etc.) to move it around.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"DragLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Create and Delete Locators"]}],
+  RowBox[{"\"Insert a new locator in the graphic by holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key\\nand clicking where you want it to be. Delete a locator by 
+clicking it\\nwhile holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" key.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"CreateAndDeleteLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Slider Zoom"]}],
+  RowBox[{"\"Hold down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key while moving a slider to make fine adjustments in the slider 
+value.\\nHold \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" and/or \"", 
+    FrameBox[
+    "Shift", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" at the same time as \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" to make ever finer adjustments.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"SliderZoom"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Gamepad Controls"]}],
+  "\"Control this Demonstration with a gamepad or other\\nhuman interface 
+device connected to your computer.\"",
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.35696210375764*^9, 3.3895522232313623`*^9},
+ FontFamily->"Verdana",
+ CellTags->"GamepadControls"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Automatic Animation"]}],
+  RowBox[{"\"Animate a slider in this Demonstration by clicking the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJzzTSzJSM1NLMlMTlRwL0osyMhMLlZwyy8CCjEzMjAwcIKwAgOI/R/IhBKc\n
+/4EAyGAG0f+nTZsGwgysIJIRKsWKLAXGIHFmEpUgLADxWUAkI24jZs+eTaEt\n
+IG+wQKRmzJgBlYf5lhEA30OqWA=="], "Graphics", ImageSize -> {9, 9}, ImageMargins -> 
+      0], BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"button\\nnext to the slider, and then clicking the play button that 
+appears.\\nAnimate all controls by selecting \"", 
+    StyleBox["Autorun", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0], BoxBaselineShift -> 
+     0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.399767074078125*^9, 3.39976707790625*^9}},
+ FontFamily->"Verdana",
+ CellTags->"AutomaticAnimation"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Bookmark Animation"]}],
+  RowBox[{
+   "\"See a prepared animation of this Demonstration by selecting\\n\"", 
+    StyleBox["Animate Bookmarks", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0], BoxBaselineShift -> 
+     0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+
+Cell["", "SearchTermsSection"],
+
+Cell["", "RelatedLinksSection"],
+
+Cell[CellGroupData[{
+
+Cell["", "AuthorSection"],
+
+Cell[TextData[{
+ "Contributed by: ",
+ ButtonBox["Michael Trott",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://demonstrations.wolfram.com/author.html?author=Michael+Trott"],
+     None}],
+ " with permission of Springer"
+}], "Author",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.388500547353449*^9, 3.388500560379093*^9}, {
+   3.399765251796875*^9, 3.399765251796875*^9}},
+ CellID->147561448],
+
+Cell[TextData[{
+ "From: ",
+ StyleBox["The Mathematica Guidebook for Graphics, second edition",
+  FontSlant->"Italic"],
+ " by ",
+ ButtonBox["Michael Trott",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://demonstrations.wolfram.com/author.html?author=Michael+Trott"],
+     None}],
+ " (\[Copyright] Springer, 2008)."
+}], "Author",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.388500560606554*^9, 3.38850059943223*^9}, {
+   3.388503522354104*^9, 3.3885035296569633`*^9}, {3.388504230330152*^9, 
+   3.388504233632691*^9}, {3.3897148860164013`*^9, 3.389714888726495*^9}, {
+   3.389970407258247*^9, 3.389970408503057*^9}, {3.391776401154792*^9, 
+   3.391776403400532*^9}, {3.3921257338285217`*^9, 3.392125735065435*^9}, {
+   3.392638249734991*^9, 3.392638251100883*^9}, {3.39976525771875*^9, 
+   3.39976525771875*^9}},
+ CellID->133918392]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{1079, 766},
+WindowMargins->{{78, Automatic}, {Automatic, 56}},
+FrontEndVersion->"7.0 for Microsoft Windows (64-bit) (February 18, 2009)",
+StyleDefinitions->FrontEnd`FileName[{"Wolfram"}, "Demonstration.nb", 
+  CharacterEncoding -> "WindowsANSI"]
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{
+ "ResizeImages"->{
+  Cell[75518, 1716, 376, 9, 22, "ControlSuggestions",
+   CellTags->"ResizeImages"]},
+ "RotateAndZoomIn3D"->{
+  Cell[75897, 1727, 678, 16, 22, "ControlSuggestions",
+   CellTags->"RotateAndZoomIn3D"]},
+ "DragLocators"->{
+  Cell[76578, 1745, 340, 11, 22, "ControlSuggestions",
+   CellTags->"DragLocators"]},
+ "CreateAndDeleteLocators"->{
+  Cell[76921, 1758, 637, 15, 22, "ControlSuggestions",
+   CellTags->"CreateAndDeleteLocators"]},
+ "SliderZoom"->{
+  Cell[77561, 1775, 844, 21, 22, "ControlSuggestions",
+   CellTags->"SliderZoom"]},
+ "GamepadControls"->{
+  Cell[78408, 1798, 369, 9, 22, "ControlSuggestions",
+   CellTags->"GamepadControls"]},
+ "AutomaticAnimation"->{
+  Cell[78780, 1809, 1501, 33, 22, "ControlSuggestions",
+   CellTags->"AutomaticAnimation"]},
+ "BookmarkAnimation"->{
+  Cell[80284, 1844, 882, 21, 22, "ControlSuggestions",
+   CellTags->"BookmarkAnimation"]}
+ }
+*)
+(*CellTagsIndex
+CellTagsIndex->{
+ {"ResizeImages", 82953, 1925},
+ {"RotateAndZoomIn3D", 83062, 1928},
+ {"DragLocators", 83172, 1931},
+ {"CreateAndDeleteLocators", 83288, 1934},
+ {"SliderZoom", 83402, 1937},
+ {"GamepadControls", 83508, 1940},
+ {"AutomaticAnimation", 83621, 1943},
+ {"BookmarkAnimation", 83738, 1946}
+ }
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[567, 22, 344, 5, 74, "DemoTitle"],
+Cell[914, 29, 33, 0, 266, "InitializationSection"],
+Cell[CellGroupData[{
+Cell[972, 33, 29, 0, 188, "ManipulateSection"],
+Cell[CellGroupData[{
+Cell[1026, 37, 19557, 477, 1108, "Input"],
+Cell[20586, 516, 10444, 221, 425, "Output",
+ CellID->432004610]
+}, {2}]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[31076, 743, 36, 0, 172, "ManipulateCaptionSection"],
+Cell[31115, 745, 717, 13, 37, "ManipulateCaption",
+ CellID->295130238],
+Cell[31835, 760, 284, 7, 22, "ManipulateCaption",
+ CellID->98801505]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[32156, 772, 28, 0, 168, "ThumbnailSection"],
+Cell[32187, 774, 10546, 222, 425, "Output",
+ CellID->400139662]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[42770, 1001, 28, 0, 138, "SnapshotsSection"],
+Cell[42801, 1003, 10559, 223, 425, "Output",
+ CellID->654641166],
+Cell[53363, 1228, 10551, 223, 425, "Output",
+ CellID->219968980],
+Cell[63917, 1453, 10488, 222, 425, "Output",
+ CellID->433689288]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[74442, 1680, 26, 0, 332, "DetailsSection"],
+Cell[74471, 1682, 394, 8, 37, "DetailNotes",
+ CellID->1714169143],
+Cell[74868, 1692, 573, 17, 37, "DetailNotes",
+ CellID->221720699]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[75478, 1714, 37, 0, 120, "ControlSuggestionsSection"],
+Cell[75518, 1716, 376, 9, 22, "ControlSuggestions",
+ CellTags->"ResizeImages"],
+Cell[75897, 1727, 678, 16, 22, "ControlSuggestions",
+ CellTags->"RotateAndZoomIn3D"],
+Cell[76578, 1745, 340, 11, 22, "ControlSuggestions",
+ CellTags->"DragLocators"],
+Cell[76921, 1758, 637, 15, 22, "ControlSuggestions",
+ CellTags->"CreateAndDeleteLocators"],
+Cell[77561, 1775, 844, 21, 22, "ControlSuggestions",
+ CellTags->"SliderZoom"],
+Cell[78408, 1798, 369, 9, 22, "ControlSuggestions",
+ CellTags->"GamepadControls"],
+Cell[78780, 1809, 1501, 33, 22, "ControlSuggestions",
+ CellTags->"AutomaticAnimation"],
+Cell[80284, 1844, 882, 21, 22, "ControlSuggestions",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+Cell[81181, 1868, 30, 0, 152, "SearchTermsSection"],
+Cell[81214, 1870, 31, 0, 126, "RelatedLinksSection"],
+Cell[CellGroupData[{
+Cell[81270, 1874, 25, 0, 124, "AuthorSection"],
+Cell[81298, 1876, 404, 12, 22, "Author",
+ CellID->147561448],
+Cell[81705, 1890, 843, 20, 22, "Author",
+ CellID->133918392]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)

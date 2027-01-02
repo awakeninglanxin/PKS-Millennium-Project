@@ -1,0 +1,1278 @@
+(* Input *)
+Manipulate", "[", "
+", 
+  RowBox[{
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "t1", ",", "tab1", ",", "tab2", ",", "a1", ",", "tab11", ",", "tab22", 
+       ",", "a2"}], "}"}], ",", "
+", 
+     RowBox[{
+      RowBox[{"t1", "=", 
+       RowBox[{
+        RowBox[{"RevolutionPlot3D", "[", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"2", " ", "+", 
+             RowBox[{"0.85", 
+              RowBox[{"Cos", "[", "t", "]"}]}]}], ",", 
+            RowBox[{"0.85", 
+             RowBox[{"Sin", "[", "t", "]"}]}]}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"t", ",", 
+            RowBox[{"-", "Pi"}], ",", "Pi"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"z", ",", 
+            RowBox[{"-", "Pi"}], ",", "Pi"}], "}"}], ",", 
+          RowBox[{"Mesh", "\[Rule]", "None"}], ",", 
+          RowBox[{"PlotStyle", "\[Rule]", 
+           RowBox[{"RGBColor", "[", 
+            RowBox[{"1", ",", "0", ",", "1"}], "]"}]}]}], "]"}], "[", 
+        RowBox[{"[", "1", "]"}], "]"}]}], ";", "
+", 
+      RowBox[{"tab1", "=", 
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"2", "+", 
+              RowBox[{"Cos", "[", 
+               RowBox[{"turn", " ", "u"}], "]"}]}], ")"}], 
+            RowBox[{"Cos", "[", "u", "]"}]}], ",", 
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"2", "+", 
+              RowBox[{"Cos", "[", 
+               RowBox[{"turn", " ", "u"}], "]"}]}], ")"}], 
+            RowBox[{"Sin", "[", "u", "]"}]}], ",", 
+           RowBox[{"Sin", "[", 
+            RowBox[{"turn", " ", "u"}], "]"}]}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"u", ",", "0", ",", 
+           RowBox[{"2", "Pi"}], ",", 
+           RowBox[{"Pi", "/", 
+            RowBox[{"(", 
+             RowBox[{"dens", " ", "turn"}], ")"}]}]}], "}"}]}], "]"}]}], ";", 
+      "
+", 
+      RowBox[{"tab2", "=", 
+       RowBox[{
+        RowBox[{"RotationTransform", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"Pi", "/", "turn"}], "/", "thick"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "1"}], "}"}]}], "]"}], "[", "tab1", 
+        "]"}]}], ";", "
+", 
+      RowBox[{"a1", "=", 
+       RowBox[{"Truncate", "[", 
+        RowBox[{
+         RowBox[{"poly", "[", 
+          RowBox[{"tab1", ",", "tab2"}], "]"}], ",", "trunc1"}], "]"}]}], ";",
+       "
+", 
+      RowBox[{"tab11", "=", 
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"2", "+", 
+              RowBox[{"Cos", "[", 
+               RowBox[{"turn", " ", "u"}], "]"}]}], ")"}], 
+            RowBox[{"Cos", "[", "u", "]"}]}], ",", 
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"2", "+", 
+              RowBox[{"Cos", "[", 
+               RowBox[{"turn", " ", "u"}], "]"}]}], ")"}], 
+            RowBox[{"Sin", "[", "u", "]"}]}], ",", 
+           RowBox[{"Sin", "[", 
+            RowBox[{"turn", " ", "u"}], "]"}]}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"u", ",", "0", ",", 
+           RowBox[{"2", "Pi"}], ",", 
+           RowBox[{"Pi", "/", 
+            RowBox[{"(", 
+             RowBox[{"dens", " ", "turn"}], ")"}]}]}], "}"}]}], "]"}]}], ";", 
+      "
+", 
+      RowBox[{"tab22", "=", 
+       RowBox[{
+        RowBox[{"RotationTransform", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"Pi", "/", "turn"}], "/", "thick"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "1"}], "}"}]}], "]"}], "[", "tab1", 
+        "]"}]}], ";", "
+", 
+      RowBox[{"a2", "=", 
+       RowBox[{"Truncate", "[", 
+        RowBox[{
+         RowBox[{"poly2", "[", 
+          RowBox[{"tab11", ",", "tab22"}], "]"}], ",", "trunc2"}], "]"}]}], 
+      ";", "
+", "
+", 
+      RowBox[{"Graphics3D", "[", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"t1", ",", 
+          RowBox[{"Table", "[", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"Specularity", "[", "0.7", "]"}], ",", 
+              RowBox[{"Hue", "[", "0.2", "]"}], ",", 
+              RowBox[{"Rotate", "[", 
+               RowBox[{"a1", ",", 
+                RowBox[{"i", " ", 
+                 RowBox[{
+                  RowBox[{"Pi", "/", "turn"}], "/", "thick"}]}], ",", 
+                RowBox[{"{", 
+                 RowBox[{"0", ",", "0", ",", "1"}], "}"}]}], "]"}]}], "}"}], 
+            ",", 
+            RowBox[{"{", 
+             RowBox[{"i", ",", 
+              RowBox[{
+               RowBox[{"2", "thick"}], "-", "rem"}]}], "}"}]}], "]"}], ",", 
+          RowBox[{"Table", "[", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"Specularity", "[", "0.7", "]"}], ",", 
+              RowBox[{"Hue", "[", "0.6", "]"}], ",", 
+              RowBox[{"Rotate", "[", 
+               RowBox[{"a2", ",", 
+                RowBox[{"i", " ", 
+                 RowBox[{
+                  RowBox[{"Pi", "/", "turn"}], "/", "thick"}]}], ",", 
+                RowBox[{"{", 
+                 RowBox[{"0", ",", "0", ",", "1"}], "}"}]}], "]"}]}], "}"}], 
+            ",", 
+            RowBox[{"{", 
+             RowBox[{"i", ",", 
+              RowBox[{
+               RowBox[{"2", "thick"}], "-", "rem"}]}], "}"}]}], "]"}]}], 
+         "}"}], ",", 
+        RowBox[{"SphericalRegion", "\[Rule]", "True"}], ",", 
+        RowBox[{"Boxed", "\[Rule]", "False"}], ",", 
+        RowBox[{"ViewAngle", "\[Rule]", "0.1"}], ",", 
+        RowBox[{"ViewPoint", "\[Rule]", 
+         RowBox[{"{", 
+          RowBox[{"0", ",", "0", ",", "10"}], "}"}]}], ",", 
+        RowBox[{"PlotRange", "\[Rule]", "3"}], ",", 
+        RowBox[{"ImageSize", "\[Rule]", "400"}]}], "]"}]}]}], "]"}], ",", 
+   "
+", 
+   RowBox[{"Grid", "[", 
+    RowBox[{
+     RowBox[{"{", "
+", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"Control", "@", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"turn", ",", "3", ",", ""\<number of turns\>""}], 
+             "}"}], ",", "3", ",", "7", ",", "1", ",", "RadioButton"}], 
+           "}"}]}], ",", 
+         RowBox[{"Control", "@", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"trunc1", ",", "0", ",", ""\<truncate 1\>""}], "}"}], 
+            ",", "0", ",", "0.5", ",", "0.01", ",", 
+            RowBox[{"Appearance", "\[Rule]", ""\<Labeled\>""}], ",", 
+            RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}]}]}], "}"}], ",",
+        "
+", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"Control", "@", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"thick", ",", "3", ",", ""\<thickness\>""}], "}"}], 
+            ",", "3", ",", "7", ",", "1", ",", "RadioButton"}], "}"}]}], ",", 
+         RowBox[{"Control", "@", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"trunc2", ",", "0", ",", ""\<truncate 2\>""}], "}"}], 
+            ",", "0", ",", "0.5", ",", "0.01", ",", 
+            RowBox[{"Appearance", "\[Rule]", ""\<Labeled\>""}], ",", 
+            RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}]}]}], "}"}], ",",
+        "
+", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"Control", "@", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"dens", ",", "6", ",", ""\<density\>""}], "}"}], ",", 
+            "3", ",", "7", ",", "1", ",", "RadioButton"}], "}"}]}], ",", 
+         RowBox[{"Control", "@", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"rem", ",", "0", ",", ""\<remove\>""}], "}"}], ",", 
+            "0", ",", "2", ",", "1", ",", "RadioButton"}], "}"}]}]}], "}"}]}],
+       "}"}], ",", 
+     RowBox[{"Alignment", "\[Rule]", "Left"}], ",", 
+     RowBox[{"Spacings", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"3", ",", "1"}], "}"}]}]}], "]"}], ",", "
+", 
+   RowBox[{"SynchronousInitialization", "\[Rule]", "False"}], ",", " ", 
+   RowBox[{"TrackedSymbols", "\[RuleDelayed]", 
+    RowBox[{"{", 
+     RowBox[{
+     "turn", ",", " ", "trunc1", ",", " ", "thick", ",", " ", "trunc2", ",", 
+      " ", "dens", ",", " ", "rem"}], "}"}]}], ",", "
+", 
+   RowBox[{"Initialization", "\[RuleDelayed]", 
+    RowBox[{"(", 
+     RowBox[{
+      RowBox[{"Get", "[", ""\<PolyhedronOperations`\>"", "]"}], ";", 
+      "
+", 
+      RowBox[{
+       RowBox[{"f", "[", 
+        RowBox[{"{", 
+         RowBox[{"a_", ",", "b_", ",", "c_", ",", "d_"}], "}"}], "]"}], ":=", 
+       RowBox[{"{", 
+        RowBox[{"a", ",", "d", ",", "b"}], "}"}]}], ";", 
+      "
+", 
+      RowBox[{
+       RowBox[{"poly", "[", 
+        RowBox[{"t1_", ",", "t2_"}], "]"}], ":=", 
+       RowBox[{"Polygon", "/@", " ", 
+        RowBox[{"f", "/@", 
+         RowBox[{"Partition", "[", 
+          RowBox[{
+           RowBox[{"Flatten", "[", 
+            RowBox[{
+             RowBox[{"Transpose", "[", 
+              RowBox[{"{", 
+               RowBox[{"t2", ",", "t1"}], "}"}], "]"}], ",", "1"}], "]"}], 
+           ",", "4", ",", "2"}], "]"}]}]}]}], ";", "
+", 
+      RowBox[{
+       RowBox[{"ff", "[", 
+        RowBox[{"{", 
+         RowBox[{"a_", ",", "b_", ",", "c_", ",", "d_"}], "}"}], "]"}], ":=", 
+       RowBox[{"{", 
+        RowBox[{"a", ",", "d", ",", "c"}], "}"}]}], ";", 
+      "
+", 
+      RowBox[{
+       RowBox[{"poly2", "[", 
+        RowBox[{"t11_", ",", "t22_"}], "]"}], ":=", 
+       RowBox[{"Polygon", "/@", " ", 
+        RowBox[{"ff", "/@", 
+         RowBox[{"Partition", "[", 
+          RowBox[{
+           RowBox[{"Flatten", "[", 
+            RowBox[{
+             RowBox[{"Transpose", "[", 
+              RowBox[{"{", 
+               RowBox[{"t22", ",", "t11"}], "}"}], "]"}], ",", "1"}], "]"}], 
+           ",", "4", ",", "2"}], "]"}]}]}]}], ";"}], ")"}]}]}], 
+  "
+", "]
+
+(* Output *)
+TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`dens$$ = 6, $CellContext`rem$$ = 
+    0, $CellContext`thick$$ = 3, $CellContext`trunc1$$ = 
+    0, $CellContext`trunc2$$ = 0, $CellContext`turn$$ = 3, Typeset`show$$ = 
+    True, Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`turn$$], 3, "number of turns"}, 3, 7, 1}, {{
+       Hold[$CellContext`trunc1$$], 0, "truncate 1"}, 0, 0.5, 0.01}, {{
+       Hold[$CellContext`thick$$], 3, "thickness"}, 3, 7, 1}, {{
+       Hold[$CellContext`trunc2$$], 0, "truncate 2"}, 0, 0.5, 0.01}, {{
+       Hold[$CellContext`dens$$], 6, "density"}, 3, 7, 1}, {{
+       Hold[$CellContext`rem$$], 0, "remove"}, 0, 2, 1}, {
+      Hold[
+       Grid[{{
+          Manipulate`Place[1], 
+          Manipulate`Place[2]}, {
+          Manipulate`Place[3], 
+          Manipulate`Place[4]}, {
+          Manipulate`Place[5], 
+          Manipulate`Place[6]}}, Alignment -> Left, Spacings -> {3, 1}]], 
+      Manipulate`Dump`ThisIsNotAControl}}, Typeset`size$$ = Automatic, 
+    Typeset`update$$ = 0, Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`turn$2619$$ = 0, $CellContext`trunc1$2620$$ = 
+    0, $CellContext`thick$2621$$ = 0, $CellContext`trunc2$2622$$ = 
+    0, $CellContext`dens$2623$$ = 0, $CellContext`rem$2624$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     2, StandardForm, 
+      "Variables" :> {$CellContext`dens$$ = 6, $CellContext`rem$$ = 
+        0, $CellContext`thick$$ = 3, $CellContext`trunc1$$ = 
+        0, $CellContext`trunc2$$ = 0, $CellContext`turn$$ = 3}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`turn$$, $CellContext`turn$2619$$, 0], 
+        Hold[$CellContext`trunc1$$, $CellContext`trunc1$2620$$, 0], 
+        Hold[$CellContext`thick$$, $CellContext`thick$2621$$, 0], 
+        Hold[$CellContext`trunc2$$, $CellContext`trunc2$2622$$, 0], 
+        Hold[$CellContext`dens$$, $CellContext`dens$2623$$, 0], 
+        Hold[$CellContext`rem$$, $CellContext`rem$2624$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Module[{$CellContext`t1$, $CellContext`tab1$, $CellContext`tab2$, 
+$CellContext`a1$, $CellContext`tab11$, $CellContext`tab22$, 
+$CellContext`a2$}, $CellContext`t1$ = Part[
+           
+           RevolutionPlot3D[{
+            2 + 0.85 Cos[$CellContext`t], 0.85 
+             Sin[$CellContext`t]}, {$CellContext`t, -Pi, 
+             Pi}, {$CellContext`z, -Pi, Pi}, Mesh -> None, PlotStyle -> 
+            RGBColor[1, 0, 1]], 1]; $CellContext`tab1$ = 
+         Table[{(2 + Cos[$CellContext`turn$$ $CellContext`u]) 
+            Cos[$CellContext`u], (2 + Cos[$CellContext`turn$$ $CellContext`u])
+              Sin[$CellContext`u], 
+            Sin[$CellContext`turn$$ $CellContext`u]}, {$CellContext`u, 0, 2 
+            Pi, Pi/($CellContext`dens$$ $CellContext`turn$$)}]; 
+$CellContext`tab2$ = 
+         RotationTransform[(Pi/$CellContext`turn$$)/$CellContext`thick$$, {0, 
+           0, 1}][$CellContext`tab1$]; $CellContext`a1$ = 
+         PolyhedronOperations`Truncate[
+           $CellContext`poly[$CellContext`tab1$, $CellContext`tab2$], 
+$CellContext`trunc1$$]; $CellContext`tab11$ = 
+         Table[{(2 + Cos[$CellContext`turn$$ $CellContext`u]) 
+            Cos[$CellContext`u], (2 + Cos[$CellContext`turn$$ $CellContext`u])
+              Sin[$CellContext`u], 
+            Sin[$CellContext`turn$$ $CellContext`u]}, {$CellContext`u, 0, 2 
+            Pi, Pi/($CellContext`dens$$ $CellContext`turn$$)}]; 
+$CellContext`tab22$ = 
+         RotationTransform[(Pi/$CellContext`turn$$)/$CellContext`thick$$, {0, 
+           0, 1}][$CellContext`tab1$]; $CellContext`a2$ = 
+         PolyhedronOperations`Truncate[
+           $CellContext`poly2[$CellContext`tab11$, $CellContext`tab22$], 
+$CellContext`trunc2$$]; Graphics3D[{$CellContext`t1$, 
+           Table[{
+             Specularity[0.7], 
+             Hue[0.2], 
+             
+             Rotate[$CellContext`a1$, $CellContext`i ((
+                Pi/$CellContext`turn$$)/$CellContext`thick$$), {0, 0, 
+              1}]}, {$CellContext`i, 
+             2 $CellContext`thick$$ - $CellContext`rem$$}], 
+           Table[{
+             Specularity[0.7], 
+             Hue[0.6], 
+             
+             Rotate[$CellContext`a2$, $CellContext`i ((
+                Pi/$CellContext`turn$$)/$CellContext`thick$$), {0, 0, 
+              1}]}, {$CellContext`i, 
+             2 $CellContext`thick$$ - $CellContext`rem$$}]}, SphericalRegion -> 
+          True, Boxed -> False, ViewAngle -> 0.1, ViewPoint -> {0, 0, 10}, 
+          PlotRange -> 3, ImageSize -> 400]], 
+      "Specifications" :> {{{$CellContext`turn$$, 3, "number of turns"}, 3, 7,
+          1, ControlType -> RadioButton, ControlPlacement -> 
+         1}, {{$CellContext`trunc1$$, 0, "truncate 1"}, 0, 0.5, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny, ControlPlacement -> 
+         2}, {{$CellContext`thick$$, 3, "thickness"}, 3, 7, 1, ControlType -> 
+         RadioButton, ControlPlacement -> 
+         3}, {{$CellContext`trunc2$$, 0, "truncate 2"}, 0, 0.5, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny, ControlPlacement -> 
+         4}, {{$CellContext`dens$$, 6, "density"}, 3, 7, 1, ControlType -> 
+         RadioButton, ControlPlacement -> 
+         5}, {{$CellContext`rem$$, 0, "remove"}, 0, 2, 1, ControlType -> 
+         RadioButton, ControlPlacement -> 6}, 
+        Grid[{{
+           Manipulate`Place[1], 
+           Manipulate`Place[2]}, {
+           Manipulate`Place[3], 
+           Manipulate`Place[4]}, {
+           Manipulate`Place[5], 
+           Manipulate`Place[6]}}, Alignment -> Left, Spacings -> {3, 1}]}, 
+      "Options" :> {
+       SynchronousInitialization -> False, 
+        TrackedSymbols :> {$CellContext`turn$$, $CellContext`trunc1$$, 
+$CellContext`thick$$, $CellContext`trunc2$$, $CellContext`dens$$, 
+$CellContext`rem$$}}, "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{482., {267., 273.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>((Get["PolyhedronOperations`"]; $CellContext`f[{
+          Pattern[$CellContext`a, 
+           Blank[]], 
+          Pattern[$CellContext`b, 
+           Blank[]], 
+          Pattern[$CellContext`c, 
+           Blank[]], 
+          Pattern[$CellContext`d, 
+           
+           Blank[]]}] := {$CellContext`a, $CellContext`d, $CellContext`b}; 
+$CellContext`poly[
+         Pattern[$CellContext`t1, 
+          Blank[]], 
+         Pattern[$CellContext`t2, 
+          Blank[]]] := Map[Polygon, 
+         Map[$CellContext`f, 
+          Partition[
+           Flatten[
+            Transpose[{$CellContext`t2, $CellContext`t1}], 1], 4, 
+           2]]]; $CellContext`ff[{
+          Pattern[$CellContext`a, 
+           Blank[]], 
+          Pattern[$CellContext`b, 
+           Blank[]], 
+          Pattern[$CellContext`c, 
+           Blank[]], 
+          Pattern[$CellContext`d, 
+           
+           Blank[]]}] := {$CellContext`a, $CellContext`d, $CellContext`c}; 
+$CellContext`poly2[
+         Pattern[$CellContext`t11, 
+          Blank[]], 
+         Pattern[$CellContext`t22, 
+          Blank[]]] := Map[Polygon, 
+         Map[$CellContext`ff, 
+          Partition[
+           Flatten[
+            Transpose[{$CellContext`t22, $CellContext`t11}], 1], 4, 2]]]; 
+      Null); Typeset`initDone$$ = True),
+    SynchronousInitialization->False,
+    UndoTrackedVariables:>{Typeset`show$$, Typeset`bookmarkMode$$},
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]
+
+(* Output *)
+TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`dens$$ = 6, $CellContext`rem$$ = 
+    0, $CellContext`thick$$ = 3, $CellContext`trunc1$$ = 
+    0.5, $CellContext`trunc2$$ = 0., $CellContext`turn$$ = 3, Typeset`show$$ =
+     True, Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`turn$$], 3, "number of turns"}, 3, 7, 1}, {{
+       Hold[$CellContext`trunc1$$], 0.5, "truncate 1"}, 0, 0.5, 0.01}, {{
+       Hold[$CellContext`thick$$], 3, "thickness"}, 3, 7, 1}, {{
+       Hold[$CellContext`trunc2$$], 0., "truncate 2"}, 0, 0.5, 0.01}, {{
+       Hold[$CellContext`dens$$], 6, "density"}, 3, 7, 1}, {{
+       Hold[$CellContext`rem$$], 0, "remove"}, 0, 2, 1}, {
+      Hold[
+       Grid[{{
+          Manipulate`Place[1], 
+          Manipulate`Place[2]}, {
+          Manipulate`Place[3], 
+          Manipulate`Place[4]}, {
+          Manipulate`Place[5], 
+          Manipulate`Place[6]}}, Alignment -> Left, Spacings -> {3, 1}]], 
+      Manipulate`Dump`ThisIsNotAControl}}, Typeset`size$$ = Automatic, 
+    Typeset`update$$ = 0, Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`turn$2705$$ = 0, $CellContext`trunc1$2706$$ = 
+    0, $CellContext`thick$2707$$ = 0, $CellContext`trunc2$2708$$ = 
+    0, $CellContext`dens$2709$$ = 0, $CellContext`rem$2710$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     2, StandardForm, 
+      "Variables" :> {$CellContext`dens$$ = 6, $CellContext`rem$$ = 
+        0, $CellContext`thick$$ = 3, $CellContext`trunc1$$ = 
+        0.5, $CellContext`trunc2$$ = 0., $CellContext`turn$$ = 3}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`turn$$, $CellContext`turn$2705$$, 0], 
+        Hold[$CellContext`trunc1$$, $CellContext`trunc1$2706$$, 0], 
+        Hold[$CellContext`thick$$, $CellContext`thick$2707$$, 0], 
+        Hold[$CellContext`trunc2$$, $CellContext`trunc2$2708$$, 0], 
+        Hold[$CellContext`dens$$, $CellContext`dens$2709$$, 0], 
+        Hold[$CellContext`rem$$, $CellContext`rem$2710$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Module[{$CellContext`t1$, $CellContext`tab1$, $CellContext`tab2$, 
+$CellContext`a1$, $CellContext`tab11$, $CellContext`tab22$, 
+$CellContext`a2$}, $CellContext`t1$ = Part[
+           
+           RevolutionPlot3D[{
+            2 + 0.85 Cos[$CellContext`t], 0.85 
+             Sin[$CellContext`t]}, {$CellContext`t, -Pi, 
+             Pi}, {$CellContext`z, -Pi, Pi}, Mesh -> None, PlotStyle -> 
+            RGBColor[1, 0, 1]], 1]; $CellContext`tab1$ = 
+         Table[{(2 + Cos[$CellContext`turn$$ $CellContext`u]) 
+            Cos[$CellContext`u], (2 + Cos[$CellContext`turn$$ $CellContext`u])
+              Sin[$CellContext`u], 
+            Sin[$CellContext`turn$$ $CellContext`u]}, {$CellContext`u, 0, 2 
+            Pi, Pi/($CellContext`dens$$ $CellContext`turn$$)}]; 
+$CellContext`tab2$ = 
+         RotationTransform[(Pi/$CellContext`turn$$)/$CellContext`thick$$, {0, 
+           0, 1}][$CellContext`tab1$]; $CellContext`a1$ = 
+         PolyhedronOperations`Truncate[
+           $CellContext`poly[$CellContext`tab1$, $CellContext`tab2$], 
+$CellContext`trunc1$$]; $CellContext`tab11$ = 
+         Table[{(2 + Cos[$CellContext`turn$$ $CellContext`u]) 
+            Cos[$CellContext`u], (2 + Cos[$CellContext`turn$$ $CellContext`u])
+              Sin[$CellContext`u], 
+            Sin[$CellContext`turn$$ $CellContext`u]}, {$CellContext`u, 0, 2 
+            Pi, Pi/($CellContext`dens$$ $CellContext`turn$$)}]; 
+$CellContext`tab22$ = 
+         RotationTransform[(Pi/$CellContext`turn$$)/$CellContext`thick$$, {0, 
+           0, 1}][$CellContext`tab1$]; $CellContext`a2$ = 
+         PolyhedronOperations`Truncate[
+           $CellContext`poly2[$CellContext`tab11$, $CellContext`tab22$], 
+$CellContext`trunc2$$]; Graphics3D[{$CellContext`t1$, 
+           Table[{
+             Specularity[0.7], 
+             Hue[0.2], 
+             
+             Rotate[$CellContext`a1$, $CellContext`i ((
+                Pi/$CellContext`turn$$)/$CellContext`thick$$), {0, 0, 
+              1}]}, {$CellContext`i, 
+             2 $CellContext`thick$$ - $CellContext`rem$$}], 
+           Table[{
+             Specularity[0.7], 
+             Hue[0.6], 
+             
+             Rotate[$CellContext`a2$, $CellContext`i ((
+                Pi/$CellContext`turn$$)/$CellContext`thick$$), {0, 0, 
+              1}]}, {$CellContext`i, 
+             2 $CellContext`thick$$ - $CellContext`rem$$}]}, SphericalRegion -> 
+          True, Boxed -> False, ViewAngle -> 0.1, ViewPoint -> {0, 0, 10}, 
+          PlotRange -> 3, ImageSize -> 400]], 
+      "Specifications" :> {{{$CellContext`turn$$, 3, "number of turns"}, 3, 7,
+          1, ControlType -> RadioButton, ControlPlacement -> 
+         1}, {{$CellContext`trunc1$$, 0.5, "truncate 1"}, 0, 0.5, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny, ControlPlacement -> 
+         2}, {{$CellContext`thick$$, 3, "thickness"}, 3, 7, 1, ControlType -> 
+         RadioButton, ControlPlacement -> 
+         3}, {{$CellContext`trunc2$$, 0., "truncate 2"}, 0, 0.5, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny, ControlPlacement -> 
+         4}, {{$CellContext`dens$$, 6, "density"}, 3, 7, 1, ControlType -> 
+         RadioButton, ControlPlacement -> 
+         5}, {{$CellContext`rem$$, 0, "remove"}, 0, 2, 1, ControlType -> 
+         RadioButton, ControlPlacement -> 6}, 
+        Grid[{{
+           Manipulate`Place[1], 
+           Manipulate`Place[2]}, {
+           Manipulate`Place[3], 
+           Manipulate`Place[4]}, {
+           Manipulate`Place[5], 
+           Manipulate`Place[6]}}, Alignment -> Left, Spacings -> {3, 1}]}, 
+      "Options" :> {
+       SynchronousInitialization -> False, 
+        TrackedSymbols :> {$CellContext`turn$$, $CellContext`trunc1$$, 
+$CellContext`thick$$, $CellContext`trunc2$$, $CellContext`dens$$, 
+$CellContext`rem$$}}, "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{482., {267., 273.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>((Get["PolyhedronOperations`"]; $CellContext`f[{
+          Pattern[$CellContext`a, 
+           Blank[]], 
+          Pattern[$CellContext`b, 
+           Blank[]], 
+          Pattern[$CellContext`c, 
+           Blank[]], 
+          Pattern[$CellContext`d, 
+           
+           Blank[]]}] := {$CellContext`a, $CellContext`d, $CellContext`b}; 
+$CellContext`poly[
+         Pattern[$CellContext`t1, 
+          Blank[]], 
+         Pattern[$CellContext`t2, 
+          Blank[]]] := Map[Polygon, 
+         Map[$CellContext`f, 
+          Partition[
+           Flatten[
+            Transpose[{$CellContext`t2, $CellContext`t1}], 1], 4, 
+           2]]]; $CellContext`ff[{
+          Pattern[$CellContext`a, 
+           Blank[]], 
+          Pattern[$CellContext`b, 
+           Blank[]], 
+          Pattern[$CellContext`c, 
+           Blank[]], 
+          Pattern[$CellContext`d, 
+           
+           Blank[]]}] := {$CellContext`a, $CellContext`d, $CellContext`c}; 
+$CellContext`poly2[
+         Pattern[$CellContext`t11, 
+          Blank[]], 
+         Pattern[$CellContext`t22, 
+          Blank[]]] := Map[Polygon, 
+         Map[$CellContext`ff, 
+          Partition[
+           Flatten[
+            Transpose[{$CellContext`t22, $CellContext`t11}], 1], 4, 2]]]; 
+      Null); Typeset`initDone$$ = True),
+    SynchronousInitialization->False,
+    UndoTrackedVariables:>{Typeset`show$$, Typeset`bookmarkMode$$},
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]
+
+(* Output *)
+TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`dens$$ = 3, $CellContext`rem$$ = 
+    0, $CellContext`thick$$ = 3, $CellContext`trunc1$$ = 
+    0., $CellContext`trunc2$$ = 0., $CellContext`turn$$ = 5, Typeset`show$$ = 
+    True, Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`turn$$], 5, "number of turns"}, 3, 7, 1}, {{
+       Hold[$CellContext`trunc1$$], 0., "truncate 1"}, 0, 0.5, 0.01}, {{
+       Hold[$CellContext`thick$$], 3, "thickness"}, 3, 7, 1}, {{
+       Hold[$CellContext`trunc2$$], 0., "truncate 2"}, 0, 0.5, 0.01}, {{
+       Hold[$CellContext`dens$$], 3, "density"}, 3, 7, 1}, {{
+       Hold[$CellContext`rem$$], 0, "remove"}, 0, 2, 1}, {
+      Hold[
+       Grid[{{
+          Manipulate`Place[1], 
+          Manipulate`Place[2]}, {
+          Manipulate`Place[3], 
+          Manipulate`Place[4]}, {
+          Manipulate`Place[5], 
+          Manipulate`Place[6]}}, Alignment -> Left, Spacings -> {3, 1}]], 
+      Manipulate`Dump`ThisIsNotAControl}}, Typeset`size$$ = Automatic, 
+    Typeset`update$$ = 0, Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`turn$2788$$ = 0, $CellContext`trunc1$2789$$ = 
+    0, $CellContext`thick$2790$$ = 0, $CellContext`trunc2$2791$$ = 
+    0, $CellContext`dens$2792$$ = 0, $CellContext`rem$2793$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     2, StandardForm, 
+      "Variables" :> {$CellContext`dens$$ = 3, $CellContext`rem$$ = 
+        0, $CellContext`thick$$ = 3, $CellContext`trunc1$$ = 
+        0., $CellContext`trunc2$$ = 0., $CellContext`turn$$ = 5}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`turn$$, $CellContext`turn$2788$$, 0], 
+        Hold[$CellContext`trunc1$$, $CellContext`trunc1$2789$$, 0], 
+        Hold[$CellContext`thick$$, $CellContext`thick$2790$$, 0], 
+        Hold[$CellContext`trunc2$$, $CellContext`trunc2$2791$$, 0], 
+        Hold[$CellContext`dens$$, $CellContext`dens$2792$$, 0], 
+        Hold[$CellContext`rem$$, $CellContext`rem$2793$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Module[{$CellContext`t1$, $CellContext`tab1$, $CellContext`tab2$, 
+$CellContext`a1$, $CellContext`tab11$, $CellContext`tab22$, 
+$CellContext`a2$}, $CellContext`t1$ = Part[
+           
+           RevolutionPlot3D[{
+            2 + 0.85 Cos[$CellContext`t], 0.85 
+             Sin[$CellContext`t]}, {$CellContext`t, -Pi, 
+             Pi}, {$CellContext`z, -Pi, Pi}, Mesh -> None, PlotStyle -> 
+            RGBColor[1, 0, 1]], 1]; $CellContext`tab1$ = 
+         Table[{(2 + Cos[$CellContext`turn$$ $CellContext`u]) 
+            Cos[$CellContext`u], (2 + Cos[$CellContext`turn$$ $CellContext`u])
+              Sin[$CellContext`u], 
+            Sin[$CellContext`turn$$ $CellContext`u]}, {$CellContext`u, 0, 2 
+            Pi, Pi/($CellContext`dens$$ $CellContext`turn$$)}]; 
+$CellContext`tab2$ = 
+         RotationTransform[(Pi/$CellContext`turn$$)/$CellContext`thick$$, {0, 
+           0, 1}][$CellContext`tab1$]; $CellContext`a1$ = 
+         PolyhedronOperations`Truncate[
+           $CellContext`poly[$CellContext`tab1$, $CellContext`tab2$], 
+$CellContext`trunc1$$]; $CellContext`tab11$ = 
+         Table[{(2 + Cos[$CellContext`turn$$ $CellContext`u]) 
+            Cos[$CellContext`u], (2 + Cos[$CellContext`turn$$ $CellContext`u])
+              Sin[$CellContext`u], 
+            Sin[$CellContext`turn$$ $CellContext`u]}, {$CellContext`u, 0, 2 
+            Pi, Pi/($CellContext`dens$$ $CellContext`turn$$)}]; 
+$CellContext`tab22$ = 
+         RotationTransform[(Pi/$CellContext`turn$$)/$CellContext`thick$$, {0, 
+           0, 1}][$CellContext`tab1$]; $CellContext`a2$ = 
+         PolyhedronOperations`Truncate[
+           $CellContext`poly2[$CellContext`tab11$, $CellContext`tab22$], 
+$CellContext`trunc2$$]; Graphics3D[{$CellContext`t1$, 
+           Table[{
+             Specularity[0.7], 
+             Hue[0.2], 
+             
+             Rotate[$CellContext`a1$, $CellContext`i ((
+                Pi/$CellContext`turn$$)/$CellContext`thick$$), {0, 0, 
+              1}]}, {$CellContext`i, 
+             2 $CellContext`thick$$ - $CellContext`rem$$}], 
+           Table[{
+             Specularity[0.7], 
+             Hue[0.6], 
+             
+             Rotate[$CellContext`a2$, $CellContext`i ((
+                Pi/$CellContext`turn$$)/$CellContext`thick$$), {0, 0, 
+              1}]}, {$CellContext`i, 
+             2 $CellContext`thick$$ - $CellContext`rem$$}]}, SphericalRegion -> 
+          True, Boxed -> False, ViewAngle -> 0.1, ViewPoint -> {0, 0, 10}, 
+          PlotRange -> 3, ImageSize -> 400]], 
+      "Specifications" :> {{{$CellContext`turn$$, 5, "number of turns"}, 3, 7,
+          1, ControlType -> RadioButton, ControlPlacement -> 
+         1}, {{$CellContext`trunc1$$, 0., "truncate 1"}, 0, 0.5, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny, ControlPlacement -> 
+         2}, {{$CellContext`thick$$, 3, "thickness"}, 3, 7, 1, ControlType -> 
+         RadioButton, ControlPlacement -> 
+         3}, {{$CellContext`trunc2$$, 0., "truncate 2"}, 0, 0.5, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny, ControlPlacement -> 
+         4}, {{$CellContext`dens$$, 3, "density"}, 3, 7, 1, ControlType -> 
+         RadioButton, ControlPlacement -> 
+         5}, {{$CellContext`rem$$, 0, "remove"}, 0, 2, 1, ControlType -> 
+         RadioButton, ControlPlacement -> 6}, 
+        Grid[{{
+           Manipulate`Place[1], 
+           Manipulate`Place[2]}, {
+           Manipulate`Place[3], 
+           Manipulate`Place[4]}, {
+           Manipulate`Place[5], 
+           Manipulate`Place[6]}}, Alignment -> Left, Spacings -> {3, 1}]}, 
+      "Options" :> {
+       SynchronousInitialization -> False, 
+        TrackedSymbols :> {$CellContext`turn$$, $CellContext`trunc1$$, 
+$CellContext`thick$$, $CellContext`trunc2$$, $CellContext`dens$$, 
+$CellContext`rem$$}}, "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{482., {267., 273.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>((Get["PolyhedronOperations`"]; $CellContext`f[{
+          Pattern[$CellContext`a, 
+           Blank[]], 
+          Pattern[$CellContext`b, 
+           Blank[]], 
+          Pattern[$CellContext`c, 
+           Blank[]], 
+          Pattern[$CellContext`d, 
+           
+           Blank[]]}] := {$CellContext`a, $CellContext`d, $CellContext`b}; 
+$CellContext`poly[
+         Pattern[$CellContext`t1, 
+          Blank[]], 
+         Pattern[$CellContext`t2, 
+          Blank[]]] := Map[Polygon, 
+         Map[$CellContext`f, 
+          Partition[
+           Flatten[
+            Transpose[{$CellContext`t2, $CellContext`t1}], 1], 4, 
+           2]]]; $CellContext`ff[{
+          Pattern[$CellContext`a, 
+           Blank[]], 
+          Pattern[$CellContext`b, 
+           Blank[]], 
+          Pattern[$CellContext`c, 
+           Blank[]], 
+          Pattern[$CellContext`d, 
+           
+           Blank[]]}] := {$CellContext`a, $CellContext`d, $CellContext`c}; 
+$CellContext`poly2[
+         Pattern[$CellContext`t11, 
+          Blank[]], 
+         Pattern[$CellContext`t22, 
+          Blank[]]] := Map[Polygon, 
+         Map[$CellContext`ff, 
+          Partition[
+           Flatten[
+            Transpose[{$CellContext`t22, $CellContext`t11}], 1], 4, 2]]]; 
+      Null); Typeset`initDone$$ = True),
+    SynchronousInitialization->False,
+    UndoTrackedVariables:>{Typeset`show$$, Typeset`bookmarkMode$$},
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]
+
+(* Output *)
+TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`dens$$ = 5, $CellContext`rem$$ = 
+    2, $CellContext`thick$$ = 3, $CellContext`trunc1$$ = 
+    0., $CellContext`trunc2$$ = 0., $CellContext`turn$$ = 5, Typeset`show$$ = 
+    True, Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`turn$$], 5, "number of turns"}, 3, 7, 1}, {{
+       Hold[$CellContext`trunc1$$], 0., "truncate 1"}, 0, 0.5, 0.01}, {{
+       Hold[$CellContext`thick$$], 3, "thickness"}, 3, 7, 1}, {{
+       Hold[$CellContext`trunc2$$], 0., "truncate 2"}, 0, 0.5, 0.01}, {{
+       Hold[$CellContext`dens$$], 5, "density"}, 3, 7, 1}, {{
+       Hold[$CellContext`rem$$], 2, "remove"}, 0, 2, 1}, {
+      Hold[
+       Grid[{{
+          Manipulate`Place[1], 
+          Manipulate`Place[2]}, {
+          Manipulate`Place[3], 
+          Manipulate`Place[4]}, {
+          Manipulate`Place[5], 
+          Manipulate`Place[6]}}, Alignment -> Left, Spacings -> {3, 1}]], 
+      Manipulate`Dump`ThisIsNotAControl}}, Typeset`size$$ = Automatic, 
+    Typeset`update$$ = 0, Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`turn$2871$$ = 0, $CellContext`trunc1$2872$$ = 
+    0, $CellContext`thick$2873$$ = 0, $CellContext`trunc2$2874$$ = 
+    0, $CellContext`dens$2875$$ = 0, $CellContext`rem$2876$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     2, StandardForm, 
+      "Variables" :> {$CellContext`dens$$ = 5, $CellContext`rem$$ = 
+        2, $CellContext`thick$$ = 3, $CellContext`trunc1$$ = 
+        0., $CellContext`trunc2$$ = 0., $CellContext`turn$$ = 5}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`turn$$, $CellContext`turn$2871$$, 0], 
+        Hold[$CellContext`trunc1$$, $CellContext`trunc1$2872$$, 0], 
+        Hold[$CellContext`thick$$, $CellContext`thick$2873$$, 0], 
+        Hold[$CellContext`trunc2$$, $CellContext`trunc2$2874$$, 0], 
+        Hold[$CellContext`dens$$, $CellContext`dens$2875$$, 0], 
+        Hold[$CellContext`rem$$, $CellContext`rem$2876$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Module[{$CellContext`t1$, $CellContext`tab1$, $CellContext`tab2$, 
+$CellContext`a1$, $CellContext`tab11$, $CellContext`tab22$, 
+$CellContext`a2$}, $CellContext`t1$ = Part[
+           
+           RevolutionPlot3D[{
+            2 + 0.85 Cos[$CellContext`t], 0.85 
+             Sin[$CellContext`t]}, {$CellContext`t, -Pi, 
+             Pi}, {$CellContext`z, -Pi, Pi}, Mesh -> None, PlotStyle -> 
+            RGBColor[1, 0, 1]], 1]; $CellContext`tab1$ = 
+         Table[{(2 + Cos[$CellContext`turn$$ $CellContext`u]) 
+            Cos[$CellContext`u], (2 + Cos[$CellContext`turn$$ $CellContext`u])
+              Sin[$CellContext`u], 
+            Sin[$CellContext`turn$$ $CellContext`u]}, {$CellContext`u, 0, 2 
+            Pi, Pi/($CellContext`dens$$ $CellContext`turn$$)}]; 
+$CellContext`tab2$ = 
+         RotationTransform[(Pi/$CellContext`turn$$)/$CellContext`thick$$, {0, 
+           0, 1}][$CellContext`tab1$]; $CellContext`a1$ = 
+         PolyhedronOperations`Truncate[
+           $CellContext`poly[$CellContext`tab1$, $CellContext`tab2$], 
+$CellContext`trunc1$$]; $CellContext`tab11$ = 
+         Table[{(2 + Cos[$CellContext`turn$$ $CellContext`u]) 
+            Cos[$CellContext`u], (2 + Cos[$CellContext`turn$$ $CellContext`u])
+              Sin[$CellContext`u], 
+            Sin[$CellContext`turn$$ $CellContext`u]}, {$CellContext`u, 0, 2 
+            Pi, Pi/($CellContext`dens$$ $CellContext`turn$$)}]; 
+$CellContext`tab22$ = 
+         RotationTransform[(Pi/$CellContext`turn$$)/$CellContext`thick$$, {0, 
+           0, 1}][$CellContext`tab1$]; $CellContext`a2$ = 
+         PolyhedronOperations`Truncate[
+           $CellContext`poly2[$CellContext`tab11$, $CellContext`tab22$], 
+$CellContext`trunc2$$]; Graphics3D[{$CellContext`t1$, 
+           Table[{
+             Specularity[0.7], 
+             Hue[0.2], 
+             
+             Rotate[$CellContext`a1$, $CellContext`i ((
+                Pi/$CellContext`turn$$)/$CellContext`thick$$), {0, 0, 
+              1}]}, {$CellContext`i, 
+             2 $CellContext`thick$$ - $CellContext`rem$$}], 
+           Table[{
+             Specularity[0.7], 
+             Hue[0.6], 
+             
+             Rotate[$CellContext`a2$, $CellContext`i ((
+                Pi/$CellContext`turn$$)/$CellContext`thick$$), {0, 0, 
+              1}]}, {$CellContext`i, 
+             2 $CellContext`thick$$ - $CellContext`rem$$}]}, SphericalRegion -> 
+          True, Boxed -> False, ViewAngle -> 0.1, ViewPoint -> {0, 0, 10}, 
+          PlotRange -> 3, ImageSize -> 400]], 
+      "Specifications" :> {{{$CellContext`turn$$, 5, "number of turns"}, 3, 7,
+          1, ControlType -> RadioButton, ControlPlacement -> 
+         1}, {{$CellContext`trunc1$$, 0., "truncate 1"}, 0, 0.5, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny, ControlPlacement -> 
+         2}, {{$CellContext`thick$$, 3, "thickness"}, 3, 7, 1, ControlType -> 
+         RadioButton, ControlPlacement -> 
+         3}, {{$CellContext`trunc2$$, 0., "truncate 2"}, 0, 0.5, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny, ControlPlacement -> 
+         4}, {{$CellContext`dens$$, 5, "density"}, 3, 7, 1, ControlType -> 
+         RadioButton, ControlPlacement -> 
+         5}, {{$CellContext`rem$$, 2, "remove"}, 0, 2, 1, ControlType -> 
+         RadioButton, ControlPlacement -> 6}, 
+        Grid[{{
+           Manipulate`Place[1], 
+           Manipulate`Place[2]}, {
+           Manipulate`Place[3], 
+           Manipulate`Place[4]}, {
+           Manipulate`Place[5], 
+           Manipulate`Place[6]}}, Alignment -> Left, Spacings -> {3, 1}]}, 
+      "Options" :> {
+       SynchronousInitialization -> False, 
+        TrackedSymbols :> {$CellContext`turn$$, $CellContext`trunc1$$, 
+$CellContext`thick$$, $CellContext`trunc2$$, $CellContext`dens$$, 
+$CellContext`rem$$}}, "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{482., {267., 273.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>((Get["PolyhedronOperations`"]; $CellContext`f[{
+          Pattern[$CellContext`a, 
+           Blank[]], 
+          Pattern[$CellContext`b, 
+           Blank[]], 
+          Pattern[$CellContext`c, 
+           Blank[]], 
+          Pattern[$CellContext`d, 
+           
+           Blank[]]}] := {$CellContext`a, $CellContext`d, $CellContext`b}; 
+$CellContext`poly[
+         Pattern[$CellContext`t1, 
+          Blank[]], 
+         Pattern[$CellContext`t2, 
+          Blank[]]] := Map[Polygon, 
+         Map[$CellContext`f, 
+          Partition[
+           Flatten[
+            Transpose[{$CellContext`t2, $CellContext`t1}], 1], 4, 
+           2]]]; $CellContext`ff[{
+          Pattern[$CellContext`a, 
+           Blank[]], 
+          Pattern[$CellContext`b, 
+           Blank[]], 
+          Pattern[$CellContext`c, 
+           Blank[]], 
+          Pattern[$CellContext`d, 
+           
+           Blank[]]}] := {$CellContext`a, $CellContext`d, $CellContext`c}; 
+$CellContext`poly2[
+         Pattern[$CellContext`t11, 
+          Blank[]], 
+         Pattern[$CellContext`t22, 
+          Blank[]]] := Map[Polygon, 
+         Map[$CellContext`ff, 
+          Partition[
+           Flatten[
+            Transpose[{$CellContext`t22, $CellContext`t11}], 1], 4, 2]]]; 
+      Null); Typeset`initDone$$ = True),
+    SynchronousInitialization->False,
+    UndoTrackedVariables:>{Typeset`show$$, Typeset`bookmarkMode$$},
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]
+
+(* Output *)
+TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`dens$$ = 5, $CellContext`rem$$ = 
+    0, $CellContext`thick$$ = 3, $CellContext`trunc1$$ = 
+    0.296, $CellContext`trunc2$$ = 0.29, $CellContext`turn$$ = 3, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`turn$$], 3, "number of turns"}, 3, 7, 1}, {{
+       Hold[$CellContext`trunc1$$], 0.296, "truncate 1"}, 0, 0.5, 0.01}, {{
+       Hold[$CellContext`thick$$], 3, "thickness"}, 3, 7, 1}, {{
+       Hold[$CellContext`trunc2$$], 0.29, "truncate 2"}, 0, 0.5, 0.01}, {{
+       Hold[$CellContext`dens$$], 5, "density"}, 3, 7, 1}, {{
+       Hold[$CellContext`rem$$], 0, "remove"}, 0, 2, 1}, {
+      Hold[
+       Grid[{{
+          Manipulate`Place[1], 
+          Manipulate`Place[2]}, {
+          Manipulate`Place[3], 
+          Manipulate`Place[4]}, {
+          Manipulate`Place[5], 
+          Manipulate`Place[6]}}, Alignment -> Left, Spacings -> {3, 1}]], 
+      Manipulate`Dump`ThisIsNotAControl}}, Typeset`size$$ = Automatic, 
+    Typeset`update$$ = 0, Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`turn$2954$$ = 0, $CellContext`trunc1$2955$$ = 
+    0, $CellContext`thick$2956$$ = 0, $CellContext`trunc2$2957$$ = 
+    0, $CellContext`dens$2958$$ = 0, $CellContext`rem$2959$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     2, StandardForm, 
+      "Variables" :> {$CellContext`dens$$ = 5, $CellContext`rem$$ = 
+        0, $CellContext`thick$$ = 3, $CellContext`trunc1$$ = 
+        0.296, $CellContext`trunc2$$ = 0.29, $CellContext`turn$$ = 3}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`turn$$, $CellContext`turn$2954$$, 0], 
+        Hold[$CellContext`trunc1$$, $CellContext`trunc1$2955$$, 0], 
+        Hold[$CellContext`thick$$, $CellContext`thick$2956$$, 0], 
+        Hold[$CellContext`trunc2$$, $CellContext`trunc2$2957$$, 0], 
+        Hold[$CellContext`dens$$, $CellContext`dens$2958$$, 0], 
+        Hold[$CellContext`rem$$, $CellContext`rem$2959$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Module[{$CellContext`t1$, $CellContext`tab1$, $CellContext`tab2$, 
+$CellContext`a1$, $CellContext`tab11$, $CellContext`tab22$, 
+$CellContext`a2$}, $CellContext`t1$ = Part[
+           
+           RevolutionPlot3D[{
+            2 + 0.85 Cos[$CellContext`t], 0.85 
+             Sin[$CellContext`t]}, {$CellContext`t, -Pi, 
+             Pi}, {$CellContext`z, -Pi, Pi}, Mesh -> None, PlotStyle -> 
+            RGBColor[1, 0, 1]], 1]; $CellContext`tab1$ = 
+         Table[{(2 + Cos[$CellContext`turn$$ $CellContext`u]) 
+            Cos[$CellContext`u], (2 + Cos[$CellContext`turn$$ $CellContext`u])
+              Sin[$CellContext`u], 
+            Sin[$CellContext`turn$$ $CellContext`u]}, {$CellContext`u, 0, 2 
+            Pi, Pi/($CellContext`dens$$ $CellContext`turn$$)}]; 
+$CellContext`tab2$ = 
+         RotationTransform[(Pi/$CellContext`turn$$)/$CellContext`thick$$, {0, 
+           0, 1}][$CellContext`tab1$]; $CellContext`a1$ = 
+         PolyhedronOperations`Truncate[
+           $CellContext`poly[$CellContext`tab1$, $CellContext`tab2$], 
+$CellContext`trunc1$$]; $CellContext`tab11$ = 
+         Table[{(2 + Cos[$CellContext`turn$$ $CellContext`u]) 
+            Cos[$CellContext`u], (2 + Cos[$CellContext`turn$$ $CellContext`u])
+              Sin[$CellContext`u], 
+            Sin[$CellContext`turn$$ $CellContext`u]}, {$CellContext`u, 0, 2 
+            Pi, Pi/($CellContext`dens$$ $CellContext`turn$$)}]; 
+$CellContext`tab22$ = 
+         RotationTransform[(Pi/$CellContext`turn$$)/$CellContext`thick$$, {0, 
+           0, 1}][$CellContext`tab1$]; $CellContext`a2$ = 
+         PolyhedronOperations`Truncate[
+           $CellContext`poly2[$CellContext`tab11$, $CellContext`tab22$], 
+$CellContext`trunc2$$]; Graphics3D[{$CellContext`t1$, 
+           Table[{
+             Specularity[0.7], 
+             Hue[0.2], 
+             
+             Rotate[$CellContext`a1$, $CellContext`i ((
+                Pi/$CellContext`turn$$)/$CellContext`thick$$), {0, 0, 
+              1}]}, {$CellContext`i, 
+             2 $CellContext`thick$$ - $CellContext`rem$$}], 
+           Table[{
+             Specularity[0.7], 
+             Hue[0.6], 
+             
+             Rotate[$CellContext`a2$, $CellContext`i ((
+                Pi/$CellContext`turn$$)/$CellContext`thick$$), {0, 0, 
+              1}]}, {$CellContext`i, 
+             2 $CellContext`thick$$ - $CellContext`rem$$}]}, SphericalRegion -> 
+          True, Boxed -> False, ViewAngle -> 0.1, ViewPoint -> {0, 0, 10}, 
+          PlotRange -> 3, ImageSize -> 400]], 
+      "Specifications" :> {{{$CellContext`turn$$, 3, "number of turns"}, 3, 7,
+          1, ControlType -> RadioButton, ControlPlacement -> 
+         1}, {{$CellContext`trunc1$$, 0.296, "truncate 1"}, 0, 0.5, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny, ControlPlacement -> 
+         2}, {{$CellContext`thick$$, 3, "thickness"}, 3, 7, 1, ControlType -> 
+         RadioButton, ControlPlacement -> 
+         3}, {{$CellContext`trunc2$$, 0.29, "truncate 2"}, 0, 0.5, 0.01, 
+         Appearance -> "Labeled", ImageSize -> Tiny, ControlPlacement -> 
+         4}, {{$CellContext`dens$$, 5, "density"}, 3, 7, 1, ControlType -> 
+         RadioButton, ControlPlacement -> 
+         5}, {{$CellContext`rem$$, 0, "remove"}, 0, 2, 1, ControlType -> 
+         RadioButton, ControlPlacement -> 6}, 
+        Grid[{{
+           Manipulate`Place[1], 
+           Manipulate`Place[2]}, {
+           Manipulate`Place[3], 
+           Manipulate`Place[4]}, {
+           Manipulate`Place[5], 
+           Manipulate`Place[6]}}, Alignment -> Left, Spacings -> {3, 1}]}, 
+      "Options" :> {
+       SynchronousInitialization -> False, 
+        TrackedSymbols :> {$CellContext`turn$$, $CellContext`trunc1$$, 
+$CellContext`thick$$, $CellContext`trunc2$$, $CellContext`dens$$, 
+$CellContext`rem$$}}, "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{482., {267., 273.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>((Get["PolyhedronOperations`"]; $CellContext`f[{
+          Pattern[$CellContext`a, 
+           Blank[]], 
+          Pattern[$CellContext`b, 
+           Blank[]], 
+          Pattern[$CellContext`c, 
+           Blank[]], 
+          Pattern[$CellContext`d, 
+           
+           Blank[]]}] := {$CellContext`a, $CellContext`d, $CellContext`b}; 
+$CellContext`poly[
+         Pattern[$CellContext`t1, 
+          Blank[]], 
+         Pattern[$CellContext`t2, 
+          Blank[]]] := Map[Polygon, 
+         Map[$CellContext`f, 
+          Partition[
+           Flatten[
+            Transpose[{$CellContext`t2, $CellContext`t1}], 1], 4, 
+           2]]]; $CellContext`ff[{
+          Pattern[$CellContext`a, 
+           Blank[]], 
+          Pattern[$CellContext`b, 
+           Blank[]], 
+          Pattern[$CellContext`c, 
+           Blank[]], 
+          Pattern[$CellContext`d, 
+           
+           Blank[]]}] := {$CellContext`a, $CellContext`d, $CellContext`c}; 
+$CellContext`poly2[
+         Pattern[$CellContext`t11, 
+          Blank[]], 
+         Pattern[$CellContext`t22, 
+          Blank[]]] := Map[Polygon, 
+         Map[$CellContext`ff, 
+          Partition[
+           Flatten[
+            Transpose[{$CellContext`t22, $CellContext`t11}], 1], 4, 2]]]; 
+      Null); Typeset`initDone$$ = True),
+    SynchronousInitialization->False,
+    UndoTrackedVariables:>{Typeset`show$$, Typeset`bookmarkMode$$},
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]
+
+(* ControlSuggestions *)
+TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[
+   " Resize Images",]}],
+  "\"Click inside an image to reveal its orange resize frame.\\nDrag any of 
+the orange resize handles to resize the image.\""]
+
+(* ControlSuggestions *)
+TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[
+   " Rotate and Zoom in 3D",ExpressionUUID->
+    "bac7d558-b08b-4845-b85a-ed9d93e73737"]}],
+  RowBox[{
+   "\"Drag a 3D graphic to rotate it. Starting the drag near the center 
+tumbles\\nthe graphic; starting near a corner turns it parallel to the plane 
+of the screen.\\nHold down \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" (or \"", 
+    FrameBox[
+    "Cmd", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" on Mac) and drag up and down to zoom.\""}]]
+
+(* ControlSuggestions *)
+TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[
+   " Drag Locators",]}],
+  RowBox[{"\"Drag any locator (\"", 
+    GraphicsBox[
+     LocatorBox[
+      Scaled[{0.5, 0.5}]], ImageSize -> 20], 
+    "\", etc.) to move it around.\""}]]
+
+(* ControlSuggestions *)
+TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[
+   " Create and Delete Locators",ExpressionUUID->
+    "2d0bbaae-cb16-4a5f-9215-a42cdd9c0d76"]}],
+  RowBox[{"\"Insert a new locator in the graphic by holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key\\nand clicking where you want it to be. Delete a locator by 
+clicking it\\nwhile holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" key.\""}]]
+
+(* ControlSuggestions *)
+TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[
+   " Slider Zoom",]}],
+  RowBox[{"\"Hold down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key while moving a slider to make fine adjustments in the slider 
+value.\\nHold \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" and/or \"", 
+    FrameBox[
+    "Shift", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" at the same time as \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" to make ever finer adjustments.\""}]]
+
+(* ControlSuggestions *)
+TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[
+   " Gamepad Controls",ExpressionUUID->
+    "1a569617-8f01-43a9-8686-6403afbe311a"]}],
+  "\"Control this Demonstration with a gamepad or other\\nhuman interface 
+device connected to your computer.\""]
+
+(* ControlSuggestions *)
+TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[
+   " Automatic Animation",ExpressionUUID->
+    "17b38828-b5aa-4a8f-9295-9ee83be53eaf"]}],
+  RowBox[{"\"Animate a slider in this Demonstration by clicking the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJzzTSzJSM1NLMlMTlRwL0osyMhMLlZwyy8CCjEzMjAwcIKwAgOI/R/IhBKc\n
+/4EAyGAG0f+nTZsGwgysIJIRKsWKLAXGIHFmEpUgLADxWUAkI24jZs+eTaEt\n
+IG+wQKRmzJgBlYf5lhEA30OqWA=="], "Graphics", ImageSize -> {9, 9}, ImageMargins -> 
+      0, CellBaseline -> Baseline], BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"button\\nnext to the slider, and then clicking the play button that 
+appears.\\nAnimate all controls by selecting \"", 
+    StyleBox["Autorun", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0, CellBaseline -> Baseline], 
+     BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}]]
+
+(* ControlSuggestions *)
+TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[
+   " Bookmark Animation",ExpressionUUID->
+    "3c58fc8f-b6b7-42b0-861c-d7710b532b0e"]}],
+  RowBox[{
+   "\"See a prepared animation of this Demonstration by selecting\\n\"", 
+    StyleBox["Animate Bookmarks", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0, CellBaseline -> Baseline], 
+     BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}]]

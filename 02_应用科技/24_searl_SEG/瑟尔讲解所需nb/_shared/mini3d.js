@@ -87,7 +87,7 @@ var M3 = (function () {
 
   /* nrm 世界法向（会被转到相机空间），rgb 基色 [0..1]³ → 'rgba(...)'
      at = 图元中点（世界坐标），用来判断该面朝不朝相机；缺省回退到场景中心 */
-  function shade(c, nrm, rgb, alpha, at) {
+  function shadeRGBA(c, nrm, rgb, alpha, at) {
     var n = nrm;
     if (len(n) < 1e-14) n = [0, 0, 1];
     n = unit(n);
@@ -102,8 +102,12 @@ var M3 = (function () {
       g += k * rgb[1] * LIGHTS[i].c[1];
       b += k * rgb[2] * LIGHTS[i].c[2];
     }
-    return 'rgba(' + (clamp01(r) * 255 | 0) + ',' + (clamp01(g) * 255 | 0) +
-      ',' + (clamp01(b) * 255 | 0) + ',' + (alpha === undefined ? 1 : alpha) + ')';
+    return [clamp01(r) * 255 | 0, clamp01(g) * 255 | 0, clamp01(b) * 255 | 0,
+            alpha === undefined ? 1 : alpha];
+  }
+  function shade(c, nrm, rgb, alpha, at) {
+    var q = shadeRGBA(c, nrm, rgb, alpha, at);
+    return 'rgba(' + q[0] + ',' + q[1] + ',' + q[2] + ',' + q[3] + ')';
   }
 
   /* ------------------------------------------------------------- 绘制列表 */
@@ -174,6 +178,90 @@ var M3 = (function () {
       it = arr[i];
       if (it.t === 'q') drawQuad(ctx, c, it);
       else if (it.t === 'l') drawSeg(ctx, c, it.p[0], it.p[1], it);
+      else if (it.t === 'pl') drawPoly(ctx, c, it);
+      else if (it.t === 's') drawSphere(ctx, c, it);
+      else if (it.t === 'tx') drawText(ctx, c, it);
+    }
+    return arr.length;
+  };
+
+  /* 逐像素 z-buffer 光栅化（与 Mathematica Graphics3D 的硬件深度测试同源）：
+     画家算法按面中心平均深度排序，对非凸/星形/自交/穿插多面体（如 t=47/48 的
+     GraphicsComplex 与对象互相穿插）必然误遮挡，出现「黑三角」。
+     本方法只对 quad 走深度缓冲，线/球/文字仍沿用原绘制顺序，不改原 flush。 */
+  P.flushZ = function (ctx, c) {
+    var W = Math.round(c.W), H = Math.round(c.H), arr = this.items, i, it;
+    for (i = 0; i < arr.length; i++) arr[i]._d = itemDepth(arr[i], c);
+    arr.sort(function (a, b) { return b._d - a._d; });   /* 远的先画 */
+    var img = ctx.getImageData(0, 0, W, H), data = img.data;
+    var zb = new Float32Array(W * H);
+    for (i = 0; i < zb.length; i++) zb[i] = 1e30;
+
+    function putPix(x, y, z, col, a) {
+      if (x < 0 || x >= W || y < 0 || y >= H) return;
+      var idx = y * W + x;
+      if (z >= zb[idx] - 1e-6) return;
+      zb[idx] = z;
+      var p = idx * 4;
+      if (a >= 0.999) {
+        data[p] = col[0]; data[p + 1] = col[1]; data[p + 2] = col[2]; data[p + 3] = 255;
+      } else {
+        var ia = 1 - a;
+        data[p]     = col[0] * a + data[p]     * ia;
+        data[p + 1] = col[1] * a + data[p + 1] * ia;
+        data[p + 2] = col[2] * a + data[p + 2] * ia;
+        data[p + 3] = 255;
+      }
+    }
+    function rasterTri(v0, v1, v2, col, a) {
+      var minx = Math.max(0, Math.floor(Math.min(v0[0], v1[0], v2[0])));
+      var maxx = Math.min(W - 1, Math.ceil(Math.max(v0[0], v1[0], v2[0])));
+      var miny = Math.max(0, Math.floor(Math.min(v0[1], v1[1], v2[1])));
+      var maxy = Math.min(H - 1, Math.ceil(Math.max(v0[1], v1[1], v2[1])));
+      var den = (v1[1] - v2[1]) * (v0[0] - v2[0]) + (v2[0] - v1[0]) * (v0[1] - v2[1]);
+      if (Math.abs(den) < 1e-12) return;
+      for (var y = miny; y <= maxy; y++) for (var x = minx; x <= maxx; x++) {
+        var px = x + 0.5, py = y + 0.5;
+        var w0 = ((v1[1] - v2[1]) * (px - v2[0]) + (v2[0] - v1[0]) * (py - v2[1])) / den;
+        var w1 = ((v2[1] - v0[1]) * (px - v2[0]) + (v0[0] - v2[0]) * (py - v2[1])) / den;
+        var w2 = 1 - w0 - w1;
+        if (w0 < -1e-6 || w1 < -1e-6 || w2 < -1e-6) continue;
+        putPix(x, y, w0 * v0[2] + w1 * v1[2] + w2 * v2[2], col, a);
+      }
+    }
+    function edgeZ(v0, v1, col, a, eps) {
+      var dx = v1[0] - v0[0], dy = v1[1] - v0[1];
+      var steps = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) * 1.4));
+      for (var s = 0; s <= steps; s++) {
+        var t = s / steps;
+        putPix(Math.round(v0[0] + dx * t), Math.round(v0[1] + dy * t),
+               v0[2] + (v1[2] - v0[2]) * t - eps, col, a);
+      }
+    }
+    for (i = 0; i < arr.length; i++) {
+      it = arr[i];
+      if (it.t !== 'q') continue;
+      var pts = it.p, sp = [], np = pts.length, cx = 0, cy = 0, cz = 0;
+      for (var k = 0; k < np; k++) {
+        var q = proj(c, pts[k]);
+        if (!isFinite(q[0])) { sp = null; break; }
+        sp.push(q); cx += pts[k][0]; cy += pts[k][1]; cz += pts[k][2];
+      }
+      if (!sp) continue;
+      cx /= np; cy /= np; cz /= np;
+      var col = shadeRGBA(c, it.n, it.rgb, it.alpha, [cx, cy, cz]);
+      for (k = 1; k < np - 1; k++) rasterTri(sp[0], sp[k], sp[k + 1], col, col[3]);
+      if (it.stroke) {
+        var m = /^rgba?\((\d+),(\d+),(\d+)(?:,([\d.]+))?\)/.exec(it.stroke);
+        var ec = m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : [8, 6, 18, 0.9];
+        for (k = 0; k < np; k++)
+          edgeZ(sp[k], sp[(k + 1) % np], ec, ec[3], 0.02 * (it.lw || 0.6));
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    for (i = 0; i < arr.length; i++) {
+      it = arr[i];
+      if (it.t === 'l') drawSeg(ctx, c, it.p[0], it.p[1], it);
       else if (it.t === 'pl') drawPoly(ctx, c, it);
       else if (it.t === 's') drawSphere(ctx, c, it);
       else if (it.t === 'tx') drawText(ctx, c, it);
@@ -310,3 +398,4 @@ var M3 = (function () {
     bboxOf: bboxOf, sphereOf: sphereOf, orbit: orbit
   };
 })();
+if (typeof window !== 'undefined') window.M3 = M3;

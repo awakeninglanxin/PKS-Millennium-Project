@@ -1,0 +1,3253 @@
+(* Input *)
+(*", 
+   RowBox[{"xi", ",", " ", 
+    RowBox[{
+     RowBox[{
+     "yi", " ", "and", " ", "zi", " ", "are", " ", "the", " ", "coordinates", 
+      " ", "of", " ", "the", " ", "image", " ", "point", " ", "inside", " ", 
+      "the", " ", "cylinder"}], ";", "
+", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"xi", " ", "Limits"}], " ", "-", 
+       SqrtBox[
+        RowBox[{"1", "-", 
+         SuperscriptBox["yi", "2"]}]]}], "<", "xi", "<", 
+      SqrtBox[
+       RowBox[{"1", "-", 
+        SuperscriptBox["yi", "2"]}]]}], ";", "
+", 
+     RowBox[{
+     "yv", " ", "is", " ", "the", " ", "distance", " ", "of", " ", "the", " ",
+       "eye", " ", "viewpoint", " ", "from", " ", "the", " ", "axis", " ", 
+      "of", " ", "the", " ", "cylinder"}]}]}], "*)"}], "
+", 
+  RowBox[{
+   RowBox[{"anamorphCyl3DCF", "=", 
+    RowBox[{"Compile", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"xi", ",", " ", "_Real"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"yi", ",", " ", "_Real"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"zi", ",", " ", "_Real"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"yv", ",", " ", "_Real"}], "}"}]}], "}"}], ",", 
+      "
+", 
+      RowBox[{"Module", "[", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"t1", ",", "t2"}], "}"}], ",", "
+", 
+        RowBox[{
+         RowBox[{"t1", "=", 
+          RowBox[{"Sqrt", "[", 
+           RowBox[{
+            SuperscriptBox[
+             RowBox[{"(", 
+              RowBox[{"yi", "-", "yv"}], ")"}], "2"], "-", 
+            RowBox[{
+             SuperscriptBox["xi", "2"], " ", 
+             RowBox[{"(", 
+              RowBox[{
+               RowBox[{"-", "1"}], "+", 
+               SuperscriptBox["yv", "2"]}], ")"}]}]}], "]"}]}], ";", 
+         RowBox[{"t2", "=", 
+          RowBox[{"1", "/", 
+           RowBox[{"(", 
+            RowBox[{
+             SuperscriptBox["xi", "2"], "+", 
+             SuperscriptBox[
+              RowBox[{"(", 
+               RowBox[{"yi", "-", "yv"}], ")"}], "2"]}], ")"}]}]}], ";", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"-", 
+             SuperscriptBox["t2", "2"]}], "xi", " ", 
+            RowBox[{"(", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"(", 
+                RowBox[{
+                 SuperscriptBox["xi", "2"], "+", 
+                 SuperscriptBox[
+                  RowBox[{"(", 
+                   RowBox[{"yi", "-", "yv"}], ")"}], "2"]}], ")"}], " ", 
+               RowBox[{"(", 
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"(", 
+                   RowBox[{"yi", "-", "yv"}], ")"}], " ", "yv"}], "+", "t1"}],
+                 ")"}]}], "-", 
+              RowBox[{
+               RowBox[{"(", 
+                RowBox[{
+                 SuperscriptBox["xi", "2"], "+", 
+                 SuperscriptBox["yi", "2"], "-", 
+                 RowBox[{"yi", " ", "yv"}], "+", "t1"}], ")"}], " ", 
+               RowBox[{"(", 
+                RowBox[{
+                 RowBox[{
+                  SuperscriptBox["xi", "2"], " ", 
+                  RowBox[{"(", 
+                   RowBox[{
+                    RowBox[{"-", "1"}], "+", 
+                    RowBox[{"2", " ", 
+                    SuperscriptBox["yv", "2"]}]}], ")"}]}], "-", 
+                 RowBox[{
+                  RowBox[{"(", 
+                   RowBox[{"yi", "-", "yv"}], ")"}], " ", 
+                  RowBox[{"(", 
+                   RowBox[{"yi", "-", "yv", "+", 
+                    RowBox[{"2", " ", "yv", " ", "t1"}]}], ")"}]}]}], 
+                ")"}]}]}], ")"}]}], ",", 
+           RowBox[{"t2", 
+            RowBox[{"(", 
+             RowBox[{
+              RowBox[{
+               SuperscriptBox["xi", "2"], " ", "yv"}], "+", 
+              RowBox[{
+               RowBox[{"(", 
+                RowBox[{
+                 RowBox[{"-", "yi"}], "+", "yv"}], ")"}], " ", "t1"}], "+", 
+              RowBox[{"t2", 
+               RowBox[{"(", 
+                RowBox[{
+                 SuperscriptBox["xi", "2"], "+", 
+                 SuperscriptBox["yi", "2"], "-", 
+                 RowBox[{"yi", " ", "yv"}], "+", "t1"}], ")"}], " ", 
+               RowBox[{"(", 
+                RowBox[{
+                 RowBox[{"-", 
+                  SuperscriptBox[
+                   RowBox[{"(", 
+                    RowBox[{"yi", "-", "yv"}], ")"}], "3"]}], "+", 
+                 RowBox[{
+                  SuperscriptBox["xi", "2"], " ", 
+                  RowBox[{"(", 
+                   RowBox[{
+                    RowBox[{"-", "yi"}], "+", "yv", "+", 
+                    RowBox[{"2", " ", "yi", " ", 
+                    SuperscriptBox["yv", "2"]}], "-", 
+                    RowBox[{"2", " ", 
+                    SuperscriptBox["yv", "3"]}], "+", 
+                    RowBox[{"2", " ", "yv", " ", "t1"}]}], ")"}]}]}], 
+                ")"}]}]}], ")"}]}], ",", "zi"}], "}"}]}]}], "]"}], ",", 
+      RowBox[{"RuntimeAttributes", "\[Rule]", 
+       RowBox[{"{", "Listable", "}"}]}], ",", 
+      RowBox[{"RuntimeOptions", "\[Rule]", ""\<Speed\>""}]}], "]"}]}], 
+   ";
+
+(* Output *)
+TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`dir$$ = 2, $CellContext`offset$$ = 
+    0.15, $CellContext`size$$ = 0.75, $CellContext`vwp$$ = {2.295, 1.275, 
+    1.1475}, $CellContext`what$$ = 2, $CellContext`yv$$ = 
+    16., $CellContext`\[Theta]$$ = 0, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{
+      Hold["parametric surface"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`what$$], 2, ""}, {
+      1 -> "ellipsoid", 2 -> "torus", 3 -> "two tori", 4 -> "Klein bottle"}}, {
+      Hold["\nsize"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`size$$], 0.75, ""}, 0.35, 0.9}, {
+      Hold["\nvertical offset"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`offset$$], 0.15, ""}, 0, 0.75}, {
+      Hold["\naxis of rotation"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`dir$$], 2, ""}, {1 -> Row[{
+          Style["x", Italic], " axis"}], 2 -> Row[{
+          Style["z", Italic], " axis"}]}}, {
+      Hold["\nangle of rotation"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Theta]$$], 0, ""}, -Pi, Pi}, {
+      Hold["\nview distance"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`yv$$], 16., ""}, 1, 24}, {
+      Hold["\nviewpoint"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`vwp$$], {2.295, 1.275, 1.1475}, 
+       ""}, {{2.565, 1.4249999999999998`, 1.2825} -> 
+       "default", {0., 0.065, 2.4375} -> "top", {2.565, 0., 0.0405} -> 
+       "side", {0., 2.0999999999999996`, 1.68} -> "front"}}}, 
+    Typeset`size$$ = {450., {223., 227.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`what$1792$$ = False, $CellContext`size$1793$$ = 
+    0, $CellContext`offset$1794$$ = 0, $CellContext`dir$1795$$ = 
+    False, $CellContext`\[Theta]$1796$$ = 0, $CellContext`yv$1797$$ = 
+    0, $CellContext`vwp$1798$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`dir$$ = 2, $CellContext`offset$$ = 
+        0.15, $CellContext`size$$ = 
+        0.75, $CellContext`vwp$$ = {2.295, 1.275, 
+         1.1475}, $CellContext`what$$ = 2, $CellContext`yv$$ = 
+        16., $CellContext`\[Theta]$$ = 0}, "ControllerVariables" :> {
+        Hold[$CellContext`what$$, $CellContext`what$1792$$, False], 
+        Hold[$CellContext`size$$, $CellContext`size$1793$$, 0], 
+        Hold[$CellContext`offset$$, $CellContext`offset$1794$$, 0], 
+        Hold[$CellContext`dir$$, $CellContext`dir$1795$$, False], 
+        Hold[$CellContext`\[Theta]$$, $CellContext`\[Theta]$1796$$, 0], 
+        Hold[$CellContext`yv$$, $CellContext`yv$1797$$, 0], 
+        Hold[$CellContext`vwp$$, $CellContext`vwp$1798$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Module[{$CellContext`transfoFn$, $CellContext`ellipsoid$, 
+$CellContext`torus1$, $CellContext`torus2$, $CellContext`kleinbottle$, 
+$CellContext`surface$}, $CellContext`transfoFn$ = $CellContext`size$$ Dot[
+             RotationMatrix[$CellContext`\[Theta]$$, 
+              Switch[$CellContext`dir$$, 1, {1, 0, 0}, 2, {0, 0, 1}]], #] + {
+           0, 0, $CellContext`offset$$}& ; $CellContext`ellipsoid$ = 
+         Map[$CellContext`transfoFn$, {{
+            Cos[$CellContext`u] Sin[$CellContext`v], 0.75 Sin[$CellContext`u] 
+             Sin[$CellContext`v], 0.5 
+             Cos[$CellContext`v]}}]; $CellContext`torus1$ = 
+         Map[$CellContext`transfoFn$, {{
+            0.33 Cos[$CellContext`u] (2 + Cos[$CellContext`v]), 0.33 
+             Sin[$CellContext`v], 0.33 (2 + Cos[$CellContext`v]) 
+             Sin[$CellContext`u]}}]; $CellContext`torus2$ = 
+         Map[$CellContext`transfoFn$, {{-0.32 + 
+             0.16 (3 + Cos[$CellContext`v]) Sin[$CellContext`u], 0.16 
+             Cos[$CellContext`u] (3 + Cos[$CellContext`v]), 0.16 
+             Sin[$CellContext`v]}, {
+            0.16 (2 + Cos[$CellContext`u] (3 + Cos[$CellContext`v])), 0.16 
+             Sin[$CellContext`v], 0.16 (3 + Cos[$CellContext`v]) 
+             Sin[$CellContext`u]}}]; $CellContext`kleinbottle$ = 
+         Map[$CellContext`transfoFn$, {{
+            0.25 Cos[$CellContext`u] (3 + 
+              Cos[$CellContext`u/2] Sin[$CellContext`v] - 
+              Sin[$CellContext`u/2] Sin[2 $CellContext`v]), 0.25 
+             Sin[$CellContext`u] (3 + 
+              Cos[$CellContext`u/2] Sin[$CellContext`v] - 
+              Sin[$CellContext`u/2] Sin[2 $CellContext`v]), 
+             0.9 (Sin[$CellContext`u/2] Sin[$CellContext`v] + 
+              Cos[$CellContext`u/2] 
+               Sin[2 $CellContext`v])}}]; $CellContext`surface$ = 
+         Switch[$CellContext`what$$, 1, $CellContext`ellipsoid$, 
+           2, $CellContext`torus1$, 3, $CellContext`torus2$, 
+           4, $CellContext`kleinbottle$]; Show[{
+           
+           ParametricPlot3D[$CellContext`surface$, {$CellContext`u, 0, 2. 
+             Pi}, {$CellContext`v, 0, 2. Pi}, Mesh -> 10, PlotPoints -> 15], 
+           ParametricPlot3D[
+            Map[Apply[$CellContext`anamorphCyl3DCF, 
+              
+              Flatten[{#, $CellContext`yv$$}]]& , $CellContext`surface$], 
+{$CellContext`u, 0, 2. Pi}, {$CellContext`v, 0, 2. Pi}, Mesh -> 10, 
+            PlotPoints -> 25], 
+           Graphics3D[{
+             Opacity[0.35], LightGray, 
+             Cylinder[{{0, 0, -1}, {0, 0, 2}}, 1], 
+             Lighter[Brown, 0.5], 
+             Cylinder[{{0, 0, -1}, {0, 0, -0.99}}, 5]}]}, Axes -> False, 
+          BoxStyle -> Lighter[Gray, 0.35], ViewPoint -> 
+          Dynamic[$CellContext`vwp$$], 
+          PlotRange -> {{-2, 2}, {-1, 3.5}, {-1, 2}}, SphericalRegion -> True,
+           ViewAngle -> 28.5 Degree, ImageSize -> 450]], 
+      "Specifications" :> {
+       "parametric surface", {{$CellContext`what$$, 2, ""}, {
+         1 -> "ellipsoid", 2 -> "torus", 3 -> "two tori", 4 -> 
+          "Klein bottle"}, ControlType -> SetterBar, Appearance -> 
+         "Vertical"}, 
+        "\nsize", {{$CellContext`size$$, 0.75, ""}, 0.35, 0.9, ImageSize -> 
+         Tiny, Appearance -> "Labeled"}, 
+        "\nvertical offset", {{$CellContext`offset$$, 0.15, ""}, 0, 0.75, 
+         ImageSize -> Tiny, Appearance -> "Labeled"}, 
+        "\naxis of rotation", {{$CellContext`dir$$, 2, ""}, {1 -> Row[{
+             Style["x", Italic], " axis"}], 2 -> Row[{
+             Style["z", Italic], " axis"}]}}, 
+        "\nangle of rotation", {{$CellContext`\[Theta]$$, 0, ""}, -Pi, Pi, 
+         ImageSize -> Tiny, Appearance -> "Labeled"}, Delimiter, 
+        "\nview distance", {{$CellContext`yv$$, 16., ""}, 1, 24, ImageSize -> 
+         Tiny, Appearance -> "Labeled"}, 
+        "\nviewpoint", {{$CellContext`vwp$$, {2.295, 1.275, 1.1475}, 
+          ""}, {{2.565, 1.4249999999999998`, 1.2825} -> 
+          "default", {0., 0.065, 2.4375} -> "top", {2.565, 0., 0.0405} -> 
+          "side", {0., 2.0999999999999996`, 1.68} -> "front"}}}, 
+      "Options" :> {
+       ControlPlacement -> Left, TrackedSymbols :> True, 
+        AutorunSequencing -> {5, 1, 7}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{625., {250., 257.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`anamorphCyl3DCF = 
+       CompiledFunction[{10, 10.2, 5592}, {
+          Blank[Real], 
+          Blank[Real], 
+          Blank[Real], 
+          Blank[Real]}, {{3, 0, 0}, {3, 0, 1}, {3, 0, 2}, {3, 0, 3}, {3, 1, 
+         0}}, {{2, {2, 0, 1}}, {-1, {2, 0, 0}}, {3, {2, 0, 2}}}, {0, 3, 23, 0,
+          1}, {{19, 3, 4}, {13, 1, 4, 5}, {40, 56, 3, 0, 5, 3, 0, 4}, {40, 56,
+           3, 0, 0, 3, 0, 5}, {40, 56, 3, 0, 3, 3, 0, 6}, {10, 0, 7}, {13, 7, 
+          6, 7}, {16, 5, 7, 5}, {19, 5, 7}, {13, 4, 7, 4}, {40, 57, 3, 0, 4, 
+          3, 0, 7}, {40, 56, 3, 0, 0, 3, 0, 4}, {19, 3, 5}, {13, 1, 5, 6}, {
+          40, 56, 3, 0, 6, 3, 0, 5}, {13, 4, 5, 4}, {40, 60, 3, 0, 4, 3, 0, 
+          5}, {19, 3, 4}, {13, 1, 4, 6}, {40, 56, 3, 0, 0, 3, 0, 8}, {40, 56, 
+          3, 0, 1, 3, 0, 9}, {16, 1, 3, 10}, {19, 10, 11}, {13, 8, 9, 11, 7, 
+          12}, {19, 1, 13}, {40, 56, 3, 0, 3, 3, 0, 14}, {10, 1, 15}, {16, 15,
+           3, 7, 15}, {40, 56, 3, 0, 5, 3, 0, 16}, {19, 16, 17}, {40, 56, 3, 
+          0, 6, 3, 0, 16}, {13, 8, 16, 18}, {16, 6, 3, 16}, {13, 16, 7, 16}, {
+          16, 18, 16, 18}, {10, 1, 16}, {16, 16, 14, 16}, {10, 0, 19}, {13, 
+          19, 16, 19}, {16, 8, 19, 16}, {13, 1, 4, 15, 19}, {16, 6, 19, 20}, {
+          19, 20, 19}, {13, 16, 19, 16}, {16, 12, 16, 19}, {19, 19, 16}, {13, 
+          18, 16, 18}, {16, 17, 0, 18, 17}, {16, 8, 3, 18}, {13, 13, 3, 16}, {
+          16, 16, 7, 16}, {41, 263, 3, 0, 6, 2, 0, 2, 3, 0, 19}, {19, 19, 
+          20}, {10, 1, 19}, {16, 19, 1, 14, 19}, {41, 263, 3, 0, 3, 2, 0, 2, 
+          3, 0, 21}, {10, 1, 22}, {16, 22, 21, 22}, {19, 22, 21}, {13, 13, 3, 
+          19, 21, 15, 22}, {16, 8, 22, 19}, {13, 20, 19, 20}, {16, 5, 12, 20, 
+          19}, {13, 18, 16, 19, 18}, {16, 5, 18, 16}, {34, 1, 3, 17, 16, 2, 3,
+           0}, {1}}, 
+         Function[{$CellContext`xi, $CellContext`yi, $CellContext`zi, 
+$CellContext`yv}, 
+          
+          Block[{Compile`$28, Compile`$29, Compile`$27, Compile`$35, 
+            Compile`$36, Compile`$43, Compile`$44, Compile`$61, Compile`$45, 
+            Compile`$50}, 
+           
+           Module[{$CellContext`t1, $CellContext`t2}, $CellContext`t1 = 
+             Sqrt[($CellContext`yi - $CellContext`yv)^2 - $CellContext`xi^2 
+(-1 + $CellContext`yv^2)]; $CellContext`t2 = 
+             1/($CellContext`xi^2 + ($CellContext`yi - $CellContext`yv)^2); (
+             Compile`$28 = -$CellContext`yv; 
+             Compile`$29 = $CellContext`yi + Compile`$28; 
+             Compile`$27 = $CellContext`xi^2; Compile`$35 = $CellContext`yi^2; 
+             Compile`$36 = $CellContext`yi $CellContext`yv; 
+             Compile`$43 = -Compile`$36; 
+             Compile`$44 = 
+              Compile`$27 + Compile`$35 + Compile`$43 + $CellContext`t1; 
+             Compile`$61 = -$CellContext`yi; Compile`$45 = $CellContext`yv^2; 
+             Compile`$50 = 
+              2 $CellContext`yv $CellContext`t1; {(-$CellContext`t2^2) 
+$CellContext`xi ((Compile`$27 + Compile`$29^2) (
+                  Compile`$29 $CellContext`yv + $CellContext`t1) - 
+                Compile`$44 (Compile`$27 (-1 + 2 Compile`$45) - 
+                 Compile`$29 ($CellContext`yi + Compile`$28 + 
+                  Compile`$50))), $CellContext`t2 (
+                Compile`$27 $CellContext`yv + (
+                  Compile`$61 + $CellContext`yv) $CellContext`t1 + 
+$CellContext`t2 
+                 Compile`$44 (-Compile`$29^3 + 
+                  Compile`$27 (Compile`$61 + $CellContext`yv + 
+                    2 $CellContext`yi Compile`$45 - 2 $CellContext`yv^3 + 
+                    Compile`$50))), $CellContext`zi})]], Listable], Evaluate],
+        Attributes[Compile`$28] = {Temporary}, 
+       Attributes[Compile`$29] = {Temporary}, 
+       Attributes[Compile`$27] = {Temporary}, 
+       Attributes[Compile`$35] = {Temporary}, 
+       Attributes[Compile`$36] = {Temporary}, 
+       Attributes[Compile`$43] = {Temporary}, 
+       Attributes[Compile`$44] = {Temporary}, 
+       Attributes[Compile`$61] = {Temporary}, 
+       Attributes[Compile`$45] = {Temporary}, 
+       Attributes[Compile`$50] = {Temporary}, 
+       Attributes[PlotRange] = {ReadProtected}}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UndoTrackedVariables:>{Typeset`show$$, Typeset`bookmarkMode$$},
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]
+
+(* Output *)
+TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`dir$$ = 2, $CellContext`offset$$ = 
+    0.508, $CellContext`size$$ = 0.9, $CellContext`vwp$$ = {
+    2.5062723592845075`, 1.0975629421463517`, 
+    1.663914270361762}, $CellContext`what$$ = 3, $CellContext`yv$$ = 
+    16., $CellContext`\[Theta]$$ = 0, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{
+      Hold["parametric surface"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`what$$], 3, ""}, {
+      1 -> "ellipsoid", 2 -> "torus", 3 -> "two tori", 4 -> "Klein bottle"}}, {
+      Hold["\nsize"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`size$$], 0.9, ""}, 0.35, 0.9}, {
+      Hold["\nvertical offset"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`offset$$], 0.508, ""}, 0, 0.75}, {
+      Hold["\naxis of rotation"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`dir$$], 2, ""}, {1 -> Row[{
+          Style["x", Italic], " axis"}], 2 -> Row[{
+          Style["z", Italic], " axis"}]}}, {
+      Hold["\nangle of rotation"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Theta]$$], 0, ""}, -Pi, Pi}, {
+      Hold["\nview distance"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`yv$$], 16., ""}, 1, 24}, {
+      Hold["\nviewpoint"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`vwp$$], {2.5062723592845075`, 1.0975629421463517`, 
+       1.663914270361762}, ""}, {{2.565, 1.4249999999999998`, 1.2825} -> 
+       "default", {0., 0.065, 2.4375} -> "top", {2.565, 0., 0.0405} -> 
+       "side", {0., 2.0999999999999996`, 1.68} -> "front"}}}, 
+    Typeset`size$$ = {450., {223., 227.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`what$1887$$ = False, $CellContext`size$1888$$ = 
+    0, $CellContext`offset$1889$$ = 0, $CellContext`dir$1890$$ = 
+    False, $CellContext`\[Theta]$1891$$ = 0, $CellContext`yv$1892$$ = 
+    0, $CellContext`vwp$1893$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`dir$$ = 2, $CellContext`offset$$ = 
+        0.508, $CellContext`size$$ = 
+        0.9, $CellContext`vwp$$ = {2.5062723592845075`, 1.0975629421463517`, 
+         1.663914270361762}, $CellContext`what$$ = 3, $CellContext`yv$$ = 
+        16., $CellContext`\[Theta]$$ = 0}, "ControllerVariables" :> {
+        Hold[$CellContext`what$$, $CellContext`what$1887$$, False], 
+        Hold[$CellContext`size$$, $CellContext`size$1888$$, 0], 
+        Hold[$CellContext`offset$$, $CellContext`offset$1889$$, 0], 
+        Hold[$CellContext`dir$$, $CellContext`dir$1890$$, False], 
+        Hold[$CellContext`\[Theta]$$, $CellContext`\[Theta]$1891$$, 0], 
+        Hold[$CellContext`yv$$, $CellContext`yv$1892$$, 0], 
+        Hold[$CellContext`vwp$$, $CellContext`vwp$1893$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Module[{$CellContext`transfoFn$, $CellContext`ellipsoid$, 
+$CellContext`torus1$, $CellContext`torus2$, $CellContext`kleinbottle$, 
+$CellContext`surface$}, $CellContext`transfoFn$ = $CellContext`size$$ Dot[
+             RotationMatrix[$CellContext`\[Theta]$$, 
+              Switch[$CellContext`dir$$, 1, {1, 0, 0}, 2, {0, 0, 1}]], #] + {
+           0, 0, $CellContext`offset$$}& ; $CellContext`ellipsoid$ = 
+         Map[$CellContext`transfoFn$, {{
+            Cos[$CellContext`u] Sin[$CellContext`v], 0.75 Sin[$CellContext`u] 
+             Sin[$CellContext`v], 0.5 
+             Cos[$CellContext`v]}}]; $CellContext`torus1$ = 
+         Map[$CellContext`transfoFn$, {{
+            0.33 Cos[$CellContext`u] (2 + Cos[$CellContext`v]), 0.33 
+             Sin[$CellContext`v], 0.33 (2 + Cos[$CellContext`v]) 
+             Sin[$CellContext`u]}}]; $CellContext`torus2$ = 
+         Map[$CellContext`transfoFn$, {{-0.32 + 
+             0.16 (3 + Cos[$CellContext`v]) Sin[$CellContext`u], 0.16 
+             Cos[$CellContext`u] (3 + Cos[$CellContext`v]), 0.16 
+             Sin[$CellContext`v]}, {
+            0.16 (2 + Cos[$CellContext`u] (3 + Cos[$CellContext`v])), 0.16 
+             Sin[$CellContext`v], 0.16 (3 + Cos[$CellContext`v]) 
+             Sin[$CellContext`u]}}]; $CellContext`kleinbottle$ = 
+         Map[$CellContext`transfoFn$, {{
+            0.25 Cos[$CellContext`u] (3 + 
+              Cos[$CellContext`u/2] Sin[$CellContext`v] - 
+              Sin[$CellContext`u/2] Sin[2 $CellContext`v]), 0.25 
+             Sin[$CellContext`u] (3 + 
+              Cos[$CellContext`u/2] Sin[$CellContext`v] - 
+              Sin[$CellContext`u/2] Sin[2 $CellContext`v]), 
+             0.9 (Sin[$CellContext`u/2] Sin[$CellContext`v] + 
+              Cos[$CellContext`u/2] 
+               Sin[2 $CellContext`v])}}]; $CellContext`surface$ = 
+         Switch[$CellContext`what$$, 1, $CellContext`ellipsoid$, 
+           2, $CellContext`torus1$, 3, $CellContext`torus2$, 
+           4, $CellContext`kleinbottle$]; Show[{
+           
+           ParametricPlot3D[$CellContext`surface$, {$CellContext`u, 0, 2. 
+             Pi}, {$CellContext`v, 0, 2. Pi}, Mesh -> 10, PlotPoints -> 15], 
+           ParametricPlot3D[
+            Map[Apply[$CellContext`anamorphCyl3DCF, 
+              
+              Flatten[{#, $CellContext`yv$$}]]& , $CellContext`surface$], 
+{$CellContext`u, 0, 2. Pi}, {$CellContext`v, 0, 2. Pi}, Mesh -> 10, 
+            PlotPoints -> 25], 
+           Graphics3D[{
+             Opacity[0.35], LightGray, 
+             Cylinder[{{0, 0, -1}, {0, 0, 2}}, 1], 
+             Lighter[Brown, 0.5], 
+             Cylinder[{{0, 0, -1}, {0, 0, -0.99}}, 5]}]}, Axes -> False, 
+          BoxStyle -> Lighter[Gray, 0.35], ViewPoint -> 
+          Dynamic[$CellContext`vwp$$], 
+          PlotRange -> {{-2, 2}, {-1, 3.5}, {-1, 2}}, SphericalRegion -> True,
+           ViewAngle -> 28.5 Degree, ImageSize -> 450]], 
+      "Specifications" :> {
+       "parametric surface", {{$CellContext`what$$, 3, ""}, {
+         1 -> "ellipsoid", 2 -> "torus", 3 -> "two tori", 4 -> 
+          "Klein bottle"}, ControlType -> SetterBar, Appearance -> 
+         "Vertical"}, 
+        "\nsize", {{$CellContext`size$$, 0.9, ""}, 0.35, 0.9, ImageSize -> 
+         Tiny, Appearance -> "Labeled"}, 
+        "\nvertical offset", {{$CellContext`offset$$, 0.508, ""}, 0, 0.75, 
+         ImageSize -> Tiny, Appearance -> "Labeled"}, 
+        "\naxis of rotation", {{$CellContext`dir$$, 2, ""}, {1 -> Row[{
+             Style["x", Italic], " axis"}], 2 -> Row[{
+             Style["z", Italic], " axis"}]}}, 
+        "\nangle of rotation", {{$CellContext`\[Theta]$$, 0, ""}, -Pi, Pi, 
+         ImageSize -> Tiny, Appearance -> "Labeled"}, Delimiter, 
+        "\nview distance", {{$CellContext`yv$$, 16., ""}, 1, 24, ImageSize -> 
+         Tiny, Appearance -> "Labeled"}, 
+        "\nviewpoint", {{$CellContext`vwp$$, {2.5062723592845075`, 
+          1.0975629421463517`, 1.663914270361762}, 
+          ""}, {{2.565, 1.4249999999999998`, 1.2825} -> 
+          "default", {0., 0.065, 2.4375} -> "top", {2.565, 0., 0.0405} -> 
+          "side", {0., 2.0999999999999996`, 1.68} -> "front"}}}, 
+      "Options" :> {
+       ControlPlacement -> Left, TrackedSymbols :> True, 
+        AutorunSequencing -> {5, 1, 7}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{625., {250., 257.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`anamorphCyl3DCF = 
+       CompiledFunction[{10, 10.2, 5592}, {
+          Blank[Real], 
+          Blank[Real], 
+          Blank[Real], 
+          Blank[Real]}, {{3, 0, 0}, {3, 0, 1}, {3, 0, 2}, {3, 0, 3}, {3, 1, 
+         0}}, {{2, {2, 0, 1}}, {-1, {2, 0, 0}}, {3, {2, 0, 2}}}, {0, 3, 23, 0,
+          1}, {{19, 3, 4}, {13, 1, 4, 5}, {40, 56, 3, 0, 5, 3, 0, 4}, {40, 56,
+           3, 0, 0, 3, 0, 5}, {40, 56, 3, 0, 3, 3, 0, 6}, {10, 0, 7}, {13, 7, 
+          6, 7}, {16, 5, 7, 5}, {19, 5, 7}, {13, 4, 7, 4}, {40, 57, 3, 0, 4, 
+          3, 0, 7}, {40, 56, 3, 0, 0, 3, 0, 4}, {19, 3, 5}, {13, 1, 5, 6}, {
+          40, 56, 3, 0, 6, 3, 0, 5}, {13, 4, 5, 4}, {40, 60, 3, 0, 4, 3, 0, 
+          5}, {19, 3, 4}, {13, 1, 4, 6}, {40, 56, 3, 0, 0, 3, 0, 8}, {40, 56, 
+          3, 0, 1, 3, 0, 9}, {16, 1, 3, 10}, {19, 10, 11}, {13, 8, 9, 11, 7, 
+          12}, {19, 1, 13}, {40, 56, 3, 0, 3, 3, 0, 14}, {10, 1, 15}, {16, 15,
+           3, 7, 15}, {40, 56, 3, 0, 5, 3, 0, 16}, {19, 16, 17}, {40, 56, 3, 
+          0, 6, 3, 0, 16}, {13, 8, 16, 18}, {16, 6, 3, 16}, {13, 16, 7, 16}, {
+          16, 18, 16, 18}, {10, 1, 16}, {16, 16, 14, 16}, {10, 0, 19}, {13, 
+          19, 16, 19}, {16, 8, 19, 16}, {13, 1, 4, 15, 19}, {16, 6, 19, 20}, {
+          19, 20, 19}, {13, 16, 19, 16}, {16, 12, 16, 19}, {19, 19, 16}, {13, 
+          18, 16, 18}, {16, 17, 0, 18, 17}, {16, 8, 3, 18}, {13, 13, 3, 16}, {
+          16, 16, 7, 16}, {41, 263, 3, 0, 6, 2, 0, 2, 3, 0, 19}, {19, 19, 
+          20}, {10, 1, 19}, {16, 19, 1, 14, 19}, {41, 263, 3, 0, 3, 2, 0, 2, 
+          3, 0, 21}, {10, 1, 22}, {16, 22, 21, 22}, {19, 22, 21}, {13, 13, 3, 
+          19, 21, 15, 22}, {16, 8, 22, 19}, {13, 20, 19, 20}, {16, 5, 12, 20, 
+          19}, {13, 18, 16, 19, 18}, {16, 5, 18, 16}, {34, 1, 3, 17, 16, 2, 3,
+           0}, {1}}, 
+         Function[{$CellContext`xi, $CellContext`yi, $CellContext`zi, 
+$CellContext`yv}, 
+          
+          Block[{Compile`$28, Compile`$29, Compile`$27, Compile`$35, 
+            Compile`$36, Compile`$43, Compile`$44, Compile`$61, Compile`$45, 
+            Compile`$50}, 
+           
+           Module[{$CellContext`t1, $CellContext`t2}, $CellContext`t1 = 
+             Sqrt[($CellContext`yi - $CellContext`yv)^2 - $CellContext`xi^2 
+(-1 + $CellContext`yv^2)]; $CellContext`t2 = 
+             1/($CellContext`xi^2 + ($CellContext`yi - $CellContext`yv)^2); (
+             Compile`$28 = -$CellContext`yv; 
+             Compile`$29 = $CellContext`yi + Compile`$28; 
+             Compile`$27 = $CellContext`xi^2; Compile`$35 = $CellContext`yi^2; 
+             Compile`$36 = $CellContext`yi $CellContext`yv; 
+             Compile`$43 = -Compile`$36; 
+             Compile`$44 = 
+              Compile`$27 + Compile`$35 + Compile`$43 + $CellContext`t1; 
+             Compile`$61 = -$CellContext`yi; Compile`$45 = $CellContext`yv^2; 
+             Compile`$50 = 
+              2 $CellContext`yv $CellContext`t1; {(-$CellContext`t2^2) 
+$CellContext`xi ((Compile`$27 + Compile`$29^2) (
+                  Compile`$29 $CellContext`yv + $CellContext`t1) - 
+                Compile`$44 (Compile`$27 (-1 + 2 Compile`$45) - 
+                 Compile`$29 ($CellContext`yi + Compile`$28 + 
+                  Compile`$50))), $CellContext`t2 (
+                Compile`$27 $CellContext`yv + (
+                  Compile`$61 + $CellContext`yv) $CellContext`t1 + 
+$CellContext`t2 
+                 Compile`$44 (-Compile`$29^3 + 
+                  Compile`$27 (Compile`$61 + $CellContext`yv + 
+                    2 $CellContext`yi Compile`$45 - 2 $CellContext`yv^3 + 
+                    Compile`$50))), $CellContext`zi})]], Listable], Evaluate],
+        Attributes[Compile`$28] = {Temporary}, 
+       Attributes[Compile`$29] = {Temporary}, 
+       Attributes[Compile`$27] = {Temporary}, 
+       Attributes[Compile`$35] = {Temporary}, 
+       Attributes[Compile`$36] = {Temporary}, 
+       Attributes[Compile`$43] = {Temporary}, 
+       Attributes[Compile`$44] = {Temporary}, 
+       Attributes[Compile`$61] = {Temporary}, 
+       Attributes[Compile`$45] = {Temporary}, 
+       Attributes[Compile`$50] = {Temporary}, 
+       Attributes[PlotRange] = {ReadProtected}}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UndoTrackedVariables:>{Typeset`show$$, Typeset`bookmarkMode$$},
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]
+
+(* Output *)
+TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`dir$$ = 2, $CellContext`offset$$ = 
+    0.508, $CellContext`size$$ = 0.7050000000000001, $CellContext`vwp$$ = {
+    2.565, 0., 0.9405}, $CellContext`what$$ = 4, $CellContext`yv$$ = 
+    16., $CellContext`\[Theta]$$ = 0, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{
+      Hold["parametric surface"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`what$$], 4, ""}, {
+      1 -> "ellipsoid", 2 -> "torus", 3 -> "two tori", 4 -> "Klein bottle"}}, {
+      Hold["\nsize"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`size$$], 0.7050000000000001, ""}, 0.35, 0.9}, {
+      Hold["\nvertical offset"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`offset$$], 0.508, ""}, 0, 0.75}, {
+      Hold["\naxis of rotation"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`dir$$], 2, ""}, {1 -> Row[{
+          Style["x", Italic], " axis"}], 2 -> Row[{
+          Style["z", Italic], " axis"}]}}, {
+      Hold["\nangle of rotation"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Theta]$$], 0, ""}, -Pi, Pi}, {
+      Hold["\nview distance"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`yv$$], 16., ""}, 1, 24}, {
+      Hold["\nviewpoint"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`vwp$$], {2.565, 0., 0.9405}, 
+       ""}, {{2.565, 1.4249999999999998`, 1.2825} -> 
+       "default", {0., 0.065, 2.4375} -> "top", {2.565, 0., 0.0405} -> 
+       "side", {0., 2.0999999999999996`, 1.68} -> "front"}}}, 
+    Typeset`size$$ = {450., {223., 227.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`what$1982$$ = False, $CellContext`size$1983$$ = 
+    0, $CellContext`offset$1984$$ = 0, $CellContext`dir$1985$$ = 
+    False, $CellContext`\[Theta]$1986$$ = 0, $CellContext`yv$1987$$ = 
+    0, $CellContext`vwp$1988$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`dir$$ = 2, $CellContext`offset$$ = 
+        0.508, $CellContext`size$$ = 
+        0.7050000000000001, $CellContext`vwp$$ = {2.565, 0., 
+         0.9405}, $CellContext`what$$ = 4, $CellContext`yv$$ = 
+        16., $CellContext`\[Theta]$$ = 0}, "ControllerVariables" :> {
+        Hold[$CellContext`what$$, $CellContext`what$1982$$, False], 
+        Hold[$CellContext`size$$, $CellContext`size$1983$$, 0], 
+        Hold[$CellContext`offset$$, $CellContext`offset$1984$$, 0], 
+        Hold[$CellContext`dir$$, $CellContext`dir$1985$$, False], 
+        Hold[$CellContext`\[Theta]$$, $CellContext`\[Theta]$1986$$, 0], 
+        Hold[$CellContext`yv$$, $CellContext`yv$1987$$, 0], 
+        Hold[$CellContext`vwp$$, $CellContext`vwp$1988$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Module[{$CellContext`transfoFn$, $CellContext`ellipsoid$, 
+$CellContext`torus1$, $CellContext`torus2$, $CellContext`kleinbottle$, 
+$CellContext`surface$}, $CellContext`transfoFn$ = $CellContext`size$$ Dot[
+             RotationMatrix[$CellContext`\[Theta]$$, 
+              Switch[$CellContext`dir$$, 1, {1, 0, 0}, 2, {0, 0, 1}]], #] + {
+           0, 0, $CellContext`offset$$}& ; $CellContext`ellipsoid$ = 
+         Map[$CellContext`transfoFn$, {{
+            Cos[$CellContext`u] Sin[$CellContext`v], 0.75 Sin[$CellContext`u] 
+             Sin[$CellContext`v], 0.5 
+             Cos[$CellContext`v]}}]; $CellContext`torus1$ = 
+         Map[$CellContext`transfoFn$, {{
+            0.33 Cos[$CellContext`u] (2 + Cos[$CellContext`v]), 0.33 
+             Sin[$CellContext`v], 0.33 (2 + Cos[$CellContext`v]) 
+             Sin[$CellContext`u]}}]; $CellContext`torus2$ = 
+         Map[$CellContext`transfoFn$, {{-0.32 + 
+             0.16 (3 + Cos[$CellContext`v]) Sin[$CellContext`u], 0.16 
+             Cos[$CellContext`u] (3 + Cos[$CellContext`v]), 0.16 
+             Sin[$CellContext`v]}, {
+            0.16 (2 + Cos[$CellContext`u] (3 + Cos[$CellContext`v])), 0.16 
+             Sin[$CellContext`v], 0.16 (3 + Cos[$CellContext`v]) 
+             Sin[$CellContext`u]}}]; $CellContext`kleinbottle$ = 
+         Map[$CellContext`transfoFn$, {{
+            0.25 Cos[$CellContext`u] (3 + 
+              Cos[$CellContext`u/2] Sin[$CellContext`v] - 
+              Sin[$CellContext`u/2] Sin[2 $CellContext`v]), 0.25 
+             Sin[$CellContext`u] (3 + 
+              Cos[$CellContext`u/2] Sin[$CellContext`v] - 
+              Sin[$CellContext`u/2] Sin[2 $CellContext`v]), 
+             0.9 (Sin[$CellContext`u/2] Sin[$CellContext`v] + 
+              Cos[$CellContext`u/2] 
+               Sin[2 $CellContext`v])}}]; $CellContext`surface$ = 
+         Switch[$CellContext`what$$, 1, $CellContext`ellipsoid$, 
+           2, $CellContext`torus1$, 3, $CellContext`torus2$, 
+           4, $CellContext`kleinbottle$]; Show[{
+           
+           ParametricPlot3D[$CellContext`surface$, {$CellContext`u, 0, 2. 
+             Pi}, {$CellContext`v, 0, 2. Pi}, Mesh -> 10, PlotPoints -> 15], 
+           ParametricPlot3D[
+            Map[Apply[$CellContext`anamorphCyl3DCF, 
+              
+              Flatten[{#, $CellContext`yv$$}]]& , $CellContext`surface$], 
+{$CellContext`u, 0, 2. Pi}, {$CellContext`v, 0, 2. Pi}, Mesh -> 10, 
+            PlotPoints -> 25], 
+           Graphics3D[{
+             Opacity[0.35], LightGray, 
+             Cylinder[{{0, 0, -1}, {0, 0, 2}}, 1], 
+             Lighter[Brown, 0.5], 
+             Cylinder[{{0, 0, -1}, {0, 0, -0.99}}, 5]}]}, Axes -> False, 
+          BoxStyle -> Lighter[Gray, 0.35], ViewPoint -> 
+          Dynamic[$CellContext`vwp$$], 
+          PlotRange -> {{-2, 2}, {-1, 3.5}, {-1, 2}}, SphericalRegion -> True,
+           ViewAngle -> 28.5 Degree, ImageSize -> 450]], 
+      "Specifications" :> {
+       "parametric surface", {{$CellContext`what$$, 4, ""}, {
+         1 -> "ellipsoid", 2 -> "torus", 3 -> "two tori", 4 -> 
+          "Klein bottle"}, ControlType -> SetterBar, Appearance -> 
+         "Vertical"}, 
+        "\nsize", {{$CellContext`size$$, 0.7050000000000001, ""}, 0.35, 0.9, 
+         ImageSize -> Tiny, Appearance -> "Labeled"}, 
+        "\nvertical offset", {{$CellContext`offset$$, 0.508, ""}, 0, 0.75, 
+         ImageSize -> Tiny, Appearance -> "Labeled"}, 
+        "\naxis of rotation", {{$CellContext`dir$$, 2, ""}, {1 -> Row[{
+             Style["x", Italic], " axis"}], 2 -> Row[{
+             Style["z", Italic], " axis"}]}}, 
+        "\nangle of rotation", {{$CellContext`\[Theta]$$, 0, ""}, -Pi, Pi, 
+         ImageSize -> Tiny, Appearance -> "Labeled"}, Delimiter, 
+        "\nview distance", {{$CellContext`yv$$, 16., ""}, 1, 24, ImageSize -> 
+         Tiny, Appearance -> "Labeled"}, 
+        "\nviewpoint", {{$CellContext`vwp$$, {2.565, 0., 0.9405}, 
+          ""}, {{2.565, 1.4249999999999998`, 1.2825} -> 
+          "default", {0., 0.065, 2.4375} -> "top", {2.565, 0., 0.0405} -> 
+          "side", {0., 2.0999999999999996`, 1.68} -> "front"}}}, 
+      "Options" :> {
+       ControlPlacement -> Left, TrackedSymbols :> True, 
+        AutorunSequencing -> {5, 1, 7}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{625., {250., 257.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`anamorphCyl3DCF = 
+       CompiledFunction[{10, 10.2, 5592}, {
+          Blank[Real], 
+          Blank[Real], 
+          Blank[Real], 
+          Blank[Real]}, {{3, 0, 0}, {3, 0, 1}, {3, 0, 2}, {3, 0, 3}, {3, 1, 
+         0}}, {{2, {2, 0, 1}}, {-1, {2, 0, 0}}, {3, {2, 0, 2}}}, {0, 3, 23, 0,
+          1}, {{19, 3, 4}, {13, 1, 4, 5}, {40, 56, 3, 0, 5, 3, 0, 4}, {40, 56,
+           3, 0, 0, 3, 0, 5}, {40, 56, 3, 0, 3, 3, 0, 6}, {10, 0, 7}, {13, 7, 
+          6, 7}, {16, 5, 7, 5}, {19, 5, 7}, {13, 4, 7, 4}, {40, 57, 3, 0, 4, 
+          3, 0, 7}, {40, 56, 3, 0, 0, 3, 0, 4}, {19, 3, 5}, {13, 1, 5, 6}, {
+          40, 56, 3, 0, 6, 3, 0, 5}, {13, 4, 5, 4}, {40, 60, 3, 0, 4, 3, 0, 
+          5}, {19, 3, 4}, {13, 1, 4, 6}, {40, 56, 3, 0, 0, 3, 0, 8}, {40, 56, 
+          3, 0, 1, 3, 0, 9}, {16, 1, 3, 10}, {19, 10, 11}, {13, 8, 9, 11, 7, 
+          12}, {19, 1, 13}, {40, 56, 3, 0, 3, 3, 0, 14}, {10, 1, 15}, {16, 15,
+           3, 7, 15}, {40, 56, 3, 0, 5, 3, 0, 16}, {19, 16, 17}, {40, 56, 3, 
+          0, 6, 3, 0, 16}, {13, 8, 16, 18}, {16, 6, 3, 16}, {13, 16, 7, 16}, {
+          16, 18, 16, 18}, {10, 1, 16}, {16, 16, 14, 16}, {10, 0, 19}, {13, 
+          19, 16, 19}, {16, 8, 19, 16}, {13, 1, 4, 15, 19}, {16, 6, 19, 20}, {
+          19, 20, 19}, {13, 16, 19, 16}, {16, 12, 16, 19}, {19, 19, 16}, {13, 
+          18, 16, 18}, {16, 17, 0, 18, 17}, {16, 8, 3, 18}, {13, 13, 3, 16}, {
+          16, 16, 7, 16}, {41, 263, 3, 0, 6, 2, 0, 2, 3, 0, 19}, {19, 19, 
+          20}, {10, 1, 19}, {16, 19, 1, 14, 19}, {41, 263, 3, 0, 3, 2, 0, 2, 
+          3, 0, 21}, {10, 1, 22}, {16, 22, 21, 22}, {19, 22, 21}, {13, 13, 3, 
+          19, 21, 15, 22}, {16, 8, 22, 19}, {13, 20, 19, 20}, {16, 5, 12, 20, 
+          19}, {13, 18, 16, 19, 18}, {16, 5, 18, 16}, {34, 1, 3, 17, 16, 2, 3,
+           0}, {1}}, 
+         Function[{$CellContext`xi, $CellContext`yi, $CellContext`zi, 
+$CellContext`yv}, 
+          
+          Block[{Compile`$28, Compile`$29, Compile`$27, Compile`$35, 
+            Compile`$36, Compile`$43, Compile`$44, Compile`$61, Compile`$45, 
+            Compile`$50}, 
+           
+           Module[{$CellContext`t1, $CellContext`t2}, $CellContext`t1 = 
+             Sqrt[($CellContext`yi - $CellContext`yv)^2 - $CellContext`xi^2 
+(-1 + $CellContext`yv^2)]; $CellContext`t2 = 
+             1/($CellContext`xi^2 + ($CellContext`yi - $CellContext`yv)^2); (
+             Compile`$28 = -$CellContext`yv; 
+             Compile`$29 = $CellContext`yi + Compile`$28; 
+             Compile`$27 = $CellContext`xi^2; Compile`$35 = $CellContext`yi^2; 
+             Compile`$36 = $CellContext`yi $CellContext`yv; 
+             Compile`$43 = -Compile`$36; 
+             Compile`$44 = 
+              Compile`$27 + Compile`$35 + Compile`$43 + $CellContext`t1; 
+             Compile`$61 = -$CellContext`yi; Compile`$45 = $CellContext`yv^2; 
+             Compile`$50 = 
+              2 $CellContext`yv $CellContext`t1; {(-$CellContext`t2^2) 
+$CellContext`xi ((Compile`$27 + Compile`$29^2) (
+                  Compile`$29 $CellContext`yv + $CellContext`t1) - 
+                Compile`$44 (Compile`$27 (-1 + 2 Compile`$45) - 
+                 Compile`$29 ($CellContext`yi + Compile`$28 + 
+                  Compile`$50))), $CellContext`t2 (
+                Compile`$27 $CellContext`yv + (
+                  Compile`$61 + $CellContext`yv) $CellContext`t1 + 
+$CellContext`t2 
+                 Compile`$44 (-Compile`$29^3 + 
+                  Compile`$27 (Compile`$61 + $CellContext`yv + 
+                    2 $CellContext`yi Compile`$45 - 2 $CellContext`yv^3 + 
+                    Compile`$50))), $CellContext`zi})]], Listable], Evaluate],
+        Attributes[Compile`$28] = {Temporary}, 
+       Attributes[Compile`$29] = {Temporary}, 
+       Attributes[Compile`$27] = {Temporary}, 
+       Attributes[Compile`$35] = {Temporary}, 
+       Attributes[Compile`$36] = {Temporary}, 
+       Attributes[Compile`$43] = {Temporary}, 
+       Attributes[Compile`$44] = {Temporary}, 
+       Attributes[Compile`$61] = {Temporary}, 
+       Attributes[Compile`$45] = {Temporary}, 
+       Attributes[Compile`$50] = {Temporary}, 
+       Attributes[PlotRange] = {ReadProtected}}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UndoTrackedVariables:>{Typeset`show$$, Typeset`bookmarkMode$$},
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]
+
+(* ? *)
+TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`dir$$ = 2, $CellContext`offset$$ = 
+    0.274, $CellContext`size$$ = 
+    0.807, $CellContext`vwp$$ = {-0.28443153174161434`, 1.5833619096086606`, 
+    2.1551017996724737`}, $CellContext`what$$ = 1, $CellContext`yv$$ = 
+    16., $CellContext`\[Theta]$$ = 0, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{
+      Hold["parametric surface"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`what$$], 1, ""}, {
+      1 -> "ellipsoid", 2 -> "torus", 3 -> "two tori", 4 -> "Klein bottle"}}, {
+      Hold["\nsize"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`size$$], 0.807, ""}, 0.35, 0.9}, {
+      Hold["\nvertical offset"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`offset$$], 0.274, ""}, 0, 0.75}, {
+      Hold["\naxis of rotation"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`dir$$], 2, ""}, {1 -> Row[{
+          Style["x", Italic], " axis"}], 2 -> Row[{
+          Style["z", Italic], " axis"}]}}, {
+      Hold["\nangle of rotation"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Theta]$$], 0, ""}, -Pi, Pi}, {
+      Hold["\nview distance"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`yv$$], 16., ""}, 1, 24}, {
+      Hold["\nviewpoint"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`vwp$$], {-0.28443153174161434`, 1.5833619096086606`, 
+       2.1551017996724737`}, ""}, {{2.565, 1.4249999999999998`, 1.2825} -> 
+       "default", {0., 0.065, 2.4375} -> "top", {2.565, 0., 0.0405} -> 
+       "side", {0., 2.0999999999999996`, 1.68} -> "front"}}}, 
+    Typeset`size$$ = {450., {223., 227.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`what$2077$$ = False, $CellContext`size$2078$$ = 
+    0, $CellContext`offset$2079$$ = 0, $CellContext`dir$2080$$ = 
+    False, $CellContext`\[Theta]$2081$$ = 0, $CellContext`yv$2082$$ = 
+    0, $CellContext`vwp$2083$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`dir$$ = 2, $CellContext`offset$$ = 
+        0.274, $CellContext`�ize%$ = 
+        �.807, CellContext`vw0$$ = {-0�2845;1521741614s4`, 
+ (�  0  "1.583361096086607`, 2.155101792724737pu, $CellContext`what$$ - 
+        1, $CellContex|`9t$$ = 16., $KellConteht`\STheta]!d = 0}, 
+      "ControllerVaria�les" �> {
+       "Hodd_$CellSontux\ what$$,"$Cd,lConpext`what$207w$$, False] 
+!       Hohd[$CellContext`siz%$ , $Cal�Context`soze$207�$$,(2], 
+        HOld[$CellCondext`offset$$,!CellContex4`offsed$2079$$, 0], 
+        Jold[$CellContexp`dir$, $CellCnntex�`diZ$2080$$, False], �
+        Hold[$CellCon�ext`\[Theta]$&, (CelmContext`\Z\heta\$2081$$, 0], 
+�  (    Hol�[$CellContaxt`yv$$( $CellContext`yv�2082$$,0]. 
+" "     Lold[$cellContex�bvp$$, $CellConTepT`vwp$08#$4, Dalse]}, 
+0     "OthebVcriabnes" :< {
+�  !  `Types%t`show$$, Types�d`Book�abiLisv$$, Typeset`bmokmarkMode�$, 
+�    � !Typeset`animqtOp$4, Typeset`anamvar%$, Xypeset`nqme$$, 
+        Ty`eqet`spacs$$,(Typeset`saze$$, Typeset`updatd$$, Typeset�ioitDone$$,
+    " "  Typeset`skipinitDonE$$}, "Body" :> 
+      Module[{$CellContext`transfoFn$, $CellContext`ellipsoid$, 
+$CellContext`torus1$, $CellContext`torus2$, $CellContext`kleinbottle$, 
+$CellContext`surface$}, $CellContext`transfoFn$ = $CellContext`size$$ Dot[
+             RotationMatrix[$CellContext`\[Theta]$$, 
+              Switch[$CellContext`dir$$, 1, {1, 0, 0}, 2, {0, 0, 1}]], #] + {
+           0, 0, $CellContext`offset$$}& ; $CellContext`ellipsoid$ = 
+         Map[$CellContext`transfoFn$, {{
+            Cos[$CellContext`u] Sin[$CellContext`v], 0.75 Sin[$CellContext`u] 
+             Sin[$CellContext`v], 0.5 
+             Cos[$CellContext`v]}}]; $CellContext`torus1$ = 
+         Map[$CellContext`transfoFn$, {{
+            0.33 Cos[$CellContext`u] (2 + Cos[$CellContext`v]), 0.33 
+             Sin[$CellContext`v], 0.33 (2 + Cos[$CellContext`v]) 
+             Sin[$CellContext`u]}}]; $CellContext`torus2$ = 
+         Map[$CellContext`transfoFn$, {{-0.32 + 
+             0.16 (3 + Cos[$CellContext`v]) Sin[$CellContext`u], 0.16 
+             Cos[$CellContext`u] (3 + Cos[$CellContext`v]), 0.16 
+             Sin[$CellContext`v]}, {
+            0.16 (2 + Cos[$CellContext`u] (3 + Cos[$CellContext`v])), 0.16 
+             Sin[$CellContext`v], 0.16 (3 + Cos[$CellContext`v]) 
+             Sin[$CellContext`u]}}]; $CellContext`kleinbottle$ = 
+         Map[$CellContext`transfoFn$, {{
+            0.25 Cos[$CellContext`u] (3 + 
+              Cos[$CellContext`u/2] Sin[$CellContext`v] - 
+              Sin[$CellContext`u/2] Sin[2 $CellContext`v]), 0.25 
+             Sin[$CellContext`u] (3 + 
+              Cos[$CellContext`u/2] Sin[$CellContext`v] - 
+              Sin[$CellContext`u/2] Sin[2 $CellContext`v]), 
+             0.9 (Sin[$CellContext`u/2] Sin[$CellContext`v] + 
+              Cos[$CellContext`u/2] 
+               Sin[2 $CellContext`v])}}]; $CellContext`surface$ = 
+         Switch[$CellContext`what$$, 1, $CellContext`ellipsoid$, 
+           2, $CellContext`torus1$, 3, $CellContext`torus2$, 
+           4, $CellContext`kleinbottle$]; Show[{
+           
+           ParametricPlot3D[$CellContext`surface$, {$CellContext`u, 0, 2. 
+             Pi}, {$CellContext`v, 0, 2. Pi}, Mesh -> 10, PlotPoints -> 15], 
+           ParametricPlot3D[
+            Map[Apply[$CellContext`anamorphCyl3DCF, 
+              
+              Flatten[{#, $CellContext`yv$$}]]& , $CellContext`surface$], 
+{$CellContext`u, 0, 2. Pi}, {$CellContext`v, 0, 2. Pi}, Mesh -> 10, 
+            PlotPoints -> 25], 
+           Graphics3D[{
+             Opacity[0.35], LightGray, 
+             Cylinder[{{0, 0, -1}, {0, 0, 2}}, 1], 
+             Lighter[Brown, 0.5], 
+             Cylinder[{{0, 0, -1}, {0, 0, -0.99}}, 5]}]}, Axes -> False, 
+          BoxStyle -> Lighter[Gray, 0.35], ViewPoint -> 
+          Dynamic[$CellContext`vwp$$], 
+          PlotRange -> {{-2, 2}, {-1, 3.5}, {-1, 2}}, SphericalRegion -> True,
+           ViewAngle -> 28.5 Degree, ImageSize -> 450]], 
+      "Specifications" :> {
+       "parametric surface", {{$CellContext`what$$, 1, ""}, {
+         1 -> "ellipsoid", 2 -> "torus", 3 -> "two tori", 4 -> 
+          "Klein bottle"}, ControlType -> SetterBar, Appearance -> 
+         "Vertical"}, 
+        "\nsize", {{$CellContext`size$$, 0.807, ""}, 0.35, 0.9, ImageSize -> 
+         Tiny, Appearance -> "Labeled"}, 
+        "\nvertical offset", {{$CellContext`offset$$, 0.274, ""}, 0, 0.75, 
+         ImageSize -> Tiny, Appearance -> "Labeled"}, 
+        "\naxis of rotation", {{$CellContext`dir$$, 2, ""}, {1 -> Row[{
+             Style["x", Italic], " axis"}], 2 -> Row[{
+             Style["z", Italic], " axis"}]}}, 
+        "\nangle of rotation", {{$CellContext`\[Theta]$$, 0, ""}, -Pi, Pi, 
+         ImageSize -> Tiny, Appearance -> "Labeled"}, Delimiter, 
+        "\nview distance", {{$CellContext`yv$$, 16., ""}, 1, 24, ImageSize -> 
+         Tiny, Appearance -> "Labeled"}, 
+        "\nviewpoint", {{$CellContext`vwp$$, {-0.28443153174161434`, 
+          1.5833619096086606`, 2.1551017996724737`}, 
+          ""}, {{2.565, 1.4249999999999998`, 1.2825} -> 
+          "default", {0., 0.065, 2.4375} -> "top", {2.565, 0., 0.0405} -> 
+          "side", {0., 2.0999999999999996`, 1.68} -> "front"}}}, 
+      "Options" :> {
+       ControlPlacement -> Left, TrackedSymbols :> True, 
+        AutorunSequencing -> {5, 1, 7}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{625., {250., 257.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`anamorphCyl3DCF = 
+       CompiledFunction[{10, 10.2, 5592}, {
+          Blank[Real], 
+          Blank[Real], 
+          Blank[Real], 
+          Blank[Real]}, {{3, 0, 0}, {3, 0, 1}, {3, 0, 2}, {3, 0, 3}, {3, 1, 
+         0}}, {{2, {2, 0, 1}}, {-1, {2, 0, 0}}, {3, {2, 0, 2}}}, {0, 3, 23, 0,
+          1}, {{19, 3, 4}, {13, 1, 4, 5}, {40, 56, 3, 0, 5, 3, 0, 4}, {40, 56,
+           3, 0, 0, 3, 0, 5}, {40, 56, 3, 0, 3, 3, 0, 6}, {10, 0, 7}, {13, 7, 
+          6, 7}, {16, 5, 7, 5}, {19, 5, 7}, {13, 4, 7, 4}, {40, 57, 3, 0, 4, 
+          3, 0, 7}, {40, 56, 3, 0, 0, 3, 0, 4}, {19, 3, 5}, {13, 1, 5, 6}, {
+          40, 56, 3, 0, 6, 3, 0, 5}, {13, 4, 5, 4}, {40, 60, 3, 0, 4, 3, 0, 
+          5}, {19, 3, 4}, {13, 1, 4, 6}, {40, 56, 3, 0, 0, 3, 0, 8}, {40, 56, 
+          3, 0, 1, 3, 0, 9}, {16, 1, 3, 10}, {19, 10, 11}, {13, 8, 9, 11, 7, 
+          12}, {19, 1, 13}, {40, 56, 3, 0, 3, 3, 0, 14}, {10, 1, 15}, {16, 15,
+           3, 7, 15}, {40, 56, 3, 0, 5, 3, 0, 16}, {19, 16, 17}, {40, 56, 3, 
+          0, 6, 3, 0, 16}, {13, 8, 16, 18}, {16, 6, 3, 16}, {13, 16, 7, 16}, {
+          16, 18, 16, 18}, {10, 1, 16}, {16, 16, 14, 16}, {10, 0, 19}, {13, 
+          19, 16, 19}, {16, 8, 19, 16}, {13, 1, 4, 15, 19}, {16, 6, 19, 20}, {
+          19, 20, 19}, {13, 16, 19, 16}, {16, 12, 16, 19}, {19, 19, 16}, {13, 
+          18, 16, 18}, {16, 17, 0, 18, 17}, {16, 8, 3, 18}, {13, 13, 3, 16}, {
+          16, 16, 7, 16}, {41, 263, 3, 0, 6, 2, 0, 2, 3, 0, 19}, {19, 19, 
+          20}, {10, 1, 19}, {16, 19, 1, 14, 19}, {41, 263, 3, 0, 3, 2, 0, 2, 
+          3, 0, 21}, {10, 1, 22}, {16, 22, 21, 22}, {19, 22, 21}, {13, 13, 3, 
+          19, 21, 15, 22}, {16, 8, 22, 19}, {13, 20, 19, 20}, {16, 5, 12, 20, 
+          19}, {13, 18, 16, 19, 18}, {16, 5, 18, 16}, {34, 1, 3, 17, 16, 2, 3,
+           0}, {1}}, 
+         Function[{$CellContext`xi, $CellContext`yi, $CellContext`zi, 
+$CellContext`yv}, 
+          
+          Block[{Compile`$28, Compile`$29, Compile`$27, Compile`$35, 
+            Compile`$36, Compile`$43, Compile`$44, Compile`$61, Compile`$45, 
+            Compile`$50}, 
+           
+           Module[{$CellContext`t1, $CellContext`t2}, $CellContext`t1 = 
+             Sqrt[($CellContext`yi - $CellContext`yv)^2 - $CellContext`xi^2 
+(-1 + $CellContext`yv^2)]; $CellContext`t2 = 
+             1/($CellContext`xi^2 + ($CellContext`yi - $CellContext`yv)^2); (
+             Compile`$28 = -$CellContext`yv; 
+             Compile`$29 = $CellContext`yi + Compile`$28; 
+             Compile`$27 = $CellContext`xi^2; Compile`$35 = $CellContext`yi^2; 
+             Compile`$36 = $CellContext`yi $CellContext`yv; 
+             Compile`$43 = -Compile`$36; 
+             Compile`$44 = 
+              Compile`$27 + Compile`$35 + Compile`$43 + $CellContext`t1; 
+             Compile`$61 = -$CellContext`yi; Compile`$45 = $CellContext`yv^2; 
+             Compile`$50 = 
+              2 $CellContext`yv $CellContext`t1; {(-$CellContext`t2^2) 
+$CellContext`xi ((Compile`$27 + Compile`$29^2) (
+                  Compile`$29 $CellContext`yv + $CellContext`t1) - 
+                Compile`$44 (Compile`$27 (-1 + 2 Compile`$45) - 
+                 Compile`$29 ($CellContext`yi + Compile`$28 + 
+                  Compile`$50))), $CellContext`t2 (
+                Compile`$27 $CellContext`yv + (
+                  Compile`$61 + $CellContext`yv) $CellContext`t1 + 
+$CellContext`t2 
+                 Compile`$44 (-Compile`$29^3 + 
+                  Compile`$27 (Compile`$61 + $CellContext`yv + 
+                    2 $CellContext`yi Compile`$45 - 2 $CellContext`yv^3 + 
+                    Compile`$50))), $CellContext`zi})]], Listable], Evaluate],
+        Attributes[Compile`$28] = {Temporary}, 
+       Attributes[Compile`$29] = {Temporary}, 
+       Attributes[Compile`$27] = {Temporary}, 
+       Attributes[Compile`$35] = {Temporary}, 
+       Attributes[Compile`$36] = {Temporary}, 
+       Attributes[Compile`$43] = {Temporary}, 
+       Attributes[Compile`$44] = {Temporary}, 
+       Attributes[Compile`$61] = {Temporary}, 
+       Attributes[Compile`$45] = {Temporary}, 
+       Attributes[Compile`$50] = {Temporary}, 
+       Attributes[PlotRange] = {ReadProtected}}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UndoTrackedVariables:>{Typeset`show$$, Typeset`bookmarkMode$$},
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ ],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`dir$$ = 2, $CellContext`offset$$ = 
+    0.508, $CellContext`size$$ = 
+    0.9, $CellContext`vwp$$ = {-6.93889390390723*^-18, 0.06500000000000002, 
+    2.4375}, $CellContext`what$$ = 2, $CellContext`yv$$ = 
+    16., $CellContext`\[Theta]$$ = 0, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{
+      Hold["parametric surface"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`what$$], 2, ""}, {
+      1 -> "ellipsoid", 2 -> "torus", 3 -> "two tori", 4 -> "Klein bottle"}}, {
+      Hold["\nsize"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`size$$], 0.9, ""}, 0.35, 0.9}, {
+      Hold["\nvertical offset"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`offset$$], 0.508, ""}, 0, 0.75}, {
+      Hold["\naxis of rotation"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`dir$$], 2, ""}, {1 -> Row[{
+          Style["x", Italic], " axis"}], 2 -> Row[{
+          Style["z", Italic], " axis"}]}}, {
+      Hold["\nangle of rotation"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Theta]$$], 0, ""}, -Pi, Pi}, {
+      Hold["\nview distance"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`yv$$], 16., ""}, 1, 24}, {
+      Hold["\nviewpoint"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`vwp$$], {-6.93889390390723*^-18, 0.06500000000000002,
+        2.4375}, ""}, {{2.565, 1.4249999999999998`, 1.2825} -> 
+       "default", {0., 0.065, 2.4375} -> "top", {2.565, 0., 0.0405} -> 
+       "side", {0., 2.0999999999999996`, 1.68} -> "front"}}}, 
+    Typeset`size$$ = {450., {223., 227.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`what$2172$$ = False, $CellContext`size$2173$$ = 
+    0, $CellContext`offset$2174$$ = 0, $CellContext`dir$2175$$ = 
+    False, $CellContext`\[Theta]$2176$$ = 0, $CellContext`yv$2177$$ = 
+    0, $CellContext`vwp$2178$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`dir$$ = 2, $CellContext`offset$$ = 
+        0.508, $CellContext`size$$ = 
+        0.9, $CellContext`vwp$$ = {-6.93889390390723*^-18, 
+         0.06500000000000002, 2.4375}, $CellContext`what$$ = 
+        2, $CellContext`yv$$ = 16., $CellContext`\[Theta]$$ = 0}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`what$$, $CellContext`what$2172$$, False], 
+        Hold[$CellContext`size$$, $CellContext`size$2173$$, 0], 
+        Hold[$CellContext`offset$$, $CellContext`offset$2174$$, 0], 
+        Hold[$CellContext`dir$$, $CellContext`dir$2175$$, False], 
+        Hold[$CellContext`\[Theta]$$, $CellContext`\[Theta]$2176$$, 0], 
+        Hold[$CellContext`yv$$, $CellContext`yv$2177$$, 0], 
+        Hold[$CellContext`vwp$$, $CellContext`vwp$2178$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Module[{$CellContext`transfoFn$, $CellContext`ellipsoid$, 
+$CellContext`torus1$, $CellContext`torus2$, $CellContext`kleinbottle$, 
+$CellContext`surface$}, $CellContext`transfoFn$ = $CellContext`size$$ Dot[
+             RotationMatrix[$CellContext`\[Theta]$$, 
+              Switch[$CellContext`dir$$, 1, {1, 0, 0}, 2, {0, 0, 1}]], #] + {
+           0, 0, $CellContext`offset$$}& ; $CellContext`ellipsoid$ = 
+         Map[$CellContext`transfoFn$, {{
+            Cos[$CellContext`u] Sin[$CellContext`v], 0.75 Sin[$CellContext`u] 
+             Sin[$CellContext`v], 0.5 
+             Cos[$CellContext`v]}}]; $CellContext`torus1$ = 
+         Map[$CellContext`transfoFn$, {{
+            0.33 Cos[$CellContext`u] (2 + Cos[$CellContext`v]), 0.33 
+             Sin[$CellContext`v], 0.33 (2 + Cos[$CellContext`v]) 
+             Sin[$CellContext`u]}}]; $CellContext`torus2$ = 
+         Map[$CellContext`transfoFn$, {{-0.32 + 
+             0.16 (3 + Cos[$CellContext`v]) Sin[$CellContext`u], 0.16 
+             Cos[$CellContext`u] (3 + Cos[$CellContext`v]), 0.16 
+             Sin[$CellContext`v]}, {
+            0.16 (2 + Cos[$CellContext`u] (3 + Cos[$CellContext`v])), 0.16 
+             Sin[$CellContext`v], 0.16 (3 + Cos[$CellContext`v]) 
+             Sin[$CellContext`u]}}]; $CellContext`kleinbottle$ = 
+         Map[$CellContext`transfoFn$, {{
+            0.25 Cos[$CellContext`u] (3 + 
+              Cos[$CellContext`u/2] Sin[$CellContext`v] - 
+              Sin[$CellContext`u/2] Sin[2 $CellContext`v]), 0.25 
+             Sin[$CellContext`u] (3 + 
+              Cos[$CellContext`u/2] Sin[$CellContext`v] - 
+              Sin[$CellContext`u/2] Sin[2 $CellContext`v]), 
+             0.9 (Sin[$CellContext`u/2] Sin[$CellContext`v] + 
+              Cos[$CellContext`u/2] 
+               Sin[2 $CellContext`v])}}]; $CellContext`surface$ = 
+         Switch[$CellContext`what$$, 1, $CellContext`ellipsoid$, 
+           2, $CellContext`torus1$, 3, $CellContext`torus2$, 
+           4, $CellContext`kleinbottle$]; Show[{
+           
+           ParametricPlot3D[$CellContext`surface$, {$CellContext`u, 0, 2. 
+             Pi}, {$CellContext`v, 0, 2. Pi}, Mesh -> 10, PlotPoints -> 15], 
+           ParametricPlot3D[
+            Map[Apply[$CellContext`anamorphCyl3DCF, 
+              
+              Flatten[{#, $CellContext`yv$$}]]& , $CellContext`surface$], 
+{$CellContext`u, 0, 2. Pi}, {$CellContext`v, 0, 2. Pi}, Mesh -> 10, 
+            PlotPoints -> 25], 
+           Graphics3D[{
+             Opacity[0.35], LightGray, 
+             Cylinder[{{0, 0, -1}, {0, 0, 2}}, 1], 
+             Lighter[Brown, 0.5], 
+             Cylinder[{{0, 0, -1}, {0, 0, -0.99}}, 5]}]}, Axes -> False, 
+          BoxStyle -> Lighter[Gray, 0.35], ViewPoint -> 
+          Dynamic[$CellContext`vwp$$], 
+          PlotRange -> {{-2, 2}, {-1, 3.5}, {-1, 2}}, SphericalRegion -> True,
+           ViewAngle -> 28.5 Degree, ImageSize -> 450]], 
+      "Specifications" :> {
+       "parametric surface", {{$CellContext`what$$, 2, ""}, {
+         1 -> "ellipsoid", 2 -> "torus", 3 -> "two tori", 4 -> 
+          "Klein bottle"}, ControlType -> SetterBar, Appearance -> 
+         "Vertical"}, 
+        "\nsize", {{$CellContext`size$$, 0.9, ""}, 0.35, 0.9, ImageSize -> 
+         Tiny, Appearance -> "Labeled"}, 
+        "\nvertical offset", {{$CellContext`offset$$, 0.508, ""}, 0, 0.75, 
+         ImageSize -> Tiny, Appearance -> "Labeled"}, 
+        "\naxis of rotation", {{$CellContext`dir$$, 2, ""}, {1 -> Row[{
+             Style["x", Italic], " axis"}], 2 -> Row[{
+             Style["z", Italic], " axis"}]}}, 
+        "\nangle of rotation", {{$CellContext`\[Theta]$$, 0, ""}, -Pi, Pi, 
+         ImageSize -> Tiny, Appearance -> "Labeled"}, Delimiter, 
+        "\nview distance", {{$CellContext`yv$$, 16., ""}, 1, 24, ImageSize -> 
+         Tiny, Appearance -> "Labeled"}, 
+        "\nviewpoint", {{$CellContext`vwp$$, {-6.93889390390723*^-18, 
+          0.06500000000000002, 2.4375}, 
+          ""}, {{2.565, 1.4249999999999998`, 1.2825} -> 
+          "default", {0., 0.065, 2.4375} -> "top", {2.565, 0., 0.0405} -> 
+          "side", {0., 2.0999999999999996`, 1.68} -> "front"}}}, 
+      "Options" :> {
+       ControlPlacement -> Left, TrackedSymbols :> True, 
+        AutorunSequencing -> {5, 1, 7}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{625., {250., 257.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`anamorphCyl3DCF = 
+       CompiledFunction[{10, 10.2, 5592}, {
+          Blank[Real], 
+          Blank[Real], 
+          Blank[Real], 
+          Blank[Real]}, {{3, 0, 0}, {3, 0, 1}, {3, 0, 2}, {3, 0, 3}, {3, 1, 
+         0}}, {{2, {2, 0, 1}}, {-1, {2, 0, 0}}, {3, {2, 0, 2}}}, {0, 3, 23, 0,
+          1}, {{19, 3, 4}, {13, 1, 4, 5}, {40, 56, 3, 0, 5, 3, 0, 4}, {40, 56,
+           3, 0, 0, 3, 0, 5}, {40, 56, 3, 0, 3, 3, 0, 6}, {10, 0, 7}, {13, 7, 
+          6, 7}, {16, 5, 7, 5}, {19, 5, 7}, {13, 4, 7, 4}, {40, 57, 3, 0, 4, 
+          3, 0, 7}, {40, 56, 3, 0, 0, 3, 0, 4}, {19, 3, 5}, {13, 1, 5, 6}, {
+          40, 56, 3, 0, 6, 3, 0, 5}, {13, 4, 5, 4}, {40, 60, 3, 0, 4, 3, 0, 
+          5}, {19, 3, 4}, {13, 1, 4, 6}, {40, 56, 3, 0, 0, 3, 0, 8}, {40, 56, 
+          3, 0, 1, 3, 0, 9}, {16, 1, 3, 10}, {19, 10, 11}, {13, 8, 9, 11, 7, 
+          12}, {19, 1, 13}, {40, 56, 3, 0, 3, 3, 0, 14}, {10, 1, 15}, {16, 15,
+           3, 7, 15}, {40, 56, 3, 0, 5, 3, 0, 16}, {19, 16, 17}, {40, 56, 3, 
+          0, 6, 3, 0, 16}, {13, 8, 16, 18}, {16, 6, 3, 16}, {13, 16, 7, 16}, {
+          16, 18, 16, 18}, {10, 1, 16}, {16, 16, 14, 16}, {10, 0, 19}, {13, 
+          19, 16, 19}, {16, 8, 19, 16}, {13, 1, 4, 15, 19}, {16, 6, 19, 20}, {
+          19, 20, 19}, {13, 16, 19, 16}, {16, 12, 16, 19}, {19, 19, 16}, {13, 
+          18, 16, 18}, {16, 17, 0, 18, 17}, {16, 8, 3, 18}, {13, 13, 3, 16}, {
+          16, 16, 7, 16}, {41, 263, 3, 0, 6, 2, 0, 2, 3, 0, 19}, {19, 19, 
+          20}, {10, 1, 19}, {16, 19, 1, 14, 19}, {41, 263, 3, 0, 3, 2, 0, 2, 
+          3, 0, 21}, {10, 1, 22}, {16, 22, 21, 22}, {19, 22, 21}, {13, 13, 3, 
+          19, 21, 15, 22}, {16, 8, 22, 19}, {13, 20, 19, 20}, {16, 5, 12, 20, 
+          19}, {13, 18, 16, 19, 18}, {16, 5, 18, 16}, {34, 1, 3, 17, 16, 2, 3,
+           0}, {1}}, 
+         Function[{$CellContext`xi, $CellContext`yi, $CellContext`zi, 
+$CellContext`yv}, 
+          
+          Block[{Compile`$28, Compile`$29, Compile`$27, Compile`$35, 
+            Compile`$36, Compile`$43, Compile`$44, Compile`$61, Compile`$45, 
+            Compile`$50}, 
+           
+           Module[{$CellContext`t1, $CellContext`t2}, $CellContext`t1 = 
+             Sqrt[($CellContext`yi - $CellContext`yv)^2 - $CellContext`xi^2 
+(-1 + $CellContext`yv^2)]; $CellContext`t2 = 
+             1/($CellContext`xi^2 + ($CellContext`yi - $CellContext`yv)^2); (
+             Compile`$28 = -$CellContext`yv; 
+             Compile`$29 = $CellContext`yi + Compile`$28; 
+             Compile`$27 = $CellContext`xi^2; Compile`$35 = $CellContext`yi^2; 
+             Compile`$36 = $CellContext`yi $CellContext`yv; 
+             Compile`$43 = -Compile`$36; 
+             Compile`$44 = 
+              Compile`$27 + Compile`$35 + Compile`$43 + $CellContext`t1; 
+             Compile`$61 = -$CellContext`yi; Compile`$45 = $CellContext`yv^2; 
+             Compile`$50 = 
+              2 $CellContext`yv $CellContext`t1; {(-$CellContext`t2^2) 
+$CellContext`xi ((Compile`$27 + Compile`$29^2) (
+                  Compile`$29 $CellContext`yv + $CellContext`t1) - 
+                Compile`$44 (Compile`$27 (-1 + 2 Compile`$45) - 
+                 Compile`$29 ($CellContext`yi + Compile`$28 + 
+                  Compile`$50))), $CellContext`t2 (
+                Compile`$27 $CellContext`yv + (
+                  Compile`$61 + $CellContext`yv) $CellContext`t1 + 
+$CellContext`t2 
+                 Compile`$44 (-Compile`$29^3 + 
+                  Compile`$27 (Compile`$61 + $CellContext`yv + 
+                    2 $CellContext`yi Compile`$45 - 2 $CellContext`yv^3 + 
+                    Compile`$50))), $CellContext`zi})]], Listable], Evaluate],
+        Attributes[Compile`$28] = {Temporary}, 
+       Attributes[Compile`$29] = {Temporary}, 
+       Attributes[Compile`$27] = {Temporary}, 
+       Attributes[Compile`$35] = {Temporary}, 
+       Attributes[Compile`$36] = {Temporary}, 
+       Attributes[Compile`$43] = {Temporary}, 
+       Attributes[Compile`$44] = {Temporary}, 
+       Attributes[Compile`$61] = {Temporary}, 
+       Attributes[Compile`$45] = {Temporary}, 
+       Attributes[Compile`$50] = {Temporary}, 
+       Attributes[PlotRange] = {ReadProtected}}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UndoTrackedVariables:>{Typeset`show$$, Typeset`bookmarkMode$$},
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ ]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "DetailsSection",
+ $CellContext`ExpressionUUID -> "e2c415d7-7a96-4e52-a3b6-92eaf4006f7d",
+ ExpressionUUID -> "1cb33b84-0e39-44ca-9cd4-7c24fdf2974c"],
+
+Cell[TextData[{
+ "In this Demonstration, the mirror is a circular right cylinder with radius ",
+ Cell[BoxData[
+  FormBox["1", TraditionalForm]], "InlineMath",
+  $CellContext`ExpressionUUID -> "39d9d8a3-a089-4de3-a19b-ba05b5518cf4",
+  ExpressionUUID -> "890f72ab-1526-41b5-85ee-ae0f22eda860"],
+ " parallel to the ",
+ Cell[BoxData[
+  FormBox["z", TraditionalForm]], "InlineMath",
+  ExpressionUUID -> "7138abf7-b18b-4830-b649-451d1f45d5de"],
+ " axis. The viewer's eye is at ",
+ Cell[BoxData[
+  FormBox["V", TraditionalForm]], "InlineMath",
+  $CellContext`ExpressionUUID -> "1cff638c-8459-4822-851f-843a5738fdaf",
+  ExpressionUUID -> "bfe3bbc8-86d9-4081-a36c-5e1b3f7031e5"],
+ " at a distance ",
+ Cell[BoxData[
+  FormBox[
+   SubscriptBox["y", "v"], TraditionalForm]], "InlineMath",
+  ExpressionUUID -> "22ce84bb-6ab4-4a19-a846-ed853bac3a5a"],
+ " and a height ",
+ Cell[BoxData[
+  FormBox[
+   SubscriptBox["z", "v"], TraditionalForm]], "InlineMath",
+  ExpressionUUID -> "26769092-e79f-400a-94dc-f1f4f4c92b37"],
+ ". "
+}], "DetailNotes",
+ , {
+   3.703821580783415*^9, 3.7038216754697027`*^9}, {3.705724816970799*^9, 
+   3.70572490671891*^9}, 3.705750098590623*^9, {3.7069597395758867`*^9, 
+   3.706959847599609*^9}, {3.706959884889885*^9, 3.706959888626506*^9}},
+ ,
+ $CellContext`ExpressionUUID -> "4f3b3ff8-5467-4e74-8e60-37386f023c17",
+ ExpressionUUID -> "a90b690e-7b92-47ed-b4c9-03a8e722d843"],
+
+Cell[TextData[{
+ "A point of the object is reflected by the mirror toward the observer's eye. 
+The light path forms equal angles with the normal vector ",
+ Cell[BoxData[
+  FormBox["n", TraditionalForm]], "InlineMath",
+  ExpressionUUID -> "f57ffeb1-0421-41b7-839a-5a4b355d7815"],
+ ", perpendicular to the cylinder at ",
+ Cell[BoxData[
+  FormBox["Q", TraditionalForm]], "InlineMath",
+  $CellContext`ExpressionUUID -> "4011d27f-5a29-4075-b137-1a2662003462",
+  ExpressionUUID -> "80729806-2d12-49ad-92f2-f7f4662a14eb"],
+ ", the intersection with the cylinder of the view line between the viewpoint 
+",
+ Cell[BoxData[
+  FormBox["V", TraditionalForm]], "InlineMath",
+  $CellContext`ExpressionUUID -> "ea4a8b29-6638-406b-9921-7e77d7584128",
+  ExpressionUUID -> "9005e8c5-3508-47fb-8956-8bdab76e17a2"],
+ " and the image point ",
+ Cell[BoxData[
+  FormBox["\[ScriptCapitalI]", TraditionalForm]], "InlineMath",
+  ExpressionUUID -> "4f4b5ded-83a2-45a5-9c57-82370dc74abe"],
+ "."
+}], "DetailNotes",
+ , {
+   3.702957016241563*^9, 3.702957021979463*^9}, {3.702957075639041*^9, 
+   3.702957134521022*^9}, {3.70295886883899*^9, 3.7029588688391123`*^9}, {
+   3.7029590225458508`*^9, 3.702959023028919*^9}, {3.7029590802119102`*^9, 
+   3.7029590916525507`*^9}, {3.7038216841858253`*^9, 3.703821685928575*^9}, {
+   3.705724923702115*^9, 3.7057249348388*^9}, {3.7069599099891367`*^9, 
+   3.706959939262425*^9}, 3.706960383134234*^9, {3.707062388926024*^9, 
+   3.707062407881315*^9}, {3.707236203908139*^9, 3.7072362055771112`*^9}, {
+   3.70723675616637*^9, 3.7072367566331377`*^9}},
+ ,
+ $CellContext`ExpressionUUID -> "59133a9d-2886-4b34-9d8f-576beed4a9e9",
+ ExpressionUUID -> "a32e15a5-6134-4b3b-906a-6729dc5f19b4"],
+
+Cell[TextData[{
+ "The viewer perceives the anamorphic point ",
+ Cell[BoxData[
+  FormBox["R", TraditionalForm]], "InlineMath",
+  $CellContext`ExpressionUUID -> "da3b832a-e95a-4374-8c0e-2e8041962d6f",
+  ExpressionUUID -> "79ede951-60f9-449a-812e-49be3eba991e"],
+ " as the point ",
+ Cell[BoxData[
+  FormBox["\[ScriptCapitalI]", TraditionalForm]], "InlineMath",
+  ExpressionUUID -> "91e4e8f9-d344-4ee0-a56b-e12b592d5488"],
+ ". The artist makes the anamorphic point ",
+ Cell[BoxData[
+  FormBox["R", TraditionalForm]], "InlineMath",
+  $CellContext`ExpressionUUID -> "15cfebdf-d56e-472f-95b2-1bb10ff2a667",
+  ExpressionUUID -> "58a92624-2865-4019-a4bb-9164472165cf"],
+ " from the reflected point ",
+ Cell[BoxData[
+  FormBox["\[ScriptCapitalI]", TraditionalForm]], "InlineMath",
+  ExpressionUUID -> "6b65611d-5670-4876-b59b-ae37414a7805"],
+ ". Both ",
+ Cell[BoxData[
+  FormBox["R", TraditionalForm]], "InlineMath",
+  ExpressionUUID -> "f6e13d27-8ce2-4584-9aab-3d68db8feac8"],
+ " and ",
+ Cell[BoxData[
+  FormBox["\[ScriptCapitalI]", TraditionalForm]], "InlineMath",
+  ExpressionUUID -> "95282c8d-60d3-4ce3-a1e3-d772af42e796"],
+ " are in the same horizontal plane and at the same distance from ",
+ Cell[BoxData[
+  FormBox["Q", TraditionalForm]], "InlineMath",
+  $CellContext`ExpressionUUID -> "25eebaaf-44df-4971-b2e0-04cef5a92c2c",
+  ExpressionUUID -> "32aa7a33-ba82-419d-8aa6-06a629aa0f37"],
+ "."
+}], "DetailNotes",
+ , {
+   3.702957016241563*^9, 3.702957021979463*^9}, {3.702957075639041*^9, 
+   3.7029571151582603`*^9}, 3.702958348583975*^9, {3.702958886939937*^9, 
+   3.702958889195301*^9}, {3.702959044586141*^9, 3.702959098054257*^9}, {
+   3.703759848369987*^9, 3.7037599038358097`*^9}, {3.703760017889168*^9, 
+   3.703760236402235*^9}, {3.7069603889708643`*^9, 3.70696039302069*^9}, {
+   3.70697305535271*^9, 3.706973061631206*^9}, {3.7069731451804457`*^9, 
+   3.70697314594029*^9}, {3.70702055033116*^9, 3.707020660523602*^9}, {
+   3.707020690696299*^9, 3.707020780612615*^9}, {3.707062432863575*^9, 
+   3.707062433431864*^9}},
+ ,
+ $CellContext`ExpressionUUID -> "d3fc28bb-5627-4013-bc09-d6a7d4352ba8",
+ ExpressionUUID -> "333d44fc-b658-40c8-81fb-637da07aaebe"],
+
+Cell[BoxData[
+ GraphicsBox[
+  TagBox[RasterBox[CompressedData["
+1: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
+RTqvprBfCgAAFOS�bQuKUeWeEuYLqZRKtR5{s6r�Ox5DAAABXJV141a4Ssz
+z.v99dcbnffzn/88defpto[NG9b2!/g<KAT2SwECAAvY7Dy1UBc6T9NukBfs
+eQwAAJbIq/N0Ta6ozlPv1KHz\n75ZToPGMMDAACrFNF5jz32WO07T+OYdF6N
+YL9UqCistw^wi7J2nlqKzqPzKglKeFBR1qxZtx199NG2DwOAMoTOS9Z5b731
+Fp1H0YTH8NgvBSqGxvIYzsNwi�w7b;3avYk7Tz1Um83TPi90nqOw5zE5AJ0H
+4B7Z588ubeepq�R5Aqxg46nDDOep0VpB50HusOcxOASdB*AedN52naf7QOfV
+CXY8Bseg8�Dco6j_07�0Teft2bN.qfP2742bS*eJfv36tf181TtPuwUFw57H
+4ChahyEBwB2y6Lxly5Y1Om/Dhg10XoGdt5U~UCDseQwAABTCnb�48eLSd55a
+i85rdseOHXRekTGBwAAFYP_o/O/A/x5DQAAFaUsnaD1qne8s5bv379l{8H
+CMIYHwAAVJg8m/z5310 p1XbdjzGAQAHGDevhdpHp0HQdjzGGoJ620B3KNM
+nad�ovPoRG}w5zIUHD/PwD2y6ryVK1`Gdp6uXbsanffUU081Ku/555+n0+i8
+8sCExwAA4CB5dd7WrV�0Xm6HoZusxVV7zw93hCDPt3GnscA�OAwdN5vO0+3
+VUTn7TGg8wrGrKkItx�7hgMAgOpMnTu3VJ330muvDarzZKFO0zHTeSXCnNcF
+z7@jDA8C@GoA�Ze8�1588006ryqE11Ww5jEAALSHLDtP67Ty7DrNodJ7dF5s
+go0XljE0gF6w3h�APR54IJcOk8ekqbz1E+dOk89SufReS1p1�ksmwIQxah
+o3wBwB3UHkV3nr6f6bwf/OAHdF6Xf`dxI/O_vQJPzQaL5TFfC9ALOg/APYrO
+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
+znt7+PCWjffq5Mkd90nOqvO23XBDo/WeL9F8ZpkaL2hwD2harzvDDajndtBu
+O4/2AwDIBhc6r1Xj6Xay7rxXNI7WovHk84sXF9Z5etx/8o//6Hfezw/7hPX3
+fmkar6enx/qxpFXrPjgPsPvnQVQH6vehm9bT60hQ2g8AoD02O09jY1Gdp+6K
+23lR6utNx1133XV+Z2XRef+9ek3bxgvO24Y7T49HHp2n99CyzN/qWDSGV+XG
+6yRrgLszOA6Ypv3CnRdlVPuxxgAA6oraS9fszLPztMer6Tyt7cuq86J6z+x/
+nHXn/UjvEzEar9X5eXo8dF5THp2nOVvb87d1aLygwblf9gDszqj2k2k7L8rp
+06ez1rcNrLcFcJesO08NU0Tn6boYMth5wcbTbWXVea+uXRur716bMqXldc/y
+6Dxdr0HvjXqv1LytzflbNZ72T7HdDGWzT4nXQ5fdqHnftJ1H+7WHOW8Ad6li
+55k/1Xmvv/66P6byN3/zN96HP/xh7+///u+9T37yk94hhxziDRw4MJPO++WI
+ES3b7ie33OK9tHSpv99Eu+vb5t150tb8LY2XzvD8L+tCOht1veCs28/8LOrU
+fnQegLuUtfPUb+HOMwY7b+rUqd573/te77Of/az/vvm+973P+6d/+ifviCOO
+8Nc+dNt570Q0nvZUeX3/9w1e96wMnWdj/pbG687gGmA1H+N/yc2y/Tr9jFzd
+48/F+wQAv0VtYrPztIY1TufpGrfmT7We6bw33njD76err77af4/UvqtZnJ/3
+k/Xre/XdG7dNa3l926I7T4Y7T5r52yJaj8YrTrUG5wHGN237Jfke6j6z1qPq
+Y350HoDbqPOWLFmSWefpNTXrznvrrbd6dZ6+Rl+rXjv88MO9j370o706Lk3n
+vXP55Y2203iezs/Ttc+irntWts4Ljunl2Xqm8cLfH4vX7APN9eHaG9V++v1M
+23lBzZhfVbuPzgNwmwULFpSy8zRWp75T74U7T41mvlb/7v3vf79/3fRuOu+n
++4/7V4HG+9mMGY31tlXpPBkc08uj9Wi8chrsPNN9to+p7Ib3e5b6WLe3a7qv
+Kv3EelsAtzGdt3Tp0tSdt3z58lw6z6zHMJ2nP3Xu3I9+9KPG1+p7631N51CH
+O+7mm2/2e6hT5/3PrFnvjuHtbz3N2wb3ValS52kdRrDzsmw9Gq/6suajvXm0
+X/j8PgCAIimi8/RaZzrvmWeeaeo8NVRU5wWvi6G+U/fp68Kd953vfMfvPHVW
+0s57c397/WrkyKbGi9o/r1Xn6b6UrfNkuPOyaL377ruPxnNcsx6E+d9ms26/
+Ks/xAkD1yKPztNa1m8577bXXmjpPf6q5wp2nf6u9VPTeFNVx7TrvF7ff3rTO
+QvO2rfZJrlrnhedujWn316Px6mPUGmDG/3obbr9uH2+6DwDyomydp4YLdp7G
+9vQ1wc5TO2kcT42n96ETTzzRO+uss/xr5sbpvH2BMTyN53W6HkbVOi9q7jZt
+69F42EquBfyu4fG+tLdTtXP7AKD8lKHzwmN1pvM0tqc99oJfo9s96KCDGtca
+Nf7d3/2d31ntOu/N/ccVHMPTvG2c655VrfNkq85L0nq6fTWenhu230exWobX
+ANs+nqLNco6X7gOAbihD55mOC3aeukvjc+HO09dce+21fjNpHYS+r9b76uvb
+zdsGx/D030mub5u083SfozpPj01Rnddq7jZu69F42K3hNcB13Qc6PMdbtnP7
+WG8L4DZZdZ6u0RDsPPVNnM6Tarlg56m11FOtOi+4DqPVGgvTeStD5+HpvLwk
+1z2raue1m7vt1Ho0HhZtnRqwbOf20XkAbjN//vxCOk8dFO48aVrOdJ76as+e
+Pb06z+y/kqTzbr38cm/zqac2xvA0b5v0+rZV7TzZqu3aXQNXt6n3DO2hYvv9
+EFG6vgaYc/sAIE9sdJ46Tq0UbDn1lD5uPt+u84JrcyP3S9n//dV1M844w++8
+4BhenTqv1dxtu/cbGg/LZtQaYJfH/zi3DwCyxEbnRbWc2XM4SeeZ9Rpyy5Y3
+e+2XsuD00737J09OfH3bqnTe3Llz277OB+dutX+e6b6o+VoaD13QtWsBZzXH
+K4NzvABQH4ruPKmmC7ac6aSknbdp0xte3296vlf1fdJ7su/oprUW2hNEFtF5
+Ov+w6M6bN29ex9f24B7JwevfBvdNNufj0XjossF1IVVdA5zVHC/NB1Af1HmL
+Fy/OpPPWrl3btvOkmijYefqY+XzSzrv88ncande0X8rvzsNL2nlmDYhLnRe+
+DkZwjM+8b3RqvA9+8IO99rHR3jZ/8Rd/4Y0YMcL6ex9iXKPWAGfVfBpLLPr8
+wSzmeE3zsRYDwE2K6jz1T7jz9PFgB+pzSTrvxG/8pqnzNJ438vJ9jY7r1Hmm
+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
+56VpPDoPETEf2/WeWk9jewC22bdvX6++e/3113s1nsyy8+6//34677H4nZe2
+8Uzn6TG2/ZqIiOiiaj29fkd9jnlcsElwb7xg47V6LtN5djqvm8aTelzpPETE
+/NTrd6vWYx4XbJC08aTtztu5c2fLznv++eed7LyJEyf6jafHic5DRCyveg1v
+NY+rzzGPC0WRpvGkzvGi84rrvEmTJnXdeHQeImKxtpvHZa89yJu0jWeeu1l2
+3rx58zLtPLWVK52ndc0XX3yxt3jx4q4aj85DxCzU3KO0fRxVsd3YHnvtQV50
+03jGGTNmeHfccUdhnbdly5ZUnafmqmrnmcbT49Lp+rZ0HiIWocah2Fclue32
+X2EeF7Iki8aTWXfewoULE3WeuihJ56nDqtR5emzVeHo8Ol3fls5DxKKk89LL
+PC7kifbGy6rxpOm8u+66K7fOU9tk3Xlqs06dp+th6LZsdZ7mwwcNGuTNnTvX
+v+96DOg8RCyDdF53dprHZWwP0hB3/+Mk0nnRnSe76TzdZzWe1qboPtN5iFgm
+6bxs7DSPy9gexCWPxpNl6Dwdh0udp/lZNd6CBQv88/PoPEQsm3Reduo1nr32
+oBvyajyZR+dpv5a6dp5pPK1HMesw6DxELJust81W5nEhLXk2nsyi8+69916n
+O0/HEO68Z599tlfn6Xdca+unTp3atN6WzkNErIft1mho7wXG9iBI3o0nbXSe
+2ifceU888USlO0/3TY1366239tpXhc5DRKyPna6Zxl57IIpoPDl9+vRcOu+h
+hx7yVqxY0eg8zWe62nm6T4MHD/amTZsWuX8enYeIWC/bzeNK5nHrzb59+wpp
+PEnnddd5ur6HaTzdD+37TOchIqJst0aDcb16ErU3Xl6NJ8vUeRobK7rzpG5L
+qvNk3M7T/VDjaRzerMMosvPUmLZfwxARsb2txvZYi1s/stz/OK7qvNtvv720
+nae1rmk777rrrvPXfOTRefq9VePp8Quuty2y8/Tftl+/ELGast62eGm9emOj
+8WRWnTdnzpzadJ6O/aqrrvLXsIT3VaHzELEK0nl2jFqPy7l67mOr8SSdl6zz
+1G/f+c53vJkzZ0bun9ep83StXzoPEbG+Rq3HpfXcxWbjSVudp+d4VOepncra
+eeo303hR++fpfhTReatWrfKWLl1K5yEiVtSo1mNdhnvYbjyZZefNnTu3bedp
+vLqqnafjnDhxojdhwoSW+yTrftB5iIgYx/D5epyr5w7aG68MjSfz7jw1SdU7
+T+2mx0id12qfZB2/7gedh4iIcaX13KPV/sc2Gs88p8rWeWqosnSejk37zqjx
+2l0Pw0bn6bXA9msUIiJ2Z7j1OFevurRqvL1791p7ftF57Tvvzjvv9IYMGdLx
+umd0HiJWSdbblkfWZbhBUdcxS2rWnbdgwQIrnaf7EPbyyy/3vvvd70Z+Lqiu
+LS3VYcHOM40X5/q2dB4iVslzzjnH1/Zx4G9lXUa1KWvjSZudpxaK6jz9e82T
+Tp482ZsyZYp38803ez09Pd7VV1/tXXvttf443fXXX+/dcMMN3tixY73x48dH
+9pC+Ttcji9tP99xzj/99dJtDhw71zjvvPP+/pY7j1ltv9Z06dap3yy23+Pex
+Xedp7xg6DxHLKJ1XPjlXr5qUufGkOijrzlu8eHGszlO3mWbTGLWuU6a+UuOZ
+29I8sG5P7ac943S7y5cvb9x2ux5K2nlGram96KKLvEWLFnXsQtOBUl160003
+eZMmTaLzELHU0nnllNarFmVvPFlE52kMbNiwYd6IESO8fv36eeeee6534YUX
++teT0PfW/Ki5ndmzZ/vXUNNtzZ8/v/DOi9t4nTTjghprHDdunPe9730v885T
+P9t+/iBiNaXzyqvGBoJ/51y9crJv377SN57MovM0rhXsPDWNOk49d8opp/hj
+dBrj0niX5mDVffr/KHE7T80V7Lxly5bl0nlZNV4rzbifHh/9Sechoi3pvPLK
+uozyE7U3XhkbT2bVeWeccYbXt29f76tf/arfSjp37sYbb/SbRmNarTpP6x/K
+0Hn6ujwbr133JW0+Og8Ru5X1tuWWdRnlpUqNJ9VVaTpv9OjR3sknn+x99rOf
+9b74xS96I0eO9J+Dui6Y1kronLu8O0/Xec2i82w0XlTzmbleOg8REcPzt5yr
+Z59W17goa+NJNVOSzlPbaczu1FNP9edjpc69q2rnlaHxWo3z0XmIiPWWdRnl
+oSzXMUuquilO56ntNHZn2i5oVTtP881qPP1pu+2S9B6dh4hYH1mXYQezx5q8
+7LLL/K5RvzzwwAO+9913n6/ej2W4yctip8477bTTvGOOOSay74Kdpz2Jw52n
+PYrjdJ6uK5ZH52ldhYz6nG6zzI0X7j21cLjztHbX9vMHERHzlXP17KHrMej6
+DOa6ZRpfMY2nltH5VvpZyMGDB/t7ikj9tzSf09eZPXiL7kPTeWZMLTg/22r8
+rtvO0z7DNjuvSo1n1M/HjO3ReYiI9TLcelorDfmTdq5W7SZNy5kuNG0Ypw/N
+1wX7ME0bhjtP6ys0Rxun77LsPI0nFtF5VWy88NgenYeI3cqeKtUzOH/LeXr5
+0mr/47zPxwv2oRn3C/Zh0rFDqet3qYXUYTrHLri+ImnnXXnllS07z1zHzGbn
+6Xa0V3OrudyqqD1r6DxE7EY6r5oGx3GYu80HW43XzXOi1dihvOaaa/xzOs8/
+/3zv7LPPbvRh//79fXWNVzlgwABv4MCBvhoPk+rHIUOG+NcrK3vnudJ4UuN5
+Y8aMofMQEWuoGddjPUb2VK3x4qhu0lxgeBxP/SbNeKC6znSems/0n1pQ/7/Q
+9KGugWGua6bn4PDhw/2+UgeqAfW91H9qvnDnaS41j84zc7UuNJ7pPD12ugaJ
+7ecPIiIWqzlXj3P0sqUK16pNo7rpK1/5SuK52qh5WzOmd9VVV/njyZoHDnae
+vnbQoEG+akXThhdccIGvxgWl/q3mJk0T3nTTTX4PSq1zSdJ52lvFpcYznaef
+m+bgbT9/EBGxeDWmxzl62eFq40n1VDeNFz4/T42XdN7W7LNiPq+vD3aexgH1
+PaSazfShmT9WR6rnpBnD0755+ru+Tn/abjM6DxERs9Kcp8c5et3jcuNJja3Z
+6Dx1WNS8rc4fjDtvu2DBAv9z+ne6PWk6T+0XbMFwGwb70Pwb04e6PVmma2RE
+dZ4eW9vPH0RELF7N2+7cuZO52y5xvfFkkZ2n+dcsO6/VvK1Zc2E6Lvw5o+nD
+YOfp682/bTV2GO5D05hF9aHpPNbLIWJaef2ovhrTo/PSE7U3nmuNJ3VeXNad
+pzW8pvM0t1hk5wXX1Zq52yzaKtiG4T40c8amDZPMLadpQ3WeHnfbzx1ErK59
++vSxfgzYndu2bfP/ZO42OXVpPKnz4tLsmVfGzgvvnZJl52XRh+G55TRjh/KK
+K67wx0nLfD09RCy3dF715Ry9dNSp8YzHH39812N6WXae9gtJ2nn6GjNeZj5W
+hs7LeuxQ65dlUddLQUQ3pfPcUOtumbuNTx0bz9ht64U7T/v4FtV5+rwZHwv2
+UlU7r5V6LDX+2upn2M31UoJ9GNxHmz5EdFM6zw31usz+KvFIe61al/zrv/7r
+ynVeq8ZzrfNOO+20to3XzWtEuA+DnZfmenqmMelDxPJK57mhuTYGc7ftofHe
+VeN6ffv2LaTzpk+f3rLztB9ynM5T4+lctqg2cqHz1HdlXBfX7np6Zs6YuWXE
+8lrG1xVMrtlfhWugtYbG663GjY488shEnaf1AnE6b8qUKYk6z+yRt3jxYr/z
+1ACm83S7rRqv6p2nx03XG7b9XMjabuaWo8YO6UNErLucoxeNi9eqzVo9b+L2
+XlTn6XoWek8eN25c5p2n22zXeFXtPDN+l8ccbVVtN3bYzdxysA3pQ0Ssqszd
+9obGS2ac3iuy87SniBpPn2vXTLo9HZftdos7dsc8SrayLgUR6yD7qzRD46VX
+HaLz96KaL23nzZw5s2XnzZs3r1fn6fbUePpcq+thVKHzdD8YuyufeaxLoQ8R
+MU+5Btq70HjZGW4+9ZT2782z83RbAwcO9NfiLl++3O88XRuiKp2nrjPjdrSd
+W7IuBRFtyjXQWjfe3r17rf98qq6eW/Koo47yPvWpT+XSeZMnT/YbTx/X+Xll
+7zwzXmfG7JiTxSiZW0Zb8prklnW/BlqrxqvD/sc2NF3zuc99zvv85z/vHXPM
+MW077/bbb2/befp3ajxdD82swyhT50U1HeN1mJd5rUsxfci6lHpI57llncfz
+aLxyaPpHfulLX/KOO+4478tf/nLHzps0aZLfeLNnz25ab1t05wVbLthzNB1W
+xbhzy6YHmVtGrJZnnHGG7eQqnDpfx6wqBnvJ+I1vfMM78cQTvW9961v++Wyn
+nHKKd9JJJ/l/z6rzwt0W1JxDR8th3WVdCmJ11HtlnaDxqq1e+/U+ofeB4Mej
+urCV/fv3999zoj5HtyHmZxZzy4wdIibz61//uu30Kgwar9q2ary0t2P7/iBi
+PFmXgphOjV1cf/313po1a2wnWO7QeNU2q8YL3pbt+4SI+ZnH3HJwXQp9iFVQ
+81S6Hrzr0HjVVq+ler3V62xWt0fnIWKUdd/zkPW2bqnzynV+uctENR77H1fH
+rBvP3Cadh4hZ2s3ccpnWpfTp08f6Y4nZefrpp3u7d++2nWK5QeNVW9NjWTZe
+8HZt3z9ErLdlWpei87g0lqfOY0zPDfUzHT9+vJN7JHMds+qbV+MFb9v2fURE
+TGMe61K0D8GHP/xh34MPPpi9BxxQva7rRrkGjVd982y84O3bvp+IiEXZaV3K
+CSec4B177LG+ffv2ZV1KRurxymL9YBq//e1v+/O2LkHjVd+8Gy/4PWzfV0TE
+smjmbI3m43Vfl9Ktuv+2Ok/XwdCfrkDjVd881ly0+j50HiJis+YcvSxuy5V1
+Kd1qq/P0s5wwYYIz5+bReNW3qMYz6jXF9n1GRMR3zWJdSru5ZXP7Rd4nW52n
+Xtc1QF3YH5nGq76m8fS7WdT3pPMQEd0wzdihzl0zmo/J0aNHZzp2qO/ZbVum
+WROj+6V526rTqvHY/7g66vlvfheL/L50HiJifW21LkWdF+w+04ThPgx/Tau5
+5Sw6z5wzmeQa7GeeeaY3depU25nWFfv27aPxKq6txpN0HiIiJrXV3HK4+5L0
+Yaexw/AamU7Np49PmjTJv92qwnXMqq/NxpN0HiIiFmWrueU4bSi1383RRx/t
+HXrooQ3/9m//1t/vUHsfTp48ufG91ICrV6+u7Ll5NJ4b6vltc80rnYeIiGXW
+tKHZw1pdF+w8dV94z0NzDuKNN95oO9dSQeO5oe3Gk3QeIiJWwfCcrZm3NYa/
+/qyzzvKmTZtmO9kSQ+O5YRkaT9J5iIhYds2ehkn2NVTnzZ4923a2JYLGc0PT
+eGXY35LOQ0RE11QPrl27tlLn5kU1nvbGo/GqZZkaT5bpWBAREbtVY39aj6H1
+jVVAe+O1ajzbjyUms2yNJ8t2PIiIiGk1jffwww9X4tw8rnHhjlo7XsamKuMx
+ISIiplHnIm3dutXvvLKfm0fjuWNZG0+W9bgQERGTaBpPrlu3rtTn5tF47ljm
+xpNlPjZERMQ4ar52ypQpjc7btWuX7ZRrCY3njuaaftr32/axtJLOQ0TEKhtu
+vPXr15d2LI/Gc8cqNJ6k8xARscqeffbZ3rZt2xqdd/HFF9vOuUhoPHesSuNJ
+Og8REauqroWmxjOdp7G9MrJv377Ixtu7d6/1xxCTaRpP5+XZPpY40nmIiFhF
+tRfy9u3bG52nudsyztdyjQt3VC+NGjXK3yfP9rHEVcdbhXFHRESsjg899JA3
+cuRIb9WqVb0+N27cOG/MmDHe7t27U9++xu1uvvnmRudt2LCBxsNcrWLjSToP
+ERGzVtcc0z4n4bkt9Z8+ftddd6W+7WDjmc6bM2eO7aTrBY3njmautmqNJ+k8
+RETM2kcffdQ/d+6WW25p+viVV17pDRkypKuxPN1usPEGDRpkO+l6QeO5Y5Ub
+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
+AAAAAAAAAAAAAAAAAAAAAAD04v8H11dqPg==
+    "], {{0, 602}, {634, 0}}, {0, 255},
+    ColorFunction->RGBColor],
+   BoxForm`ImageTag["Byte", ColorSpace -> ColorProfileData[CompressedData["
+1:eJydlndcFNcWx+/MbC+0XZYiZem9twVEehOQXkVh2V1gKQsuuxTFhogKRBQR
+EWwgQQEDRkORWBHFQkCw14AEASUGo9hQyax8PokvL++9vPz+uJ/vnHvOnXvP
+OXc+o5GQEZIIAwCyCOgQws5xFQrZeaEy6EO4IIufJOBxfQUiXhJPyEqAUKMP
+BR0AxcefL8iAUa90gUgY4u3GjIqOYeL7AQyIAAcsAGBzsjIDQr3CJN6+nu7M
+LNQJ/Ite3wKSBcF1E58gJhP8f5LlZApFAEBBKFtxeVkclAtRTssRZUrs0yjT
+E1IlDGMkLEQ3iLKihJPm2fizzzy7SJibLuCiLNlzJjedK+EelDdni3koI/4o
+F2XzeTko30BZO02czkf5rSQ2ncfOAgAjyY62iMdJRtlckihhWIg7ygsBIFCS
+vuCEL1jEyxVJDuWekZkn5Ccli5j6HAOmhb09i+nDy0njiUQmQWxOKlvIZbpn
+pGeyBXkAzJ/5s+QkuWWiSba1sLe1NbE0tfgiUf918m9KUtt5ehn8uWYQo+8P
+21/5ZdQBwJpBc7PtD1vCbgA6NgKgeO8Pm/YBAKTRurUPfHEehqRfkkWiTAcz
+s5ycHFM+j2MqSejv+p8Of0NfvM9Ustzv6WF68BLZ4jQRU5I3TkZahljIzMpk
+c3hMkz838T8O/Ot9GIfwEnlCngCNiEC7jC9IQsst4PJF/AwBky/4T0X8h2F/
+0nxfo6LVfwL0OFMgM0AHyM99AEMjAyR2HzoD/V43f2IEkNy8SPXx+b7/LOjf
+V4XLJAP6Gfkc5x4SxuSIhdnzc5JrCbCABKQBHSgBNaAF9IEJsAR2wBG4AE+w
+GASCMBANlgMOSAbpQAhyQD5YD4pACdgGdoJqsB/Ug0bQAo6BDnASnAMXwVVw
+DdwE98EwGAPPwDR4DWYhCMJDVIgGKUHqkA5kBFlCLGgR5An5QyFQNBQPJUEC
+SAzlQxugEqgcqoZqoUboW+gEdA66DA1Cd6ERaBL6FXoPIzAFpsOqsC5sBrNg
+V9gPDoOXwUnwCnglXAhvhavgOvgI3A6fg6/CN+Fh+Bk8gwCEjDAQDcQEYSHu
+SCASgyQiQmQNUoxUInVIC9KF9CLXkWFkCnmHwWFoGCbGBOOI8cGEYziYFZg1
+mFJMNeYwph3Tg7mOGcFMYz5hqVgVrBHWAeuLjcImYXOwRdhKbAO2DXsBexM7
+hn2Nw+EYOD2cHc4HF41Lwa3CleL24lpxZ3GDuFHcDB6PV8Ib4Z3wgXg2XoQv
+wu/GH8GfwQ/hx/BvCWSCOsGS4EWIIQgIBYRKQhPhNGGIME6YJcoQdYgOxEAi
+l5hHLCPWE7uIA8Qx4ixJlqRHciKFkVJI60lVpBbSBdID0ksymaxJticHk/nk
+deQq8lHyJfII+R1FjmJIcafEUsSUrZRDlLOUu5SXVCpVl+pCjaGKqFupjdTz
+1EfUt1I0KVMpXymu1FqpGql2qSGp59JEaR1pV+nl0iulK6WPSw9IT8kQZXRl
+3GXYMmtkamROyNyWmZGlyVrIBsqmy5bKNslelp2Qw8vpynnKceUK5Q7KnZcb
+pSE0LZo7jUPbQKunXaCN0XF0PbovPYVeQv+G3k+flpeTt5aPkM+Vr5E/JT/M
+QBi6DF9GGqOMcYxxi/FeQVXBVYGnsEWhRWFI4Y3iAkUXRZ5isWKr4k3F90pM
+JU+lVKXtSh1KD5UxyobKwco5yvuULyhPLaAvcFzAWVC84NiCeyqwiqFKiMoq
+lYMqfSozqmqq3qqZqrtVz6tOqTHUXNRS1CrUTqtNqtPUF6nz1SvUz6g/Zcoz
+XZlpzCpmD3NaQ0XDR0OsUavRrzGrqacZrlmg2ar5UIukxdJK1KrQ6taa1lbX
+DtDO127WvqdD1GHpJOvs0unVeaOrpxupu0m3Q3dCT1HPV2+lXrPeA32qvrP+
+Cv06/RsGOAOWQarBXoNrhrChjWGyYY3hgBFsZGvEN9prNGiMNbY3FhjXGd82
+oZi4mmSbNJuMmDJM/U0LTDtMn5tpm8WYbTfrNftkbmOeZl5vft9CzmKxRYFF
+l8WvloaWHMsayxtWVCsvq7VWnVYvrI2sedb7rO/Y0GwCbDbZdNt8tLWzFdq2
+2E7aadvF2+2xu82is4JYpaxL9lh7N/u19ift3znYOogcjjn84mjimOrY5Dix
+UG8hb2H9wlEnTSe2U63T8CLmovhFBxYNO2s4s53rnB+7aLlwXRpcxl0NXFNc
+j7g+dzN3E7q1ub1xd3Bf7X7WA/Hw9ij26PeU8wz3rPZ85KXpleTV7DXtbeO9
+yvusD9bHz2e7z21fVV+Ob6Pv9GK7xasX9/hR/EL9qv0e+xv6C/27AuCAxQE7
+Ah4s0VkiWNIRCAJ9A3cEPgzSC1oR9H0wLjgouCb4SYhFSH5IbygtNC60KfR1
+mFtYWdj9cP1wcXh3hHREbERjxJtIj8jyyOEos6jVUVejlaP50Z0x+JiImIaY
+maWeS3cuHYu1iS2KvbVMb1nussvLlZenLT8VJx3Hjjsej42PjG+K/8AOZNex
+ZxJ8E/YkTHPcObs4z7gu3AruJM+JV84bT3RKLE+cSHJK2pE0meycXJk8xXfn
+V/NfpPik7E95kxqYeih1Li0yrTWdkB6ffkIgJ0gV9GSoZeRmDGYaZRZlDq9w
+WLFzxbTQT9iQBWUty+oU0dGfqT6xvnijeCR7UXZN9tuciJzjubK5gty+PMO8
+LXnjK71Wfr0Ks4qzqjtfI399/shq19W1a6A1CWu612qtLVw7ts573eH1pPWp
+638oMC8oL3i1IXJDV6Fq4brC0Y3eG5uLpIqERbc3OW7avxmzmb+5f4vVlt1b
+PhVzi6+UmJdUlnwo5ZRe+criq6qv5rYmbu0vsy3btw23TbDt1nbn7YfLZctX
+lo/uCNjRXsGsKK54tTNu5+VK68r9u0i7xLuGq/yrOndr7962+0N1cvXNGrea
+1j0qe7bsebOXu3don8u+lv2q+0v2vz/AP3Cn1ru2vU63rvIg7mD2wSf1EfW9
+X7O+bmxQbihp+HhIcGj4cMjhnka7xsYmlaayZrhZ3Dx5JPbItW88vulsMWmp
+bWW0lhwFR8VHn34b/+2tY37Huo+zjrd8p/PdnjZaW3E71J7XPt2R3DHcGd05
+eGLxie4ux662702/P3RS42TNKflTZadJpwtPz51ZeWbmbObZqXNJ50a747rv
+n486f6MnuKf/gt+FSxe9Lp7vde09c8np0snLDpdPXGFd6bhqe7W9z6av7Qeb
+H9r6bfvbB+wGOq/ZX+saXDh4esh56Nx1j+sXb/jeuHpzyc3BW+G37tyOvT18
+h3tn4m7a3Rf3su/N3l/3APug+KHMw8pHKo/qfjT4sXXYdvjUiMdI3+PQx/dH
+OaPPfsr66cNY4RPqk8px9fHGCcuJk5Nek9eeLn069izz2exU0c+yP+95rv/8
+u19cfumbjpoeeyF8Mfdr6Uull4deWb/qngmaefQ6/fXsm+K3Sm8Pv2O9630f
++X58NucD/kPVR4OPXZ/8Pj2YS5+b+w0AsgC3
+      "], "RGB", "XYZ"], Interleaving -> True, MetaInformation -> 
+    Association[
+     "Exif" -> Association[
+       "ImageWidth" -> 634, "ImageLength" -> 602, 
+        "BitsPerSample" -> {8, 8, 8, 8}, "Compression" -> "LZW", 
+        "PhotometricInterpretation" -> "RGB", 
+        "StripOffsets" -> {8, 854, 2550, 7229, 11696, 16116, 21528, 30202, 
+         35594, 40382, 43114, 45601}, "Orientation" -> 
+        Association["CameraTopOrientation" -> Top, "Mirrored" -> False], 
+        "SamplesPerPixel" -> 4, "RowsPerStrip" -> 51, 
+        "StripByteCounts" -> {846, 1696, 4679, 4467, 4420, 5412, 8674, 5392, 
+         4788, 2732, 2487, 2639}, "PlanarConfiguration" -> 1, "Predictor" -> 
+        "Horizontal differencing", "ExtraSamples" -> 1, "SampleFormat" -> 
+        "Unsigned integer data"]]],
+   Selectable->False],
+  DefaultBaseStyle->"ImageGraphics",
+  ImageSize->{283.64583333333337`, Automatic},
+  ImageSizeRaw->{634, 602},
+  PlotRange->{{0, 634}, {0, 602}}]], "DetailNotes",
+ ,
+ ,
+ $CellContext`ExpressionUUID -> "7be81782-f1f2-4d5a-aea0-ff2ea35e3bb4",
+ ExpressionUUID -> "d38f606b-8271-46d5-8272-96a2aacb04a3"],
+
+Cell["References", "DetailNotes",
+ , 
+   3.706959371785289*^9},
+ ,
+ $CellContext`ExpressionUUID -> "0f1b14b0-0e7e-444b-9df3-aa841b0ad241",
+ ExpressionUUID -> "b0d454b9-dc4c-4eec-8512-f6b8ea0ba145"],
+
+Cell[TextData[{
+ "[1] ",
+ "J. Britton. \"Cylindrical Mirror Anamorphoses.\" Department of Mathematics, 
+Camosun College,\[NonBreakingSpace]Victoria, BC, Canada. ",
+ ButtonBox["britton.disted.camosun.bc.ca/anamorphic/cylmirror.html",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://britton.disted.camosun.bc.ca/anamorphic/cylmirror.html"], 
+    None},
+  ButtonNote->"http://britton.disted.camosun.bc.ca/anamorphic/cylmirror.html"],
+ "."
+}], "DetailNotes",
+ , {
+  3.702958158992549*^9, 3.7029582381134577`*^9}, {3.7029582748697147`*^9, 
+  3.702958274871332*^9}, {3.70695998570288*^9, 3.7069599887886267`*^9}},
+ ,
+ $CellContext`ExpressionUUID -> "059f9d45-ca47-4740-a9ab-77cf9b5a0af5",
+ ExpressionUUID -> "f92eb4f3-1950-481d-88e6-70383ad128dc"],
+
+Cell[TextData[{
+ "[2] J. Hurwitz. \"Catropic Anamorphosis.\" (Jun 20, 2017) ",
+ ButtonBox["www.jontyhurwitz.com/anamorphosis",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://www.jontyhurwitz.com/anamorphosis/"], None},
+  ButtonNote->"http://www.jontyhurwitz.com/anamorphosis/"],
+ "."
+}], "DetailNotes",
+ , {
+   3.706960010426639*^9, 3.7069600287445374`*^9}, {3.706960167459152*^9, 
+   3.7069602223007803`*^9}, 3.7072363199473743`*^9},
+ ,
+ $CellContext`ExpressionUUID -> "cca673c1-be7e-45e0-bdbf-31ee58aaf64c",
+ ExpressionUUID -> "1ad25325-df41-49fe-9df6-2745cc75c684"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ControlSuggestionsSection"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Resize Images"]}],
+  "\"Click inside an image to reveal its orange resize frame.\\nDrag any of 
+the orange resize handles to resize the image.\"",
+  TooltipDelay->0.35]], "ControlSuggestions",
+ ,
+ FontFamily->"Verdana",
+ CellTags->"ResizeImages"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Rotate and Zoom in 3D"]}],
+  RowBox[{
+   "\"Drag a 3D graphic to rotate it. Starting the drag near the center 
+tumbles\\nthe graphic; starting near a corner turns it parallel to the plane 
+of the screen.\\nHold down \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" (or \"", 
+    FrameBox[
+    "Cmd", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" on Mac) and drag up and down to zoom.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ ,
+ FontFamily->"Verdana",
+ CellTags->"RotateAndZoomIn3D"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Drag Locators"]}],
+  RowBox[{"\"Drag any locator (\"", 
+    GraphicsBox[
+     LocatorBox[
+      Scaled[{0.5, 0.5}]], ImageSize -> 20], 
+    "\", etc.) to move it around.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"DragLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Create and Delete Locators"]}],
+  RowBox[{"\"Insert a new locator in the graphic by holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key\\nand clicking where you want it to be. Delete a locator by 
+clicking it\\nwhile holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" key.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"CreateAndDeleteLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Slider Zoom"]}],
+  RowBox[{"\"Hold down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key while moving a slider to make fine adjustments in the slider 
+value.\\nHold \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" and/or \"", 
+    FrameBox[
+    "Shift", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" at the same time as \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" to make ever finer adjustments.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ ,
+ FontFamily->"Verdana",
+ CellTags->"SliderZoom"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Gamepad Controls"]}],
+  "\"Control this Demonstration with a gamepad or other\\nhuman interface 
+device connected to your computer.\"",
+  TooltipDelay->0.35]], "ControlSuggestions",
+ ,
+ FontFamily->"Verdana",
+ CellTags->"GamepadControls"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Automatic Animation"]}],
+  RowBox[{"\"Animate a slider in this Demonstration by clicking the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJzzTSzJSM1NLMlMTlRwL0osyMhMLlZwyy8CCjEzMjAwcIKwAgOI/R/IhBKc\n
+/4EAyGAG0f+nTZsGwgysIJIRKsWKLAXGIHFmEpUgLADxWUAkI24jZs+eTaEt\n
+IG+wQKRmzJgBlYf5lhEA30OqWA=="], "Graphics", ImageSize -> {9, 9}, ImageMargins -> 
+      0, CellBaseline -> Baseline], BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"button\\nnext to the slider, and then clicking the play button that 
+appears.\\nAnimate all controls by selecting \"", 
+    StyleBox["Autorun", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0, CellBaseline -> Baseline], 
+     BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ ,
+ FontFamily->"Verdana",
+ CellTags->"AutomaticAnimation"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Bookmark Animation"]}],
+  RowBox[{
+   "\"See a prepared animation of this Demonstration by selecting\\n\"", 
+    StyleBox["Animate Bookmarks", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0, CellBaseline -> Baseline], 
+     BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+
+Cell["", "SearchTermsSection",
+ $CellContext`ExpressionUUID -> "239b42e8-3cc1-4ba8-a5af-c943650d4bb7",
+ ExpressionUUID -> "b0bf89e6-c4d6-4a3f-8a12-512d4d5f1169"],
+
+Cell[CellGroupData[{
+
+Cell["", "RelatedLinksSection",
+ $CellContext`ExpressionUUID -> "57cda005-c9c7-4e0a-b408-2bbccc48a4d6",
+ ExpressionUUID -> "29d411c3-d79e-4e6f-ad3e-954056f5ea1c"],
+
+Cell[TextData[{
+ ButtonBox["Cylindrical Anamorphosis of Some Popular Images",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://demonstrations.wolfram.com/
+CylindricalAnamorphosisOfSomePopularImages/"], None},
+  ButtonNote->
+   "http://demonstrations.wolfram.com/
+CylindricalAnamorphosisOfSomePopularImages/"],
+ " "
+}], "RelatedLinks",
+ },
+ ,
+ ExpressionUUID -> "b487ef52-8b94-4f47-bca1-206b1bc2f16b"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "AuthorSection",
+ $CellContext`ExpressionUUID -> "7b39e611-fce5-482c-8d09-b6d56df83836",
+ ExpressionUUID -> "df0b5cf7-e56d-4ff9-bc4e-183cd7469a1e"],
+
+Cell[TextData[{
+ "Contributed by: ",
+ ButtonBox["Erik Mahieu",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://demonstrations.wolfram.com/author.html?author=Erik+Mahieu"], 
+    None},
+  ButtonNote->
+   "http://demonstrations.wolfram.com/author.html?author=Erik+Mahieu"]
+}], "Author",
+ },
+ $CellContext`ExpressionUUID -> "22c501a5-5b72-4ceb-a229-66467fe63997",
+ ExpressionUUID -> "adf3f260-ef9b-4cab-8592-3c0cd2ada775"]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{800, 894},
+WindowMargins->{{33, Automatic}, {Automatic, 47}},
+FrontEndVersion->"10.2 for Microsoft Windows (64-bit) (July 7, 2015)",
+StyleDefinitions->FrontEnd`FileName[{"Wolfram"}, "Demonstration.nb", 
+  CharacterEncoding -> "WindowsANSI"]
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{
+ "ResizeImages"->{
+  Cell[125893, 2423, 353, 9, 22, "ControlSuggestions",
+   CellTags->"ResizeImages"]},
+ "RotateAndZoomIn3D"->{
+  Cell[126249, 2434, 721, 17, 22, "ControlSuggestions",
+   CellTags->"RotateAndZoomIn3D"]},
+ "DragLocators"->{
+  Cell[126973, 2453, 340, 11, 22, "ControlSuggestions",
+   CellTags->"DragLocators"]},
+ "CreateAndDeleteLocators"->{
+  Cell[127316, 2466, 637, 15, 22, "ControlSuggestions",
+   CellTags->"CreateAndDeleteLocators"]},
+ "SliderZoom"->{
+  Cell[127956, 2483, 887, 22, 22, "ControlSuggestions",
+   CellTags->"SliderZoom"]},
+ "GamepadControls"->{
+  Cell[128846, 2507, 393, 10, 22, "ControlSuggestions",
+   CellTags->"GamepadControls"]},
+ "AutomaticAnimation"->{
+  Cell[129242, 2519, 1507, 32, 22, "ControlSuggestions",
+   CellTags->"AutomaticAnimation"]},
+ "BookmarkAnimation"->{
+  Cell[130752, 2553, 908, 21, 22, "ControlSuggestions",
+   CellTags->"BookmarkAnimation"]}
+ }
+*)
+(*CellTagsIndex
+CellTagsIndex->{
+ {"ResizeImages", 133602, 2636},
+ {"RotateAndZoomIn3D", 133712, 2639},
+ {"DragLocators", 133823, 2642},
+ {"CreateAndDeleteLocators", 133940, 2645},
+ {"SliderZoom", 134055, 2648},
+ {"GamepadControls", 134162, 2651},
+ {"AutomaticAnimation", 134277, 2654},
+ {"BookmarkAnimation", 134395, 2657}
+ }
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[585, 22, 517, 7, 74, "DemoTitle"],
+Cell[CellGroupData[{
+Cell[1127, 33, 164, 2, 287, "InitializationSection"],
+Cell[1294, 37, 5333, 141, 297, "Input",
+ InitializationCell->True,
+ ]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[6664, 183, 160, 2, 234, "ManipulateSection"],
+Cell[CellGroupData[{
+Cell[6849, 189, 12963, 336, 708, "Input",
+ ],
+Cell[19815, 527, 12151, 213, 519, "Output",
+ ]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[32015, 746, 167, 2, 169, "ManipulateCaptionSection"],
+Cell[32185, 750, 400, 7, 37, "ManipulateCaption"],
+Cell[32588, 759, 817, 15, 53, "ManipulateCaption",
+ ],
+Cell[33408, 776, 535, 10, 22, "ManipulateCaption",
+ ]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[33980, 791, 159, 2, 173, "ThumbnailSection"],
+Cell[34142, 795, 12324, 215, 519, "Output",
+ ]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[46503, 1015, 159, 2, 143, "SnapshotsSection"],
+Cell[46665, 1019, 12200, 213, 519, "Output",
+ ],
+Cell[58868, 1234, 12355, 216, 519, "Output",
+ ],
+Cell[71226, 1452, 12298, 216, 519, "Output",
+ ]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[83561, 1673, 157, 2, 336, "DetailsSection"],
+Cell[83721, 1677, 1469, 33, 39, "DetailNotes",
+ ],
+Cell[85193, 1712, 1800, 35, 54, "DetailNotes",
+ ],
+Cell[86996, 1749, 2263, 47, 39, "DetailNotes",
+ ],
+Cell[89262, 1798, 34777, 576, 277, "DetailNotes",
+ ],
+Cell[124042, 2376, 276, 5, 22, "DetailNotes",
+ ],
+Cell[124321, 2383, 831, 17, 37, "DetailNotes",
+ ],
+Cell[125155, 2402, 661, 14, 22, "DetailNotes",
+ ]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[125853, 2421, 37, 0, 126, "ControlSuggestionsSection"],
+Cell[125893, 2423, 353, 9, 22, "ControlSuggestions",
+ CellTags->"ResizeImages"],
+Cell[126249, 2434, 721, 17, 22, "ControlSuggestions",
+ CellTags->"RotateAndZoomIn3D"],
+Cell[126973, 2453, 340, 11, 22, "ControlSuggestions",
+ CellTags->"DragLocators"],
+Cell[127316, 2466, 637, 15, 22, "ControlSuggestions",
+ CellTags->"CreateAndDeleteLocators"],
+Cell[127956, 2483, 887, 22, 22, "ControlSuggestions",
+ CellTags->"SliderZoom"],
+Cell[128846, 2507, 393, 10, 22, "ControlSuggestions",
+ CellTags->"GamepadControls"],
+Cell[129242, 2519, 1507, 32, 22, "ControlSuggestions",
+ CellTags->"AutomaticAnimation"],
+Cell[130752, 2553, 908, 21, 22, "ControlSuggestions",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+Cell[131675, 2577, 161, 2, 155, "SearchTermsSection"],
+Cell[CellGroupData[{
+Cell[131861, 2583, 162, 2, 129, "RelatedLinksSection"],
+Cell[132026, 2587, 490, 13, 22, "RelatedLinks",
+ ]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[132553, 2605, 156, 2, 141, "AuthorSection"],
+Cell[132712, 2609, 490, 12, 22, "Author"]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)
+
+(* Output *)
+TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`dir$$ = 2, $CellContext`offset$$ = 
+    0.508, $CellContext`size$$ = 
+    0.9, $CellContext`vwp$$ = {-6.93889390390723*^-18, 0.06500000000000002, 
+    2.4375}, $CellContext`what$$ = 2, $CellContext`yv$$ = 
+    16., $CellContext`\[Theta]$$ = 0, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{
+      Hold["parametric surface"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`what$$], 2, ""}, {
+      1 -> "ellipsoid", 2 -> "torus", 3 -> "two tori", 4 -> "Klein bottle"}}, {
+      Hold["\nsize"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`size$$], 0.9, ""}, 0.35, 0.9}, {
+      Hold["\nvertical offset"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`offset$$], 0.508, ""}, 0, 0.75}, {
+      Hold["\naxis of rotation"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`dir$$], 2, ""}, {1 -> Row[{
+          Style["x", Italic], " axis"}], 2 -> Row[{
+          Style["z", Italic], " axis"}]}}, {
+      Hold["\nangle of rotation"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Theta]$$], 0, ""}, -Pi, Pi}, {
+      Hold["\nview distance"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`yv$$], 16., ""}, 1, 24}, {
+      Hold["\nviewpoint"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`vwp$$], {-6.93889390390723*^-18, 0.06500000000000002,
+        2.4375}, ""}, {{2.565, 1.4249999999999998`, 1.2825} -> 
+       "default", {0., 0.065, 2.4375} -> "top", {2.565, 0., 0.0405} -> 
+       "side", {0., 2.0999999999999996`, 1.68} -> "front"}}}, 
+    Typeset`size$$ = {450., {223., 227.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`what$2172$$ = False, $CellContext`size$2173$$ = 
+    0, $CellContext`offset$2174$$ = 0, $CellContext`dir$2175$$ = 
+    False, $CellContext`\[Theta]$2176$$ = 0, $CellContext`yv$2177$$ = 
+    0, $CellContext`vwp$2178$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`dir$$ = 2, $CellContext`offset$$ = 
+        0.508, $CellContext`size$$ = 
+        0.9, $CellContext`vwp$$ = {-6.93889390390723*^-18, 
+         0.06500000000000002, 2.4375}, $CellContext`what$$ = 
+        2, $CellContext`yv$$ = 16., $CellContext`\[Theta]$$ = 0}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`what$$, $CellContext`what$2172$$, False], 
+        Hold[$CellContext`size$$, $CellContext`size$2173$$, 0], 
+        Hold[$CellContext`offset$$, $CellContext`offset$2174$$, 0], 
+        Hold[$CellContext`dir$$, $CellContext`dir$2175$$, False], 
+        Hold[$CellContext`\[Theta]$$, $CellContext`\[Theta]$2176$$, 0], 
+        Hold[$CellContext`yv$$, $CellContext`yv$2177$$, 0], 
+        Hold[$CellContext`vwp$$, $CellContext`vwp$2178$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Module[{$CellContext`transfoFn$, $CellContext`ellipsoid$, 
+$CellContext`torus1$, $CellContext`torus2$, $CellContext`kleinbottle$, 
+$CellContext`surface$}, $CellContext`transfoFn$ = $CellContext`size$$ Dot[
+             RotationMatrix[$CellContext`\[Theta]$$, 
+              Switch[$CellContext`dir$$, 1, {1, 0, 0}, 2, {0, 0, 1}]], #] + {
+           0, 0, $CellContext`offset$$}& ; $CellContext`ellipsoid$ = 
+         Map[$CellContext`transfoFn$, {{
+            Cos[$CellContext`u] Sin[$CellContext`v], 0.75 Sin[$CellContext`u] 
+             Sin[$CellContext`v], 0.5 
+             Cos[$CellContext`v]}}]; $CellContext`torus1$ = 
+         Map[$CellContext`transfoFn$, {{
+            0.33 Cos[$CellContext`u] (2 + Cos[$CellContext`v]), 0.33 
+             Sin[$CellContext`v], 0.33 (2 + Cos[$CellContext`v]) 
+             Sin[$CellContext`u]}}]; $CellContext`torus2$ = 
+         Map[$CellContext`transfoFn$, {{-0.32 + 
+             0.16 (3 + Cos[$CellContext`v]) Sin[$CellContext`u], 0.16 
+             Cos[$CellContext`u] (3 + Cos[$CellContext`v]), 0.16 
+             Sin[$CellContext`v]}, {
+            0.16 (2 + Cos[$CellContext`u] (3 + Cos[$CellContext`v])), 0.16 
+             Sin[$CellContext`v], 0.16 (3 + Cos[$CellContext`v]) 
+             Sin[$CellContext`u]}}]; $CellContext`kleinbottle$ = 
+         Map[$CellContext`transfoFn$, {{
+            0.25 Cos[$CellContext`u] (3 + 
+              Cos[$CellContext`u/2] Sin[$CellContext`v] - 
+              Sin[$CellContext`u/2] Sin[2 $CellContext`v]), 0.25 
+             Sin[$CellContext`u] (3 + 
+              Cos[$CellContext`u/2] Sin[$CellContext`v] - 
+              Sin[$CellContext`u/2] Sin[2 $CellContext`v]), 
+             0.9 (Sin[$CellContext`u/2] Sin[$CellContext`v] + 
+              Cos[$CellContext`u/2] 
+               Sin[2 $CellContext`v])}}]; $CellContext`surface$ = 
+         Switch[$CellContext`what$$, 1, $CellContext`ellipsoid$, 
+           2, $CellContext`torus1$, 3, $CellContext`torus2$, 
+           4, $CellContext`kleinbottle$]; Show[{
+           
+           ParametricPlot3D[$CellContext`surface$, {$CellContext`u, 0, 2. 
+             Pi}, {$CellContext`v, 0, 2. Pi}, Mesh -> 10, PlotPoints -> 15], 
+           ParametricPlot3D[
+            Map[Apply[$CellContext`anamorphCyl3DCF, 
+              
+              Flatten[{#, $CellContext`yv$$}]]& , $CellContext`surface$], 
+{$CellContext`u, 0, 2. Pi}, {$CellContext`v, 0, 2. Pi}, Mesh -> 10, 
+            PlotPoints -> 25], 
+           Graphics3D[{
+             Opacity[0.35], LightGray, 
+             Cylinder[{{0, 0, -1}, {0, 0, 2}}, 1], 
+             Lighter[Brown, 0.5], 
+             Cylinder[{{0, 0, -1}, {0, 0, -0.99}}, 5]}]}, Axes -> False, 
+          BoxStyle -> Lighter[Gray, 0.35], ViewPoint -> 
+          Dynamic[$CellContext`vwp$$], 
+          PlotRange -> {{-2, 2}, {-1, 3.5}, {-1, 2}}, SphericalRegion -> True,
+           ViewAngle -> 28.5 Degree, ImageSize -> 450]], 
+      "Specifications" :> {
+       "parametric surface", {{$CellContext`what$$, 2, ""}, {
+         1 -> "ellipsoid", 2 -> "torus", 3 -> "two tori", 4 -> 
+          "Klein bottle"}, ControlType -> SetterBar, Appearance -> 
+         "Vertical"}, 
+        "\nsize", {{$CellContext`size$$, 0.9, ""}, 0.35, 0.9, ImageSize -> 
+         Tiny, Appearance -> "Labeled"}, 
+        "\nvertical offset", {{$CellContext`offset$$, 0.508, ""}, 0, 0.75, 
+         ImageSize -> Tiny, Appearance -> "Labeled"}, 
+        "\naxis of rotation", {{$CellContext`dir$$, 2, ""}, {1 -> Row[{
+             Style["x", Italic], " axis"}], 2 -> Row[{
+             Style["z", Italic], " axis"}]}}, 
+        "\nangle of rotation", {{$CellContext`\[Theta]$$, 0, ""}, -Pi, Pi, 
+         ImageSize -> Tiny, Appearance -> "Labeled"}, Delimiter, 
+        "\nview distance", {{$CellContext`yv$$, 16., ""}, 1, 24, ImageSize -> 
+         Tiny, Appearance -> "Labeled"}, 
+        "\nviewpoint", {{$CellContext`vwp$$, {-6.93889390390723*^-18, 
+          0.06500000000000002, 2.4375}, 
+          ""}, {{2.565, 1.4249999999999998`, 1.2825} -> 
+          "default", {0., 0.065, 2.4375} -> "top", {2.565, 0., 0.0405} -> 
+          "side", {0., 2.0999999999999996`, 1.68} -> "front"}}}, 
+      "Options" :> {
+       ControlPlacement -> Left, TrackedSymbols :> True, 
+        AutorunSequencing -> {5, 1, 7}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{625., {250., 257.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`anamorphCyl3DCF = 
+       CompiledFunction[{10, 10.2, 5592}, {
+          Blank[Real], 
+          Blank[Real], 
+          Blank[Real], 
+          Blank[Real]}, {{3, 0, 0}, {3, 0, 1}, {3, 0, 2}, {3, 0, 3}, {3, 1, 
+         0}}, {{2, {2, 0, 1}}, {-1, {2, 0, 0}}, {3, {2, 0, 2}}}, {0, 3, 23, 0,
+          1}, {{19, 3, 4}, {13, 1, 4, 5}, {40, 56, 3, 0, 5, 3, 0, 4}, {40, 56,
+           3, 0, 0, 3, 0, 5}, {40, 56, 3, 0, 3, 3, 0, 6}, {10, 0, 7}, {13, 7, 
+          6, 7}, {16, 5, 7, 5}, {19, 5, 7}, {13, 4, 7, 4}, {40, 57, 3, 0, 4, 
+          3, 0, 7}, {40, 56, 3, 0, 0, 3, 0, 4}, {19, 3, 5}, {13, 1, 5, 6}, {
+          40, 56, 3, 0, 6, 3, 0, 5}, {13, 4, 5, 4}, {40, 60, 3, 0, 4, 3, 0, 
+          5}, {19, 3, 4}, {13, 1, 4, 6}, {40, 56, 3, 0, 0, 3, 0, 8}, {40, 56, 
+          3, 0, 1, 3, 0, 9}, {16, 1, 3, 10}, {19, 10, 11}, {13, 8, 9, 11, 7, 
+          12}, {19, 1, 13}, {40, 56, 3, 0, 3, 3, 0, 14}, {10, 1, 15}, {16, 15,
+           3, 7, 15}, {40, 56, 3, 0, 5, 3, 0, 16}, {19, 16, 17}, {40, 56, 3, 
+          0, 6, 3, 0, 16}, {13, 8, 16, 18}, {16, 6, 3, 16}, {13, 16, 7, 16}, {
+          16, 18, 16, 18}, {10, 1, 16}, {16, 16, 14, 16}, {10, 0, 19}, {13, 
+          19, 16, 19}, {16, 8, 19, 16}, {13, 1, 4, 15, 19}, {16, 6, 19, 20}, {
+          19, 20, 19}, {13, 16, 19, 16}, {16, 12, 16, 19}, {19, 19, 16}, {13, 
+          18, 16, 18}, {16, 17, 0, 18, 17}, {16, 8, 3, 18}, {13, 13, 3, 16}, {
+          16, 16, 7, 16}, {41, 263, 3, 0, 6, 2, 0, 2, 3, 0, 19}, {19, 19, 
+          20}, {10, 1, 19}, {16, 19, 1, 14, 19}, {41, 263, 3, 0, 3, 2, 0, 2, 
+          3, 0, 21}, {10, 1, 22}, {16, 22, 21, 22}, {19, 22, 21}, {13, 13, 3, 
+          19, 21, 15, 22}, {16, 8, 22, 19}, {13, 20, 19, 20}, {16, 5, 12, 20, 
+          19}, {13, 18, 16, 19, 18}, {16, 5, 18, 16}, {34, 1, 3, 17, 16, 2, 3,
+           0}, {1}}, 
+         Function[{$CellContext`xi, $CellContext`yi, $CellContext`zi, 
+$CellContext`yv}, 
+          
+          Block[{Compile`$28, Compile`$29, Compile`$27, Compile`$35, 
+            Compile`$36, Compile`$43, Compile`$44, Compile`$61, Compile`$45, 
+            Compile`$50}, 
+           
+           Module[{$CellContext`t1, $CellContext`t2}, $CellContext`t1 = 
+             Sqrt[($CellContext`yi - $CellContext`yv)^2 - $CellContext`xi^2 
+(-1 + $CellContext`yv^2)]; $CellContext`t2 = 
+             1/($CellContext`xi^2 + ($CellContext`yi - $CellContext`yv)^2); (
+             Compile`$28 = -$CellContext`yv; 
+             Compile`$29 = $CellContext`yi + Compile`$28; 
+             Compile`$27 = $CellContext`xi^2; Compile`$35 = $CellContext`yi^2; 
+             Compile`$36 = $CellContext`yi $CellContext`yv; 
+             Compile`$43 = -Compile`$36; 
+             Compile`$44 = 
+              Compile`$27 + Compile`$35 + Compile`$43 + $CellContext`t1; 
+             Compile`$61 = -$CellContext`yi; Compile`$45 = $CellContext`yv^2; 
+             Compile`$50 = 
+              2 $CellContext`yv $CellContext`t1; {(-$CellContext`t2^2) 
+$CellContext`xi ((Compile`$27 + Compile`$29^2) (
+                  Compile`$29 $CellContext`yv + $CellContext`t1) - 
+                Compile`$44 (Compile`$27 (-1 + 2 Compile`$45) - 
+                 Compile`$29 ($CellContext`yi + Compile`$28 + 
+                  Compile`$50))), $CellContext`t2 (
+                Compile`$27 $CellContext`yv + (
+                  Compile`$61 + $CellContext`yv) $CellContext`t1 + 
+$CellContext`t2 
+                 Compile`$44 (-Compile`$29^3 + 
+                  Compile`$27 (Compile`$61 + $CellContext`yv + 
+                    2 $CellContext`yi Compile`$45 - 2 $CellContext`yv^3 + 
+                    Compile`$50))), $CellContext`zi})]], Listable], Evaluate],
+        Attributes[Compile`$28] = {Temporary}, 
+       Attributes[Compile`$29] = {Temporary}, 
+       Attributes[Compile`$27] = {Temporary}, 
+       Attributes[Compile`$35] = {Temporary}, 
+       Attributes[Compile`$36] = {Temporary}, 
+       Attributes[Compile`$43] = {Temporary}, 
+       Attributes[Compile`$44] = {Temporary}, 
+       Attributes[Compile`$61] = {Temporary}, 
+       Attributes[Compile`$45] = {Temporary}, 
+       Attributes[Compile`$50] = {Temporary}, 
+       Attributes[PlotRange] = {ReadProtected}}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UndoTrackedVariables:>{Typeset`show$$, Typeset`bookmarkMode$$},
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]
+
+(* InlineMath *)
+\[ScriptCapitalI]
+
+(* InlineMath *)
+\[ScriptCapitalI]
+
+(* InlineMath *)
+\[ScriptCapitalI]
+
+(* InlineMath *)
+\[ScriptCapitalI]
+
+(* DetailNotes *)
+GraphicsBox[
+  TagBox[RasterBox[CompressedData["
+1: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
+RTqvprBfCgAAFOS�bQuKUeWeEuYLqZRKtR5{s6r�Ox5DAAABXJV141a4Ssz
+z.v99dcbnffzn/88defpto[NG9b2!/g<KAT2SwECAAvY7Dy1UBc6T9NukBfs
+eQwAAJbIq/N0Ta6ozlPv1KHz\n75ZToPGMMDAACrFNF5jz32WO07T+OYdF6N
+YL9UqCistw^wi7J2nlqKzqPzKglKeFBR1qxZtx199NG2DwOAMoTOS9Z5b731
+Fp1H0YTH8NgvBSqGxvIYzsNwi�w7b;3avYk7Tz1Um83TPi90nqOw5zE5AJ0H
+4B7Z588ubeepq�R5Aqxg46nDDOep0VpB50HusOcxOASdB*AedN52naf7QOfV
+CXY8Bseg8�Dco6j_07�0Teft2bN.qfP2742bS*eJfv36tf181TtPuwUFw57H
+4ChahyEBwB2y6Lxly5Y1Om/Dhg10XoGdt5U~UCDseQwAABTCnb�48eLSd55a
+i85rdseOHXRekTGBwAAFYP_o/O/A/x5DQAAFaUsnaD1qne8s5bv379l{8H
+CMIYHwAAVJg8m/z5310 p1XbdjzGAQAHGDevhdpHp0HQdjzGGoJ620B3KNM
+nad�ovPoRG}w5zIUHD/PwD2y6ryVK1`Gdp6uXbsanffUU081Ku/555+n0+i8
+8sCExwAA4CB5dd7WrV�0Xm6HoZusxVV7zw93hCDPt3GnscA�OAwdN5vO0+3
+VUTn7TGg8wrGrKkItx�7hgMAgOpMnTu3VJ330muvDarzZKFO0zHTeSXCnNcF
+z7@jDA8C@GoA�Ze8�1588006ryqE11Ww5jEAALSHLDtP67Ty7DrNodJ7dF5s
+go0XljE0gF6w3h�APR54IJcOk8ekqbz1E+dOk89SufReS1p1�ksmwIQxah
+o3wBwB3UHkV3nr6f6bwf/OAHdF6Xf`dxI/O_vQJPzQaL5TFfC9ALOg/APYrO
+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
+znt7+PCWjffq5Mkd90nOqvO23XBDo/WeL9F8ZpkaL2hwD2harzvDDajndtBu
+O4/2AwDIBhc6r1Xj6Xay7rxXNI7WovHk84sXF9Z5etx/8o//6Hfezw/7hPX3
+fmkar6enx/qxpFXrPjgPsPvnQVQH6vehm9bT60hQ2g8AoD02O09jY1Gdp+6K
+23lR6utNx1133XV+Z2XRef+9ek3bxgvO24Y7T49HHp2n99CyzN/qWDSGV+XG
+6yRrgLszOA6Ypv3CnRdlVPuxxgAA6oraS9fszLPztMer6Tyt7cuq86J6z+x/
+nHXn/UjvEzEar9X5eXo8dF5THp2nOVvb87d1aLygwblf9gDszqj2k2k7L8rp
+06ez1rcNrLcFcJesO08NU0Tn6boYMth5wcbTbWXVea+uXRur716bMqXldc/y
+6Dxdr0HvjXqv1LytzflbNZ72T7HdDGWzT4nXQ5fdqHnftJ1H+7WHOW8Ad6li
+55k/1Xmvv/66P6byN3/zN96HP/xh7+///u+9T37yk94hhxziDRw4MJPO++WI
+ES3b7ie33OK9tHSpv99Eu+vb5t150tb8LY2XzvD8L+tCOht1veCs28/8LOrU
+fnQegLuUtfPUb+HOMwY7b+rUqd573/te77Of/az/vvm+973P+6d/+ifviCOO
+8Nc+dNt570Q0nvZUeX3/9w1e96wMnWdj/pbG687gGmA1H+N/yc2y/Tr9jFzd
+48/F+wQAv0VtYrPztIY1TufpGrfmT7We6bw33njD76err77af4/UvqtZnJ/3
+k/Xre/XdG7dNa3l926I7T4Y7T5r52yJaj8YrTrUG5wHGN237Jfke6j6z1qPq
+Y350HoDbqPOWLFmSWefpNTXrznvrrbd6dZ6+Rl+rXjv88MO9j370o706Lk3n
+vXP55Y2203iezs/Ttc+irntWts4Ljunl2Xqm8cLfH4vX7APN9eHaG9V++v1M
+23lBzZhfVbuPzgNwmwULFpSy8zRWp75T74U7T41mvlb/7v3vf79/3fRuOu+n
++4/7V4HG+9mMGY31tlXpPBkc08uj9Wi8chrsPNN9to+p7Ib3e5b6WLe3a7qv
+Kv3EelsAtzGdt3Tp0tSdt3z58lw6z6zHMJ2nP3Xu3I9+9KPG1+p7631N51CH
+O+7mm2/2e6hT5/3PrFnvjuHtbz3N2wb3ValS52kdRrDzsmw9Gq/6suajvXm0
+X/j8PgCAIimi8/RaZzrvmWeeaeo8NVRU5wWvi6G+U/fp68Kd953vfMfvPHVW
+0s57c397/WrkyKbGi9o/r1Xn6b6UrfNkuPOyaL377ruPxnNcsx6E+d9ms26/
+Ks/xAkD1yKPztNa1m8577bXXmjpPf6q5wp2nf6u9VPTeFNVx7TrvF7ff3rTO
+QvO2rfZJrlrnhedujWn316Px6mPUGmDG/3obbr9uH2+6DwDyomydp4YLdp7G
+9vQ1wc5TO2kcT42n96ETTzzRO+uss/xr5sbpvH2BMTyN53W6HkbVOi9q7jZt
+69F42EquBfyu4fG+tLdTtXP7AKD8lKHzwmN1pvM0tqc99oJfo9s96KCDGtca
+Nf7d3/2d31ntOu/N/ccVHMPTvG2c655VrfNkq85L0nq6fTWenhu230exWobX
+ANs+nqLNco6X7gOAbihD55mOC3aeukvjc+HO09dce+21fjNpHYS+r9b76uvb
+zdsGx/D030mub5u083SfozpPj01Rnddq7jZu69F42K3hNcB13Qc6PMdbtnP7
+WG8L4DZZdZ6u0RDsPPVNnM6Tarlg56m11FOtOi+4DqPVGgvTeStD5+HpvLwk
+1z2raue1m7vt1Ho0HhZtnRqwbOf20XkAbjN//vxCOk8dFO48aVrOdJ76as+e
+Pb06z+y/kqTzbr38cm/zqac2xvA0b5v0+rZV7TzZqu3aXQNXt6n3DO2hYvv9
+EFG6vgaYc/sAIE9sdJ46Tq0UbDn1lD5uPt+u84JrcyP3S9n//dV1M844w++8
+4BhenTqv1dxtu/cbGg/LZtQaYJfH/zi3DwCyxEbnRbWc2XM4SeeZ9Rpyy5Y3
+e+2XsuD00737J09OfH3bqnTe3Llz277OB+dutX+e6b6o+VoaD13QtWsBZzXH
+K4NzvABQH4ruPKmmC7ac6aSknbdp0xte3296vlf1fdJ7su/oprUW2hNEFtF5
+Ov+w6M6bN29ex9f24B7JwevfBvdNNufj0XjossF1IVVdA5zVHC/NB1Af1HmL
+Fy/OpPPWrl3btvOkmijYefqY+XzSzrv88ncande0X8rvzsNL2nlmDYhLnRe+
+DkZwjM+8b3RqvA9+8IO99rHR3jZ/8Rd/4Y0YMcL6ex9iXKPWAGfVfBpLLPr8
+wSzmeE3zsRYDwE2K6jz1T7jz9PFgB+pzSTrvxG/8pqnzNJ438vJ9jY7r1Hmm
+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
+56VpPDoPETEf2/WeWk9jewC22bdvX6++e/3113s1nsyy8+6//34677H4nZe2
+8Uzn6TG2/ZqIiOiiaj29fkd9jnlcsElwb7xg47V6LtN5djqvm8aTelzpPETE
+/NTrd6vWYx4XbJC08aTtztu5c2fLznv++eed7LyJEyf6jafHic5DRCyveg1v
+NY+rzzGPC0WRpvGkzvGi84rrvEmTJnXdeHQeImKxtpvHZa89yJu0jWeeu1l2
+3rx58zLtPLWVK52ndc0XX3yxt3jx4q4aj85DxCzU3KO0fRxVsd3YHnvtQV50
+03jGGTNmeHfccUdhnbdly5ZUnafmqmrnmcbT49Lp+rZ0HiIWocah2Fclue32
+X2EeF7Iki8aTWXfewoULE3WeuihJ56nDqtR5emzVeHo8Ol3fls5DxKKk89LL
+PC7kifbGy6rxpOm8u+66K7fOU9tk3Xlqs06dp+th6LZsdZ7mwwcNGuTNnTvX
+v+96DOg8RCyDdF53dprHZWwP0hB3/+Mk0nnRnSe76TzdZzWe1qboPtN5iFgm
+6bxs7DSPy9gexCWPxpNl6Dwdh0udp/lZNd6CBQv88/PoPEQsm3Reduo1nr32
+oBvyajyZR+dpv5a6dp5pPK1HMesw6DxELJust81W5nEhLXk2nsyi8+69916n
+O0/HEO68Z599tlfn6Xdca+unTp3atN6WzkNErIft1mho7wXG9iBI3o0nbXSe
+2ifceU888USlO0/3TY1366239tpXhc5DRKyPna6Zxl57IIpoPDl9+vRcOu+h
+hx7yVqxY0eg8zWe62nm6T4MHD/amTZsWuX8enYeIWC/bzeNK5nHrzb59+wpp
+PEnnddd5ur6HaTzdD+37TOchIqJst0aDcb16ErU3Xl6NJ8vUeRobK7rzpG5L
+qvNk3M7T/VDjaRzerMMosvPUmLZfwxARsb2txvZYi1s/stz/OK7qvNtvv720
+nae1rmk777rrrvPXfOTRefq9VePp8Quuty2y8/Tftl+/ELGast62eGm9emOj
+8WRWnTdnzpzadJ6O/aqrrvLXsIT3VaHzELEK0nl2jFqPy7l67mOr8SSdl6zz
+1G/f+c53vJkzZ0bun9ep83StXzoPEbG+Rq3HpfXcxWbjSVudp+d4VOepncra
+eeo303hR++fpfhTReatWrfKWLl1K5yEiVtSo1mNdhnvYbjyZZefNnTu3bedp
+vLqqnafjnDhxojdhwoSW+yTrftB5iIgYx/D5epyr5w7aG68MjSfz7jw1SdU7
+T+2mx0id12qfZB2/7gedh4iIcaX13KPV/sc2Gs88p8rWeWqosnSejk37zqjx
+2l0Pw0bn6bXA9msUIiJ2Z7j1OFevurRqvL1791p7ftF57Tvvzjvv9IYMGdLx
+umd0HiJWSdbblkfWZbhBUdcxS2rWnbdgwQIrnaf7EPbyyy/3vvvd70Z+Lqiu
+LS3VYcHOM40X5/q2dB4iVslzzjnH1/Zx4G9lXUa1KWvjSZudpxaK6jz9e82T
+Tp482ZsyZYp38803ez09Pd7VV1/tXXvttf443fXXX+/dcMMN3tixY73x48dH
+9pC+Ttcji9tP99xzj/99dJtDhw71zjvvPP+/pY7j1ltv9Z06dap3yy23+Pex
+Xedp7xg6DxHLKJ1XPjlXr5qUufGkOijrzlu8eHGszlO3mWbTGLWuU6a+UuOZ
+29I8sG5P7ac943S7y5cvb9x2ux5K2nlGram96KKLvEWLFnXsQtOBUl160003
+eZMmTaLzELHU0nnllNarFmVvPFlE52kMbNiwYd6IESO8fv36eeeee6534YUX
++teT0PfW/Ki5ndmzZ/vXUNNtzZ8/v/DOi9t4nTTjghprHDdunPe9730v885T
+P9t+/iBiNaXzyqvGBoJ/51y9crJv377SN57MovM0rhXsPDWNOk49d8opp/hj
+dBrj0niX5mDVffr/KHE7T80V7Lxly5bl0nlZNV4rzbifHh/9Sechoi3pvPLK
+uozyE7U3XhkbT2bVeWeccYbXt29f76tf/arfSjp37sYbb/SbRmNarTpP6x/K
+0Hn6ujwbr133JW0+Og8Ru5X1tuWWdRnlpUqNJ9VVaTpv9OjR3sknn+x99rOf
+9b74xS96I0eO9J+Dui6Y1kronLu8O0/Xec2i82w0XlTzmbleOg8REcPzt5yr
+Z59W17goa+NJNVOSzlPbaczu1FNP9edjpc69q2rnlaHxWo3z0XmIiPWWdRnl
+oSzXMUuquilO56ntNHZn2i5oVTtP881qPP1pu+2S9B6dh4hYH1mXYQezx5q8
+7LLL/K5RvzzwwAO+9913n6/ej2W4yctip8477bTTvGOOOSay74Kdpz2Jw52n
+PYrjdJ6uK5ZH52ldhYz6nG6zzI0X7j21cLjztHbX9vMHERHzlXP17KHrMej6
+DOa6ZRpfMY2nltH5VvpZyMGDB/t7ikj9tzSf09eZPXiL7kPTeWZMLTg/22r8
+rtvO0z7DNjuvSo1n1M/HjO3ReYiI9TLcelorDfmTdq5W7SZNy5kuNG0Ypw/N
+1wX7ME0bhjtP6ys0Rxun77LsPI0nFtF5VWy88NgenYeI3cqeKtUzOH/LeXr5
+0mr/47zPxwv2oRn3C/Zh0rFDqet3qYXUYTrHLri+ImnnXXnllS07z1zHzGbn
+6Xa0V3OrudyqqD1r6DxE7EY6r5oGx3GYu80HW43XzXOi1dihvOaaa/xzOs8/
+/3zv7LPPbvRh//79fXWNVzlgwABv4MCBvhoPk+rHIUOG+NcrK3vnudJ4UuN5
+Y8aMofMQEWuoGddjPUb2VK3x4qhu0lxgeBxP/SbNeKC6znSems/0n1pQ/7/Q
+9KGugWGua6bn4PDhw/2+UgeqAfW91H9qvnDnaS41j84zc7UuNJ7pPD12ugaJ
+7ecPIiIWqzlXj3P0sqUK16pNo7rpK1/5SuK52qh5WzOmd9VVV/njyZoHDnae
+vnbQoEG+akXThhdccIGvxgWl/q3mJk0T3nTTTX4PSq1zSdJ52lvFpcYznaef
+m+bgbT9/EBGxeDWmxzl62eFq40n1VDeNFz4/T42XdN7W7LNiPq+vD3aexgH1
+PaSazfShmT9WR6rnpBnD0755+ru+Tn/abjM6DxERs9Kcp8c5et3jcuNJja3Z
+6Dx1WNS8rc4fjDtvu2DBAv9z+ne6PWk6T+0XbMFwGwb70Pwb04e6PVmma2RE
+dZ4eW9vPH0RELF7N2+7cuZO52y5xvfFkkZ2n+dcsO6/VvK1Zc2E6Lvw5o+nD
+YOfp682/bTV2GO5D05hF9aHpPNbLIWJaef2ovhrTo/PSE7U3nmuNJ3VeXNad
+pzW8pvM0t1hk5wXX1Zq52yzaKtiG4T40c8amDZPMLadpQ3WeHnfbzx1ErK59
++vSxfgzYndu2bfP/ZO42OXVpPKnz4tLsmVfGzgvvnZJl52XRh+G55TRjh/KK
+K67wx0nLfD09RCy3dF715Ry9dNSp8YzHH39812N6WXae9gtJ2nn6GjNeZj5W
+hs7LeuxQ65dlUddLQUQ3pfPcUOtumbuNTx0bz9ht64U7T/v4FtV5+rwZHwv2
+UlU7r5V6LDX+2upn2M31UoJ9GNxHmz5EdFM6zw31usz+KvFIe61al/zrv/7r
+ynVeq8ZzrfNOO+20to3XzWtEuA+DnZfmenqmMelDxPJK57mhuTYGc7ftofHe
+VeN6ffv2LaTzpk+f3rLztB9ynM5T4+lctqg2cqHz1HdlXBfX7np6Zs6YuWXE
+8lrG1xVMrtlfhWugtYbG663GjY488shEnaf1AnE6b8qUKYk6z+yRt3jxYr/z
+1ACm83S7rRqv6p2nx03XG7b9XMjabuaWo8YO6UNErLucoxeNi9eqzVo9b+L2
+XlTn6XoWek8eN25c5p2n22zXeFXtPDN+l8ccbVVtN3bYzdxysA3pQ0Ssqszd
+9obGS2ac3iuy87SniBpPn2vXTLo9HZftdos7dsc8SrayLgUR6yD7qzRD46VX
+HaLz96KaL23nzZw5s2XnzZs3r1fn6fbUePpcq+thVKHzdD8YuyufeaxLoQ8R
+MU+5Btq70HjZGW4+9ZT2782z83RbAwcO9NfiLl++3O88XRuiKp2nrjPjdrSd
+W7IuBRFtyjXQWjfe3r17rf98qq6eW/Koo47yPvWpT+XSeZMnT/YbTx/X+Xll
+7zwzXmfG7JiTxSiZW0Zb8prklnW/BlqrxqvD/sc2NF3zuc99zvv85z/vHXPM
+MW077/bbb2/befp3ajxdD82swyhT50U1HeN1mJd5rUsxfci6lHpI57llncfz
+aLxyaPpHfulLX/KOO+4478tf/nLHzps0aZLfeLNnz25ab1t05wVbLthzNB1W
+xbhzy6YHmVtGrJZnnHGG7eQqnDpfx6wqBnvJ+I1vfMM78cQTvW9961v++Wyn
+nHKKd9JJJ/l/z6rzwt0W1JxDR8th3WVdCmJ11HtlnaDxqq1e+/U+ofeB4Mej
+urCV/fv3999zoj5HtyHmZxZzy4wdIibz61//uu30Kgwar9q2ary0t2P7/iBi
+PFmXgphOjV1cf/313po1a2wnWO7QeNU2q8YL3pbt+4SI+ZnH3HJwXQp9iFVQ
+81S6Hrzr0HjVVq+ler3V62xWt0fnIWKUdd/zkPW2bqnzynV+uctENR77H1fH
+rBvP3Cadh4hZ2s3ccpnWpfTp08f6Y4nZefrpp3u7d++2nWK5QeNVW9NjWTZe
+8HZt3z9ErLdlWpei87g0lqfOY0zPDfUzHT9+vJN7JHMds+qbV+MFb9v2fURE
+TGMe61K0D8GHP/xh34MPPpi9BxxQva7rRrkGjVd982y84O3bvp+IiEXZaV3K
+CSec4B177LG+ffv2ZV1KRurxymL9YBq//e1v+/O2LkHjVd+8Gy/4PWzfV0TE
+smjmbI3m43Vfl9Ktuv+2Ok/XwdCfrkDjVd881ly0+j50HiJis+YcvSxuy5V1
+Kd1qq/P0s5wwYYIz5+bReNW3qMYz6jXF9n1GRMR3zWJdSru5ZXP7Rd4nW52n
+Xtc1QF3YH5nGq76m8fS7WdT3pPMQEd0wzdihzl0zmo/J0aNHZzp2qO/ZbVum
+WROj+6V526rTqvHY/7g66vlvfheL/L50HiJifW21LkWdF+w+04ThPgx/Tau5
+5Sw6z5wzmeQa7GeeeaY3depU25nWFfv27aPxKq6txpN0HiIiJrXV3HK4+5L0
+Yaexw/AamU7Np49PmjTJv92qwnXMqq/NxpN0HiIiFmWrueU4bSi1383RRx/t
+HXrooQ3/9m//1t/vUHsfTp48ufG91ICrV6+u7Ll5NJ4b6vltc80rnYeIiGXW
+tKHZw1pdF+w8dV94z0NzDuKNN95oO9dSQeO5oe3Gk3QeIiJWwfCcrZm3NYa/
+/qyzzvKmTZtmO9kSQ+O5YRkaT9J5iIhYds2ehkn2NVTnzZ4923a2JYLGc0PT
+eGXY35LOQ0RE11QPrl27tlLn5kU1nvbGo/GqZZkaT5bpWBAREbtVY39aj6H1
+jVVAe+O1ajzbjyUms2yNJ8t2PIiIiGk1jffwww9X4tw8rnHhjlo7XsamKuMx
+ISIiplHnIm3dutXvvLKfm0fjuWNZG0+W9bgQERGTaBpPrlu3rtTn5tF47ljm
+xpNlPjZERMQ4ar52ypQpjc7btWuX7ZRrCY3njuaaftr32/axtJLOQ0TEKhtu
+vPXr15d2LI/Gc8cqNJ6k8xARscqeffbZ3rZt2xqdd/HFF9vOuUhoPHesSuNJ
+Og8REauqroWmxjOdp7G9MrJv377Ixtu7d6/1xxCTaRpP5+XZPpY40nmIiFhF
+tRfy9u3bG52nudsyztdyjQt3VC+NGjXK3yfP9rHEVcdbhXFHRESsjg899JA3
+cuRIb9WqVb0+N27cOG/MmDHe7t27U9++xu1uvvnmRudt2LCBxsNcrWLjSToP
+ERGzVtcc0z4n4bkt9Z8+ftddd6W+7WDjmc6bM2eO7aTrBY3njmautmqNJ+k8
+RETM2kcffdQ/d+6WW25p+viVV17pDRkypKuxPN1usPEGDRpkO+l6QeO5Y5Ub
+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
+AAAAAAAAAAAAAAAAAAAAAAD04v8H11dqPg==
+    "], {{0, 602}, {634, 0}}, {0, 255},
+    ColorFunction->RGBColor],
+   BoxForm`ImageTag["Byte", ColorSpace -> ColorProfileData[CompressedData["
+1:eJydlndcFNcWx+/MbC+0XZYiZem9twVEehOQXkVh2V1gKQsuuxTFhogKRBQR
+EWwgQQEDRkORWBHFQkCw14AEASUGo9hQyax8PokvL++9vPz+uJ/vnHvOnXvP
+OXc+o5GQEZIIAwCyCOgQws5xFQrZeaEy6EO4IIufJOBxfQUiXhJPyEqAUKMP
+BR0AxcefL8iAUa90gUgY4u3GjIqOYeL7AQyIAAcsAGBzsjIDQr3CJN6+nu7M
+LNQJ/Ite3wKSBcF1E58gJhP8f5LlZApFAEBBKFtxeVkclAtRTssRZUrs0yjT
+E1IlDGMkLEQ3iLKihJPm2fizzzy7SJibLuCiLNlzJjedK+EelDdni3koI/4o
+F2XzeTko30BZO02czkf5rSQ2ncfOAgAjyY62iMdJRtlckihhWIg7ygsBIFCS
+vuCEL1jEyxVJDuWekZkn5Ccli5j6HAOmhb09i+nDy0njiUQmQWxOKlvIZbpn
+pGeyBXkAzJ/5s+QkuWWiSba1sLe1NbE0tfgiUf918m9KUtt5ehn8uWYQo+8P
+21/5ZdQBwJpBc7PtD1vCbgA6NgKgeO8Pm/YBAKTRurUPfHEehqRfkkWiTAcz
+s5ycHFM+j2MqSejv+p8Of0NfvM9Ustzv6WF68BLZ4jQRU5I3TkZahljIzMpk
+c3hMkz838T8O/Ot9GIfwEnlCngCNiEC7jC9IQsst4PJF/AwBky/4T0X8h2F/
+0nxfo6LVfwL0OFMgM0AHyM99AEMjAyR2HzoD/V43f2IEkNy8SPXx+b7/LOjf
+V4XLJAP6Gfkc5x4SxuSIhdnzc5JrCbCABKQBHSgBNaAF9IEJsAR2wBG4AE+w
+GASCMBANlgMOSAbpQAhyQD5YD4pACdgGdoJqsB/Ug0bQAo6BDnASnAMXwVVw
+DdwE98EwGAPPwDR4DWYhCMJDVIgGKUHqkA5kBFlCLGgR5An5QyFQNBQPJUEC
+SAzlQxugEqgcqoZqoUboW+gEdA66DA1Cd6ERaBL6FXoPIzAFpsOqsC5sBrNg
+V9gPDoOXwUnwCnglXAhvhavgOvgI3A6fg6/CN+Fh+Bk8gwCEjDAQDcQEYSHu
+SCASgyQiQmQNUoxUInVIC9KF9CLXkWFkCnmHwWFoGCbGBOOI8cGEYziYFZg1
+mFJMNeYwph3Tg7mOGcFMYz5hqVgVrBHWAeuLjcImYXOwRdhKbAO2DXsBexM7
+hn2Nw+EYOD2cHc4HF41Lwa3CleL24lpxZ3GDuFHcDB6PV8Ib4Z3wgXg2XoQv
+wu/GH8GfwQ/hx/BvCWSCOsGS4EWIIQgIBYRKQhPhNGGIME6YJcoQdYgOxEAi
+l5hHLCPWE7uIA8Qx4ixJlqRHciKFkVJI60lVpBbSBdID0ksymaxJticHk/nk
+deQq8lHyJfII+R1FjmJIcafEUsSUrZRDlLOUu5SXVCpVl+pCjaGKqFupjdTz
+1EfUt1I0KVMpXymu1FqpGql2qSGp59JEaR1pV+nl0iulK6WPSw9IT8kQZXRl
+3GXYMmtkamROyNyWmZGlyVrIBsqmy5bKNslelp2Qw8vpynnKceUK5Q7KnZcb
+pSE0LZo7jUPbQKunXaCN0XF0PbovPYVeQv+G3k+flpeTt5aPkM+Vr5E/JT/M
+QBi6DF9GGqOMcYxxi/FeQVXBVYGnsEWhRWFI4Y3iAkUXRZ5isWKr4k3F90pM
+JU+lVKXtSh1KD5UxyobKwco5yvuULyhPLaAvcFzAWVC84NiCeyqwiqFKiMoq
+lYMqfSozqmqq3qqZqrtVz6tOqTHUXNRS1CrUTqtNqtPUF6nz1SvUz6g/Zcoz
+XZlpzCpmD3NaQ0XDR0OsUavRrzGrqacZrlmg2ar5UIukxdJK1KrQ6taa1lbX
+DtDO127WvqdD1GHpJOvs0unVeaOrpxupu0m3Q3dCT1HPV2+lXrPeA32qvrP+
+Cv06/RsGOAOWQarBXoNrhrChjWGyYY3hgBFsZGvEN9prNGiMNbY3FhjXGd82
+oZi4mmSbNJuMmDJM/U0LTDtMn5tpm8WYbTfrNftkbmOeZl5vft9CzmKxRYFF
+l8WvloaWHMsayxtWVCsvq7VWnVYvrI2sedb7rO/Y0GwCbDbZdNt8tLWzFdq2
+2E7aadvF2+2xu82is4JYpaxL9lh7N/u19ift3znYOogcjjn84mjimOrY5Dix
+UG8hb2H9wlEnTSe2U63T8CLmovhFBxYNO2s4s53rnB+7aLlwXRpcxl0NXFNc
+j7g+dzN3E7q1ub1xd3Bf7X7WA/Hw9ij26PeU8wz3rPZ85KXpleTV7DXtbeO9
+yvusD9bHz2e7z21fVV+Ob6Pv9GK7xasX9/hR/EL9qv0e+xv6C/27AuCAxQE7
+Ah4s0VkiWNIRCAJ9A3cEPgzSC1oR9H0wLjgouCb4SYhFSH5IbygtNC60KfR1
+mFtYWdj9cP1wcXh3hHREbERjxJtIj8jyyOEos6jVUVejlaP50Z0x+JiImIaY
+maWeS3cuHYu1iS2KvbVMb1nussvLlZenLT8VJx3Hjjsej42PjG+K/8AOZNex
+ZxJ8E/YkTHPcObs4z7gu3AruJM+JV84bT3RKLE+cSHJK2pE0meycXJk8xXfn
+V/NfpPik7E95kxqYeih1Li0yrTWdkB6ffkIgJ0gV9GSoZeRmDGYaZRZlDq9w
+WLFzxbTQT9iQBWUty+oU0dGfqT6xvnijeCR7UXZN9tuciJzjubK5gty+PMO8
+LXnjK71Wfr0Ks4qzqjtfI399/shq19W1a6A1CWu612qtLVw7ts573eH1pPWp
+638oMC8oL3i1IXJDV6Fq4brC0Y3eG5uLpIqERbc3OW7avxmzmb+5f4vVlt1b
+PhVzi6+UmJdUlnwo5ZRe+criq6qv5rYmbu0vsy3btw23TbDt1nbn7YfLZctX
+lo/uCNjRXsGsKK54tTNu5+VK68r9u0i7xLuGq/yrOndr7962+0N1cvXNGrea
+1j0qe7bsebOXu3don8u+lv2q+0v2vz/AP3Cn1ru2vU63rvIg7mD2wSf1EfW9
+X7O+bmxQbihp+HhIcGj4cMjhnka7xsYmlaayZrhZ3Dx5JPbItW88vulsMWmp
+bWW0lhwFR8VHn34b/+2tY37Huo+zjrd8p/PdnjZaW3E71J7XPt2R3DHcGd05
+eGLxie4ux662702/P3RS42TNKflTZadJpwtPz51ZeWbmbObZqXNJ50a747rv
+n486f6MnuKf/gt+FSxe9Lp7vde09c8np0snLDpdPXGFd6bhqe7W9z6av7Qeb
+H9r6bfvbB+wGOq/ZX+saXDh4esh56Nx1j+sXb/jeuHpzyc3BW+G37tyOvT18
+h3tn4m7a3Rf3su/N3l/3APug+KHMw8pHKo/qfjT4sXXYdvjUiMdI3+PQx/dH
+OaPPfsr66cNY4RPqk8px9fHGCcuJk5Nek9eeLn069izz2exU0c+yP+95rv/8
+u19cfumbjpoeeyF8Mfdr6Uull4deWb/qngmaefQ6/fXsm+K3Sm8Pv2O9630f
++X58NucD/kPVR4OPXZ/8Pj2YS5+b+w0AsgC3
+      "], "RGB", "XYZ"], Interleaving -> True, MetaInformation -> 
+    Association[
+     "Exif" -> Association[
+       "ImageWidth" -> 634, "ImageLength" -> 602, 
+        "BitsPerSample" -> {8, 8, 8, 8}, "Compression" -> "LZW", 
+        "PhotometricInterpretation" -> "RGB", 
+        "StripOffsets" -> {8, 854, 2550, 7229, 11696, 16116, 21528, 30202, 
+         35594, 40382, 43114, 45601}, "Orientation" -> 
+        Association["CameraTopOrientation" -> Top, "Mirrored" -> False], 
+        "SamplesPerPixel" -> 4, "RowsPerStrip" -> 51, 
+        "StripByteCounts" -> {846, 1696, 4679, 4467, 4420, 5412, 8674, 5392, 
+         4788, 2732, 2487, 2639}, "PlanarConfiguration" -> 1, "Predictor" -> 
+        "Horizontal differencing", "ExtraSamples" -> 1, "SampleFormat" -> 
+        "Unsigned integer data"]]],
+   Selectable->False],
+  DefaultBaseStyle->"ImageGraphics",
+  ImageSize->{283.64583333333337`, Automatic},
+  ImageSizeRaw->{634, 602},
+  PlotRange->{{0, 634}, {0, 602}}]
+
+(* ControlSuggestions *)
+TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Resize Images"]}],
+  "\"Click inside an image to reveal its orange resize frame.\\nDrag any of 
+the orange resize handles to resize the image.\"",
+  TooltipDelay->0.35]
+
+(* ControlSuggestions *)
+TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Rotate and Zoom in 3D"]}],
+  RowBox[{
+   "\"Drag a 3D graphic to rotate it. Starting the drag near the center 
+tumbles\\nthe graphic; starting near a corner turns it parallel to the plane 
+of the screen.\\nHold down \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" (or \"", 
+    FrameBox[
+    "Cmd", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" on Mac) and drag up and down to zoom.\""}],
+  TooltipDelay->0.35]
+
+(* ControlSuggestions *)
+TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Drag Locators"]}],
+  RowBox[{"\"Drag any locator (\"", 
+    GraphicsBox[
+     LocatorBox[
+      Scaled[{0.5, 0.5}]], ImageSize -> 20], 
+    "\", etc.) to move it around.\""}],
+  TooltipDelay->0.35]
+
+(* ControlSuggestions *)
+TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Create and Delete Locators"]}],
+  RowBox[{"\"Insert a new locator in the graphic by holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key\\nand clicking where you want it to be. Delete a locator by 
+clicking it\\nwhile holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" key.\""}],
+  TooltipDelay->0.35]
+
+(* ControlSuggestions *)
+TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Slider Zoom"]}],
+  RowBox[{"\"Hold down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key while moving a slider to make fine adjustments in the slider 
+value.\\nHold \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" and/or \"", 
+    FrameBox[
+    "Shift", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" at the same time as \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" to make ever finer adjustments.\""}],
+  TooltipDelay->0.35]
+
+(* ControlSuggestions *)
+TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Gamepad Controls"]}],
+  "\"Control this Demonstration with a gamepad or other\\nhuman interface 
+device connected to your computer.\"",
+  TooltipDelay->0.35]
+
+(* ControlSuggestions *)
+TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Automatic Animation"]}],
+  RowBox[{"\"Animate a slider in this Demonstration by clicking the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJzzTSzJSM1NLMlMTlRwL0osyMhMLlZwyy8CCjEzMjAwcIKwAgOI/R/IhBKc\n
+/4EAyGAG0f+nTZsGwgysIJIRKsWKLAXGIHFmEpUgLADxWUAkI24jZs+eTaEt\n
+IG+wQKRmzJgBlYf5lhEA30OqWA=="], "Graphics", ImageSize -> {9, 9}, ImageMargins -> 
+      0, CellBaseline -> Baseline], BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"button\\nnext to the slider, and then clicking the play button that 
+appears.\\nAnimate all controls by selecting \"", 
+    StyleBox["Autorun", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0, CellBaseline -> Baseline], 
+     BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  TooltipDelay->0.35]
+
+(* ControlSuggestions *)
+TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Bookmark Animation"]}],
+  RowBox[{
+   "\"See a prepared animation of this Demonstration by selecting\\n\"", 
+    StyleBox["Animate Bookmarks", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0, CellBaseline -> Baseline], 
+     BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  TooltipDelay->0.35]

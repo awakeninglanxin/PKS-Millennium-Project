@@ -1,0 +1,5 @@
+FILE: 飞碟升降飞行轨迹PhaseSpaceTrajectoriesOfA1DAnharmonicOscillator-author.nb
+
+CONTROLS: CTRL T init=30 "T" range=[1,100] | CTRL T init=63.6 "T" range=[1,100] | CTRL T init=78.7 "T" range=[1,100]
+
+BODY: Quiet[ Module[{sol$ = NDSolve[{ Derivative[ 1][x][t] == v[t], Derivative[1][v][t] + Part[abg, 1] v[t]^ Part[ab, 1] + Part[abg, 2] x[t]^ Part[ab, 2] == Part[abg, 3] Cos[\[Omega] t], x[0] == Part[xv0, 1], v[0] == Part[xv0, 2]}, {x, v}, {t, 0, T}, MaxSteps -> 10^6]}, ParametricPlot[ Evaluate[ ReplaceAll[{ x[t], v[t]}, Part[sol$, 1]]], {t, 0, T}, ColorFunction -> (Blend[{ RGBColor[0.8, 1, 0], RGBColor[1, 0.8, 0], RGBColor[0, 0.75, 0.02], RGBColor[0, 0.5, 1]}, #3]& ), PlotStyle -> { Thickness[0.007]}, Frame -> True, Axes -> False, AspectRatio -> 1, ImageSize -> {400, 380}, ImagePadding -> {{20, 20}, {25, 20}}, MaxRecursion -> ControlActive[2, 6]]]]

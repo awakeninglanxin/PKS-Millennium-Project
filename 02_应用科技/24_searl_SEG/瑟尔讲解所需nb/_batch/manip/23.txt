@@ -1,0 +1,864 @@
+(* Input *)
+Manipulate", "[", "
+", 
+  RowBox[{
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "sr", ",", "r", ",", "z", ",", "f", ",", "path", ",", "rmin", ",", 
+       "rmax", ",", "xymax", ",", "zmin", ",", "zmax"}], "}"}], ",", 
+     "
+", 
+     RowBox[{
+      RowBox[{"sr", "=", 
+       RowBox[{"3", "tr"}]}], ";", 
+      RowBox[{"(*", " ", 
+       RowBox[{"'", 
+        RowBox[{"point", "'"}], " ", "radius"}], " ", "*)"}], 
+      "
+", 
+      RowBox[{
+       RowBox[{"r", "[", "t_", "]"}], ":=", 
+       RowBox[{"Switch", "[", 
+        RowBox[{
+        "rdep", ",", "
+", ""\<constant\>"", ",", "1", ",",
+          "
+", ""\<linear\>"", ",", 
+         RowBox[{"1", "+", 
+          RowBox[{"cr", " ", "t"}]}], ",", "
+", 
+         ""\<log\>"", ",", 
+         RowBox[{"Exp", "[", 
+          RowBox[{"cr", " ", "t"}], "]"}], ",", "
+", 
+         ""\<spherical\>"", ",", 
+         RowBox[{"Sin", "[", 
+          RowBox[{"t", " ", 
+           RowBox[{"\[Pi]", "/", "n"}]}], "]"}], ",", "
+", 
+         ""\<toroidal\>"", ",", 
+         RowBox[{"1", "-", "R", "+", 
+          RowBox[{"R", " ", 
+           RowBox[{"Cos", "[", 
+            RowBox[{"2", " ", "\[Pi]", " ", "c", " ", "t"}], "]"}]}]}]}], 
+        "
+", "]"}]}], ";", "
+", 
+      RowBox[{
+       RowBox[{"z", "[", "t_", "]"}], ":=", 
+       RowBox[{"Switch", "[", 
+        RowBox[{
+        "zdep", ",", "
+", ""\<constant\>"", ",", "0", ",",
+          "
+", ""\<linear\>"", ",", 
+         RowBox[{"cz", " ", "t"}], ",", "
+", ""\<log\>"", 
+         ",", 
+         RowBox[{"Exp", "[", 
+          RowBox[{"cz", " ", "t"}], "]"}], ",", "
+", 
+         ""\<spherical\>"", ",", 
+         RowBox[{"-", 
+          RowBox[{"Cos", "[", 
+           RowBox[{"t", " ", 
+            RowBox[{"\[Pi]", "/", "n"}]}], "]"}]}], ",", 
+         "
+", ""\<toroidal\>"", ",", 
+         RowBox[{"R", " ", 
+          RowBox[{"Sin", "[", 
+           RowBox[{"2", " ", "\[Pi]", " ", "c", " ", "t"}], "]"}]}]}], 
+        "
+", "]"}]}], ";", "
+", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"rmin", ",", "rmax"}], "}"}], "=", 
+       RowBox[{"Switch", "[", 
+        RowBox[{"rdep", ",", "
+", ""\<constant\>"", ",", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"r", "[", "0", "]"}], ",", 
+           RowBox[{"r", "[", "n", "]"}]}], "}"}], ",", "
+", 
+         ""\<linear\>"", ",", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"r", "[", "0", "]"}], ",", 
+           RowBox[{"r", "[", "n", "]"}]}], "}"}], ",", "
+", 
+         ""\<log\>"", ",", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"r", "[", "0", "]"}], ",", 
+           RowBox[{"r", "[", "n", "]"}]}], "}"}], ",", "
+", 
+         ""\<spherical\>"", ",", 
+         RowBox[{"{", 
+          RowBox[{"0", ",", "1"}], "}"}], ",", "
+", 
+         ""\<toroidal\>"", ",", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"1", "-", 
+            RowBox[{"2", "R"}]}], ",", "1"}], "}"}]}], "
+", 
+        "]"}]}], ";", "
+", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"zmin", ",", "zmax"}], "}"}], "=", 
+       RowBox[{"Switch", "[", 
+        RowBox[{"zdep", ",", "
+", ""\<constant\>"", ",", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"z", "[", "0", "]"}], ",", 
+           RowBox[{"z", "[", "n", "]"}]}], "}"}], ",", "
+", 
+         ""\<linear\>"", ",", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"z", "[", "0", "]"}], ",", 
+           RowBox[{"z", "[", "n", "]"}]}], "}"}], ",", "
+", 
+         ""\<log\>"", ",", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"z", "[", "0", "]"}], ",", 
+           RowBox[{"z", "[", "n", "]"}]}], "}"}], ",", "
+", 
+         ""\<spherical\>"", ",", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"-", "1"}], ",", "1"}], "}"}], ",", "
+", 
+         ""\<toroidal\>"", ",", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"-", "R"}], ",", "R"}], "}"}]}], "
+", 
+        "]"}]}], ";", "
+", 
+      RowBox[{"xymax", "=", 
+       RowBox[{
+        RowBox[{"Max", "[", 
+         RowBox[{"Abs", "[", 
+          RowBox[{"{", 
+           RowBox[{"rmin", ",", "rmax"}], "}"}], "]"}], "]"}], "+", "sr"}]}], 
+      ";", "
+", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"rmin", ",", "rmax"}], "}"}], "=", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"rmin", ",", "rmax"}], "}"}], "[", 
+        RowBox[{"[", 
+         RowBox[{"Ordering", "[", 
+          RowBox[{"{", 
+           RowBox[{"zmin", ",", "zmax"}], "}"}], "]"}], "]"}], "]"}]}], ";", 
+      "
+", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"zmin", ",", "zmax"}], "}"}], "=", 
+       RowBox[{"Sort", "[", 
+        RowBox[{"{", 
+         RowBox[{"zmin", ",", "zmax"}], "}"}], "]"}]}], ";", 
+      "
+", 
+      RowBox[{
+       RowBox[{"f", "[", "t_", "]"}], ":=", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"r", "[", "t", "]"}], 
+          RowBox[{"Cos", "[", 
+           RowBox[{"2", "\[Pi]", " ", "t"}], "]"}]}], ",", 
+         RowBox[{
+          RowBox[{"r", "[", "t", "]"}], 
+          RowBox[{"Sin", "[", 
+           RowBox[{"2", "\[Pi]", " ", "t"}], "]"}]}], ",", 
+         RowBox[{"z", "[", "t", "]"}]}], "}"}]}], ";", "
+", 
+      
+      RowBox[{"path", "=", 
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"f", "[", "u", "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"u", ",", "0", ",", "n", ",", "dt"}], "}"}]}], "]"}]}], ";",
+       "
+", 
+      RowBox[{"If", "[", 
+       RowBox[{"close", ",", 
+        RowBox[{"AppendTo", "[", 
+         RowBox[{"path", ",", 
+          RowBox[{"path", "[", 
+           RowBox[{"[", "1", "]"}], "]"}]}], "]"}]}], "]"}], ";", 
+      "
+", "
+", 
+      RowBox[{"Graphics3D", "[", 
+       RowBox[{
+        RowBox[{"{", "
+", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"Transparent", ",", 
+            RowBox[{"EdgeForm", "[", "]"}], ",", 
+            RowBox[{"Cylinder", "[", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"{", 
+                 RowBox[{"0", ",", "0", ",", 
+                  RowBox[{"zmin", "-", "sr"}]}], "}"}], ",", 
+                RowBox[{"{", 
+                 RowBox[{"0", ",", "0", ",", 
+                  RowBox[{"zmax", "+", "sr"}]}], "}"}]}], "}"}], ",", 
+              "xymax"}], "]"}]}], "}"}], ",", "
+", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{"surface", "\[Equal]", ""\<plane\>""}], ",", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"Opacity", "[", "opacity", "]"}], ",", "plotstyle", ",", 
+              RowBox[{"plane", "[", 
+               RowBox[{
+                RowBox[{"z", "[", "t", "]"}], ",", "xymax"}], "]"}]}], "}"}], 
+            ",", 
+            RowBox[{"{", "}"}]}], "]"}], ",", "
+", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{"surface", "\[Equal]", ""\<cylinder\>""}], ",", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"Opacity", "[", "opacity", "]"}], ",", 
+              RowBox[{"cylinder", "[", 
+               RowBox[{
+                RowBox[{"zmin", "-", "sr"}], ",", 
+                RowBox[{"zmax", "+", "sr"}]}], "]"}]}], "}"}], ",", 
+            RowBox[{"{", "}"}]}], "]"}], ",", "
+", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{"surface", "\[Equal]", ""\<cone\>""}], ",", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"Opacity", "[", "opacity", "]"}], ",", 
+              RowBox[{"cone", "[", 
+               RowBox[{
+               "zmin", ",", "zmax", ",", "rmin", ",", "rmax", ",", "sr"}], 
+               "]"}]}], "}"}], ",", 
+            RowBox[{"{", "}"}]}], "]"}], ",", "
+", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{"surface", "\[Equal]", ""\<sphere\>""}], ",", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"Opacity", "[", "opacity", "]"}], ",", "sphere"}], 
+             "}"}], ",", 
+            RowBox[{"{", "}"}]}], "]"}], ",", "
+", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{"surface", "\[Equal]", ""\<torus\>""}], ",", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"Opacity", "[", "opacity", "]"}], ",", 
+              RowBox[{"torus", "[", "R", "]"}]}], "}"}], ",", 
+            RowBox[{"{", "}"}]}], "]"}], ",", "
+", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{"MemberQ", "[", 
+             RowBox[{"show", ",", ""\<tube\>""}], "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"Cyan", ",", 
+              RowBox[{"Tube", "[", 
+               RowBox[{"path", ",", "tr"}], "]"}]}], "}"}], ",", 
+            RowBox[{"{", "}"}]}], "]"}], ",", "
+", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{"MemberQ", "[", 
+             RowBox[{"show", ",", ""\<point\>""}], "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"Orange", ",", 
+              RowBox[{"Sphere", "[", 
+               RowBox[{
+                RowBox[{"f", "[", 
+                 RowBox[{"Dynamic", "[", "t", "]"}], "]"}], ",", "sr"}], 
+               "]"}]}], "}"}], ",", 
+            RowBox[{"{", "}"}]}], "]"}], ",", "
+", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{"MemberQ", "[", 
+             RowBox[{"show", ",", ""\<axis\>""}], "]"}], ",", 
+            "
+", 
+            RowBox[{"{", 
+             RowBox[{"Thick", ",", 
+              RowBox[{"Dashing", "[", 
+               RowBox[{"{", 
+                RowBox[{"0", ",", "Small", ",", "Medium", ",", "Small"}], 
+                "}"}], "]"}], ",", 
+              RowBox[{"InfiniteLine", "[", 
+               RowBox[{"{", 
+                RowBox[{
+                 RowBox[{"{", 
+                  RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+                 RowBox[{"{", 
+                  RowBox[{"0", ",", "0", ",", "1"}], "}"}]}], "}"}], "]"}]}], 
+             "}"}], ",", "
+", 
+            RowBox[{"{", "}"}]}], "]"}], ",", "
+", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{"MemberQ", "[", 
+             RowBox[{"show", ",", ""\<radius\>""}], "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"Thick", ",", 
+              RowBox[{"Line", "[", 
+               RowBox[{"{", 
+                RowBox[{
+                 RowBox[{"{", 
+                  RowBox[{"0", ",", "0", ",", 
+                   RowBox[{"z", "[", 
+                    RowBox[{"Dynamic", "[", "t", "]"}], "]"}]}], "}"}], ",", 
+                 RowBox[{"f", "[", 
+                  RowBox[{"Dynamic", "[", "t", "]"}], "]"}]}], "}"}], "]"}]}],
+              "}"}], ",", 
+            RowBox[{"{", "}"}]}], "]"}]}], "
+", "}"}], ",", 
+        "
+", 
+        RowBox[{"(*", 
+         RowBox[{
+          RowBox[{"PlotRange", "\[Rule]", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"-", "xymax"}], ",", "xymax"}], "}"}], ",", 
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"-", "xymax"}], ",", "xymax"}], "}"}], ",", 
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"zmin", "-", "sr"}], ",", 
+               RowBox[{"zmax", "+", "sr"}]}], "}"}]}], "}"}]}], ","}], "*)"}],
+         "
+", 
+        RowBox[{"ImageSize", "\[Rule]", "Medium"}], ",", 
+        "
+", 
+        RowBox[{"SphericalRegion", "\[Rule]", "True"}], ",", 
+        "
+", 
+        RowBox[{"Boxed", "\[Rule]", 
+         RowBox[{"MemberQ", "[", 
+          RowBox[{"show", ",", ""\<box\>""}], "]"}]}], ",", 
+        "
+", 
+        RowBox[{"Axes", "\[Rule]", 
+         RowBox[{"MemberQ", "[", 
+          RowBox[{"show", ",", ""\<axes\>""}], "]"}]}], ",", 
+        "
+", 
+        RowBox[{"AxesLabel", "\[Rule]", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"Style", "[", 
+            RowBox[{""\<x\>"", ",", "Italic"}], "]"}], ",", 
+           RowBox[{"Style", "[", 
+            RowBox[{""\<y\>"", ",", "Italic"}], "]"}], ",", 
+           RowBox[{"Style", "[", 
+            RowBox[{""\<z\>"", ",", "Italic"}], "]"}]}], "}"}]}]}], 
+       "
+", "]"}]}]}], "
+", "]"}], ",", 
+   "
+", "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"opacity", ",", ".5"}], "}"}], ",", 
+     RowBox[{"ControlType", "\[Rule]", "None"}]}], "}"}], ",", 
+   "
+", ""\<time\>"", ",", "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"t", ",", "0", ",", ""\<\>""}], "}"}], ",", "0", ",", 
+     RowBox[{"Dynamic", "[", "n", "]"}], ",", "dt", ",", " ", 
+     RowBox[{"ImageSize", "\[Rule]", " ", "Small"}], ",", " ", 
+     RowBox[{"Appearance", "\[Rule]", " ", ""\<Labeled\>""}], ",", 
+     RowBox[{"AnimationRate", "\[Rule]", ".25"}]}], "}"}], ",", 
+   "
+", ""\<time step\>"", ",", "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"dt", ",", "0.01", ",", ""\<\>""}], "}"}], ",", "0.01", ",", 
+     "1", ",", " ", 
+     RowBox[{"ImageSize", "\[Rule]", " ", "Small"}], ",", " ", 
+     RowBox[{"Appearance", "\[Rule]", " ", ""\<Labeled\>""}]}], "}"}], ",", 
+   "
+", ""\<number of loops\>"", ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"n", ",", "3", ",", ""\<\>""}], "}"}], ",", "dn", ",", "24", 
+     ",", "dn", ",", " ", 
+     RowBox[{"ImageSize", "\[Rule]", " ", "Small"}], ",", " ", 
+     RowBox[{"Appearance", "\[Rule]", " ", ""\<Labeled\>""}], ",", 
+     RowBox[{"AnimationRate", "\[Rule]", ".5"}], ",", 
+     RowBox[{"AnimationDirection", "\[Rule]", "ForwardBackward"}]}], "}"}], 
+   ",", "
+", ""\<loop step\>"", ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"dn", ",", "1", ",", ""\<\>""}], "}"}], ",", "0.01", ",", "1",
+      ",", " ", 
+     RowBox[{"ImageSize", "\[Rule]", " ", "Small"}], ",", " ", 
+     RowBox[{"Appearance", "\[Rule]", " ", ""\<Labeled\>""}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"Row", "[", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"Style", "[", 
+       RowBox[{""\<r\>"", ",", "Italic"}], "]"}], ",", 
+      ""\< dependence on \>"", ",", 
+      RowBox[{"Style", "[", 
+       RowBox[{""\<t\>"", ",", "Italic"}], "]"}]}], "}"}], "]"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"rdep", ",", ""\<constant\>"", ",", ""\<\>""}], "}"}], ",", 
+     
+     RowBox[{"{", 
+      RowBox[{
+      ""\<constant\>"", ",", ""\<linear\>"", ",", ""\<log\>"", ",", 
+       ""\<spherical\>"", ",", ""\<toroidal\>""}], "}"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"Row", "[", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"Style", "[", 
+       RowBox[{""\<z\>"", ",", "Italic"}], "]"}], ",", 
+      ""\< dependence on \>"", ",", 
+      RowBox[{"Style", "[", 
+       RowBox[{""\<t\>"", ",", "Italic"}], "]"}]}], "}"}], "]"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"zdep", ",", ""\<constant\>"", ",", ""\<\>""}], "}"}], ",", 
+     
+     RowBox[{"{", 
+      RowBox[{
+      ""\<constant\>"", ",", ""\<linear\>"", ",", ""\<log\>"", ",", 
+       ""\<spherical\>"", ",", ""\<toroidal\>""}], "}"}]}], "}"}], ",", 
+   "
+", ""\<radial speed\>"", ",", "
+", 
+   
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"cr", ",", "0.2", ",", ""\<\>""}], "}"}], ",", 
+     RowBox[{"-", "1"}], ",", "1", ",", " ", 
+     RowBox[{"ImageSize", "\[Rule]", " ", "Small"}], ",", " ", 
+     RowBox[{"Appearance", "\[Rule]", " ", ""\<Labeled\>""}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"Row", "[", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"Style", "[", 
+       RowBox[{""\<z\>"", ",", "Italic"}], "]"}], ",", ""\< speed\>""}], 
+     "}"}], "]"}], ",", "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"cz", ",", "0.2", ",", ""\<\>""}], "}"}], ",", 
+     RowBox[{"-", "1"}], ",", "1", ",", " ", 
+     RowBox[{"ImageSize", "\[Rule]", " ", "Small"}], ",", " ", 
+     RowBox[{"Appearance", "\[Rule]", " ", ""\<Labeled\>""}]}], "}"}], ",", 
+   "
+", ""\<torus radius\>"", ",", "
+", 
+   
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"R", ",", "0.3", ",", ""\<\>""}], "}"}], ",", "0", ",", "2", 
+     ",", " ", 
+     RowBox[{"ImageSize", "\[Rule]", " ", "Small"}], ",", " ", 
+     RowBox[{"Appearance", "\[Rule]", " ", ""\<Labeled\>""}]}], "}"}], ",", 
+   "
+", ""\<through/around speed ratio\>"", ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"c", ",", "1.618", ",", ""\<\>""}], "}"}], ",", 
+     RowBox[{"1", "/", "12"}], ",", "12", ",", " ", 
+     RowBox[{"ImageSize", "\[Rule]", " ", "Small"}], ",", " ", 
+     RowBox[{"Appearance", "\[Rule]", " ", ""\<Labeled\>""}]}], "}"}], ",", 
+   "
+", ""\<tube radius\>"", ",", "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"tr", ",", ".02", ",", ""\<\>""}], "}"}], ",", "0.001", ",", 
+     ".2", ",", " ", 
+     RowBox[{"ImageSize", "\[Rule]", " ", "Small"}], ",", " ", 
+     RowBox[{"Appearance", "\[Rule]", " ", ""\<Labeled\>""}]}], "}"}], ",", 
+   "
+", ""\<show\>"", ",", "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"show", ",", 
+       RowBox[{"{", 
+        RowBox[{""\<point\>"", ",", ""\<tube\>""}], "}"}], ",", 
+       ""\<\>""}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+      ""\<box\>"", ",", ""\<axes\>"", ",", ""\<point\>"", ",", 
+       ""\<tube\>"", ",", ""\<axis\>"", ",", ""\<radius\>""}], "}"}], 
+     ",", 
+     RowBox[{"ControlType", "\[Rule]", "TogglerBar"}]}], "}"}], ",", 
+   "
+", ""\<surface\>"", ",", "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"surface", ",", ""\<none\>"", ",", ""\<\>""}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+      ""\<none\>"", ",", ""\<plane\>"", ",", ""\<cylinder\>"", ",", 
+       ""\<cone\>"", ",", ""\<sphere\>"", ",", ""\<torus\>""}], "}"}], 
+     ",", 
+     RowBox[{"ControlType", "\[Rule]", "SetterBar"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"Row", "[", 
+    RowBox[{"{", 
+     RowBox[{""\<close\>"", ",", 
+      RowBox[{"Control", "@", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"close", ",", "False", ",", ""\<\>""}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"False", ",", "True"}], "}"}]}], "}"}]}]}], "}"}], "]"}], 
+   ",", "
+", "
+", 
+   RowBox[{"Bookmarks", "\[Rule]", 
+    RowBox[{"{", "
+", 
+     RowBox[{
+      RowBox[{""\<Archimedean spiral outward\>"", "\[RuleDelayed]", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+          "dt", ",", "n", ",", "cr", ",", "cz", ",", "rdep", ",", "zdep"}], 
+          "}"}], "=", 
+         RowBox[{"{", 
+          RowBox[{
+          ".01", ",", "5", ",", ".2", ",", "0", ",", ""\<linear\>"", ",", 
+           ""\<constant\>""}], "}"}]}], ")"}]}], ",", "
+", 
+      RowBox[{""\<Archimedean spiral inward\>"", "\[RuleDelayed]", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+          "dt", ",", "n", ",", "cr", ",", "cz", ",", "rdep", ",", "zdep"}], 
+          "}"}], "=", 
+         RowBox[{"{", 
+          RowBox[{".01", ",", "5", ",", 
+           RowBox[{"-", ".2"}], ",", "0", ",", ""\<linear\>"", ",", 
+           ""\<constant\>""}], "}"}]}], ")"}]}], ",", "
+", 
+      RowBox[{""\<discrete Archimedean spiral outward\>"", "\[RuleDelayed]", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+          "dt", ",", "n", ",", "cr", ",", "cz", ",", "rdep", ",", "zdep"}], 
+          "}"}], "=", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"1", "/", "6"}], ",", "5", ",", ".2", ",", "0", ",", 
+           ""\<linear\>"", ",", ""\<constant\>""}], "}"}]}], ")"}]}], ",",
+       "
+", 
+      RowBox[{""\<logarithmic spiral outward\>"", "\[RuleDelayed]", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+          "dt", ",", "n", ",", "cr", ",", "cz", ",", "rdep", ",", "zdep"}], 
+          "}"}], "=", 
+         RowBox[{"{", 
+          RowBox[{
+          ".01", ",", "5", ",", ".2", ",", "0", ",", ""\<log\>"", ",", 
+           ""\<constant\>""}], "}"}]}], ")"}]}], ",", "
+", 
+      RowBox[{""\<logarithmic spiral inward\>"", "\[RuleDelayed]", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+          "dt", ",", "n", ",", "cr", ",", "cz", ",", "rdep", ",", "zdep"}], 
+          "}"}], "=", 
+         RowBox[{"{", 
+          RowBox[{".01", ",", "5", ",", 
+           RowBox[{"-", ".2"}], ",", "0", ",", ""\<log\>"", ",", 
+           ""\<constant\>""}], "}"}]}], ")"}]}], ",", "
+", 
+      RowBox[{""\<discrete logarithmic spiral outward\>"", "\[RuleDelayed]", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+          "dt", ",", "n", ",", "cr", ",", "cz", ",", "rdep", ",", "zdep"}], 
+          "}"}], "=", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"1", "/", "6"}], ",", "5", ",", ".2", ",", "0", ",", 
+           ""\<log\>"", ",", ""\<constant\>""}], "}"}]}], ")"}]}], ",", 
+      "
+", 
+      RowBox[{""\<helical up\>"", "\[RuleDelayed]", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+          "dt", ",", "n", ",", "cr", ",", "cz", ",", "rdep", ",", "zdep"}], 
+          "}"}], "=", 
+         RowBox[{"{", 
+          RowBox[{
+          ".01", ",", "5", ",", "0", ",", ".2", ",", ""\<constant\>"", ",", 
+           ""\<linear\>""}], "}"}]}], ")"}]}], ",", "
+", 
+      RowBox[{""\<helical down\>"", "\[RuleDelayed]", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+          "dt", ",", "n", ",", "cr", ",", "cz", ",", "rdep", ",", "zdep"}], 
+          "}"}], "=", 
+         RowBox[{"{", 
+          RowBox[{".01", ",", "5", ",", "0", ",", 
+           RowBox[{"-", ".2"}], ",", ""\<constant\>"", ",", 
+           ""\<linear\>""}], "}"}]}], ")"}]}], ",", "
+", 
+      RowBox[{""\<discrete helical up\>"", "\[RuleDelayed]", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+          "dt", ",", "n", ",", "cr", ",", "cz", ",", "rdep", ",", "zdep"}], 
+          "}"}], "=", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"1", "/", "5"}], ",", "5", ",", "0", ",", ".2", ",", 
+           ""\<constant\>"", ",", ""\<linear\>""}], "}"}]}], ")"}]}], ",",
+       "
+", 
+      RowBox[{""\<conical\>"", "\[RuleDelayed]", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+          "dt", ",", "n", ",", "cr", ",", "cz", ",", "rdep", ",", "zdep"}], 
+          "}"}], "=", 
+         RowBox[{"{", 
+          RowBox[{".01", ",", "5", ",", 
+           RowBox[{"-", ".2"}], ",", ".2", ",", ""\<linear\>"", ",", 
+           ""\<linear\>""}], "}"}]}], ")"}]}], ",", "
+", 
+      RowBox[{""\<double conical\>"", "\[RuleDelayed]", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+          "dt", ",", "n", ",", "cr", ",", "cz", ",", "rdep", ",", "zdep"}], 
+          "}"}], "=", 
+         RowBox[{"{", 
+          RowBox[{".01", ",", "9.5", ",", 
+           RowBox[{"-", ".2"}], ",", ".2", ",", ""\<linear\>"", ",", 
+           ""\<linear\>""}], "}"}]}], ")"}]}], ",", "
+", 
+      RowBox[{""\<logarithmic helical\>"", "\[RuleDelayed]", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+          "dt", ",", "n", ",", "cr", ",", "cz", ",", "rdep", ",", "zdep"}], 
+          "}"}], "=", 
+         RowBox[{"{", 
+          RowBox[{
+          ".01", ",", "10", ",", ".2", ",", ".2", ",", ""\<constant\>"", 
+           ",", ""\<log\>""}], "}"}]}], ")"}]}], ",", "
+", 
+      RowBox[{""\<spherical\>"", "\[RuleDelayed]", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"dt", ",", "n", ",", "rdep", ",", "zdep"}], "}"}], "=", 
+         RowBox[{"{", 
+          RowBox[{
+          ".01", ",", "10", ",", ""\<spherical\>"", ",", 
+           ""\<spherical\>""}], "}"}]}], ")"}]}], ",", 
+      "
+", 
+      RowBox[{""\<toroidal 3/2\>"", "\[RuleDelayed]", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+          "dt", ",", "n", ",", "R", ",", "c", ",", "rdep", ",", "zdep"}], 
+          "}"}], "=", 
+         RowBox[{"{", 
+          RowBox[{".01", ",", "4", ",", ".3", ",", 
+           RowBox[{"3", "/", "2"}], ",", ""\<toroidal\>"", ",", 
+           ""\<toroidal\>""}], "}"}]}], ")"}]}], ",", "
+", 
+      RowBox[{""\<toroidal 2/3\>"", "\[RuleDelayed]", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+          "dt", ",", "n", ",", "R", ",", "c", ",", "rdep", ",", "zdep"}], 
+          "}"}], "=", 
+         RowBox[{"{", 
+          RowBox[{".01", ",", "6", ",", ".3", ",", 
+           RowBox[{"2", "/", "3"}], ",", ""\<toroidal\>"", ",", 
+           ""\<toroidal\>""}], "}"}]}], ")"}]}], ",", "
+", 
+      RowBox[{""\<toroidal GoldenRatio\>"", "\[RuleDelayed]", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+          "dt", ",", "n", ",", "R", ",", "c", ",", "rdep", ",", "zdep"}], 
+          "}"}], "=", 
+         RowBox[{"{", 
+          RowBox[{
+          ".01", ",", "13", ",", ".3", ",", "GoldenRatio", ",", 
+           ""\<toroidal\>"", ",", ""\<toroidal\>""}], "}"}]}], ")"}]}], 
+      ",", "
+", 
+      RowBox[{""\<toroidal 1/GoldenRatio\>"", "\[RuleDelayed]", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+          "dt", ",", "n", ",", "R", ",", "c", ",", "rdep", ",", "zdep"}], 
+          "}"}], "=", 
+         RowBox[{"{", 
+          RowBox[{".01", ",", "13", ",", ".3", ",", 
+           RowBox[{"1", "/", "GoldenRatio"}], ",", ""\<toroidal\>"", ",", 
+           ""\<toroidal\>""}], "}"}]}], ")"}]}], ",", "
+", 
+      RowBox[{""\<toroidal Pi\>"", "\[RuleDelayed]", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+          "dt", ",", "n", ",", "R", ",", "c", ",", "rdep", ",", "zdep"}], 
+          "}"}], "=", 
+         RowBox[{"{", 
+          RowBox[{
+          ".01", ",", "7", ",", ".3", ",", "Pi", ",", ""\<toroidal\>"", 
+           ",", ""\<toroidal\>""}], "}"}]}], ")"}]}], ",", 
+      "
+", 
+      RowBox[{""\<toroidal 1/Pi\>"", "\[RuleDelayed]", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+          "dt", ",", "n", ",", "R", ",", "c", ",", "rdep", ",", "zdep"}], 
+          "}"}], "=", 
+         RowBox[{"{", 
+          RowBox[{".01", ",", "22", ",", ".3", ",", 
+           RowBox[{"1", "/", "Pi"}], ",", ""\<toroidal\>"", ",", 
+           ""\<toroidal\>""}], "}"}]}], ")"}]}], ",", "
+", 
+      RowBox[{""\<horn torus\>"", "\[RuleDelayed]", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+          "dt", ",", "n", ",", "R", ",", "c", ",", "rdep", ",", "zdep"}], 
+          "}"}], "=", 
+         RowBox[{"{", 
+          RowBox[{".01", ",", "13", ",", ".5", ",", 
+           RowBox[{"1", "/", "GoldenRatio"}], ",", ""\<toroidal\>"", ",", 
+           ""\<toroidal\>""}], "}"}]}], ")"}]}], ",", "
+", 
+      RowBox[{""\<spindle torus\>"", "\[RuleDelayed]", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+          "dt", ",", "n", ",", "R", ",", "c", ",", "rdep", ",", "zdep"}], 
+          "}"}], "=", 
+         RowBox[{"{", 
+          RowBox[{".01", ",", "13", ",", ".6", ",", 
+           RowBox[{"1", "/", "GoldenRatio"}], ",", ""\<toroidal\>"", ",", 
+           ""\<toroidal\>""}], "}"}]}], ")"}]}], ",", "
+", 
+      RowBox[{""\<double\[Hyphen]covered sphere\>"", "\[RuleDelayed]", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+          "dt", ",", "n", ",", "R", ",", "c", ",", "rdep", ",", "zdep"}], 
+          "}"}], "=", 
+         RowBox[{"{", 
+          RowBox[{".01", ",", "13", ",", "1", ",", 
+           RowBox[{"1", "/", "GoldenRatio"}], ",", ""\<toroidal\>"", ",", 
+           ""\<toroidal\>""}], "}"}]}], ")"}]}]}], "
+", 
+     "}"}]}], ",", "
+", 
+   RowBox[{"SaveDefinitions", "\[Rule]", "True"}], ",", " ", 
+   RowBox[{"ControlPlacement", "\[Rule]", "Left"}]}], "]

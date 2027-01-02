@@ -1,0 +1,114 @@
+{
+ "nb": "圆环表面图形设计定位线圈.nb",
+ "file": "圆环表面图形设计定位线圈.html",
+ "doc": "圆环定位线圈_网页版使用与原理说明.md",
+ "title": "圆环表面图形设计定位线圈",
+ "zh": "圆环定位线圈",
+ "en": "Torus Positioning Coil",
+ "sub": "自建 nb《圆环表面图形设计定位线圈》复刻 · 螺旋带面与截断多面体阵列",
+ "formula": "tab1={(2+cos(turn·u))cos u,(2+cos(turn·u))sin u,sin(turn·u)}，u=0..2π 步长 π/(dens·turn)；tab2=RotZ[(π/turn)/thick]·tab1；poly/poly2 生成两条螺旋带面并 Truncate",
+ "tips": "turn 3–7 圈数；thick 3–7 厚度；dens 3–7 密度；rem 0–2 移除组数；trunc1/trunc2 截断比例。",
+ "notes": "原版 poly/poly2 四边形拆分为两片三角形 + Truncate 比例插值逐项复刻；黄金基准用 NumPy 独立计算顶点与截断多边形。",
+ "desc": "品红环面上的两组黄/蓝螺旋定位线圈带与截断棱面。",
+ "keys": "圆环 线圈 定位 螺旋带 截断 多面体 设计",
+ "tech": "纯 2D Canvas + 逐像素 z-buffer",
+ "mode": "3d",
+ "orbit": true,
+ "params": [
+  {
+   "id": "turn",
+   "label": "圈数 turn",
+   "min": 3,
+   "max": 7,
+   "step": 1,
+   "def": 3,
+   "vary": true
+  },
+  {
+   "id": "thick",
+   "label": "厚度 thick",
+   "min": 3,
+   "max": 7,
+   "step": 1,
+   "def": 3,
+   "vary": true
+  },
+  {
+   "id": "dens",
+   "label": "密度 dens",
+   "min": 3,
+   "max": 7,
+   "step": 1,
+   "def": 6,
+   "vary": true
+  },
+  {
+   "id": "rem",
+   "label": "移除 rem",
+   "min": 0,
+   "max": 2,
+   "step": 1,
+   "def": 0,
+   "vary": true
+  },
+  {
+   "id": "trunc1",
+   "label": "截断 1",
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01,
+   "def": 0,
+   "vary": true
+  },
+  {
+   "id": "trunc2",
+   "label": "截断 2",
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01,
+   "def": 0,
+   "vary": true
+  }
+ ],
+ "presets": [
+  {
+   "name": "原版 turn=3 thick=3 dens=6",
+   "values": {
+    "turn": 3,
+    "thick": 3,
+    "dens": 6,
+    "rem": 0,
+    "trunc1": 0,
+    "trunc2": 0
+   }
+  },
+  {
+   "name": "turn=5 截断 0.3",
+   "values": {
+    "turn": 5,
+    "thick": 5,
+    "dens": 6,
+    "rem": 1,
+    "trunc1": 0.3,
+    "trunc2": 0.29
+   }
+  }
+ ],
+ "gifGroups": [
+  {
+   "tag": "g_orig",
+   "state": {
+    "turn": 3,
+    "trunc1": 0
+   }
+  },
+  {
+   "tag": "g_t5",
+   "state": {
+    "turn": 5,
+    "thick": 5,
+    "trunc1": 0.3
+   }
+  }
+ ]
+}

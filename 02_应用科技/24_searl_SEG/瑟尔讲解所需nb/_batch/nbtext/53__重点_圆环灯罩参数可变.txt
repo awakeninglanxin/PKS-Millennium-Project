@@ -1,0 +1,1120 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Mathematica 12.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       158,          7]
+NotebookDataLength[     48759,       1099]
+NotebookOptionsPosition[     43173,        989]
+NotebookOutlinePosition[     45194,       1039]
+CellTagsIndexPosition[     44866,       1027]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["Torus Made of Disks with Holes", "DemoTitle",
+ CellChangeTimes->{{3.780836815662677*^9, 3.780836835712557*^9}, {
+  3.781022711229821*^9, 3.781022719796008*^9}}],
+
+Cell["", "InitializationSection"],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateSection"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"Manipulate", "[", 
+  RowBox[{
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"frame", ",", "hole", ",", "disk", ",", "k1", ",", "k2"}], 
+      "}"}], ",", "
+", 
+     RowBox[{
+      RowBox[{"frame", "=", 
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"Sin", "[", 
+            RowBox[{
+             RowBox[{"(", 
+              RowBox[{"i", "*", "2", "*", "Pi"}], ")"}], "/", "n"}], "]"}], 
+           ",", 
+           RowBox[{"Cos", "[", 
+            RowBox[{
+             RowBox[{"(", 
+              RowBox[{"i", "*", "2", "*", "Pi"}], ")"}], "/", "n"}], "]"}], 
+           ",", "0"}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"i", ",", 
+           RowBox[{"n", "+", "1"}]}], "}"}]}], "]"}]}], ";", 
+      "
+", 
+      RowBox[{"hole", "=", 
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"d", "*", 
+             RowBox[{"Sin", "[", 
+              RowBox[{
+               RowBox[{"(", 
+                RowBox[{"i", "*", "2", "*", "Pi"}], ")"}], "/", "n"}], 
+              "]"}]}], "-", "1", "+", "d"}], ",", 
+           RowBox[{"d", "*", 
+            RowBox[{"Cos", "[", 
+             RowBox[{
+              RowBox[{"(", 
+               RowBox[{"i", "*", "2", "*", "Pi"}], ")"}], "/", "n"}], "]"}]}],
+            ",", "0"}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"i", ",", 
+           RowBox[{"n", "+", "1"}]}], "}"}]}], "]"}]}], ";", 
+      "
+", 
+      RowBox[{"disk", "=", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"EdgeForm", "[", "Thin", "]"}], ",", 
+         RowBox[{"Polygon", "[", 
+          RowBox[{"Join", "[", 
+           RowBox[{"frame", ",", "hole"}], "]"}], "]"}]}], "}"}]}], ";", 
+      "
+", 
+      RowBox[{"k1", "=", 
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"Rotate", "[", 
+          RowBox[{
+           RowBox[{"Rotate", "[", 
+            RowBox[{
+             RowBox[{"Translate", "[", 
+              RowBox[{"disk", ",", 
+               RowBox[{"{", 
+                RowBox[{"shift", ",", "0", ",", "0"}], "}"}]}], "]"}], ",", 
+             "tilt", ",", 
+             RowBox[{"{", 
+              RowBox[{"1", ",", "0", ",", "0"}], "}"}]}], "]"}], ",", 
+           RowBox[{"i", " ", "2", 
+            RowBox[{"Pi", "/", "m"}]}], ",", 
+           RowBox[{"{", 
+            RowBox[{"0", ",", "0", ",", "1"}], "}"}]}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"i", ",", "m"}], "}"}]}], "]"}]}], ";", 
+      "
+", 
+      RowBox[{"k2", "=", 
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"Rotate", "[", 
+          RowBox[{
+           RowBox[{"Rotate", "[", 
+            RowBox[{
+             RowBox[{"Translate", "[", 
+              RowBox[{"disk", ",", 
+               RowBox[{"{", 
+                RowBox[{"shift", ",", "0", ",", "0"}], "}"}]}], "]"}], ",", 
+             RowBox[{"-", "tilt"}], ",", 
+             RowBox[{"{", 
+              RowBox[{"1", ",", "0", ",", "0"}], "}"}]}], "]"}], ",", 
+           RowBox[{"i", " ", "2", 
+            RowBox[{"Pi", "/", "m"}]}], ",", 
+           RowBox[{"{", 
+            RowBox[{"0", ",", "0", ",", "1"}], "}"}]}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"i", ",", "m"}], "}"}]}], "]"}]}], ";", 
+      "
+", 
+      RowBox[{"Graphics3D", "[", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"Red", ",", "k1", ",", "Yellow", ",", "k2"}], "}"}], ",", 
+        RowBox[{"Boxed", "\[Rule]", "False"}], ",", 
+        RowBox[{"SphericalRegion", "\[Rule]", "True"}], ",", 
+        RowBox[{"ImageSize", "\[Rule]", "400"}], ",", 
+        RowBox[{"ViewPoint", "\[Rule]", 
+         RowBox[{"{", 
+          RowBox[{"0", ",", "0", ",", "100"}], "}"}]}], ",", 
+        RowBox[{"ViewAngle", "\[Rule]", "0.01"}]}], "]"}]}]}], "]"}], ",", 
+   "
+", 
+   RowBox[{"Grid", "[", 
+    RowBox[{
+     RowBox[{"{", "
+", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"Control", "@", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"tilt", ",", "1", ",", "\"\<tilt disks\>\""}], "}"}], 
+            ",", "0", ",", 
+            RowBox[{"Pi", "/", "2"}], ",", 
+            RowBox[{"ImageSize", "\[Rule]", "Small"}]}], "}"}]}], ",", 
+         RowBox[{"Control", "@", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"d", ",", "0.77", ",", "\"\<hole size\>\""}], "}"}], ",",
+             "0.7", ",", "0.99", ",", "0.01", ",", 
+            RowBox[{"ImageSize", "\[Rule]", "Small"}], ",", 
+            RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}]}], "}"}]}]}],
+         "}"}], ",", "
+", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"Control", "@", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"shift", ",", "1.1", ",", "\"\<shift disks\>\""}], "}"}],
+             ",", 
+            RowBox[{"-", "2"}], ",", "2", ",", 
+            RowBox[{"ImageSize", "\[Rule]", "Small"}]}], "}"}]}], ",", 
+         RowBox[{"Control", "@", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"n", ",", "20", ",", "\"\<polygon\>\""}], "}"}], ",", 
+            "3", ",", "40", ",", "1", ",", 
+            RowBox[{"ImageSize", "\[Rule]", "Small"}]}], "}"}]}]}], "}"}], 
+       ",", "
+", 
+       RowBox[{"{", 
+        RowBox[{"Control", "@", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{"m", ",", "24", ",", "\"\<number of disks\>\""}], "}"}], 
+           ",", "10", ",", "40", ",", "1", ",", 
+           RowBox[{"ImageSize", "\[Rule]", "Small"}], ",", 
+           RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}]}], "}"}]}], 
+        "}"}]}], "
+", "}"}], ",", 
+     RowBox[{"Alignment", "\[Rule]", "Left"}], ",", 
+     RowBox[{"Spacings", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"3", ",", "1"}], "}"}]}]}], "]"}], ",", "
+", 
+   
+   RowBox[{"TrackedSymbols", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{"n", ",", "tilt", ",", "shift", ",", "m", ",", "d"}], "}"}]}]}], 
+  "]"}]], "Input",
+ CellChangeTimes->CompressedData["
+1:eJwdz30w03EcB/CRU/mjTCE7j6uu5bEsO6wUauwytYlkWGGiYvLYhWqYyrhT
+kVHDCTlS5GGKoi663FH7g+NaD+46Pdh1KqIn+r2/f7zv9cf7Pp+7t0OMTCQ1
+pNFofCqwpW/ip72t3rcx49k/+GWwd6UDZefoo9XQbFRMh2F3w8xhj6TMDRba
+z3lAVfovb5iRv40LM2ujpLBqIjoR5lSwkuBZMZ8olctOw0r3oCxoWyLOgecm
+18lh9kWvQuhpLyL6HbmmhHXBH4uhds7Iy4Kl9w3m2u6GT2Nz/aHRZZsAeKFu
+41pLSpXg2DqYMD9tCevLDVjQd4+zM/yq83KDb1e3syGnaJx4X8IOgIERNQeg
+h0CRCkc8e3Lg6AsrOfTrcMqDj0/mKWGfUH0TWler66E+va4J0hkhreRuPu4e
+3NAx3AlDZsJ6YPSb2wNQs2mA2HmxawiKtYrnkNGhHIHhQm8tHPqxdQLunw8l
+vlJWRkQ4UXsU/VIo27HzBJz1u3oSTiWEy2A00zwDGh6fzoa6zc1y2Dj6QAHf
+1cwUQ4GxXQUsMPYhMoL9q6FQWE08QeOwxJQzlrcdYbislg11ihkPqNrN3QnN
+Qit8oPaqWgIV1yOToI9hRhZM5bwugfyHuiVo2Wu9DJOT6UaRlPFfYk1hAr10
+Pdw+xGTAosC4LfCTumsX5AhX+MNILYNIz9LxoMGcaRC06OaLoIkmhfj+k2J7
+FCU7UU385sfkQo7BUV/ICxwPhJOzZkGQ6RwnIv2aKTHkvmyPgXmZt+Lhks9U
+Enx9fiwNhrt1n4G/3T4TS8cXc2DhjT/5sEDIuQzX57aWwCsCfTk0StSrYBNj
+UQ336mcboIVNbDNMDTC+C28suHTA1vo0DayiWT2BnvJNxPI7LYPkr+sjooXj
+gCia8hS7PwTGnB8TQ35jmQQyhZpYWPfOTgqXgm1SoHdiQSo0+b6oklC6LPGq
+oLfmUA1sm8ttgCl3PjbDD22HWyBLkt4GV007tkNXx1x3JfrlfTzIaxYGQdOF
+YQH8Kz8ogsWXkon/AQ3kALA=
+  "],
+ CellID->127894652],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`d$$ = 0.77, $CellContext`m$$ = 
+    24, $CellContext`n$$ = 20, $CellContext`shift$$ = 
+    1.1, $CellContext`tilt$$ = 1, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`tilt$$], 1, "tilt disks"}, 0, Rational[1, 2] Pi}, {{
+       Hold[$CellContext`d$$], 0.77, "hole size"}, 0.7, 0.99, 0.01}, {{
+       Hold[$CellContext`shift$$], 1.1, "shift disks"}, -2, 2}, {{
+       Hold[$CellContext`n$$], 20, "polygon"}, 3, 40, 1}, {{
+       Hold[$CellContext`m$$], 24, "number of disks"}, 10, 40, 1}, {
+      Hold[
+       Grid[{{
+          Manipulate`Place[1], 
+          Manipulate`Place[2]}, {
+          Manipulate`Place[3], 
+          Manipulate`Place[4]}, {
+          Manipulate`Place[5]}}, Alignment -> Left, Spacings -> {3, 1}]], 
+      Manipulate`Dump`ThisIsNotAControl}}, Typeset`size$$ = {
+    400., {198., 202.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = True, $CellContext`tilt$74743$$ = 
+    0, $CellContext`d$74744$$ = 0, $CellContext`shift$74745$$ = 
+    0, $CellContext`n$74746$$ = 0, $CellContext`m$74747$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     2, StandardForm, 
+      "Variables" :> {$CellContext`d$$ = 0.77, $CellContext`m$$ = 
+        24, $CellContext`n$$ = 20, $CellContext`shift$$ = 
+        1.1, $CellContext`tilt$$ = 1}, "ControllerVariables" :> {
+        Hold[$CellContext`tilt$$, $CellContext`tilt$74743$$, 0], 
+        Hold[$CellContext`d$$, $CellContext`d$74744$$, 0], 
+        Hold[$CellContext`shift$$, $CellContext`shift$74745$$, 0], 
+        Hold[$CellContext`n$$, $CellContext`n$74746$$, 0], 
+        Hold[$CellContext`m$$, $CellContext`m$74747$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Module[{$CellContext`frame$, $CellContext`hole$, $CellContext`disk$, 
+$CellContext`k1$, $CellContext`k2$}, $CellContext`frame$ = Table[{
+            Sin[(($CellContext`i 2) Pi)/$CellContext`n$$], 
+            Cos[(($CellContext`i 2) Pi)/$CellContext`n$$], 
+            0}, {$CellContext`i, $CellContext`n$$ + 1}]; $CellContext`hole$ = 
+         Table[{$CellContext`d$$ 
+             Sin[(($CellContext`i 2) Pi)/$CellContext`n$$] - 
+            1 + $CellContext`d$$, $CellContext`d$$ 
+            Cos[(($CellContext`i 2) Pi)/$CellContext`n$$], 
+            0}, {$CellContext`i, $CellContext`n$$ + 1}]; $CellContext`disk$ = {
+           EdgeForm[Thin], 
+           Polygon[
+            Join[$CellContext`frame$, $CellContext`hole$]]}; $CellContext`k1$ = 
+         Table[
+           Rotate[
+            Rotate[
+             
+             Translate[$CellContext`disk$, {$CellContext`shift$$, 0, 
+               0}], $CellContext`tilt$$, {1, 0, 0}], ($CellContext`i 2) (
+             Pi/$CellContext`m$$), {0, 0, 
+            1}], {$CellContext`i, $CellContext`m$$}]; $CellContext`k2$ = Table[
+           Rotate[
+            Rotate[
+             
+             Translate[$CellContext`disk$, {$CellContext`shift$$, 0, 
+               0}], -$CellContext`tilt$$, {1, 0, 0}], ($CellContext`i 2) (
+             Pi/$CellContext`m$$), {0, 0, 
+            1}], {$CellContext`i, $CellContext`m$$}]; 
+        Graphics3D[{Red, $CellContext`k1$, Yellow, $CellContext`k2$}, Boxed -> 
+          False, SphericalRegion -> True, ImageSize -> 400, 
+          ViewPoint -> {0, 0, 100}, ViewAngle -> 0.01]], 
+      "Specifications" :> {{{$CellContext`tilt$$, 1, "tilt disks"}, 0, 
+         Rational[1, 2] Pi, ImageSize -> Small, ControlPlacement -> 
+         1}, {{$CellContext`d$$, 0.77, "hole size"}, 0.7, 0.99, 0.01, 
+         ImageSize -> Small, Appearance -> "Labeled", ControlPlacement -> 
+         2}, {{$CellContext`shift$$, 1.1, "shift disks"}, -2, 2, ImageSize -> 
+         Small, ControlPlacement -> 3}, {{$CellContext`n$$, 20, "polygon"}, 3,
+          40, 1, ImageSize -> Small, ControlPlacement -> 
+         4}, {{$CellContext`m$$, 24, "number of disks"}, 10, 40, 1, ImageSize -> 
+         Small, Appearance -> "Labeled", ControlPlacement -> 5}, 
+        Grid[{{
+           Manipulate`Place[1], 
+           Manipulate`Place[2]}, {
+           Manipulate`Place[3], 
+           Manipulate`Place[4]}, {
+           Manipulate`Place[5]}}, Alignment -> Left, Spacings -> {3, 1}]}, 
+      "Options" :> {
+       TrackedSymbols -> {$CellContext`n$$, $CellContext`tilt$$, 
+$CellContext`shift$$, $CellContext`m$$, $CellContext`d$$}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{467., {266., 272.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    SynchronousInitialization->True,
+    UndoTrackedVariables:>{Typeset`show$$, Typeset`bookmarkMode$$},
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellChangeTimes->{3.780926723848482*^9, 3.780926854118371*^9},
+ CellID->923085306]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateCaptionSection"],
+
+Cell["
+Two sets of disks with central holes are arranged in a circle to form a 
+torus. You can tilt and shift the disks and vary their number, hole size and 
+polygonal shape.
+", "ManipulateCaption",
+ CellChangeTimes->{{3.780836890282646*^9, 3.780836938055857*^9}, {
+   3.78083743380826*^9, 3.780837439433967*^9}, 3.7808445544466057`*^9, {
+   3.780926648491214*^9, 3.7809266491234007`*^9}, {3.780926736969719*^9, 
+   3.7809268303813877`*^9}, {3.781022641152482*^9, 3.7810226472228127`*^9}, {
+   3.781022731086385*^9, 3.7810227403236237`*^9}}]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ThumbnailSection"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`d$$ = 0.77, $CellContext`m$$ = 
+    24, $CellContext`n$$ = 20, $CellContext`shift$$ = 
+    1.1, $CellContext`tilt$$ = 1, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`tilt$$], 1, "tilt disks"}, 0, Rational[1, 2] Pi}, {{
+       Hold[$CellContext`d$$], 0.77, "hole size"}, 0.7, 0.99, 0.01}, {{
+       Hold[$CellContext`shift$$], 1.1, "shift disks"}, -2, 2}, {{
+       Hold[$CellContext`n$$], 20, "polygon"}, 3, 40, 1}, {{
+       Hold[$CellContext`m$$], 24, "number of disks"}, 10, 40, 1}, {
+      Hold[
+       Grid[{{
+          Manipulate`Place[1], 
+          Manipulate`Place[2]}, {
+          Manipulate`Place[3], 
+          Manipulate`Place[4]}, {
+          Manipulate`Place[5]}}, Alignment -> Left, Spacings -> {3, 1}]], 
+      Manipulate`Dump`ThisIsNotAControl}}, Typeset`size$$ = {
+    400., {198., 202.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = True, $CellContext`tilt$167187$$ = 
+    0, $CellContext`d$167188$$ = 0, $CellContext`shift$167189$$ = 
+    0, $CellContext`n$167190$$ = 0, $CellContext`m$167191$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     2, StandardForm, 
+      "Variables" :> {$CellContext`d$$ = 0.77, $CellContext`m$$ = 
+        24, $CellContext`n$$ = 20, $CellContext`shift$$ = 
+        1.1, $CellContext`tilt$$ = 1}, "ControllerVariables" :> {
+        Hold[$CellContext`tilt$$, $CellContext`tilt$167187$$, 0], 
+        Hold[$CellContext`d$$, $CellContext`d$167188$$, 0], 
+        Hold[$CellContext`shift$$, $CellContext`shift$167189$$, 0], 
+        Hold[$CellContext`n$$, $CellContext`n$167190$$, 0], 
+        Hold[$CellContext`m$$, $CellContext`m$167191$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Module[{$CellContext`frame$, $CellContext`hole$, $CellContext`disk$, 
+$CellContext`k1$, $CellContext`k2$}, $CellContext`frame$ = Table[{
+            Sin[(($CellContext`i 2) Pi)/$CellContext`n$$], 
+            Cos[(($CellContext`i 2) Pi)/$CellContext`n$$], 
+            0}, {$CellContext`i, $CellContext`n$$ + 1}]; $CellContext`hole$ = 
+         Table[{$CellContext`d$$ 
+             Sin[(($CellContext`i 2) Pi)/$CellContext`n$$] - 
+            1 + $CellContext`d$$, $CellContext`d$$ 
+            Cos[(($CellContext`i 2) Pi)/$CellContext`n$$], 
+            0}, {$CellContext`i, $CellContext`n$$ + 1}]; $CellContext`disk$ = {
+           EdgeForm[Thin], 
+           Polygon[
+            Join[$CellContext`frame$, $CellContext`hole$]]}; $CellContext`k1$ = 
+         Table[
+           Rotate[
+            Rotate[
+             
+             Translate[$CellContext`disk$, {$CellContext`shift$$, 0, 
+               0}], $CellContext`tilt$$, {1, 0, 0}], ($CellContext`i 2) (
+             Pi/$CellContext`m$$), {0, 0, 
+            1}], {$CellContext`i, $CellContext`m$$}]; $CellContext`k2$ = Table[
+           Rotate[
+            Rotate[
+             
+             Translate[$CellContext`disk$, {$CellContext`shift$$, 0, 
+               0}], -$CellContext`tilt$$, {1, 0, 0}], ($CellContext`i 2) (
+             Pi/$CellContext`m$$), {0, 0, 
+            1}], {$CellContext`i, $CellContext`m$$}]; 
+        Graphics3D[{Red, $CellContext`k1$, Yellow, $CellContext`k2$}, Boxed -> 
+          False, SphericalRegion -> True, ImageSize -> 400, 
+          ViewPoint -> {0, 0, 100}, ViewAngle -> 0.01]], 
+      "Specifications" :> {{{$CellContext`tilt$$, 1, "tilt disks"}, 0, 
+         Rational[1, 2] Pi, ImageSize -> Small, ControlPlacement -> 
+         1}, {{$CellContext`d$$, 0.77, "hole size"}, 0.7, 0.99, 0.01, 
+         ImageSize -> Small, Appearance -> "Labeled", ControlPlacement -> 
+         2}, {{$CellContext`shift$$, 1.1, "shift disks"}, -2, 2, ImageSize -> 
+         Small, ControlPlacement -> 3}, {{$CellContext`n$$, 20, "polygon"}, 3,
+          40, 1, ImageSize -> Small, ControlPlacement -> 
+         4}, {{$CellContext`m$$, 24, "number of disks"}, 10, 40, 1, ImageSize -> 
+         Small, Appearance -> "Labeled", ControlPlacement -> 5}, 
+        Grid[{{
+           Manipulate`Place[1], 
+           Manipulate`Place[2]}, {
+           Manipulate`Place[3], 
+           Manipulate`Place[4]}, {
+           Manipulate`Place[5]}}, Alignment -> Left, Spacings -> {3, 1}]}, 
+      "Options" :> {
+       TrackedSymbols -> {$CellContext`n$$, $CellContext`tilt$$, 
+$CellContext`shift$$, $CellContext`m$$, $CellContext`d$$}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{467., {266., 272.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    SynchronousInitialization->True,
+    UndoTrackedVariables:>{Typeset`show$$, Typeset`bookmarkMode$$},
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->1878624517]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "SnapshotsSection"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`d$$ = 0.77, $CellContext`m$$ = 
+    10, $CellContext`n$$ = 20, $CellContext`shift$$ = 
+    0.98, $CellContext`tilt$$ = 1.0037388528219389`, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`tilt$$], 1.0037388528219389`, "tilt disks"}, 0, 
+      Rational[1, 2] Pi}, {{
+       Hold[$CellContext`d$$], 0.77, "hole size"}, 0.7, 0.99, 0.01}, {{
+       Hold[$CellContext`shift$$], 0.98, "shift disks"}, -2, 2}, {{
+       Hold[$CellContext`n$$], 20, "polygon"}, 3, 40, 1}, {{
+       Hold[$CellContext`m$$], 10, "number of disks"}, 10, 40, 1}, {
+      Hold[
+       Grid[{{
+          Manipulate`Place[1], 
+          Manipulate`Place[2]}, {
+          Manipulate`Place[3], 
+          Manipulate`Place[4]}, {
+          Manipulate`Place[5]}}, Alignment -> Left, Spacings -> {3, 1}]], 
+      Manipulate`Dump`ThisIsNotAControl}}, Typeset`size$$ = {
+    400., {198., 202.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = True, $CellContext`tilt$167263$$ = 
+    0, $CellContext`d$167264$$ = 0, $CellContext`shift$167265$$ = 
+    0, $CellContext`n$167266$$ = 0, $CellContext`m$167267$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     2, StandardForm, 
+      "Variables" :> {$CellContext`d$$ = 0.77, $CellContext`m$$ = 
+        10, $CellContext`n$$ = 20, $CellContext`shift$$ = 
+        0.98, $CellContext`tilt$$ = 1.0037388528219389`}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`tilt$$, $CellContext`tilt$167263$$, 0], 
+        Hold[$CellContext`d$$, $CellContext`d$167264$$, 0], 
+        Hold[$CellContext`shift$$, $CellContext`shift$167265$$, 0], 
+        Hold[$CellContext`n$$, $CellContext`n$167266$$, 0], 
+        Hold[$CellContext`m$$, $CellContext`m$167267$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Module[{$CellContext`frame$, $CellContext`hole$, $CellContext`disk$, 
+$CellContext`k1$, $CellContext`k2$}, $CellContext`frame$ = Table[{
+            Sin[(($CellContext`i 2) Pi)/$CellContext`n$$], 
+            Cos[(($CellContext`i 2) Pi)/$CellContext`n$$], 
+            0}, {$CellContext`i, $CellContext`n$$ + 1}]; $CellContext`hole$ = 
+         Table[{$CellContext`d$$ 
+             Sin[(($CellContext`i 2) Pi)/$CellContext`n$$] - 
+            1 + $CellContext`d$$, $CellContext`d$$ 
+            Cos[(($CellContext`i 2) Pi)/$CellContext`n$$], 
+            0}, {$CellContext`i, $CellContext`n$$ + 1}]; $CellContext`disk$ = {
+           EdgeForm[Thin], 
+           Polygon[
+            Join[$CellContext`frame$, $CellContext`hole$]]}; $CellContext`k1$ = 
+         Table[
+           Rotate[
+            Rotate[
+             
+             Translate[$CellContext`disk$, {$CellContext`shift$$, 0, 
+               0}], $CellContext`tilt$$, {1, 0, 0}], ($CellContext`i 2) (
+             Pi/$CellContext`m$$), {0, 0, 
+            1}], {$CellContext`i, $CellContext`m$$}]; $CellContext`k2$ = Table[
+           Rotate[
+            Rotate[
+             
+             Translate[$CellContext`disk$, {$CellContext`shift$$, 0, 
+               0}], -$CellContext`tilt$$, {1, 0, 0}], ($CellContext`i 2) (
+             Pi/$CellContext`m$$), {0, 0, 
+            1}], {$CellContext`i, $CellContext`m$$}]; 
+        Graphics3D[{Red, $CellContext`k1$, Yellow, $CellContext`k2$}, Boxed -> 
+          False, SphericalRegion -> True, ImageSize -> 400, 
+          ViewPoint -> {0, 0, 100}, ViewAngle -> 0.01]], 
+      "Specifications" :> {{{$CellContext`tilt$$, 1.0037388528219389`, 
+          "tilt disks"}, 0, Rational[1, 2] Pi, ImageSize -> Small, 
+         ControlPlacement -> 1}, {{$CellContext`d$$, 0.77, "hole size"}, 0.7, 
+         0.99, 0.01, ImageSize -> Small, Appearance -> "Labeled", 
+         ControlPlacement -> 
+         2}, {{$CellContext`shift$$, 0.98, "shift disks"}, -2, 2, ImageSize -> 
+         Small, ControlPlacement -> 3}, {{$CellContext`n$$, 20, "polygon"}, 3,
+          40, 1, ImageSize -> Small, ControlPlacement -> 
+         4}, {{$CellContext`m$$, 10, "number of disks"}, 10, 40, 1, ImageSize -> 
+         Small, Appearance -> "Labeled", ControlPlacement -> 5}, 
+        Grid[{{
+           Manipulate`Place[1], 
+           Manipulate`Place[2]}, {
+           Manipulate`Place[3], 
+           Manipulate`Place[4]}, {
+           Manipulate`Place[5]}}, Alignment -> Left, Spacings -> {3, 1}]}, 
+      "Options" :> {
+       TrackedSymbols -> {$CellContext`n$$, $CellContext`tilt$$, 
+$CellContext`shift$$, $CellContext`m$$, $CellContext`d$$}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{467., {266., 272.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    SynchronousInitialization->True,
+    UndoTrackedVariables:>{Typeset`show$$, Typeset`bookmarkMode$$},
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->1737679025],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`d$$ = 0.77, $CellContext`m$$ = 
+    26, $CellContext`n$$ = 20, $CellContext`shift$$ = 
+    1.3900000000000001`, $CellContext`tilt$$ = 0.6848671984825749, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`tilt$$], 0.6848671984825749, "tilt disks"}, 0, 
+      Rational[1, 2] Pi}, {{
+       Hold[$CellContext`d$$], 0.77, "hole size"}, 0.7, 0.99, 0.01}, {{
+       Hold[$CellContext`shift$$], 1.3900000000000001`, "shift disks"}, -2, 
+      2}, {{
+       Hold[$CellContext`n$$], 20, "polygon"}, 3, 40, 1}, {{
+       Hold[$CellContext`m$$], 26, "number of disks"}, 10, 40, 1}, {
+      Hold[
+       Grid[{{
+          Manipulate`Place[1], 
+          Manipulate`Place[2]}, {
+          Manipulate`Place[3], 
+          Manipulate`Place[4]}, {
+          Manipulate`Place[5]}}, Alignment -> Left, Spacings -> {3, 1}]], 
+      Manipulate`Dump`ThisIsNotAControl}}, Typeset`size$$ = {
+    400., {198., 202.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = True, $CellContext`tilt$167339$$ = 
+    0, $CellContext`d$167340$$ = 0, $CellContext`shift$167341$$ = 
+    0, $CellContext`n$167342$$ = 0, $CellContext`m$167343$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     2, StandardForm, 
+      "Variables" :> {$CellContext`d$$ = 0.77, $CellContext`m$$ = 
+        26, $CellContext`n$$ = 20, $CellContext`shift$$ = 
+        1.3900000000000001`, $CellContext`tilt$$ = 0.6848671984825749}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`tilt$$, $CellContext`tilt$167339$$, 0], 
+        Hold[$CellContext`d$$, $CellContext`d$167340$$, 0], 
+        Hold[$CellContext`shift$$, $CellContext`shift$167341$$, 0], 
+        Hold[$CellContext`n$$, $CellContext`n$167342$$, 0], 
+        Hold[$CellContext`m$$, $CellContext`m$167343$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Module[{$CellContext`frame$, $CellContext`hole$, $CellContext`disk$, 
+$CellContext`k1$, $CellContext`k2$}, $CellContext`frame$ = Table[{
+            Sin[(($CellContext`i 2) Pi)/$CellContext`n$$], 
+            Cos[(($CellContext`i 2) Pi)/$CellContext`n$$], 
+            0}, {$CellContext`i, $CellContext`n$$ + 1}]; $CellContext`hole$ = 
+         Table[{$CellContext`d$$ 
+             Sin[(($CellContext`i 2) Pi)/$CellContext`n$$] - 
+            1 + $CellContext`d$$, $CellContext`d$$ 
+            Cos[(($CellContext`i 2) Pi)/$CellContext`n$$], 
+            0}, {$CellContext`i, $CellContext`n$$ + 1}]; $CellContext`disk$ = {
+           EdgeForm[Thin], 
+           Polygon[
+            Join[$CellContext`frame$, $CellContext`hole$]]}; $CellContext`k1$ = 
+         Table[
+           Rotate[
+            Rotate[
+             
+             Translate[$CellContext`disk$, {$CellContext`shift$$, 0, 
+               0}], $CellContext`tilt$$, {1, 0, 0}], ($CellContext`i 2) (
+             Pi/$CellContext`m$$), {0, 0, 
+            1}], {$CellContext`i, $CellContext`m$$}]; $CellContext`k2$ = Table[
+           Rotate[
+            Rotate[
+             
+             Translate[$CellContext`disk$, {$CellContext`shift$$, 0, 
+               0}], -$CellContext`tilt$$, {1, 0, 0}], ($CellContext`i 2) (
+             Pi/$CellContext`m$$), {0, 0, 
+            1}], {$CellContext`i, $CellContext`m$$}]; 
+        Graphics3D[{Red, $CellContext`k1$, Yellow, $CellContext`k2$}, Boxed -> 
+          False, SphericalRegion -> True, ImageSize -> 400, 
+          ViewPoint -> {0, 0, 100}, ViewAngle -> 0.01]], 
+      "Specifications" :> {{{$CellContext`tilt$$, 0.6848671984825749, 
+          "tilt disks"}, 0, Rational[1, 2] Pi, ImageSize -> Small, 
+         ControlPlacement -> 1}, {{$CellContext`d$$, 0.77, "hole size"}, 0.7, 
+         0.99, 0.01, ImageSize -> Small, Appearance -> "Labeled", 
+         ControlPlacement -> 
+         2}, {{$CellContext`shift$$, 1.3900000000000001`, "shift disks"}, -2, 
+         2, ImageSize -> Small, ControlPlacement -> 
+         3}, {{$CellContext`n$$, 20, "polygon"}, 3, 40, 1, ImageSize -> Small,
+          ControlPlacement -> 4}, {{$CellContext`m$$, 26, "number of disks"}, 
+         10, 40, 1, ImageSize -> Small, Appearance -> "Labeled", 
+         ControlPlacement -> 5}, 
+        Grid[{{
+           Manipulate`Place[1], 
+           Manipulate`Place[2]}, {
+           Manipulate`Place[3], 
+           Manipulate`Place[4]}, {
+           Manipulate`Place[5]}}, Alignment -> Left, Spacings -> {3, 1}]}, 
+      "Options" :> {
+       TrackedSymbols -> {$CellContext`n$$, $CellContext`tilt$$, 
+$CellContext`shift$$, $CellContext`m$$, $CellContext`d$$}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{467., {266., 272.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    SynchronousInitialization->True,
+    UndoTrackedVariables:>{Typeset`show$$, Typeset`bookmarkMode$$},
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->1541257622],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`d$$ = 0.77, $CellContext`m$$ = 
+    12, $CellContext`n$$ = 20, $CellContext`shift$$ = 
+    0.6750000000000003, $CellContext`tilt$$ = 0.6581636609270616, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`tilt$$], 0.6581636609270616, "tilt disks"}, 0, 
+      Rational[1, 2] Pi}, {{
+       Hold[$CellContext`d$$], 0.77, "hole size"}, 0.7, 0.99, 0.01}, {{
+       Hold[$CellContext`shift$$], 0.6750000000000003, "shift disks"}, -2, 
+      2}, {{
+       Hold[$CellContext`n$$], 20, "polygon"}, 3, 40, 1}, {{
+       Hold[$CellContext`m$$], 12, "number of disks"}, 10, 40, 1}, {
+      Hold[
+       Grid[{{
+          Manipulate`Place[1], 
+          Manipulate`Place[2]}, {
+          Manipulate`Place[3], 
+          Manipulate`Place[4]}, {
+          Manipulate`Place[5]}}, Alignment -> Left, Spacings -> {3, 1}]], 
+      Manipulate`Dump`ThisIsNotAControl}}, Typeset`size$$ = {
+    400., {198., 202.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = True, $CellContext`tilt$167415$$ = 
+    0, $CellContext`d$167416$$ = 0, $CellContext`shift$167417$$ = 
+    0, $CellContext`n$167418$$ = 0, $CellContext`m$167419$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     2, StandardForm, 
+      "Variables" :> {$CellContext`d$$ = 0.77, $CellContext`m$$ = 
+        12, $CellContext`n$$ = 20, $CellContext`shift$$ = 
+        0.6750000000000003, $CellContext`tilt$$ = 0.6581636609270616}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`tilt$$, $CellContext`tilt$167415$$, 0], 
+        Hold[$CellContext`d$$, $CellContext`d$167416$$, 0], 
+        Hold[$CellContext`shift$$, $CellContext`shift$167417$$, 0], 
+        Hold[$CellContext`n$$, $CellContext`n$167418$$, 0], 
+        Hold[$CellContext`m$$, $CellContext`m$167419$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Module[{$CellContext`frame$, $CellContext`hole$, $CellContext`disk$, 
+$CellContext`k1$, $CellContext`k2$}, $CellContext`frame$ = Table[{
+            Sin[(($CellContext`i 2) Pi)/$CellContext`n$$], 
+            Cos[(($CellContext`i 2) Pi)/$CellContext`n$$], 
+            0}, {$CellContext`i, $CellContext`n$$ + 1}]; $CellContext`hole$ = 
+         Table[{$CellContext`d$$ 
+             Sin[(($CellContext`i 2) Pi)/$CellContext`n$$] - 
+            1 + $CellContext`d$$, $CellContext`d$$ 
+            Cos[(($CellContext`i 2) Pi)/$CellContext`n$$], 
+            0}, {$CellContext`i, $CellContext`n$$ + 1}]; $CellContext`disk$ = {
+           EdgeForm[Thin], 
+           Polygon[
+            Join[$CellContext`frame$, $CellContext`hole$]]}; $CellContext`k1$ = 
+         Table[
+           Rotate[
+            Rotate[
+             
+             Translate[$CellContext`disk$, {$CellContext`shift$$, 0, 
+               0}], $CellContext`tilt$$, {1, 0, 0}], ($CellContext`i 2) (
+             Pi/$CellContext`m$$), {0, 0, 
+            1}], {$CellContext`i, $CellContext`m$$}]; $CellContext`k2$ = Table[
+           Rotate[
+            Rotate[
+             
+             Translate[$CellContext`disk$, {$CellContext`shift$$, 0, 
+               0}], -$CellContext`tilt$$, {1, 0, 0}], ($CellContext`i 2) (
+             Pi/$CellContext`m$$), {0, 0, 
+            1}], {$CellContext`i, $CellContext`m$$}]; 
+        Graphics3D[{Red, $CellContext`k1$, Yellow, $CellContext`k2$}, Boxed -> 
+          False, SphericalRegion -> True, ImageSize -> 400, 
+          ViewPoint -> {0, 0, 100}, ViewAngle -> 0.01]], 
+      "Specifications" :> {{{$CellContext`tilt$$, 0.6581636609270616, 
+          "tilt disks"}, 0, Rational[1, 2] Pi, ImageSize -> Small, 
+         ControlPlacement -> 1}, {{$CellContext`d$$, 0.77, "hole size"}, 0.7, 
+         0.99, 0.01, ImageSize -> Small, Appearance -> "Labeled", 
+         ControlPlacement -> 
+         2}, {{$CellContext`shift$$, 0.6750000000000003, "shift disks"}, -2, 
+         2, ImageSize -> Small, ControlPlacement -> 
+         3}, {{$CellContext`n$$, 20, "polygon"}, 3, 40, 1, ImageSize -> Small,
+          ControlPlacement -> 4}, {{$CellContext`m$$, 12, "number of disks"}, 
+         10, 40, 1, ImageSize -> Small, Appearance -> "Labeled", 
+         ControlPlacement -> 5}, 
+        Grid[{{
+           Manipulate`Place[1], 
+           Manipulate`Place[2]}, {
+           Manipulate`Place[3], 
+           Manipulate`Place[4]}, {
+           Manipulate`Place[5]}}, Alignment -> Left, Spacings -> {3, 1}]}, 
+      "Options" :> {
+       TrackedSymbols -> {$CellContext`n$$, $CellContext`tilt$$, 
+$CellContext`shift$$, $CellContext`m$$, $CellContext`d$$}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{467., {266., 272.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    SynchronousInitialization->True,
+    UndoTrackedVariables:>{Typeset`show$$, Typeset`bookmarkMode$$},
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->969102840]
+}, Open  ]],
+
+Cell["", "DetailsSection"],
+
+Cell[CellGroupData[{
+
+Cell["", "ControlSuggestionsSection"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Resize Images"]}],
+  "\"Click inside an image to reveal its orange resize frame.\\nDrag any of 
+the orange resize handles to resize the image.\""]], "ControlSuggestions",
+ CellChangeTimes->{{3.780844568163519*^9, 3.7808445682572374`*^9}},
+ FontFamily->"Verdana",
+ CellTags->"ResizeImages"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Rotate and Zoom in 3D"]}],
+  RowBox[{
+   "\"Drag a 3D graphic to rotate it. Starting the drag near the center 
+tumbles\\nthe graphic; starting near a corner turns it parallel to the plane 
+of the screen.\\nHold down \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" (or \"", 
+    FrameBox[
+    "Cmd", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" on Mac) and drag up and down to zoom.\""}]]], "ControlSuggestions",
+ CellChangeTimes->{{3.780844568982422*^9, 3.7808445691184597`*^9}},
+ FontFamily->"Verdana",
+ CellTags->"RotateAndZoomIn3D"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Drag Locators"]}],
+  RowBox[{"\"Drag any locator (\"", 
+    GraphicsBox[
+     LocatorBox[
+      Scaled[{0.5, 0.5}]], ImageSize -> 20], 
+    "\", etc.) to move it around.\""}]]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"DragLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Create and Delete Locators"]}],
+  RowBox[{"\"Insert a new locator in the graphic by holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key\\nand clicking where you want it to be. Delete a locator by 
+clicking it\\nwhile holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" key.\""}]]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"CreateAndDeleteLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Slider Zoom"]}],
+  RowBox[{"\"Hold down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key while moving a slider to make fine adjustments in the slider 
+value.\\nHold \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" and/or \"", 
+    FrameBox[
+    "Shift", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" at the same time as \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" to make ever finer adjustments.\""}]]], "ControlSuggestions",
+ CellChangeTimes->{{3.780844570243191*^9, 3.7808445703500013`*^9}},
+ FontFamily->"Verdana",
+ CellTags->"SliderZoom"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Gamepad Controls"]}],
+  "\"Control this Demonstration with a gamepad or other\\nhuman interface 
+device connected to your computer.\""]], "ControlSuggestions",
+ CellChangeTimes->{3.35696210375764*^9, 3.3895522232313623`*^9, 
+  3.780926151890895*^9},
+ FontFamily->"Verdana",
+ CellTags->"GamepadControls"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Automatic Animation"]}],
+  RowBox[{"\"Animate a slider in this Demonstration by clicking the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJzzTSzJSM1NLMlMTlRwL0osyMhMLlZwyy8CCjEzMjAwcIKwAgOI/R/IhBKc\n
+/4EAyGAG0f+nTZsGwgysIJIRKsWKLAXGIHFmEpUgLADxWUAkI24jZs+eTaEt\n
+IG+wQKRmzJgBlYf5lhEA30OqWA=="], "Graphics", ImageSize -> {9, 9}, ImageMargins -> 
+      0, CellBaseline -> Baseline], BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"button\\nnext to the slider, and then clicking the play button that 
+appears.\\nAnimate all controls by selecting \"", 
+    StyleBox["Autorun", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0, CellBaseline -> Baseline], 
+     BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}]]], "ControlSuggestions",
+ CellChangeTimes->{3.780926152442137*^9},
+ FontFamily->"Verdana",
+ CellTags->"AutomaticAnimation"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Bookmark Animation"]}],
+  RowBox[{
+   "\"See a prepared animation of this Demonstration by selecting\\n\"", 
+    StyleBox["Animate Bookmarks", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0, CellBaseline -> Baseline], 
+     BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}]]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+
+Cell["", "SearchTermsSection"],
+
+Cell[CellGroupData[{
+
+Cell["", "RelatedLinksSection"],
+
+Cell[TextData[ButtonBox["Torus",
+ BaseStyle->"Hyperlink",
+ ButtonData->{
+   URL["http://mathworld.wolfram.com/Torus.html"], None},
+ ButtonNote->"http://mathworld.wolfram.com/Torus.html"]], "RelatedLinks",
+ CellChangeTimes->{{3.7808446018195653`*^9, 3.7808446018195653`*^9}},
+ CellID->169082696],
+
+Cell[TextData[ButtonBox["Villarceau Circles",
+ BaseStyle->"Hyperlink",
+ ButtonData->{
+   URL["http://mathworld.wolfram.com/VillarceauCircles.html"], None},
+ ButtonNote->
+  "http://mathworld.wolfram.com/VillarceauCircles.html"]], "RelatedLinks",
+ CellChangeTimes->{
+  3.7808445845681887`*^9, {3.780844615501929*^9, 3.780844615501929*^9}},
+ CellID->199006313]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "AuthorSection"],
+
+Cell[TextData[{
+ "Contributed by: ",
+ ButtonBox["S\[AAcute]ndor Kabai",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://demonstrations.wolfram.com/author.html?author=S%C3%A1ndor+
+Kabai"], None},
+  ButtonNote->
+   "http://demonstrations.wolfram.com/author.html?author=S%C3%A1ndor+Kabai"]
+}], "Author",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.432333043774981*^9, 3.432333045441087*^9}, {
+   3.780837408819353*^9, 3.7808374148046417`*^9}}]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{998, 773},
+WindowMargins->{{-3, Automatic}, {Automatic, 0}},
+FrontEndVersion->"12.0 for Mac OS X x86 (64-bit) (April 16, 2019)",
+StyleDefinitions->FrontEnd`FileName[{"Wolfram"}, "Demonstration.nb", 
+  CharacterEncoding -> "UTF-8"]
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{
+ "ResizeImages"->{
+  Cell[36196, 796, 357, 8, 70, "ControlSuggestions",ExpressionUUID->"6f043918-63be-4764-b36b-837236b66215",
+   CellTags->"ResizeImages"]},
+ "RotateAndZoomIn3D"->{
+  Cell[36556, 806, 728, 17, 70, "ControlSuggestions",ExpressionUUID->"5135e066-1027-4c18-a472-040102394ff7",
+   CellTags->"RotateAndZoomIn3D"]},
+ "DragLocators"->{
+  Cell[37287, 825, 318, 10, 70, "ControlSuggestions",ExpressionUUID->"e8a28c10-121f-4a41-a118-65921b274b88",
+   CellTags->"DragLocators"]},
+ "CreateAndDeleteLocators"->{
+  Cell[37608, 837, 615, 14, 70, "ControlSuggestions",ExpressionUUID->"6a910356-46b4-4d12-8697-6c39861c9a9e",
+   CellTags->"CreateAndDeleteLocators"]},
+ "SliderZoom"->{
+  Cell[38226, 853, 894, 22, 70, "ControlSuggestions",ExpressionUUID->"e19df383-bfe6-41da-93d1-fc74292226b4",
+   CellTags->"SliderZoom"]},
+ "GamepadControls"->{
+  Cell[39123, 877, 371, 9, 70, "ControlSuggestions",ExpressionUUID->"81201848-7b5f-42bc-9ee7-10c6f34c0210",
+   CellTags->"GamepadControls"]},
+ "AutomaticAnimation"->{
+  Cell[39497, 888, 1483, 31, 70, "ControlSuggestions",ExpressionUUID->"a5d22be4-162a-4dc2-b76d-008b8b6dea70",
+   CellTags->"AutomaticAnimation"]},
+ "BookmarkAnimation"->{
+  Cell[40983, 921, 886, 20, 70, "ControlSuggestions",ExpressionUUID->"f18ca7ba-00cd-4bda-9bc8-123d5af6d62c",
+   CellTags->"BookmarkAnimation"]}
+ }
+*)
+(*CellTagsIndex
+CellTagsIndex->{
+ {"ResizeImages", 43535, 1000},
+ {"RotateAndZoomIn3D", 43698, 1003},
+ {"DragLocators", 43862, 1006},
+ {"CreateAndDeleteLocators", 44032, 1009},
+ {"SliderZoom", 44200, 1012},
+ {"GamepadControls", 44360, 1015},
+ {"AutomaticAnimation", 44527, 1018},
+ {"BookmarkAnimation", 44698, 1021}
+ }
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[580, 22, 166, 2, 70, "DemoTitle",ExpressionUUID->"1dc26a7c-3a79-453a-bb58-d306840f29ef"],
+Cell[749, 26, 33, 0, 70, "InitializationSection",ExpressionUUID->"d7ca9323-6398-4e9b-b9bb-5ce974358ba4"],
+Cell[CellGroupData[{
+Cell[807, 30, 29, 0, 70, "ManipulateSection",ExpressionUUID->"83616c22-9289-48c1-b534-cb916fb8207c"],
+Cell[CellGroupData[{
+Cell[861, 34, 7510, 192, 70, "Input",ExpressionUUID->"0ca966d2-9fe0-4633-b4e2-5cedc358dc6a",
+ CellID->127894652],
+Cell[8374, 228, 5341, 103, 70, "Output",ExpressionUUID->"de474de6-f6aa-4fe0-8269-ca1bbc0c76c5",
+ CellID->923085306]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[13764, 337, 36, 0, 70, "ManipulateCaptionSection",ExpressionUUID->"bb1db8dc-7f88-4b65-a705-3d484587fbfa"],
+Cell[13803, 339, 549, 9, 70, "ManipulateCaption",ExpressionUUID->"4175d919-c8f1-4875-893c-f14fb759a9cb"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[14389, 353, 28, 0, 70, "ThumbnailSection",ExpressionUUID->"b1e66729-ce91-42db-80e1-486bc61c8459"],
+Cell[14420, 355, 5288, 102, 70, "Output",ExpressionUUID->"1b708558-4fb5-4a75-afce-fc0914c95a76",
+ CellID->1878624517]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[19745, 462, 28, 0, 70, "SnapshotsSection",ExpressionUUID->"7b4a7676-ffb3-4d99-ba35-78067caa4259"],
+Cell[19776, 464, 5389, 105, 70, "Output",ExpressionUUID->"d96b7522-b78b-43cf-bc12-813af1b1a802",
+ CellID->1737679025],
+Cell[25168, 571, 5462, 107, 70, "Output",ExpressionUUID->"e7e18ac4-8195-42ad-985c-28bc2aa2e69a",
+ CellID->1541257622],
+Cell[30633, 680, 5457, 107, 70, "Output",ExpressionUUID->"a684ca3a-8423-4bcd-8a9c-83a7b8c73555",
+ CellID->969102840]
+}, Open  ]],
+Cell[36105, 790, 26, 0, 70, "DetailsSection",ExpressionUUID->"3454fd84-569f-49c5-b975-420a10659002"],
+Cell[CellGroupData[{
+Cell[36156, 794, 37, 0, 70, "ControlSuggestionsSection",ExpressionUUID->"4a702b34-dd7b-491e-9093-ab81f7ed6965"],
+Cell[36196, 796, 357, 8, 70, "ControlSuggestions",ExpressionUUID->"6f043918-63be-4764-b36b-837236b66215",
+ CellTags->"ResizeImages"],
+Cell[36556, 806, 728, 17, 70, "ControlSuggestions",ExpressionUUID->"5135e066-1027-4c18-a472-040102394ff7",
+ CellTags->"RotateAndZoomIn3D"],
+Cell[37287, 825, 318, 10, 70, "ControlSuggestions",ExpressionUUID->"e8a28c10-121f-4a41-a118-65921b274b88",
+ CellTags->"DragLocators"],
+Cell[37608, 837, 615, 14, 70, "ControlSuggestions",ExpressionUUID->"6a910356-46b4-4d12-8697-6c39861c9a9e",
+ CellTags->"CreateAndDeleteLocators"],
+Cell[38226, 853, 894, 22, 70, "ControlSuggestions",ExpressionUUID->"e19df383-bfe6-41da-93d1-fc74292226b4",
+ CellTags->"SliderZoom"],
+Cell[39123, 877, 371, 9, 70, "ControlSuggestions",ExpressionUUID->"81201848-7b5f-42bc-9ee7-10c6f34c0210",
+ CellTags->"GamepadControls"],
+Cell[39497, 888, 1483, 31, 70, "ControlSuggestions",ExpressionUUID->"a5d22be4-162a-4dc2-b76d-008b8b6dea70",
+ CellTags->"AutomaticAnimation"],
+Cell[40983, 921, 886, 20, 70, "ControlSuggestions",ExpressionUUID->"f18ca7ba-00cd-4bda-9bc8-123d5af6d62c",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+Cell[41884, 944, 30, 0, 70, "SearchTermsSection",ExpressionUUID->"dc86ffc3-e9f1-46ae-a2bf-912915455b61"],
+Cell[CellGroupData[{
+Cell[41939, 948, 31, 0, 70, "RelatedLinksSection",ExpressionUUID->"a52e11b9-bf5c-489e-8111-ece02074b00c"],
+Cell[41973, 950, 294, 6, 70, "RelatedLinks",ExpressionUUID->"67d8fcae-a33d-484d-b83d-82992b2b366d",
+ CellID->169082696],
+Cell[42270, 958, 357, 8, 70, "RelatedLinks",ExpressionUUID->"14249f60-d5ae-4391-9d3b-7986d4baf7ac",
+ CellID->199006313]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[42664, 971, 25, 0, 70, "AuthorSection",ExpressionUUID->"4585cb52-3081-4c31-b08d-d777fc0c1709"],
+Cell[42692, 973, 453, 12, 70, "Author",ExpressionUUID->"bd254f31-badb-431f-a2a4-b8ad0a927499"]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)

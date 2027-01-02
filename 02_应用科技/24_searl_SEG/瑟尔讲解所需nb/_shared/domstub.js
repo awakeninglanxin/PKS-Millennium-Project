@@ -5,6 +5,9 @@
 'use strict';
 
 const REG = {};
+/* 全局帧种子：不同离屏 canvas 的同一次 getImageData 也产生不同假像素，
+   使 GIF 帧间差异桩测能真正反映「逐帧重绘」而非全同假帧 */
+let GSEED = 0;
 
 function mkEl(id, tag) {
   const el = {
@@ -32,7 +35,7 @@ function mkEl(id, tag) {
     appendChild(c) { this._kids.push(c); c.parentNode = this; return c; },
     removeChild(c) { const i = this._kids.indexOf(c); if (i >= 0) this._kids.splice(i, 1); },
     remove() { },
-    click() { this._fire('click'); },
+    click() { if (this.onclick) this.onclick(); this._fire('click'); },
     blur() { }, focus() { },
     getBoundingClientRect() { return this._rect || { width: 400, height: 320, left: 0, top: 0 }; },
     querySelectorAll(sel) { return this._stubQueryAll ? this._stubQueryAll(sel) : []; },
@@ -53,14 +56,13 @@ function mkCtx(cv) {
   const calls = [];
   const rec = n => function () { calls.push([n].concat(Array.prototype.slice.call(arguments))); };
   const noop = function () { calls.push(['noop']); };
-  let seed = 0;
   const g = {
     _calls: calls, canvas: cv,
     save: noop, restore: noop,
     setTransform: rec('setTransform'), resetTransform: rec('resetTransform'),
     clearRect: rec('clearRect'), fillRect: rec('fillRect'), strokeRect: rec('strokeRect'),
     beginPath: noop, closePath: rec('closePath'),
-    moveTo: rec('moveTo'), lineTo: rec('lineTo'), arc: rec('arc'),
+    moveTo: rec('moveTo'), lineTo: rec('lineTo'), arc: rec('arc'), ellipse: rec('ellipse'),
     fill: rec('fill'), stroke: rec('stroke'),
     translate: rec('translate'), rotate: rec('rotate'), scale: rec('scale'),
     setLineDash: noop, clip: noop,
@@ -71,7 +73,7 @@ function mkCtx(cv) {
     lineJoin: 'miter', lineCap: 'butt', globalAlpha: 1,
     /* 造一帧「白底 + 一条随 count 移动的黑线」的像素 */
     getImageData: function (x, y, w, h) {
-      seed++;
+      const seed = ++GSEED;
       const d = new Uint8ClampedArray(w * h * 4);
       for (let i = 0; i < w * h; i++) {
         d[i * 4] = 250; d[i * 4 + 1] = 250; d[i * 4 + 2] = 252; d[i * 4 + 3] = 255;

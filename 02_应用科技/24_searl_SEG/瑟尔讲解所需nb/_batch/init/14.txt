@@ -1,0 +1,5 @@
+FILE: 双圆场反射CircleReflections-author.nb
+
+INIT: { Attributes[ControlActive] = { HoldAll, ReadProtected}, makeCircle[{ Pattern[a, Blank[]], Pattern[b, Blank[]], Pattern[c, Blank[]], Pattern[d, Blank[]]}] := Circle[ ({ Re[#], Im[#]}& )[a/c], Abs[a/c - (a + b)/(c + d)]], Attributes[PlotRange] = {ReadProtected}}; Typeset`initDone = True
+
+BODY: Graphics[{ ControlActive[ Opacity[1], Opacity[0.05]], If[edges, EdgeForm[ GrayLevel[0.7]], EdgeForm[]], Sort[ ReplaceAll[ Select[ Quiet[ Flatten[ Table[{ Hue[(Abs[ka] + Abs[kb] + Abs[kc] + Abs[kd])/12], makeCircle[{ka Dot[a, {1, I}], kb Dot[b, {1, I}], kc Dot[c, {1, I}], kd Dot[d, {1, I}]}]}, {ka, -2, 2}, {kb, -2, 2}, {kc, -2, 2}, {kd, -2, 2}], 3]], FreeQ[#, Alternatives[ComplexInfinity, Indeterminate, DirectedInfinity[ Blank[]]], {0, Infinity}]& ], Circle -> Disk], Part[#, 2, 2] > Part[#2, 2, 2]& ]}, PlotRange -> All, ImageSize -> {400, 400}]

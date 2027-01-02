@@ -1,0 +1,4307 @@
+(* Content-type: application/mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Mathematica 7.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       145,          7]
+NotebookDataLength[    179440,       4269]
+NotebookOptionsPosition[    173662,       4088]
+NotebookOutlinePosition[    175270,       4138]
+CellTagsIndexPosition[    174934,       4126]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["Special Rose Surfaces", "DemoTitle",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.476377886470093*^9, 3.476377897713682*^9}, {
+   3.4767101332234488`*^9, 3.476710133442155*^9}}],
+
+Cell[CellGroupData[{
+
+Cell["", "InitializationSection"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"rose", "[", 
+    RowBox[{"n_", ",", "d_"}], "]"}], ":=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"Cos", "[", "u", "]"}], "*", 
+      RowBox[{"Sin", "[", 
+       RowBox[{
+        RowBox[{"Rational", "[", 
+         RowBox[{"n", ",", "d"}], "]"}], "*", "u"}], "]"}]}], ",", 
+     RowBox[{
+      RowBox[{"Sin", "[", "u", "]"}], "*", 
+      RowBox[{"Sin", "[", 
+       RowBox[{
+        RowBox[{"Rational", "[", 
+         RowBox[{"n", ",", "d"}], "]"}], "*", "u"}], "]"}]}], ",", "0"}], 
+    "}"}]}], ";"}]], "Input",
+ InitializationCell->True,
+ CellChangeTimes->{{3.476464569737064*^9, 3.476464596365264*^9}, 
+   3.476609499859375*^9},
+ CellID->923247587],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"roseSur", "[", 
+    RowBox[{"n_", ",", "d_"}], "]"}], ":=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"1", "/", "2"}], " ", 
+      RowBox[{"Cos", "[", "u", "]"}], " ", 
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{"Sin", "[", 
+         RowBox[{
+          RowBox[{"n", "/", "d"}], "*", "u"}], "]"}], "+", 
+        RowBox[{
+         RowBox[{"Sin", "[", 
+          RowBox[{"(", 
+           RowBox[{
+            RowBox[{"n", "/", "d"}], "*", "u"}], ")"}], "]"}], "*", " ", 
+         RowBox[{"Sin", "[", "v", "]"}]}]}], ")"}]}], ",", 
+     RowBox[{
+      RowBox[{"1", "/", "2"}], " ", 
+      RowBox[{"Sin", "[", "u", "]"}], " ", 
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{"Sin", "[", 
+         RowBox[{
+          RowBox[{"n", "/", "d"}], "*", "u"}], "]"}], "+", 
+        RowBox[{
+         RowBox[{"Sin", "[", 
+          RowBox[{"(", 
+           RowBox[{
+            RowBox[{"n", "/", "d"}], "*", "u"}], ")"}], "]"}], "*", " ", 
+         RowBox[{"Sin", "[", "v", "]"}]}]}], ")"}]}], ",", 
+     RowBox[{
+      RowBox[{"1", "/", "2"}], " ", 
+      RowBox[{"Cos", "[", "v", "]"}], " ", "*", 
+      RowBox[{"Sin", "[", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"n", "/", "d"}], "*", "u"}], ")"}], "]"}]}]}], "}"}]}], 
+  ";"}]], "Input",
+ InitializationCell->True,
+ CellChangeTimes->{{3.476187118075625*^9, 3.476187133031848*^9}, {
+   3.47618798271737*^9, 3.476187986217189*^9}, 3.476188035386352*^9, {
+   3.476350198897667*^9, 3.476350205661418*^9}, {3.476447686375*^9, 
+   3.47644777609375*^9}, {3.47644788053125*^9, 3.47644789859375*^9}, 
+   3.476609502484375*^9},
+ CellID->527440496],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"rose1", "[", 
+     RowBox[{"n_", ",", "d_"}], "]"}], ":=", 
+    RowBox[{"If", "[", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"OddQ", "[", 
+        RowBox[{"Numerator", "[", 
+         RowBox[{"Rational", "[", 
+          RowBox[{"n", ",", "d"}], "]"}], "]"}], "]"}], "&&", 
+       RowBox[{"OddQ", "[", 
+        RowBox[{"Denominator", "[", 
+         RowBox[{"Rational", "[", 
+          RowBox[{"n", ",", "d"}], "]"}], "]"}], "]"}]}], ",", 
+      "
+", 
+      RowBox[{"ParametricPlot3D", "[", 
+       RowBox[{
+        RowBox[{"rose", "[", 
+         RowBox[{"n", ",", "d"}], "]"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"u", ",", "0", ",", 
+          RowBox[{
+           RowBox[{"Denominator", "[", 
+            RowBox[{"Rational", "[", 
+             RowBox[{"n", ",", "d"}], "]"}], "]"}], "*", "Pi"}]}], "}"}], ",", 
+        RowBox[{"PlotStyle", "\[Rule]", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"Hue", "[", 
+            RowBox[{"0.9", ",", "0.8", ",", "1"}], "]"}], ",", 
+           RowBox[{"Thickness", "[", "0.003", "]"}]}], "}"}]}]}], "]"}], ",", 
+      "
+", 
+      RowBox[{"ParametricPlot3D", "[", 
+       RowBox[{
+        RowBox[{"rose", "[", 
+         RowBox[{"n", ",", "d"}], "]"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"u", ",", "0", ",", 
+          RowBox[{"2", 
+           RowBox[{"Denominator", "[", 
+            RowBox[{"Rational", "[", 
+             RowBox[{"n", ",", "d"}], "]"}], "]"}], "*", "Pi"}]}], "}"}], ",", 
+        RowBox[{"PlotStyle", "\[Rule]", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"Hue", "[", 
+            RowBox[{"0.9", ",", "0.8", ",", "1"}], "]"}], ",", 
+           RowBox[{"Thickness", "[", "0.003", "]"}]}], "}"}]}]}], "]"}]}], 
+     "]"}]}], ";"}], "
+"}]], "Input",
+ InitializationCell->True,
+ CellChangeTimes->{{3.4764643174904203`*^9, 3.4764643696040707`*^9}, {
+   3.476464401509972*^9, 3.4764644215836477`*^9}, {3.476464523913422*^9, 
+   3.476464534022705*^9}, {3.476464631529326*^9, 3.47646470818513*^9}, {
+   3.476464999273645*^9, 3.476465004384074*^9}, {3.476465661428465*^9, 
+   3.476465695770279*^9}, {3.476468501193902*^9, 3.476468543120284*^9}, {
+   3.4764686077155027`*^9, 3.4764686154916067`*^9}, {3.4764686677601357`*^9, 
+   3.476468675061417*^9}, 3.47646914634555*^9, 3.476609546078125*^9},
+ CellID->1452845134],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"circles", "[", 
+     RowBox[{"n_", ",", "d_"}], "]"}], ":=", 
+    RowBox[{"If", "[", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"OddQ", "[", 
+        RowBox[{"Numerator", "[", 
+         RowBox[{"Rational", "[", 
+          RowBox[{"n", ",", "d"}], "]"}], "]"}], "]"}], "&&", 
+       RowBox[{"OddQ", "[", 
+        RowBox[{"Denominator", "[", 
+         RowBox[{"Rational", "[", 
+          RowBox[{"n", ",", "d"}], "]"}], "]"}], "]"}]}], ",", 
+      "
+", 
+      RowBox[{"Table", "[", 
+       RowBox[{
+        RowBox[{"ParametricPlot3D", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"roseSur", "[", 
+            RowBox[{"n", ",", "d"}], "]"}], "//", "Evaluate"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"v", ",", "0", ",", 
+            RowBox[{"2", "Pi"}]}], "}"}], ",", 
+          RowBox[{"PlotStyle", "\[Rule]", 
+           RowBox[{"Darker", "[", "Blue", "]"}]}]}], "]"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"u", ",", "0", ",", 
+          RowBox[{
+           RowBox[{"Denominator", "[", 
+            RowBox[{"Rational", "[", 
+             RowBox[{"n", ",", "d"}], "]"}], "]"}], "*", "Pi"}], ",", 
+          RowBox[{
+           RowBox[{"Denominator", "[", 
+            RowBox[{"Rational", "[", 
+             RowBox[{"n", ",", "d"}], "]"}], "]"}], "*", 
+           RowBox[{"Pi", "/", "31"}]}]}], "}"}]}], "]"}], ",", 
+      "
+", 
+      RowBox[{"Table", "[", 
+       RowBox[{
+        RowBox[{"ParametricPlot3D", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"roseSur", "[", 
+            RowBox[{"n", ",", "d"}], "]"}], "//", "Evaluate"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"v", ",", "0", ",", 
+            RowBox[{"2", "Pi"}]}], "}"}], ",", 
+          RowBox[{"PlotStyle", "\[Rule]", 
+           RowBox[{"Darker", "[", "Blue", "]"}]}]}], "]"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"u", ",", "0", ",", 
+          RowBox[{"2", 
+           RowBox[{"Denominator", "[", 
+            RowBox[{"Rational", "[", 
+             RowBox[{"n", ",", "d"}], "]"}], "]"}], "*", "Pi"}], ",", 
+          RowBox[{
+           RowBox[{"Denominator", "[", 
+            RowBox[{"Rational", "[", 
+             RowBox[{"n", ",", "d"}], "]"}], "]"}], "*", 
+           RowBox[{"Pi", "/", "23"}]}]}], "}"}]}], "]"}]}], "]"}]}], ";"}], 
+  "
+"}]], "Input",
+ InitializationCell->True,
+ CellChangeTimes->{{3.47646516988175*^9, 3.476465172047735*^9}, {
+   3.4764652138730516`*^9, 3.4764652746014557`*^9}, {3.47646534481386*^9, 
+   3.476465346250585*^9}, 3.476465467320085*^9, {3.476465502261136*^9, 
+   3.476465506818026*^9}, 3.4764655913704233`*^9, {3.476465720206954*^9, 
+   3.476465740325365*^9}, {3.476465793643923*^9, 3.476465823654766*^9}, {
+   3.4764670399145613`*^9, 3.4764670695836153`*^9}, {3.476467133639763*^9, 
+   3.476467145851448*^9}, {3.476467332244816*^9, 3.476467348245255*^9}, {
+   3.476467491964308*^9, 3.47646749611308*^9}, {3.4764676095135193`*^9, 
+   3.47646761187046*^9}, {3.4764679694295464`*^9, 3.4764680125786*^9}, {
+   3.476468109507134*^9, 3.4764681589522343`*^9}, {3.4764687348617077`*^9, 
+   3.476468796271556*^9}, {3.476468828741663*^9, 3.4764688296750927`*^9}, {
+   3.476468861346925*^9, 3.4764688727467213`*^9}, {3.476469121078301*^9, 
+   3.4764691360919743`*^9}, {3.476469184349496*^9, 3.476469184898444*^9}, {
+   3.4764692678465137`*^9, 3.476469270460446*^9}, {3.476469334950019*^9, 
+   3.4764693358193007`*^9}, {3.476469368367742*^9, 3.476469376965392*^9}, {
+   3.476469407820208*^9, 3.47646942962106*^9}, {3.4764695349643373`*^9, 
+   3.476469535609761*^9}, {3.47653518821875*^9, 3.476535193953125*^9}, 
+   3.47660958478125*^9},
+ CellID->1079100748],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"tocka", "[", 
+    RowBox[{"t_", ",", "s_"}], "]"}], ":=", 
+   RowBox[{"ParametricPlot3D", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"t", "*", 
+        RowBox[{"Sin", "[", "v", "]"}], "*", 
+        RowBox[{"Cos", "[", "u", "]"}]}], ",", 
+       RowBox[{"t", "*", 
+        RowBox[{"Sin", "[", "v", "]"}], "*", 
+        RowBox[{"Sin", "[", "u", "]"}]}], ",", 
+       RowBox[{"t", "*", 
+        RowBox[{"Cos", "[", "v", "]"}]}]}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"u", ",", "0", ",", "Pi"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"v", ",", "0", ",", 
+       RowBox[{"2", "Pi"}]}], "}"}], ",", 
+     RowBox[{"Mesh", "\[Rule]", "None"}], ",", 
+     RowBox[{"PlotStyle", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"Hue", "[", "s", "]"}], ",", 
+        RowBox[{"Specularity", "[", 
+         RowBox[{"White", ",", "30"}], "]"}]}], "}"}]}]}], "]"}]}], 
+  ";"}]], "Input",
+ InitializationCell->True,
+ CellChangeTimes->{{3.4514731000411787`*^9, 3.451473254620385*^9}, {
+   3.451473340485086*^9, 3.451473343278234*^9}, {3.4514733822334223`*^9, 
+   3.451473384503088*^9}, 3.451473896148631*^9, {3.4763631727634783`*^9, 
+   3.476363189480812*^9}, 3.47660958828125*^9},
+ CellID->1805270085],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"plane", "=", 
+   RowBox[{"ParametricPlot3D", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"x", ",", "y", ",", "0"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"x", ",", 
+       RowBox[{"-", "1"}], ",", "1"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"y", ",", 
+       RowBox[{"-", "1"}], ",", "1"}], "}"}], ",", 
+     RowBox[{"PlotStyle", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"GrayLevel", "[", "0.5", "]"}], ",", 
+        RowBox[{"Opacity", "[", "0.9", "]"}]}], "}"}]}], ",", 
+     RowBox[{"Mesh", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0"}], "}"}]}], ",", 
+     RowBox[{"BoundaryStyle", "\[Rule]", "Black"}]}], "]"}]}], ";"}]], "Input",
+
+ InitializationCell->True,
+ CellChangeTimes->{{3.476465942251071*^9, 3.4764659639559717`*^9}},
+ CellID->946872721],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"opt", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"PlotRange", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"-", "1"}], ",", "1"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"-", "1"}], ",", "1"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"-", "0.5"}], ",", "0.5"}], "}"}]}], "}"}]}], ",", 
+     RowBox[{"Lighting", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"White", ",", 
+          RowBox[{"ImageScaled", "[", 
+           RowBox[{"{", 
+            RowBox[{"1", ",", "1", ",", "0.5"}], "}"}], "]"}]}], "}"}], ",", 
+        "
+", 
+        RowBox[{"{", 
+         RowBox[{"White", ",", 
+          RowBox[{"ImageScaled", "[", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"-", "1"}], ",", 
+             RowBox[{"-", "1"}], ",", "0.5"}], "}"}], "]"}]}], "}"}]}], 
+       "}"}]}], ",", 
+     RowBox[{"Boxed", "\[Rule]", "False"}], ",", 
+     RowBox[{"Axes", "\[Rule]", "None"}], ",", 
+     RowBox[{"Background", "\[Rule]", 
+      RowBox[{"GrayLevel", "[", "0.7", "]"}]}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"550", ",", "400"}], "}"}]}]}], "}"}]}], ";"}]], "Input",
+ InitializationCell->True,
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.476371597809354*^9, 3.4763716158381863`*^9}},
+ CellID->576413031],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"opt1", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"Lighting", "\[Rule]", "\"\<Neutral\>\""}], ",", 
+     RowBox[{"PlotRange", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"-", "1"}], ",", "1"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"-", "1"}], ",", "1"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"-", "0.5"}], ",", "0.5"}], "}"}]}], "}"}]}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"550", ",", "400"}], "}"}]}], ",", 
+     RowBox[{"Background", "\[Rule]", 
+      RowBox[{"GrayLevel", "[", "0.7", "]"}]}]}], "}"}]}], ";"}]], "Input",
+ InitializationCell->True,
+ CellChangeTimes->{{3.476465852841673*^9, 3.4764658564522*^9}, {
+   3.476465895673398*^9, 3.476465905635106*^9}, 3.47647090133447*^9},
+ CellID->1235997577],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"roseSurfaceOd", "[", 
+    RowBox[{"n_", ",", "d_"}], "]"}], ":=", 
+   RowBox[{"Show", "[", 
+    RowBox[{
+     RowBox[{"Table", "[", 
+      RowBox[{
+       RowBox[{"ParametricPlot3D", "[", 
+        RowBox[{
+         RowBox[{"roseSur", "[", 
+          RowBox[{
+           RowBox[{"Numerator", "[", 
+            RowBox[{"Rational", "[", 
+             RowBox[{"n", ",", "d"}], "]"}], "]"}], ",", 
+           RowBox[{"Denominator", "[", 
+            RowBox[{"Rational", "[", 
+             RowBox[{"n", ",", "d"}], "]"}], "]"}]}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"u", ",", 
+           RowBox[{"i", "*", 
+            RowBox[{"Denominator", "[", 
+             RowBox[{"Rational", "[", 
+              RowBox[{"n", ",", "d"}], "]"}], "]"}], "*", 
+            RowBox[{"Pi", "/", 
+             RowBox[{"Numerator", "[", 
+              RowBox[{"Rational", "[", 
+               RowBox[{"n", ",", "d"}], "]"}], "]"}]}]}], ",", 
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"i", "+", "1"}], ")"}], "*", 
+            RowBox[{"Denominator", "[", 
+             RowBox[{"Rational", "[", 
+              RowBox[{"n", ",", "d"}], "]"}], "]"}], "*", 
+            RowBox[{"Pi", "/", 
+             RowBox[{"Numerator", "[", 
+              RowBox[{"Rational", "[", 
+               RowBox[{"n", ",", "d"}], "]"}], "]"}]}]}]}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"v", ",", 
+           RowBox[{"Pi", "/", "4"}], ",", 
+           RowBox[{"3", 
+            RowBox[{"Pi", "/", "2"}]}]}], "}"}], ",", 
+         RowBox[{"PlotStyle", "\[Rule]", 
+          RowBox[{"{", 
+           RowBox[{"Red", ",", 
+            RowBox[{"Specularity", "[", 
+             RowBox[{"White", ",", "30"}], "]"}]}], "}"}]}], ",", 
+         RowBox[{"Mesh", "\[Rule]", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0"}], "}"}]}], ",", 
+         RowBox[{"BoundaryStyle", " ", "->", " ", "Black"}]}], "]"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"i", ",", "0", ",", 
+         RowBox[{"Numerator", "[", 
+          RowBox[{"Rational", "[", 
+           RowBox[{"n", ",", "d"}], "]"}], "]"}], ",", "2"}], "}"}]}], "]"}], 
+     ",", "
+", 
+     RowBox[{"Table", "[", 
+      RowBox[{
+       RowBox[{"ParametricPlot3D", "[", 
+        RowBox[{
+         RowBox[{"roseSur", "[", 
+          RowBox[{
+           RowBox[{"Numerator", "[", 
+            RowBox[{"Rational", "[", 
+             RowBox[{"n", ",", "d"}], "]"}], "]"}], ",", 
+           RowBox[{"Denominator", "[", 
+            RowBox[{"Rational", "[", 
+             RowBox[{"n", ",", "d"}], "]"}], "]"}]}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"u", ",", 
+           RowBox[{"i", "*", 
+            RowBox[{"Denominator", "[", 
+             RowBox[{"Rational", "[", 
+              RowBox[{"n", ",", "d"}], "]"}], "]"}], "*", 
+            RowBox[{"Pi", "/", 
+             RowBox[{"Numerator", "[", 
+              RowBox[{"Rational", "[", 
+               RowBox[{"n", ",", "d"}], "]"}], "]"}]}]}], ",", 
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"i", "+", "1"}], ")"}], "*", 
+            RowBox[{"Denominator", "[", 
+             RowBox[{"Rational", "[", 
+              RowBox[{"n", ",", "d"}], "]"}], "]"}], "*", 
+            RowBox[{"Pi", "/", 
+             RowBox[{"Numerator", "[", 
+              RowBox[{"Rational", "[", 
+               RowBox[{"n", ",", "d"}], "]"}], "]"}]}]}]}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"v", ",", 
+           RowBox[{
+            RowBox[{"-", "Pi"}], "/", "2"}], ",", 
+           RowBox[{"3", 
+            RowBox[{"Pi", "/", "4"}]}]}], "}"}], ",", 
+         RowBox[{"PlotStyle", "\[Rule]", 
+          RowBox[{"{", 
+           RowBox[{"Red", ",", 
+            RowBox[{"Specularity", "[", 
+             RowBox[{"White", ",", "30"}], "]"}]}], "}"}]}], ",", 
+         RowBox[{"Mesh", "\[Rule]", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0"}], "}"}]}], ",", 
+         RowBox[{"BoundaryStyle", " ", "->", " ", "Black"}]}], "]"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"i", ",", "1", ",", 
+         RowBox[{"Numerator", "[", 
+          RowBox[{"Rational", "[", 
+           RowBox[{"n", ",", "d"}], "]"}], "]"}], ",", "2"}], "}"}]}], "]"}], 
+     ",", "
+", 
+     RowBox[{"tocka", "[", 
+      RowBox[{"0.04", ",", "0.13"}], "]"}], ",", "
+", 
+     "opt"}], "]"}]}], ";"}]], "Input",
+ InitializationCell->True,
+ CellChangeTimes->{{3.4763460543223467`*^9, 3.476346371085617*^9}, {
+   3.476346446259102*^9, 3.476346519539716*^9}, 3.476346589114102*^9, {
+   3.476346668830398*^9, 3.4763467581932907`*^9}, {3.4763467930981283`*^9, 
+   3.4763468027561502`*^9}, {3.4763468501348*^9, 3.476346850307312*^9}, {
+   3.476346977739333*^9, 3.476346981043014*^9}, {3.47634800256493*^9, 
+   3.476348120514777*^9}, {3.476350252310302*^9, 3.476350332684957*^9}, {
+   3.47635060991676*^9, 3.476350622105311*^9}, {3.47635075529084*^9, 
+   3.476350756282125*^9}, {3.476350815391039*^9, 3.476350830367141*^9}, {
+   3.476350944035543*^9, 3.476350956856724*^9}, {3.4763546634140797`*^9, 
+   3.476354666379734*^9}, {3.476355390193921*^9, 3.476355391360798*^9}, {
+   3.476355428565898*^9, 3.476355429358623*^9}, {3.4763555033173237`*^9, 
+   3.476355505005468*^9}, {3.4763557268835373`*^9, 3.4763557319546413`*^9}, {
+   3.476356057235076*^9, 3.476356061835949*^9}, {3.4763574872605257`*^9, 
+   3.4763575070632553`*^9}, 3.4763575676462793`*^9, {3.47635760429154*^9, 
+   3.4763576054743423`*^9}, {3.4763576846957607`*^9, 3.476357686244184*^9}, {
+   3.476359322464727*^9, 3.47635932660131*^9}, 3.476359595941709*^9, {
+   3.4763632169147043`*^9, 3.476363271473131*^9}, 3.476363345593417*^9, {
+   3.4763636474429207`*^9, 3.476363649489766*^9}, {3.476364278044277*^9, 
+   3.4763642961953*^9}, {3.4763643262946672`*^9, 3.476364332623509*^9}, {
+   3.4763655427347937`*^9, 3.476365572172999*^9}, {3.476371010448638*^9, 
+   3.4763710393558207`*^9}, {3.476371092907308*^9, 3.4763710982843513`*^9}, {
+   3.476371206494918*^9, 3.47637121043891*^9}, {3.476371303972513*^9, 
+   3.4763713041749763`*^9}, {3.476371353576271*^9, 3.476371356536824*^9}, {
+   3.476371461385331*^9, 3.476371462154351*^9}, {3.476371552721285*^9, 
+   3.4763715555704536`*^9}, {3.476371624711594*^9, 3.476371625324164*^9}, {
+   3.4764448461875*^9, 3.476444873828125*^9}, {3.476445726703125*^9, 
+   3.4764457306875*^9}, {3.476448081125*^9, 3.47644811034375*^9}, {
+   3.476448200875*^9, 3.4764482446875*^9}, 3.476448303265625*^9, {
+   3.47644836840625*^9, 3.47644837428125*^9}, {3.4764484104375*^9, 
+   3.476448445390625*^9}, {3.4764484835625*^9, 3.47644848571875*^9}, {
+   3.476448516234375*^9, 3.476448520328125*^9}, {3.476448591061133*^9, 
+   3.4764486054507446`*^9}, 3.476448658806363*^9, {3.4765518997606688`*^9, 
+   3.476551902279275*^9}, 3.47660976465625*^9},
+ CellID->2027405103],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"roseSurfaceEv", "[", 
+    RowBox[{"n_", ",", "d_"}], "]"}], ":=", "
+", 
+   RowBox[{"Show", "[", 
+    RowBox[{
+     RowBox[{"Table", "[", 
+      RowBox[{
+       RowBox[{"ParametricPlot3D", "[", 
+        RowBox[{
+         RowBox[{"roseSur", "[", 
+          RowBox[{
+           RowBox[{"Numerator", "[", 
+            RowBox[{"Rational", "[", 
+             RowBox[{"n", ",", "d"}], "]"}], "]"}], ",", 
+           RowBox[{"Denominator", "[", 
+            RowBox[{"Rational", "[", 
+             RowBox[{"n", ",", "d"}], "]"}], "]"}]}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"u", ",", 
+           RowBox[{"i", "*", 
+            RowBox[{"Denominator", "[", 
+             RowBox[{"Rational", "[", 
+              RowBox[{"n", ",", "d"}], "]"}], "]"}], "*", 
+            RowBox[{"Pi", "/", 
+             RowBox[{"Numerator", "[", 
+              RowBox[{"Rational", "[", 
+               RowBox[{"n", ",", "d"}], "]"}], "]"}]}]}], ",", 
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"i", "+", "1"}], ")"}], "*", 
+            RowBox[{"Denominator", "[", 
+             RowBox[{"Rational", "[", 
+              RowBox[{"n", ",", "d"}], "]"}], "]"}], "*", 
+            RowBox[{"Pi", "/", 
+             RowBox[{"Numerator", "[", 
+              RowBox[{"Rational", "[", 
+               RowBox[{"n", ",", "d"}], "]"}], "]"}]}]}]}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"v", ",", 
+           RowBox[{"Pi", "/", "4"}], ",", 
+           RowBox[{"3", 
+            RowBox[{"Pi", "/", "2"}]}]}], "}"}], ",", 
+         RowBox[{"PlotStyle", "\[Rule]", 
+          RowBox[{"{", 
+           RowBox[{"Red", ",", 
+            RowBox[{"Specularity", "[", 
+             RowBox[{"White", ",", "30"}], "]"}]}], "}"}]}], ",", 
+         RowBox[{"Mesh", "\[Rule]", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0"}], "}"}]}], ",", 
+         RowBox[{"BoundaryStyle", " ", "->", " ", "Black"}]}], "]"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"i", ",", "0", ",", 
+         RowBox[{"2", "*", 
+          RowBox[{"Numerator", "[", 
+           RowBox[{"Rational", "[", 
+            RowBox[{"n", ",", "d"}], "]"}], "]"}]}], ",", "2"}], "}"}]}], 
+      "]"}], ",", "
+", 
+     RowBox[{"Table", "[", 
+      RowBox[{
+       RowBox[{"ParametricPlot3D", "[", 
+        RowBox[{
+         RowBox[{"roseSur", "[", 
+          RowBox[{
+           RowBox[{"Numerator", "[", 
+            RowBox[{"Rational", "[", 
+             RowBox[{"n", ",", "d"}], "]"}], "]"}], ",", 
+           RowBox[{"Denominator", "[", 
+            RowBox[{"Rational", "[", 
+             RowBox[{"n", ",", "d"}], "]"}], "]"}]}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"u", ",", 
+           RowBox[{"i", "*", 
+            RowBox[{"Denominator", "[", 
+             RowBox[{"Rational", "[", 
+              RowBox[{"n", ",", "d"}], "]"}], "]"}], "*", 
+            RowBox[{"Pi", "/", 
+             RowBox[{"Numerator", "[", 
+              RowBox[{"Rational", "[", 
+               RowBox[{"n", ",", "d"}], "]"}], "]"}]}]}], ",", 
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"i", "+", "1"}], ")"}], "*", 
+            RowBox[{"Denominator", "[", 
+             RowBox[{"Rational", "[", 
+              RowBox[{"n", ",", "d"}], "]"}], "]"}], "*", 
+            RowBox[{"Pi", "/", 
+             RowBox[{"Numerator", "[", 
+              RowBox[{"Rational", "[", 
+               RowBox[{"n", ",", "d"}], "]"}], "]"}]}]}]}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"v", ",", 
+           RowBox[{
+            RowBox[{"-", "Pi"}], "/", "2"}], ",", 
+           RowBox[{"3", 
+            RowBox[{"Pi", "/", "4"}]}]}], "}"}], ",", 
+         RowBox[{"PlotStyle", "\[Rule]", 
+          RowBox[{"{", 
+           RowBox[{"Red", ",", 
+            RowBox[{"Specularity", "[", 
+             RowBox[{"White", ",", "30"}], "]"}]}], "}"}]}], ",", 
+         RowBox[{"Mesh", "\[Rule]", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0"}], "}"}]}], ",", 
+         RowBox[{"BoundaryStyle", " ", "->", " ", "Black"}]}], "]"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"i", ",", "1", ",", 
+         RowBox[{"2", "*", 
+          RowBox[{"Numerator", "[", 
+           RowBox[{"Rational", "[", 
+            RowBox[{"n", ",", "d"}], "]"}], "]"}]}], ",", "2"}], "}"}]}], 
+      "]"}], ",", "
+", 
+     RowBox[{"tocka", "[", 
+      RowBox[{"0.04", ",", "0.13"}], "]"}], ",", "
+", 
+     "opt"}], "]"}]}], ";"}]], "Input",
+ InitializationCell->True,
+ CellChangeTimes->{{3.476350367309836*^9, 3.47635038299863*^9}, 
+   3.4763506343293333`*^9, {3.476350760675199*^9, 3.4763507614188147`*^9}, 
+   3.476350885340856*^9, {3.476350963966021*^9, 3.476350964430513*^9}, {
+   3.476354658028492*^9, 3.476354660831771*^9}, {3.476355396378533*^9, 
+   3.4763553974880447`*^9}, {3.476355433446958*^9, 3.476355434789431*^9}, {
+   3.47635550911053*^9, 3.476355511479164*^9}, {3.4763557416568336`*^9, 
+   3.476355745304935*^9}, {3.476356075924667*^9, 3.476356080004018*^9}, {
+   3.476357518391088*^9, 3.476357521796*^9}, 3.476357576061866*^9, {
+   3.4763576092466383`*^9, 3.4763576103851137`*^9}, 3.4763576920965567`*^9, {
+   3.476359332729328*^9, 3.4763593359522552`*^9}, 3.476359590254912*^9, {
+   3.476363286087161*^9, 3.47636330446743*^9}, 3.476363350247016*^9, {
+   3.4763636548593407`*^9, 3.4763636553695374`*^9}, {3.476364928183535*^9, 
+   3.4763649683440104`*^9}, {3.4763650803226833`*^9, 3.476365087784601*^9}, {
+   3.47636513193386*^9, 3.4763651655399847`*^9}, {3.476365418319457*^9, 
+   3.476365419215313*^9}, {3.4763655094699097`*^9, 3.4763655103472557`*^9}, {
+   3.4763710495646772`*^9, 3.476371059827705*^9}, {3.476371104501453*^9, 
+   3.47637110858762*^9}, {3.476371214767219*^9, 3.476371217421832*^9}, {
+   3.476371309021541*^9, 3.4763713091949053`*^9}, {3.476371441553398*^9, 
+   3.476371458522566*^9}, {3.476371559343939*^9, 3.4763715619866123`*^9}, {
+   3.476371630520268*^9, 3.476371631134193*^9}, {3.476444853953125*^9, 
+   3.476444865390625*^9}, {3.476445733890625*^9, 3.4764457371875*^9}, {
+   3.4764480930625*^9, 3.476448114375*^9}, {3.476448163796875*^9, 
+   3.4764481865*^9}, 3.476448251671875*^9, 3.47644831265625*^9, {
+   3.476448380921875*^9, 3.476448387328125*^9}, {3.47644842175*^9, 
+   3.47644845525*^9}, {3.476448524765625*^9, 3.47644853515625*^9}, 
+   3.4764486220277023`*^9, 3.4764486647121973`*^9, {3.476551905223151*^9, 
+   3.47655190749543*^9}, 3.476609768890625*^9},
+ CellID->474539172],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"roseSurfaceOd1", "[", 
+    RowBox[{"n_", ",", "d_"}], "]"}], ":=", 
+   RowBox[{"Show", "[", 
+    RowBox[{
+     RowBox[{"Table", "[", 
+      RowBox[{
+       RowBox[{"ParametricPlot3D", "[", 
+        RowBox[{
+         RowBox[{"roseSur", "[", 
+          RowBox[{
+           RowBox[{"Numerator", "[", 
+            RowBox[{"Rational", "[", 
+             RowBox[{"n", ",", "d"}], "]"}], "]"}], ",", 
+           RowBox[{"Denominator", "[", 
+            RowBox[{"Rational", "[", 
+             RowBox[{"n", ",", "d"}], "]"}], "]"}]}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"u", ",", 
+           RowBox[{"i", "*", 
+            RowBox[{"Denominator", "[", 
+             RowBox[{"Rational", "[", 
+              RowBox[{"n", ",", "d"}], "]"}], "]"}], "*", 
+            RowBox[{"Pi", "/", 
+             RowBox[{"Numerator", "[", 
+              RowBox[{"Rational", "[", 
+               RowBox[{"n", ",", "d"}], "]"}], "]"}]}]}], ",", 
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"i", "+", "1"}], ")"}], "*", 
+            RowBox[{"Denominator", "[", 
+             RowBox[{"Rational", "[", 
+              RowBox[{"n", ",", "d"}], "]"}], "]"}], "*", 
+            RowBox[{"Pi", "/", 
+             RowBox[{"Numerator", "[", 
+              RowBox[{"Rational", "[", 
+               RowBox[{"n", ",", "d"}], "]"}], "]"}]}]}]}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"v", ",", 
+           RowBox[{"Pi", "/", "4"}], ",", 
+           RowBox[{"3", 
+            RowBox[{"Pi", "/", "2"}]}]}], "}"}], ",", 
+         RowBox[{"PlotStyle", "\[Rule]", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"FaceForm", "[", 
+             RowBox[{
+              RowBox[{"Lighter", "[", 
+               RowBox[{"Hue", "[", 
+                RowBox[{
+                 RowBox[{"i", "/", 
+                  RowBox[{"Numerator", "[", 
+                   RowBox[{"Rational", "[", 
+                    RowBox[{"n", ",", "d"}], "]"}], "]"}]}], ",", "0.9", ",", 
+                 "0.9"}], "]"}], "]"}], ",", 
+              RowBox[{"Darker", "[", 
+               RowBox[{"Hue", "[", 
+                RowBox[{
+                 RowBox[{"i", "/", 
+                  RowBox[{"Numerator", "[", 
+                   RowBox[{"Rational", "[", 
+                    RowBox[{"n", ",", "d"}], "]"}], "]"}]}], ",", "0.9", ",", 
+                 "0.9"}], "]"}], "]"}]}], "]"}], ",", 
+            RowBox[{"Specularity", "[", 
+             RowBox[{"White", ",", "30"}], "]"}]}], "}"}]}], ",", 
+         RowBox[{"Mesh", "\[Rule]", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0"}], "}"}]}], ",", 
+         RowBox[{"BoundaryStyle", "\[Rule]", "Black"}]}], "]"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"i", ",", "0", ",", 
+         RowBox[{"Numerator", "[", 
+          RowBox[{"Rational", "[", 
+           RowBox[{"n", ",", "d"}], "]"}], "]"}], ",", "2"}], "}"}]}], "]"}], 
+     ",", "
+", "
+", 
+     RowBox[{"Table", "[", 
+      RowBox[{
+       RowBox[{"ParametricPlot3D", "[", 
+        RowBox[{
+         RowBox[{"roseSur", "[", 
+          RowBox[{
+           RowBox[{"Numerator", "[", 
+            RowBox[{"Rational", "[", 
+             RowBox[{"n", ",", "d"}], "]"}], "]"}], ",", 
+           RowBox[{"Denominator", "[", 
+            RowBox[{"Rational", "[", 
+             RowBox[{"n", ",", "d"}], "]"}], "]"}]}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"u", ",", 
+           RowBox[{"i", "*", 
+            RowBox[{"Denominator", "[", 
+             RowBox[{"Rational", "[", 
+              RowBox[{"n", ",", "d"}], "]"}], "]"}], "*", 
+            RowBox[{"Pi", "/", 
+             RowBox[{"Numerator", "[", 
+              RowBox[{"Rational", "[", 
+               RowBox[{"n", ",", "d"}], "]"}], "]"}]}]}], ",", 
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"i", "+", "1"}], ")"}], "*", 
+            RowBox[{"Denominator", "[", 
+             RowBox[{"Rational", "[", 
+              RowBox[{"n", ",", "d"}], "]"}], "]"}], "*", 
+            RowBox[{"Pi", "/", 
+             RowBox[{"Numerator", "[", 
+              RowBox[{"Rational", "[", 
+               RowBox[{"n", ",", "d"}], "]"}], "]"}]}]}]}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"v", ",", 
+           RowBox[{
+            RowBox[{"-", "Pi"}], "/", "2"}], ",", 
+           RowBox[{"3", 
+            RowBox[{"Pi", "/", "4"}]}]}], "}"}], ",", 
+         RowBox[{"PlotStyle", "\[Rule]", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"FaceForm", "[", 
+             RowBox[{
+              RowBox[{"Darker", "[", 
+               RowBox[{"Hue", "[", 
+                RowBox[{
+                 RowBox[{"i", "/", 
+                  RowBox[{"Numerator", "[", 
+                   RowBox[{"Rational", "[", 
+                    RowBox[{"n", ",", "d"}], "]"}], "]"}]}], ",", "0.9", ",", 
+                 "0.9"}], "]"}], "]"}], ",", 
+              RowBox[{"Lighter", "[", 
+               RowBox[{"Hue", "[", 
+                RowBox[{
+                 RowBox[{"i", "/", 
+                  RowBox[{"Numerator", "[", 
+                   RowBox[{"Rational", "[", 
+                    RowBox[{"n", ",", "d"}], "]"}], "]"}]}], ",", "0.9", ",", 
+                 "0.9"}], "]"}], "]"}]}], "]"}], ",", 
+            RowBox[{"Specularity", "[", 
+             RowBox[{"White", ",", "30"}], "]"}]}], "}"}]}], ",", 
+         RowBox[{"Mesh", "\[Rule]", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0"}], "}"}]}], ",", 
+         RowBox[{"BoundaryStyle", "\[Rule]", "Black"}]}], "]"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"i", ",", "1", ",", 
+         RowBox[{"Numerator", "[", 
+          RowBox[{"Rational", "[", 
+           RowBox[{"n", ",", "d"}], "]"}], "]"}], ",", "2"}], "}"}]}], "]"}], 
+     ",", "
+", 
+     RowBox[{"tocka", "[", 
+      RowBox[{"0.04", ",", "0.13"}], "]"}], ",", "
+", 
+     "opt"}], "]"}]}], ";"}]], "Input",
+ InitializationCell->True,
+ CellChangeTimes->{{3.4763460543223467`*^9, 3.476346371085617*^9}, {
+   3.476346446259102*^9, 3.476346519539716*^9}, 3.476346589114102*^9, {
+   3.476346668830398*^9, 3.4763467581932907`*^9}, {3.4763467930981283`*^9, 
+   3.4763468027561502`*^9}, {3.4763468501348*^9, 3.476346850307312*^9}, {
+   3.476346977739333*^9, 3.476346981043014*^9}, {3.47634800256493*^9, 
+   3.476348120514777*^9}, {3.476350252310302*^9, 3.476350332684957*^9}, {
+   3.47635060991676*^9, 3.476350622105311*^9}, {3.47635075529084*^9, 
+   3.476350756282125*^9}, {3.476350815391039*^9, 3.476350830367141*^9}, {
+   3.476350944035543*^9, 3.476350956856724*^9}, {3.4763546634140797`*^9, 
+   3.476354666379734*^9}, {3.476355390193921*^9, 3.476355391360798*^9}, {
+   3.476355428565898*^9, 3.476355429358623*^9}, {3.4763555033173237`*^9, 
+   3.476355505005468*^9}, {3.4763557268835373`*^9, 3.4763557319546413`*^9}, {
+   3.476356057235076*^9, 3.476356061835949*^9}, {3.4763574872605257`*^9, 
+   3.4763575070632553`*^9}, 3.4763575676462793`*^9, {3.47635760429154*^9, 
+   3.4763576054743423`*^9}, {3.4763576846957607`*^9, 3.476357686244184*^9}, {
+   3.476359322464727*^9, 3.47635932660131*^9}, 3.476359595941709*^9, {
+   3.476363467399951*^9, 3.4763634691214037`*^9}, {3.47636351602171*^9, 
+   3.476363516630392*^9}, {3.476365786906947*^9, 3.476365797572263*^9}, {
+   3.476365866310397*^9, 3.476365888526122*^9}, {3.476371740585806*^9, 
+   3.4763717505818787`*^9}, 3.476448729176409*^9, 3.476448761455386*^9, {
+   3.4765519276452007`*^9, 3.476551930347206*^9}, 3.476609778578125*^9},
+ CellID->13251425],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"roseSurfaceEv1", "[", 
+    RowBox[{"n_", ",", "d_"}], "]"}], ":=", "
+", 
+   RowBox[{"Show", "[", 
+    RowBox[{
+     RowBox[{"Table", "[", 
+      RowBox[{
+       RowBox[{"ParametricPlot3D", "[", 
+        RowBox[{
+         RowBox[{"roseSur", "[", 
+          RowBox[{
+           RowBox[{"Numerator", "[", 
+            RowBox[{"Rational", "[", 
+             RowBox[{"n", ",", "d"}], "]"}], "]"}], ",", 
+           RowBox[{"Denominator", "[", 
+            RowBox[{"Rational", "[", 
+             RowBox[{"n", ",", "d"}], "]"}], "]"}]}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"u", ",", 
+           RowBox[{"i", "*", 
+            RowBox[{"Denominator", "[", 
+             RowBox[{"Rational", "[", 
+              RowBox[{"n", ",", "d"}], "]"}], "]"}], "*", 
+            RowBox[{"Pi", "/", 
+             RowBox[{"Numerator", "[", 
+              RowBox[{"Rational", "[", 
+               RowBox[{"n", ",", "d"}], "]"}], "]"}]}]}], ",", 
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"i", "+", "1"}], ")"}], "*", 
+            RowBox[{"Denominator", "[", 
+             RowBox[{"Rational", "[", 
+              RowBox[{"n", ",", "d"}], "]"}], "]"}], "*", 
+            RowBox[{"Pi", "/", 
+             RowBox[{"Numerator", "[", 
+              RowBox[{"Rational", "[", 
+               RowBox[{"n", ",", "d"}], "]"}], "]"}]}]}]}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"v", ",", 
+           RowBox[{"Pi", "/", "4"}], ",", 
+           RowBox[{"3", 
+            RowBox[{"Pi", "/", "2"}]}]}], "}"}], ",", 
+         RowBox[{"PlotStyle", "\[Rule]", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"FaceForm", "[", 
+             RowBox[{
+              RowBox[{"Lighter", "[", 
+               RowBox[{"Hue", "[", 
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"i", "/", 
+                   RowBox[{"Numerator", "[", 
+                    RowBox[{"Rational", "[", 
+                    RowBox[{"n", ",", "d"}], "]"}], "]"}]}], "/", "2"}], ",", 
+                 "0.9", ",", "0.9"}], "]"}], "]"}], ",", 
+              RowBox[{"Darker", "[", 
+               RowBox[{"Hue", "[", 
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"i", "/", 
+                   RowBox[{"Numerator", "[", 
+                    RowBox[{"Rational", "[", 
+                    RowBox[{"n", ",", "d"}], "]"}], "]"}]}], "/", "2"}], ",", 
+                 "0.9", ",", "0.9"}], "]"}], "]"}]}], "]"}], ",", 
+            RowBox[{"Specularity", "[", 
+             RowBox[{"White", ",", "30"}], "]"}]}], "}"}]}], ",", 
+         RowBox[{"Mesh", "\[Rule]", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0"}], "}"}]}], ",", 
+         RowBox[{"BoundaryStyle", "\[Rule]", "Black"}]}], "]"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"i", ",", "0", ",", 
+         RowBox[{"2", "*", 
+          RowBox[{"Numerator", "[", 
+           RowBox[{"Rational", "[", 
+            RowBox[{"n", ",", "d"}], "]"}], "]"}]}], ",", "2"}], "}"}]}], 
+      "]"}], ",", "
+", "
+", 
+     RowBox[{"Table", "[", 
+      RowBox[{
+       RowBox[{"ParametricPlot3D", "[", 
+        RowBox[{
+         RowBox[{"roseSur", "[", 
+          RowBox[{
+           RowBox[{"Numerator", "[", 
+            RowBox[{"Rational", "[", 
+             RowBox[{"n", ",", "d"}], "]"}], "]"}], ",", 
+           RowBox[{"Denominator", "[", 
+            RowBox[{"Rational", "[", 
+             RowBox[{"n", ",", "d"}], "]"}], "]"}]}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"u", ",", 
+           RowBox[{"i", "*", 
+            RowBox[{"Denominator", "[", 
+             RowBox[{"Rational", "[", 
+              RowBox[{"n", ",", "d"}], "]"}], "]"}], "*", 
+            RowBox[{"Pi", "/", 
+             RowBox[{"Numerator", "[", 
+              RowBox[{"Rational", "[", 
+               RowBox[{"n", ",", "d"}], "]"}], "]"}]}]}], ",", 
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"i", "+", "1"}], ")"}], "*", 
+            RowBox[{"Denominator", "[", 
+             RowBox[{"Rational", "[", 
+              RowBox[{"n", ",", "d"}], "]"}], "]"}], "*", 
+            RowBox[{"Pi", "/", 
+             RowBox[{"Numerator", "[", 
+              RowBox[{"Rational", "[", 
+               RowBox[{"n", ",", "d"}], "]"}], "]"}]}]}]}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"v", ",", 
+           RowBox[{
+            RowBox[{"-", "Pi"}], "/", "2"}], ",", 
+           RowBox[{"3", 
+            RowBox[{"Pi", "/", "4"}]}]}], "}"}], ",", 
+         RowBox[{"PlotStyle", "\[Rule]", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"FaceForm", "[", 
+             RowBox[{
+              RowBox[{"Darker", "[", 
+               RowBox[{"Hue", "[", 
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"i", "/", 
+                   RowBox[{"Numerator", "[", 
+                    RowBox[{"Rational", "[", 
+                    RowBox[{"n", ",", "d"}], "]"}], "]"}]}], "/", "2"}], ",", 
+                 "0.5", ",", "0.9"}], "]"}], "]"}], ",", 
+              RowBox[{"Lighter", "[", 
+               RowBox[{"Hue", "[", 
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"i", "/", 
+                   RowBox[{"Numerator", "[", 
+                    RowBox[{"Rational", "[", 
+                    RowBox[{"n", ",", "d"}], "]"}], "]"}]}], "/", "2"}], ",", 
+                 "0.5", ",", "0.9"}], "]"}], "]"}]}], "]"}], ",", 
+            RowBox[{"Specularity", "[", 
+             RowBox[{"White", ",", "30"}], "]"}]}], "}"}]}], ",", 
+         RowBox[{"Mesh", "\[Rule]", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0"}], "}"}]}], ",", 
+         RowBox[{"BoundaryStyle", "\[Rule]", "Black"}]}], "]"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"i", ",", "1", ",", 
+         RowBox[{"2", "*", 
+          RowBox[{"Numerator", "[", 
+           RowBox[{"Rational", "[", 
+            RowBox[{"n", ",", "d"}], "]"}], "]"}]}], ",", "2"}], "}"}]}], 
+      "]"}], ",", "
+", 
+     RowBox[{"tocka", "[", 
+      RowBox[{"0.04", ",", "0.13"}], "]"}], ",", "
+", 
+     "opt"}], "]"}]}], ";"}]], "Input",
+ InitializationCell->True,
+ CellChangeTimes->{{3.476350367309836*^9, 3.47635038299863*^9}, 
+   3.4763506343293333`*^9, {3.476350760675199*^9, 3.4763507614188147`*^9}, 
+   3.476350885340856*^9, {3.476350963966021*^9, 3.476350964430513*^9}, {
+   3.476354658028492*^9, 3.476354660831771*^9}, {3.476355396378533*^9, 
+   3.4763553974880447`*^9}, {3.476355433446958*^9, 3.476355434789431*^9}, {
+   3.47635550911053*^9, 3.476355511479164*^9}, {3.4763557416568336`*^9, 
+   3.476355745304935*^9}, {3.476356075924667*^9, 3.476356080004018*^9}, {
+   3.476357518391088*^9, 3.476357521796*^9}, 3.476357576061866*^9, {
+   3.4763576092466383`*^9, 3.4763576103851137`*^9}, 3.4763576920965567`*^9, {
+   3.476359332729328*^9, 3.4763593359522552`*^9}, 3.476359590254912*^9, {
+   3.4763634741427517`*^9, 3.4763634746967373`*^9}, {3.476363522554427*^9, 
+   3.4763635229748096`*^9}, {3.476365811145102*^9, 3.476365819128644*^9}, {
+   3.4763658981255903`*^9, 3.476365916860578*^9}, {3.4763717683465977`*^9, 
+   3.476371777503297*^9}, {3.476441319703125*^9, 3.47644135096875*^9}, {
+   3.47644147771875*^9, 3.476441544875*^9}, {3.47644157921875*^9, 
+   3.47644158196875*^9}, {3.47644163246875*^9, 3.4764416493125*^9}, {
+   3.47644171365625*^9, 3.476441725015625*^9}, {3.476441767328125*^9, 
+   3.476441812671875*^9}, {3.4764418523125*^9, 3.4764418655625*^9}, 
+   3.4764487375820665`*^9, 3.476448771345315*^9, {3.4764489255375843`*^9, 
+   3.476448930990325*^9}, 3.476449008953586*^9, {3.476449173363886*^9, 
+   3.4764491983621254`*^9}, {3.4765519356217947`*^9, 3.4765519434522943`*^9}, 
+   3.476609781984375*^9},
+ CellID->1525884334],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"roseSurface", "[", 
+    RowBox[{"n_", ",", "d_"}], "]"}], ":=", 
+   RowBox[{"If", "[", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"OddQ", "[", 
+       RowBox[{"Numerator", "[", 
+        RowBox[{"Rational", "[", 
+         RowBox[{"n", ",", "d"}], "]"}], "]"}], "]"}], "&&", 
+      RowBox[{"OddQ", "[", 
+       RowBox[{"Denominator", "[", 
+        RowBox[{"Rational", "[", 
+         RowBox[{"n", ",", "d"}], "]"}], "]"}], "]"}]}], ",", 
+     "
+", 
+     RowBox[{"roseSurfaceOd", "[", 
+      RowBox[{"n", ",", "d"}], "]"}], ",", 
+     RowBox[{"roseSurfaceEv", "[", 
+      RowBox[{"n", ",", "d"}], "]"}]}], "]"}]}], ";"}]], "Input",
+ InitializationCell->True,
+ CellChangeTimes->{{3.476350402622499*^9, 3.476350415236466*^9}, 
+   3.476371681035742*^9, 3.476609783765625*^9},
+ CellID->1973082493],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"roseSurface1", "[", 
+    RowBox[{"n_", ",", "d_"}], "]"}], ":=", 
+   RowBox[{"If", "[", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"OddQ", "[", 
+       RowBox[{"Numerator", "[", 
+        RowBox[{"Rational", "[", 
+         RowBox[{"n", ",", "d"}], "]"}], "]"}], "]"}], "&&", 
+      RowBox[{"OddQ", "[", 
+       RowBox[{"Denominator", "[", 
+        RowBox[{"Rational", "[", 
+         RowBox[{"n", ",", "d"}], "]"}], "]"}], "]"}]}], ",", 
+     "
+", 
+     RowBox[{"roseSurfaceOd1", "[", 
+      RowBox[{"n", ",", "d"}], "]"}], ",", 
+     RowBox[{"roseSurfaceEv1", "[", 
+      RowBox[{"n", ",", "d"}], "]"}]}], "]"}]}], ";"}]], "Input",
+ InitializationCell->True,
+ CellChangeTimes->{{3.476350402622499*^9, 3.476350415236466*^9}, {
+   3.4763717924708652`*^9, 3.4763718033018723`*^9}, 3.4766097873125*^9},
+ CellID->288289064],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"roseSurface2", "[", 
+   RowBox[{"n_", ",", "d_"}], "]"}], ":=", 
+  RowBox[{"Show", "[", 
+   RowBox[{
+    RowBox[{"circles", "[", 
+     RowBox[{"n", ",", "d"}], "]"}], ",", 
+    RowBox[{"rose1", "[", 
+     RowBox[{"n", ",", "d"}], "]"}], ",", 
+    RowBox[{"tocka", "[", 
+     RowBox[{"0.03", ",", "0.13"}], "]"}], ",", "plane", ",", "opt1"}], 
+   "]"}]}]], "Input",
+ InitializationCell->True,
+ CellChangeTimes->{{3.4764660177252617`*^9, 3.476466098961537*^9}},
+ CellID->801959208],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"figure", ":=", 
+   RowBox[{"{", 
+    RowBox[{"roseSurface", ",", "roseSurface1", ",", "roseSurface2"}], 
+    "}"}]}], ";"}]], "Input",
+ InitializationCell->True,
+ CellChangeTimes->{{3.476372779335134*^9, 3.476372801055839*^9}, {
+  3.476377272180688*^9, 3.47637727338608*^9}, {3.476466396183566*^9, 
+  3.476466403372801*^9}},
+ CellID->921040284]
+}, Closed]],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateSection"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"Manipulate", "[", "
+", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"figure", "[", 
+     RowBox[{"[", "j", "]"}], "]"}], "[", 
+    RowBox[{"a", ",", "b"}], "]"}], ",", "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"j", ",", "1", ",", "\"\<appearance\>\""}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "\[Rule]", "\"\<red\>\""}], ",", " ", 
+       RowBox[{"2", "\[Rule]", "\"\<different colored petals\>\""}], ",", 
+       RowBox[{"3", "\[Rule]", "\"\<construction\>\""}]}], "}"}], " ", ",", 
+     "PopupMenu"}], " ", "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"a", ",", "9", ",", "\"\<numerator n\>\""}], "}"}], ",", "9", 
+     ",", "1", ",", 
+     RowBox[{"-", "1"}]}], "}"}], ",", "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"b", ",", "1", ",", "\"\<denominator d\>\""}], "}"}], ",", "1", 
+     ",", "9", ",", "1"}], "}"}], ",", "
+", 
+   RowBox[{"ControlType", "\[Rule]", "Setter"}], ",", 
+   RowBox[{"SaveDefinitions", "\[Rule]", "True"}]}], "]"}]], "Input",
+ CellChangeTimes->{{3.4754888043829412`*^9, 3.475488855777628*^9}, {
+   3.4754892144573517`*^9, 3.475489228765374*^9}, {3.475489989916095*^9, 
+   3.4754901458105707`*^9}, {3.4754901828460703`*^9, 3.475490188019347*^9}, {
+   3.4754902218261414`*^9, 3.475490224998754*^9}, {3.475490255948997*^9, 
+   3.475490299372858*^9}, {3.4754904165807447`*^9, 3.4754904278603897`*^9}, {
+   3.4754904651007833`*^9, 3.475490483728897*^9}, {3.475490697608156*^9, 
+   3.475490728779333*^9}, {3.4754909919105883`*^9, 3.475491026235758*^9}, {
+   3.4754912904638653`*^9, 3.475491424994072*^9}, {3.475491508236925*^9, 
+   3.475491528709503*^9}, {3.4754916002502623`*^9, 3.475491609789474*^9}, {
+   3.476372817205409*^9, 3.4763728718139973`*^9}, {3.476372924072442*^9, 
+   3.4763729555381727`*^9}, {3.476372990207254*^9, 3.476372991981913*^9}, {
+   3.476376950869021*^9, 3.476376983497223*^9}, {3.476377135015965*^9, 
+   3.476377178735979*^9}, 3.47637727901005*^9, {3.476379629267289*^9, 
+   3.476379723834023*^9}, {3.476379887971199*^9, 3.476379972376911*^9}, {
+   3.476466413250701*^9, 3.476466425346594*^9}, 3.47653850359375*^9, 
+   3.476540988390625*^9, {3.476610447546875*^9, 3.47661045240625*^9}, {
+   3.47661332903125*^9, 3.4766133331875*^9}, {3.476613378359375*^9, 
+   3.47661342540625*^9}, {3.4766362341530743`*^9, 3.476636279757634*^9}, {
+   3.4766363382524834`*^9, 3.4766363421848764`*^9}, 3.476705822523671*^9, 
+   3.4767101755900416`*^9, {3.476710541407592*^9, 3.47671054604789*^9}},
+ CellID->861925612],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`a$$ = 5, $CellContext`b$$ = 
+    6, $CellContext`j$$ = 2, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`j$$], 1, "appearance"}, {
+      1 -> "red", 2 -> "different colored petals", 3 -> "construction"}}, {{
+       Hold[$CellContext`a$$], 9, "numerator n"}, 9, 1, -1}, {{
+       Hold[$CellContext`b$$], 1, "denominator d"}, 1, 9, 1}}, 
+    Typeset`size$$ = {550., {198., 202.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`j$5592$$ = False, $CellContext`a$5593$$ = 
+    0, $CellContext`b$5594$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`a$$ = 9, $CellContext`b$$ = 
+        1, $CellContext`j$$ = 1}, "ControllerVariables" :> {
+        Hold[$CellContext`j$$, $CellContext`j$5592$$, False], 
+        Hold[$CellContext`a$$, $CellContext`a$5593$$, 0], 
+        Hold[$CellContext`b$$, $CellContext`b$5594$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Part[$CellContext`figure, $CellContext`j$$][$CellContext`a$$, 
+$CellContext`b$$], 
+      "Specifications" :> {{{$CellContext`j$$, 1, "appearance"}, {
+         1 -> "red", 2 -> "different colored petals", 3 -> "construction"}, 
+         ControlType -> PopupMenu}, {{$CellContext`a$$, 9, "numerator n"}, 9, 
+         1, -1}, {{$CellContext`b$$, 1, "denominator d"}, 1, 9, 1}}, 
+      "Options" :> {ControlType -> Setter}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{593., {267.34375, 272.65625}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`figure := {$CellContext`roseSurface, 
+$CellContext`roseSurface1, $CellContext`roseSurface2}, 
+$CellContext`roseSurface[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := If[
+         And[
+          OddQ[
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]]], 
+          OddQ[
+           Denominator[
+            Rational[$CellContext`n, $CellContext`d]]]], 
+         $CellContext`roseSurfaceOd[$CellContext`n, $CellContext`d], 
+         $CellContext`roseSurfaceEv[$CellContext`n, $CellContext`d]], 
+$CellContext`roseSurfaceOd[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := Show[
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, 
+            Pi/4, 3 (Pi/2)}, PlotStyle -> {Red, 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 0, 
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]], 2}], 
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, -(
+             Pi/2), 3 (Pi/4)}, PlotStyle -> {Red, 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 1, 
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]], 2}], 
+         $CellContext`tocka[
+         0.04, 0.13], $CellContext`opt], $CellContext`roseSur[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := {((1/2) Cos[$CellContext`u]) (
+          Sin[($CellContext`n/$CellContext`d) $CellContext`u] + 
+          Sin[($CellContext`n/$CellContext`d) $CellContext`u] 
+           Sin[$CellContext`v]), ((1/2) Sin[$CellContext`u]) (
+          Sin[($CellContext`n/$CellContext`d) $CellContext`u] + 
+          Sin[($CellContext`n/$CellContext`d) $CellContext`u] 
+           Sin[$CellContext`v]), ((1/2) Cos[$CellContext`v]) 
+         Sin[($CellContext`n/$CellContext`d) $CellContext`u]}, 
+$CellContext`tocka[
+         Pattern[$CellContext`t, 
+          Blank[]], 
+         Pattern[$CellContext`s, 
+          Blank[]]] := 
+       ParametricPlot3D[{($CellContext`t Sin[$CellContext`v]) 
+          Cos[$CellContext`u], ($CellContext`t Sin[$CellContext`v]) 
+          Sin[$CellContext`u], $CellContext`t 
+          Cos[$CellContext`v]}, {$CellContext`u, 0, Pi}, {$CellContext`v, 0, 
+          2 Pi}, Mesh -> None, PlotStyle -> {
+           Hue[$CellContext`s], 
+           Specularity[White, 30]}], $CellContext`opt = {
+        PlotRange -> {{-1, 1}, {-1, 1}, {-0.5, 0.5}}, Lighting -> {{
+            GrayLevel[1], 
+            ImageScaled[{1, 1, 0.5}]}, {
+            GrayLevel[1], 
+            ImageScaled[{-1, -1, 0.5}]}}, Boxed -> False, Axes -> None, 
+         Background -> GrayLevel[0.7], ImageSize -> {550, 400}}, 
+       Attributes[PlotRange] = {ReadProtected}, $CellContext`roseSurfaceEv[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := Show[
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, 
+            Pi/4, 3 (Pi/2)}, PlotStyle -> {Red, 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 0, 2 Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 2}], 
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, -(
+             Pi/2), 3 (Pi/4)}, PlotStyle -> {Red, 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 1, 2 Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 2}], 
+         $CellContext`tocka[
+         0.04, 0.13], $CellContext`opt], $CellContext`roseSurface1[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := If[
+         And[
+          OddQ[
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]]], 
+          OddQ[
+           Denominator[
+            Rational[$CellContext`n, $CellContext`d]]]], 
+         $CellContext`roseSurfaceOd1[$CellContext`n, $CellContext`d], 
+         $CellContext`roseSurfaceEv1[$CellContext`n, $CellContext`d]], 
+$CellContext`roseSurfaceOd1[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := Show[
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, 
+            Pi/4, 3 (Pi/2)}, PlotStyle -> {
+             FaceForm[
+              Lighter[
+               Hue[$CellContext`i/Numerator[
+                 Rational[$CellContext`n, $CellContext`d]], 0.9, 0.9]], 
+              Darker[
+               Hue[$CellContext`i/Numerator[
+                 Rational[$CellContext`n, $CellContext`d]], 0.9, 0.9]]], 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 0, 
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]], 2}], 
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, -(
+             Pi/2), 3 (Pi/4)}, PlotStyle -> {
+             FaceForm[
+              Darker[
+               Hue[$CellContext`i/Numerator[
+                 Rational[$CellContext`n, $CellContext`d]], 0.9, 0.9]], 
+              Lighter[
+               Hue[$CellContext`i/Numerator[
+                 Rational[$CellContext`n, $CellContext`d]], 0.9, 0.9]]], 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 1, 
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]], 2}], 
+         $CellContext`tocka[
+         0.04, 0.13], $CellContext`opt], $CellContext`roseSurfaceEv1[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := Show[
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, 
+            Pi/4, 3 (Pi/2)}, PlotStyle -> {
+             FaceForm[
+              Lighter[
+               Hue[$CellContext`i/(Numerator[
+                  Rational[$CellContext`n, $CellContext`d]] 2), 0.9, 0.9]], 
+              Darker[
+               Hue[$CellContext`i/(Numerator[
+                  Rational[$CellContext`n, $CellContext`d]] 2), 0.9, 0.9]]], 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 0, 2 Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 2}], 
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, -(
+             Pi/2), 3 (Pi/4)}, PlotStyle -> {
+             FaceForm[
+              Darker[
+               Hue[$CellContext`i/(Numerator[
+                  Rational[$CellContext`n, $CellContext`d]] 2), 0.5, 0.9]], 
+              Lighter[
+               Hue[$CellContext`i/(Numerator[
+                  Rational[$CellContext`n, $CellContext`d]] 2), 0.5, 0.9]]], 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 1, 2 Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 2}], 
+         $CellContext`tocka[
+         0.04, 0.13], $CellContext`opt], $CellContext`roseSurface2[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := Show[
+         $CellContext`circles[$CellContext`n, $CellContext`d], 
+         $CellContext`rose1[$CellContext`n, $CellContext`d], 
+         $CellContext`tocka[
+         0.03, 0.13], $CellContext`plane, $CellContext`opt1], 
+$CellContext`circles[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := If[
+         And[
+          OddQ[
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]]], 
+          OddQ[
+           Denominator[
+            Rational[$CellContext`n, $CellContext`d]]]], 
+         Table[
+          ParametricPlot3D[
+           Evaluate[
+            $CellContext`roseSur[$CellContext`n, $CellContext`d]], 
+{$CellContext`v, 0, 2 Pi}, PlotStyle -> Darker[Blue]], {$CellContext`u, 0, 
+           Denominator[
+             Rational[$CellContext`n, $CellContext`d]] Pi, Denominator[
+             Rational[$CellContext`n, $CellContext`d]] (Pi/31)}], 
+         Table[
+          ParametricPlot3D[
+           Evaluate[
+            $CellContext`roseSur[$CellContext`n, $CellContext`d]], 
+{$CellContext`v, 0, 2 Pi}, PlotStyle -> Darker[Blue]], {$CellContext`u, 
+           0, (2 Denominator[
+              Rational[$CellContext`n, $CellContext`d]]) Pi, Denominator[
+             Rational[$CellContext`n, $CellContext`d]] (Pi/
+            23)}]], $CellContext`rose1[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := If[
+         And[
+          OddQ[
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]]], 
+          OddQ[
+           Denominator[
+            Rational[$CellContext`n, $CellContext`d]]]], 
+         ParametricPlot3D[
+          $CellContext`rose[$CellContext`n, $CellContext`d], {$CellContext`u, 
+           0, Denominator[
+             Rational[$CellContext`n, $CellContext`d]] Pi}, PlotStyle -> {
+            Hue[0.9, 0.8, 1], 
+            Thickness[0.003]}], 
+         ParametricPlot3D[
+          $CellContext`rose[$CellContext`n, $CellContext`d], {$CellContext`u, 
+           0, (2 Denominator[
+              Rational[$CellContext`n, $CellContext`d]]) Pi}, PlotStyle -> {
+            Hue[0.9, 0.8, 1], 
+            Thickness[0.003]}]], $CellContext`rose[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := {
+        Cos[$CellContext`u] 
+         Sin[Rational[$CellContext`n, $CellContext`d] $CellContext`u], 
+         Sin[$CellContext`u] 
+         Sin[Rational[$CellContext`n, $CellContext`d] $CellContext`u], 
+         0}, $CellContext`plane = Graphics3D[
+         GraphicsComplex[CompressedData["
+1:eJyFmLGKE1EUhoOWlj7BgohvMbWFjY8g7FaGbbRWfAtbSytB2PbCxSe4bbBJ
+sc3iCnZW6yJzAvN999dACPPl5Mw5X04md+7Zq8uX5w92u93v++fD++fZ9xdf
+7+5+tnrdrY+LN18+Xu1vxD8/evx+f7gWv/309uLJ86P4+d88hxA/Au/i9Qjx
+S8gvvtYT4o/ia7/iqx/x9TjxVl7pmbw8k5dn8vI8jx+Bd3HWRc8hv3h5DvWL
+l+fgR7w8B97KH/shr2Py8kxenufxI/AuzvPTc8gvXp5D/eLlOfgRL8+Bt/JE
+z+T1efI6Ji/P8/gReBfneeg55Bcvz6F+8fIc/IiX58Bb+aBn8vJMXnnJ63ge
+PwLv4sxHzyG/eHkO9YuX5+BHvDwH3qpveibfzvMI8zzCPDN+BN7F+Tl6DvnF
+t/Os+sW38yw/4tt5Fm/V39xzD5578NyDZ8aPwLs43597Vn7xrWfVL771LD/i
+W8/i//1fp+d5/76ept//v+fVftOjPIf84uU51C9ensnLM3l5DryxXszziWOe
+TxzzfOKYZ8SPwLs43mf8EvKLY55ZvzjmmX7EMc/kjd8/rs/B8wieR/DM+BF4
+F6e/uWflF8f1OXhWv+K4PgfP4o2/J6w35Jkc6w15nsePwLs4PdFzyC+O9YY8
+h37Fsd6Q58BrvRrm+Rjm+Rjm+RjmmfEj8C5OH/Qc8otj/RzmWf2KY/0c5lm8
+8XqP+0F5Ji/P5LgflOc57+Lsm55DfnHcD8pz6Fcc94PyHHjj/yf2N+SZvDyT
+Y39Dnue8i7M/eg75xbG/Ic+hX3Hsb8hz4I3rEezXyTN5eSbHfp08z3kXZx/0
+HPKLY79OnkO/4tivk2fyb8/ePT1c/Wj1Sv/k6/ES4sWRX98vOfKLp/p5H4B4
+1ZP88Ly/Ply/3h9uW72CL4FXPPMs5FVfys/6Ky7VH84rP4jX957q53n/AFFq
+R+w=
+          "], {{{
+             EdgeForm[], 
+             GrayLevel[0.5], 
+             Opacity[0.9], 
+             GraphicsGroup[{
+               Polygon[CompressedData["
+1:eJwBCQX2+iFib1JiAgAAAKgBAAADAAAA4gIRFQUGEgIDEwMEFgYHFwcIGgoL
+HAwNGAgJGQkKFAQFKhobGwsMKRkaIxMUIBARIRESJBQVJRUWKBgZ7+XkJhYX
+JxcYHQ0OKxscLBwdPy8wRzc4MSEiLR0eMiIjNCQlNycoMyMkNSUmNiYnLx8g
+MCAhOCgpOSkqQDAxPCwtPi4vQTEyIhITQjIzRDQ1OiorOyssQzM0RTU2gHBx
+RjY3f29wTj4/Sjo7Szs8Tz9AUEBBU0NEVUVGUUFCUkJDTT0+Y1NUVERFYlJT
+XExNWEhJWUlKXU1OXk5PYVFSV0dIX09QYFBRVkZHZFRVZVVWd2doSTk6aVla
+ZlZXa1tcbV1ecGBhbFxdbl5fb19gZ1dYaFhZcWFicmJjeGhpdWVmdmZnempr
+SDg5e2tsfW1uc2NkdGRlfGxtfm5vWkpLgXFyzb2+hnZ3g3N0hHR1nIyNh3d4
+inp7i3t8jHx9jX1+hXV2iXl6jn5/kICBlYWGkoKDk4OEloaHmIiJm4uMkYGC
+mYmKmoqLj3+A8PjnnY2On4+Qo5OUoJCRoZGSno6PpJSVp5eYqJiZqZmaqpqb
+opKTq5ucrJydrZ2er5+gsKChsaGisqKjlISFs6OkuKiprp6ftqant6eotKSl
+gnJzuamqu6uswLCxva2uvq6vwbGywrKzxra3yLi5w7O0xbW2v6+w1sbHx7e4
+1cXGzr6/y7u8zLy9z7/A0MDB5sXUyrq70cHC0sLDybm618fI2MjJCBgXvKyt
+3MzN2cnK3c3O38/Q4+IQ3s7P4NDR7ejS2srL28vMAhIRAxMSCRkYBhYVBxcW
+ChoZuqqrCxsaDR0cBBQTBRUUDBwb5B0OECAfESEgEiIhFCQjFSUkFiYlFycm
+GCgnGSkoGiopGysqHCwrHS0sHy8uIDAvITEwIjIxIzMyJDQzJTU0JjY1Jzc2
+KDg3KTk4Kjo5Kzs6LDw7Lj49Lz8+M0NCMEA/MUFASVlYNERDNkZFN0dGOEhH
+OUlIMkJBOkpJO0tKPU1MP09OQFBPQVFQQlJRSFhXQ1NSR1dWPk5NRVVURlZV
+RFRTNUVESlpZbn59TV1cTl5dT19eUGBfUWFgUmJhU2NiVGRjVWVkVmZlV2dm
+WGhnWWloW2tqXGxrXW1sXm5tX29uYHBvYXFwYnJxY3NyZHRzZXV0ZnZ1Z3d2
+bHx7aHh3anp5TFxbbX18b39+cIB/cYGAcoKBa3t6c4OCdISDdYWEd4eGeYmI
+eoqJe4uKgZGQfIyLgJCPdoaFfo6Nf4+OfY2MEyMigpKRhJSTiZmYhZWUhpaV
+ipqZi5uajp6dkKCfjJybjZ2ciJiXnq6tj5+ena2sl6emk6OilKSjmKinmamo
+nKyrkqKhmqqpm6uqkaGgn6+uoLCvssLBu8vKpLSzobGwpra1qLi3q7u6p7e2
+qbm4qrq5orKxo7OyrLy7rb28s8PCsMC/scHAtcXElaWktsbFuMjHrr69r7++
+t8fGucnIusrJvMzLg5OSwdHQvs7Nv8/OwtLR8Ofmx9fWydnYxdXUxtbVwNDP
+yNjXytrZ6+QOzNzbzd3czt7dz9/eHeQe0ODf8u7jy9va7uriEOIR6ODRpZWW
+5OUe+fHhvc3M8eno7ObU6Ong8+/r9u4B4uoC9PDs9fHt5ufE0ujR4+7i9+8P
+7vIB7PDm7fHo7/MPxebE8PTT7vbq6+/k+PDT8fXh7/fl8fnpl2heKQ==
+                
+                "]]}]}, {}, {}, {}, {}}, {{
+             GrayLevel[0], 
+             
+             Line[{246, 1, 242, 227, 16, 31, 46, 61, 76, 91, 106, 121, 136, 
+              151, 166, 181, 196, 231, 248, 211, 244, 236, 212, 213, 214, 215,
+               216, 217, 218, 219, 220, 221, 222, 223, 224, 233, 249, 225, 
+              245, 237, 210, 195, 180, 165, 150, 135, 120, 105, 90, 75, 60, 
+              45, 30, 229, 247, 15, 243, 235, 14, 13, 12, 11, 10, 9, 8, 7, 6, 
+              5, 4, 3, 2, 234, 246}]}}}, VertexNormals -> CompressedData["
+1:eJztyLENABAUQMEfJjGJHYwgUVtdq6MXG9xLXnOlzzZSROx7jl+rcs4555xz
+zjnnnHPOOef89QMOQClu
+           "]], {
+         Axes -> True, 
+          PlotRange -> {{-0.9999998571428571, 
+           0.9999998571428571}, {-0.9999998571428571, 
+           0.9999998571428571}, {-1., 1.}}, PlotRangePadding -> {
+            Scaled[0.02], 
+            Scaled[0.02], 
+            Scaled[0.02]}}], $CellContext`opt1 = {
+        Lighting -> "Neutral", PlotRange -> {{-1, 1}, {-1, 1}, {-0.5, 0.5}}, 
+         ImageSize -> {550, 400}, Background -> GrayLevel[0.7]}}; 
+     Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->72893082]
+}, {2}]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateCaptionSection"],
+
+Cell[TextData[{
+ "In the plane ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"z", "=", "0"}], TraditionalForm]], "InlineMath"],
+ ", a rose",
+ StyleBox[" (",
+  FontSlant->"Italic"],
+ "or rhodonea) is a",
+ StyleBox[" ",
+  FontSlant->"Italic"],
+ "curve ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"R", 
+    RowBox[{"(", 
+     RowBox[{"n", ",", "d"}], ")"}]}], TraditionalForm]], "InlineMath"],
+ ", given by the polar equation ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"r", " ", "=", " ", 
+    RowBox[{"sin", 
+     FractionBox["n", "d"], "\[CurlyPhi]"}]}], TraditionalForm]], 
+  "InlineMath"],
+ ", where ",
+ Cell[BoxData[
+  FormBox[
+   FractionBox["n", "d"], TraditionalForm]], "InlineMath"],
+ " is a positive rational number in lowest terms. This is a directing curve 
+of a special rose surface ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"SR", 
+    RowBox[{"(", 
+     RowBox[{"n", ",", "d"}], ")"}]}], TraditionalForm]], "InlineMath"],
+ " presented in this Demonstration."
+}], "ManipulateCaption",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.476471832088593*^9, 3.4764718445054693`*^9}, {
+   3.476471886582931*^9, 3.476471912772193*^9}, {3.476471983224126*^9, 
+   3.476471983695697*^9}, 3.476472014082707*^9, {3.476472056455291*^9, 
+   3.476472117044585*^9}, 3.476472154386683*^9, {3.476472442839301*^9, 
+   3.476472458613098*^9}, {3.47647270069361*^9, 3.4764727013368587`*^9}, {
+   3.476473382479328*^9, 3.476473382483993*^9}, {3.476473432136856*^9, 
+   3.476473437152355*^9}, {3.4764734691509523`*^9, 3.476473470131435*^9}, 
+   3.476541113671875*^9, {3.4766364356617823`*^9, 3.476636455317569*^9}, {
+   3.4767102059902587`*^9, 3.4767102082398124`*^9}, {3.4767102395304785`*^9, 
+   3.4767102765543814`*^9}, {3.476710323451325*^9, 3.4767103369174027`*^9}, {
+   3.4767104269469004`*^9, 3.4767104381023655`*^9}, {3.4767163041628838`*^9, 
+   3.476716321582107*^9}},
+ CellID->213879812],
+
+Cell[TextData[{
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"SR", 
+    RowBox[{"(", 
+     RowBox[{"n", ",", "d"}], ")"}]}], TraditionalForm]], "InlineMath"],
+ " is the system of circles with diameters ",
+ Cell[BoxData[
+  FormBox[
+   OverscriptBox["OR", "_"], TraditionalForm]], "InlineMath"],
+ " ",
+ "that are perpendicular to the ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"z", "=", "0"}], TraditionalForm]], "InlineMath"],
+ " plane",
+ ", where ",
+ Cell[BoxData[
+  FormBox[
+   StyleBox["O",
+    FontSlant->"Plain"], TraditionalForm]], "InlineMath"],
+ StyleBox[" ",
+  FontSlant->"Italic"],
+ "is the origin and ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{
+    StyleBox["R",
+     FontSlant->"Plain"], "\[NotEqual]", 
+    StyleBox["O",
+     FontSlant->"Plain"]}], TraditionalForm]], "InlineMath"],
+ StyleBox[" ",
+  FontSlant->"Italic"],
+ "is a point of the rose ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{
+    StyleBox["R",
+     FontSlant->"Italic"], "(", 
+    StyleBox[
+     RowBox[{"n", ",", "d"}],
+     FontSlant->"Italic"], ")"}], TraditionalForm]], "InlineMath"],
+ "."
+}], "ManipulateCaption",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.47647271814918*^9, 3.476472789493668*^9}, {
+   3.476472849096109*^9, 3.476472912606984*^9}, {3.4764730081173697`*^9, 
+   3.4764732374867764`*^9}, {3.4764735403687563`*^9, 3.476473542020726*^9}, {
+   3.476474478266733*^9, 3.476474479218193*^9}, 3.476541142140625*^9, {
+   3.4766364593377295`*^9, 3.4766364824428153`*^9}, 3.476636640598629*^9, {
+   3.476710459616475*^9, 3.4767104670534515`*^9}, {3.476716026401874*^9, 
+   3.4767160264641027`*^9}, 3.4767161412211018`*^9, {3.476716175801606*^9, 
+   3.476716276094263*^9}, {3.476716339925439*^9, 3.476716342583314*^9}, {
+   3.476791639983252*^9, 3.476791646664894*^9}},
+ CellID->1314954255]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ThumbnailSection"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`a$$ = 9, $CellContext`b$$ = 
+    1, $CellContext`j$$ = 1, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`j$$], 1, "appearance"}, {
+      1 -> "red", 2 -> "different colored petals", 3 -> "construction"}}, {{
+       Hold[$CellContext`a$$], 9, "numerator n"}, 9, 1, -1}, {{
+       Hold[$CellContext`b$$], 1, "denominator d"}, 1, 9, 1}}, 
+    Typeset`size$$ = {550., {198., 202.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`j$5655$$ = False, $CellContext`a$5656$$ = 
+    0, $CellContext`b$5657$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`a$$ = 9, $CellContext`b$$ = 
+        1, $CellContext`j$$ = 1}, "ControllerVariables" :> {
+        Hold[$CellContext`j$$, $CellContext`j$5655$$, False], 
+        Hold[$CellContext`a$$, $CellContext`a$5656$$, 0], 
+        Hold[$CellContext`b$$, $CellContext`b$5657$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Part[$CellContext`figure, $CellContext`j$$][$CellContext`a$$, 
+$CellContext`b$$], 
+      "Specifications" :> {{{$CellContext`j$$, 1, "appearance"}, {
+         1 -> "red", 2 -> "different colored petals", 3 -> "construction"}, 
+         ControlType -> PopupMenu}, {{$CellContext`a$$, 9, "numerator n"}, 9, 
+         1, -1}, {{$CellContext`b$$, 1, "denominator d"}, 1, 9, 1}}, 
+      "Options" :> {ControlType -> Setter}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{593., {267.34375, 272.65625}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`figure := {$CellContext`roseSurface, 
+$CellContext`roseSurface1, $CellContext`roseSurface2}, 
+$CellContext`roseSurface[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := If[
+         And[
+          OddQ[
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]]], 
+          OddQ[
+           Denominator[
+            Rational[$CellContext`n, $CellContext`d]]]], 
+         $CellContext`roseSurfaceOd[$CellContext`n, $CellContext`d], 
+         $CellContext`roseSurfaceEv[$CellContext`n, $CellContext`d]], 
+$CellContext`roseSurfaceOd[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := Show[
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, 
+            Pi/4, 3 (Pi/2)}, PlotStyle -> {Red, 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 0, 
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]], 2}], 
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, -(
+             Pi/2), 3 (Pi/4)}, PlotStyle -> {Red, 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 1, 
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]], 2}], 
+         $CellContext`tocka[
+         0.04, 0.13], $CellContext`opt], $CellContext`roseSur[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := {((1/2) Cos[$CellContext`u]) (
+          Sin[($CellContext`n/$CellContext`d) $CellContext`u] + 
+          Sin[($CellContext`n/$CellContext`d) $CellContext`u] 
+           Sin[$CellContext`v]), ((1/2) Sin[$CellContext`u]) (
+          Sin[($CellContext`n/$CellContext`d) $CellContext`u] + 
+          Sin[($CellContext`n/$CellContext`d) $CellContext`u] 
+           Sin[$CellContext`v]), ((1/2) Cos[$CellContext`v]) 
+         Sin[($CellContext`n/$CellContext`d) $CellContext`u]}, 
+$CellContext`tocka[
+         Pattern[$CellContext`t, 
+          Blank[]], 
+         Pattern[$CellContext`s, 
+          Blank[]]] := 
+       ParametricPlot3D[{($CellContext`t Sin[$CellContext`v]) 
+          Cos[$CellContext`u], ($CellContext`t Sin[$CellContext`v]) 
+          Sin[$CellContext`u], $CellContext`t 
+          Cos[$CellContext`v]}, {$CellContext`u, 0, Pi}, {$CellContext`v, 0, 
+          2 Pi}, Mesh -> None, PlotStyle -> {
+           Hue[$CellContext`s], 
+           Specularity[White, 30]}], $CellContext`opt = {
+        PlotRange -> {{-1, 1}, {-1, 1}, {-0.5, 0.5}}, Lighting -> {{
+            GrayLevel[1], 
+            ImageScaled[{1, 1, 0.5}]}, {
+            GrayLevel[1], 
+            ImageScaled[{-1, -1, 0.5}]}}, Boxed -> False, Axes -> None, 
+         Background -> GrayLevel[0.7], ImageSize -> {550, 400}}, 
+       Attributes[PlotRange] = {ReadProtected}, $CellContext`roseSurfaceEv[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := Show[
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, 
+            Pi/4, 3 (Pi/2)}, PlotStyle -> {Red, 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 0, 2 Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 2}], 
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, -(
+             Pi/2), 3 (Pi/4)}, PlotStyle -> {Red, 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 1, 2 Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 2}], 
+         $CellContext`tocka[
+         0.04, 0.13], $CellContext`opt], $CellContext`roseSurface1[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := If[
+         And[
+          OddQ[
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]]], 
+          OddQ[
+           Denominator[
+            Rational[$CellContext`n, $CellContext`d]]]], 
+         $CellContext`roseSurfaceOd1[$CellContext`n, $CellContext`d], 
+         $CellContext`roseSurfaceEv1[$CellContext`n, $CellContext`d]], 
+$CellContext`roseSurfaceOd1[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := Show[
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, 
+            Pi/4, 3 (Pi/2)}, PlotStyle -> {
+             FaceForm[
+              Lighter[
+               Hue[$CellContext`i/Numerator[
+                 Rational[$CellContext`n, $CellContext`d]], 0.9, 0.9]], 
+              Darker[
+               Hue[$CellContext`i/Numerator[
+                 Rational[$CellContext`n, $CellContext`d]], 0.9, 0.9]]], 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 0, 
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]], 2}], 
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, -(
+             Pi/2), 3 (Pi/4)}, PlotStyle -> {
+             FaceForm[
+              Darker[
+               Hue[$CellContext`i/Numerator[
+                 Rational[$CellContext`n, $CellContext`d]], 0.9, 0.9]], 
+              Lighter[
+               Hue[$CellContext`i/Numerator[
+                 Rational[$CellContext`n, $CellContext`d]], 0.9, 0.9]]], 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 1, 
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]], 2}], 
+         $CellContext`tocka[
+         0.04, 0.13], $CellContext`opt], $CellContext`roseSurfaceEv1[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := Show[
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, 
+            Pi/4, 3 (Pi/2)}, PlotStyle -> {
+             FaceForm[
+              Lighter[
+               Hue[$CellContext`i/(Numerator[
+                  Rational[$CellContext`n, $CellContext`d]] 2), 0.9, 0.9]], 
+              Darker[
+               Hue[$CellContext`i/(Numerator[
+                  Rational[$CellContext`n, $CellContext`d]] 2), 0.9, 0.9]]], 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 0, 2 Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 2}], 
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, -(
+             Pi/2), 3 (Pi/4)}, PlotStyle -> {
+             FaceForm[
+              Darker[
+               Hue[$CellContext`i/(Numerator[
+                  Rational[$CellContext`n, $CellContext`d]] 2), 0.5, 0.9]], 
+              Lighter[
+               Hue[$CellContext`i/(Numerator[
+                  Rational[$CellContext`n, $CellContext`d]] 2), 0.5, 0.9]]], 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 1, 2 Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 2}], 
+         $CellContext`tocka[
+         0.04, 0.13], $CellContext`opt], $CellContext`roseSurface2[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := Show[
+         $CellContext`circles[$CellContext`n, $CellContext`d], 
+         $CellContext`rose1[$CellContext`n, $CellContext`d], 
+         $CellContext`tocka[
+         0.03, 0.13], $CellContext`plane, $CellContext`opt1], 
+$CellContext`circles[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := If[
+         And[
+          OddQ[
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]]], 
+          OddQ[
+           Denominator[
+            Rational[$CellContext`n, $CellContext`d]]]], 
+         Table[
+          ParametricPlot3D[
+           Evaluate[
+            $CellContext`roseSur[$CellContext`n, $CellContext`d]], 
+{$CellContext`v, 0, 2 Pi}, PlotStyle -> Darker[Blue]], {$CellContext`u, 0, 
+           Denominator[
+             Rational[$CellContext`n, $CellContext`d]] Pi, Denominator[
+             Rational[$CellContext`n, $CellContext`d]] (Pi/31)}], 
+         Table[
+          ParametricPlot3D[
+           Evaluate[
+            $CellContext`roseSur[$CellContext`n, $CellContext`d]], 
+{$CellContext`v, 0, 2 Pi}, PlotStyle -> Darker[Blue]], {$CellContext`u, 
+           0, (2 Denominator[
+              Rational[$CellContext`n, $CellContext`d]]) Pi, Denominator[
+             Rational[$CellContext`n, $CellContext`d]] (Pi/
+            23)}]], $CellContext`rose1[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := If[
+         And[
+          OddQ[
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]]], 
+          OddQ[
+           Denominator[
+            Rational[$CellContext`n, $CellContext`d]]]], 
+         ParametricPlot3D[
+          $CellContext`rose[$CellContext`n, $CellContext`d], {$CellContext`u, 
+           0, Denominator[
+             Rational[$CellContext`n, $CellContext`d]] Pi}, PlotStyle -> {
+            Hue[0.9, 0.8, 1], 
+            Thickness[0.003]}], 
+         ParametricPlot3D[
+          $CellContext`rose[$CellContext`n, $CellContext`d], {$CellContext`u, 
+           0, (2 Denominator[
+              Rational[$CellContext`n, $CellContext`d]]) Pi}, PlotStyle -> {
+            Hue[0.9, 0.8, 1], 
+            Thickness[0.003]}]], $CellContext`rose[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := {
+        Cos[$CellContext`u] 
+         Sin[Rational[$CellContext`n, $CellContext`d] $CellContext`u], 
+         Sin[$CellContext`u] 
+         Sin[Rational[$CellContext`n, $CellContext`d] $CellContext`u], 
+         0}, $CellContext`plane = Graphics3D[
+         GraphicsComplex[CompressedData["
+1:eJyFmLGKE1EUhoOWlj7BgohvMbWFjY8g7FaGbbRWfAtbSytB2PbCxSe4bbBJ
+sc3iCnZW6yJzAvN999dACPPl5Mw5X04md+7Zq8uX5w92u93v++fD++fZ9xdf
+7+5+tnrdrY+LN18+Xu1vxD8/evx+f7gWv/309uLJ86P4+d88hxA/Au/i9Qjx
+S8gvvtYT4o/ia7/iqx/x9TjxVl7pmbw8k5dn8vI8jx+Bd3HWRc8hv3h5DvWL
+l+fgR7w8B97KH/shr2Py8kxenufxI/AuzvPTc8gvXp5D/eLlOfgRL8+Bt/JE
+z+T1efI6Ji/P8/gReBfneeg55Bcvz6F+8fIc/IiX58Bb+aBn8vJMXnnJ63ge
+PwLv4sxHzyG/eHkO9YuX5+BHvDwH3qpveibfzvMI8zzCPDN+BN7F+Tl6DvnF
+t/Os+sW38yw/4tt5Fm/V39xzD5578NyDZ8aPwLs43597Vn7xrWfVL771LD/i
+W8/i//1fp+d5/76ept//v+fVftOjPIf84uU51C9ensnLM3l5DryxXszziWOe
+TxzzfOKYZ8SPwLs43mf8EvKLY55ZvzjmmX7EMc/kjd8/rs/B8wieR/DM+BF4
+F6e/uWflF8f1OXhWv+K4PgfP4o2/J6w35Jkc6w15nsePwLs4PdFzyC+O9YY8
+h37Fsd6Q58BrvRrm+Rjm+Rjm+RjmmfEj8C5OH/Qc8otj/RzmWf2KY/0c5lm8
+8XqP+0F5Ji/P5LgflOc57+Lsm55DfnHcD8pz6Fcc94PyHHjj/yf2N+SZvDyT
+Y39Dnue8i7M/eg75xbG/Ic+hX3Hsb8hz4I3rEezXyTN5eSbHfp08z3kXZx/0
+HPKLY79OnkO/4tivk2fyb8/ePT1c/Wj1Sv/k6/ES4sWRX98vOfKLp/p5H4B4
+1ZP88Ly/Ply/3h9uW72CL4FXPPMs5FVfys/6Ky7VH84rP4jX957q53n/AFFq
+R+w=
+          "], {{{
+             EdgeForm[], 
+             GrayLevel[0.5], 
+             Opacity[0.9], 
+             GraphicsGroup[{
+               Polygon[CompressedData["
+1:eJwBCQX2+iFib1JiAgAAAKgBAAADAAAA4gIRFQUGEgIDEwMEFgYHFwcIGgoL
+HAwNGAgJGQkKFAQFKhobGwsMKRkaIxMUIBARIRESJBQVJRUWKBgZ7+XkJhYX
+JxcYHQ0OKxscLBwdPy8wRzc4MSEiLR0eMiIjNCQlNycoMyMkNSUmNiYnLx8g
+MCAhOCgpOSkqQDAxPCwtPi4vQTEyIhITQjIzRDQ1OiorOyssQzM0RTU2gHBx
+RjY3f29wTj4/Sjo7Szs8Tz9AUEBBU0NEVUVGUUFCUkJDTT0+Y1NUVERFYlJT
+XExNWEhJWUlKXU1OXk5PYVFSV0dIX09QYFBRVkZHZFRVZVVWd2doSTk6aVla
+ZlZXa1tcbV1ecGBhbFxdbl5fb19gZ1dYaFhZcWFicmJjeGhpdWVmdmZnempr
+SDg5e2tsfW1uc2NkdGRlfGxtfm5vWkpLgXFyzb2+hnZ3g3N0hHR1nIyNh3d4
+inp7i3t8jHx9jX1+hXV2iXl6jn5/kICBlYWGkoKDk4OEloaHmIiJm4uMkYGC
+mYmKmoqLj3+A8PjnnY2On4+Qo5OUoJCRoZGSno6PpJSVp5eYqJiZqZmaqpqb
+opKTq5ucrJydrZ2er5+gsKChsaGisqKjlISFs6OkuKiprp6ftqant6eotKSl
+gnJzuamqu6uswLCxva2uvq6vwbGywrKzxra3yLi5w7O0xbW2v6+w1sbHx7e4
+1cXGzr6/y7u8zLy9z7/A0MDB5sXUyrq70cHC0sLDybm618fI2MjJCBgXvKyt
+3MzN2cnK3c3O38/Q4+IQ3s7P4NDR7ejS2srL28vMAhIRAxMSCRkYBhYVBxcW
+ChoZuqqrCxsaDR0cBBQTBRUUDBwb5B0OECAfESEgEiIhFCQjFSUkFiYlFycm
+GCgnGSkoGiopGysqHCwrHS0sHy8uIDAvITEwIjIxIzMyJDQzJTU0JjY1Jzc2
+KDg3KTk4Kjo5Kzs6LDw7Lj49Lz8+M0NCMEA/MUFASVlYNERDNkZFN0dGOEhH
+OUlIMkJBOkpJO0tKPU1MP09OQFBPQVFQQlJRSFhXQ1NSR1dWPk5NRVVURlZV
+RFRTNUVESlpZbn59TV1cTl5dT19eUGBfUWFgUmJhU2NiVGRjVWVkVmZlV2dm
+WGhnWWloW2tqXGxrXW1sXm5tX29uYHBvYXFwYnJxY3NyZHRzZXV0ZnZ1Z3d2
+bHx7aHh3anp5TFxbbX18b39+cIB/cYGAcoKBa3t6c4OCdISDdYWEd4eGeYmI
+eoqJe4uKgZGQfIyLgJCPdoaFfo6Nf4+OfY2MEyMigpKRhJSTiZmYhZWUhpaV
+ipqZi5uajp6dkKCfjJybjZ2ciJiXnq6tj5+ena2sl6emk6OilKSjmKinmamo
+nKyrkqKhmqqpm6uqkaGgn6+uoLCvssLBu8vKpLSzobGwpra1qLi3q7u6p7e2
+qbm4qrq5orKxo7OyrLy7rb28s8PCsMC/scHAtcXElaWktsbFuMjHrr69r7++
+t8fGucnIusrJvMzLg5OSwdHQvs7Nv8/OwtLR8Ofmx9fWydnYxdXUxtbVwNDP
+yNjXytrZ6+QOzNzbzd3czt7dz9/eHeQe0ODf8u7jy9va7uriEOIR6ODRpZWW
+5OUe+fHhvc3M8eno7ObU6Ong8+/r9u4B4uoC9PDs9fHt5ufE0ujR4+7i9+8P
+7vIB7PDm7fHo7/MPxebE8PTT7vbq6+/k+PDT8fXh7/fl8fnpl2heKQ==
+                
+                "]]}]}, {}, {}, {}, {}}, {{
+             GrayLevel[0], 
+             
+             Line[{246, 1, 242, 227, 16, 31, 46, 61, 76, 91, 106, 121, 136, 
+              151, 166, 181, 196, 231, 248, 211, 244, 236, 212, 213, 214, 215,
+               216, 217, 218, 219, 220, 221, 222, 223, 224, 233, 249, 225, 
+              245, 237, 210, 195, 180, 165, 150, 135, 120, 105, 90, 75, 60, 
+              45, 30, 229, 247, 15, 243, 235, 14, 13, 12, 11, 10, 9, 8, 7, 6, 
+              5, 4, 3, 2, 234, 246}]}}}, VertexNormals -> CompressedData["
+1:eJztyLENABAUQMEfJjGJHYwgUVtdq6MXG9xLXnOlzzZSROx7jl+rcs4555xz
+zjnnnHPOOef89QMOQClu
+           "]], {
+         Axes -> True, 
+          PlotRange -> {{-0.9999998571428571, 
+           0.9999998571428571}, {-0.9999998571428571, 
+           0.9999998571428571}, {-1., 1.}}, PlotRangePadding -> {
+            Scaled[0.02], 
+            Scaled[0.02], 
+            Scaled[0.02]}}], $CellContext`opt1 = {
+        Lighting -> "Neutral", PlotRange -> {{-1, 1}, {-1, 1}, {-0.5, 0.5}}, 
+         ImageSize -> {550, 400}, Background -> GrayLevel[0.7]}}; 
+     Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->271260222]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "SnapshotsSection"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`a$$ = 9, $CellContext`b$$ = 
+    4, $CellContext`j$$ = 1, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`j$$], 1, "appearance"}, {
+      1 -> "red", 2 -> "different colored petals", 3 -> "construction"}}, {{
+       Hold[$CellContext`a$$], 9, "numerator n"}, 9, 1, -1}, {{
+       Hold[$CellContext`b$$], 4, "denominator d"}, 1, 9, 1}}, 
+    Typeset`size$$ = {550., {198., 202.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`j$5718$$ = False, $CellContext`a$5719$$ = 
+    0, $CellContext`b$5720$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`a$$ = 9, $CellContext`b$$ = 
+        4, $CellContext`j$$ = 1}, "ControllerVariables" :> {
+        Hold[$CellContext`j$$, $CellContext`j$5718$$, False], 
+        Hold[$CellContext`a$$, $CellContext`a$5719$$, 0], 
+        Hold[$CellContext`b$$, $CellContext`b$5720$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Part[$CellContext`figure, $CellContext`j$$][$CellContext`a$$, 
+$CellContext`b$$], 
+      "Specifications" :> {{{$CellContext`j$$, 1, "appearance"}, {
+         1 -> "red", 2 -> "different colored petals", 3 -> "construction"}, 
+         ControlType -> PopupMenu}, {{$CellContext`a$$, 9, "numerator n"}, 9, 
+         1, -1}, {{$CellContext`b$$, 4, "denominator d"}, 1, 9, 1}}, 
+      "Options" :> {ControlType -> Setter}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{593., {267.34375, 272.65625}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`figure := {$CellContext`roseSurface, 
+$CellContext`roseSurface1, $CellContext`roseSurface2}, 
+$CellContext`roseSurface[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := If[
+         And[
+          OddQ[
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]]], 
+          OddQ[
+           Denominator[
+            Rational[$CellContext`n, $CellContext`d]]]], 
+         $CellContext`roseSurfaceOd[$CellContext`n, $CellContext`d], 
+         $CellContext`roseSurfaceEv[$CellContext`n, $CellContext`d]], 
+$CellContext`roseSurfaceOd[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := Show[
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, 
+            Pi/4, 3 (Pi/2)}, PlotStyle -> {Red, 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 0, 
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]], 2}], 
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, -(
+             Pi/2), 3 (Pi/4)}, PlotStyle -> {Red, 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 1, 
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]], 2}], 
+         $CellContext`tocka[
+         0.04, 0.13], $CellContext`opt], $CellContext`roseSur[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := {((1/2) Cos[$CellContext`u]) (
+          Sin[($CellContext`n/$CellContext`d) $CellContext`u] + 
+          Sin[($CellContext`n/$CellContext`d) $CellContext`u] 
+           Sin[$CellContext`v]), ((1/2) Sin[$CellContext`u]) (
+          Sin[($CellContext`n/$CellContext`d) $CellContext`u] + 
+          Sin[($CellContext`n/$CellContext`d) $CellContext`u] 
+           Sin[$CellContext`v]), ((1/2) Cos[$CellContext`v]) 
+         Sin[($CellContext`n/$CellContext`d) $CellContext`u]}, 
+$CellContext`tocka[
+         Pattern[$CellContext`t, 
+          Blank[]], 
+         Pattern[$CellContext`s, 
+          Blank[]]] := 
+       ParametricPlot3D[{($CellContext`t Sin[$CellContext`v]) 
+          Cos[$CellContext`u], ($CellContext`t Sin[$CellContext`v]) 
+          Sin[$CellContext`u], $CellContext`t 
+          Cos[$CellContext`v]}, {$CellContext`u, 0, Pi}, {$CellContext`v, 0, 
+          2 Pi}, Mesh -> None, PlotStyle -> {
+           Hue[$CellContext`s], 
+           Specularity[White, 30]}], $CellContext`opt = {
+        PlotRange -> {{-1, 1}, {-1, 1}, {-0.5, 0.5}}, Lighting -> {{
+            GrayLevel[1], 
+            ImageScaled[{1, 1, 0.5}]}, {
+            GrayLevel[1], 
+            ImageScaled[{-1, -1, 0.5}]}}, Boxed -> False, Axes -> None, 
+         Background -> GrayLevel[0.7], ImageSize -> {550, 400}}, 
+       Attributes[PlotRange] = {ReadProtected}, $CellContext`roseSurfaceEv[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := Show[
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, 
+            Pi/4, 3 (Pi/2)}, PlotStyle -> {Red, 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 0, 2 Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 2}], 
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, -(
+             Pi/2), 3 (Pi/4)}, PlotStyle -> {Red, 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 1, 2 Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 2}], 
+         $CellContext`tocka[
+         0.04, 0.13], $CellContext`opt], $CellContext`roseSurface1[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := If[
+         And[
+          OddQ[
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]]], 
+          OddQ[
+           Denominator[
+            Rational[$CellContext`n, $CellContext`d]]]], 
+         $CellContext`roseSurfaceOd1[$CellContext`n, $CellContext`d], 
+         $CellContext`roseSurfaceEv1[$CellContext`n, $CellContext`d]], 
+$CellContext`roseSurfaceOd1[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := Show[
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, 
+            Pi/4, 3 (Pi/2)}, PlotStyle -> {
+             FaceForm[
+              Lighter[
+               Hue[$CellContext`i/Numerator[
+                 Rational[$CellContext`n, $CellContext`d]], 0.9, 0.9]], 
+              Darker[
+               Hue[$CellContext`i/Numerator[
+                 Rational[$CellContext`n, $CellContext`d]], 0.9, 0.9]]], 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 0, 
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]], 2}], 
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, -(
+             Pi/2), 3 (Pi/4)}, PlotStyle -> {
+             FaceForm[
+              Darker[
+               Hue[$CellContext`i/Numerator[
+                 Rational[$CellContext`n, $CellContext`d]], 0.9, 0.9]], 
+              Lighter[
+               Hue[$CellContext`i/Numerator[
+                 Rational[$CellContext`n, $CellContext`d]], 0.9, 0.9]]], 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 1, 
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]], 2}], 
+         $CellContext`tocka[
+         0.04, 0.13], $CellContext`opt], $CellContext`roseSurfaceEv1[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := Show[
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, 
+            Pi/4, 3 (Pi/2)}, PlotStyle -> {
+             FaceForm[
+              Lighter[
+               Hue[$CellContext`i/(Numerator[
+                  Rational[$CellContext`n, $CellContext`d]] 2), 0.9, 0.9]], 
+              Darker[
+               Hue[$CellContext`i/(Numerator[
+                  Rational[$CellContext`n, $CellContext`d]] 2), 0.9, 0.9]]], 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 0, 2 Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 2}], 
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, -(
+             Pi/2), 3 (Pi/4)}, PlotStyle -> {
+             FaceForm[
+              Darker[
+               Hue[$CellContext`i/(Numerator[
+                  Rational[$CellContext`n, $CellContext`d]] 2), 0.5, 0.9]], 
+              Lighter[
+               Hue[$CellContext`i/(Numerator[
+                  Rational[$CellContext`n, $CellContext`d]] 2), 0.5, 0.9]]], 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 1, 2 Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 2}], 
+         $CellContext`tocka[
+         0.04, 0.13], $CellContext`opt], $CellContext`roseSurface2[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := Show[
+         $CellContext`circles[$CellContext`n, $CellContext`d], 
+         $CellContext`rose1[$CellContext`n, $CellContext`d], 
+         $CellContext`tocka[
+         0.03, 0.13], $CellContext`plane, $CellContext`opt1], 
+$CellContext`circles[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := If[
+         And[
+          OddQ[
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]]], 
+          OddQ[
+           Denominator[
+            Rational[$CellContext`n, $CellContext`d]]]], 
+         Table[
+          ParametricPlot3D[
+           Evaluate[
+            $CellContext`roseSur[$CellContext`n, $CellContext`d]], 
+{$CellContext`v, 0, 2 Pi}, PlotStyle -> Darker[Blue]], {$CellContext`u, 0, 
+           Denominator[
+             Rational[$CellContext`n, $CellContext`d]] Pi, Denominator[
+             Rational[$CellContext`n, $CellContext`d]] (Pi/31)}], 
+         Table[
+          ParametricPlot3D[
+           Evaluate[
+            $CellContext`roseSur[$CellContext`n, $CellContext`d]], 
+{$CellContext`v, 0, 2 Pi}, PlotStyle -> Darker[Blue]], {$CellContext`u, 
+           0, (2 Denominator[
+              Rational[$CellContext`n, $CellContext`d]]) Pi, Denominator[
+             Rational[$CellContext`n, $CellContext`d]] (Pi/
+            23)}]], $CellContext`rose1[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := If[
+         And[
+          OddQ[
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]]], 
+          OddQ[
+           Denominator[
+            Rational[$CellContext`n, $CellContext`d]]]], 
+         ParametricPlot3D[
+          $CellContext`rose[$CellContext`n, $CellContext`d], {$CellContext`u, 
+           0, Denominator[
+             Rational[$CellContext`n, $CellContext`d]] Pi}, PlotStyle -> {
+            Hue[0.9, 0.8, 1], 
+            Thickness[0.003]}], 
+         ParametricPlot3D[
+          $CellContext`rose[$CellContext`n, $CellContext`d], {$CellContext`u, 
+           0, (2 Denominator[
+              Rational[$CellContext`n, $CellContext`d]]) Pi}, PlotStyle -> {
+            Hue[0.9, 0.8, 1], 
+            Thickness[0.003]}]], $CellContext`rose[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := {
+        Cos[$CellContext`u] 
+         Sin[Rational[$CellContext`n, $CellContext`d] $CellContext`u], 
+         Sin[$CellContext`u] 
+         Sin[Rational[$CellContext`n, $CellContext`d] $CellContext`u], 
+         0}, $CellContext`plane = Graphics3D[
+         GraphicsComplex[CompressedData["
+1:eJyFmLGKE1EUhoOWlj7BgohvMbWFjY8g7FaGbbRWfAtbSytB2PbCxSe4bbBJ
+sc3iCnZW6yJzAvN999dACPPl5Mw5X04md+7Zq8uX5w92u93v++fD++fZ9xdf
+7+5+tnrdrY+LN18+Xu1vxD8/evx+f7gWv/309uLJ86P4+d88hxA/Au/i9Qjx
+S8gvvtYT4o/ia7/iqx/x9TjxVl7pmbw8k5dn8vI8jx+Bd3HWRc8hv3h5DvWL
+l+fgR7w8B97KH/shr2Py8kxenufxI/AuzvPTc8gvXp5D/eLlOfgRL8+Bt/JE
+z+T1efI6Ji/P8/gReBfneeg55Bcvz6F+8fIc/IiX58Bb+aBn8vJMXnnJ63ge
+PwLv4sxHzyG/eHkO9YuX5+BHvDwH3qpveibfzvMI8zzCPDN+BN7F+Tl6DvnF
+t/Os+sW38yw/4tt5Fm/V39xzD5578NyDZ8aPwLs43597Vn7xrWfVL771LD/i
+W8/i//1fp+d5/76ept//v+fVftOjPIf84uU51C9ensnLM3l5DryxXszziWOe
+TxzzfOKYZ8SPwLs43mf8EvKLY55ZvzjmmX7EMc/kjd8/rs/B8wieR/DM+BF4
+F6e/uWflF8f1OXhWv+K4PgfP4o2/J6w35Jkc6w15nsePwLs4PdFzyC+O9YY8
+h37Fsd6Q58BrvRrm+Rjm+Rjm+RjmmfEj8C5OH/Qc8otj/RzmWf2KY/0c5lm8
+8XqP+0F5Ji/P5LgflOc57+Lsm55DfnHcD8pz6Fcc94PyHHjj/yf2N+SZvDyT
+Y39Dnue8i7M/eg75xbG/Ic+hX3Hsb8hz4I3rEezXyTN5eSbHfp08z3kXZx/0
+HPKLY79OnkO/4tivk2fyb8/ePT1c/Wj1Sv/k6/ES4sWRX98vOfKLp/p5H4B4
+1ZP88Ly/Ply/3h9uW72CL4FXPPMs5FVfys/6Ky7VH84rP4jX957q53n/AFFq
+R+w=
+          "], {{{
+             EdgeForm[], 
+             GrayLevel[0.5], 
+             Opacity[0.9], 
+             GraphicsGroup[{
+               Polygon[CompressedData["
+1:eJwBCQX2+iFib1JiAgAAAKgBAAADAAAA4gIRFQUGEgIDEwMEFgYHFwcIGgoL
+HAwNGAgJGQkKFAQFKhobGwsMKRkaIxMUIBARIRESJBQVJRUWKBgZ7+XkJhYX
+JxcYHQ0OKxscLBwdPy8wRzc4MSEiLR0eMiIjNCQlNycoMyMkNSUmNiYnLx8g
+MCAhOCgpOSkqQDAxPCwtPi4vQTEyIhITQjIzRDQ1OiorOyssQzM0RTU2gHBx
+RjY3f29wTj4/Sjo7Szs8Tz9AUEBBU0NEVUVGUUFCUkJDTT0+Y1NUVERFYlJT
+XExNWEhJWUlKXU1OXk5PYVFSV0dIX09QYFBRVkZHZFRVZVVWd2doSTk6aVla
+ZlZXa1tcbV1ecGBhbFxdbl5fb19gZ1dYaFhZcWFicmJjeGhpdWVmdmZnempr
+SDg5e2tsfW1uc2NkdGRlfGxtfm5vWkpLgXFyzb2+hnZ3g3N0hHR1nIyNh3d4
+inp7i3t8jHx9jX1+hXV2iXl6jn5/kICBlYWGkoKDk4OEloaHmIiJm4uMkYGC
+mYmKmoqLj3+A8PjnnY2On4+Qo5OUoJCRoZGSno6PpJSVp5eYqJiZqZmaqpqb
+opKTq5ucrJydrZ2er5+gsKChsaGisqKjlISFs6OkuKiprp6ftqant6eotKSl
+gnJzuamqu6uswLCxva2uvq6vwbGywrKzxra3yLi5w7O0xbW2v6+w1sbHx7e4
+1cXGzr6/y7u8zLy9z7/A0MDB5sXUyrq70cHC0sLDybm618fI2MjJCBgXvKyt
+3MzN2cnK3c3O38/Q4+IQ3s7P4NDR7ejS2srL28vMAhIRAxMSCRkYBhYVBxcW
+ChoZuqqrCxsaDR0cBBQTBRUUDBwb5B0OECAfESEgEiIhFCQjFSUkFiYlFycm
+GCgnGSkoGiopGysqHCwrHS0sHy8uIDAvITEwIjIxIzMyJDQzJTU0JjY1Jzc2
+KDg3KTk4Kjo5Kzs6LDw7Lj49Lz8+M0NCMEA/MUFASVlYNERDNkZFN0dGOEhH
+OUlIMkJBOkpJO0tKPU1MP09OQFBPQVFQQlJRSFhXQ1NSR1dWPk5NRVVURlZV
+RFRTNUVESlpZbn59TV1cTl5dT19eUGBfUWFgUmJhU2NiVGRjVWVkVmZlV2dm
+WGhnWWloW2tqXGxrXW1sXm5tX29uYHBvYXFwYnJxY3NyZHRzZXV0ZnZ1Z3d2
+bHx7aHh3anp5TFxbbX18b39+cIB/cYGAcoKBa3t6c4OCdISDdYWEd4eGeYmI
+eoqJe4uKgZGQfIyLgJCPdoaFfo6Nf4+OfY2MEyMigpKRhJSTiZmYhZWUhpaV
+ipqZi5uajp6dkKCfjJybjZ2ciJiXnq6tj5+ena2sl6emk6OilKSjmKinmamo
+nKyrkqKhmqqpm6uqkaGgn6+uoLCvssLBu8vKpLSzobGwpra1qLi3q7u6p7e2
+qbm4qrq5orKxo7OyrLy7rb28s8PCsMC/scHAtcXElaWktsbFuMjHrr69r7++
+t8fGucnIusrJvMzLg5OSwdHQvs7Nv8/OwtLR8Ofmx9fWydnYxdXUxtbVwNDP
+yNjXytrZ6+QOzNzbzd3czt7dz9/eHeQe0ODf8u7jy9va7uriEOIR6ODRpZWW
+5OUe+fHhvc3M8eno7ObU6Ong8+/r9u4B4uoC9PDs9fHt5ufE0ujR4+7i9+8P
+7vIB7PDm7fHo7/MPxebE8PTT7vbq6+/k+PDT8fXh7/fl8fnpl2heKQ==
+                
+                "]]}]}, {}, {}, {}, {}}, {{
+             GrayLevel[0], 
+             
+             Line[{246, 1, 242, 227, 16, 31, 46, 61, 76, 91, 106, 121, 136, 
+              151, 166, 181, 196, 231, 248, 211, 244, 236, 212, 213, 214, 215,
+               216, 217, 218, 219, 220, 221, 222, 223, 224, 233, 249, 225, 
+              245, 237, 210, 195, 180, 165, 150, 135, 120, 105, 90, 75, 60, 
+              45, 30, 229, 247, 15, 243, 235, 14, 13, 12, 11, 10, 9, 8, 7, 6, 
+              5, 4, 3, 2, 234, 246}]}}}, VertexNormals -> CompressedData["
+1:eJztyLENABAUQMEfJjGJHYwgUVtdq6MXG9xLXnOlzzZSROx7jl+rcs4555xz
+zjnnnHPOOef89QMOQClu
+           "]], {
+         Axes -> True, 
+          PlotRange -> {{-0.9999998571428571, 
+           0.9999998571428571}, {-0.9999998571428571, 
+           0.9999998571428571}, {-1., 1.}}, PlotRangePadding -> {
+            Scaled[0.02], 
+            Scaled[0.02], 
+            Scaled[0.02]}}], $CellContext`opt1 = {
+        Lighting -> "Neutral", PlotRange -> {{-1, 1}, {-1, 1}, {-0.5, 0.5}}, 
+         ImageSize -> {550, 400}, Background -> GrayLevel[0.7]}}; 
+     Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->534684329],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`a$$ = 5, $CellContext`b$$ = 
+    3, $CellContext`j$$ = 2, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`j$$], 2, "appearance"}, {
+      1 -> "red", 2 -> "different colored petals", 3 -> "construction"}}, {{
+       Hold[$CellContext`a$$], 5, "numerator n"}, 9, 1, -1}, {{
+       Hold[$CellContext`b$$], 3, "denominator d"}, 1, 9, 1}}, 
+    Typeset`size$$ = {550., {198., 202.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`j$5781$$ = False, $CellContext`a$5782$$ = 
+    0, $CellContext`b$5783$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`a$$ = 5, $CellContext`b$$ = 
+        3, $CellContext`j$$ = 2}, "ControllerVariables" :> {
+        Hold[$CellContext`j$$, $CellContext`j$5781$$, False], 
+        Hold[$CellContext`a$$, $CellContext`a$5782$$, 0], 
+        Hold[$CellContext`b$$, $CellContext`b$5783$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Part[$CellContext`figure, $CellContext`j$$][$CellContext`a$$, 
+$CellContext`b$$], 
+      "Specifications" :> {{{$CellContext`j$$, 2, "appearance"}, {
+         1 -> "red", 2 -> "different colored petals", 3 -> "construction"}, 
+         ControlType -> PopupMenu}, {{$CellContext`a$$, 5, "numerator n"}, 9, 
+         1, -1}, {{$CellContext`b$$, 3, "denominator d"}, 1, 9, 1}}, 
+      "Options" :> {ControlType -> Setter}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{593., {267.34375, 272.65625}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`figure := {$CellContext`roseSurface, 
+$CellContext`roseSurface1, $CellContext`roseSurface2}, 
+$CellContext`roseSurface[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := If[
+         And[
+          OddQ[
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]]], 
+          OddQ[
+           Denominator[
+            Rational[$CellContext`n, $CellContext`d]]]], 
+         $CellContext`roseSurfaceOd[$CellContext`n, $CellContext`d], 
+         $CellContext`roseSurfaceEv[$CellContext`n, $CellContext`d]], 
+$CellContext`roseSurfaceOd[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := Show[
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, 
+            Pi/4, 3 (Pi/2)}, PlotStyle -> {Red, 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 0, 
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]], 2}], 
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, -(
+             Pi/2), 3 (Pi/4)}, PlotStyle -> {Red, 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 1, 
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]], 2}], 
+         $CellContext`tocka[
+         0.04, 0.13], $CellContext`opt], $CellContext`roseSur[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := {((1/2) Cos[$CellContext`u]) (
+          Sin[($CellContext`n/$CellContext`d) $CellContext`u] + 
+          Sin[($CellContext`n/$CellContext`d) $CellContext`u] 
+           Sin[$CellContext`v]), ((1/2) Sin[$CellContext`u]) (
+          Sin[($CellContext`n/$CellContext`d) $CellContext`u] + 
+          Sin[($CellContext`n/$CellContext`d) $CellContext`u] 
+           Sin[$CellContext`v]), ((1/2) Cos[$CellContext`v]) 
+         Sin[($CellContext`n/$CellContext`d) $CellContext`u]}, 
+$CellContext`tocka[
+         Pattern[$CellContext`t, 
+          Blank[]], 
+         Pattern[$CellContext`s, 
+          Blank[]]] := 
+       ParametricPlot3D[{($CellContext`t Sin[$CellContext`v]) 
+          Cos[$CellContext`u], ($CellContext`t Sin[$CellContext`v]) 
+          Sin[$CellContext`u], $CellContext`t 
+          Cos[$CellContext`v]}, {$CellContext`u, 0, Pi}, {$CellContext`v, 0, 
+          2 Pi}, Mesh -> None, PlotStyle -> {
+           Hue[$CellContext`s], 
+           Specularity[White, 30]}], $CellContext`opt = {
+        PlotRange -> {{-1, 1}, {-1, 1}, {-0.5, 0.5}}, Lighting -> {{
+            GrayLevel[1], 
+            ImageScaled[{1, 1, 0.5}]}, {
+            GrayLevel[1], 
+            ImageScaled[{-1, -1, 0.5}]}}, Boxed -> False, Axes -> None, 
+         Background -> GrayLevel[0.7], ImageSize -> {550, 400}}, 
+       Attributes[PlotRange] = {ReadProtected}, $CellContext`roseSurfaceEv[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := Show[
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, 
+            Pi/4, 3 (Pi/2)}, PlotStyle -> {Red, 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 0, 2 Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 2}], 
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, -(
+             Pi/2), 3 (Pi/4)}, PlotStyle -> {Red, 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 1, 2 Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 2}], 
+         $CellContext`tocka[
+         0.04, 0.13], $CellContext`opt], $CellContext`roseSurface1[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := If[
+         And[
+          OddQ[
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]]], 
+          OddQ[
+           Denominator[
+            Rational[$CellContext`n, $CellContext`d]]]], 
+         $CellContext`roseSurfaceOd1[$CellContext`n, $CellContext`d], 
+         $CellContext`roseSurfaceEv1[$CellContext`n, $CellContext`d]], 
+$CellContext`roseSurfaceOd1[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := Show[
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, 
+            Pi/4, 3 (Pi/2)}, PlotStyle -> {
+             FaceForm[
+              Lighter[
+               Hue[$CellContext`i/Numerator[
+                 Rational[$CellContext`n, $CellContext`d]], 0.9, 0.9]], 
+              Darker[
+               Hue[$CellContext`i/Numerator[
+                 Rational[$CellContext`n, $CellContext`d]], 0.9, 0.9]]], 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 0, 
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]], 2}], 
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, -(
+             Pi/2), 3 (Pi/4)}, PlotStyle -> {
+             FaceForm[
+              Darker[
+               Hue[$CellContext`i/Numerator[
+                 Rational[$CellContext`n, $CellContext`d]], 0.9, 0.9]], 
+              Lighter[
+               Hue[$CellContext`i/Numerator[
+                 Rational[$CellContext`n, $CellContext`d]], 0.9, 0.9]]], 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 1, 
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]], 2}], 
+         $CellContext`tocka[
+         0.04, 0.13], $CellContext`opt], $CellContext`roseSurfaceEv1[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := Show[
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, 
+            Pi/4, 3 (Pi/2)}, PlotStyle -> {
+             FaceForm[
+              Lighter[
+               Hue[$CellContext`i/(Numerator[
+                  Rational[$CellContext`n, $CellContext`d]] 2), 0.9, 0.9]], 
+              Darker[
+               Hue[$CellContext`i/(Numerator[
+                  Rational[$CellContext`n, $CellContext`d]] 2), 0.9, 0.9]]], 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 0, 2 Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 2}], 
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, -(
+             Pi/2), 3 (Pi/4)}, PlotStyle -> {
+             FaceForm[
+              Darker[
+               Hue[$CellContext`i/(Numerator[
+                  Rational[$CellContext`n, $CellContext`d]] 2), 0.5, 0.9]], 
+              Lighter[
+               Hue[$CellContext`i/(Numerator[
+                  Rational[$CellContext`n, $CellContext`d]] 2), 0.5, 0.9]]], 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 1, 2 Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 2}], 
+         $CellContext`tocka[
+         0.04, 0.13], $CellContext`opt], $CellContext`roseSurface2[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := Show[
+         $CellContext`circles[$CellContext`n, $CellContext`d], 
+         $CellContext`rose1[$CellContext`n, $CellContext`d], 
+         $CellContext`tocka[
+         0.03, 0.13], $CellContext`plane, $CellContext`opt1], 
+$CellContext`circles[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := If[
+         And[
+          OddQ[
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]]], 
+          OddQ[
+           Denominator[
+            Rational[$CellContext`n, $CellContext`d]]]], 
+         Table[
+          ParametricPlot3D[
+           Evaluate[
+            $CellContext`roseSur[$CellContext`n, $CellContext`d]], 
+{$CellContext`v, 0, 2 Pi}, PlotStyle -> Darker[Blue]], {$CellContext`u, 0, 
+           Denominator[
+             Rational[$CellContext`n, $CellContext`d]] Pi, Denominator[
+             Rational[$CellContext`n, $CellContext`d]] (Pi/31)}], 
+         Table[
+          ParametricPlot3D[
+           Evaluate[
+            $CellContext`roseSur[$CellContext`n, $CellContext`d]], 
+{$CellContext`v, 0, 2 Pi}, PlotStyle -> Darker[Blue]], {$CellContext`u, 
+           0, (2 Denominator[
+              Rational[$CellContext`n, $CellContext`d]]) Pi, Denominator[
+             Rational[$CellContext`n, $CellContext`d]] (Pi/
+            23)}]], $CellContext`rose1[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := If[
+         And[
+          OddQ[
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]]], 
+          OddQ[
+           Denominator[
+            Rational[$CellContext`n, $CellContext`d]]]], 
+         ParametricPlot3D[
+          $CellContext`rose[$CellContext`n, $CellContext`d], {$CellContext`u, 
+           0, Denominator[
+             Rational[$CellContext`n, $CellContext`d]] Pi}, PlotStyle -> {
+            Hue[0.9, 0.8, 1], 
+            Thickness[0.003]}], 
+         ParametricPlot3D[
+          $CellContext`rose[$CellContext`n, $CellContext`d], {$CellContext`u, 
+           0, (2 Denominator[
+              Rational[$CellContext`n, $CellContext`d]]) Pi}, PlotStyle -> {
+            Hue[0.9, 0.8, 1], 
+            Thickness[0.003]}]], $CellContext`rose[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := {
+        Cos[$CellContext`u] 
+         Sin[Rational[$CellContext`n, $CellContext`d] $CellContext`u], 
+         Sin[$CellContext`u] 
+         Sin[Rational[$CellContext`n, $CellContext`d] $CellContext`u], 
+         0}, $CellContext`plane = Graphics3D[
+         GraphicsComplex[CompressedData["
+1:eJyFmLGKE1EUhoOWlj7BgohvMbWFjY8g7FaGbbRWfAtbSytB2PbCxSe4bbBJ
+sc3iCnZW6yJzAvN999dACPPl5Mw5X04md+7Zq8uX5w92u93v++fD++fZ9xdf
+7+5+tnrdrY+LN18+Xu1vxD8/evx+f7gWv/309uLJ86P4+d88hxA/Au/i9Qjx
+S8gvvtYT4o/ia7/iqx/x9TjxVl7pmbw8k5dn8vI8jx+Bd3HWRc8hv3h5DvWL
+l+fgR7w8B97KH/shr2Py8kxenufxI/AuzvPTc8gvXp5D/eLlOfgRL8+Bt/JE
+z+T1efI6Ji/P8/gReBfneeg55Bcvz6F+8fIc/IiX58Bb+aBn8vJMXnnJ63ge
+PwLv4sxHzyG/eHkO9YuX5+BHvDwH3qpveibfzvMI8zzCPDN+BN7F+Tl6DvnF
+t/Os+sW38yw/4tt5Fm/V39xzD5578NyDZ8aPwLs43597Vn7xrWfVL771LD/i
+W8/i//1fp+d5/76ept//v+fVftOjPIf84uU51C9ensnLM3l5DryxXszziWOe
+TxzzfOKYZ8SPwLs43mf8EvKLY55ZvzjmmX7EMc/kjd8/rs/B8wieR/DM+BF4
+F6e/uWflF8f1OXhWv+K4PgfP4o2/J6w35Jkc6w15nsePwLs4PdFzyC+O9YY8
+h37Fsd6Q58BrvRrm+Rjm+Rjm+RjmmfEj8C5OH/Qc8otj/RzmWf2KY/0c5lm8
+8XqP+0F5Ji/P5LgflOc57+Lsm55DfnHcD8pz6Fcc94PyHHjj/yf2N+SZvDyT
+Y39Dnue8i7M/eg75xbG/Ic+hX3Hsb8hz4I3rEezXyTN5eSbHfp08z3kXZx/0
+HPKLY79OnkO/4tivk2fyb8/ePT1c/Wj1Sv/k6/ES4sWRX98vOfKLp/p5H4B4
+1ZP88Ly/Ply/3h9uW72CL4FXPPMs5FVfys/6Ky7VH84rP4jX957q53n/AFFq
+R+w=
+          "], {{{
+             EdgeForm[], 
+             GrayLevel[0.5], 
+             Opacity[0.9], 
+             GraphicsGroup[{
+               Polygon[CompressedData["
+1:eJwBCQX2+iFib1JiAgAAAKgBAAADAAAA4gIRFQUGEgIDEwMEFgYHFwcIGgoL
+HAwNGAgJGQkKFAQFKhobGwsMKRkaIxMUIBARIRESJBQVJRUWKBgZ7+XkJhYX
+JxcYHQ0OKxscLBwdPy8wRzc4MSEiLR0eMiIjNCQlNycoMyMkNSUmNiYnLx8g
+MCAhOCgpOSkqQDAxPCwtPi4vQTEyIhITQjIzRDQ1OiorOyssQzM0RTU2gHBx
+RjY3f29wTj4/Sjo7Szs8Tz9AUEBBU0NEVUVGUUFCUkJDTT0+Y1NUVERFYlJT
+XExNWEhJWUlKXU1OXk5PYVFSV0dIX09QYFBRVkZHZFRVZVVWd2doSTk6aVla
+ZlZXa1tcbV1ecGBhbFxdbl5fb19gZ1dYaFhZcWFicmJjeGhpdWVmdmZnempr
+SDg5e2tsfW1uc2NkdGRlfGxtfm5vWkpLgXFyzb2+hnZ3g3N0hHR1nIyNh3d4
+inp7i3t8jHx9jX1+hXV2iXl6jn5/kICBlYWGkoKDk4OEloaHmIiJm4uMkYGC
+mYmKmoqLj3+A8PjnnY2On4+Qo5OUoJCRoZGSno6PpJSVp5eYqJiZqZmaqpqb
+opKTq5ucrJydrZ2er5+gsKChsaGisqKjlISFs6OkuKiprp6ftqant6eotKSl
+gnJzuamqu6uswLCxva2uvq6vwbGywrKzxra3yLi5w7O0xbW2v6+w1sbHx7e4
+1cXGzr6/y7u8zLy9z7/A0MDB5sXUyrq70cHC0sLDybm618fI2MjJCBgXvKyt
+3MzN2cnK3c3O38/Q4+IQ3s7P4NDR7ejS2srL28vMAhIRAxMSCRkYBhYVBxcW
+ChoZuqqrCxsaDR0cBBQTBRUUDBwb5B0OECAfESEgEiIhFCQjFSUkFiYlFycm
+GCgnGSkoGiopGysqHCwrHS0sHy8uIDAvITEwIjIxIzMyJDQzJTU0JjY1Jzc2
+KDg3KTk4Kjo5Kzs6LDw7Lj49Lz8+M0NCMEA/MUFASVlYNERDNkZFN0dGOEhH
+OUlIMkJBOkpJO0tKPU1MP09OQFBPQVFQQlJRSFhXQ1NSR1dWPk5NRVVURlZV
+RFRTNUVESlpZbn59TV1cTl5dT19eUGBfUWFgUmJhU2NiVGRjVWVkVmZlV2dm
+WGhnWWloW2tqXGxrXW1sXm5tX29uYHBvYXFwYnJxY3NyZHRzZXV0ZnZ1Z3d2
+bHx7aHh3anp5TFxbbX18b39+cIB/cYGAcoKBa3t6c4OCdISDdYWEd4eGeYmI
+eoqJe4uKgZGQfIyLgJCPdoaFfo6Nf4+OfY2MEyMigpKRhJSTiZmYhZWUhpaV
+ipqZi5uajp6dkKCfjJybjZ2ciJiXnq6tj5+ena2sl6emk6OilKSjmKinmamo
+nKyrkqKhmqqpm6uqkaGgn6+uoLCvssLBu8vKpLSzobGwpra1qLi3q7u6p7e2
+qbm4qrq5orKxo7OyrLy7rb28s8PCsMC/scHAtcXElaWktsbFuMjHrr69r7++
+t8fGucnIusrJvMzLg5OSwdHQvs7Nv8/OwtLR8Ofmx9fWydnYxdXUxtbVwNDP
+yNjXytrZ6+QOzNzbzd3czt7dz9/eHeQe0ODf8u7jy9va7uriEOIR6ODRpZWW
+5OUe+fHhvc3M8eno7ObU6Ong8+/r9u4B4uoC9PDs9fHt5ufE0ujR4+7i9+8P
+7vIB7PDm7fHo7/MPxebE8PTT7vbq6+/k+PDT8fXh7/fl8fnpl2heKQ==
+                
+                "]]}]}, {}, {}, {}, {}}, {{
+             GrayLevel[0], 
+             
+             Line[{246, 1, 242, 227, 16, 31, 46, 61, 76, 91, 106, 121, 136, 
+              151, 166, 181, 196, 231, 248, 211, 244, 236, 212, 213, 214, 215,
+               216, 217, 218, 219, 220, 221, 222, 223, 224, 233, 249, 225, 
+              245, 237, 210, 195, 180, 165, 150, 135, 120, 105, 90, 75, 60, 
+              45, 30, 229, 247, 15, 243, 235, 14, 13, 12, 11, 10, 9, 8, 7, 6, 
+              5, 4, 3, 2, 234, 246}]}}}, VertexNormals -> CompressedData["
+1:eJztyLENABAUQMEfJjGJHYwgUVtdq6MXG9xLXnOlzzZSROx7jl+rcs4555xz
+zjnnnHPOOef89QMOQClu
+           "]], {
+         Axes -> True, 
+          PlotRange -> {{-0.9999998571428571, 
+           0.9999998571428571}, {-0.9999998571428571, 
+           0.9999998571428571}, {-1., 1.}}, PlotRangePadding -> {
+            Scaled[0.02], 
+            Scaled[0.02], 
+            Scaled[0.02]}}], $CellContext`opt1 = {
+        Lighting -> "Neutral", PlotRange -> {{-1, 1}, {-1, 1}, {-0.5, 0.5}}, 
+         ImageSize -> {550, 400}, Background -> GrayLevel[0.7]}}; 
+     Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->265519356],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`a$$ = 1, $CellContext`b$$ = 
+    9, $CellContext`j$$ = 3, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`j$$], 3, "appearance"}, {
+      1 -> "red", 2 -> "different colored petals", 3 -> "construction"}}, {{
+       Hold[$CellContext`a$$], 1, "numerator n"}, 9, 1, -1}, {{
+       Hold[$CellContext`b$$], 9, "denominator d"}, 1, 9, 1}}, 
+    Typeset`size$$ = {550., {198., 202.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`j$5844$$ = False, $CellContext`a$5845$$ = 
+    0, $CellContext`b$5846$$ = 0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`a$$ = 1, $CellContext`b$$ = 
+        9, $CellContext`j$$ = 3}, "ControllerVariables" :> {
+        Hold[$CellContext`j$$, $CellContext`j$5844$$, False], 
+        Hold[$CellContext`a$$, $CellContext`a$5845$$, 0], 
+        Hold[$CellContext`b$$, $CellContext`b$5846$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Part[$CellContext`figure, $CellContext`j$$][$CellContext`a$$, 
+$CellContext`b$$], 
+      "Specifications" :> {{{$CellContext`j$$, 3, "appearance"}, {
+         1 -> "red", 2 -> "different colored petals", 3 -> "construction"}, 
+         ControlType -> PopupMenu}, {{$CellContext`a$$, 1, "numerator n"}, 9, 
+         1, -1}, {{$CellContext`b$$, 9, "denominator d"}, 1, 9, 1}}, 
+      "Options" :> {ControlType -> Setter}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{593., {267.34375, 272.65625}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`figure := {$CellContext`roseSurface, 
+$CellContext`roseSurface1, $CellContext`roseSurface2}, 
+$CellContext`roseSurface[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := If[
+         And[
+          OddQ[
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]]], 
+          OddQ[
+           Denominator[
+            Rational[$CellContext`n, $CellContext`d]]]], 
+         $CellContext`roseSurfaceOd[$CellContext`n, $CellContext`d], 
+         $CellContext`roseSurfaceEv[$CellContext`n, $CellContext`d]], 
+$CellContext`roseSurfaceOd[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := Show[
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, 
+            Pi/4, 3 (Pi/2)}, PlotStyle -> {Red, 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 0, 
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]], 2}], 
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, -(
+             Pi/2), 3 (Pi/4)}, PlotStyle -> {Red, 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 1, 
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]], 2}], 
+         $CellContext`tocka[
+         0.04, 0.13], $CellContext`opt], $CellContext`roseSur[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := {((1/2) Cos[$CellContext`u]) (
+          Sin[($CellContext`n/$CellContext`d) $CellContext`u] + 
+          Sin[($CellContext`n/$CellContext`d) $CellContext`u] 
+           Sin[$CellContext`v]), ((1/2) Sin[$CellContext`u]) (
+          Sin[($CellContext`n/$CellContext`d) $CellContext`u] + 
+          Sin[($CellContext`n/$CellContext`d) $CellContext`u] 
+           Sin[$CellContext`v]), ((1/2) Cos[$CellContext`v]) 
+         Sin[($CellContext`n/$CellContext`d) $CellContext`u]}, 
+$CellContext`tocka[
+         Pattern[$CellContext`t, 
+          Blank[]], 
+         Pattern[$CellContext`s, 
+          Blank[]]] := 
+       ParametricPlot3D[{($CellContext`t Sin[$CellContext`v]) 
+          Cos[$CellContext`u], ($CellContext`t Sin[$CellContext`v]) 
+          Sin[$CellContext`u], $CellContext`t 
+          Cos[$CellContext`v]}, {$CellContext`u, 0, Pi}, {$CellContext`v, 0, 
+          2 Pi}, Mesh -> None, PlotStyle -> {
+           Hue[$CellContext`s], 
+           Specularity[White, 30]}], $CellContext`opt = {
+        PlotRange -> {{-1, 1}, {-1, 1}, {-0.5, 0.5}}, Lighting -> {{
+            GrayLevel[1], 
+            ImageScaled[{1, 1, 0.5}]}, {
+            GrayLevel[1], 
+            ImageScaled[{-1, -1, 0.5}]}}, Boxed -> False, Axes -> None, 
+         Background -> GrayLevel[0.7], ImageSize -> {550, 400}}, 
+       Attributes[PlotRange] = {ReadProtected}, $CellContext`roseSurfaceEv[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := Show[
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, 
+            Pi/4, 3 (Pi/2)}, PlotStyle -> {Red, 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 0, 2 Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 2}], 
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, -(
+             Pi/2), 3 (Pi/4)}, PlotStyle -> {Red, 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 1, 2 Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 2}], 
+         $CellContext`tocka[
+         0.04, 0.13], $CellContext`opt], $CellContext`roseSurface1[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := If[
+         And[
+          OddQ[
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]]], 
+          OddQ[
+           Denominator[
+            Rational[$CellContext`n, $CellContext`d]]]], 
+         $CellContext`roseSurfaceOd1[$CellContext`n, $CellContext`d], 
+         $CellContext`roseSurfaceEv1[$CellContext`n, $CellContext`d]], 
+$CellContext`roseSurfaceOd1[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := Show[
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, 
+            Pi/4, 3 (Pi/2)}, PlotStyle -> {
+             FaceForm[
+              Lighter[
+               Hue[$CellContext`i/Numerator[
+                 Rational[$CellContext`n, $CellContext`d]], 0.9, 0.9]], 
+              Darker[
+               Hue[$CellContext`i/Numerator[
+                 Rational[$CellContext`n, $CellContext`d]], 0.9, 0.9]]], 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 0, 
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]], 2}], 
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, -(
+             Pi/2), 3 (Pi/4)}, PlotStyle -> {
+             FaceForm[
+              Darker[
+               Hue[$CellContext`i/Numerator[
+                 Rational[$CellContext`n, $CellContext`d]], 0.9, 0.9]], 
+              Lighter[
+               Hue[$CellContext`i/Numerator[
+                 Rational[$CellContext`n, $CellContext`d]], 0.9, 0.9]]], 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 1, 
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]], 2}], 
+         $CellContext`tocka[
+         0.04, 0.13], $CellContext`opt], $CellContext`roseSurfaceEv1[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := Show[
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, 
+            Pi/4, 3 (Pi/2)}, PlotStyle -> {
+             FaceForm[
+              Lighter[
+               Hue[$CellContext`i/(Numerator[
+                  Rational[$CellContext`n, $CellContext`d]] 2), 0.9, 0.9]], 
+              Darker[
+               Hue[$CellContext`i/(Numerator[
+                  Rational[$CellContext`n, $CellContext`d]] 2), 0.9, 0.9]]], 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 0, 2 Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 2}], 
+         Table[
+          ParametricPlot3D[
+           $CellContext`roseSur[
+            Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 
+            Denominator[
+             
+             Rational[$CellContext`n, $CellContext`d]]], {$CellContext`u, 
+($CellContext`i Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]]), (($CellContext`i + 
+              1) Denominator[
+               Rational[$CellContext`n, $CellContext`d]]) (Pi/Numerator[
+              Rational[$CellContext`n, $CellContext`d]])}, {$CellContext`v, -(
+             Pi/2), 3 (Pi/4)}, PlotStyle -> {
+             FaceForm[
+              Darker[
+               Hue[$CellContext`i/(Numerator[
+                  Rational[$CellContext`n, $CellContext`d]] 2), 0.5, 0.9]], 
+              Lighter[
+               Hue[$CellContext`i/(Numerator[
+                  Rational[$CellContext`n, $CellContext`d]] 2), 0.5, 0.9]]], 
+             Specularity[White, 30]}, Mesh -> {0, 0}, BoundaryStyle -> 
+           Black], {$CellContext`i, 1, 2 Numerator[
+             Rational[$CellContext`n, $CellContext`d]], 2}], 
+         $CellContext`tocka[
+         0.04, 0.13], $CellContext`opt], $CellContext`roseSurface2[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := Show[
+         $CellContext`circles[$CellContext`n, $CellContext`d], 
+         $CellContext`rose1[$CellContext`n, $CellContext`d], 
+         $CellContext`tocka[
+         0.03, 0.13], $CellContext`plane, $CellContext`opt1], 
+$CellContext`circles[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := If[
+         And[
+          OddQ[
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]]], 
+          OddQ[
+           Denominator[
+            Rational[$CellContext`n, $CellContext`d]]]], 
+         Table[
+          ParametricPlot3D[
+           Evaluate[
+            $CellContext`roseSur[$CellContext`n, $CellContext`d]], 
+{$CellContext`v, 0, 2 Pi}, PlotStyle -> Darker[Blue]], {$CellContext`u, 0, 
+           Denominator[
+             Rational[$CellContext`n, $CellContext`d]] Pi, Denominator[
+             Rational[$CellContext`n, $CellContext`d]] (Pi/31)}], 
+         Table[
+          ParametricPlot3D[
+           Evaluate[
+            $CellContext`roseSur[$CellContext`n, $CellContext`d]], 
+{$CellContext`v, 0, 2 Pi}, PlotStyle -> Darker[Blue]], {$CellContext`u, 
+           0, (2 Denominator[
+              Rational[$CellContext`n, $CellContext`d]]) Pi, Denominator[
+             Rational[$CellContext`n, $CellContext`d]] (Pi/
+            23)}]], $CellContext`rose1[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := If[
+         And[
+          OddQ[
+           Numerator[
+            Rational[$CellContext`n, $CellContext`d]]], 
+          OddQ[
+           Denominator[
+            Rational[$CellContext`n, $CellContext`d]]]], 
+         ParametricPlot3D[
+          $CellContext`rose[$CellContext`n, $CellContext`d], {$CellContext`u, 
+           0, Denominator[
+             Rational[$CellContext`n, $CellContext`d]] Pi}, PlotStyle -> {
+            Hue[0.9, 0.8, 1], 
+            Thickness[0.003]}], 
+         ParametricPlot3D[
+          $CellContext`rose[$CellContext`n, $CellContext`d], {$CellContext`u, 
+           0, (2 Denominator[
+              Rational[$CellContext`n, $CellContext`d]]) Pi}, PlotStyle -> {
+            Hue[0.9, 0.8, 1], 
+            Thickness[0.003]}]], $CellContext`rose[
+         Pattern[$CellContext`n, 
+          Blank[]], 
+         Pattern[$CellContext`d, 
+          Blank[]]] := {
+        Cos[$CellContext`u] 
+         Sin[Rational[$CellContext`n, $CellContext`d] $CellContext`u], 
+         Sin[$CellContext`u] 
+         Sin[Rational[$CellContext`n, $CellContext`d] $CellContext`u], 
+         0}, $CellContext`plane = Graphics3D[
+         GraphicsComplex[CompressedData["
+1:eJyFmLGKE1EUhoOWlj7BgohvMbWFjY8g7FaGbbRWfAtbSytB2PbCxSe4bbBJ
+sc3iCnZW6yJzAvN999dACPPl5Mw5X04md+7Zq8uX5w92u93v++fD++fZ9xdf
+7+5+tnrdrY+LN18+Xu1vxD8/evx+f7gWv/309uLJ86P4+d88hxA/Au/i9Qjx
+S8gvvtYT4o/ia7/iqx/x9TjxVl7pmbw8k5dn8vI8jx+Bd3HWRc8hv3h5DvWL
+l+fgR7w8B97KH/shr2Py8kxenufxI/AuzvPTc8gvXp5D/eLlOfgRL8+Bt/JE
+z+T1efI6Ji/P8/gReBfneeg55Bcvz6F+8fIc/IiX58Bb+aBn8vJMXnnJ63ge
+PwLv4sxHzyG/eHkO9YuX5+BHvDwH3qpveibfzvMI8zzCPDN+BN7F+Tl6DvnF
+t/Os+sW38yw/4tt5Fm/V39xzD5578NyDZ8aPwLs43597Vn7xrWfVL771LD/i
+W8/i//1fp+d5/76ept//v+fVftOjPIf84uU51C9ensnLM3l5DryxXszziWOe
+TxzzfOKYZ8SPwLs43mf8EvKLY55ZvzjmmX7EMc/kjd8/rs/B8wieR/DM+BF4
+F6e/uWflF8f1OXhWv+K4PgfP4o2/J6w35Jkc6w15nsePwLs4PdFzyC+O9YY8
+h37Fsd6Q58BrvRrm+Rjm+Rjm+RjmmfEj8C5OH/Qc8otj/RzmWf2KY/0c5lm8
+8XqP+0F5Ji/P5LgflOc57+Lsm55DfnHcD8pz6Fcc94PyHHjj/yf2N+SZvDyT
+Y39Dnue8i7M/eg75xbG/Ic+hX3Hsb8hz4I3rEezXyTN5eSbHfp08z3kXZx/0
+HPKLY79OnkO/4tivk2fyb8/ePT1c/Wj1Sv/k6/ES4sWRX98vOfKLp/p5H4B4
+1ZP88Ly/Ply/3h9uW72CL4FXPPMs5FVfys/6Ky7VH84rP4jX957q53n/AFFq
+R+w=
+          "], {{{
+             EdgeForm[], 
+             GrayLevel[0.5], 
+             Opacity[0.9], 
+             GraphicsGroup[{
+               Polygon[CompressedData["
+1:eJwBCQX2+iFib1JiAgAAAKgBAAADAAAA4gIRFQUGEgIDEwMEFgYHFwcIGgoL
+HAwNGAgJGQkKFAQFKhobGwsMKRkaIxMUIBARIRESJBQVJRUWKBgZ7+XkJhYX
+JxcYHQ0OKxscLBwdPy8wRzc4MSEiLR0eMiIjNCQlNycoMyMkNSUmNiYnLx8g
+MCAhOCgpOSkqQDAxPCwtPi4vQTEyIhITQjIzRDQ1OiorOyssQzM0RTU2gHBx
+RjY3f29wTj4/Sjo7Szs8Tz9AUEBBU0NEVUVGUUFCUkJDTT0+Y1NUVERFYlJT
+XExNWEhJWUlKXU1OXk5PYVFSV0dIX09QYFBRVkZHZFRVZVVWd2doSTk6aVla
+ZlZXa1tcbV1ecGBhbFxdbl5fb19gZ1dYaFhZcWFicmJjeGhpdWVmdmZnempr
+SDg5e2tsfW1uc2NkdGRlfGxtfm5vWkpLgXFyzb2+hnZ3g3N0hHR1nIyNh3d4
+inp7i3t8jHx9jX1+hXV2iXl6jn5/kICBlYWGkoKDk4OEloaHmIiJm4uMkYGC
+mYmKmoqLj3+A8PjnnY2On4+Qo5OUoJCRoZGSno6PpJSVp5eYqJiZqZmaqpqb
+opKTq5ucrJydrZ2er5+gsKChsaGisqKjlISFs6OkuKiprp6ftqant6eotKSl
+gnJzuamqu6uswLCxva2uvq6vwbGywrKzxra3yLi5w7O0xbW2v6+w1sbHx7e4
+1cXGzr6/y7u8zLy9z7/A0MDB5sXUyrq70cHC0sLDybm618fI2MjJCBgXvKyt
+3MzN2cnK3c3O38/Q4+IQ3s7P4NDR7ejS2srL28vMAhIRAxMSCRkYBhYVBxcW
+ChoZuqqrCxsaDR0cBBQTBRUUDBwb5B0OECAfESEgEiIhFCQjFSUkFiYlFycm
+GCgnGSkoGiopGysqHCwrHS0sHy8uIDAvITEwIjIxIzMyJDQzJTU0JjY1Jzc2
+KDg3KTk4Kjo5Kzs6LDw7Lj49Lz8+M0NCMEA/MUFASVlYNERDNkZFN0dGOEhH
+OUlIMkJBOkpJO0tKPU1MP09OQFBPQVFQQlJRSFhXQ1NSR1dWPk5NRVVURlZV
+RFRTNUVESlpZbn59TV1cTl5dT19eUGBfUWFgUmJhU2NiVGRjVWVkVmZlV2dm
+WGhnWWloW2tqXGxrXW1sXm5tX29uYHBvYXFwYnJxY3NyZHRzZXV0ZnZ1Z3d2
+bHx7aHh3anp5TFxbbX18b39+cIB/cYGAcoKBa3t6c4OCdISDdYWEd4eGeYmI
+eoqJe4uKgZGQfIyLgJCPdoaFfo6Nf4+OfY2MEyMigpKRhJSTiZmYhZWUhpaV
+ipqZi5uajp6dkKCfjJybjZ2ciJiXnq6tj5+ena2sl6emk6OilKSjmKinmamo
+nKyrkqKhmqqpm6uqkaGgn6+uoLCvssLBu8vKpLSzobGwpra1qLi3q7u6p7e2
+qbm4qrq5orKxo7OyrLy7rb28s8PCsMC/scHAtcXElaWktsbFuMjHrr69r7++
+t8fGucnIusrJvMzLg5OSwdHQvs7Nv8/OwtLR8Ofmx9fWydnYxdXUxtbVwNDP
+yNjXytrZ6+QOzNzbzd3czt7dz9/eHeQe0ODf8u7jy9va7uriEOIR6ODRpZWW
+5OUe+fHhvc3M8eno7ObU6Ong8+/r9u4B4uoC9PDs9fHt5ufE0ujR4+7i9+8P
+7vIB7PDm7fHo7/MPxebE8PTT7vbq6+/k+PDT8fXh7/fl8fnpl2heKQ==
+                
+                "]]}]}, {}, {}, {}, {}}, {{
+             GrayLevel[0], 
+             
+             Line[{246, 1, 242, 227, 16, 31, 46, 61, 76, 91, 106, 121, 136, 
+              151, 166, 181, 196, 231, 248, 211, 244, 236, 212, 213, 214, 215,
+               216, 217, 218, 219, 220, 221, 222, 223, 224, 233, 249, 225, 
+              245, 237, 210, 195, 180, 165, 150, 135, 120, 105, 90, 75, 60, 
+              45, 30, 229, 247, 15, 243, 235, 14, 13, 12, 11, 10, 9, 8, 7, 6, 
+              5, 4, 3, 2, 234, 246}]}}}, VertexNormals -> CompressedData["
+1:eJztyLENABAUQMEfJjGJHYwgUVtdq6MXG9xLXnOlzzZSROx7jl+rcs4555xz
+zjnnnHPOOef89QMOQClu
+           "]], {
+         Axes -> True, 
+          PlotRange -> {{-0.9999998571428571, 
+           0.9999998571428571}, {-0.9999998571428571, 
+           0.9999998571428571}, {-1., 1.}}, PlotRangePadding -> {
+            Scaled[0.02], 
+            Scaled[0.02], 
+            Scaled[0.02]}}], $CellContext`opt1 = {
+        Lighting -> "Neutral", PlotRange -> {{-1, 1}, {-1, 1}, {-0.5, 0.5}}, 
+         ImageSize -> {550, 400}, Background -> GrayLevel[0.7]}}; 
+     Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->178071696]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "DetailsSection"],
+
+Cell[TextData[{
+ "This Demonstration shows the parts of special rose surfaces ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"SR", 
+    RowBox[{"(", 
+     RowBox[{"n", ",", "d"}], ")"}]}], TraditionalForm]], "InlineMath"],
+ ", where ",
+ Cell[BoxData[
+  FormBox[
+   FractionBox["n", "d"], TraditionalForm]], "InlineMath"],
+ " is the simplest form of the rational number that you choose using the 
+setter. For every choice of ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"n", " "}], TraditionalForm]], "InlineMath"],
+ " and ",
+ Cell[BoxData[
+  FormBox["d", TraditionalForm]], "InlineMath"],
+ " there are three possibilities for surface presentation: red colored 
+surface (Snapshot 1), petals of surface colored by different colors (Snapshot 
+2), and the illustration of surface construction as the system of circles 
+(Snapshot 3)."
+}], "DetailNotes",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.4763781092861147`*^9, 3.476378109467546*^9}, {
+   3.47653587121875*^9, 3.476535906265625*^9}, {3.47653597878125*^9, 
+   3.476536045140625*^9}, {3.476536106625*^9, 3.4765361150625*^9}, {
+   3.47653617096875*^9, 3.476536179265625*^9}, {3.476536269796875*^9, 
+   3.476536312109375*^9}, {3.47653638375*^9, 3.4765364064375*^9}, {
+   3.4765365075625*^9, 3.47653659390625*^9}, {3.4765366771875*^9, 
+   3.4765367704375*^9}, {3.4765368014375*^9, 3.476536811578125*^9}, {
+   3.476537153875*^9, 3.476537153875*^9}, {3.47653733484375*^9, 
+   3.4765373421875*^9}, {3.476538785203125*^9, 3.47653880321875*^9}, {
+   3.47654082646875*^9, 3.47654088475*^9}, {3.47654140984375*^9, 
+   3.47654140984375*^9}, {3.4766363966902237`*^9, 3.476636419166123*^9}, 
+   3.4766365280373745`*^9, {3.476710580155485*^9, 3.4767106052635746`*^9}, {
+   3.47679179813126*^9, 3.476791798339917*^9}},
+ CellID->1866425969],
+
+Cell[TextData[{
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"SR", 
+    RowBox[{"(", 
+     RowBox[{"n", ",", "d"}], ")"}]}], TraditionalForm]], "InlineMath"],
+ " is an algebraic surface with the following properties:"
+}], "DetailNotes",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.476537170671875*^9, 3.47653719115625*^9}, {
+   3.476537372265625*^9, 3.476537394625*^9}, {3.476537461765625*^9, 
+   3.47653746609375*^9}, {3.476538151890625*^9, 3.476538151890625*^9}, 
+   3.4766365350920796`*^9},
+ CellID->26713454],
+
+Cell[TextData[{
+ "\[Bullet] If ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"n", " ", "d"}], TraditionalForm]], "InlineMath"],
+ " is odd and ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"n", ">", "d"}], TraditionalForm]], "InlineMath"],
+ ", the order of ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"SR", 
+    RowBox[{"(", 
+     RowBox[{"n", ",", "d"}], ")"}]}], TraditionalForm]], "InlineMath"],
+ " is ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"n", "+", "d"}], TraditionalForm]], "InlineMath"],
+ ", ",
+ Cell[BoxData[
+  FormBox[
+   StyleBox["O",
+    FontSlant->"Plain"], TraditionalForm]], "InlineMath",
+  FormatType->"TraditionalForm"],
+ " is an ",
+ Cell[BoxData[
+  FormBox["n", TraditionalForm]], "InlineMath"],
+ "-fold point, ",
+ Cell[BoxData[
+  FormBox["z", TraditionalForm]], "InlineMath"],
+ " is an ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"(", 
+    RowBox[{"n", "-", "d"}], ")"}], TraditionalForm]], "InlineMath"],
+ "-fold line, and there are ",
+ Cell[BoxData[
+  FormBox["n", TraditionalForm]], "InlineMath"],
+ StyleBox[" ",
+  FontSlant->"Italic"],
+ "petals."
+}], "DetailNotes",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.47653815246875*^9, 3.4765381545625*^9}, {
+   3.476538192984375*^9, 3.476538199734375*^9}, {3.476538285453125*^9, 
+   3.476538297578125*^9}, {3.476538409328125*^9, 3.47653847071875*^9}, {
+   3.47653884940625*^9, 3.476538883734375*^9}, 3.476539152546875*^9, 
+   3.47654091290625*^9, {3.476541301125*^9, 3.47654131803125*^9}, {
+   3.476636538179388*^9, 3.4766366406406336`*^9}, {3.476710616856731*^9, 
+   3.476710620934647*^9}, {3.476710716695369*^9, 3.476710746396973*^9}, {
+   3.476711774852852*^9, 3.476711778852852*^9}, 3.476792080145101*^9},
+ CellID->403148085],
+
+Cell[TextData[{
+ "\[Bullet] If ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"n", " ", "d"}], TraditionalForm]], "InlineMath"],
+ " is even and ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"n", ">", "d"}], TraditionalForm]], "InlineMath"],
+ ", the order of ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"SR", 
+    RowBox[{"(", 
+     RowBox[{"n", ",", "d"}], ")"}]}], TraditionalForm]], "InlineMath"],
+ " is ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"2", 
+    RowBox[{"(", 
+     RowBox[{"n", "+", "d"}], ")"}]}], TraditionalForm]], "InlineMath"],
+ ", ",
+ Cell[BoxData[
+  FormBox[
+   StyleBox["O",
+    FontSlant->"Plain"], TraditionalForm]], "InlineMath",
+  FormatType->"TraditionalForm"],
+ " is ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"2", "n"}], TraditionalForm]], "InlineMath"],
+ "-fold point, ",
+ Cell[BoxData[
+  FormBox["z", TraditionalForm]], "InlineMath"],
+ " is a ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"2", 
+    RowBox[{"(", 
+     RowBox[{"n", "-", "d"}], ")"}]}], TraditionalForm]], "InlineMath"],
+ "-fold line, and and there are ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"2", "n"}], TraditionalForm]], "InlineMath"],
+ " petals."
+}], "DetailNotes",
+ CellChangeTimes->{
+  3.35696210375764*^9, 3.47653829840625*^9, 3.47653848740625*^9, {
+   3.47653894971875*^9, 3.476538952671875*^9}, {3.476539158375*^9, 
+   3.476539159078125*^9}, {3.4765413390625*^9, 3.476541342640625*^9}, {
+   3.476636540776648*^9, 3.476636640681638*^9}, 3.4767106310435047`*^9, {
+   3.4767107500530357`*^9, 3.476710808003194*^9}, {3.476711784118477*^9, 
+   3.476711786055977*^9}, 3.476792088915753*^9},
+ CellID->91775397],
+
+Cell[TextData[{
+ "\[Bullet] If ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"n", " ", "d"}], TraditionalForm]], "InlineMath"],
+ " is odd and ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"n", "<", "d"}], TraditionalForm]], "InlineMath"],
+ ", the order of ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"SR", 
+    RowBox[{"(", 
+     RowBox[{"n", ",", "d"}], ")"}]}], TraditionalForm]], "InlineMath"],
+ " is ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"2", "d"}], TraditionalForm]], "InlineMath"],
+ ", ",
+ Cell[BoxData[
+  FormBox[
+   StyleBox["O",
+    FontSlant->"Plain"], TraditionalForm]], "InlineMath",
+  FormatType->"TraditionalForm"],
+ " is a ",
+ Cell[BoxData[
+  FormBox["d", TraditionalForm]], "InlineMath"],
+ "-fold point, and there are ",
+ Cell[BoxData[
+  FormBox["n", TraditionalForm]], "InlineMath"],
+ StyleBox[" ",
+  FontSlant->"Italic"],
+ "petals."
+}], "DetailNotes",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.47653815565625*^9, 3.476538179421875*^9}, {
+   3.47653821003125*^9, 3.47653821675*^9}, {3.47653826215625*^9, 
+   3.476538282875*^9}, {3.47653833175*^9, 3.47653836659375*^9}, 
+   3.47653849015625*^9, {3.47653900534375*^9, 3.47653900684375*^9}, {
+   3.47653916478125*^9, 3.47653918165625*^9}, 3.47654091953125*^9, 
+   3.476541352546875*^9, {3.4766365435599265`*^9, 3.4766366406946387`*^9}, 
+   3.476710633949606*^9, {3.476710802628469*^9, 3.4767108231586676`*^9}, {
+   3.476711789305977*^9, 3.476711790930977*^9}, 3.47679209605814*^9, {
+   3.4767921745550127`*^9, 3.4767921746663733`*^9}},
+ CellID->191278178],
+
+Cell[TextData[{
+ "\[Bullet] If ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"n", " ", "d"}], TraditionalForm]], "InlineMath"],
+ " is even and ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"n", "<", "d"}], TraditionalForm]], "InlineMath"],
+ ", the order of ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"SR", 
+    RowBox[{"(", 
+     RowBox[{"n", ",", "d"}], ")"}]}], TraditionalForm]], "InlineMath"],
+ " is ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"4", "d"}], TraditionalForm]], "InlineMath"],
+ ", ",
+ Cell[BoxData[
+  FormBox[
+   StyleBox["O",
+    FontSlant->"Plain"], TraditionalForm]], "InlineMath",
+  FormatType->"TraditionalForm"],
+ " is a ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"2", "d"}], TraditionalForm]], "InlineMath"],
+ "-fold point, and there are ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"2", "n"}], TraditionalForm]], "InlineMath"],
+ StyleBox[" ",
+  FontSlant->"Italic"],
+ "petals."
+}], "DetailNotes",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.476539182578125*^9, 3.476539200203125*^9}, {
+   3.476541361296875*^9, 3.476541365*^9}, {3.47654141346875*^9, 
+   3.47654141346875*^9}, {3.476636546604231*^9, 3.4766366405806274`*^9}, 
+   3.4767106369494524`*^9, {3.4767108270803423`*^9, 3.476710847610541*^9}, {
+   3.476711793430977*^9, 3.476711795305977*^9}, 3.476792100362668*^9, {
+   3.476792180850216*^9, 3.476792181034136*^9}},
+ CellID->149348334],
+
+Cell[TextData[{
+ "Based on work by the author in \"",
+ ButtonBox["Rose Surfaces and Their Visualizations",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://www.grad.hr/sgorjanc/rose_surfaces.pdf"], None},
+  ButtonNote->"http://www.grad.hr/sgorjanc/rose_surfaces.pdf"],
+ ",\" submitted to ",
+ StyleBox["J. Geom. Graph",
+  FontSlant->"Italic"],
+ "."
+}], "DetailNotes",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.47653739853125*^9, 3.47653741928125*^9}, {
+   3.476537471515625*^9, 3.476537477625*^9}, {3.476537511828125*^9, 
+   3.47653752934375*^9}, {3.476537792515625*^9, 3.476538028875*^9}, {
+   3.476538084796875*^9, 3.476538109359375*^9}, 3.47653814953125*^9, {
+   3.476539238875*^9, 3.476539243265625*^9}, {3.476539440546875*^9, 
+   3.4765394683125*^9}, {3.476539520625*^9, 3.476539528515625*^9}, {
+   3.476539582265625*^9, 3.47653962709375*^9}, {3.476539895890625*^9, 
+   3.47653990078125*^9}, {3.476540058625*^9, 3.476540078390625*^9}, {
+   3.476540115171875*^9, 3.47654012459375*^9}, {3.47654141646875*^9, 
+   3.47654141646875*^9}, {3.4765472931060743`*^9, 3.476547307095963*^9}, {
+   3.476792489256096*^9, 3.476792494459598*^9}, {3.4767928653100777`*^9, 
+   3.4767928808497477`*^9}},
+ CellID->36322599],
+
+Cell["Reference:", "DetailNotes",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.4765399066875*^9, 3.476539915125*^9}, {
+   3.476540172171875*^9, 3.47654023096875*^9}, {3.476541401546875*^9, 
+   3.47654140184375*^9}},
+ CellID->963382595],
+
+Cell[TextData[{
+ "G. Loria, ",
+ StyleBox["Spezielle Algebraische und Transzendente Ebene Kurven",
+  FontSlant->"Italic"],
+ ", Leipzig-Berlin: B. G. Teubner, 1910."
+}], "DetailNotes",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.4765399066875*^9, 3.476539915125*^9}, {
+   3.476540172171875*^9, 3.47654023096875*^9}, {3.476541401546875*^9, 
+   3.47654140184375*^9}, {3.4767106567921863`*^9, 3.476710707914569*^9}},
+ CellID->480122719]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ControlSuggestionsSection"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Resize Images"]}],
+  "\"Click inside an image to reveal its orange resize frame.\\nDrag any of 
+the orange resize handles to resize the image.\"",
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.35696210375764*^9, 3.476636383819709*^9},
+ FontFamily->"Verdana",
+ CellTags->"ResizeImages"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Rotate and Zoom in 3D"]}],
+  RowBox[{
+   "\"Drag a 3D graphic to rotate it. Starting the drag near the center 
+tumbles\\nthe graphic; starting near a corner turns it parallel to the plane 
+of the screen.\\nHold down \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" (or \"", 
+    FrameBox[
+    "Cmd", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" on Mac) and drag up and down to zoom.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.35696210375764*^9, 3.476636384234726*^9},
+ FontFamily->"Verdana",
+ CellTags->"RotateAndZoomIn3D"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Drag Locators"]}],
+  RowBox[{"\"Drag any locator (\"", 
+    GraphicsBox[
+     LocatorBox[
+      Scaled[{0.5, 0.5}]], ImageSize -> 20], 
+    "\", etc.) to move it around.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"DragLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Create and Delete Locators"]}],
+  RowBox[{"\"Insert a new locator in the graphic by holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key\\nand clicking where you want it to be. Delete a locator by 
+clicking it\\nwhile holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" key.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"CreateAndDeleteLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Slider Zoom"]}],
+  RowBox[{"\"Hold down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key while moving a slider to make fine adjustments in the slider 
+value.\\nHold \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" and/or \"", 
+    FrameBox[
+    "Shift", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" at the same time as \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" to make ever finer adjustments.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"SliderZoom"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Gamepad Controls"]}],
+  "\"Control this Demonstration with a gamepad or other\\nhuman interface 
+device connected to your computer.\"",
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.35696210375764*^9, 3.3895522232313623`*^9},
+ FontFamily->"Verdana",
+ CellTags->"GamepadControls"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Automatic Animation"]}],
+  RowBox[{"\"Animate a slider in this Demonstration by clicking the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJzzTSzJSM1NLMlMTlRwL0osyMhMLlZwyy8CCjEzMjAwcIKwAgOI/R/IhBKc\n
+/4EAyGAG0f+nTZsGwgysIJIRKsWKLAXGIHFmEpUgLADxWUAkI24jZs+eTaEt\n
+IG+wQKRmzJgBlYf5lhEA30OqWA=="], "Graphics", ImageSize -> {9, 9}, ImageMargins -> 
+      0, CellBaseline -> Baseline], BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"button\\nnext to the slider, and then clicking the play button that 
+appears.\\nAnimate all controls by selecting \"", 
+    StyleBox["Autorun", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0, CellBaseline -> Baseline], 
+     BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"AutomaticAnimation"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Bookmark Animation"]}],
+  RowBox[{
+   "\"See a prepared animation of this Demonstration by selecting\\n\"", 
+    StyleBox["Animate Bookmarks", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0, CellBaseline -> Baseline], 
+     BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+
+Cell["", "SearchTermsSection"],
+
+Cell[CellGroupData[{
+
+Cell["", "RelatedLinksSection"],
+
+Cell[TextData[ButtonBox["Rose",
+ BaseStyle->"Hyperlink",
+ ButtonData->{
+   URL["http://mathworld.wolfram.com/Rose.html"], None},
+ ButtonNote->"http://mathworld.wolfram.com/Rose.html"]], "RelatedLinks",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.476540359390625*^9, 3.476540360421875*^9}, {
+   3.4765404391875*^9, 3.47654045440625*^9}, {3.47654070553125*^9, 
+   3.47654070553125*^9}, {3.476540738109375*^9, 3.476540738109375*^9}, 
+   3.4766363880598783`*^9},
+ CellID->137771779]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "AuthorSection"],
+
+Cell[TextData[{
+ "Contributed by: ",
+ ButtonBox["Sonja Gorjanc",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://demonstrations.wolfram.com/author.html?author=Sonja+Gorjanc"],
+     None},
+  ButtonNote->
+   "http://demonstrations.wolfram.com/author.html?author=Sonja+Gorjanc"],
+ " (University of Zagreb)"
+}], "Author",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.476378135246211*^9, 3.476378139221182*^9}, {
+   3.476380562464521*^9, 3.47638058290191*^9}, {3.476705849848403*^9, 
+   3.4767058498494034`*^9}}]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{1388, 856},
+WindowMargins->{{1, Automatic}, {Automatic, 1}},
+FrontEndVersion->"7.0 for Mac OS X x86 (32-bit) (September 30, 2009)",
+StyleDefinitions->FrontEnd`FileName[{"Wolfram"}, "Demonstration.nb", 
+  CharacterEncoding -> "UTF-8"]
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{
+ "AutomaticAnimation"->{
+  Cell[170092, 3990, 1464, 31, 29, "ControlSuggestions",
+   CellTags->"AutomaticAnimation"]},
+ "BookmarkAnimation"->{
+  Cell[171559, 4023, 908, 21, 29, "ControlSuggestions",
+   CellTags->"BookmarkAnimation"]},
+ "CreateAndDeleteLocators"->{
+  Cell[168233, 3939, 637, 15, 29, "ControlSuggestions",
+   CellTags->"CreateAndDeleteLocators"]},
+ "DragLocators"->{
+  Cell[167890, 3926, 340, 11, 29, "ControlSuggestions",
+   CellTags->"DragLocators"]},
+ "GamepadControls"->{
+  Cell[169720, 3979, 369, 9, 29, "ControlSuggestions",
+   CellTags->"GamepadControls"]},
+ "ResizeImages"->{
+  Cell[166770, 3896, 374, 9, 29, "ControlSuggestions",
+   CellTags->"ResizeImages"]},
+ "RotateAndZoomIn3D"->{
+  Cell[167147, 3907, 740, 17, 29, "ControlSuggestions",
+   CellTags->"RotateAndZoomIn3D"]},
+ "SliderZoom"->{
+  Cell[168873, 3956, 844, 21, 29, "ControlSuggestions",
+   CellTags->"SliderZoom"]}
+ }
+*)
+(*CellTagsIndex
+CellTagsIndex->{
+ {"AutomaticAnimation", 174033, 4099},
+ {"BookmarkAnimation", 174151, 4102},
+ {"CreateAndDeleteLocators", 174273, 4105},
+ {"DragLocators", 174390, 4108},
+ {"GamepadControls", 174499, 4111},
+ {"ResizeImages", 174607, 4114},
+ {"RotateAndZoomIn3D", 174717, 4117},
+ {"SliderZoom", 174826, 4120}
+ }
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[567, 22, 184, 3, 74, "DemoTitle"],
+Cell[CellGroupData[{
+Cell[776, 29, 33, 0, 266, "InitializationSection"],
+Cell[812, 31, 716, 23, 27, "Input",
+ InitializationCell->True,
+ CellID->923247587],
+Cell[1531, 56, 1671, 49, 48, "Input",
+ InitializationCell->True,
+ CellID->527440496],
+Cell[3205, 107, 2433, 60, 88, "Input",
+ InitializationCell->True,
+ CellID->1452845134],
+Cell[5641, 169, 3739, 85, 128, "Input",
+ InitializationCell->True,
+ CellID->1079100748],
+Cell[9383, 256, 1289, 35, 48, "Input",
+ InitializationCell->True,
+ CellID->1805270085],
+Cell[10675, 293, 851, 25, 48, "Input",
+ InitializationCell->True,
+ CellID->946872721],
+Cell[11529, 320, 1485, 44, 48, "Input",
+ InitializationCell->True,
+ CellID->576413031],
+Cell[13017, 366, 921, 26, 27, "Input",
+ InitializationCell->True,
+ CellID->1235997577],
+Cell[13941, 394, 6881, 149, 228, "Input",
+ InitializationCell->True,
+ CellID->2027405103],
+Cell[20825, 545, 6523, 145, 228, "Input",
+ InitializationCell->True,
+ CellID->474539172],
+Cell[27351, 692, 7566, 173, 328, "Input",
+ InitializationCell->True,
+ CellID->13251425],
+Cell[34920, 867, 7839, 180, 328, "Input",
+ InitializationCell->True,
+ CellID->1525884334],
+Cell[42762, 1049, 853, 24, 48, "Input",
+ InitializationCell->True,
+ CellID->1973082493],
+Cell[43618, 1075, 881, 24, 48, "Input",
+ InitializationCell->True,
+ CellID->288289064],
+Cell[44502, 1101, 514, 15, 27, "Input",
+ InitializationCell->True,
+ CellID->801959208],
+Cell[45019, 1118, 379, 10, 27, "Input",
+ InitializationCell->True,
+ CellID->921040284]
+}, Closed]],
+Cell[CellGroupData[{
+Cell[45435, 1133, 29, 0, 188, "ManipulateSection"],
+Cell[CellGroupData[{
+Cell[45489, 1137, 2647, 50, 84, "Input",
+ CellID->861925612],
+Cell[48139, 1189, 20866, 452, 552, "Output",
+ CellID->72893082]
+}, {2}]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[69051, 1647, 36, 0, 166, "ManipulateCaptionSection"],
+Cell[69090, 1649, 1867, 50, 43, "ManipulateCaption",
+ CellID->213879812],
+Cell[70960, 1701, 1762, 54, 24, "ManipulateCaption",
+ CellID->1314954255]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[72759, 1760, 28, 0, 168, "ThumbnailSection"],
+Cell[72790, 1762, 20867, 452, 552, "Output",
+ CellID->271260222]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[93694, 2219, 28, 0, 138, "SnapshotsSection"],
+Cell[93725, 2221, 20867, 452, 552, "Output",
+ CellID->534684329],
+Cell[114595, 2675, 20867, 452, 552, "Output",
+ CellID->265519356],
+Cell[135465, 3129, 20867, 452, 552, "Output",
+ CellID->178071696]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[156369, 3586, 26, 0, 332, "DetailsSection"],
+Cell[156398, 3588, 1770, 38, 43, "DetailNotes",
+ CellID->1866425969],
+Cell[158171, 3628, 506, 13, 22, "DetailNotes",
+ CellID->26713454],
+Cell[158680, 3643, 1677, 52, 22, "DetailNotes",
+ CellID->403148085],
+Cell[160360, 3697, 1578, 53, 22, "DetailNotes",
+ CellID->91775397],
+Cell[161941, 3752, 1509, 45, 22, "DetailNotes",
+ CellID->191278178],
+Cell[163453, 3799, 1342, 44, 22, "DetailNotes",
+ CellID->149348334],
+Cell[164798, 3845, 1220, 25, 21, "DetailNotes",
+ CellID->36322599],
+Cell[166021, 3872, 236, 5, 21, "DetailNotes",
+ CellID->963382595],
+Cell[166260, 3879, 433, 10, 21, "DetailNotes",
+ CellID->480122719]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[166730, 3894, 37, 0, 120, "ControlSuggestionsSection"],
+Cell[166770, 3896, 374, 9, 29, "ControlSuggestions",
+ CellTags->"ResizeImages"],
+Cell[167147, 3907, 740, 17, 29, "ControlSuggestions",
+ CellTags->"RotateAndZoomIn3D"],
+Cell[167890, 3926, 340, 11, 29, "ControlSuggestions",
+ CellTags->"DragLocators"],
+Cell[168233, 3939, 637, 15, 29, "ControlSuggestions",
+ CellTags->"CreateAndDeleteLocators"],
+Cell[168873, 3956, 844, 21, 29, "ControlSuggestions",
+ CellTags->"SliderZoom"],
+Cell[169720, 3979, 369, 9, 29, "ControlSuggestions",
+ CellTags->"GamepadControls"],
+Cell[170092, 3990, 1464, 31, 29, "ControlSuggestions",
+ CellTags->"AutomaticAnimation"],
+Cell[171559, 4023, 908, 21, 29, "ControlSuggestions",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+Cell[172482, 4047, 30, 0, 152, "SearchTermsSection"],
+Cell[CellGroupData[{
+Cell[172537, 4051, 31, 0, 126, "RelatedLinksSection"],
+Cell[172571, 4053, 480, 10, 21, "RelatedLinks",
+ CellID->137771779]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[173088, 4068, 25, 0, 136, "AuthorSection"],
+Cell[173116, 4070, 518, 14, 21, "Author"]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)

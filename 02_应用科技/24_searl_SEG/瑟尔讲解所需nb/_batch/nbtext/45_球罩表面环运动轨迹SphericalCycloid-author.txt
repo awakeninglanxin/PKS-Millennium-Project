@@ -1,0 +1,2253 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='WolframCDFPlayer 10.3' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       163,          7]
+NotebookDataLength[     93796,       2228]
+NotebookOptionsPosition[     88771,       2073]
+NotebookOutlinePosition[     90379,       2124]
+CellTagsIndexPosition[     90051,       2112]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["Spherical Cycloid", "DemoTitle",
+ CellChangeTimes->{{3.685101571847005*^9, 3.685101599128682*^9}, 
+   3.685160599803939*^9}],
+
+Cell[CellGroupData[{
+
+Cell["", "InitializationSection"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{"Circle", " ", "with", " ", "radius", " ", "b"}], ",", " ", 
+    RowBox[{
+    "rolling", " ", "over", " ", "an", " ", "angular", " ", "distance", " ", 
+     "\[Phi]", " ", "along", " ", "the", " ", "border", " ", "of", " ", "a", 
+     " ", "circle", " ", "with", " ", "radius", " ", "a", " ", "centered", 
+     " ", "at", " ", "the", " ", 
+     RowBox[{"origin", ".", " ", "\[Omega]"}], " ", "is", " ", "the", " ", 
+     "angle", " ", "between", " ", "the", " ", "plane", " ", "of", " ", "the",
+      " ", "rolling", " ", "circle", " ", "and", " ", "the", " ", 
+     RowBox[{"horizontal", "."}]}]}], "*)"}], "
+", 
+  RowBox[{
+   RowBox[{"circle", "[", 
+    RowBox[{"a_", ",", "b_", ",", "\[Omega]_", ",", "\[Phi]_", ",", 
+     RowBox[{"n_:", "24"}]}], "]"}], ":=", 
+   RowBox[{
+    RowBox[{
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"Cos", "[", "\[Phi]", "]"}], ",", 
+          RowBox[{"-", 
+           RowBox[{"Sin", "[", "\[Phi]", "]"}]}], ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"Sin", "[", "\[Phi]", "]"}], ",", 
+          RowBox[{"Cos", "[", "\[Phi]", "]"}], ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "1"}], "}"}]}], "}"}], ".", 
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"Sin", "[", "\[Omega]", "]"}], ",", "0", ",", 
+             RowBox[{"-", 
+              RowBox[{"Cos", "[", "\[Omega]", "]"}]}]}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"0", ",", "1", ",", "0"}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"Cos", "[", "\[Omega]", "]"}], ",", "0", ",", 
+             RowBox[{"Sin", "[", "\[Omega]", "]"}]}], "}"}]}], "}"}], ".", 
+         "#"}], "+", 
+        RowBox[{"{", 
+         RowBox[{"a", ",", "0", ",", "0"}], "}"}]}], ")"}]}], "&"}], "/@", 
+    RowBox[{"Table", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"0", ",", 
+        RowBox[{"b", " ", 
+         RowBox[{"Cos", "[", 
+          FractionBox[
+           RowBox[{"a", " ", "t"}], "b"], "]"}]}], ",", 
+        RowBox[{"b", "-", 
+         RowBox[{"b", " ", 
+          RowBox[{"Sin", "[", 
+           FractionBox[
+            RowBox[{"a", " ", "t"}], "b"], "]"}]}]}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"t", ",", "0", ",", 
+        RowBox[{"2", "\[Pi]"}], ",", 
+        RowBox[{"\[Pi]", "/", "n"}]}], "}"}]}], "]"}]}]}]}]], "Input",
+ InitializationCell->True,
+ CellChangeTimes->{{3.6851018198864*^9, 3.685101826598805*^9}, {
+  3.6851018999296207`*^9, 3.685102122785325*^9}, {3.685417615483604*^9, 
+  3.6854176348219347`*^9}, {3.6854176912122602`*^9, 3.685417728455402*^9}, {
+  3.6859837538339853`*^9, 3.6859837729144297`*^9}},
+ CellID->1220018900],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", 
+   RowBox[{
+   "Trace", " ", "generated", " ", "by", " ", "a", " ", "point", " ", "on", 
+    " ", "the", " ", "edge", " ", "of", " ", "a", " ", "rolling", " ", 
+    "circle", " ", "with", " ", "radius", " ", "b", " ", "along", " ", "a", 
+    " ", "horizontal", " ", "circle", " ", "with", " ", "radius", " ", 
+    RowBox[{"a", ".", " ", "\[Omega]"}], " ", "is", " ", "the", " ", "angle", 
+    " ", "between", " ", "the", " ", "plane", " ", "of", " ", "the", " ", 
+    "rolling", " ", "circle", " ", "and", " ", "the", " ", 
+    RowBox[{"horizontal", "."}]}], "*)"}], "
+", 
+  RowBox[{
+   RowBox[{"sphericalCycloid", "[", 
+    RowBox[{"a_", ",", "b_", ",", "\[Omega]_", ",", "t_"}], "]"}], ":=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{
+      RowBox[{
+       RowBox[{"-", "b"}], " ", 
+       RowBox[{"Cos", "[", 
+        FractionBox[
+         RowBox[{"a", " ", "t"}], "b"], "]"}], " ", 
+       RowBox[{"Sin", "[", "t", "]"}]}], "+", 
+      RowBox[{
+       RowBox[{"Cos", "[", "t", "]"}], " ", 
+       RowBox[{"(", 
+        RowBox[{"a", "-", 
+         RowBox[{
+          RowBox[{"Cos", "[", "\[Omega]", "]"}], " ", 
+          RowBox[{"(", 
+           RowBox[{"b", "-", 
+            RowBox[{"b", " ", 
+             RowBox[{"Sin", "[", 
+              FractionBox[
+               RowBox[{"a", " ", "t"}], "b"], "]"}]}]}], ")"}]}]}], ")"}]}]}],
+      ",", 
+     RowBox[{
+      RowBox[{"b", " ", 
+       RowBox[{"Cos", "[", "t", "]"}], " ", 
+       RowBox[{"Cos", "[", 
+        FractionBox[
+         RowBox[{"a", " ", "t"}], "b"], "]"}]}], "+", 
+      RowBox[{
+       RowBox[{"Sin", "[", "t", "]"}], " ", 
+       RowBox[{"(", 
+        RowBox[{"a", "-", 
+         RowBox[{
+          RowBox[{"Cos", "[", "\[Omega]", "]"}], " ", 
+          RowBox[{"(", 
+           RowBox[{"b", "-", 
+            RowBox[{"b", " ", 
+             RowBox[{"Sin", "[", 
+              FractionBox[
+               RowBox[{"a", " ", "t"}], "b"], "]"}]}]}], ")"}]}]}], ")"}]}]}],
+      ",", 
+     RowBox[{
+      RowBox[{"(", 
+       RowBox[{"b", "-", 
+        RowBox[{"b", " ", 
+         RowBox[{"Sin", "[", 
+          FractionBox[
+           RowBox[{"a", " ", "t"}], "b"], "]"}]}]}], ")"}], " ", 
+      RowBox[{"Sin", "[", "\[Omega]", "]"}]}]}], "}"}]}]}]], "Input",
+ InitializationCell->True,
+ CellChangeTimes->{{3.68510213594771*^9, 3.685102152103951*^9}, {
+  3.685102202775982*^9, 3.6851022412270412`*^9}, {3.68515956441798*^9, 
+  3.685159569199881*^9}, {3.685417649142223*^9, 3.685417654891416*^9}, {
+  3.6854177595963783`*^9, 3.68541777610009*^9}, {3.6859837594250593`*^9, 
+  3.6859837696293993`*^9}},
+ CellID->1576665719]
+}, Closed]],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateSection"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"Manipulate", "[", 
+  RowBox[{
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"(*", 
+       RowBox[{"b", ","}], "*)"}], 
+      RowBox[{"z", ",", "ptX", ",", "rX"}], "}"}], ",", "
+", 
+     RowBox[{"(*", 
+      RowBox[{"rolling", " ", "circle", " ", "radius"}], "*)"}], 
+     RowBox[{
+      RowBox[{"b", "=", 
+       RowBox[{"1", "/", "n"}]}], ";", 
+      RowBox[{"(*", 
+       RowBox[{
+       "z", " ", "coordinate", " ", "of", " ", "base", " ", "sphere", " ", 
+        "center"}], "*)"}], 
+      RowBox[{"z", "=", 
+       RowBox[{
+        RowBox[{"(", 
+         RowBox[{"b", "-", 
+          RowBox[{"a", " ", 
+           RowBox[{"Cos", "[", "\[Omega]", "]"}]}]}], ")"}], " ", 
+        RowBox[{"Csc", "[", "\[Omega]", "]"}]}]}], ";", 
+      RowBox[{"(*", 
+       RowBox[{"radius", " ", "of", " ", "base", " ", "sphere"}], "*)"}], 
+      RowBox[{"rX", "=", 
+       RowBox[{"Sqrt", "[", 
+        RowBox[{
+         RowBox[{"a", "^", "2"}], "+", 
+         RowBox[{"z", "^", "2"}]}], "]"}]}], ";", 
+      RowBox[{"(*", 
+       RowBox[{"center", " ", "of", " ", "rolling", " ", "circle"}], "*)"}], 
+      RowBox[{"ptX", "=", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{"a", "-", 
+            RowBox[{"b", " ", 
+             RowBox[{"Cos", "[", "\[Omega]", "]"}]}]}], ")"}], 
+          RowBox[{"Cos", "[", "\[Phi]", "]"}]}], " ", ",", 
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{"a", "-", 
+            RowBox[{"b", " ", 
+             RowBox[{"Cos", "[", "\[Omega]", "]"}]}]}], ")"}], " ", 
+          RowBox[{"Sin", "[", "\[Phi]", "]"}]}], ",", 
+         RowBox[{"b", " ", 
+          RowBox[{"Sin", "[", "\[Omega]", "]"}]}]}], "}"}]}], ";", 
+      "
+", 
+      RowBox[{"Graphics3D", "[", 
+       RowBox[{
+        RowBox[{"{", "
+", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"(*", 
+            RowBox[{"base", " ", "sphere"}], "*)"}], 
+           RowBox[{"If", "[", 
+            RowBox[{"ssp", ",", 
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"Opacity", "[", ".5", "]"}], ",", " ", 
+               RowBox[{"Sphere", "[", 
+                RowBox[{
+                 RowBox[{"{", 
+                  RowBox[{"0", ",", "0", ",", "z"}], "}"}], ",", 
+                 RowBox[{".995", "rX"}]}], "]"}]}], "}"}], ",", "Nothing"}], 
+            "]"}], "}"}], ",", "
+", 
+          RowBox[{"{", 
+           RowBox[{"(*", 
+            RowBox[{"base", " ", "circle"}], "*)"}], 
+           RowBox[{
+            RowBox[{"FaceForm", "[", 
+             RowBox[{"Opacity", "[", ".25", "]"}], "]"}], ",", 
+            RowBox[{"EdgeForm", "[", "Thick", "]"}], ",", 
+            RowBox[{"Cylinder", "[", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"{", 
+                 RowBox[{"0", ",", "0", ",", 
+                  RowBox[{"-", ".01"}]}], "}"}], ",", 
+                RowBox[{"{", 
+                 RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+              "a"}], "]"}]}], "}"}], ",", "
+", 
+          RowBox[{"{", 
+           RowBox[{"(*", 
+            RowBox[{"rolling", " ", "circle"}], "*)"}], 
+           RowBox[{"Blue", ",", 
+            RowBox[{"AbsoluteThickness", "[", "3", "]"}], ",", 
+            RowBox[{"Line", "@", 
+             RowBox[{"circle", "[", 
+              RowBox[{
+              "a", ",", "b", ",", "\[Omega]", ",", "\[Phi]", ",", "36"}], 
+              "]"}]}]}], "}"}], ",", "
+", 
+          RowBox[{"{", 
+           RowBox[{"(*", 
+            RowBox[{"generating", " ", "point"}], "*)"}], 
+           RowBox[{"Blue", ",", 
+            RowBox[{"Sphere", "[", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{"ptX", ",", 
+                RowBox[{"sphericalCycloid", "[", 
+                 RowBox[{"a", ",", "b", ",", "\[Omega]", ",", "\[Phi]"}], 
+                 "]"}]}], "}"}], ",", ".03"}], "]"}]}], "}"}], ",", 
+          "
+", 
+          RowBox[{"{", 
+           RowBox[{"(*", 
+            RowBox[{"generating", " ", "circle", " ", "radius"}], "*)"}], 
+           RowBox[{"Blue", ",", 
+            RowBox[{"Tube", "[", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"sphericalCycloid", "[", 
+                 RowBox[{"a", ",", "b", ",", "\[Omega]", ",", "\[Phi]"}], 
+                 "]"}], ",", "ptX"}], "}"}], ",", ".01"}], "]"}]}], "}"}], 
+          ",", "
+", 
+          RowBox[{"(*", 
+           RowBox[{"traced", " ", "cycloid"}], "*)"}], 
+          RowBox[{
+           RowBox[{"ParametricPlot3D", "[", 
+            RowBox[{
+             RowBox[{"sphericalCycloid", "[", 
+              RowBox[{"a", ",", "b", ",", "\[Omega]", ",", "t"}], "]"}], ",", 
+             RowBox[{"{", 
+              RowBox[{"t", ",", "0", ",", "\[Phi]"}], "}"}], ",", 
+             RowBox[{"PlotPoints", "\[Rule]", "35"}], ",", 
+             RowBox[{"PlotStyle", "\[Rule]", 
+              RowBox[{"{", 
+               RowBox[{"Red", ",", 
+                RowBox[{"Tube", "[", ".01", "]"}]}], "}"}]}]}], "]"}], 
+           "\[LeftDoubleBracket]", "1", "\[RightDoubleBracket]"}]}], "}"}], 
+        ",", "
+", 
+        RowBox[{"PlotRange", "\[Rule]", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"-", "2"}], ",", "2"}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"-", "2"}], ",", "2"}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"-", ".02"}], ",", "2.1"}], "}"}]}], "}"}]}], ",", 
+        RowBox[{"ViewVertical", "\[Rule]", 
+         RowBox[{"{", 
+          RowBox[{"0", ",", " ", "0", ",", " ", "1"}], "}"}]}], ",", 
+        RowBox[{"ViewPoint", "\[Rule]", 
+         RowBox[{"Dynamic", "@", "vp"}]}], ",", 
+        RowBox[{"Boxed", "\[Rule]", "False"}], ",", 
+        RowBox[{"ViewAngle", "\[Rule]", 
+         RowBox[{"16", "\[Degree]"}]}], ",", 
+        RowBox[{"Lighting", "\[Rule]", "\"\<Neutral\>\""}], ",", 
+        RowBox[{"ImageSize", "\[Rule]", "400"}]}], "]"}]}]}], "]"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"a", ",", "1", ",", "\"\<radius base circle\>\""}], "}"}], ",", 
+     "None"}], "}"}], ",", "
+", 
+   "\"\<radius of rolling circle as fraction\\nof radius of fixed circle\>\"",
+    ",", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"n", ",", "2.5", ",", "\"\<\>\""}], "}"}], ",", "2", ",", "6", 
+     ",", ".25", ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Small"}], ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "
+", "\"\<\\ninclination of rolling circle plane\>\"", 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"\[Omega]", ",", "1.57", ",", "\"\<\>\""}], "}"}], ",", ".001", 
+     ",", "3.14", ",", ".001", ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Small"}], ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "Delimiter", ",", "\"\<roll the circle and trace the cycloid\>\"", ",", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"\[Phi]", ",", "5.", ",", "\"\<\>\""}], "}"}], ",", "0.01", ",", 
+     RowBox[{"6.283", " ", 
+      RowBox[{"Switch", "[", 
+       RowBox[{
+        RowBox[{"FractionalPart", "[", "n", "]"}], ",", "0.", ",", "2", ",", 
+        ".5", ",", "2", ",", ".25", ",", "4", ",", ".75", ",", "4"}], "]"}]}],
+      ",", ".001", ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Small"}], ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "Delimiter", ",", 
+   RowBox[{"Row", "[", 
+    RowBox[{"{", 
+     RowBox[{"\"\<viewpoint\>\"", ",", 
+      RowBox[{"Control", "[", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"vp", ",", 
+           RowBox[{"{", 
+            RowBox[{"1.3", ",", 
+             RowBox[{"-", "2.4"}], ",", "1.3"}], "}"}], ",", "\"\<\>\""}], 
+          "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"1.3", ",", 
+              RowBox[{"-", "2.4"}], ",", "2"}], "}"}], "\[Rule]", 
+            "\"\<default\>\""}], ",", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"0", ",", "0", ",", "3.5"}], "}"}], "\[Rule]", 
+            "\"\<top\>\""}], ",", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"3.5", ",", "0", ",", "0"}], "}"}], "\[Rule]", 
+            "\"\<front\>\""}]}], "}"}]}], "}"}], "]"}]}], "}"}], "]"}], ",", 
+   "
+", 
+   RowBox[{"Row", "[", 
+    RowBox[{"{", 
+     RowBox[{"\"\<show base sphere\>\"", ",", "
+", 
+      RowBox[{"Control", "[", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"ssp", ",", "False", ",", "\"\<\>\""}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"True", ",", "False"}], "}"}]}], "}"}], "]"}]}], "}"}], 
+    "]"}], ",", "
+", 
+   RowBox[{"ContentSize", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{"450", ",", " ", "460"}], "}"}]}], ",", 
+   RowBox[{"ControlPlacement", "\[Rule]", "Left"}], ",", 
+   RowBox[{"SynchronousUpdating", "\[Rule]", "True"}], ",", 
+   RowBox[{"TrackedSymbols", "\[RuleDelayed]", "True"}], ",", 
+   RowBox[{"AutorunSequencing", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"4", ",", "10"}], "}"}], ",", "3", ",", "2", ",", "6", ",", 
+      "5"}], "}"}]}], ",", 
+   RowBox[{"SaveDefinitions", "\[Rule]", "True"}]}], "]"}]], "Input",
+ CellChangeTimes->{{3.685101691804487*^9, 3.68510170061122*^9}, {
+   3.6851022581519337`*^9, 3.68510226056896*^9}, {3.685102306110564*^9, 
+   3.685102352528986*^9}, {3.685120136716043*^9, 3.685120145425975*^9}, {
+   3.6851201971296377`*^9, 3.685120205288352*^9}, {3.685159535047141*^9, 
+   3.68515954518314*^9}, {3.685159612773992*^9, 3.685159661296855*^9}, {
+   3.68515969479913*^9, 3.685159778852859*^9}, {3.6851598225141163`*^9, 
+   3.6851598363839703`*^9}, {3.6851598832596807`*^9, 
+   3.6851599171720324`*^9}, {3.685159961981455*^9, 3.6851599796920233`*^9}, {
+   3.685160019361144*^9, 3.685160158481497*^9}, {3.6851602144394703`*^9, 
+   3.6851602529264793`*^9}, {3.6851603052063417`*^9, 3.685160347653995*^9}, {
+   3.6851603834638968`*^9, 3.6851604812963247`*^9}, {3.685160550023973*^9, 
+   3.685160563940654*^9}, {3.685160628102524*^9, 3.685160658304454*^9}, {
+   3.685164702931314*^9, 3.685164717725729*^9}, 3.6851648806126947`*^9, 
+   3.685164933061294*^9, {3.68516498834538*^9, 3.685165012930026*^9}, 
+   3.6851651054613533`*^9, {3.6851651920661383`*^9, 3.68516519885251*^9}, {
+   3.685165367645062*^9, 3.685165420759631*^9}, 3.685179822110038*^9, {
+   3.68528852287579*^9, 3.685288549606144*^9}, {3.6852886706738873`*^9, 
+   3.685288766978695*^9}, {3.685288866938197*^9, 3.6852888728100023`*^9}, {
+   3.685288926664239*^9, 3.6852889333355017`*^9}, {3.685288987743469*^9, 
+   3.685289010082703*^9}, {3.685289074865403*^9, 3.685289113474451*^9}, {
+   3.685289205780518*^9, 3.685289213851788*^9}, 3.685289261394683*^9, {
+   3.6852893222977667`*^9, 3.6852893504454517`*^9}, 3.685289414233614*^9, 
+   3.685289473500207*^9, 3.685289522641302*^9, {3.685289555454541*^9, 
+   3.685289559494378*^9}, {3.685289591579363*^9, 3.685289597373704*^9}, {
+   3.685289661815709*^9, 3.6852896906657343`*^9}, {3.685289722957017*^9, 
+   3.685289740765959*^9}, {3.685289998850787*^9, 3.685290180352202*^9}, {
+   3.685290248393444*^9, 3.68529026946474*^9}, {3.685290302946033*^9, 
+   3.685290315771587*^9}, {3.685290347327965*^9, 3.685290398839992*^9}, {
+   3.685351118915759*^9, 3.6853511923991947`*^9}, {3.6853513153147507`*^9, 
+   3.685351315799676*^9}, 3.685351380657848*^9, {3.685351434922934*^9, 
+   3.68535143565765*^9}, 3.68535152672573*^9, {3.685351649507862*^9, 
+   3.6853516727957993`*^9}, {3.685351746351906*^9, 3.685351792487893*^9}, {
+   3.685351883591078*^9, 3.68535191605737*^9}, {3.68535197121672*^9, 
+   3.685352032570822*^9}, {3.685352088094226*^9, 3.685352223517405*^9}, {
+   3.68535230283629*^9, 3.685352329852241*^9}, {3.685352382486846*^9, 
+   3.685352401611195*^9}, {3.685352443202059*^9, 3.685352448241871*^9}, 
+   3.685352522217926*^9, 3.685352567385247*^9, 3.685352606593486*^9, {
+   3.685352662956192*^9, 3.68535266346552*^9}, {3.685353678554831*^9, 
+   3.6853537062941113`*^9}, {3.685353766534465*^9, 3.685353781270278*^9}, {
+   3.685353964026133*^9, 3.685353973883971*^9}, {3.685356882597475*^9, 
+   3.68535692386087*^9}, {3.685357012203335*^9, 3.68535701300436*^9}, {
+   3.685357077424054*^9, 3.68535711040831*^9}, {3.685357194859078*^9, 
+   3.685357195075733*^9}, {3.685357275037788*^9, 3.6853573113580914`*^9}, {
+   3.685357359534227*^9, 3.685357443699338*^9}, {3.685357496928505*^9, 
+   3.685357542752967*^9}, 3.68535757861946*^9, {3.685357715691969*^9, 
+   3.685357715952778*^9}, {3.685359088545123*^9, 3.685359146920356*^9}, {
+   3.685359239481214*^9, 3.685359270139819*^9}, {3.6853593230010767`*^9, 
+   3.685359323440625*^9}, {3.6853593669510193`*^9, 3.685359398421721*^9}, 
+   3.685359527908329*^9, {3.6853596293241568`*^9, 3.685359634860154*^9}, {
+   3.6853698672362213`*^9, 3.685369928929336*^9}, {3.685370256824559*^9, 
+   3.6853702771577053`*^9}, {3.6853703494904623`*^9, 
+   3.6853703514426737`*^9}, {3.6853704007865067`*^9, 3.6853704083455257`*^9}, 
+   3.6853750014987707`*^9, {3.685375324101222*^9, 3.6853753279813557`*^9}, {
+   3.685419564483481*^9, 3.6854195917254667`*^9}, {3.685766446998969*^9, 
+   3.685766452477909*^9}, {3.685983890469666*^9, 3.685983902452003*^9}, {
+   3.68598451110332*^9, 3.685984525659616*^9}, 3.68598526390267*^9, {
+   3.685994852137608*^9, 3.685994879926437*^9}, {3.6859989585024023`*^9, 
+   3.685998959123904*^9}, 3.685999004357504*^9, {3.685999207557267*^9, 
+   3.6859992085156107`*^9}}],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`a$$ = 1, $CellContext`n$$ = 
+    2.5, $CellContext`ssp$$ = False, $CellContext`vp$$ = {1.3, -2.4, 
+    1.3}, $CellContext`\[Phi]$$ = 5., $CellContext`\[Omega]$$ = 1.57, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`a$$], 1, "radius base circle"}, 0}, {
+      Hold["radius of rolling circle as fraction\nof radius of fixed circle"],
+       Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`n$$], 2.5, ""}, 2, 6, 0.25}, {
+      Hold["\ninclination of rolling circle plane"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Omega]$$], 1.57, ""}, 0.001, 3.14, 0.001}, {
+      Hold["roll the circle and trace the cycloid"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Phi]$$], 5., ""}, 0.01, 
+      Dynamic[6.283 Switch[
+         FractionalPart[$CellContext`n$$], 0., 2, 0.5, 2, 0.25, 4, 0.75, 4]], 
+      0.001}, {{
+       Hold[$CellContext`vp$$], {1.3, -2.4, 1.3}, ""}, {{1.3, -2.4, 2} -> 
+       "default", {0, 0, 3.5} -> "top", {3.5, 0, 0} -> "front"}}, {
+      Hold[
+       Row[{"viewpoint", 
+         Manipulate`Place[1]}]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`ssp$$], False, ""}, {True, False}}, {
+      Hold[
+       Row[{"show base sphere", 
+         Manipulate`Place[2]}]], Manipulate`Dump`ThisIsNotAControl}}, 
+    Typeset`size$$ = {400., {198., 202.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`n$47965$$ = 0, $CellContext`\[Omega]$47966$$ = 
+    0, $CellContext`\[Phi]$47967$$ = 0, $CellContext`vp$47968$$ = 
+    False, $CellContext`ssp$47969$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     2, StandardForm, 
+      "Variables" :> {$CellContext`a$$ = 1, $CellContext`n$$ = 
+        2.5, $CellContext`ssp$$ = 
+        False, $CellContext`vp$$ = {1.3, -2.4, 1.3}, $CellContext`\[Phi]$$ = 
+        5., $CellContext`\[Omega]$$ = 1.57}, "ControllerVariables" :> {
+        Hold[$CellContext`n$$, $CellContext`n$47965$$, 0], 
+        Hold[$CellContext`\[Omega]$$, $CellContext`\[Omega]$47966$$, 0], 
+        Hold[$CellContext`\[Phi]$$, $CellContext`\[Phi]$47967$$, 0], 
+        Hold[$CellContext`vp$$, $CellContext`vp$47968$$, False], 
+        Hold[$CellContext`ssp$$, $CellContext`ssp$47969$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Module[{$CellContext`z$, $CellContext`ptX$, $CellContext`rX$}, 
+$CellContext`b = 
+         1/$CellContext`n$$; $CellContext`z$ = ($CellContext`b - 
+$CellContext`a$$ Cos[$CellContext`\[Omega]$$]) 
+          Csc[$CellContext`\[Omega]$$]; $CellContext`rX$ = 
+         Sqrt[$CellContext`a$$^2 + $CellContext`z$^2]; $CellContext`ptX$ = 
+{($CellContext`a$$ - $CellContext`b Cos[$CellContext`\[Omega]$$]) 
+           Cos[$CellContext`\[Phi]$$], ($CellContext`a$$ - $CellContext`b 
+            Cos[$CellContext`\[Omega]$$]) 
+           Sin[$CellContext`\[Phi]$$], $CellContext`b 
+           Sin[$CellContext`\[Omega]$$]}; Graphics3D[{{
+            If[$CellContext`ssp$$, {
+              Opacity[0.5], 
+              Sphere[{0, 0, $CellContext`z$}, 0.995 $CellContext`rX$]}, 
+             Nothing]}, {
+            FaceForm[
+             Opacity[0.25]], 
+            EdgeForm[Thick], 
+            Cylinder[{{0, 0, -0.01}, {0, 0, 0}}, $CellContext`a$$]}, {Blue, 
+            AbsoluteThickness[3], 
+            Line[
+             $CellContext`circle[$CellContext`a$$, $CellContext`b, 
+$CellContext`\[Omega]$$, $CellContext`\[Phi]$$, 36]]}, {Blue, 
+            Sphere[{$CellContext`ptX$, 
+              $CellContext`sphericalCycloid[$CellContext`a$$, $CellContext`b, 
+$CellContext`\[Omega]$$, $CellContext`\[Phi]$$]}, 0.03]}, {Blue, 
+            Tube[{
+              $CellContext`sphericalCycloid[$CellContext`a$$, $CellContext`b, 
+$CellContext`\[Omega]$$, $CellContext`\[Phi]$$], $CellContext`ptX$}, 0.01]}, 
+           Part[
+            ParametricPlot3D[
+             $CellContext`sphericalCycloid[$CellContext`a$$, $CellContext`b, 
+$CellContext`\[Omega]$$, $CellContext`t], {$CellContext`t, 
+              0, $CellContext`\[Phi]$$}, PlotPoints -> 35, PlotStyle -> {Red, 
+               Tube[0.01]}], 1]}, 
+          PlotRange -> {{-2, 2}, {-2, 2}, {-0.02, 2.1}}, 
+          ViewVertical -> {0, 0, 1}, ViewPoint -> Dynamic[$CellContext`vp$$], 
+          Boxed -> False, ViewAngle -> 16 Degree, Lighting -> "Neutral", 
+          ImageSize -> 400]], 
+      "Specifications" :> {{{$CellContext`a$$, 1, "radius base circle"}, 0, 
+         ControlType -> None}, 
+        "radius of rolling circle as fraction\nof radius of fixed circle", 
+{{$CellContext`n$$, 2.5, ""}, 2, 6, 0.25, ImageSize -> Small, Appearance -> 
+         "Labeled"}, 
+        "\ninclination of rolling circle plane", {{$CellContext`\[Omega]$$, 
+          1.57, ""}, 0.001, 3.14, 0.001, ImageSize -> Small, Appearance -> 
+         "Labeled"}, Delimiter, 
+        "roll the circle and trace the cycloid", {{$CellContext`\[Phi]$$, 5., 
+          ""}, 0.01, 
+         Dynamic[6.283 Switch[
+            FractionalPart[$CellContext`n$$], 0., 2, 0.5, 2, 0.25, 4, 0.75, 
+            4]], 0.001, ImageSize -> Small, Appearance -> "Labeled"}, 
+        Delimiter, {{$CellContext`vp$$, {1.3, -2.4, 1.3}, 
+          ""}, {{1.3, -2.4, 2} -> "default", {0, 0, 3.5} -> 
+          "top", {3.5, 0, 0} -> "front"}, ControlPlacement -> 1}, 
+        Row[{"viewpoint", 
+          Manipulate`Place[1]}], {{$CellContext`ssp$$, False, ""}, {
+         True, False}, ControlPlacement -> 2}, 
+        Row[{"show base sphere", 
+          Manipulate`Place[2]}]}, 
+      "Options" :> {
+       ContentSize -> {450, 460}, ControlPlacement -> Left, 
+        SynchronousUpdating -> True, TrackedSymbols :> True, 
+        AutorunSequencing -> {{4, 10}, 3, 2, 6, 5}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{626., {242., 247.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`b = 0.4, $CellContext`circle[
+         Pattern[$CellContext`a, 
+          Blank[]], 
+         Pattern[$CellContext`b, 
+          Blank[]], 
+         Pattern[$CellContext`\[Omega], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]], 
+         Optional[
+          Pattern[$CellContext`n, 
+           Blank[]], 24]] := Map[Dot[{{
+            Cos[$CellContext`\[Phi]], -Sin[$CellContext`\[Phi]], 0}, {
+            Sin[$CellContext`\[Phi]], 
+            Cos[$CellContext`\[Phi]], 0}, {0, 0, 1}}, Dot[{{
+              Sin[$CellContext`\[Omega]], 0, -Cos[$CellContext`\[Omega]]}, {0,
+              1, 0}, {
+              Cos[$CellContext`\[Omega]], 0, 
+              Sin[$CellContext`\[Omega]]}}, #] + {$CellContext`a, 0, 0}]& , 
+         Table[{
+          0, $CellContext`b 
+           Cos[($CellContext`a $CellContext`t)/$CellContext`b], 
+$CellContext`b - $CellContext`b 
+           Sin[($CellContext`a $CellContext`t)/$CellContext`b]}, 
+{$CellContext`t, 0, 2 Pi, Pi/$CellContext`n}]], $CellContext`sphericalCycloid[
+         Pattern[$CellContext`a, 
+          Blank[]], 
+         Pattern[$CellContext`b, 
+          Blank[]], 
+         Pattern[$CellContext`\[Omega], 
+          Blank[]], 
+         Pattern[$CellContext`t, 
+          
+          Blank[]]] := {((-$CellContext`b) 
+           Cos[($CellContext`a $CellContext`t)/$CellContext`b]) 
+          Sin[$CellContext`t] + 
+         Cos[$CellContext`t] ($CellContext`a - 
+           Cos[$CellContext`\[Omega]] ($CellContext`b - $CellContext`b 
+            Sin[($CellContext`a $CellContext`t)/$CellContext`b])), 
+($CellContext`b Cos[$CellContext`t]) 
+          Cos[($CellContext`a $CellContext`t)/$CellContext`b] + 
+         Sin[$CellContext`t] ($CellContext`a - 
+           Cos[$CellContext`\[Omega]] ($CellContext`b - $CellContext`b 
+            Sin[($CellContext`a $CellContext`t)/$CellContext`b])), 
+($CellContext`b - $CellContext`b 
+          Sin[($CellContext`a $CellContext`t)/$CellContext`b]) 
+         Sin[$CellContext`\[Omega]]}}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UndoTrackedVariables:>{Typeset`show$$, Typeset`bookmarkMode$$},
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->1398421112]
+}, {2}]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateCaptionSection"],
+
+Cell["
+This Demonstration simulates the generation of a spherical cycloid by a point 
+on the edge of a circle rolling without sliding along the edge of another 
+circle (the base circle) on the same sphere (the base sphere).
+", "ManipulateCaption",
+ CellChangeTimes->{{3.685165979414359*^9, 3.685166120767603*^9}, {
+   3.6851798395958652`*^9, 3.685179938700182*^9}, 3.685180137020295*^9, {
+   3.685352726930372*^9, 3.6853527763918867`*^9}, {3.685375794399025*^9, 
+   3.685375806677642*^9}, 3.685983911246538*^9},
+ CellID->1782478830],
+
+Cell[TextData[{
+ Cell[BoxData[
+  FormBox["\[Omega]", TraditionalForm]], "InlineMath"],
+ " is the angle between the planes of the base circle and the rolling circle. "
+}], "ManipulateCaption",
+ CellChangeTimes->{{3.685160743505313*^9, 3.685160769492728*^9}, {
+   3.6851611181964197`*^9, 3.6851611996923656`*^9}, {3.6851612382469397`*^9, 
+   3.6851612633914967`*^9}, {3.685161304758231*^9, 3.6851613437910957`*^9}, {
+   3.685161375275598*^9, 3.68516147719158*^9}, {3.685164755457699*^9, 
+   3.685164756919331*^9}, {3.685165446529439*^9, 3.6851656182978477`*^9}, {
+   3.68516565336449*^9, 3.68516565871941*^9}, {3.685165699996957*^9, 
+   3.685165776184473*^9}, {3.685352844302265*^9, 3.685352890985057*^9}, {
+   3.685353152734872*^9, 3.685353152734907*^9}, {3.685353335194416*^9, 
+   3.685353344296132*^9}, 3.685353389323536*^9},
+ CellID->925404681],
+
+Cell[TextData[{
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"\[Omega]", "<", 
+    RowBox[{"\[Pi]", "/", "2"}]}], TraditionalForm]], "InlineMath"],
+ " creates a spherical hypocycloid and ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"\[Omega]", ">", 
+    RowBox[{"\[Pi]", "/", "2"}]}], TraditionalForm]], "InlineMath"],
+ " gives a spherical epicycloid. "
+}], "ManipulateCaption",
+ CellChangeTimes->{{3.685160743505313*^9, 3.685160769492728*^9}, {
+  3.6851611181964197`*^9, 3.6851611996923656`*^9}, {3.6851612382469397`*^9, 
+  3.6851612633914967`*^9}, {3.685161304758231*^9, 3.6851613437910957`*^9}, {
+  3.685161375275598*^9, 3.68516147719158*^9}, {3.685164755457699*^9, 
+  3.685164756919331*^9}, {3.685165446529439*^9, 3.6851656182978477`*^9}, {
+  3.68516565336449*^9, 3.68516565871941*^9}, {3.685165699996957*^9, 
+  3.685165776184473*^9}, {3.685352844302265*^9, 3.685352844303712*^9}, {
+  3.685353043660233*^9, 3.685353231767589*^9}, {3.685353267322485*^9, 
+  3.685353326953115*^9}, {3.685353370371969*^9, 3.6853533845997667`*^9}, {
+  3.685766543465705*^9, 3.685766544826804*^9}, {3.685994912915196*^9, 
+  3.685994922738823*^9}},
+ CellID->194388270],
+
+Cell[TextData[{
+ "In the extreme cases of ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"\[Omega]", "=", "0"}], TraditionalForm]], "InlineMath"],
+ " or ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"\[Omega]", "=", "\[Pi]"}], TraditionalForm]], "InlineMath"],
+ ", we get a planar hypocycloid and epicycloid, respectively."
+}], "ManipulateCaption",
+ CellChangeTimes->{{3.685160743505313*^9, 3.685160769492728*^9}, {
+  3.6851611181964197`*^9, 3.6851611996923656`*^9}, {3.6851612382469397`*^9, 
+  3.6851612633914967`*^9}, {3.685161304758231*^9, 3.6851613437910957`*^9}, {
+  3.685161375275598*^9, 3.68516147719158*^9}, {3.685164755457699*^9, 
+  3.685164756919331*^9}, {3.685165446529439*^9, 3.6851656182978477`*^9}, {
+  3.68516565336449*^9, 3.68516565871941*^9}, {3.685165699996957*^9, 
+  3.685165776184473*^9}, {3.68535340153608*^9, 3.6853534015361233`*^9}, {
+  3.6859949374423018`*^9, 3.685994958937852*^9}},
+ CellID->681796732]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ThumbnailSection"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`a$$ = 1, $CellContext`n$$ = 
+    2.5, $CellContext`ssp$$ = False, $CellContext`vp$$ = {1.3, -2.4, 
+    1.3}, $CellContext`\[Phi]$$ = 5., $CellContext`\[Omega]$$ = 1.57, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`a$$], 1, "radius base circle"}, 0}, {
+      Hold["radius of rolling circle as fraction\nof radius of fixed circle"],
+       Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`n$$], 2.5, ""}, 2, 6, 0.25}, {
+      Hold["\ninclination of rolling circle plane"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Omega]$$], 1.57, ""}, 0.001, 3.14, 0.001}, {
+      Hold["roll the circle and trace the cycloid"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Phi]$$], 5., ""}, 0.01, 
+      Dynamic[6.283 Switch[
+         FractionalPart[$CellContext`n$$], 0., 2, 0.5, 2, 0.25, 4, 0.75, 4]], 
+      0.001}, {{
+       Hold[$CellContext`vp$$], {1.3, -2.4, 1.3}, ""}, {{1.3, -2.4, 2} -> 
+       "default", {0, 0, 3.5} -> "top", {3.5, 0, 0} -> "front"}}, {
+      Hold[
+       Row[{"viewpoint", 
+         Manipulate`Place[1]}]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`ssp$$], False, ""}, {True, False}}, {
+      Hold[
+       Row[{"show base sphere", 
+         Manipulate`Place[2]}]], Manipulate`Dump`ThisIsNotAControl}}, 
+    Typeset`size$$ = {600., {295., 305.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`n$48045$$ = 0, $CellContext`\[Omega]$48046$$ = 
+    0, $CellContext`\[Phi]$48047$$ = 0, $CellContext`vp$48048$$ = 
+    False, $CellContext`ssp$48049$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     2, StandardForm, 
+      "Variables" :> {$CellContext`a$$ = 1, $CellContext`n$$ = 
+        2.5, $CellContext`ssp$$ = 
+        False, $CellContext`vp$$ = {1.3, -2.4, 1.3}, $CellContext`\[Phi]$$ = 
+        5., $CellContext`\[Omega]$$ = 1.57}, "ControllerVariables" :> {
+        Hold[$CellContext`n$$, $CellContext`n$48045$$, 0], 
+        Hold[$CellContext`\[Omega]$$, $CellContext`\[Omega]$48046$$, 0], 
+        Hold[$CellContext`\[Phi]$$, $CellContext`\[Phi]$48047$$, 0], 
+        Hold[$CellContext`vp$$, $CellContext`vp$48048$$, False], 
+        Hold[$CellContext`ssp$$, $CellContext`ssp$48049$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Module[{$CellContext`z$, $CellContext`ptX$, $CellContext`rX$}, 
+$CellContext`b = 
+         1/$CellContext`n$$; $CellContext`z$ = ($CellContext`b - 
+$CellContext`a$$ Cos[$CellContext`\[Omega]$$]) 
+          Csc[$CellContext`\[Omega]$$]; $CellContext`rX$ = 
+         Sqrt[$CellContext`a$$^2 + $CellContext`z$^2]; $CellContext`ptX$ = 
+{($CellContext`a$$ - $CellContext`b Cos[$CellContext`\[Omega]$$]) 
+           Cos[$CellContext`\[Phi]$$], ($CellContext`a$$ - $CellContext`b 
+            Cos[$CellContext`\[Omega]$$]) 
+           Sin[$CellContext`\[Phi]$$], $CellContext`b 
+           Sin[$CellContext`\[Omega]$$]}; Graphics3D[{{
+            If[$CellContext`ssp$$, {
+              Opacity[0.5], 
+              Sphere[{0, 0, $CellContext`z$}, 0.995 $CellContext`rX$]}, 
+             Nothing]}, {
+            FaceForm[
+             Opacity[0.25]], 
+            EdgeForm[Thick], 
+            Cylinder[{{0, 0, -0.01}, {0, 0, 0}}, $CellContext`a$$]}, {Blue, 
+            AbsoluteThickness[3], 
+            Line[
+             $CellContext`circle[$CellContext`a$$, $CellContext`b, 
+$CellContext`\[Omega]$$, $CellContext`\[Phi]$$, 36]]}, {Blue, 
+            Sphere[{$CellContext`ptX$, 
+              $CellContext`sphericalCycloid[$CellContext`a$$, $CellContext`b, 
+$CellContext`\[Omega]$$, $CellContext`\[Phi]$$]}, 0.03]}, {Blue, 
+            Tube[{
+              $CellContext`sphericalCycloid[$CellContext`a$$, $CellContext`b, 
+$CellContext`\[Omega]$$, $CellContext`\[Phi]$$], $CellContext`ptX$}, 0.01]}, 
+           Part[
+            ParametricPlot3D[
+             $CellContext`sphericalCycloid[$CellContext`a$$, $CellContext`b, 
+$CellContext`\[Omega]$$, $CellContext`t], {$CellContext`t, 
+              0, $CellContext`\[Phi]$$}, PlotPoints -> 35, PlotStyle -> {Red, 
+               Tube[0.01]}], 1]}, 
+          PlotRange -> {{-2, 2}, {-2, 2}, {-0.02, 2.1}}, 
+          ViewVertical -> {0, 0, 1}, ViewPoint -> Dynamic[$CellContext`vp$$], 
+          Boxed -> False, ViewAngle -> 16 Degree, Lighting -> "Neutral", 
+          ImageSize -> 400]], 
+      "Specifications" :> {{{$CellContext`a$$, 1, "radius base circle"}, 0, 
+         ControlType -> None}, 
+        "radius of rolling circle as fraction\nof radius of fixed circle", 
+{{$CellContext`n$$, 2.5, ""}, 2, 6, 0.25, ImageSize -> Small, Appearance -> 
+         "Labeled"}, 
+        "\ninclination of rolling circle plane", {{$CellContext`\[Omega]$$, 
+          1.57, ""}, 0.001, 3.14, 0.001, ImageSize -> Small, Appearance -> 
+         "Labeled"}, Delimiter, 
+        "roll the circle and trace the cycloid", {{$CellContext`\[Phi]$$, 5., 
+          ""}, 0.01, 
+         Dynamic[6.283 Switch[
+            FractionalPart[$CellContext`n$$], 0., 2, 0.5, 2, 0.25, 4, 0.75, 
+            4]], 0.001, ImageSize -> Small, Appearance -> "Labeled"}, 
+        Delimiter, {{$CellContext`vp$$, {1.3, -2.4, 1.3}, 
+          ""}, {{1.3, -2.4, 2} -> "default", {0, 0, 3.5} -> 
+          "top", {3.5, 0, 0} -> "front"}, ControlPlacement -> 1}, 
+        Row[{"viewpoint", 
+          Manipulate`Place[1]}], {{$CellContext`ssp$$, False, ""}, {
+         True, False}, ControlPlacement -> 2}, 
+        Row[{"show base sphere", 
+          Manipulate`Place[2]}]}, 
+      "Options" :> {
+       ContentSize -> {450, 460}, ControlPlacement -> Left, 
+        SynchronousUpdating -> True, TrackedSymbols :> True, 
+        AutorunSequencing -> {{4, 10}, 3, 2, 6, 5}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{942., {363., 370.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`b = 0.4, $CellContext`circle[
+         Pattern[$CellContext`a, 
+          Blank[]], 
+         Pattern[$CellContext`b, 
+          Blank[]], 
+         Pattern[$CellContext`\[Omega], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]], 
+         Optional[
+          Pattern[$CellContext`n, 
+           Blank[]], 24]] := Map[Dot[{{
+            Cos[$CellContext`\[Phi]], -Sin[$CellContext`\[Phi]], 0}, {
+            Sin[$CellContext`\[Phi]], 
+            Cos[$CellContext`\[Phi]], 0}, {0, 0, 1}}, Dot[{{
+              Sin[$CellContext`\[Omega]], 0, -Cos[$CellContext`\[Omega]]}, {0,
+              1, 0}, {
+              Cos[$CellContext`\[Omega]], 0, 
+              Sin[$CellContext`\[Omega]]}}, #] + {$CellContext`a, 0, 0}]& , 
+         Table[{
+          0, $CellContext`b 
+           Cos[($CellContext`a $CellContext`t)/$CellContext`b], 
+$CellContext`b - $CellContext`b 
+           Sin[($CellContext`a $CellContext`t)/$CellContext`b]}, 
+{$CellContext`t, 0, 2 Pi, Pi/$CellContext`n}]], $CellContext`sphericalCycloid[
+         Pattern[$CellContext`a, 
+          Blank[]], 
+         Pattern[$CellContext`b, 
+          Blank[]], 
+         Pattern[$CellContext`\[Omega], 
+          Blank[]], 
+         Pattern[$CellContext`t, 
+          
+          Blank[]]] := {((-$CellContext`b) 
+           Cos[($CellContext`a $CellContext`t)/$CellContext`b]) 
+          Sin[$CellContext`t] + 
+         Cos[$CellContext`t] ($CellContext`a - 
+           Cos[$CellContext`\[Omega]] ($CellContext`b - $CellContext`b 
+            Sin[($CellContext`a $CellContext`t)/$CellContext`b])), 
+($CellContext`b Cos[$CellContext`t]) 
+          Cos[($CellContext`a $CellContext`t)/$CellContext`b] + 
+         Sin[$CellContext`t] ($CellContext`a - 
+           Cos[$CellContext`\[Omega]] ($CellContext`b - $CellContext`b 
+            Sin[($CellContext`a $CellContext`t)/$CellContext`b])), 
+($CellContext`b - $CellContext`b 
+          Sin[($CellContext`a $CellContext`t)/$CellContext`b]) 
+         Sin[$CellContext`\[Omega]]}}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UndoTrackedVariables:>{Typeset`show$$, Typeset`bookmarkMode$$},
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->1202596616]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "SnapshotsSection"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`a$$ = 1, $CellContext`n$$ = 
+    4.25, $CellContext`ssp$$ = False, $CellContext`vp$$ = {1.3, -2.4, 
+    1.3}, $CellContext`\[Phi]$$ = 25.132, $CellContext`\[Omega]$$ = 2.168, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`a$$], 1, "radius base circle"}, 0}, {
+      Hold["radius of rolling circle as fraction\nof radius of fixed circle"],
+       Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`n$$], 4.25, ""}, 2, 6, 0.25}, {
+      Hold["\ninclination of rolling circle plane"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Omega]$$], 2.168, ""}, 0.001, 3.14, 0.001}, {
+      Hold["roll the circle and trace the cycloid"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Phi]$$], 25.132, ""}, 0.01, 
+      Dynamic[6.283 Switch[
+         FractionalPart[$CellContext`n$$], 0., 2, 0.5, 2, 0.25, 4, 0.75, 4]], 
+      0.001}, {{
+       Hold[$CellContext`vp$$], {1.3, -2.4, 1.3}, ""}, {{1.3, -2.4, 2} -> 
+       "default", {0, 0, 3.5} -> "top", {3.5, 0, 0} -> "front"}}, {
+      Hold[
+       Row[{"viewpoint", 
+         Manipulate`Place[1]}]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`ssp$$], False, ""}, {True, False}}, {
+      Hold[
+       Row[{"show base sphere", 
+         Manipulate`Place[2]}]], Manipulate`Dump`ThisIsNotAControl}}, 
+    Typeset`size$$ = {600., {295., 305.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`n$48125$$ = 0, $CellContext`\[Omega]$48126$$ = 
+    0, $CellContext`\[Phi]$48127$$ = 0, $CellContext`vp$48128$$ = 
+    False, $CellContext`ssp$48129$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     2, StandardForm, 
+      "Variables" :> {$CellContext`a$$ = 1, $CellContext`n$$ = 
+        4.25, $CellContext`ssp$$ = 
+        False, $CellContext`vp$$ = {1.3, -2.4, 1.3}, $CellContext`\[Phi]$$ = 
+        25.132, $CellContext`\[Omega]$$ = 2.168}, "ControllerVariables" :> {
+        Hold[$CellContext`n$$, $CellContext`n$48125$$, 0], 
+        Hold[$CellContext`\[Omega]$$, $CellContext`\[Omega]$48126$$, 0], 
+        Hold[$CellContext`\[Phi]$$, $CellContext`\[Phi]$48127$$, 0], 
+        Hold[$CellContext`vp$$, $CellContext`vp$48128$$, False], 
+        Hold[$CellContext`ssp$$, $CellContext`ssp$48129$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Module[{$CellContext`z$, $CellContext`ptX$, $CellContext`rX$}, 
+$CellContext`b = 
+         1/$CellContext`n$$; $CellContext`z$ = ($CellContext`b - 
+$CellContext`a$$ Cos[$CellContext`\[Omega]$$]) 
+          Csc[$CellContext`\[Omega]$$]; $CellContext`rX$ = 
+         Sqrt[$CellContext`a$$^2 + $CellContext`z$^2]; $CellContext`ptX$ = 
+{($CellContext`a$$ - $CellContext`b Cos[$CellContext`\[Omega]$$]) 
+           Cos[$CellContext`\[Phi]$$], ($CellContext`a$$ - $CellContext`b 
+            Cos[$CellContext`\[Omega]$$]) 
+           Sin[$CellContext`\[Phi]$$], $CellContext`b 
+           Sin[$CellContext`\[Omega]$$]}; Graphics3D[{{
+            If[$CellContext`ssp$$, {
+              Opacity[0.5], 
+              Sphere[{0, 0, $CellContext`z$}, 0.995 $CellContext`rX$]}, 
+             Nothing]}, {
+            FaceForm[
+             Opacity[0.25]], 
+            EdgeForm[Thick], 
+            Cylinder[{{0, 0, -0.01}, {0, 0, 0}}, $CellContext`a$$]}, {Blue, 
+            AbsoluteThickness[3], 
+            Line[
+             $CellContext`circle[$CellContext`a$$, $CellContext`b, 
+$CellContext`\[Omega]$$, $CellContext`\[Phi]$$, 36]]}, {Blue, 
+            Sphere[{$CellContext`ptX$, 
+              $CellContext`sphericalCycloid[$CellContext`a$$, $CellContext`b, 
+$CellContext`\[Omega]$$, $CellContext`\[Phi]$$]}, 0.03]}, {Blue, 
+            Tube[{
+              $CellContext`sphericalCycloid[$CellContext`a$$, $CellContext`b, 
+$CellContext`\[Omega]$$, $CellContext`\[Phi]$$], $CellContext`ptX$}, 0.01]}, 
+           Part[
+            ParametricPlot3D[
+             $CellContext`sphericalCycloid[$CellContext`a$$, $CellContext`b, 
+$CellContext`\[Omega]$$, $CellContext`t], {$CellContext`t, 
+              0, $CellContext`\[Phi]$$}, PlotPoints -> 35, PlotStyle -> {Red, 
+               Tube[0.01]}], 1]}, 
+          PlotRange -> {{-2, 2}, {-2, 2}, {-0.02, 2.1}}, 
+          ViewVertical -> {0, 0, 1}, ViewPoint -> Dynamic[$CellContext`vp$$], 
+          Boxed -> False, ViewAngle -> 16 Degree, Lighting -> "Neutral", 
+          ImageSize -> 400]], 
+      "Specifications" :> {{{$CellContext`a$$, 1, "radius base circle"}, 0, 
+         ControlType -> None}, 
+        "radius of rolling circle as fraction\nof radius of fixed circle", 
+{{$CellContext`n$$, 4.25, ""}, 2, 6, 0.25, ImageSize -> Small, Appearance -> 
+         "Labeled"}, 
+        "\ninclination of rolling circle plane", {{$CellContext`\[Omega]$$, 
+          2.168, ""}, 0.001, 3.14, 0.001, ImageSize -> Small, Appearance -> 
+         "Labeled"}, Delimiter, 
+        "roll the circle and trace the cycloid", {{$CellContext`\[Phi]$$, 
+          25.132, ""}, 0.01, 
+         Dynamic[6.283 Switch[
+            FractionalPart[$CellContext`n$$], 0., 2, 0.5, 2, 0.25, 4, 0.75, 
+            4]], 0.001, ImageSize -> Small, Appearance -> "Labeled"}, 
+        Delimiter, {{$CellContext`vp$$, {1.3, -2.4, 1.3}, 
+          ""}, {{1.3, -2.4, 2} -> "default", {0, 0, 3.5} -> 
+          "top", {3.5, 0, 0} -> "front"}, ControlPlacement -> 1}, 
+        Row[{"viewpoint", 
+          Manipulate`Place[1]}], {{$CellContext`ssp$$, False, ""}, {
+         True, False}, ControlPlacement -> 2}, 
+        Row[{"show base sphere", 
+          Manipulate`Place[2]}]}, 
+      "Options" :> {
+       ContentSize -> {450, 460}, ControlPlacement -> Left, 
+        SynchronousUpdating -> True, TrackedSymbols :> True, 
+        AutorunSequencing -> {{4, 10}, 3, 2, 6, 5}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{942., {363., 370.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`b = 0.4, $CellContext`circle[
+         Pattern[$CellContext`a, 
+          Blank[]], 
+         Pattern[$CellContext`b, 
+          Blank[]], 
+         Pattern[$CellContext`\[Omega], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]], 
+         Optional[
+          Pattern[$CellContext`n, 
+           Blank[]], 24]] := Map[Dot[{{
+            Cos[$CellContext`\[Phi]], -Sin[$CellContext`\[Phi]], 0}, {
+            Sin[$CellContext`\[Phi]], 
+            Cos[$CellContext`\[Phi]], 0}, {0, 0, 1}}, Dot[{{
+              Sin[$CellContext`\[Omega]], 0, -Cos[$CellContext`\[Omega]]}, {0,
+              1, 0}, {
+              Cos[$CellContext`\[Omega]], 0, 
+              Sin[$CellContext`\[Omega]]}}, #] + {$CellContext`a, 0, 0}]& , 
+         Table[{
+          0, $CellContext`b 
+           Cos[($CellContext`a $CellContext`t)/$CellContext`b], 
+$CellContext`b - $CellContext`b 
+           Sin[($CellContext`a $CellContext`t)/$CellContext`b]}, 
+{$CellContext`t, 0, 2 Pi, Pi/$CellContext`n}]], $CellContext`sphericalCycloid[
+         Pattern[$CellContext`a, 
+          Blank[]], 
+         Pattern[$CellContext`b, 
+          Blank[]], 
+         Pattern[$CellContext`\[Omega], 
+          Blank[]], 
+         Pattern[$CellContext`t, 
+          
+          Blank[]]] := {((-$CellContext`b) 
+           Cos[($CellContext`a $CellContext`t)/$CellContext`b]) 
+          Sin[$CellContext`t] + 
+         Cos[$CellContext`t] ($CellContext`a - 
+           Cos[$CellContext`\[Omega]] ($CellContext`b - $CellContext`b 
+            Sin[($CellContext`a $CellContext`t)/$CellContext`b])), 
+($CellContext`b Cos[$CellContext`t]) 
+          Cos[($CellContext`a $CellContext`t)/$CellContext`b] + 
+         Sin[$CellContext`t] ($CellContext`a - 
+           Cos[$CellContext`\[Omega]] ($CellContext`b - $CellContext`b 
+            Sin[($CellContext`a $CellContext`t)/$CellContext`b])), 
+($CellContext`b - $CellContext`b 
+          Sin[($CellContext`a $CellContext`t)/$CellContext`b]) 
+         Sin[$CellContext`\[Omega]]}}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UndoTrackedVariables:>{Typeset`show$$, Typeset`bookmarkMode$$},
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->2072723195],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`a$$ = 1, $CellContext`n$$ = 
+    2.5, $CellContext`ssp$$ = False, $CellContext`vp$$ = {1.3, -2.4, 
+    1.3}, $CellContext`\[Phi]$$ = 12.566, $CellContext`\[Omega]$$ = 0.077, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`a$$], 1, "radius base circle"}, 0}, {
+      Hold["radius of rolling circle as fraction\nof radius of fixed circle"],
+       Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`n$$], 2.5, ""}, 2, 6, 0.25}, {
+      Hold["\ninclination of rolling circle plane"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Omega]$$], 0.077, ""}, 0.001, 3.14, 0.001}, {
+      Hold["roll the circle and trace the cycloid"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Phi]$$], 12.566, ""}, 0.01, 
+      Dynamic[6.283 Switch[
+         FractionalPart[$CellContext`n$$], 0., 2, 0.5, 2, 0.25, 4, 0.75, 4]], 
+      0.001}, {{
+       Hold[$CellContext`vp$$], {1.3, -2.4, 1.3}, ""}, {{1.3, -2.4, 2} -> 
+       "default", {0, 0, 3.5} -> "top", {3.5, 0, 0} -> "front"}}, {
+      Hold[
+       Row[{"viewpoint", 
+         Manipulate`Place[1]}]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`ssp$$], False, ""}, {True, False}}, {
+      Hold[
+       Row[{"show base sphere", 
+         Manipulate`Place[2]}]], Manipulate`Dump`ThisIsNotAControl}}, 
+    Typeset`size$$ = {600., {295., 305.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`n$48205$$ = 0, $CellContext`\[Omega]$48206$$ = 
+    0, $CellContext`\[Phi]$48207$$ = 0, $CellContext`vp$48208$$ = 
+    False, $CellContext`ssp$48209$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     2, StandardForm, 
+      "Variables" :> {$CellContext`a$$ = 1, $CellContext`n$$ = 
+        2.5, $CellContext`ssp$$ = 
+        False, $CellContext`vp$$ = {1.3, -2.4, 1.3}, $CellContext`\[Phi]$$ = 
+        12.566, $CellContext`\[Omega]$$ = 0.077}, "ControllerVariables" :> {
+        Hold[$CellContext`n$$, $CellContext`n$48205$$, 0], 
+        Hold[$CellContext`\[Omega]$$, $CellContext`\[Omega]$48206$$, 0], 
+        Hold[$CellContext`\[Phi]$$, $CellContext`\[Phi]$48207$$, 0], 
+        Hold[$CellContext`vp$$, $CellContext`vp$48208$$, False], 
+        Hold[$CellContext`ssp$$, $CellContext`ssp$48209$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Module[{$CellContext`z$, $CellContext`ptX$, $CellContext`rX$}, 
+$CellContext`b = 
+         1/$CellContext`n$$; $CellContext`z$ = ($CellContext`b - 
+$CellContext`a$$ Cos[$CellContext`\[Omega]$$]) 
+          Csc[$CellContext`\[Omega]$$]; $CellContext`rX$ = 
+         Sqrt[$CellContext`a$$^2 + $CellContext`z$^2]; $CellContext`ptX$ = 
+{($CellContext`a$$ - $CellContext`b Cos[$CellContext`\[Omega]$$]) 
+           Cos[$CellContext`\[Phi]$$], ($CellContext`a$$ - $CellContext`b 
+            Cos[$CellContext`\[Omega]$$]) 
+           Sin[$CellContext`\[Phi]$$], $CellContext`b 
+           Sin[$CellContext`\[Omega]$$]}; Graphics3D[{{
+            If[$CellContext`ssp$$, {
+              Opacity[0.5], 
+              Sphere[{0, 0, $CellContext`z$}, 0.995 $CellContext`rX$]}, 
+             Nothing]}, {
+            FaceForm[
+             Opacity[0.25]], 
+            EdgeForm[Thick], 
+            Cylinder[{{0, 0, -0.01}, {0, 0, 0}}, $CellContext`a$$]}, {Blue, 
+            AbsoluteThickness[3], 
+            Line[
+             $CellContext`circle[$CellContext`a$$, $CellContext`b, 
+$CellContext`\[Omega]$$, $CellContext`\[Phi]$$, 36]]}, {Blue, 
+            Sphere[{$CellContext`ptX$, 
+              $CellContext`sphericalCycloid[$CellContext`a$$, $CellContext`b, 
+$CellContext`\[Omega]$$, $CellContext`\[Phi]$$]}, 0.03]}, {Blue, 
+            Tube[{
+              $CellContext`sphericalCycloid[$CellContext`a$$, $CellContext`b, 
+$CellContext`\[Omega]$$, $CellContext`\[Phi]$$], $CellContext`ptX$}, 0.01]}, 
+           Part[
+            ParametricPlot3D[
+             $CellContext`sphericalCycloid[$CellContext`a$$, $CellContext`b, 
+$CellContext`\[Omega]$$, $CellContext`t], {$CellContext`t, 
+              0, $CellContext`\[Phi]$$}, PlotPoints -> 35, PlotStyle -> {Red, 
+               Tube[0.01]}], 1]}, 
+          PlotRange -> {{-2, 2}, {-2, 2}, {-0.02, 2.1}}, 
+          ViewVertical -> {0, 0, 1}, ViewPoint -> Dynamic[$CellContext`vp$$], 
+          Boxed -> False, ViewAngle -> 16 Degree, Lighting -> "Neutral", 
+          ImageSize -> 400]], 
+      "Specifications" :> {{{$CellContext`a$$, 1, "radius base circle"}, 0, 
+         ControlType -> None}, 
+        "radius of rolling circle as fraction\nof radius of fixed circle", 
+{{$CellContext`n$$, 2.5, ""}, 2, 6, 0.25, ImageSize -> Small, Appearance -> 
+         "Labeled"}, 
+        "\ninclination of rolling circle plane", {{$CellContext`\[Omega]$$, 
+          0.077, ""}, 0.001, 3.14, 0.001, ImageSize -> Small, Appearance -> 
+         "Labeled"}, Delimiter, 
+        "roll the circle and trace the cycloid", {{$CellContext`\[Phi]$$, 
+          12.566, ""}, 0.01, 
+         Dynamic[6.283 Switch[
+            FractionalPart[$CellContext`n$$], 0., 2, 0.5, 2, 0.25, 4, 0.75, 
+            4]], 0.001, ImageSize -> Small, Appearance -> "Labeled"}, 
+        Delimiter, {{$CellContext`vp$$, {1.3, -2.4, 1.3}, 
+          ""}, {{1.3, -2.4, 2} -> "default", {0, 0, 3.5} -> 
+          "top", {3.5, 0, 0} -> "front"}, ControlPlacement -> 1}, 
+        Row[{"viewpoint", 
+          Manipulate`Place[1]}], {{$CellContext`ssp$$, False, ""}, {
+         True, False}, ControlPlacement -> 2}, 
+        Row[{"show base sphere", 
+          Manipulate`Place[2]}]}, 
+      "Options" :> {
+       ContentSize -> {450, 460}, ControlPlacement -> Left, 
+        SynchronousUpdating -> True, TrackedSymbols :> True, 
+        AutorunSequencing -> {{4, 10}, 3, 2, 6, 5}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{942., {363., 370.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`b = 0.4, $CellContext`circle[
+         Pattern[$CellContext`a, 
+          Blank[]], 
+         Pattern[$CellContext`b, 
+          Blank[]], 
+         Pattern[$CellContext`\[Omega], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]], 
+         Optional[
+          Pattern[$CellContext`n, 
+           Blank[]], 24]] := Map[Dot[{{
+            Cos[$CellContext`\[Phi]], -Sin[$CellContext`\[Phi]], 0}, {
+            Sin[$CellContext`\[Phi]], 
+            Cos[$CellContext`\[Phi]], 0}, {0, 0, 1}}, Dot[{{
+              Sin[$CellContext`\[Omega]], 0, -Cos[$CellContext`\[Omega]]}, {0,
+              1, 0}, {
+              Cos[$CellContext`\[Omega]], 0, 
+              Sin[$CellContext`\[Omega]]}}, #] + {$CellContext`a, 0, 0}]& , 
+         Table[{
+          0, $CellContext`b 
+           Cos[($CellContext`a $CellContext`t)/$CellContext`b], 
+$CellContext`b - $CellContext`b 
+           Sin[($CellContext`a $CellContext`t)/$CellContext`b]}, 
+{$CellContext`t, 0, 2 Pi, Pi/$CellContext`n}]], $CellContext`sphericalCycloid[
+         Pattern[$CellContext`a, 
+          Blank[]], 
+         Pattern[$CellContext`b, 
+          Blank[]], 
+         Pattern[$CellContext`\[Omega], 
+          Blank[]], 
+         Pattern[$CellContext`t, 
+          
+          Blank[]]] := {((-$CellContext`b) 
+           Cos[($CellContext`a $CellContext`t)/$CellContext`b]) 
+          Sin[$CellContext`t] + 
+         Cos[$CellContext`t] ($CellContext`a - 
+           Cos[$CellContext`\[Omega]] ($CellContext`b - $CellContext`b 
+            Sin[($CellContext`a $CellContext`t)/$CellContext`b])), 
+($CellContext`b Cos[$CellContext`t]) 
+          Cos[($CellContext`a $CellContext`t)/$CellContext`b] + 
+         Sin[$CellContext`t] ($CellContext`a - 
+           Cos[$CellContext`\[Omega]] ($CellContext`b - $CellContext`b 
+            Sin[($CellContext`a $CellContext`t)/$CellContext`b])), 
+($CellContext`b - $CellContext`b 
+          Sin[($CellContext`a $CellContext`t)/$CellContext`b]) 
+         Sin[$CellContext`\[Omega]]}}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UndoTrackedVariables:>{Typeset`show$$, Typeset`bookmarkMode$$},
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->1926500378],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`a$$ = 1, $CellContext`n$$ = 
+    2.25, $CellContext`ssp$$ = True, $CellContext`vp$$ = {
+    3.5, 0, 0}, $CellContext`\[Phi]$$ = 
+    18.380000000000003`, $CellContext`\[Omega]$$ = 1.57, Typeset`show$$ = 
+    True, Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`a$$], 1, "radius base circle"}, 0}, {
+      Hold["radius of rolling circle as fraction\nof radius of fixed circle"],
+       Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`n$$], 2.25, ""}, 2, 6, 0.25}, {
+      Hold["\ninclination of rolling circle plane"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Omega]$$], 1.57, ""}, 0.001, 3.14, 0.001}, {
+      Hold["roll the circle and trace the cycloid"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Phi]$$], 18.380000000000003`, ""}, 0.01, 
+      Dynamic[6.283 Switch[
+         FractionalPart[$CellContext`n$$], 0., 2, 0.5, 2, 0.25, 4, 0.75, 4]], 
+      0.001}, {{
+       Hold[$CellContext`vp$$], {3.5, 0, 0}, ""}, {{1.3, -2.4, 2} -> 
+       "default", {0, 0, 3.5} -> "top", {3.5, 0, 0} -> "front"}}, {
+      Hold[
+       Row[{"viewpoint", 
+         Manipulate`Place[1]}]], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`ssp$$], True, ""}, {True, False}}, {
+      Hold[
+       Row[{"show base sphere", 
+         Manipulate`Place[2]}]], Manipulate`Dump`ThisIsNotAControl}}, 
+    Typeset`size$$ = {600., {295., 305.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`n$48285$$ = 0, $CellContext`\[Omega]$48286$$ = 
+    0, $CellContext`\[Phi]$48287$$ = 0, $CellContext`vp$48288$$ = 
+    False, $CellContext`ssp$48289$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     2, StandardForm, 
+      "Variables" :> {$CellContext`a$$ = 1, $CellContext`n$$ = 
+        2.25, $CellContext`ssp$$ = 
+        True, $CellContext`vp$$ = {3.5, 0, 0}, $CellContext`\[Phi]$$ = 
+        18.380000000000003`, $CellContext`\[Omega]$$ = 1.57}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`n$$, $CellContext`n$48285$$, 0], 
+        Hold[$CellContext`\[Omega]$$, $CellContext`\[Omega]$48286$$, 0], 
+        Hold[$CellContext`\[Phi]$$, $CellContext`\[Phi]$48287$$, 0], 
+        Hold[$CellContext`vp$$, $CellContext`vp$48288$$, False], 
+        Hold[$CellContext`ssp$$, $CellContext`ssp$48289$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, "Body" :> 
+      Module[{$CellContext`z$, $CellContext`ptX$, $CellContext`rX$}, 
+$CellContext`b = 
+         1/$CellContext`n$$; $CellContext`z$ = ($CellContext`b - 
+$CellContext`a$$ Cos[$CellContext`\[Omega]$$]) 
+          Csc[$CellContext`\[Omega]$$]; $CellContext`rX$ = 
+         Sqrt[$CellContext`a$$^2 + $CellContext`z$^2]; $CellContext`ptX$ = 
+{($CellContext`a$$ - $CellContext`b Cos[$CellContext`\[Omega]$$]) 
+           Cos[$CellContext`\[Phi]$$], ($CellContext`a$$ - $CellContext`b 
+            Cos[$CellContext`\[Omega]$$]) 
+           Sin[$CellContext`\[Phi]$$], $CellContext`b 
+           Sin[$CellContext`\[Omega]$$]}; Graphics3D[{{
+            If[$CellContext`ssp$$, {
+              Opacity[0.5], 
+              Sphere[{0, 0, $CellContext`z$}, 0.995 $CellContext`rX$]}, 
+             Nothing]}, {
+            FaceForm[
+             Opacity[0.25]], 
+            EdgeForm[Thick], 
+            Cylinder[{{0, 0, -0.01}, {0, 0, 0}}, $CellContext`a$$]}, {Blue, 
+            AbsoluteThickness[3], 
+            Line[
+             $CellContext`circle[$CellContext`a$$, $CellContext`b, 
+$CellContext`\[Omega]$$, $CellContext`\[Phi]$$, 36]]}, {Blue, 
+            Sphere[{$CellContext`ptX$, 
+              $CellContext`sphericalCycloid[$CellContext`a$$, $CellContext`b, 
+$CellContext`\[Omega]$$, $CellContext`\[Phi]$$]}, 0.03]}, {Blue, 
+            Tube[{
+              $CellContext`sphericalCycloid[$CellContext`a$$, $CellContext`b, 
+$CellContext`\[Omega]$$, $CellContext`\[Phi]$$], $CellContext`ptX$}, 0.01]}, 
+           Part[
+            ParametricPlot3D[
+             $CellContext`sphericalCycloid[$CellContext`a$$, $CellContext`b, 
+$CellContext`\[Omega]$$, $CellContext`t], {$CellContext`t, 
+              0, $CellContext`\[Phi]$$}, PlotPoints -> 35, PlotStyle -> {Red, 
+               Tube[0.01]}], 1]}, 
+          PlotRange -> {{-2, 2}, {-2, 2}, {-0.02, 2.1}}, 
+          ViewVertical -> {0, 0, 1}, ViewPoint -> Dynamic[$CellContext`vp$$], 
+          Boxed -> False, ViewAngle -> 16 Degree, Lighting -> "Neutral", 
+          ImageSize -> 400]], 
+      "Specifications" :> {{{$CellContext`a$$, 1, "radius base circle"}, 0, 
+         ControlType -> None}, 
+        "radius of rolling circle as fraction\nof radius of fixed circle", 
+{{$CellContext`n$$, 2.25, ""}, 2, 6, 0.25, ImageSize -> Small, Appearance -> 
+         "Labeled"}, 
+        "\ninclination of rolling circle plane", {{$CellContext`\[Omega]$$, 
+          1.57, ""}, 0.001, 3.14, 0.001, ImageSize -> Small, Appearance -> 
+         "Labeled"}, Delimiter, 
+        "roll the circle and trace the cycloid", {{$CellContext`\[Phi]$$, 
+          18.380000000000003`, ""}, 0.01, 
+         Dynamic[6.283 Switch[
+            FractionalPart[$CellContext`n$$], 0., 2, 0.5, 2, 0.25, 4, 0.75, 
+            4]], 0.001, ImageSize -> Small, Appearance -> "Labeled"}, 
+        Delimiter, {{$CellContext`vp$$, {3.5, 0, 0}, ""}, {{1.3, -2.4, 2} -> 
+          "default", {0, 0, 3.5} -> "top", {3.5, 0, 0} -> "front"}, 
+         ControlPlacement -> 1}, 
+        Row[{"viewpoint", 
+          Manipulate`Place[1]}], {{$CellContext`ssp$$, True, ""}, {
+         True, False}, ControlPlacement -> 2}, 
+        Row[{"show base sphere", 
+          Manipulate`Place[2]}]}, 
+      "Options" :> {
+       ContentSize -> {450, 460}, ControlPlacement -> Left, 
+        SynchronousUpdating -> True, TrackedSymbols :> True, 
+        AutorunSequencing -> {{4, 10}, 3, 2, 6, 5}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{942., {363., 370.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`b = 0.4, $CellContext`circle[
+         Pattern[$CellContext`a, 
+          Blank[]], 
+         Pattern[$CellContext`b, 
+          Blank[]], 
+         Pattern[$CellContext`\[Omega], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]], 
+         Optional[
+          Pattern[$CellContext`n, 
+           Blank[]], 24]] := Map[Dot[{{
+            Cos[$CellContext`\[Phi]], -Sin[$CellContext`\[Phi]], 0}, {
+            Sin[$CellContext`\[Phi]], 
+            Cos[$CellContext`\[Phi]], 0}, {0, 0, 1}}, Dot[{{
+              Sin[$CellContext`\[Omega]], 0, -Cos[$CellContext`\[Omega]]}, {0,
+              1, 0}, {
+              Cos[$CellContext`\[Omega]], 0, 
+              Sin[$CellContext`\[Omega]]}}, #] + {$CellContext`a, 0, 0}]& , 
+         Table[{
+          0, $CellContext`b 
+           Cos[($CellContext`a $CellContext`t)/$CellContext`b], 
+$CellContext`b - $CellContext`b 
+           Sin[($CellContext`a $CellContext`t)/$CellContext`b]}, 
+{$CellContext`t, 0, 2 Pi, Pi/$CellContext`n}]], $CellContext`sphericalCycloid[
+         Pattern[$CellContext`a, 
+          Blank[]], 
+         Pattern[$CellContext`b, 
+          Blank[]], 
+         Pattern[$CellContext`\[Omega], 
+          Blank[]], 
+         Pattern[$CellContext`t, 
+          
+          Blank[]]] := {((-$CellContext`b) 
+           Cos[($CellContext`a $CellContext`t)/$CellContext`b]) 
+          Sin[$CellContext`t] + 
+         Cos[$CellContext`t] ($CellContext`a - 
+           Cos[$CellContext`\[Omega]] ($CellContext`b - $CellContext`b 
+            Sin[($CellContext`a $CellContext`t)/$CellContext`b])), 
+($CellContext`b Cos[$CellContext`t]) 
+          Cos[($CellContext`a $CellContext`t)/$CellContext`b] + 
+         Sin[$CellContext`t] ($CellContext`a - 
+           Cos[$CellContext`\[Omega]] ($CellContext`b - $CellContext`b 
+            Sin[($CellContext`a $CellContext`t)/$CellContext`b])), 
+($CellContext`b - $CellContext`b 
+          Sin[($CellContext`a $CellContext`t)/$CellContext`b]) 
+         Sin[$CellContext`\[Omega]]}}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UndoTrackedVariables:>{Typeset`show$$, Typeset`bookmarkMode$$},
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->1080907227]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "DetailsSection"],
+
+Cell[TextData[{
+ "Let ",
+ Cell[BoxData[
+  FormBox["a", TraditionalForm]], "InlineMath"],
+ " be the radius of the base circle centered at ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"(", 
+    RowBox[{"0", ",", "0", ",", "0"}], ")"}], TraditionalForm]], "InlineMath"],
+ ", let ",
+ Cell[BoxData[
+  FormBox["b", TraditionalForm]], "InlineMath"],
+ " be the radius of the rolling circle, and let ",
+ Cell[BoxData[
+  FormBox["\[Omega]", TraditionalForm]], "InlineMath"],
+ " be the angle between the ",
+ Cell[BoxData[
+  FormBox["x", TraditionalForm]], "InlineMath"],
+ "-",
+ Cell[BoxData[
+  FormBox["y", TraditionalForm]], "InlineMath"],
+ " plane and the plane of the rolling circle."
+}], "DetailNotes",
+ CellChangeTimes->{{3.685180245928376*^9, 3.685180408813717*^9}, {
+  3.685181474038335*^9, 3.685181479483222*^9}, {3.685766622179288*^9, 
+  3.685766622179343*^9}, {3.68598465800465*^9, 3.685984665408553*^9}, {
+  3.685985545224489*^9, 3.685985577229493*^9}, {3.6859949750326157`*^9, 
+  3.685995019679467*^9}, {3.6860660367742453`*^9, 3.6860660489818563`*^9}},
+ CellID->972781697],
+
+Cell[TextData[{
+ "Let ",
+ Cell[BoxData[
+  FormBox["t", TraditionalForm]], "InlineMath"],
+ " be the angular displacement of the rolling circle along the edge of the 
+base circle. Since the rolling circle rolls without sliding, its angular 
+displacement around its center is ",
+ Cell[BoxData[
+  FormBox[
+   FractionBox[
+    RowBox[{"a", " ", "t"}], "b"], TraditionalForm]], "InlineMath"],
+ "."
+}], "DetailNotes",
+ CellChangeTimes->{{3.685180178381485*^9, 3.685180237045561*^9}, 
+   3.68518027985323*^9, {3.685180426400066*^9, 3.685180518438649*^9}, {
+   3.6859846819765987`*^9, 3.6859846923829803`*^9}},
+ CellID->2144091651],
+
+Cell[TextData[{
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"(", 
+    RowBox[{"0", ",", 
+     RowBox[{"b", " ", 
+      RowBox[{"cos", "(", 
+       FractionBox[
+        RowBox[{"a", " ", "t"}], "b"], ")"}]}], ",", 
+     RowBox[{"b", "-", 
+      RowBox[{"b", " ", 
+       RowBox[{"sin", "(", 
+        FractionBox[
+         RowBox[{"a", " ", "t"}], "b"], ")"}]}]}]}], ")"}], TraditionalForm]],
+   "InlineMath"],
+ " is a point on a copy of the rolling circle centered at ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"(", 
+    RowBox[{"0", ",", "0", ",", "0"}], ")"}], TraditionalForm]], "InlineMath"],
+ " in the ",
+ Cell[BoxData[
+  FormBox["y", TraditionalForm]], "InlineMath"],
+ "-",
+ Cell[BoxData[
+  FormBox["z", TraditionalForm]], "InlineMath"],
+ " plane. First rotate this circle by ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{Cell["\[Omega]", "InlineMath"], " "}], TraditionalForm]], 
+  "InlineMath"],
+ "around the ",
+ Cell[BoxData[
+  FormBox["y", TraditionalForm]], "InlineMath"],
+ " axis to obtain:"
+}], "DetailNotes",
+ CellChangeTimes->{{3.6851805611963253`*^9, 3.6851805737388477`*^9}, {
+  3.685180606910961*^9, 3.685180773807914*^9}, {3.6851808380931377`*^9, 
+  3.6851808532491693`*^9}, {3.6851810536826267`*^9, 3.685181122961735*^9}, {
+  3.685984745993805*^9, 3.685984779877767*^9}, {3.685995083808776*^9, 
+  3.685995105239086*^9}, {3.685998609705193*^9, 3.685998623151958*^9}, {
+  3.685998834368574*^9, 3.685998862559699*^9}, {3.686063873481645*^9, 
+  3.686063897014935*^9}},
+ CellID->1742062086],
+
+Cell[TextData[{
+ Cell[BoxData[
+  FormBox[
+   RowBox[{
+    RowBox[{
+     RowBox[{"(", "\[NoBreak]", GridBox[{
+        {
+         RowBox[{"sin", " ", "\[Omega]"}], "0", 
+         RowBox[{
+          RowBox[{"-", "cos"}], " ", "\[Omega]"}]},
+        {"0", "1", "0"},
+        {
+         RowBox[{"cos", " ", "\[Omega]"}], "0", 
+         RowBox[{"sin", " ", "\[Omega]"}]}
+       },
+       GridBoxAlignment->{
+        "Columns" -> {{Center}}, "ColumnsIndexed" -> {}, 
+         "Rows" -> {{Baseline}}, "RowsIndexed" -> {}},
+       GridBoxSpacings->{"Columns" -> {
+           Offset[0.27999999999999997`], {
+            Offset[0.7]}, 
+           Offset[0.27999999999999997`]}, "ColumnsIndexed" -> {}, "Rows" -> {
+           Offset[0.2], {
+            Offset[0.4]}, 
+           Offset[0.2]}, "RowsIndexed" -> {}}], "\[NoBreak]", ")"}], " ", 
+     "\[CenterDot]", " ", 
+     RowBox[{"(", 
+      RowBox[{"0", ",", 
+       RowBox[{"b", " ", 
+        RowBox[{"cos", "(", 
+         FractionBox[
+          RowBox[{"a", " ", "t"}], "b"], ")"}]}], ",", 
+       RowBox[{"b", "-", 
+        RowBox[{"b", " ", 
+         RowBox[{"sin", "(", 
+          FractionBox[
+           RowBox[{"a", " ", "t"}], "b"], ")"}]}]}]}], ")"}]}], "=", 
+    RowBox[{"(", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"-", "cos"}], " ", "\[Omega]", " ", 
+       RowBox[{"(", 
+        RowBox[{"b", "-", 
+         RowBox[{"b", " ", 
+          RowBox[{"sin", "(", 
+           FractionBox[
+            RowBox[{"a", " ", "t"}], "b"], ")"}]}]}], ")"}]}], ",", 
+      RowBox[{"b", " ", 
+       RowBox[{"cos", "(", 
+        FractionBox[
+         RowBox[{"a", " ", "t"}], "b"], ")"}]}], ",", 
+      RowBox[{"sin", " ", "\[Omega]", " ", 
+       RowBox[{"(", 
+        RowBox[{"b", "-", 
+         RowBox[{"b", " ", 
+          RowBox[{"sin", "(", 
+           FractionBox[
+            RowBox[{"a", " ", "t"}], "b"], ")"}]}]}], ")"}]}]}], ")"}]}], 
+   TraditionalForm]], "InlineMath"],
+ "."
+}], "DetailNotes",
+ CellChangeTimes->{{3.6851805611963253`*^9, 3.6851805737388477`*^9}, {
+  3.685180606910961*^9, 3.685180773807914*^9}, {3.6851808380931377`*^9, 
+  3.6851808532491693`*^9}, {3.6851810536826267`*^9, 3.685181122961735*^9}, {
+  3.685984745993805*^9, 3.685984779877767*^9}, {3.685995083808776*^9, 
+  3.685995105239086*^9}, {3.685998609705193*^9, 3.685998623151958*^9}, {
+  3.685998834368574*^9, 3.685998862559699*^9}, {3.686063873481645*^9, 
+  3.6860638933844557`*^9}, {3.68606396720172*^9, 3.686063967414997*^9}},
+ CellID->1741495415],
+
+Cell[TextData[{
+ "Now translate the circle over a distance ",
+ Cell[BoxData[
+  FormBox["a", TraditionalForm]], "InlineMath"],
+ " along the ",
+ Cell[BoxData[
+  FormBox["x", TraditionalForm]], "InlineMath"],
+ " axis to get:"
+}], "DetailNotes",
+ CellChangeTimes->{{3.685180871253377*^9, 3.685180917678941*^9}, {
+   3.68518095734582*^9, 3.6851809608706827`*^9}, {3.685984792229732*^9, 
+   3.685984793160781*^9}, 3.685995109740521*^9},
+ CellID->45436204],
+
+Cell[TextData[{
+ " ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"(", 
+    RowBox[{
+     RowBox[{"a", "-", 
+      RowBox[{"cos", " ", "\[Omega]", " ", 
+       RowBox[{"(", 
+        RowBox[{"b", "-", 
+         RowBox[{"b", " ", 
+          RowBox[{"sin", "(", 
+           FractionBox[
+            RowBox[{"a", " ", "t"}], "b"], ")"}]}]}], ")"}]}]}], ",", 
+     RowBox[{"b", " ", 
+      RowBox[{"cos", "(", 
+       FractionBox[
+        RowBox[{"a", " ", "t"}], "b"], ")"}]}], ",", 
+     RowBox[{"sin", " ", "\[Omega]", " ", 
+      RowBox[{"(", 
+       RowBox[{"b", "-", 
+        RowBox[{"b", " ", 
+         RowBox[{"sin", "(", 
+          FractionBox[
+           RowBox[{"a", " ", "t"}], "b"], ")"}]}]}], ")"}]}]}], ")"}], 
+   TraditionalForm]], "InlineMath"],
+ "."
+}], "DetailNotes",
+ CellChangeTimes->{{3.685180871253377*^9, 3.685180917678941*^9}, {
+   3.68518095734582*^9, 3.685180986305956*^9}, 3.685984800327175*^9, {
+   3.68599511455856*^9, 3.6859951185271378`*^9}, {3.6859986484307756`*^9, 
+   3.685998671877672*^9}},
+ CellID->2058794192],
+
+Cell[TextData[{
+ "Finally, rotate this circle by an angle ",
+ Cell[BoxData[
+  FormBox["t", TraditionalForm]], "InlineMath"],
+ " around the ",
+ Cell[BoxData[
+  FormBox["z", TraditionalForm]], "InlineMath"],
+ " axis:"
+}], "DetailNotes",
+ CellChangeTimes->{{3.685180871253377*^9, 3.685180917678941*^9}, {
+  3.68518095734582*^9, 3.685181005508432*^9}, {3.685181145743784*^9, 
+  3.6851811938373737`*^9}, {3.685984804647365*^9, 3.6859848338523817`*^9}, {
+  3.685995124101156*^9, 3.685995126563799*^9}},
+ CellID->154745742],
+
+Cell[TextData[{
+ " ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{
+    RowBox[{"(", "\[NoBreak]", GridBox[{
+       {
+        RowBox[{"cos", " ", "t"}], 
+        RowBox[{
+         RowBox[{"-", "sin"}], " ", "t"}], "0"},
+       {
+        RowBox[{"sin", " ", "t"}], 
+        RowBox[{"cos", " ", "t"}], "0"},
+       {"0", "0", "1"}
+      },
+      GridBoxAlignment->{
+       "Columns" -> {{Center}}, "ColumnsIndexed" -> {}, 
+        "Rows" -> {{Baseline}}, "RowsIndexed" -> {}},
+      GridBoxSpacings->{"Columns" -> {
+          Offset[0.27999999999999997`], {
+           Offset[0.7]}, 
+          Offset[0.27999999999999997`]}, "ColumnsIndexed" -> {}, "Rows" -> {
+          Offset[0.2], {
+           Offset[0.4]}, 
+          Offset[0.2]}, "RowsIndexed" -> {}}], "\[NoBreak]", ")"}], " ", 
+    "\[CenterDot]", " ", 
+    RowBox[{"(", 
+     RowBox[{
+      RowBox[{"a", "-", 
+       RowBox[{"cos", " ", "\[Omega]", " ", 
+        RowBox[{"(", 
+         RowBox[{"b", "-", 
+          RowBox[{"b", " ", 
+           RowBox[{"sin", "(", 
+            FractionBox[
+             RowBox[{"a", " ", "t"}], "b"], ")"}]}]}], ")"}]}]}], ",", 
+      RowBox[{"b", " ", 
+       RowBox[{"cos", "(", 
+        FractionBox[
+         RowBox[{"a", " ", "t"}], "b"], ")"}]}], ",", 
+      RowBox[{"sin", " ", "\[Omega]", " ", 
+       RowBox[{"(", 
+        RowBox[{"b", "-", 
+         RowBox[{"b", " ", 
+          RowBox[{"sin", "(", 
+           FractionBox[
+            RowBox[{"a", " ", "t"}], "b"], ")"}]}]}], ")"}]}]}], ")"}]}], 
+   TraditionalForm]], "InlineMath"],
+ " "
+}], "DetailNotes",
+ CellChangeTimes->{{3.685181249816084*^9, 3.6851813103689337`*^9}, {
+  3.685984849505157*^9, 3.685984855724691*^9}, {3.685995132382106*^9, 
+  3.685995137471397*^9}, {3.685998691702276*^9, 3.685998712100492*^9}, {
+  3.685998874054737*^9, 3.6859989087622967`*^9}},
+ CellID->1873232030],
+
+Cell["to obtain the parametric equations of the spherical cycloid:", 
+"DetailNotes",
+ CellChangeTimes->{{3.685181249816084*^9, 3.6851813103689337`*^9}, {
+   3.685984849505157*^9, 3.685984855724691*^9}, 3.685995255328479*^9},
+ CellID->901435589],
+
+Cell[TextData[{
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"x", "=", 
+    RowBox[{
+     RowBox[{"cos", " ", "t", " ", 
+      RowBox[{"(", 
+       RowBox[{"a", "-", 
+        RowBox[{"cos", " ", "\[Omega]", " ", 
+         RowBox[{"(", 
+          RowBox[{"b", "-", 
+           RowBox[{"b", " ", 
+            RowBox[{"sin", "(", 
+             FractionBox[
+              RowBox[{"a", " ", "t"}], "b"], ")"}]}]}], ")"}]}]}], ")"}]}], 
+     "-", 
+     RowBox[{"b", " ", "sin", " ", "t", " ", 
+      RowBox[{"cos", "(", 
+       FractionBox[
+        RowBox[{"a", " ", "t"}], "b"], ")"}]}]}]}], TraditionalForm]], 
+  "InlineMath"],
+ ","
+}], "DetailNotes",
+ CellChangeTimes->{{3.6859951962277946`*^9, 3.685995205040441*^9}, {
+  3.685998721268265*^9, 3.685998725179948*^9}, {3.685998759428619*^9, 
+  3.685998795441354*^9}, {3.6859993053866253`*^9, 3.685999312823255*^9}, {
+  3.686065881748*^9, 3.6860658817480373`*^9}},
+ CellID->1025419247],
+
+Cell[TextData[{
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"y", "=", 
+    RowBox[{
+     RowBox[{"sin", " ", "t", " ", 
+      RowBox[{"(", 
+       RowBox[{"a", "-", 
+        RowBox[{"cos", " ", "\[Omega]", " ", 
+         RowBox[{"(", 
+          RowBox[{"b", "-", 
+           RowBox[{"b", " ", 
+            RowBox[{"sin", "(", 
+             FractionBox[
+              RowBox[{"a", " ", "t"}], "b"], ")"}]}]}], ")"}]}]}], ")"}]}], 
+     "+", 
+     RowBox[{"b", " ", "cos", " ", "t", " ", 
+      RowBox[{"cos", "(", 
+       FractionBox[
+        RowBox[{"a", " ", "t"}], "b"], ")"}]}]}]}], TraditionalForm]], 
+  "InlineMath"],
+ ","
+}], "DetailNotes",
+ CellChangeTimes->{{3.685995209234392*^9, 3.685995222745101*^9}, {
+  3.685998733691489*^9, 3.685998738315333*^9}, {3.685998777329734*^9, 
+  3.685998804857774*^9}, {3.6860658852079697`*^9, 3.686065885208008*^9}},
+ CellID->2005883630],
+
+Cell[TextData[{
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"z", "=", 
+    RowBox[{"sin", " ", "\[Omega]", " ", 
+     RowBox[{"(", 
+      RowBox[{"b", "-", 
+       RowBox[{"b", " ", 
+        RowBox[{"sin", "(", 
+         FractionBox[
+          RowBox[{"a", " ", "t"}], "b"], ")"}]}]}], ")"}]}]}], 
+   TraditionalForm]], "InlineMath"],
+ "."
+}], "DetailNotes",
+ CellChangeTimes->{{3.685995227740436*^9, 3.685995246528211*^9}, {
+  3.685998808520946*^9, 3.685998813560631*^9}},
+ CellID->1182717706],
+
+Cell["Reference", "DetailNotes",
+ CellChangeTimes->{{3.6851745703349524`*^9, 3.685174573386323*^9}, {
+   3.685180578480606*^9, 3.6851806037939253`*^9}, 3.6859848702938423`*^9},
+ CellID->566606002],
+
+Cell[TextData[{
+ "[1] H. M. Jeffery, \"On Spherical Cycloidal and Trochoidal Curves,\" ",
+ StyleBox["The Quarterly Journal of Pure and Applied Mathematics",
+  FontSlant->"Italic"],
+ ", ",
+ StyleBox["19",
+  FontWeight->"Bold"],
+ "(73), 1882 pp. 45\[Dash]66. ",
+ ButtonBox["gdz.sub.uni-goettingen.de/dms/load/img/?PID=PPN600494829_0019%
+7CLOG_0012",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://gdz.sub.uni-goettingen.de/dms/load/img/?PID=PPN600494829_0019%
+7CLOG_0012"], None},
+  ButtonNote->
+   "http://gdz.sub.uni-goettingen.de/dms/load/img/?PID=PPN600494829_0019%
+7CLOG_0012"],
+ "."
+}], "DetailNotes",
+ CellChangeTimes->{{3.68517457871378*^9, 3.685174582386532*^9}, {
+   3.685174614169363*^9, 3.685174664242709*^9}, {3.685174727432168*^9, 
+   3.685174727433885*^9}, {3.6851747876935587`*^9, 3.685174815454917*^9}, 
+   3.685984874915474*^9, {3.6859849356315813`*^9, 3.685984948040537*^9}, {
+   3.685984997169697*^9, 3.6859850433966*^9}, {3.685985085967407*^9, 
+   3.685985086663761*^9}, {3.6859851503627853`*^9, 3.685985152870425*^9}, {
+   3.6859852267619057`*^9, 3.6859852269181423`*^9}, 3.686066101155896*^9, {
+   3.68606645742514*^9, 3.6860664695115128`*^9}},
+ CellID->1750934065]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ControlSuggestionsSection"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Resize Images"]}],
+  "\"Click inside an image to reveal its orange resize frame.\\nDrag any of 
+the orange resize handles to resize the image.\"",
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.685166152603887*^9},
+ FontFamily->"Verdana",
+ CellTags->"ResizeImages"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Rotate and Zoom in 3D"]}],
+  RowBox[{
+   "\"Drag a 3D graphic to rotate it. Starting the drag near the center 
+tumbles\\nthe graphic; starting near a corner turns it parallel to the plane 
+of the screen.\\nHold down \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" (or \"", 
+    FrameBox[
+    "Cmd", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" on Mac) and drag up and down to zoom.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.6851661501407747`*^9},
+ FontFamily->"Verdana",
+ CellTags->"RotateAndZoomIn3D"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Drag Locators"]}],
+  RowBox[{"\"Drag any locator (\"", 
+    GraphicsBox[
+     LocatorBox[
+      Scaled[{0.5, 0.5}]], ImageSize -> 20], 
+    "\", etc.) to move it around.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"DragLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Create and Delete Locators"]}],
+  RowBox[{"\"Insert a new locator in the graphic by holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key\\nand clicking where you want it to be. Delete a locator by 
+clicking it\\nwhile holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" key.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"CreateAndDeleteLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Slider Zoom"]}],
+  RowBox[{"\"Hold down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key while moving a slider to make fine adjustments in the slider 
+value.\\nHold \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" and/or \"", 
+    FrameBox[
+    "Shift", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" at the same time as \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" to make ever finer adjustments.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.685166154505102*^9},
+ FontFamily->"Verdana",
+ CellTags->"SliderZoom"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Gamepad Controls"]}],
+  "\"Control this Demonstration with a gamepad or other\\nhuman interface 
+device connected to your computer.\"",
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.35696210375764*^9, 3.3895522232313623`*^9, 
+  3.6859856877277203`*^9},
+ FontFamily->"Verdana",
+ CellTags->"GamepadControls"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Automatic Animation"]}],
+  RowBox[{"\"Animate a slider in this Demonstration by clicking the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJzzTSzJSM1NLMlMTlRwL0osyMhMLlZwyy8CCjEzMjAwcIKwAgOI/R/IhBKc\n
+/4EAyGAG0f+nTZsGwgysIJIRKsWKLAXGIHFmEpUgLADxWUAkI24jZs+eTaEt\n
+IG+wQKRmzJgBlYf5lhEA30OqWA=="], "Graphics", ImageSize -> {9, 9}, ImageMargins -> 
+      0, CellBaseline -> Baseline], BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"button\\nnext to the slider, and then clicking the play button that 
+appears.\\nAnimate all controls by selecting \"", 
+    StyleBox["Autorun", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0, CellBaseline -> Baseline], 
+     BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.68516615642896*^9},
+ FontFamily->"Verdana",
+ CellTags->"AutomaticAnimation"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Bookmark Animation"]}],
+  RowBox[{
+   "\"See a prepared animation of this Demonstration by selecting\\n\"", 
+    StyleBox["Animate Bookmarks", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0, CellBaseline -> Baseline], 
+     BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+
+Cell["", "SearchTermsSection"],
+
+Cell[CellGroupData[{
+
+Cell["", "RelatedLinksSection"],
+
+Cell[TextData[ButtonBox["Epicycloid",
+ BaseStyle->"Hyperlink",
+ ButtonData->{
+   URL["http://mathworld.wolfram.com/Epicycloid.html"], None},
+ ButtonNote->"http://mathworld.wolfram.com/Epicycloid.html"]], "RelatedLinks",
+ CellChangeTimes->{{3.6853751691824083`*^9, 3.685375180247643*^9}},
+ CellID->1039402873],
+
+Cell[TextData[ButtonBox["Hypocycloid",
+ BaseStyle->"Hyperlink",
+ ButtonData->{
+   URL["http://mathworld.wolfram.com/Hypocycloid.html"], None},
+ ButtonNote->"http://mathworld.wolfram.com/Hypocycloid.html"]], "RelatedLinks",
+ CellChangeTimes->{{3.685375220230442*^9, 3.685375220232272*^9}},
+ CellID->1612101813]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "AuthorSection"],
+
+Cell[TextData[{
+ "Contributed by: ",
+ ButtonBox["Erik Mahieu",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://demonstrations.wolfram.com/author.html?author=Erik+Mahieu"], 
+    None},
+  ButtonNote->
+   "http://demonstrations.wolfram.com/author.html?author=Erik+Mahieu"]
+}], "Author",
+ CellChangeTimes->{{3.685101609715209*^9, 3.685101614553279*^9}}]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{1092, 920},
+WindowMargins->{{100, Automatic}, {Automatic, 7}},
+FrontEndVersion->"10.2 for Mac OS X x86 (32-bit, 64-bit Kernel) (July 29, 
+2015)",
+StyleDefinitions->FrontEnd`FileName[{"Wolfram"}, "Demonstration.nb", 
+  CharacterEncoding -> "UTF-8"]
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{
+ "AutomaticAnimation"->{
+  Cell[85180, 1974, 1504, 32, 29, "ControlSuggestions",
+   CellTags->"AutomaticAnimation"]},
+ "BookmarkAnimation"->{
+  Cell[86687, 2008, 908, 21, 29, "ControlSuggestions",
+   CellTags->"BookmarkAnimation"]},
+ "CreateAndDeleteLocators"->{
+  Cell[83254, 1921, 637, 15, 29, "ControlSuggestions",
+   CellTags->"CreateAndDeleteLocators"]},
+ "DragLocators"->{
+  Cell[82911, 1908, 340, 11, 29, "ControlSuggestions",
+   CellTags->"DragLocators"]},
+ "GamepadControls"->{
+  Cell[84782, 1962, 395, 10, 29, "ControlSuggestions",
+   CellTags->"GamepadControls"]},
+ "ResizeImages"->{
+  Cell[81831, 1878, 353, 9, 29, "ControlSuggestions",
+   CellTags->"ResizeImages"]},
+ "RotateAndZoomIn3D"->{
+  Cell[82187, 1889, 721, 17, 29, "ControlSuggestions",
+   CellTags->"RotateAndZoomIn3D"]},
+ "SliderZoom"->{
+  Cell[83894, 1938, 885, 22, 29, "ControlSuggestions",
+   CellTags->"SliderZoom"]}
+ }
+*)
+(*CellTagsIndex
+CellTagsIndex->{
+ {"AutomaticAnimation", 89157, 2085},
+ {"BookmarkAnimation", 89274, 2088},
+ {"CreateAndDeleteLocators", 89395, 2091},
+ {"DragLocators", 89511, 2094},
+ {"GamepadControls", 89619, 2097},
+ {"ResizeImages", 89727, 2100},
+ {"RotateAndZoomIn3D", 89836, 2103},
+ {"SliderZoom", 89944, 2106}
+ }
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[585, 22, 130, 2, 76, "DemoTitle"],
+Cell[CellGroupData[{
+Cell[740, 28, 33, 0, 275, "InitializationSection"],
+Cell[776, 30, 2951, 75, 149, "Input",
+ InitializationCell->True,
+ CellID->1220018900],
+Cell[3730, 107, 2655, 70, 137, "Input",
+ InitializationCell->True,
+ CellID->1576665719]
+}, Closed]],
+Cell[CellGroupData[{
+Cell[6422, 182, 29, 0, 201, "ManipulateSection"],
+Cell[CellGroupData[{
+Cell[6476, 186, 14028, 307, 575, "Input"],
+Cell[20507, 495, 8790, 175, 501, "Output",
+ CellID->1398421112]
+}, {2}]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[29343, 676, 36, 0, 175, "ManipulateCaptionSection"],
+Cell[29382, 678, 540, 9, 38, "ManipulateCaption",
+ CellID->1782478830],
+Cell[29925, 689, 846, 14, 24, "ManipulateCaption",
+ CellID->925404681],
+Cell[30774, 705, 1136, 23, 24, "ManipulateCaption",
+ CellID->194388270],
+Cell[31913, 730, 914, 19, 24, "ManipulateCaption",
+ CellID->681796732]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[32864, 754, 28, 0, 174, "ThumbnailSection"],
+Cell[32895, 756, 8790, 175, 500, "Output",
+ CellID->1202596616]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[41722, 936, 28, 0, 144, "SnapshotsSection"],
+Cell[41753, 938, 8814, 175, 500, "Output",
+ CellID->2072723195],
+Cell[50570, 1115, 8810, 175, 500, "Output",
+ CellID->1926500378],
+Cell[59383, 1292, 8849, 177, 500, "Output",
+ CellID->1080907227]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[68269, 1474, 26, 0, 346, "DetailsSection"],
+Cell[68298, 1476, 1069, 28, 39, "DetailNotes",
+ CellID->972781697],
+Cell[69370, 1506, 624, 16, 45, "DetailNotes",
+ CellID->2144091651],
+Cell[69997, 1524, 1488, 43, 32, "DetailNotes",
+ CellID->1742062086],
+Cell[71488, 1569, 2479, 68, 57, "DetailNotes",
+ CellID->1741495415],
+Cell[73970, 1639, 449, 12, 23, "DetailNotes",
+ CellID->45436204],
+Cell[74422, 1653, 1035, 32, 32, "DetailNotes",
+ CellID->2058794192],
+Cell[75460, 1687, 516, 13, 23, "DetailNotes",
+ CellID->154745742],
+Cell[75979, 1702, 1835, 54, 57, "DetailNotes",
+ CellID->1873232030],
+Cell[77817, 1758, 245, 4, 23, "DetailNotes",
+ CellID->901435589],
+Cell[78065, 1764, 922, 27, 32, "DetailNotes",
+ CellID->1025419247],
+Cell[78990, 1793, 872, 26, 32, "DetailNotes",
+ CellID->2005883630],
+Cell[79865, 1821, 487, 16, 32, "DetailNotes",
+ CellID->1182717706],
+Cell[80355, 1839, 196, 3, 23, "DetailNotes",
+ CellID->566606002],
+Cell[80554, 1844, 1200, 27, 39, "DetailNotes",
+ CellID->1750934065]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[81791, 1876, 37, 0, 131, "ControlSuggestionsSection"],
+Cell[81831, 1878, 353, 9, 29, "ControlSuggestions",
+ CellTags->"ResizeImages"],
+Cell[82187, 1889, 721, 17, 29, "ControlSuggestions",
+ CellTags->"RotateAndZoomIn3D"],
+Cell[82911, 1908, 340, 11, 29, "ControlSuggestions",
+ CellTags->"DragLocators"],
+Cell[83254, 1921, 637, 15, 29, "ControlSuggestions",
+ CellTags->"CreateAndDeleteLocators"],
+Cell[83894, 1938, 885, 22, 29, "ControlSuggestions",
+ CellTags->"SliderZoom"],
+Cell[84782, 1962, 395, 10, 29, "ControlSuggestions",
+ CellTags->"GamepadControls"],
+Cell[85180, 1974, 1504, 32, 29, "ControlSuggestions",
+ CellTags->"AutomaticAnimation"],
+Cell[86687, 2008, 908, 21, 29, "ControlSuggestions",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+Cell[87610, 2032, 30, 0, 165, "SearchTermsSection"],
+Cell[CellGroupData[{
+Cell[87665, 2036, 31, 0, 122, "RelatedLinksSection"],
+Cell[87699, 2038, 308, 6, 23, "RelatedLinks",
+ CellID->1039402873],
+Cell[88010, 2046, 309, 6, 23, "RelatedLinks",
+ CellID->1612101813]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[88356, 2057, 25, 0, 149, "AuthorSection"],
+Cell[88384, 2059, 359, 10, 23, "Author"]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+

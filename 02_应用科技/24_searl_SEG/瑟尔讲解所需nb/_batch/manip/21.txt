@@ -1,0 +1,126 @@
+(* Input *)
+Manipulate", "[", "
+", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"weightMatrixInitial", "=", 
+     RowBox[{"NAWeightMatrix4NeighborsTorusVectorField2D", "[", 
+      RowBox[{"numberCellsX", ",", "numberCellsY", ",", "testTheta"}], 
+      "]"}]}], ";", "
+", 
+    RowBox[{"ruleTest", "=", 
+     RowBox[{"listInterestingBiologicallyPlausibleRandomSample", "[", 
+      RowBox[{"[", "ruleNumberSurfaceIndex", "]"}], "]"}]}], ";", 
+    "
+", 
+    RowBox[{"replacementRulesArray", "=", 
+     RowBox[{"NARuleArrayGeneratorConstant", "[", "
+", 
+      RowBox[{
+       RowBox[{"listInterestingBiologicallyPlausibleRandomSample", "[", 
+        RowBox[{"[", "ruleNumberSurfaceIndex", "]"}], "]"}], ",", 
+       "
+", "testNumberActivityStates", ",", 
+       "testQuantaMembrane", ",", "testQuantaIntegrator", ",", "numberCellsX",
+        ",", "numberCellsY"}], "]"}]}], ";", "
+", 
+    RowBox[{"evolutionTableForMeshTorusVectorField", "=", 
+     RowBox[{"NAStateToGraphicsArray", "/@", 
+      RowBox[{"NAEvolveNetworkNSteps", "[", "
+", 
+       RowBox[{
+       "replacementRulesArray", ",", "weightMatrixInitial", ",", 
+        "activityArrayInitial", ",", "testQuantaIntegrator", ",", "minInput", 
+        ",", "maxInput", ",", "timeSteps"}], "
+", "]"}]}]}],
+     ";", "
+", 
+    RowBox[{"(*", " ", 
+     RowBox[{
+     "Uncomment", " ", "to", " ", "Show", " ", "Evolution", " ", "Rule", " ", 
+      "Icon"}], " ", "*)"}], " ", "
+", 
+    RowBox[{"(*", " ", 
+     RowBox[{"Grid", "[", 
+      RowBox[{"{", "
+", 
+       RowBox[{"{", "
+"}]}]}], "*)"}], 
+    "
+", 
+    RowBox[{"ParametricPlot3D", "[", "
+", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"TorusSurface2D", "[", 
+        RowBox[{
+        "10", ",", "5", ",", "5", ",", "numberCellsX", ",", "numberCellsY"}], 
+        "]"}], "[", 
+       RowBox[{"u", ",", "v"}], "]"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"u", ",", "0", ",", "numberCellsX"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"v", ",", "0", ",", "numberCellsY"}], "}"}], ",", 
+      "
+", 
+      RowBox[{"PlotRange", "\[Rule]", "All"}], ",", "
+", 
+      RowBox[{"ColorFunctionScaling", "\[Rule]", "False"}], ",", 
+      "
+", 
+      RowBox[{"Mesh", "\[Rule]", 
+       RowBox[{"{", 
+        RowBox[{"numberCellsX", ",", "numberCellsY"}], "}"}]}], ",", 
+      "
+", 
+      RowBox[{"MeshShading", "\[Rule]", 
+       RowBox[{"evolutionTableForMeshTorusVectorField", "[", 
+        RowBox[{"[", "timeStepIndex", "]"}], "]"}]}], ",", 
+      "
+", 
+      RowBox[{"MeshStyle", "\[Rule]", 
+       RowBox[{"GrayLevel", "[", "0.5", "]"}]}], ",", "
+", 
+      RowBox[{"ColorFunction", "\[Rule]", "None"}], ",", 
+      "
+", 
+      RowBox[{"Axes", "\[Rule]", "False"}], ",", "
+", 
+      RowBox[{"Boxed", "\[Rule]", "False"}], ",", "
+", 
+      RowBox[{"ImageSize", "\[Rule]", 
+       RowBox[{"{", 
+        RowBox[{"450", ",", "350"}], "}"}]}]}], "
+", 
+     "]"}]}], ",", "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "ruleNumberSurfaceIndex", ",", "15", ",", ""\<rule number\>""}], 
+      "}"}], ",", "1", ",", 
+     RowBox[{
+     "Length", "[", "listInterestingBiologicallyPlausibleRandomSample", "]"}],
+      ",", "1"}], "}"}], ",", "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"testTheta", ",", 
+       FractionBox[
+        RowBox[{"2", " ", "\[Pi]"}], "3."], ",", 
+       ""\<vector field angle\>""}], "}"}], ",", "0", ",", 
+     RowBox[{"2", " ", "\[Pi]"}]}], "}"}], ",", "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"timeStepIndex", ",", "1", ",", ""\<time step\>""}], "}"}], 
+     ",", "1", ",", "20", ",", "1"}], "}"}], ",", "
+", 
+   RowBox[{"SaveDefinitions", "\[Rule]", "True"}], ",", 
+   RowBox[{"TrackedSymbols", "\[Rule]", "Manipulate"}], ",", 
+   RowBox[{"AutorunSequencing", "\[Rule]", 
+    RowBox[{"{", "3", "}"}]}]}], "
+", "]

@@ -1,0 +1,295 @@
+(* Input *)
+Manipulate", "[", "
+", 
+  RowBox[{
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "t1", ",", "tab1", ",", "tab2", ",", "a1", ",", "tab11", ",", "tab22", 
+       ",", "a2"}], "}"}], ",", "
+", 
+     RowBox[{
+      RowBox[{"t1", "=", 
+       RowBox[{
+        RowBox[{"RevolutionPlot3D", "[", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"2", " ", "+", 
+             RowBox[{"0.85", 
+              RowBox[{"Cos", "[", "t", "]"}]}]}], ",", 
+            RowBox[{"0.85", 
+             RowBox[{"Sin", "[", "t", "]"}]}]}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"t", ",", 
+            RowBox[{"-", "Pi"}], ",", "Pi"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"z", ",", 
+            RowBox[{"-", "Pi"}], ",", "Pi"}], "}"}], ",", 
+          RowBox[{"Mesh", "\[Rule]", "None"}], ",", 
+          RowBox[{"PlotStyle", "\[Rule]", 
+           RowBox[{"RGBColor", "[", 
+            RowBox[{"1", ",", "0", ",", "1"}], "]"}]}]}], "]"}], "[", 
+        RowBox[{"[", "1", "]"}], "]"}]}], ";", "
+", 
+      RowBox[{"tab1", "=", 
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"2", "+", 
+              RowBox[{"Cos", "[", 
+               RowBox[{"turn", " ", "u"}], "]"}]}], ")"}], 
+            RowBox[{"Cos", "[", "u", "]"}]}], ",", 
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"2", "+", 
+              RowBox[{"Cos", "[", 
+               RowBox[{"turn", " ", "u"}], "]"}]}], ")"}], 
+            RowBox[{"Sin", "[", "u", "]"}]}], ",", 
+           RowBox[{"Sin", "[", 
+            RowBox[{"turn", " ", "u"}], "]"}]}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"u", ",", "0", ",", 
+           RowBox[{"2", "Pi"}], ",", 
+           RowBox[{"Pi", "/", 
+            RowBox[{"(", 
+             RowBox[{"dens", " ", "turn"}], ")"}]}]}], "}"}]}], "]"}]}], ";", 
+      "
+", 
+      RowBox[{"tab2", "=", 
+       RowBox[{
+        RowBox[{"RotationTransform", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"Pi", "/", "turn"}], "/", "thick"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "1"}], "}"}]}], "]"}], "[", "tab1", 
+        "]"}]}], ";", "
+", 
+      RowBox[{"a1", "=", 
+       RowBox[{"Truncate", "[", 
+        RowBox[{
+         RowBox[{"poly", "[", 
+          RowBox[{"tab1", ",", "tab2"}], "]"}], ",", "trunc1"}], "]"}]}], ";",
+       "
+", 
+      RowBox[{"tab11", "=", 
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"2", "+", 
+              RowBox[{"Cos", "[", 
+               RowBox[{"turn", " ", "u"}], "]"}]}], ")"}], 
+            RowBox[{"Cos", "[", "u", "]"}]}], ",", 
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"2", "+", 
+              RowBox[{"Cos", "[", 
+               RowBox[{"turn", " ", "u"}], "]"}]}], ")"}], 
+            RowBox[{"Sin", "[", "u", "]"}]}], ",", 
+           RowBox[{"Sin", "[", 
+            RowBox[{"turn", " ", "u"}], "]"}]}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"u", ",", "0", ",", 
+           RowBox[{"2", "Pi"}], ",", 
+           RowBox[{"Pi", "/", 
+            RowBox[{"(", 
+             RowBox[{"dens", " ", "turn"}], ")"}]}]}], "}"}]}], "]"}]}], ";", 
+      "
+", 
+      RowBox[{"tab22", "=", 
+       RowBox[{
+        RowBox[{"RotationTransform", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"Pi", "/", "turn"}], "/", "thick"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "1"}], "}"}]}], "]"}], "[", "tab1", 
+        "]"}]}], ";", "
+", 
+      RowBox[{"a2", "=", 
+       RowBox[{"Truncate", "[", 
+        RowBox[{
+         RowBox[{"poly2", "[", 
+          RowBox[{"tab11", ",", "tab22"}], "]"}], ",", "trunc2"}], "]"}]}], 
+      ";", "
+", "
+", 
+      RowBox[{"Graphics3D", "[", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"t1", ",", 
+          RowBox[{"Table", "[", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"Specularity", "[", "0.7", "]"}], ",", 
+              RowBox[{"Hue", "[", "0.2", "]"}], ",", 
+              RowBox[{"Rotate", "[", 
+               RowBox[{"a1", ",", 
+                RowBox[{"i", " ", 
+                 RowBox[{
+                  RowBox[{"Pi", "/", "turn"}], "/", "thick"}]}], ",", 
+                RowBox[{"{", 
+                 RowBox[{"0", ",", "0", ",", "1"}], "}"}]}], "]"}]}], "}"}], 
+            ",", 
+            RowBox[{"{", 
+             RowBox[{"i", ",", 
+              RowBox[{
+               RowBox[{"2", "thick"}], "-", "rem"}]}], "}"}]}], "]"}], ",", 
+          RowBox[{"Table", "[", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"Specularity", "[", "0.7", "]"}], ",", 
+              RowBox[{"Hue", "[", "0.6", "]"}], ",", 
+              RowBox[{"Rotate", "[", 
+               RowBox[{"a2", ",", 
+                RowBox[{"i", " ", 
+                 RowBox[{
+                  RowBox[{"Pi", "/", "turn"}], "/", "thick"}]}], ",", 
+                RowBox[{"{", 
+                 RowBox[{"0", ",", "0", ",", "1"}], "}"}]}], "]"}]}], "}"}], 
+            ",", 
+            RowBox[{"{", 
+             RowBox[{"i", ",", 
+              RowBox[{
+               RowBox[{"2", "thick"}], "-", "rem"}]}], "}"}]}], "]"}]}], 
+         "}"}], ",", 
+        RowBox[{"SphericalRegion", "\[Rule]", "True"}], ",", 
+        RowBox[{"Boxed", "\[Rule]", "False"}], ",", 
+        RowBox[{"ViewAngle", "\[Rule]", "0.1"}], ",", 
+        RowBox[{"ViewPoint", "\[Rule]", 
+         RowBox[{"{", 
+          RowBox[{"0", ",", "0", ",", "10"}], "}"}]}], ",", 
+        RowBox[{"PlotRange", "\[Rule]", "3"}], ",", 
+        RowBox[{"ImageSize", "\[Rule]", "400"}]}], "]"}]}]}], "]"}], ",", 
+   "
+", 
+   RowBox[{"Grid", "[", 
+    RowBox[{
+     RowBox[{"{", "
+", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"Control", "@", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"turn", ",", "3", ",", ""\<number of turns\>""}], 
+             "}"}], ",", "3", ",", "7", ",", "1", ",", "RadioButton"}], 
+           "}"}]}], ",", 
+         RowBox[{"Control", "@", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"trunc1", ",", "0", ",", ""\<truncate 1\>""}], "}"}], 
+            ",", "0", ",", "0.5", ",", "0.01", ",", 
+            RowBox[{"Appearance", "\[Rule]", ""\<Labeled\>""}], ",", 
+            RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}]}]}], "}"}], ",",
+        "
+", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"Control", "@", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"thick", ",", "3", ",", ""\<thickness\>""}], "}"}], 
+            ",", "3", ",", "7", ",", "1", ",", "RadioButton"}], "}"}]}], ",", 
+         RowBox[{"Control", "@", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"trunc2", ",", "0", ",", ""\<truncate 2\>""}], "}"}], 
+            ",", "0", ",", "0.5", ",", "0.01", ",", 
+            RowBox[{"Appearance", "\[Rule]", ""\<Labeled\>""}], ",", 
+            RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}]}]}], "}"}], ",",
+        "
+", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"Control", "@", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"dens", ",", "6", ",", ""\<density\>""}], "}"}], ",", 
+            "3", ",", "7", ",", "1", ",", "RadioButton"}], "}"}]}], ",", 
+         RowBox[{"Control", "@", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"rem", ",", "0", ",", ""\<remove\>""}], "}"}], ",", 
+            "0", ",", "2", ",", "1", ",", "RadioButton"}], "}"}]}]}], "}"}]}],
+       "}"}], ",", 
+     RowBox[{"Alignment", "\[Rule]", "Left"}], ",", 
+     RowBox[{"Spacings", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"3", ",", "1"}], "}"}]}]}], "]"}], ",", "
+", 
+   RowBox[{"SynchronousInitialization", "\[Rule]", "False"}], ",", " ", 
+   RowBox[{"TrackedSymbols", "\[RuleDelayed]", 
+    RowBox[{"{", 
+     RowBox[{
+     "turn", ",", " ", "trunc1", ",", " ", "thick", ",", " ", "trunc2", ",", 
+      " ", "dens", ",", " ", "rem"}], "}"}]}], ",", "
+", 
+   RowBox[{"Initialization", "\[RuleDelayed]", 
+    RowBox[{"(", 
+     RowBox[{
+      RowBox[{"Get", "[", ""\<PolyhedronOperations`\>"", "]"}], ";", 
+      "
+", 
+      RowBox[{
+       RowBox[{"f", "[", 
+        RowBox[{"{", 
+         RowBox[{"a_", ",", "b_", ",", "c_", ",", "d_"}], "}"}], "]"}], ":=", 
+       RowBox[{"{", 
+        RowBox[{"a", ",", "d", ",", "b"}], "}"}]}], ";", 
+      "
+", 
+      RowBox[{
+       RowBox[{"poly", "[", 
+        RowBox[{"t1_", ",", "t2_"}], "]"}], ":=", 
+       RowBox[{"Polygon", "/@", " ", 
+        RowBox[{"f", "/@", 
+         RowBox[{"Partition", "[", 
+          RowBox[{
+           RowBox[{"Flatten", "[", 
+            RowBox[{
+             RowBox[{"Transpose", "[", 
+              RowBox[{"{", 
+               RowBox[{"t2", ",", "t1"}], "}"}], "]"}], ",", "1"}], "]"}], 
+           ",", "4", ",", "2"}], "]"}]}]}]}], ";", "
+", 
+      RowBox[{
+       RowBox[{"ff", "[", 
+        RowBox[{"{", 
+         RowBox[{"a_", ",", "b_", ",", "c_", ",", "d_"}], "}"}], "]"}], ":=", 
+       RowBox[{"{", 
+        RowBox[{"a", ",", "d", ",", "c"}], "}"}]}], ";", 
+      "
+", 
+      RowBox[{
+       RowBox[{"poly2", "[", 
+        RowBox[{"t11_", ",", "t22_"}], "]"}], ":=", 
+       RowBox[{"Polygon", "/@", " ", 
+        RowBox[{"ff", "/@", 
+         RowBox[{"Partition", "[", 
+          RowBox[{
+           RowBox[{"Flatten", "[", 
+            RowBox[{
+             RowBox[{"Transpose", "[", 
+              RowBox[{"{", 
+               RowBox[{"t22", ",", "t11"}], "}"}], "]"}], ",", "1"}], "]"}], 
+           ",", "4", ",", "2"}], "]"}]}]}]}], ";"}], ")"}]}]}], 
+  "
+", "]

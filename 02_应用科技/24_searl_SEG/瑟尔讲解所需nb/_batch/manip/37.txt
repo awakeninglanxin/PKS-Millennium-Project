@@ -1,0 +1,858 @@
+(* Input *)
+Manipulate", "[", "
+", 
+  RowBox[{
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "contactzone", ",", "contactbodies", ",", "sump", ",", "T", ",", "Y", 
+       ",", "\[Mu]", ",", "\[Nu]", ",", "\[Xi]", ",", "sol", ",", "kk", ",", 
+       "Ea", ",", "contactcoefficients", ",", "\[Theta]1", ",", "\[Theta]2", 
+       ",", "a", ",", "b", ",", "area", ",", "ratio", ",", "Pmax", ",", "Pm", 
+       ",", "\[Delta]", ",", "resultreview", ",", "Eb", ",", "E\[Delta]"}], 
+      "}"}], ",", "
+", 
+     RowBox[{"(*", " ", 
+      RowBox[{"geometry", " ", "parameters", " ", "calculation"}], " ", 
+      "*)"}], "
+", 
+     RowBox[{
+      RowBox[{"sump", "=", 
+       RowBox[{"N", "[", 
+        RowBox[{
+         RowBox[{"1", "/", "R1"}], " ", "+", 
+         RowBox[{"1", "/", "R1"}], "+", 
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"-", "1"}], "/", "R2"}], " ", ")"}], "+", " ", 
+         RowBox[{"1", "/", "P2"}]}], "]"}]}], " ", ";", "
+", 
+      RowBox[{"T", "=", 
+       RowBox[{"N", "[", 
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"Abs", "[", 
+            RowBox[{
+             RowBox[{"1", "/", "R1"}], "-", 
+             RowBox[{"1", "/", "R1"}]}], "]"}], "+", 
+           RowBox[{"Abs", "[", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"-", "1"}], "/", "R2"}], " ", "-", 
+             RowBox[{"1", "/", "P2"}]}], " ", "]"}]}], " ", ")"}], "/", 
+         "sump"}], "]"}]}], ";", "
+", 
+      RowBox[{"(*", " ", 
+       RowBox[{"core", " ", "coefficient", " ", "equations"}], " ", "*)"}], 
+      "
+", 
+      RowBox[{"Y", "=", 
+       FractionBox[
+        RowBox[{
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{"2", "-", 
+            SuperscriptBox["k", "2"]}], ")"}], 
+          RowBox[{"EllipticE", "[", 
+           SuperscriptBox["k", "2"], "]"}]}], "-", 
+         RowBox[{"2", 
+          RowBox[{"(", 
+           RowBox[{"1", "-", 
+            SuperscriptBox["k", "2"]}], ")"}], " ", 
+          RowBox[{"EllipticK", "[", 
+           SuperscriptBox["k", "2"], "]"}]}]}], 
+        RowBox[{
+         SuperscriptBox["k", "2"], 
+         RowBox[{"EllipticE", "[", 
+          SuperscriptBox["k", "2"], "]"}]}]]}], ";", "
+", 
+      RowBox[{"\[Mu]", "=", 
+       RadicalBox[
+        RowBox[{
+         FractionBox["1", 
+          RowBox[{"1", "-", 
+           SuperscriptBox["k", "2"]}]], " ", 
+         FractionBox[
+          RowBox[{"2", 
+           RowBox[{"EllipticE", "[", 
+            SuperscriptBox["k", "2"], "]"}]}], "\[Pi]"]}], "3"]}], ";", 
+      "
+", 
+      RowBox[{"\[Nu]", "=", 
+       RadicalBox[
+        RowBox[{
+         SuperscriptBox[
+          RowBox[{"(", 
+           RowBox[{"1", "-", 
+            SuperscriptBox["k", "2"]}], ")"}], 
+          FractionBox["1", "2"]], " ", 
+         FractionBox[
+          RowBox[{"2", 
+           RowBox[{"EllipticE", "[", 
+            SuperscriptBox["k", "2"], "]"}]}], "\[Pi]"]}], "3"]}], ";", 
+      "
+", 
+      RowBox[{"\[Xi]", "=", 
+       FractionBox[
+        RowBox[{"2", 
+         RowBox[{"EllipticK", "[", 
+          SuperscriptBox["k", "2"], "]"}]}], 
+        RowBox[{"\[Pi]", " ", "\[Mu]"}]]}], ";", "
+", 
+      RowBox[{"(*", " ", 
+       RowBox[{
+       "numberical", " ", "methods", " ", "to", " ", "solve", " ", "elliptic",
+         " ", "integrals", " ", "equations"}], " ", "*)"}], 
+      "
+", 
+      RowBox[{"sol", "=", 
+       RowBox[{"FindRoot", "[", 
+        RowBox[{
+         RowBox[{"T", "\[Equal]", "Y"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"k", ",", 
+           RowBox[{"If", "[", 
+            RowBox[{
+             RowBox[{"T", "<", ".9"}], ",", ".99", ",", 
+             RowBox[{"If", "[", 
+              RowBox[{
+               RowBox[{"T", "<", ".99"}], ",", ".999", ",", ".9999"}], 
+              "]"}]}], "]"}]}], "}"}], ",", 
+         RowBox[{"AccuracyGoal", "\[Rule]", "4"}], ",", 
+         RowBox[{"PrecisionGoal", "\[Rule]", "4"}]}], "]"}]}], ";", 
+      "
+", 
+      RowBox[{"kk", "=", 
+       RowBox[{
+        RowBox[{"sol", "[", 
+         RowBox[{"[", "1", "]"}], "]"}], "[", 
+        RowBox[{"[", "2", "]"}], "]"}]}], ";", "
+", 
+      RowBox[{"Ea", "=", 
+       RowBox[{"\[Mu]", "/.", 
+        RowBox[{"sol", "[", 
+         RowBox[{"[", "1", "]"}], "]"}]}]}], ";", 
+      RowBox[{"Eb", "=", 
+       RowBox[{"\[Nu]", "/.", 
+        RowBox[{"sol", "[", 
+         RowBox[{"[", "1", "]"}], "]"}]}]}], ";", 
+      RowBox[{"E\[Delta]", "=", 
+       RowBox[{"\[Xi]", "/.", 
+        RowBox[{"sol", "[", 
+         RowBox[{"[", "1", "]"}], "]"}]}]}], ";", "
+", 
+      RowBox[{"(*", " ", 
+       RowBox[{
+       "contact", " ", "coefficient", " ", "plot", " ", "and", " ", 
+        "finding"}], " ", "*)"}], "
+", 
+      RowBox[{"contactcoefficients", "=", 
+       RowBox[{"Plot", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"Y", ",", "\[Mu]", ",", "\[Nu]", ",", "\[Xi]"}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"k", ",", "0", ",", "1"}], "}"}], ",", 
+         "
+", " ", 
+         RowBox[{"PlotStyle", "\[Rule]", 
+          RowBox[{"{", 
+           RowBox[{"Thick", ",", "Thick", ",", "Thick", ",", "Thick", ",", 
+            RowBox[{"{", 
+             RowBox[{"Red", ",", "Thick", ",", "Dashed"}], "}"}]}], "}"}]}], 
+         ",", 
+         RowBox[{"PlotRange", "\[Rule]", " ", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"0", ",", "1.01"}], "}"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"0", ",", "3"}], "}"}]}], "}"}]}], ",", 
+         "
+", 
+         RowBox[{"AspectRatio", "\[Rule]", "1"}], ",", 
+         RowBox[{"ImageSize", "\[Rule]", 
+          RowBox[{"{", 
+           RowBox[{"175", ",", "220"}], "}"}]}], ",", 
+         RowBox[{"PlotLabel", "\[Rule]", ""\<contact coefficients\>""}], 
+         ",", "
+", 
+         RowBox[{"PlotLegends`PlotLegend", "\[Rule]", 
+          RowBox[{"{", 
+           RowBox[{
+           ""\<F(\[Rho])\>"", ",", 
+            ""\<\!\(\*SuperscriptBox[\(a\), \(*\)]\)\>"", ",", " ", 
+            ""\<\!\(\*SuperscriptBox[\(b\), \(*\)]\)\>"", ",", " ", 
+            ""\<\!\(\*SuperscriptBox[\(\[Delta]\), \(*\)]\)\>""}], "}"}]}], 
+         ",", 
+         RowBox[{"PlotLegends`LegendPosition", "\[Rule]", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"-", ".7"}], ",", 
+            RowBox[{"-", ".1"}]}], "}"}]}], ",", "
+", 
+         RowBox[{"PlotLegends`LegendSize", "\[Rule]", 
+          RowBox[{"{", 
+           RowBox[{".8", ",", ".65"}], "}"}]}], ",", 
+         RowBox[{"PlotLegends`LegendShadow", "\[Rule]", "None"}], ",", 
+         "
+", 
+         RowBox[{"Epilog", "\[Rule]", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"{", " ", 
+             RowBox[{"Pink", ",", "Thin", ",", "Dashed", ",", 
+              RowBox[{"Tooltip", "[", 
+               RowBox[{
+                RowBox[{"Line", "[", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"{", 
+                    RowBox[{"kk", ",", "0"}], "}"}], ",", 
+                   RowBox[{"{", 
+                    RowBox[{"kk", ",", "3"}], "}"}]}], "}"}], "]"}], ",", 
+                RowBox[{"Row", "[", 
+                 RowBox[{"{", 
+                  RowBox[{""\<F(\[Rho])=\>"", ",", 
+                   RowBox[{"NumberForm", "[", 
+                    RowBox[{"kk", ",", 
+                    RowBox[{"{", 
+                    RowBox[{"3", ",", "3"}], "}"}]}], "]"}]}], "}"}], "]"}]}],
+                "]"}]}], "}"}], ",", "
+", 
+            RowBox[{"{", 
+             RowBox[{"Red", ",", 
+              RowBox[{"PointSize", "[", "Medium", "]"}], ",", 
+              RowBox[{"Tooltip", "[", 
+               RowBox[{
+                RowBox[{"Point", "[", 
+                 RowBox[{"{", 
+                  RowBox[{"kk", ",", 
+                   RowBox[{"\[Mu]", "/.", 
+                    RowBox[{"sol", "[", 
+                    RowBox[{"[", "1", "]"}], "]"}]}]}], "}"}], "]"}], ",", 
+                RowBox[{"Row", "[", 
+                 RowBox[{"{", 
+                  RowBox[{
+                  ""\<\!\(\*SuperscriptBox[\(a\), \(*\)]\)=\>"", ",", 
+                   RowBox[{"NumberForm", "[", 
+                    RowBox[{
+                    RowBox[{"\[Mu]", "/.", 
+                    RowBox[{"sol", "[", 
+                    RowBox[{"[", "1", "]"}], "]"}]}], ",", 
+                    RowBox[{"{", 
+                    RowBox[{"3", ",", "3"}], "}"}]}], "]"}]}], "}"}], "]"}]}],
+                "]"}]}], "}"}], ",", "
+", 
+            RowBox[{"{", 
+             RowBox[{"Yellow", ",", 
+              RowBox[{"PointSize", "[", "Medium", "]"}], ",", 
+              RowBox[{"Tooltip", "[", 
+               RowBox[{
+                RowBox[{"Point", "[", 
+                 RowBox[{"{", 
+                  RowBox[{"kk", ",", 
+                   RowBox[{"\[Nu]", "/.", 
+                    RowBox[{"sol", "[", 
+                    RowBox[{"[", "1", "]"}], "]"}]}]}], "}"}], "]"}], ",", 
+                RowBox[{"Row", "[", 
+                 RowBox[{"{", 
+                  RowBox[{
+                  ""\<\!\(\*SuperscriptBox[\(b\), \(*\)]\)=\>"", ",", 
+                   RowBox[{"NumberForm", "[", 
+                    RowBox[{
+                    RowBox[{"\[Nu]", "/.", 
+                    RowBox[{"sol", "[", 
+                    RowBox[{"[", "1", "]"}], "]"}]}], ",", 
+                    RowBox[{"{", 
+                    RowBox[{"3", ",", "3"}], "}"}]}], "]"}]}], "}"}], "]"}]}],
+                "]"}]}], "}"}], ",", "
+", 
+            RowBox[{"{", 
+             RowBox[{"Green", ",", 
+              RowBox[{"PointSize", "[", "Medium", "]"}], ",", 
+              RowBox[{"Tooltip", "[", 
+               RowBox[{
+                RowBox[{"Point", "[", 
+                 RowBox[{"{", 
+                  RowBox[{"kk", ",", 
+                   RowBox[{"\[Xi]", "/.", 
+                    RowBox[{"sol", "[", 
+                    RowBox[{"[", "1", "]"}], "]"}]}]}], "}"}], "]"}], ",", 
+                RowBox[{"Row", "[", 
+                 RowBox[{"{", 
+                  RowBox[{
+                  ""\<\!\(\*SuperscriptBox[\(\[Delta]\), \(*\)]\)=\>"", ",", 
+                   RowBox[{"NumberForm", "[", 
+                    RowBox[{
+                    RowBox[{"\[Xi]", "/.", 
+                    RowBox[{"sol", "[", 
+                    RowBox[{"[", "1", "]"}], "]"}]}], ",", 
+                    RowBox[{"{", 
+                    RowBox[{"3", ",", "3"}], "}"}]}], "]"}]}], "}"}], "]"}]}],
+                "]"}]}], "}"}]}], "}"}]}]}], "]"}]}], ";", 
+      "
+", 
+      RowBox[{"(*", " ", 
+       RowBox[{"contact", " ", "zone", " ", "calculate"}], " ", "*)"}], 
+      "
+", 
+      RowBox[{"\[Theta]1", "=", 
+       FractionBox[
+        RowBox[{"4", 
+         RowBox[{"(", 
+          RowBox[{"1", "-", 
+           SuperscriptBox["m1", "2"]}], ")"}]}], 
+        RowBox[{"E1", " ", 
+         SuperscriptBox["10", "3"]}]]}], ";", 
+      RowBox[{"\[Theta]2", "=", 
+       FractionBox[
+        RowBox[{"4", 
+         RowBox[{"(", 
+          RowBox[{"1", "-", 
+           SuperscriptBox["m2", "2"]}], ")"}]}], 
+        RowBox[{"E2", " ", 
+         SuperscriptBox["10", "3"]}]]}], ";", "
+", 
+      RowBox[{"a", "=", 
+       RowBox[{"Ea", " ", 
+        RadicalBox[
+         RowBox[{
+          FractionBox["3", "8"], " ", 
+          FractionBox[
+           RowBox[{"Q", 
+            RowBox[{"(", 
+             RowBox[{"\[Theta]1", "+", "\[Theta]2"}], ")"}]}], "sump"]}], 
+         "3"]}]}], ";", 
+      RowBox[{"b", "=", 
+       RowBox[{"Eb", " ", 
+        RadicalBox[
+         RowBox[{
+          FractionBox["3", "8"], " ", 
+          FractionBox[
+           RowBox[{"Q", 
+            RowBox[{"(", 
+             RowBox[{"\[Theta]1", "+", "\[Theta]2"}], ")"}]}], "sump"]}], 
+         "3"]}]}], ";", "
+", 
+      RowBox[{"area", "=", 
+       RowBox[{"\[Pi]", " ", "a", " ", "b"}]}], ";", 
+      RowBox[{"ratio", "=", 
+       RowBox[{"a", "/", "b"}]}], ";", "
+", 
+      RowBox[{"(*", " ", 
+       RowBox[{
+       "contact", " ", "stress", " ", "and", " ", "strain", " ", 
+        "calculate"}], " ", "*)"}], "
+", 
+      RowBox[{"Pmax", "=", 
+       FractionBox[
+        RowBox[{"1.5", " ", "Q"}], 
+        RowBox[{"\[Pi]", " ", "a", " ", "b"}]]}], ";", 
+      RowBox[{"Pm", "=", 
+       FractionBox["Pmax", "1.5"]}], ";", "
+", 
+      RowBox[{"(*", " ", 
+       RowBox[{"contact", " ", "zone", " ", "plot"}], "*)"}], 
+      "
+", 
+      RowBox[{"contactzone", "=", 
+       RowBox[{"ParametricPlot3D", "[", " ", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"b", " ", 
+            RowBox[{"Cos", "[", "u", "]"}], " ", 
+            RowBox[{"Sin", "[", "v", "]"}]}], ",", " ", 
+           RowBox[{"a", " ", 
+            RowBox[{"Sin", "[", "u", "]"}], " ", 
+            RowBox[{"Sin", "[", "v", "]"}]}], ",", 
+           RowBox[{"Pmax", " ", 
+            SuperscriptBox["10", 
+             RowBox[{"-", "5"}]], 
+            RowBox[{"Cos", "[", "v", "]"}]}]}], "}"}], ",", " ", 
+         RowBox[{"{", 
+          RowBox[{"v", ",", 
+           RowBox[{
+            RowBox[{"-", ".5"}], " ", "\[Pi]"}], ",", 
+           RowBox[{".5", " ", "\[Pi]"}]}], "}"}], ",", " ", 
+         RowBox[{"{", 
+          RowBox[{"u", ",", "0", ",", "\[Pi]"}], "}"}], ",", 
+         "
+", 
+         RowBox[{"PlotStyle", "\[Rule]", 
+          RowBox[{"Directive", "[", 
+           RowBox[{
+            RowBox[{"Opacity", "[", ".5", "]"}], ",", 
+            RowBox[{"FaceForm", "[", "Orange", "]"}]}], "]"}]}], ",", 
+         RowBox[{"ImageSize", "\[Rule]", 
+          RowBox[{"{", 
+           RowBox[{"175", ",", "220"}], "}"}]}], ",", 
+         RowBox[{"ColorFunction", "\[Rule]", "col"}], ",", 
+         "
+", 
+         RowBox[{"PlotRange", "\[Rule]", "All"}], ",", 
+         RowBox[{"Boxed", "\[Rule]", "False"}], ",", 
+         RowBox[{"Axes", "\[Rule]", "True"}], ",", 
+         RowBox[{"Mesh", "\[Rule]", "False"}], ",", 
+         RowBox[{"PlotLabel", "\[Rule]", ""\<contact stress zone\>""}]}], 
+        "]"}]}], ";", "
+", 
+      RowBox[{"(*", " ", 
+       RowBox[{"contact", " ", "geometry", " ", "design"}], " ", "*)"}], 
+      "
+", 
+      RowBox[{"contactbodies", "=", 
+       RowBox[{"Show", "[", 
+        RowBox[{
+         RowBox[{"ParametricPlot3D", "[", " ", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"R1", " ", 
+                RowBox[{"Cos", "[", "u", "]"}], " ", 
+                RowBox[{"Sin", "[", "v", "]"}]}], ",", 
+               RowBox[{"R1", " ", 
+                RowBox[{"Sin", "[", "u", "]"}], " ", 
+                RowBox[{"Sin", "[", "v", "]"}]}], ",", 
+               RowBox[{"R1", 
+                RowBox[{"(", 
+                 RowBox[{"1", "+", 
+                  RowBox[{"Cos", "[", "v", "]"}]}], ")"}]}]}], "}"}], ",", 
+             "
+", 
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{
+                RowBox[{"(", 
+                 RowBox[{"P2", "+", 
+                  RowBox[{"R2", " ", 
+                   RowBox[{"Cos", "[", "v", "]"}]}]}], ")"}], 
+                RowBox[{"Cos", "[", "u", "]"}]}], ",", 
+               RowBox[{"R2", " ", 
+                RowBox[{"Sin", "[", "v", "]"}]}], ",", 
+               RowBox[{
+                RowBox[{"-", 
+                 RowBox[{"(", 
+                  RowBox[{"P2", "-", "R2"}], ")"}]}], "+", 
+                RowBox[{
+                 RowBox[{"(", 
+                  RowBox[{"P2", "+", 
+                   RowBox[{"R2", " ", 
+                    RowBox[{"Cos", "[", "v", "]"}]}]}], ")"}], " ", 
+                 RowBox[{"Sin", "[", "u", "]"}]}]}]}], "}"}]}], "}"}], ",", 
+           " ", 
+           RowBox[{"{", 
+            RowBox[{"v", ",", 
+             RowBox[{".5", " ", "\[Pi]"}], ",", 
+             RowBox[{"1.5", " ", "\[Pi]"}]}], "}"}], ",", " ", 
+           RowBox[{"{", 
+            RowBox[{"u", ",", "0", ",", "\[Pi]"}], "}"}], ",", 
+           "
+", 
+           RowBox[{"PlotStyle", " ", "\[Rule]", " ", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"Directive", "[", 
+               RowBox[{
+                RowBox[{"Specularity", "[", 
+                 RowBox[{"White", ",", "5"}], "]"}], ",", 
+                RowBox[{"FaceForm", "[", "Red", "]"}]}], "]"}], ",", 
+              RowBox[{"Directive", "[", 
+               RowBox[{
+                RowBox[{"Opacity", "[", ".5", "]"}], ",", 
+                RowBox[{"FaceForm", "[", "Green", "]"}]}], "]"}]}], "}"}]}], 
+           ",", 
+           RowBox[{"ImageSize", "\[Rule]", " ", 
+            RowBox[{"{", 
+             RowBox[{"175", ",", "220"}], "}"}]}], ",", "
+", 
+           RowBox[{"PlotRange", "\[Rule]", "All"}], ",", 
+           RowBox[{"Boxed", "\[Rule]", "False"}], ",", " ", 
+           RowBox[{"Axes", "\[Rule]", "False"}], ",", 
+           RowBox[{"Mesh", "\[Rule]", "False"}], ",", 
+           RowBox[{"PlotLabel", "\[Rule]", ""\<contact bodies\>""}], ",", 
+           RowBox[{"BoundaryStyle", " ", "\[Rule]", " ", "Black"}]}], "]"}], 
+         ",", "
+", 
+         RowBox[{"If", "[", 
+          RowBox[{"plane", ",", 
+           RowBox[{"Graphics3D", "[", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"Opacity", "[", ".5", "]"}], ",", 
+              RowBox[{"Polygon", "[", 
+               RowBox[{"{", 
+                RowBox[{
+                 RowBox[{"{", 
+                  RowBox[{"R1", ",", "0", ",", "0"}], "}"}], ",", 
+                 RowBox[{"{", 
+                  RowBox[{"R1", ",", "0", ",", "1.8"}], "}"}], ",", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"-", "R1"}], ",", "0", ",", "1.8"}], "}"}], ",", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"-", "R1"}], ",", "0", ",", "0"}], "}"}]}], "}"}], 
+               "]"}], ",", "
+", 
+              RowBox[{"Polygon", "[", 
+               RowBox[{"{", 
+                RowBox[{
+                 RowBox[{"{", 
+                  RowBox[{"0", ",", "R1", ",", "0"}], "}"}], ",", 
+                 RowBox[{"{", 
+                  RowBox[{"0", ",", "R1", ",", "R1"}], "}"}], ",", 
+                 RowBox[{"{", 
+                  RowBox[{"0", ",", 
+                   RowBox[{"-", "R1"}], ",", "R1"}], "}"}], ",", 
+                 RowBox[{"{", 
+                  RowBox[{"0", ",", 
+                   RowBox[{"-", "R1"}], ",", "0"}], "}"}]}], "}"}], "]"}], 
+              ",", "
+", 
+              RowBox[{"Polygon", "[", 
+               RowBox[{"{", 
+                RowBox[{
+                 RowBox[{"{", 
+                  RowBox[{"0", ",", "R2", ",", "0"}], "}"}], ",", 
+                 RowBox[{"{", 
+                  RowBox[{"0", ",", "R2", ",", "R2"}], "}"}], ",", 
+                 RowBox[{"{", 
+                  RowBox[{"0", ",", 
+                   RowBox[{"-", "R2"}], ",", "R2"}], "}"}], ",", 
+                 RowBox[{"{", 
+                  RowBox[{"0", ",", 
+                   RowBox[{"-", "R2"}], ",", "0"}], "}"}]}], "}"}], "]"}], 
+              ",", "
+", 
+              RowBox[{"Polygon", "[", 
+               RowBox[{"{", 
+                RowBox[{
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"(", 
+                    RowBox[{"P2", "-", "R2"}], ")"}], ",", "0", ",", "0"}], 
+                  "}"}], ",", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"(", 
+                    RowBox[{"P2", "-", "R2"}], ")"}], ",", "0", ",", 
+                   RowBox[{"-", 
+                    RowBox[{"(", 
+                    RowBox[{"P2", "-", "R2"}], ")"}]}]}], "}"}], ",", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"-", 
+                    RowBox[{"(", 
+                    RowBox[{"P2", "-", "R2"}], ")"}]}], ",", "0", ",", 
+                   RowBox[{"-", 
+                    RowBox[{"(", 
+                    RowBox[{"P2", "-", "R2"}], ")"}]}]}], "}"}], ",", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"-", 
+                    RowBox[{"(", 
+                    RowBox[{"P2", "-", "R2"}], ")"}]}], ",", "0", ",", "0"}], 
+                  "}"}]}], "}"}], "]"}]}], "}"}], "]"}], ",", 
+           RowBox[{"Graphics3D", "[", "]"}]}], "]"}]}], "]"}]}], ";", 
+      "
+", 
+      RowBox[{"\[Delta]", "=", 
+       RowBox[{
+        FractionBox[
+         RowBox[{"3", "Q", 
+          RowBox[{"(", 
+           RowBox[{"\[Theta]1", "+", "\[Theta]2"}], ")"}]}], 
+         RowBox[{"8", " ", "\[Pi]", " ", "a"}]], 
+        RowBox[{"EllipticK", "[", "kk", "]"}]}]}], ";", "
+", 
+      RowBox[{"(*", " ", 
+       RowBox[{"result", " ", "review", " ", "table", " ", "plot"}], "*)"}], 
+      "
+", 
+      RowBox[{"resultreview", "=", " ", 
+       RowBox[{"Text", "[", 
+        RowBox[{"Style", "[", 
+         RowBox[{
+          RowBox[{"Grid", "[", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"Row", "[", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"Style", "[", 
+                    RowBox[{""\<a\>"", ",", "Italic"}], "]"}], ",", 
+                   ""\< = \>""}], "}"}], "]"}], ",", 
+                RowBox[{"NumberForm", "[", 
+                 RowBox[{"a", ",", 
+                  RowBox[{"{", 
+                   RowBox[{"3", ",", "3"}], "}"}]}], "]"}], ",", 
+                ""\<(mm)\>""}], "}"}], ",", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"Row", "[", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"Style", "[", 
+                    RowBox[{""\<b\>"", ",", "Italic"}], "]"}], ",", 
+                   ""\< = \>""}], "}"}], "]"}], " ", ",", 
+                RowBox[{"NumberForm", "[", 
+                 RowBox[{"b", ",", 
+                  RowBox[{"{", 
+                   RowBox[{"3", ",", "3"}], "}"}]}], "]"}], ",", 
+                ""\<(mm)\>""}], "}"}], ",", "
+", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"Row", "[", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"Style", "[", 
+                    RowBox[{""\<A\>"", ",", "Italic"}], "]"}], ",", 
+                   ""\< = \>""}], "}"}], "]"}], " ", ",", 
+                RowBox[{"NumberForm", "[", 
+                 RowBox[{"area", ",", 
+                  RowBox[{"{", 
+                   RowBox[{"3", ",", "3"}], "}"}]}], "]"}], ",", 
+                ""\<(\!\(\*SuperscriptBox[\(mm\), \(2\)]\))\>""}], "}"}], 
+              ",", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"Row", "[", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"Style", "[", 
+                    RowBox[{""\<r\>"", ",", "Italic"}], "]"}], ",", 
+                   ""\< = \>""}], "}"}], "]"}], " ", ",", 
+                RowBox[{"NumberForm", "[", 
+                 RowBox[{"ratio", ",", 
+                  RowBox[{"{", 
+                   RowBox[{"3", ",", "3"}], "}"}]}], "]"}], ",", 
+                ""\< \>""}], "}"}], ",", "
+", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"Row", "[", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   SubscriptBox[
+                    RowBox[{"Style", "[", 
+                    RowBox[{""\<P\>"", ",", "Italic"}], "]"}], "max"], ",", 
+                   ""\< = \>""}], "}"}], "]"}], ",", 
+                RowBox[{"NumberForm", "[", 
+                 RowBox[{"Pmax", ",", 
+                  RowBox[{"{", 
+                   RowBox[{"3", ",", "0"}], "}"}]}], "]"}], ",", 
+                ""\<(MPa)\>""}], "}"}], ",", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"Row", "[", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"Style", "[", 
+                    RowBox[{
+                    ""\<\!\(\*OverscriptBox[\(P\), 
+\(\[RightVector]\)]\)\>"", ",", "Italic"}], "]"}], ",", ""\< = \>""}], 
+                  "}"}], "]"}], " ", ",", 
+                RowBox[{"NumberForm", "[", 
+                 RowBox[{"Pm", ",", 
+                  RowBox[{"{", 
+                   RowBox[{"3", ",", "0"}], "}"}]}], "]"}], ",", 
+                ""\<(MPa)\>""}], "}"}], ",", "
+", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"Row", "[", 
+                 RowBox[{"{", 
+                  RowBox[{""\<\[Delta]\>"", ",", ""\< = \>""}], "}"}], 
+                 "]"}], " ", ",", 
+                RowBox[{"NumberForm", "[", 
+                 RowBox[{"\[Delta]", ",", 
+                  RowBox[{"{", 
+                   RowBox[{"3", ",", "3"}], "}"}]}], "]"}], ",", 
+                ""\<(mm)\>""}], "}"}]}], "}"}], ",", 
+            RowBox[{"Alignment", "\[Rule]", "Right"}]}], "]"}], ",", "Blue", 
+          ",", "15"}], "]"}], "]"}]}], ";", "
+", 
+      RowBox[{"(*", " ", 
+       RowBox[{
+       "manipulate", " ", "all", " ", "graphics", " ", "and", " ", "tables"}],
+        " ", "*)"}], "
+", 
+      RowBox[{"Grid", "[", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"contactbodies", ",", "contactcoefficients"}], "}"}], ",", 
+         "
+", 
+         RowBox[{"{", 
+          RowBox[{"contactzone", ",", "resultreview"}], "}"}]}], "}"}], 
+       "]"}]}]}], "]"}], ",", "
+", 
+   RowBox[{"Style", "[", 
+    RowBox[{""\<geometry\>"", ",", "Bold"}], "]"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "R1", ",", "1.8", ",", 
+       ""\<\!\(\*SubscriptBox[\(R\), \(1\)]\) (mm)\>""}], "}"}], ",", "0.1",
+      ",", "1.9", ",", "0.1", ",", 
+     RowBox[{"Appearance", "\[Rule]", ""\<Labeled\>""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "R2", ",", "2.4", ",", 
+       ""\<\!\(\*SubscriptBox[\(R\), \(2\)]\) (mm)\>""}], "}"}], ",", "2", 
+     ",", "3", ",", "0.1", ",", 
+     RowBox[{"Appearance", "\[Rule]", ""\<Labeled\>""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "P2", ",", "5", ",", 
+       ""\<\!\(\*SubscriptBox[\(P\), \(2\)]\) (mm)\>""}], "}"}], ",", 
+     RowBox[{"-", "25"}], ",", "25", ",", "10", ",", 
+     RowBox[{"Appearance", "\[Rule]", ""\<Labeled\>""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"plane", ",", "False", ",", ""\<plane\>""}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"True", ",", "False"}], "}"}], ",", 
+     RowBox[{"ControlType", "\[Rule]", "Checkbox"}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}], ",", 
+   "
+", "Delimiter", ",", 
+   RowBox[{"Style", "[", 
+    RowBox[{""\<material\>"", ",", "Bold"}], "]"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "E1", ",", "207", ",", 
+       ""\<\!\(\*SubscriptBox[\(E\), \(1\)]\) (GPa)\>""}], "}"}], ",", 
+     "100", ",", "300", ",", "1", ",", 
+     RowBox[{"Appearance", "\[Rule]", ""\<Labeled\>""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "m1", ",", "0.3", ",", 
+       ""\<1/\!\(\*SubscriptBox[\(m\), \(1\)]\)    \>""}], "}"}], ",", 
+     "0.1", ",", "0.99", ",", "0.01", ",", 
+     RowBox[{"Appearance", "\[Rule]", ""\<Labeled\>""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "E2", ",", "207", ",", 
+       ""\<\!\(\*SubscriptBox[\(E\), \(2\)]\) (GPa)\>""}], "}"}], ",", 
+     "100", ",", "300", ",", "1", ",", 
+     RowBox[{"Appearance", "\[Rule]", ""\<Labeled\>""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "m2", ",", "0.3", ",", 
+       ""\<1/\!\(\*SubscriptBox[\(m\), \(2\)]\)    \>""}], "}"}], ",", 
+     "0.1", ",", "0.99", ",", "0.01", ",", 
+     RowBox[{"Appearance", "\[Rule]", ""\<Labeled\>""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}], ",", 
+   "
+", "Delimiter", ",", 
+   RowBox[{"Style", "[", 
+    RowBox[{""\<mechanics\>"", ",", "Bold"}], "]"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"Q", ",", "100", ",", ""\<Q(N)\>""}], "}"}], ",", "1", ",", 
+     "5000", ",", "1", ",", 
+     RowBox[{"Appearance", "\[Rule]", ""\<Labeled\>""}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}]}], "}"}], ",", 
+   "
+", "Delimiter", ",", 
+   RowBox[{"Style", "[", 
+    RowBox[{""\<contact zone\>"", ",", "Bold"}], "]"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"col", ",", ""\<Rainbow\>"", ",", ""\<colors\>""}], "}"}], 
+     ",", 
+     RowBox[{"Table", "[", 
+      RowBox[{
+       RowBox[{"g", "\[Rule]", 
+        RowBox[{"Show", "[", 
+         RowBox[{
+          RowBox[{"ColorData", "[", 
+           RowBox[{"g", ",", ""\<Image\>""}], "]"}], ",", 
+          RowBox[{"ImageSize", "\[Rule]", "60"}]}], "]"}]}], ",", 
+       RowBox[{"{", 
+        RowBox[{"g", ",", 
+         RowBox[{"{", 
+          RowBox[{
+          ""\<Rainbow\>"", ",", ""\<ThermometerColors\>"", ",", 
+           ""\<LightTemperatureMap\>"", ",", ""\<SolarColors\>"", ",", 
+           ""\<DeepSeaColors\>"", ",", ""\<StarryNightColors\>"", ",", 
+           ""\<BlueGreenYellow\>"", ",", ""\<GrayTones\>""}], "}"}]}], 
+        "}"}]}], "]"}]}], "}"}], ",", "
+", 
+   RowBox[{"ControlPlacement", "\[Rule]", "Left"}], ",", 
+   "
+", 
+   RowBox[{"TrackedSymbols", "\[Rule]", "True"}], ",", "
+", 
+   RowBox[{"SynchronousUpdating", "\[Rule]", "False"}], ",", 
+   "
+", 
+   RowBox[{"AutorunSequencing", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{"1", ",", "3", ",", "5", ",", "6", ",", "8"}], "}"}]}], ",", 
+   "
+", 
+   RowBox[{"Initialization", "\[RuleDelayed]", 
+    RowBox[{"(", "
+", 
+     RowBox[{
+      RowBox[{"Clear", "[", 
+       RowBox[{"k", ",", "max"}], "]"}], ";", "
+", 
+      RowBox[{"Get", "[", ""\<PlotLegends`\>"", "]"}], ";"}], 
+     "
+", ")"}]}]}], "]

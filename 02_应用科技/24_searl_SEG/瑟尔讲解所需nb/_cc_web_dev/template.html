@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2D 凹凸表面环绕以太梯度线（nb 网页版）</title>
+<style>
+:root{
+  --bg:#0e0c14; --panel:#171426; --panel2:#1d1930; --line:#2c2544;
+  --txt:#e8e4f5; --dim:#9a92b8; --acc:#a97bff; --acc2:#6ee7ff; --warn:#ffcf6b;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  margin:0;background:radial-gradient(1200px 700px at 30% 0%,#1a1530 0%,var(--bg) 60%);
+  color:var(--txt);font:14px/1.5 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+}
+header{padding:13px 18px 9px 18px;border-bottom:1px solid #221c38;
+  position:sticky;top:0;z-index:40;background:rgba(14,12,20,.86);backdrop-filter:blur(6px)}
+h1{margin:0;font-size:17px;font-weight:600;letter-spacing:.3px}
+h1 .en{color:var(--dim);font-size:12.5px;font-weight:400;margin-left:8px;letter-spacing:0}
+.sub{margin:3px 0 0;color:var(--dim);font-size:12px}
+.sub b{color:#c9b8ff;font-weight:600}
+#transport{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:9px}
+#transport .sp{color:var(--dim);font-size:11.8px}
+#bar{flex:1 1 180px;min-width:140px;height:5px;border-radius:4px;background:#332a52;
+  position:relative;cursor:pointer}
+#barfill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:4px;
+  background:linear-gradient(90deg,var(--acc),var(--acc2))}
+#tnum,#gifNote{font-family:Consolas,Menlo,monospace;color:var(--acc2);font-size:12px}
+#tnum{min-width:72px;text-align:right}
+#gifNote{color:var(--warn);font-size:11.6px;max-width:40ch;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+main{padding:14px 374px 46px 16px;transition:padding .22s ease}
+body.off main{padding-right:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(392px,1fr));gap:14px;align-items:start}
+.vc{background:linear-gradient(180deg,var(--panel),#141126);border:1px solid var(--line);
+  border-radius:12px;padding:11px 12px 12px;box-shadow:0 10px 26px rgba(0,0,0,.38)}
+.vc.full{grid-column:1/-1}
+.vc h3{margin:0 0 3px;font-size:13.6px;font-weight:600;color:#e4ddf6;display:flex;
+  align-items:center;gap:7px;flex-wrap:wrap}
+.vc h3 .src{font-size:11px;font-weight:400;color:var(--dim)}
+.vc .cap{margin:0 0 8px;font-size:11.6px;color:#8f87ab;line-height:1.6}
+.vc .cap code,.note code,.eq code{color:#cbb6ff;background:#221b3a;padding:0 4px;
+  border-radius:4px;font-family:Consolas,Menlo,monospace;font-size:11.3px}
+canvas{display:block;width:100%;border-radius:8px;background:#fff;
+  box-shadow:0 4px 14px rgba(0,0,0,.4)}
+canvas.c32{aspect-ratio:3/2;cursor:crosshair}
+canvas.c32s{aspect-ratio:3/2}
+#cvMain{cursor:crosshair}
+.eq{margin:9px 0 0;font-size:11.4px;font-family:Consolas,Menlo,monospace;color:#c9c1e6;
+  background:#120f20;border:1px solid #2a2342;border-radius:8px;padding:8px 10px;
+  white-space:pre-wrap;line-height:1.75;overflow-x:auto}
+.eq b{font-weight:600;color:#d9c9ff}
+.mini{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:3px 12px;font-size:11.5px;
+  font-family:Consolas,Menlo,monospace;margin-top:8px}
+.mini .k{color:var(--dim)}
+.mini .v{color:var(--acc2)}
+.mini .v.big{color:#ffd98a}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:11.4px;color:var(--dim)}
+.legend i{display:inline-block;width:15px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.views{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.views figure{margin:0;cursor:pointer}
+.views figure:hover figcaption{color:var(--acc2)}
+.views figcaption{font-size:11.4px;color:var(--dim);text-align:center;margin-top:5px;
+  font-family:Consolas,Menlo,monospace}
+.views figcaption b{color:var(--acc2);font-weight:400}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note{margin:8px 0 0;font-size:11.8px;color:#a59dc2;line-height:1.7}
+.note b{color:#d8ccff}
+.warnbox{margin:8px 0 0;padding:7px 10px;font-size:11.6px;line-height:1.65;
+  background:#2a2116;border:1px solid #644a22;border-radius:8px;color:#ffd98a}
+.panel{position:fixed;top:12px;right:12px;width:352px;max-height:calc(100vh - 24px);
+  overflow-y:auto;overflow-x:hidden;padding:11px;z-index:50;
+  background:linear-gradient(180deg,var(--panel),#141126);
+  border:1px solid var(--line);border-radius:13px;
+  box-shadow:0 16px 40px rgba(0,0,0,.55);
+  transition:transform .22s ease,opacity .22s ease}
+body.off .panel{transform:translateX(calc(100% + 26px));opacity:0;pointer-events:none}
+.panel::-webkit-scrollbar{width:9px}
+.panel::-webkit-scrollbar-thumb{background:#372a58;border-radius:9px}
+.panel::-webkit-scrollbar-track{background:transparent}
+.panel h2{margin:0 0 8px;font-size:12.5px;cursor:pointer;user-select:none;
+  display:flex;align-items:center;gap:6px;color:#cfc6ea}
+.panel h2::after{content:"\25BE";color:var(--dim);font-size:10px;transition:transform .18s}
+.panel h2 .badge{margin-left:auto;font-size:10.5px;font-weight:400;color:var(--dim);
+  font-family:Consolas,Menlo,monospace}
+.card{background:var(--panel2);border:1px solid #251f3c;border-radius:10px;
+  padding:9px 11px;margin-bottom:8px}
+.card.fold h2{margin-bottom:0}
+.card.fold h2::after{transform:rotate(-90deg)}
+.card.fold > *:not(h2){display:none}
+#ptoggle{position:fixed;top:50%;right:374px;transform:translateY(-50%);z-index:60;
+  width:26px;height:52px;border-radius:9px 0 0 9px;cursor:pointer;
+  background:var(--panel);border:1px solid var(--line);border-right:none;
+  color:var(--acc);font-size:13px;line-height:1;transition:right .22s ease}
+body.off #ptoggle{right:0}
+#ptoggle:hover{color:#fff;background:#221c3a}
+.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.grow{display:grid;grid-template-columns:104px 1fr 62px;gap:7px;align-items:center;margin:7px 0}
+.grow .nm{color:var(--dim);font-size:12px;white-space:nowrap;display:flex;align-items:center;gap:5px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:3px;
+  background:#332a52;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;
+  background:var(--acc);border:2px solid #241c3d;cursor:pointer;
+  box-shadow:0 0 0 3px rgba(169,123,255,.18)}
+input[type=number]{width:100%;padding:3px 5px;font:12.5px/1.3 Consolas,Menlo,monospace;
+  color:var(--txt);background:#120f20;border:1px solid #332a52;border-radius:6px;text-align:right}
+input[type=number]:focus{border-color:var(--acc);background:#171331}
+button{padding:4px 9px;font-size:12.2px;color:var(--txt);cursor:pointer;
+  background:#241d3c;border:1px solid #332a52;border-radius:7px;transition:.14s}
+button:hover{background:#2f2650;border-color:#4a3d75}
+button.on{background:linear-gradient(180deg,#6d43c9,#5a34ab);border-color:#8b63e0;color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.gg{padding:3px 7px;font-size:11.6px}
+label.nm{color:var(--dim);font-size:12.2px;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+input[type=checkbox]{accent-color:var(--acc);width:14px;height:14px;cursor:pointer}
+@media(max-width:900px){
+  main{padding-right:20px}
+  .panel{width:min(352px,calc(100vw - 24px))}
+  #ptoggle{right:min(352px,calc(100vw - 24px))}
+  .views{grid-template-columns:repeat(3,1fr)}
+  .cols2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>2D 凹凸表面环绕以太梯度线 <span class="en">Cosine Offset Curves · nb 网页版</span></h1>
+  <p class="sub">逐字复刻 <b>2D凹凸表面环绕以太梯度线CosineOffsetCurves-author.nb</b>：指数调制余弦轮廓 + 161 条红色长法向线 + 25 层青色渐变 offset 曲线（纯 2D Canvas）</p>
+  <div id="transport">
+    <button id="bPlay">▶ 播放生长</button>
+    <button id="bReset">⟲ 复位</button>
+    <button id="bLoop">🔁 循环</button>
+    <span class="sp">速度</span><input type="range" id="sSpeed" min="0.1" max="4" step="0.1" style="width:90px">
+    <span id="vSpeed">1.0×</span>
+    <div id="bar" title="点击定位生长进度"><div id="barfill"></div></div>
+    <span id="tnum">—</span>
+    <button id="bGif" title="把梯度线从 0 长到满幅的过程存成一张 GIF（单张 &lt; 5 MB）">🎞 导出 GIF</button>
+    <span id="gifNote"></span>
+    <span class="sp" id="ptoggle" title="收起 / 展开参数面板">◀</span>
+  </div>
+</header>
+
+<main class="grid">
+  <section class="vc full">
+    <h3>主视窗 <span class="src">PlotRange {{−3π, 3π}, {−5, 5}} · ImageSize 450×300 等比 2× · 鼠标悬停读 (x, f, f′, n̂)</span></h3>
+    <p class="cap">黑色粗线 = 凹凸轮廓 <code>f(x) = a·cos(x)·|cos(x)|<sup>b−1</sup></code>；红色 = 每采样点 ±15·<code>n̂</code> 的长法向线（161 条）；青色由暗到亮 25 层 = <code>±α·(k/24)·n̂</code> 的 <b>offset 曲线族</b> —— 线越亮离表面越远，铺出「表面向外的梯度场」。</p>
+    <canvas id="cvMain" class="c32" width="900" height="600"></canvas>
+    <div class="mini" id="miniMain"></div>
+    <p class="note" id="hoverNote" style="font-family:Consolas,Menlo,monospace;min-height:1.3em;margin-top:4px"></p>
+    <div class="legend">
+      <span><i style="background:#000"></i>轮廓 f(x)（黑，Thickness 0.01）</span>
+      <span><i style="background:#ff3300"></i>长法向线 ±15·n̂（红）</span>
+      <span><i style="background:#1a6c6c"></i>offset 曲线族 25 层（RGB .1/.4/.4k）</span>
+    </div>
+    <div class="eq" id="eqMain"></div>
+    <div class="warnbox" id="warnQ" style="display:none"></div>
+  </section>
+
+  <section class="vc full">
+    <h3>b 的形控画廊 <span class="src">a = 1 固定 · 点击小图即应用</span></h3>
+    <p class="cap">指数 b 决定「凹凸」的不对称方式：<code>b=2</code> 峰圆谷尖；<code>b=1</code> 标准余弦；<code>b=0.5</code> 峰变尖；<code>b=0</code> 退化为方波 <code>sign(cos)</code>；<code>b=−1</code> 在 cos 过零处发散（竖直渐近线，原版 PlotRange 裁剪外的真实行为）。</p>
+    <div class="views" id="galB"></div>
+  </section>
+
+  <section class="vc full">
+    <h3>层展开解剖 <span class="src">单层 offset 曲线 k = 1 / 12 / 24 · 当前 a、b</span></h3>
+    <p class="cap">offset 曲线不是刚性平移：每个点沿<b>各自</b>的法向 <code>n̂(x)</code> 移动 <code>α·k/24</code> —— 曲率大的地方层间距变大，这正是「梯度线从表面长出」的几何含义。左中右三层颜色对应主图第 1、12、24 层。</p>
+    <div class="views" id="galK"></div>
+  </section>
+
+  <section class="vc full">
+    <h3>几何与原理</h3>
+    <div class="cols2">
+      <div>
+        <p class="note"><b>① 轮廓 = 指数调制余弦：</b>nb 的 <code>cos[x,{a,b}] = a·Cos[x]/√(Cos²x)·(√(Cos²x))^b</code>，数值上即 <code>a·cos(x)·|cos(x)|^(b−1)</code>。a 管幅值（可负 = 倒相），b 管凹凸方式；|cos x| 恒正底，任意实 b 不出复数。</p>
+        <p class="note"><b>② 法向 = cosDir：</b><code>f′ = −a·b·sin(x)·(cos²x)^((b−1)/2)</code>（闭式，与中心差分对拍 4e−8），<code>cosDir = (−f′, 1)/√(1+f′²)</code> —— 左单位法向，第二分量恒正，永远指向上半平面；nb 里再 <code>#/Norm[#]</code> 归一化一次（本就是单位向量，保险）。</p>
+      </div>
+      <div>
+        <p class="note"><b>③ 两族梯度线：</b>红线 <code>Line[Transpose[{points+15·dirs, points−15·dirs}]]</code> 每采样点一条长 30 的法向线；青线 25 层（步长 1/24）<code>Line[points ∓ α·x·dirs]</code>，颜色 <code>RGBColor[.1, .4, .4x]</code> 从暗绿渐到青。线族 x 网格比轮廓宽出 ε = 2L/480（两端多覆盖一点）。</p>
+        <p class="note"><b>④ 采样网格：</b><code>L = 3π</code>（3 个完整周期），细采样 <code>dx = (2L+2ε)/160</code> 共 <b>161</b> 点（nb 的 <code>ControlActive</code> 交互时切粗 41 点）；轮廓 Plot 用默认 51 点均匀折线（<code>MaxRecursion→0</code>）。PlotRange 裁剪 = 画布边界天然裁剪。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<aside class="panel" id="panel">
+  <div class="card" id="cardG">
+    <h2>全局播放 <span class="badge">梯度线生长</span></h2>
+    <div class="row"><button id="bPlay2">▶ 播放</button><button id="bReset2">⟲ 复位</button><button id="bLoop2">🔁 循环</button></div>
+    <p class="note">本页动画 = 梯度线「从轮廓里长出来」：α 从 0 扫到 6（红半宽从 0 到 15），播完停在与 nb 静态图一致的满幅态。</p>
+  </div>
+
+  <div class="card" id="cardP">
+    <h2>核心参数 <span class="badge">nb 2 控件 + 3 增量</span></h2>
+    <div class="grow"><span class="nm">a 幅值</span>
+      <input type="range" id="sA" min="-2" max="2" step="0.01">
+      <input type="number" id="vA" min="-2" max="2" step="0.01"></div>
+    <div class="grow"><span class="nm">b 指数</span>
+      <input type="range" id="sB" min="-2" max="2" step="0.01">
+      <input type="number" id="vB" min="-2" max="2" step="0.01"></div>
+    <div class="grow"><span class="nm">α 层距（增量）</span>
+      <input type="range" id="sAl" min="0.1" max="12" step="0.1">
+      <input type="number" id="vAl" min="0.1" max="12" step="0.1"></div>
+    <div class="grow"><span class="nm">红半宽（增量）</span>
+      <input type="range" id="sRh" min="1" max="40" step="1">
+      <input type="number" id="vRh" min="1" max="40" step="1"></div>
+    <div class="grow"><span class="nm">层数（增量）</span>
+      <input type="range" id="sLy" min="2" max="48" step="1">
+      <input type="number" id="vLy" min="2" max="48" step="1"></div>
+    <div class="row" style="margin-top:6px">
+      <span class="nm">采样密度</span>
+      <button class="gg" id="bFine">细 161 点</button>
+      <button class="gg" id="bCoarse">粗 41 点</button>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <label class="nm"><input type="checkbox" id="ckRed" checked> 红长线</label>
+      <label class="nm"><input type="checkbox" id="ckCyan" checked> 青 offset 族</label>
+    </div>
+    <p class="note" id="cpNote"></p>
+  </div>
+
+  <div class="card" id="cardPre">
+    <h2>预设 <span class="badge">nb 默认 + 5 形态</span></h2>
+    <div class="row">
+      <button class="gg" data-pre="def">原版默认 a=1 b=1</button>
+      <button class="gg" data-pre="b2">b=2 圆峰尖谷</button>
+      <button class="gg" data-pre="b05">b=0.5 尖峰</button>
+      <button class="gg" data-pre="b0">b=0 方波</button>
+      <button class="gg" data-pre="bm1">b=−1 双曲</button>
+      <button class="gg" data-pre="inv">a=−1 倒相</button>
+    </div>
+  </div>
+
+  <div class="card" id="cardHow">
+    <h2>怎么用</h2>
+    <p class="note">① 拖 <code>a</code> 改幅值（负值 = 上下倒相）；拖 <code>b</code> 改凹凸方式（<code>b=1</code> 是标准余弦）。<br>
+      ② <code>α / 红半宽 / 层数</code> 是 nb 里写死的 <code>6 / 15 / 25</code>，本页开放为增量控件，默认值 = 原版。<br>
+      ③ 点「播放生长」看梯度线从轮廓里长出来；「导出 GIF」存的是这个过程。<br>
+      ④ 鼠标在主图上悬停即读 <code>x / f(x) / f′(x) / n̂</code>；点 b 画廊小图一键换形态。</p>
+  </div>
+
+  <div class="card" id="cardNb">
+    <h2>nb 原文 <span class="badge">4 cells</span></h2>
+    <div class="eq" id="eqBox"></div>
+    <p class="note" id="eqNote">「990 / 1738 / 3391 / 10149」4 个 cell 是作者随手敲的数字，与本页图形无关，不展示。</p>
+  </div>
+</aside>
+<script>/*__GIF__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>

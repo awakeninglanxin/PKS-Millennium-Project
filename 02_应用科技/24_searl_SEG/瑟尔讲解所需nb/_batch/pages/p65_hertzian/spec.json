@@ -1,0 +1,136 @@
+{
+ "nb": "环内球体接触面压强研究HertzianContactStress-author.nb",
+ "file": "环内球体接触面压强研究.html",
+ "doc": "赫兹接触应力_网页版使用与原理说明.md",
+ "title": "赫兹接触应力（Hertzian Contact Stress）",
+ "zh": "赫兹接触应力",
+ "en": "Hertzian Contact Stress",
+ "sub": "Wolfram Demonstration《Hertzian Contact Stress》复刻 · 椭球接触斑与压力分布",
+ "formula": "Σρ=2/R1−1/R2+1/P2，T=|1/R1−1/R1|+|−1/R2−1/P2| / Σρ；Y(k)=((2−k²)E(k²)−2(1−k²)K(k²))/(k²E(k²))；a*=((2E(k²)/π)/(1−k²))^{1/3}，b*=((1−k²)^{1/2}(2E(k²)/π))^{1/3}",
+ "tips": "R1、R2 接触体曲率半径(mm)，P2 第二体位置，E1/E2 弹性模量(GPa)，m1/m2 泊松比，Q 法向载荷(N)。",
+ "notes": "原版 FindRoot 求 k、接触系数曲线、接触应力椭球与两接触体 3D 图复刻；黄金基准用 AGM 椭圆积分与二分法独立互验。",
+ "desc": "赫兹椭球接触斑：接触系数曲线、压力分布与球-环接触几何。",
+ "keys": "赫兹 接触 应力 压强 椭圆积分 接触斑 球 环",
+ "tech": "纯 2D Canvas + 逐像素 z-buffer",
+ "mode": "3d",
+ "orbit": true,
+ "params": [
+  {
+   "id": "R1",
+   "label": "球半径 R1 (mm)",
+   "min": 0.1,
+   "max": 1.9,
+   "step": 0.05,
+   "def": 1.8,
+   "vary": true
+  },
+  {
+   "id": "R2",
+   "label": "环半径 R2 (mm)",
+   "min": 2,
+   "max": 3,
+   "step": 0.05,
+   "def": 2.6,
+   "vary": true
+  },
+  {
+   "id": "P2",
+   "label": "位置 P2 (mm)",
+   "min": -25,
+   "max": 25,
+   "step": 0.5,
+   "def": 15,
+   "vary": true
+  },
+  {
+   "id": "Q",
+   "label": "载荷 Q (N)",
+   "min": 1,
+   "max": 5000,
+   "step": 10,
+   "def": 240,
+   "vary": true
+  },
+  {
+   "id": "E1",
+   "label": "E1 (GPa)",
+   "min": 100,
+   "max": 300,
+   "step": 5,
+   "def": 207,
+   "vary": true
+  },
+  {
+   "id": "E2",
+   "label": "E2 (GPa)",
+   "min": 100,
+   "max": 300,
+   "step": 5,
+   "def": 207,
+   "vary": true
+  },
+  {
+   "id": "m1",
+   "label": "泊松比 m1",
+   "min": 0.1,
+   "max": 0.49,
+   "step": 0.01,
+   "def": 0.3,
+   "vary": true
+  },
+  {
+   "id": "m2",
+   "label": "泊松比 m2",
+   "min": 0.1,
+   "max": 0.49,
+   "step": 0.01,
+   "def": 0.3,
+   "vary": true
+  }
+ ],
+ "presets": [
+  {
+   "name": "原版 R1=1.8 R2=2.6 P2=15 Q=240",
+   "values": {
+    "R1": 1.8,
+    "R2": 2.6,
+    "P2": 15,
+    "Q": 240
+   }
+  },
+  {
+   "name": "R1=0.7 P2=−5",
+   "values": {
+    "R1": 0.7,
+    "R2": 2.4,
+    "P2": -5,
+    "Q": 100
+   }
+  },
+  {
+   "name": "重载 Q=2000",
+   "values": {
+    "R1": 1.8,
+    "R2": 2.7,
+    "P2": 5,
+    "Q": 2000
+   }
+  }
+ ],
+ "gifGroups": [
+  {
+   "tag": "g_orig",
+   "state": {
+    "Q": 240
+   }
+  },
+  {
+   "tag": "g_load",
+   "state": {
+    "Q": 2000,
+    "R1": 0.7,
+    "P2": -5
+   }
+  }
+ ]
+}

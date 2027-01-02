@@ -1,0 +1,1888 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Mathematica 10.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       158,          7]
+NotebookDataLength[     74535,       1872]
+NotebookOptionsPosition[     69796,       1724]
+NotebookOutlinePosition[     71406,       1775]
+CellTagsIndexPosition[     71078,       1763]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["Lie Subgroups of the 2D Torus Group", "DemoTitle",
+ CellChangeTimes->{{3.6068903954689837`*^9, 3.6068904036854534`*^9}}],
+
+Cell[CellGroupData[{
+
+Cell["", "InitializationSection"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"light", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"\"\<Ambient\>\"", ",", 
+       RowBox[{"RGBColor", "[", 
+        RowBox[{"{", 
+         RowBox[{"0.5", ",", "0.5", ",", "0.5"}], "}"}], "]"}]}], "}"}], ",", 
+     
+     RowBox[{"{", 
+      RowBox[{"\"\<Directional\>\"", ",", 
+       RowBox[{"RGBColor", "[", 
+        RowBox[{"{", 
+         RowBox[{"0.8", ",", "0.", ",", "0."}], "}"}], "]"}], ",", 
+       RowBox[{"ImageScaled", "[", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"-", "2"}], ",", "0", ",", "2"}], "}"}], "]"}]}], "}"}], 
+     ",", 
+     RowBox[{"{", 
+      RowBox[{"\"\<Directional\>\"", ",", 
+       RowBox[{"RGBColor", "[", 
+        RowBox[{"{", 
+         RowBox[{"0.5", ",", "0.5", ",", "0.5"}], "}"}], "]"}], ",", 
+       RowBox[{"ImageScaled", "[", 
+        RowBox[{"{", 
+         RowBox[{"2", ",", 
+          RowBox[{"-", "2"}], ",", "2"}], "}"}], "]"}]}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"\"\<Directional\>\"", ",", 
+       RowBox[{"RGBColor", "[", 
+        RowBox[{"{", 
+         RowBox[{"0.5", ",", "0.5", ",", "0.5"}], "}"}], "]"}], ",", 
+       RowBox[{"ImageScaled", "[", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", 
+          RowBox[{"-", "2"}], ",", "2"}], "}"}], "]"}]}], "}"}]}], "}"}]}], 
+  ";"}]], "Input",
+ InitializationCell->True,
+ CellChangeTimes->{{3.6068627107675095`*^9, 3.6068627128306274`*^9}, {
+  3.6068627822245965`*^9, 3.606862805574932*^9}, {3.606862836970728*^9, 
+  3.6068628466362805`*^9}},
+ CellID->428574535],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"PlotTorus", "[", 
+    RowBox[{
+    "length_", ",", " ", "smallRadius_", ",", "angle_", ",", "resolution_", 
+     ",", "lighting_"}], "]"}], ":=", "
+", 
+   RowBox[{"Return", "[", 
+    RowBox[{"Show", "[", "
+", 
+     RowBox[{
+      RowBox[{"ParametricPlot3D", "[", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"Cos", "[", 
+            RowBox[{"angle", " ", "phi"}], "]"}], " ", 
+           RowBox[{"(", 
+            RowBox[{"1", "+", 
+             RowBox[{"smallRadius", " ", 
+              RowBox[{"Cos", "[", "phi", "]"}]}]}], ")"}]}], ",", 
+          RowBox[{
+           RowBox[{"Sin", "[", 
+            RowBox[{"angle", " ", "phi"}], "]"}], " ", 
+           RowBox[{"(", 
+            RowBox[{"1", "+", 
+             RowBox[{"smallRadius", " ", 
+              RowBox[{"Cos", "[", "phi", "]"}]}]}], ")"}]}], ",", 
+          RowBox[{"smallRadius", " ", 
+           RowBox[{"Sin", "[", "phi", "]"}]}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"phi", ",", "0", ",", 
+          RowBox[{"Max", "[", 
+           RowBox[{
+            RowBox[{"Abs", "[", "length", "]"}], ",", "0.001"}], "]"}]}], 
+         "}"}], ",", 
+        RowBox[{"PlotRange", "\[Rule]", "All"}], ",", 
+        RowBox[{"PlotPoints", "\[Rule]", "resolution"}], ",", 
+        RowBox[{"Boxed", "\[Rule]", "False"}], ",", 
+        RowBox[{"Axes", "\[Rule]", "None"}]}], "]"}], ",", 
+      RowBox[{"ParametricPlot3D", "[", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"Cos", "[", "th", "]"}], " ", 
+           RowBox[{"(", 
+            RowBox[{"1", "+", 
+             RowBox[{"smallRadius", " ", 
+              RowBox[{"Cos", "[", "phi", "]"}]}]}], ")"}]}], ",", 
+          RowBox[{
+           RowBox[{"Sin", "[", "th", "]"}], " ", 
+           RowBox[{"(", 
+            RowBox[{"1", "+", 
+             RowBox[{"smallRadius", " ", 
+              RowBox[{"Cos", "[", "phi", "]"}]}]}], ")"}]}], ",", " ", 
+          RowBox[{"smallRadius", " ", 
+           RowBox[{"Sin", "[", "phi", "]"}]}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"th", ",", "0", ",", 
+          RowBox[{"2", " ", "\[Pi]"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"phi", ",", "0", ",", 
+          RowBox[{"2", " ", "\[Pi]"}]}], "}"}], ",", 
+        RowBox[{"PlotRange", "\[Rule]", "All"}], ",", 
+        RowBox[{"PlotPoints", "\[Rule]", "resolution"}], ",", 
+        RowBox[{"Boxed", "\[Rule]", "False"}], ",", 
+        RowBox[{"Axes", "\[Rule]", "None"}], ",", 
+        RowBox[{"Mesh", "\[Rule]", "False"}], ",", 
+        RowBox[{"PlotStyle", "\[Rule]", 
+         RowBox[{"{", 
+          RowBox[{"Orange", ",", 
+           RowBox[{"Specularity", "[", 
+            RowBox[{"White", ",", "50"}], "]"}], ",", 
+           RowBox[{"Opacity", "[", "0.5", "]"}]}], "}"}]}]}], "]"}], ",", 
+      "
+", 
+      RowBox[{"Lighting", "\[Rule]", "lighting"}], ",", " ", 
+      RowBox[{"SphericalRegion", "\[Rule]", " ", "True"}], ",", " ", 
+      RowBox[{"ImageSize", "\[Rule]", " ", 
+       RowBox[{"{", 
+        RowBox[{"550", ",", "400"}], "}"}]}], ",", 
+      RowBox[{"ViewAngle", "\[Rule]", 
+       RowBox[{"17", "Degree"}]}]}], "]"}], "]"}]}], ";"}]], "Input",
+ InitializationCell->True,
+ CellChangeTimes->{{3.606862232116132*^9, 3.6068623011330795`*^9}, {
+   3.6068624213879576`*^9, 3.606862434437704*^9}, {3.6068624863846755`*^9, 
+   3.6068625517904167`*^9}, 3.606862584112265*^9, 3.606862644202702*^9, 
+   3.6068627408982325`*^9, {3.6068631685486927`*^9, 3.6068631930050917`*^9}, {
+   3.6068634238792973`*^9, 3.6068634690668817`*^9}, {3.6070800798092823`*^9, 
+   3.6070801488691874`*^9}, 3.6070801997352734`*^9, {3.608401428263192*^9, 
+   3.608401519318112*^9}, {3.608402471186337*^9, 3.608402472807461*^9}},
+ CellID->25900378],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"slope", "=", "0.401"}], ";", " ", 
+  RowBox[{"resolution", "=", "25"}], ";", 
+  RowBox[{"stepSize", "=", "0.1"}], ";", " ", 
+  RowBox[{"maxLength", "=", "100"}], ";"}]], "Input",
+ InitializationCell->True,
+ CellChangeTimes->{{3.6068831528497295`*^9, 3.6068831926320047`*^9}, {
+  3.6068884724679947`*^9, 3.606888484714695*^9}},
+ CellID->38071206]
+}, Closed]],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateSection"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"Manipulate", "[", 
+  RowBox[{
+   RowBox[{"PlotTorus", "[", 
+    RowBox[{
+     RowBox[{"2", " ", "Pi", " ", "multiplier", " ", 
+      RowBox[{"Sqrt", "[", 
+       RowBox[{"velocity", ".", "velocity"}], "]"}]}], ",", "0.4", ",", 
+     RowBox[{
+      RowBox[{"velocity", "[", 
+       RowBox[{"[", "2", "]"}], "]"}], "/", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"velocity", "[", 
+          RowBox[{"[", "1", "]"}], "]"}], "\[Equal]", "0"}], ",", "0.0000001",
+         ",", 
+        RowBox[{"velocity", "[", 
+         RowBox[{"[", "1", "]"}], "]"}]}], "]"}]}], ",", "plotres", ",", 
+     "light"}], "]"}], ",", "
+", 
+   RowBox[{"Row", "[", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"Control", "[", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"velocity", ",", 
+           RowBox[{"{", 
+            RowBox[{"1", ",", "0.401"}], "}"}]}], "}"}], ",", "Slider2D"}], 
+        "}"}], "]"}], ",", 
+      RowBox[{"Spacer", "[", "8", "]"}], ",", 
+      RowBox[{"Control", "[", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"multiplier", ",", "50"}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{
+          "1", ",", "2", ",", "5", ",", "10", ",", "20", ",", "50", ",", 
+           "100", ",", "200", ",", "500", ",", "1000", ",", "2000", ",", 
+           "5000", ",", "1000"}], "}"}], ",", "PopupMenu"}], "}"}], "]"}], 
+      ",", 
+      RowBox[{"Spacer", "[", "20", "]"}], ",", 
+      RowBox[{"Control", "[", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"plotres", ",", "25", ",", "\"\<resolution\>\""}], "}"}], 
+         ",", 
+         RowBox[{"{", 
+          RowBox[{"25", ",", "50", ",", "100", ",", "200", ",", "500"}], 
+          "}"}], ",", "PopupMenu"}], "}"}], "]"}], ",", 
+      RowBox[{"Spacer", "[", "32", "]"}], ",", 
+      RowBox[{"Panel", "[", 
+       RowBox[{
+        RowBox[{"Dynamic", "[", 
+         RowBox[{"2", " ", "Pi", " ", "multiplier", " ", 
+          RowBox[{"Sqrt", "[", 
+           RowBox[{"velocity", ".", "velocity"}], "]"}]}], "]"}], ",", 
+        "\"\<length\>\"", ",", 
+        RowBox[{"ImageSize", "\[Rule]", 
+         RowBox[{"{", 
+          RowBox[{"70", ",", "35"}], "}"}]}]}], "]"}], ",", 
+      RowBox[{"Spacer", "[", "8", "]"}], ",", 
+      RowBox[{"Panel", "[", 
+       RowBox[{
+        RowBox[{"Dynamic", "[", 
+         RowBox[{
+          RowBox[{"velocity", "[", 
+           RowBox[{"[", "2", "]"}], "]"}], "/", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"velocity", "[", 
+              RowBox[{"[", "1", "]"}], "]"}], "\[Equal]", "0"}], ",", 
+            "0.0000001", ",", 
+            RowBox[{"velocity", "[", 
+             RowBox[{"[", "1", "]"}], "]"}]}], "]"}]}], "]"}], ",", 
+        "\"\<slope\>\"", ",", 
+        RowBox[{"ImageSize", "\[Rule]", 
+         RowBox[{"{", 
+          RowBox[{"70", ",", "35"}], "}"}]}]}], "]"}]}], "}"}], "]"}], ",", 
+   "
+", 
+   RowBox[{"SaveDefinitions", "\[Rule]", "True"}], ",", "
+", 
+   RowBox[{"SynchronousInitialization", "\[Rule]", "False"}], ",", 
+   "
+", 
+   RowBox[{"SynchronousUpdating", "\[Rule]", "False"}]}], "]"}]], "Input",
+ CellChangeTimes->{{3.6068629218685837`*^9, 3.6068629781958055`*^9}, {
+   3.6068630356270905`*^9, 3.6068630571723223`*^9}, 3.6068632175604963`*^9, {
+   3.606863253326542*^9, 3.606863291691736*^9}, {3.6068633389144373`*^9, 
+   3.606863356130422*^9}, {3.6068638781462793`*^9, 3.6068639180245605`*^9}, {
+   3.606864032080084*^9, 3.606864079516797*^9}, {3.6068641965204897`*^9, 
+   3.6068643930527306`*^9}, {3.6068644297888317`*^9, 
+   3.6068644443416643`*^9}, {3.6068819293147473`*^9, 3.606881931140852*^9}, {
+   3.6068824228169737`*^9, 3.6068824287383127`*^9}, {3.606882475568991*^9, 
+   3.606882612666833*^9}, {3.6068826680460005`*^9, 3.6068827146466656`*^9}, {
+   3.6068828142693644`*^9, 3.6068828648292556`*^9}, {3.606882954347376*^9, 
+   3.6068831009427605`*^9}, {3.6068837241684074`*^9, 3.6068837333989353`*^9}, 
+   3.607080067535055*^9, {3.607080164721773*^9, 3.607080183010601*^9}, {
+   3.6073427855395885`*^9, 3.6073428111451483`*^9}, {3.60833539629066*^9, 
+   3.608335412577592*^9}, {3.6083354837836647`*^9, 3.6083354990635386`*^9}, {
+   3.6083355406809187`*^9, 3.6083355897357244`*^9}, {3.608335713799821*^9, 
+   3.6083357399143143`*^9}, 3.608335799720735*^9, {3.608335848346516*^9, 
+   3.608335853766826*^9}, {3.6083360334291024`*^9, 3.608336160717383*^9}, {
+   3.6083361988595643`*^9, 3.6083362347006145`*^9}, {3.608336274469889*^9, 
+   3.6083364696220512`*^9}, {3.6083365233221226`*^9, 3.6083366028956738`*^9}, 
+   3.608336686417451*^9, {3.6083367388194485`*^9, 3.608336854289053*^9}, {
+   3.6083369013497443`*^9, 3.608337070807437*^9}, {3.6083371131638594`*^9, 
+   3.6083372364769125`*^9}, {3.6083372684427414`*^9, 
+   3.6083372842546453`*^9}, {3.6083373320393786`*^9, 3.60833733276042*^9}, {
+   3.6083376211589155`*^9, 3.608337774711698*^9}, {3.6083378078865957`*^9, 
+   3.6083378927394485`*^9}, {3.6083379337137923`*^9, 
+   3.6083379559210625`*^9}, {3.6083382285326552`*^9, 3.608338232654891*^9}, {
+   3.6083383703827686`*^9, 3.608338435462491*^9}, {3.60833846971245*^9, 
+   3.608338713179375*^9}, 3.608338752039598*^9, 3.608338910544664*^9, {
+   3.6083389681469584`*^9, 3.608338980212649*^9}, {3.608339023450122*^9, 
+   3.6083390239041476`*^9}, {3.6083394222699327`*^9, 3.608339425634125*^9}, {
+   3.608401341656931*^9, 3.608401343344324*^9}, {3.6084016426281023`*^9, 
+   3.6084016480015507`*^9}, {3.60840168607448*^9, 3.608401686832354*^9}},
+ CellID->201143310],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`multiplier$$ = 50, $CellContext`plotres$$ = 
+    25, $CellContext`velocity$$ = {1, 0.401}, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`velocity$$], {1, 0.401}}, {0, 0}, {1, 1}}, {{
+       Hold[$CellContext`multiplier$$], 50}, {1, 2, 5, 10, 20, 50, 100, 200, 
+      500, 1000, 2000, 5000, 1000}}, {{
+       Hold[$CellContext`plotres$$], 25, "resolution"}, {25, 50, 100, 200, 
+      500}}, {
+      Hold[
+       Row[{
+         Manipulate`Place[1], 
+         Spacer[8], 
+         Manipulate`Place[2], 
+         Spacer[20], 
+         Manipulate`Place[3], 
+         Spacer[32], 
+         Panel[
+          Dynamic[((2 Pi) $CellContext`multiplier$$) Sqrt[
+             Dot[$CellContext`velocity$$, $CellContext`velocity$$]]], 
+          "length", ImageSize -> {70, 35}], 
+         Spacer[8], 
+         Panel[
+          Dynamic[
+          Part[$CellContext`velocity$$, 2]/If[
+           Part[$CellContext`velocity$$, 1] == 0, 1.*^-7, 
+            Part[$CellContext`velocity$$, 1]]], "slope", 
+          ImageSize -> {70, 35}]}]], Manipulate`Dump`ThisIsNotAControl}}, 
+    Typeset`size$$ = {550., {198., 202.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`velocity$11077$$ = {0, 
+    0}, $CellContext`multiplier$11078$$ = 0, $CellContext`plotres$11079$$ = 
+    0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     2, StandardForm, 
+      "Variables" :> {$CellContext`multiplier$$ = 50, $CellContext`plotres$$ = 
+        25, $CellContext`velocity$$ = {1, 0.401}}, "ControllerVariables" :> {
+        Hold[$CellContext`velocity$$, $CellContext`velocity$11077$$, {0, 0}], 
+        
+        Hold[$CellContext`multiplier$$, $CellContext`multiplier$11078$$, 0], 
+        Hold[$CellContext`plotres$$, $CellContext`plotres$11079$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, 
+      "Body" :> $CellContext`PlotTorus[((2 Pi) $CellContext`multiplier$$) Sqrt[
+          Dot[$CellContext`velocity$$, $CellContext`velocity$$]], 0.4, 
+        Part[$CellContext`velocity$$, 2]/If[
+        Part[$CellContext`velocity$$, 1] == 0, 1.*^-7, 
+         Part[$CellContext`velocity$$, 
+          1]], $CellContext`plotres$$, $CellContext`light], 
+      "Specifications" :> {{{$CellContext`velocity$$, {1, 0.401}}, {0, 0}, {1,
+          1}, ControlType -> Slider2D, ControlPlacement -> 
+         1}, {{$CellContext`multiplier$$, 50}, {1, 2, 5, 10, 20, 50, 100, 200,
+          500, 1000, 2000, 5000, 1000}, ControlType -> PopupMenu, 
+         ControlPlacement -> 
+         2}, {{$CellContext`plotres$$, 25, "resolution"}, {25, 50, 100, 200, 
+         500}, ControlType -> PopupMenu, ControlPlacement -> 3}, 
+        Row[{
+          Manipulate`Place[1], 
+          Spacer[8], 
+          Manipulate`Place[2], 
+          Spacer[20], 
+          Manipulate`Place[3], 
+          Spacer[32], 
+          Panel[
+           Dynamic[((2 Pi) $CellContext`multiplier$$) Sqrt[
+              Dot[$CellContext`velocity$$, $CellContext`velocity$$]]], 
+           "length", ImageSize -> {70, 35}], 
+          Spacer[8], 
+          Panel[
+           Dynamic[
+           Part[$CellContext`velocity$$, 2]/If[
+            Part[$CellContext`velocity$$, 1] == 0, 1.*^-7, 
+             Part[$CellContext`velocity$$, 1]]], "slope", 
+           ImageSize -> {70, 35}]}]}, 
+      "Options" :> {
+       SynchronousInitialization -> False, SynchronousUpdating -> False}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{593., {269., 274.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`PlotTorus[
+         Pattern[$CellContext`length, 
+          Blank[]], 
+         Pattern[$CellContext`smallRadius, 
+          Blank[]], 
+         Pattern[$CellContext`angle, 
+          Blank[]], 
+         Pattern[$CellContext`resolution, 
+          Blank[]], 
+         Pattern[$CellContext`lighting, 
+          Blank[]]] := Return[
+         Show[
+          
+          ParametricPlot3D[{
+           Cos[$CellContext`angle $CellContext`phi] (
+             1 + $CellContext`smallRadius Cos[$CellContext`phi]), 
+            Sin[$CellContext`angle $CellContext`phi] (
+             1 + $CellContext`smallRadius 
+              Cos[$CellContext`phi]), $CellContext`smallRadius 
+            Sin[$CellContext`phi]}, {$CellContext`phi, 0, 
+            Max[
+             Abs[$CellContext`length], 0.001]}, PlotRange -> All, 
+           PlotPoints -> $CellContext`resolution, Boxed -> False, Axes -> 
+           None], 
+          
+          ParametricPlot3D[{
+           Cos[$CellContext`th] (
+             1 + $CellContext`smallRadius Cos[$CellContext`phi]), 
+            Sin[$CellContext`th] (
+             1 + $CellContext`smallRadius 
+              Cos[$CellContext`phi]), $CellContext`smallRadius 
+            Sin[$CellContext`phi]}, {$CellContext`th, 0, 2 
+            Pi}, {$CellContext`phi, 0, 2 Pi}, PlotRange -> All, 
+           PlotPoints -> $CellContext`resolution, Boxed -> False, Axes -> 
+           None, Mesh -> False, PlotStyle -> {Orange, 
+             Specularity[White, 50], 
+             Opacity[0.5]}], Lighting -> $CellContext`lighting, 
+          SphericalRegion -> True, ImageSize -> {550, 400}, ViewAngle -> 
+          17 Degree]], $CellContext`resolution = 
+       25, $CellContext`light = {{"Ambient", 
+          RGBColor[{0.5, 0.5, 0.5}]}, {"Directional", 
+          RGBColor[{0.8, 0., 0.}], 
+          ImageScaled[{-2, 0, 2}]}, {"Directional", 
+          RGBColor[{0.5, 0.5, 0.5}], 
+          ImageScaled[{2, -2, 2}]}, {"Directional", 
+          RGBColor[{0.5, 0.5, 0.5}], 
+          ImageScaled[{0, -2, 2}]}}}; Typeset`initDone$$ = True),
+    SynchronousInitialization->False,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->1375519903]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateCaptionSection"],
+
+Cell[TextData[{
+ "This Demonstration draws the one-dimensional Lie group ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{
+    RowBox[{"\[DoubleStruckCapitalP]", "(", "\[Alpha]", ")"}], "=", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{"exp", "(", 
+         RowBox[{"i", " ", "\[Theta]"}], ")"}], ",", 
+        RowBox[{"exp", "(", 
+         RowBox[{"i", " ", "\[Alpha]", " ", "\[Theta]"}], ")"}]}], ")"}], "|", 
+      RowBox[{"\[Theta]", "\[Element]", "\[DoubleStruckCapitalR]"}]}], 
+     "}"}]}], TraditionalForm]], "InlineMath"],
+ " plotted as a subgroup embedded (or immersed) in the two-dimensional torus 
+group ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{
+    SuperscriptBox["\[DoubleStruckCapitalT]", "2"], "=", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{"exp", "(", 
+         RowBox[{"i", " ", "\[Theta]"}], ")"}], ",", 
+        RowBox[{"exp", "(", 
+         RowBox[{"i", " ", "\[Theta]"}], ")"}]}], ")"}], "|", 
+      RowBox[{"\[Theta]", "\[Element]", "\[DoubleStruckCapitalR]"}]}], 
+     "}"}]}], TraditionalForm]], "InlineMath"],
+ ". The slope ",
+ Cell[BoxData[
+  FormBox["\[Alpha]", TraditionalForm]], "InlineMath"],
+ " is set by the direction of the velocity, and the subgroup is plotted from ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"\[Theta]", "=", "0"}], TraditionalForm]], "InlineMath"],
+ " up to a maximum value set by the \"length\" value; this latter is the 
+product of the \"multiplier\" value and the length of the velocity, so you 
+can watch the thread grow by putting the velocity near ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"(", 
+    RowBox[{"0", ",", "0"}], ")"}], TraditionalForm]], "InlineMath"],
+ " (left-bottom corner) and dragging it to longer and longer lengths."
+}], "ManipulateCaption",
+ CellChangeTimes->{
+  3.6068882023025417`*^9, {3.606889049417994*^9, 3.606889072474313*^9}, 
+   3.6070804447152023`*^9, {3.607314701055127*^9, 3.607314750304944*^9}, {
+   3.6073424410551434`*^9, 3.607342451243162*^9}, {3.607342829620996*^9, 
+   3.607342869990032*^9}, {3.6083393406112623`*^9, 3.6083394033968534`*^9}, {
+   3.6083394420540648`*^9, 3.6083395498432293`*^9}, {3.6083962387093697`*^9, 
+   3.6083963365431156`*^9}, {3.608396374749116*^9, 3.6083964521741157`*^9}, {
+   3.6084017184577847`*^9, 3.608401946126841*^9}, {3.6090914865354843`*^9, 
+   3.609091487085198*^9}}]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ThumbnailSection"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`multiplier$$ = 50, $CellContext`plotres$$ = 
+    25, $CellContext`velocity$$ = {1, 0.401}, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`velocity$$], {1, 0.401}}, {0, 0}, {1, 1}}, {{
+       Hold[$CellContext`multiplier$$], 50}, {1, 2, 5, 10, 20, 50, 100, 200, 
+      500, 1000, 2000, 5000, 1000}}, {{
+       Hold[$CellContext`plotres$$], 25, "resolution"}, {25, 50, 100, 200, 
+      500}}, {
+      Hold[
+       Row[{
+         Manipulate`Place[1], 
+         Spacer[8], 
+         Manipulate`Place[2], 
+         Spacer[20], 
+         Manipulate`Place[3], 
+         Spacer[32], 
+         Panel[
+          Dynamic[((2 Pi) $CellContext`multiplier$$) Sqrt[
+             Dot[$CellContext`velocity$$, $CellContext`velocity$$]]], 
+          "length", ImageSize -> {70, 35}], 
+         Spacer[8], 
+         Panel[
+          Dynamic[
+          Part[$CellContext`velocity$$, 2]/If[
+           Part[$CellContext`velocity$$, 1] == 0, 1.*^-7, 
+            Part[$CellContext`velocity$$, 1]]], "slope", 
+          ImageSize -> {70, 35}]}]], Manipulate`Dump`ThisIsNotAControl}}, 
+    Typeset`size$$ = {550., {198., 202.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`velocity$11140$$ = {0, 
+    0}, $CellContext`multiplier$11141$$ = 0, $CellContext`plotres$11142$$ = 
+    0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     2, StandardForm, 
+      "Variables" :> {$CellContext`multiplier$$ = 50, $CellContext`plotres$$ = 
+        25, $CellContext`velocity$$ = {1, 0.401}}, "ControllerVariables" :> {
+        Hold[$CellContext`velocity$$, $CellContext`velocity$11140$$, {0, 0}], 
+        
+        Hold[$CellContext`multiplier$$, $CellContext`multiplier$11141$$, 0], 
+        Hold[$CellContext`plotres$$, $CellContext`plotres$11142$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, 
+      "Body" :> $CellContext`PlotTorus[((2 Pi) $CellContext`multiplier$$) Sqrt[
+          Dot[$CellContext`velocity$$, $CellContext`velocity$$]], 0.4, 
+        Part[$CellContext`velocity$$, 2]/If[
+        Part[$CellContext`velocity$$, 1] == 0, 1.*^-7, 
+         Part[$CellContext`velocity$$, 
+          1]], $CellContext`plotres$$, $CellContext`light], 
+      "Specifications" :> {{{$CellContext`velocity$$, {1, 0.401}}, {0, 0}, {1,
+          1}, ControlType -> Slider2D, ControlPlacement -> 
+         1}, {{$CellContext`multiplier$$, 50}, {1, 2, 5, 10, 20, 50, 100, 200,
+          500, 1000, 2000, 5000, 1000}, ControlType -> PopupMenu, 
+         ControlPlacement -> 
+         2}, {{$CellContext`plotres$$, 25, "resolution"}, {25, 50, 100, 200, 
+         500}, ControlType -> PopupMenu, ControlPlacement -> 3}, 
+        Row[{
+          Manipulate`Place[1], 
+          Spacer[8], 
+          Manipulate`Place[2], 
+          Spacer[20], 
+          Manipulate`Place[3], 
+          Spacer[32], 
+          Panel[
+           Dynamic[((2 Pi) $CellContext`multiplier$$) Sqrt[
+              Dot[$CellContext`velocity$$, $CellContext`velocity$$]]], 
+           "length", ImageSize -> {70, 35}], 
+          Spacer[8], 
+          Panel[
+           Dynamic[
+           Part[$CellContext`velocity$$, 2]/If[
+            Part[$CellContext`velocity$$, 1] == 0, 1.*^-7, 
+             Part[$CellContext`velocity$$, 1]]], "slope", 
+           ImageSize -> {70, 35}]}]}, 
+      "Options" :> {
+       SynchronousInitialization -> False, SynchronousUpdating -> False}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{593., {269., 274.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`PlotTorus[
+         Pattern[$CellContext`length, 
+          Blank[]], 
+         Pattern[$CellContext`smallRadius, 
+          Blank[]], 
+         Pattern[$CellContext`angle, 
+          Blank[]], 
+         Pattern[$CellContext`resolution, 
+          Blank[]], 
+         Pattern[$CellContext`lighting, 
+          Blank[]]] := Return[
+         Show[
+          
+          ParametricPlot3D[{
+           Cos[$CellContext`angle $CellContext`phi] (
+             1 + $CellContext`smallRadius Cos[$CellContext`phi]), 
+            Sin[$CellContext`angle $CellContext`phi] (
+             1 + $CellContext`smallRadius 
+              Cos[$CellContext`phi]), $CellContext`smallRadius 
+            Sin[$CellContext`phi]}, {$CellContext`phi, 0, 
+            Max[
+             Abs[$CellContext`length], 0.001]}, PlotRange -> All, 
+           PlotPoints -> $CellContext`resolution, Boxed -> False, Axes -> 
+           None], 
+          
+          ParametricPlot3D[{
+           Cos[$CellContext`th] (
+             1 + $CellContext`smallRadius Cos[$CellContext`phi]), 
+            Sin[$CellContext`th] (
+             1 + $CellContext`smallRadius 
+              Cos[$CellContext`phi]), $CellContext`smallRadius 
+            Sin[$CellContext`phi]}, {$CellContext`th, 0, 2 
+            Pi}, {$CellContext`phi, 0, 2 Pi}, PlotRange -> All, 
+           PlotPoints -> $CellContext`resolution, Boxed -> False, Axes -> 
+           None, Mesh -> False, PlotStyle -> {Orange, 
+             Specularity[White, 50], 
+             Opacity[0.5]}], Lighting -> $CellContext`lighting, 
+          SphericalRegion -> True, ImageSize -> {550, 400}, ViewAngle -> 
+          17 Degree]], $CellContext`resolution = 
+       25, $CellContext`light = {{"Ambient", 
+          RGBColor[{0.5, 0.5, 0.5}]}, {"Directional", 
+          RGBColor[{0.8, 0., 0.}], 
+          ImageScaled[{-2, 0, 2}]}, {"Directional", 
+          RGBColor[{0.5, 0.5, 0.5}], 
+          ImageScaled[{2, -2, 2}]}, {"Directional", 
+          RGBColor[{0.5, 0.5, 0.5}], 
+          ImageScaled[{0, -2, 2}]}}}; Typeset`initDone$$ = True),
+    SynchronousInitialization->False,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->701549766]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "SnapshotsSection"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`multiplier$$ = 5, $CellContext`plotres$$ = 
+    100, $CellContext`velocity$$ = {1., 0.25}, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`velocity$$], {1., 0.25}}, {0, 0}, {1, 1}}, {{
+       Hold[$CellContext`multiplier$$], 5}, {1, 2, 5, 10, 20, 50, 100, 200, 
+      500, 1000, 2000, 5000, 1000}}, {{
+       Hold[$CellContext`plotres$$], 100, "resolution"}, {25, 50, 100, 200, 
+      500}}, {
+      Hold[
+       Row[{
+         Manipulate`Place[1], 
+         Spacer[8], 
+         Manipulate`Place[2], 
+         Spacer[20], 
+         Manipulate`Place[3], 
+         Spacer[32], 
+         Panel[
+          Dynamic[((2 Pi) $CellContext`multiplier$$) Sqrt[
+             Dot[$CellContext`velocity$$, $CellContext`velocity$$]]], 
+          "length", ImageSize -> {70, 35}], 
+         Spacer[8], 
+         Panel[
+          Dynamic[
+          Part[$CellContext`velocity$$, 2]/If[
+           Part[$CellContext`velocity$$, 1] == 0, 1.*^-7, 
+            Part[$CellContext`velocity$$, 1]]], "slope", 
+          ImageSize -> {70, 35}]}]], Manipulate`Dump`ThisIsNotAControl}}, 
+    Typeset`size$$ = {550., {198., 202.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`velocity$11203$$ = {0, 
+    0}, $CellContext`multiplier$11204$$ = 0, $CellContext`plotres$11205$$ = 
+    0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     2, StandardForm, 
+      "Variables" :> {$CellContext`multiplier$$ = 5, $CellContext`plotres$$ = 
+        100, $CellContext`velocity$$ = {1., 0.25}}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`velocity$$, $CellContext`velocity$11203$$, {0, 0}], 
+        
+        Hold[$CellContext`multiplier$$, $CellContext`multiplier$11204$$, 0], 
+        Hold[$CellContext`plotres$$, $CellContext`plotres$11205$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, 
+      "Body" :> $CellContext`PlotTorus[((2 Pi) $CellContext`multiplier$$) Sqrt[
+          Dot[$CellContext`velocity$$, $CellContext`velocity$$]], 0.4, 
+        Part[$CellContext`velocity$$, 2]/If[
+        Part[$CellContext`velocity$$, 1] == 0, 1.*^-7, 
+         Part[$CellContext`velocity$$, 
+          1]], $CellContext`plotres$$, $CellContext`light], 
+      "Specifications" :> {{{$CellContext`velocity$$, {1., 0.25}}, {0, 0}, {1,
+          1}, ControlType -> Slider2D, ControlPlacement -> 
+         1}, {{$CellContext`multiplier$$, 5}, {1, 2, 5, 10, 20, 50, 100, 200, 
+         500, 1000, 2000, 5000, 1000}, ControlType -> PopupMenu, 
+         ControlPlacement -> 
+         2}, {{$CellContext`plotres$$, 100, "resolution"}, {25, 50, 100, 200, 
+         500}, ControlType -> PopupMenu, ControlPlacement -> 3}, 
+        Row[{
+          Manipulate`Place[1], 
+          Spacer[8], 
+          Manipulate`Place[2], 
+          Spacer[20], 
+          Manipulate`Place[3], 
+          Spacer[32], 
+          Panel[
+           Dynamic[((2 Pi) $CellContext`multiplier$$) Sqrt[
+              Dot[$CellContext`velocity$$, $CellContext`velocity$$]]], 
+           "length", ImageSize -> {70, 35}], 
+          Spacer[8], 
+          Panel[
+           Dynamic[
+           Part[$CellContext`velocity$$, 2]/If[
+            Part[$CellContext`velocity$$, 1] == 0, 1.*^-7, 
+             Part[$CellContext`velocity$$, 1]]], "slope", 
+           ImageSize -> {70, 35}]}]}, 
+      "Options" :> {
+       SynchronousInitialization -> False, SynchronousUpdating -> False}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{593., {269., 274.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`PlotTorus[
+         Pattern[$CellContext`length, 
+          Blank[]], 
+         Pattern[$CellContext`smallRadius, 
+          Blank[]], 
+         Pattern[$CellContext`angle, 
+          Blank[]], 
+         Pattern[$CellContext`resolution, 
+          Blank[]], 
+         Pattern[$CellContext`lighting, 
+          Blank[]]] := Return[
+         Show[
+          
+          ParametricPlot3D[{
+           Cos[$CellContext`angle $CellContext`phi] (
+             1 + $CellContext`smallRadius Cos[$CellContext`phi]), 
+            Sin[$CellContext`angle $CellContext`phi] (
+             1 + $CellContext`smallRadius 
+              Cos[$CellContext`phi]), $CellContext`smallRadius 
+            Sin[$CellContext`phi]}, {$CellContext`phi, 0, 
+            Max[
+             Abs[$CellContext`length], 0.001]}, PlotRange -> All, 
+           PlotPoints -> $CellContext`resolution, Boxed -> False, Axes -> 
+           None], 
+          
+          ParametricPlot3D[{
+           Cos[$CellContext`th] (
+             1 + $CellContext`smallRadius Cos[$CellContext`phi]), 
+            Sin[$CellContext`th] (
+             1 + $CellContext`smallRadius 
+              Cos[$CellContext`phi]), $CellContext`smallRadius 
+            Sin[$CellContext`phi]}, {$CellContext`th, 0, 2 
+            Pi}, {$CellContext`phi, 0, 2 Pi}, PlotRange -> All, 
+           PlotPoints -> $CellContext`resolution, Boxed -> False, Axes -> 
+           None, Mesh -> False, PlotStyle -> {Orange, 
+             Specularity[White, 50], 
+             Opacity[0.5]}], Lighting -> $CellContext`lighting, 
+          SphericalRegion -> True, ImageSize -> {550, 400}, ViewAngle -> 
+          17 Degree]], $CellContext`resolution = 
+       25, $CellContext`light = {{"Ambient", 
+          RGBColor[{0.5, 0.5, 0.5}]}, {"Directional", 
+          RGBColor[{0.8, 0., 0.}], 
+          ImageScaled[{-2, 0, 2}]}, {"Directional", 
+          RGBColor[{0.5, 0.5, 0.5}], 
+          ImageScaled[{2, -2, 2}]}, {"Directional", 
+          RGBColor[{0.5, 0.5, 0.5}], 
+          ImageScaled[{0, -2, 2}]}}}; Typeset`initDone$$ = True),
+    SynchronousInitialization->False,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->1261695132],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`multiplier$$ = 10, $CellContext`plotres$$ = 
+    100, $CellContext`velocity$$ = {1, 0.401}, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`velocity$$], {1, 0.401}}, {0, 0}, {1, 1}}, {{
+       Hold[$CellContext`multiplier$$], 10}, {1, 2, 5, 10, 20, 50, 100, 200, 
+      500, 1000, 2000, 5000, 1000}}, {{
+       Hold[$CellContext`plotres$$], 100, "resolution"}, {25, 50, 100, 200, 
+      500}}, {
+      Hold[
+       Row[{
+         Manipulate`Place[1], 
+         Spacer[8], 
+         Manipulate`Place[2], 
+         Spacer[20], 
+         Manipulate`Place[3], 
+         Spacer[32], 
+         Panel[
+          Dynamic[((2 Pi) $CellContext`multiplier$$) Sqrt[
+             Dot[$CellContext`velocity$$, $CellContext`velocity$$]]], 
+          "length", ImageSize -> {70, 35}], 
+         Spacer[8], 
+         Panel[
+          Dynamic[
+          Part[$CellContext`velocity$$, 2]/If[
+           Part[$CellContext`velocity$$, 1] == 0, 1.*^-7, 
+            Part[$CellContext`velocity$$, 1]]], "slope", 
+          ImageSize -> {70, 35}]}]], Manipulate`Dump`ThisIsNotAControl}}, 
+    Typeset`size$$ = {550., {198., 202.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`velocity$11266$$ = {0, 
+    0}, $CellContext`multiplier$11267$$ = 0, $CellContext`plotres$11268$$ = 
+    0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     2, StandardForm, 
+      "Variables" :> {$CellContext`multiplier$$ = 10, $CellContext`plotres$$ = 
+        100, $CellContext`velocity$$ = {1, 0.401}}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`velocity$$, $CellContext`velocity$11266$$, {0, 0}], 
+        
+        Hold[$CellContext`multiplier$$, $CellContext`multiplier$11267$$, 0], 
+        Hold[$CellContext`plotres$$, $CellContext`plotres$11268$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, 
+      "Body" :> $CellContext`PlotTorus[((2 Pi) $CellContext`multiplier$$) Sqrt[
+          Dot[$CellContext`velocity$$, $CellContext`velocity$$]], 0.4, 
+        Part[$CellContext`velocity$$, 2]/If[
+        Part[$CellContext`velocity$$, 1] == 0, 1.*^-7, 
+         Part[$CellContext`velocity$$, 
+          1]], $CellContext`plotres$$, $CellContext`light], 
+      "Specifications" :> {{{$CellContext`velocity$$, {1, 0.401}}, {0, 0}, {1,
+          1}, ControlType -> Slider2D, ControlPlacement -> 
+         1}, {{$CellContext`multiplier$$, 10}, {1, 2, 5, 10, 20, 50, 100, 200,
+          500, 1000, 2000, 5000, 1000}, ControlType -> PopupMenu, 
+         ControlPlacement -> 
+         2}, {{$CellContext`plotres$$, 100, "resolution"}, {25, 50, 100, 200, 
+         500}, ControlType -> PopupMenu, ControlPlacement -> 3}, 
+        Row[{
+          Manipulate`Place[1], 
+          Spacer[8], 
+          Manipulate`Place[2], 
+          Spacer[20], 
+          Manipulate`Place[3], 
+          Spacer[32], 
+          Panel[
+           Dynamic[((2 Pi) $CellContext`multiplier$$) Sqrt[
+              Dot[$CellContext`velocity$$, $CellContext`velocity$$]]], 
+           "length", ImageSize -> {70, 35}], 
+          Spacer[8], 
+          Panel[
+           Dynamic[
+           Part[$CellContext`velocity$$, 2]/If[
+            Part[$CellContext`velocity$$, 1] == 0, 1.*^-7, 
+             Part[$CellContext`velocity$$, 1]]], "slope", 
+           ImageSize -> {70, 35}]}]}, 
+      "Options" :> {
+       SynchronousInitialization -> False, SynchronousUpdating -> False}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{593., {269., 274.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`PlotTorus[
+         Pattern[$CellContext`length, 
+          Blank[]], 
+         Pattern[$CellContext`smallRadius, 
+          Blank[]], 
+         Pattern[$CellContext`angle, 
+          Blank[]], 
+         Pattern[$CellContext`resolution, 
+          Blank[]], 
+         Pattern[$CellContext`lighting, 
+          Blank[]]] := Return[
+         Show[
+          
+          ParametricPlot3D[{
+           Cos[$CellContext`angle $CellContext`phi] (
+             1 + $CellContext`smallRadius Cos[$CellContext`phi]), 
+            Sin[$CellContext`angle $CellContext`phi] (
+             1 + $CellContext`smallRadius 
+              Cos[$CellContext`phi]), $CellContext`smallRadius 
+            Sin[$CellContext`phi]}, {$CellContext`phi, 0, 
+            Max[
+             Abs[$CellContext`length], 0.001]}, PlotRange -> All, 
+           PlotPoints -> $CellContext`resolution, Boxed -> False, Axes -> 
+           None], 
+          
+          ParametricPlot3D[{
+           Cos[$CellContext`th] (
+             1 + $CellContext`smallRadius Cos[$CellContext`phi]), 
+            Sin[$CellContext`th] (
+             1 + $CellContext`smallRadius 
+              Cos[$CellContext`phi]), $CellContext`smallRadius 
+            Sin[$CellContext`phi]}, {$CellContext`th, 0, 2 
+            Pi}, {$CellContext`phi, 0, 2 Pi}, PlotRange -> All, 
+           PlotPoints -> $CellContext`resolution, Boxed -> False, Axes -> 
+           None, Mesh -> False, PlotStyle -> {Orange, 
+             Specularity[White, 50], 
+             Opacity[0.5]}], Lighting -> $CellContext`lighting, 
+          SphericalRegion -> True, ImageSize -> {550, 400}, ViewAngle -> 
+          17 Degree]], $CellContext`resolution = 
+       25, $CellContext`light = {{"Ambient", 
+          RGBColor[{0.5, 0.5, 0.5}]}, {"Directional", 
+          RGBColor[{0.8, 0., 0.}], 
+          ImageScaled[{-2, 0, 2}]}, {"Directional", 
+          RGBColor[{0.5, 0.5, 0.5}], 
+          ImageScaled[{2, -2, 2}]}, {"Directional", 
+          RGBColor[{0.5, 0.5, 0.5}], 
+          ImageScaled[{0, -2, 2}]}}}; Typeset`initDone$$ = True),
+    SynchronousInitialization->False,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->1056553046],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`multiplier$$ = 100, $CellContext`plotres$$ =
+     100, $CellContext`velocity$$ = {1, 0.401}, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`velocity$$], {1, 0.401}}, {0, 0}, {1, 1}}, {{
+       Hold[$CellContext`multiplier$$], 100}, {1, 2, 5, 10, 20, 50, 100, 200, 
+      500, 1000, 2000, 5000, 1000}}, {{
+       Hold[$CellContext`plotres$$], 100, "resolution"}, {25, 50, 100, 200, 
+      500}}, {
+      Hold[
+       Row[{
+         Manipulate`Place[1], 
+         Spacer[8], 
+         Manipulate`Place[2], 
+         Spacer[20], 
+         Manipulate`Place[3], 
+         Spacer[32], 
+         Panel[
+          Dynamic[((2 Pi) $CellContext`multiplier$$) Sqrt[
+             Dot[$CellContext`velocity$$, $CellContext`velocity$$]]], 
+          "length", ImageSize -> {70, 35}], 
+         Spacer[8], 
+         Panel[
+          Dynamic[
+          Part[$CellContext`velocity$$, 2]/If[
+           Part[$CellContext`velocity$$, 1] == 0, 1.*^-7, 
+            Part[$CellContext`velocity$$, 1]]], "slope", 
+          ImageSize -> {70, 35}]}]], Manipulate`Dump`ThisIsNotAControl}}, 
+    Typeset`size$$ = {550., {198., 202.}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = 
+    False, $CellContext`velocity$11329$$ = {0, 
+    0}, $CellContext`multiplier$11330$$ = 0, $CellContext`plotres$11331$$ = 
+    0}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     2, StandardForm, 
+      "Variables" :> {$CellContext`multiplier$$ = 100, $CellContext`plotres$$ = 
+        100, $CellContext`velocity$$ = {1, 0.401}}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`velocity$$, $CellContext`velocity$11329$$, {0, 0}], 
+        
+        Hold[$CellContext`multiplier$$, $CellContext`multiplier$11330$$, 0], 
+        Hold[$CellContext`plotres$$, $CellContext`plotres$11331$$, 0]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, 
+      "Body" :> $CellContext`PlotTorus[((2 Pi) $CellContext`multiplier$$) Sqrt[
+          Dot[$CellContext`velocity$$, $CellContext`velocity$$]], 0.4, 
+        Part[$CellContext`velocity$$, 2]/If[
+        Part[$CellContext`velocity$$, 1] == 0, 1.*^-7, 
+         Part[$CellContext`velocity$$, 
+          1]], $CellContext`plotres$$, $CellContext`light], 
+      "Specifications" :> {{{$CellContext`velocity$$, {1, 0.401}}, {0, 0}, {1,
+          1}, ControlType -> Slider2D, ControlPlacement -> 
+         1}, {{$CellContext`multiplier$$, 100}, {1, 2, 5, 10, 20, 50, 100, 
+         200, 500, 1000, 2000, 5000, 1000}, ControlType -> PopupMenu, 
+         ControlPlacement -> 
+         2}, {{$CellContext`plotres$$, 100, "resolution"}, {25, 50, 100, 200, 
+         500}, ControlType -> PopupMenu, ControlPlacement -> 3}, 
+        Row[{
+          Manipulate`Place[1], 
+          Spacer[8], 
+          Manipulate`Place[2], 
+          Spacer[20], 
+          Manipulate`Place[3], 
+          Spacer[32], 
+          Panel[
+           Dynamic[((2 Pi) $CellContext`multiplier$$) Sqrt[
+              Dot[$CellContext`velocity$$, $CellContext`velocity$$]]], 
+           "length", ImageSize -> {70, 35}], 
+          Spacer[8], 
+          Panel[
+           Dynamic[
+           Part[$CellContext`velocity$$, 2]/If[
+            Part[$CellContext`velocity$$, 1] == 0, 1.*^-7, 
+             Part[$CellContext`velocity$$, 1]]], "slope", 
+           ImageSize -> {70, 35}]}]}, 
+      "Options" :> {
+       SynchronousInitialization -> False, SynchronousUpdating -> False}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{593., {269., 274.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>({$CellContext`PlotTorus[
+         Pattern[$CellContext`length, 
+          Blank[]], 
+         Pattern[$CellContext`smallRadius, 
+          Blank[]], 
+         Pattern[$CellContext`angle, 
+          Blank[]], 
+         Pattern[$CellContext`resolution, 
+          Blank[]], 
+         Pattern[$CellContext`lighting, 
+          Blank[]]] := Return[
+         Show[
+          
+          ParametricPlot3D[{
+           Cos[$CellContext`angle $CellContext`phi] (
+             1 + $CellContext`smallRadius Cos[$CellContext`phi]), 
+            Sin[$CellContext`angle $CellContext`phi] (
+             1 + $CellContext`smallRadius 
+              Cos[$CellContext`phi]), $CellContext`smallRadius 
+            Sin[$CellContext`phi]}, {$CellContext`phi, 0, 
+            Max[
+             Abs[$CellContext`length], 0.001]}, PlotRange -> All, 
+           PlotPoints -> $CellContext`resolution, Boxed -> False, Axes -> 
+           None], 
+          
+          ParametricPlot3D[{
+           Cos[$CellContext`th] (
+             1 + $CellContext`smallRadius Cos[$CellContext`phi]), 
+            Sin[$CellContext`th] (
+             1 + $CellContext`smallRadius 
+              Cos[$CellContext`phi]), $CellContext`smallRadius 
+            Sin[$CellContext`phi]}, {$CellContext`th, 0, 2 
+            Pi}, {$CellContext`phi, 0, 2 Pi}, PlotRange -> All, 
+           PlotPoints -> $CellContext`resolution, Boxed -> False, Axes -> 
+           None, Mesh -> False, PlotStyle -> {Orange, 
+             Specularity[White, 50], 
+             Opacity[0.5]}], Lighting -> $CellContext`lighting, 
+          SphericalRegion -> True, ImageSize -> {550, 400}, ViewAngle -> 
+          17 Degree]], $CellContext`resolution = 
+       25, $CellContext`light = {{"Ambient", 
+          RGBColor[{0.5, 0.5, 0.5}]}, {"Directional", 
+          RGBColor[{0.8, 0., 0.}], 
+          ImageScaled[{-2, 0, 2}]}, {"Directional", 
+          RGBColor[{0.5, 0.5, 0.5}], 
+          ImageScaled[{2, -2, 2}]}, {"Directional", 
+          RGBColor[{0.5, 0.5, 0.5}], 
+          ImageScaled[{0, -2, 2}]}}}; Typeset`initDone$$ = True),
+    SynchronousInitialization->False,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->2092250726]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "DetailsSection"],
+
+Cell[TextData[{
+ "Consider the one-dimensional Lie group ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{
+    RowBox[{"\[DoubleStruckCapitalP]", "(", "\[Alpha]", ")"}], "=", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{"exp", "(", 
+         RowBox[{"i", " ", "\[Theta]"}], ")"}], ",", 
+        RowBox[{"exp", "(", 
+         RowBox[{"i", " ", "\[Alpha]", " ", "\[Theta]"}], ")"}]}], ")"}], "|", 
+      RowBox[{"\[Theta]", "\[Element]", "\[DoubleStruckCapitalR]"}]}], 
+     "}"}]}], TraditionalForm]], "InlineMath"],
+ " plotted as a subgroup embedded (or immersed) in the two-dimensional torus 
+group ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{
+    SuperscriptBox["\[DoubleStruckCapitalT]", "2"], "=", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{"exp", "(", 
+         RowBox[{"i", " ", "\[Theta]"}], ")"}], ",", 
+        RowBox[{"exp", "(", 
+         RowBox[{"i", " ", "\[Theta]"}], ")"}]}], ")"}], "|", 
+      RowBox[{"\[Theta]", "\[Element]", "\[DoubleStruckCapitalR]"}]}], 
+     "}"}]}], TraditionalForm]], "InlineMath"],
+ ", also an Abelian Lie group. The slope of the one-dimensional group is ",
+ Cell[BoxData[
+  FormBox["\[Alpha]", TraditionalForm]], "InlineMath"],
+ ", and if the slope is a rational number of the form ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"n", "/", "m"}], TraditionalForm]], "InlineMath"],
+ " where ",
+ Cell[BoxData[
+  FormBox["n", TraditionalForm]], "InlineMath"],
+ " and ",
+ Cell[BoxData[
+  FormBox["m", TraditionalForm]], "InlineMath"],
+ " are relatively prime (have no common factors), then ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"\[DoubleStruckCapitalP]", 
+    RowBox[{"(", "\[Alpha]", ")"}]}], TraditionalForm]], "InlineMath"],
+ " is compact: it is a closed loop wound around the torus and joins onto 
+itself (comes back to the group identity) when ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"\[Theta]", "=", 
+    RowBox[{"2", " ", "m", " ", "\[Pi]"}]}], TraditionalForm]], 
+  "InlineMath"],
+ ". If, however, ",
+ Cell[BoxData[
+  FormBox["\[Alpha]", TraditionalForm]], "InlineMath"],
+ " is irrational, ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"\[DoubleStruckCapitalP]", 
+    RowBox[{"(", "\[Alpha]", ")"}]}], TraditionalForm]], "InlineMath"],
+ " is not a loop; it is noncompact and indeed isomorphic to the 
+one-dimensional Lie group ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"(", 
+    RowBox[{"\[DoubleStruckCapitalR]", ",", "+"}], ")"}], TraditionalForm]], 
+  "InlineMath"],
+ ". One can readily understand that this is true from the conditions for a 
+closed loop: there are angles ",
+ Cell[BoxData[
+  FormBox["\[Beta]", TraditionalForm]], "InlineMath"],
+ ", ",
+ Cell[BoxData[
+  FormBox["\[Gamma]", TraditionalForm]], "InlineMath"],
+ " such that ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"\[Beta]", "=", 
+    RowBox[{"\[Gamma]", "+", 
+     RowBox[{"2", " ", "k", " ", "\[Pi]"}]}]}], TraditionalForm]], 
+  "InlineMath"],
+ " for some integer ",
+ Cell[BoxData[
+  FormBox["k", TraditionalForm]], "InlineMath"],
+ " and also ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{
+    RowBox[{"\[Alpha]", " ", "\[Beta]"}], "=", 
+    RowBox[{
+     RowBox[{"\[Alpha]", " ", "\[Gamma]"}], "+", 
+     RowBox[{"2", " ", "j", " ", "\[Pi]"}]}]}], TraditionalForm]], 
+  "InlineMath"],
+ " for another integer ",
+ Cell[BoxData[
+  FormBox["j", TraditionalForm]], "InlineMath"],
+ ", whence ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{
+    RowBox[{"\[Alpha]", " ", "2", " ", "\[Pi]", " ", "k"}], " ", "=", " ", 
+    RowBox[{"2", " ", "\[Pi]", " ", "j"}]}], TraditionalForm]], 
+  "InlineMath"],
+ ", contradicting the irrationality of ",
+ Cell[BoxData[
+  FormBox["\[Alpha]", TraditionalForm]], "InlineMath"],
+ ". Moreover, the subgroup is dense in the torus; if it were not, then there 
+would some open ball ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"B", 
+    RowBox[{"(", 
+     RowBox[{"z", ",", " ", "r"}], ")"}]}], TraditionalForm]], "InlineMath"],
+ " (open in the group topology of ",
+ Cell[BoxData[
+  FormBox[
+   SuperscriptBox["\[DoubleStruckCapitalT]", "2"], TraditionalForm]], 
+  "InlineMath"],
+ ") such that ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{
+    RowBox[{
+     RowBox[{"\[DoubleStruckCapitalP]", 
+      RowBox[{"(", "\[Alpha]", ")"}]}], "\[Intersection]", 
+     RowBox[{"B", "(", 
+      RowBox[{"z", ",", "r"}], ")"}]}], "=", "\[EmptySet]"}], 
+   TraditionalForm]], "InlineMath"],
+ ". But, since ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{
+    RowBox[{"p", " ", 
+     RowBox[{"\[DoubleStruckCapitalP]", "(", "\[Alpha]", ")"}]}], "=", 
+    RowBox[{"\[DoubleStruckCapitalP]", "(", "\[Alpha]", ")"}]}], 
+   TraditionalForm]], "InlineMath"],
+ " for any ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"p", "\[Element]", " ", 
+    RowBox[{"\[DoubleStruckCapitalP]", "(", "\[Alpha]", ")"}]}], 
+   TraditionalForm]], "InlineMath"],
+ ", ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{" ", 
+    RowBox[{"\[DoubleStruckCapitalP]", "(", "\[Alpha]", ")"}]}], 
+   TraditionalForm]], "InlineMath"],
+ " is a group; we then see that ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{
+    RowBox[{
+     RowBox[{"\[DoubleStruckCapitalP]", 
+      RowBox[{"(", "\[Alpha]", ")"}]}], "\[Intersection]", 
+     RowBox[{"B", 
+      RowBox[{"(", 
+       RowBox[{"p", ",", "r"}], ")"}]}]}], "=", "\[EmptySet]"}], 
+   TraditionalForm]], "InlineMath"],
+ " for every group member ",
+ Cell[BoxData[
+  FormBox["p", TraditionalForm]], "InlineMath"],
+ ". This means that, for example, the intersections of ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{" ", 
+    RowBox[{"\[DoubleStruckCapitalP]", "(", "\[Alpha]", ")"}]}], 
+   TraditionalForm]], "InlineMath"],
+ " with the loop ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"(", 
+      RowBox[{"1", ",", 
+       RowBox[{"exp", "(", 
+        RowBox[{"i", " ", "\[Theta]"}], ")"}]}], ")"}], "|", " ", 
+     RowBox[{"\[Theta]", "\[Element]", "\[DoubleStruckCapitalR]"}]}], "}"}], 
+   TraditionalForm]], "InlineMath"],
+ " must be "
+}], "DetailNotes",
+ Deletable->True,
+ CellChangeTimes->{{3.606888994306842*^9, 3.6068890005401983`*^9}, {
+  3.606889115993802*^9, 3.6068892121653023`*^9}, {3.6068892585109534`*^9, 
+  3.6068896594198837`*^9}, {3.60688970480648*^9, 3.6068897784966946`*^9}, {
+  3.6068898354869547`*^9, 3.606890008059825*^9}, {3.607314784606906*^9, 
+  3.607314878005248*^9}, {3.6073424685718946`*^9, 3.607342628293865*^9}, {
+  3.607342754065441*^9, 3.6073427589359283`*^9}, {3.608396498572116*^9, 
+  3.608396530560116*^9}, {3.608402420339123*^9, 3.608402448619464*^9}, {
+  3.608402484528214*^9, 3.608402794537229*^9}, {3.608403130770219*^9, 
+  3.608403140624239*^9}, {3.609091601958939*^9, 3.609091629708881*^9}, {
+  3.6090920666544*^9, 3.609092074999873*^9}},
+ CellID->22551296],
+
+Cell[TextData[{
+ "1. distinct (otherwise ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"\[DoubleStruckCapitalP]", 
+    RowBox[{"(", "\[Alpha]", ")"}]}], TraditionalForm]], "InlineMath"],
+ " closes on itself, gainsaying the irrationality of ",
+ Cell[BoxData[
+  FormBox["\[Alpha]", TraditionalForm]], "InlineMath"],
+ "); that is, there are countably infinitely many of them, and "
+}], "DetailNotes",
+ CellChangeTimes->{{3.606888994306842*^9, 3.6068890005401983`*^9}, {
+  3.606889115993802*^9, 3.6068892121653023`*^9}, {3.6068892585109534`*^9, 
+  3.6068896594198837`*^9}, {3.60688970480648*^9, 3.6068897784966946`*^9}, {
+  3.6068898354869547`*^9, 3.606890008059825*^9}, {3.607314784606906*^9, 
+  3.607314878005248*^9}, {3.6073424685718946`*^9, 3.60734263303934*^9}, {
+  3.607342760479082*^9, 3.607342761586193*^9}, {3.6084028190422783`*^9, 
+  3.608402855017796*^9}, {3.609092203794856*^9, 3.609092209101904*^9}},
+ CellID->494396106],
+
+Cell[TextData[{
+ "2. spaced by at least ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{
+    RowBox[{"2", " ", "r"}], ">", "0"}], TraditionalForm]], "InlineMath"],
+ ", which is impossible, because the loop is compact, thus has the Bolzano
+\[Dash]Weierstrass property, and the necessary limit point of the set of 
+intersections means that the spacings between intersections has a greatest 
+lower bound of zero."
+}], "DetailNotes",
+ CellChangeTimes->{{3.6084031834938097`*^9, 3.608403209176449*^9}, {
+  3.608412586000495*^9, 3.6084125867405376`*^9}},
+ CellID->1012762571],
+
+Cell[TextData[{
+ "A theorem due to Cartan shows that any closed subgroup of a Lie group is 
+itself a Lie group: this is the situation we have for ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{
+    RowBox[{"\[DoubleStruckCapitalP]", "(", "\[Alpha]", ")"}], "\[Subset]", 
+    SuperscriptBox["\[DoubleStruckCapitalT]", "2"]}], TraditionalForm]], 
+  "InlineMath"],
+ " when ",
+ Cell[BoxData[
+  FormBox["\[Alpha]", TraditionalForm]], "InlineMath"],
+ " is rational and ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"\[DoubleStruckCapitalP]", 
+    RowBox[{"(", "\[Alpha]", ")"}]}], TraditionalForm]], "InlineMath"],
+ " is closed in the Lie group ",
+ Cell[BoxData[
+  FormBox[
+   SuperscriptBox["\[DoubleStruckCapitalT]", "2"], TraditionalForm]], 
+  "InlineMath"],
+ ". In this case, the topology that makes ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"\[DoubleStruckCapitalP]", 
+    RowBox[{"(", "\[Alpha]", ")"}]}], TraditionalForm]], "InlineMath"],
+ " a Lie group is the relative topology inherited by ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"\[DoubleStruckCapitalP]", 
+    RowBox[{"(", "\[Alpha]", ")"}]}], TraditionalForm]], "InlineMath"],
+ " from ",
+ Cell[BoxData[
+  FormBox[
+   SuperscriptBox["\[DoubleStruckCapitalT]", "2"], TraditionalForm]], 
+  "InlineMath"],
+ ", and ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"\[DoubleStruckCapitalP]", 
+    RowBox[{"(", "\[Alpha]", ")"}]}], TraditionalForm]], "InlineMath"],
+ " is a topological embedding within ",
+ Cell[BoxData[
+  FormBox[
+   SuperscriptBox["\[DoubleStruckCapitalT]", "2"], TraditionalForm]], 
+  "InlineMath"],
+ ". However, when ",
+ Cell[BoxData[
+  FormBox["\[Alpha]", TraditionalForm]], "InlineMath"],
+ " is irrational, ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"\[DoubleStruckCapitalP]", 
+    RowBox[{"(", "\[Alpha]", ")"}]}], TraditionalForm]], "InlineMath"],
+ " is not closed in ",
+ Cell[BoxData[
+  FormBox[
+   SuperscriptBox["\[DoubleStruckCapitalT]", "2"], TraditionalForm]], 
+  "InlineMath"],
+ ", and the topology that must be given to it to make it a Lie group is the 
+group topology as defined in \[Section]2.3 of [1], and in this case, this 
+topology is different from the relative topology. ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"\[DoubleStruckCapitalP]", 
+    RowBox[{"(", "\[Alpha]", ")"}]}], TraditionalForm]], "InlineMath"],
+ " is no longer a topological embedding in ",
+ Cell[BoxData[
+  FormBox[
+   SuperscriptBox["\[DoubleStruckCapitalT]", "2"], TraditionalForm]], 
+  "InlineMath"],
+ " when ",
+ Cell[BoxData[
+  FormBox["\[Alpha]", TraditionalForm]], "InlineMath"],
+ " is irrational, but is instead an immersion in ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"\[DoubleStruckCapitalP]", 
+    RowBox[{"(", "\[Alpha]", ")"}]}], TraditionalForm]], "InlineMath"],
+ ". Some authors [2] use the terminology \"virtual Lie subgroup\" for a Lie 
+subgroup that fails to be a topological embedding; however, it is important 
+to realize there is nothing \"virtual\" about the Lie-hood of such a subgroup 
+when the latter is given the right topology, as in \[Section]2.3 of [1]."
+}], "DetailNotes",
+ Deletable->True,
+ CellChangeTimes->{{3.606888994306842*^9, 3.6068890005401983`*^9}, {
+  3.606889115993802*^9, 3.6068892121653023`*^9}, {3.6068892585109534`*^9, 
+  3.6068896594198837`*^9}, {3.60688970480648*^9, 3.6068897784966946`*^9}, {
+  3.6068898354869547`*^9, 3.6068900089588766`*^9}, {3.60731488222849*^9, 
+  3.6073148878428106`*^9}, {3.6073150223805056`*^9, 3.607315221255881*^9}, {
+  3.607315277069073*^9, 3.607315437186231*^9}, {3.607342731760211*^9, 
+  3.6073427638414187`*^9}, {3.608402912958212*^9, 3.608402993224184*^9}, {
+  3.608412507407*^9, 3.608412552576584*^9}, {3.609091684431987*^9, 
+  3.609091777224717*^9}, {3.609092246385407*^9, 3.609092309989339*^9}},
+ CellID->501868678],
+
+Cell["
+This example is an excellent illustration of the Lie correspondence, as 
+discussed in [3]. [1] also proves the Lie correspondence by a similar method 
+to that used in [3].
+", "DetailNotes",
+ CellChangeTimes->{{3.606888994306842*^9, 3.6068890005401983`*^9}, {
+  3.606889115993802*^9, 3.6068892121653023`*^9}, {3.6068892585109534`*^9, 
+  3.6068896594198837`*^9}, {3.60688970480648*^9, 3.6068897784966946`*^9}, {
+  3.6068898354869547`*^9, 3.606890053983452*^9}, {3.6068900850122266`*^9, 
+  3.606890085015227*^9}, {3.6068903305982733`*^9, 3.6068903458341446`*^9}, {
+  3.6073153688983254`*^9, 3.6073153763957543`*^9}},
+ CellID->14895378],
+
+Cell["References", "DetailNotes",
+ CellChangeTimes->{{3.606888994306842*^9, 3.6068890005401983`*^9}, {
+   3.606889115993802*^9, 3.6068892121653023`*^9}, {3.6068892585109534`*^9, 
+   3.6068896594198837`*^9}, {3.60688970480648*^9, 3.6068897784966946`*^9}, {
+   3.6068898354869547`*^9, 3.606890053983452*^9}, {3.6068900850122266`*^9, 
+   3.606890091379591*^9}, {3.6068901539651704`*^9, 3.6068901539681706`*^9}, 
+   3.6068903257409954`*^9, 3.608401963136532*^9},
+ CellID->122797674],
+
+Cell[TextData[{
+ "[1] W. Rossmann, ",
+ StyleBox["Lie Groups: An Introduction through Linear Groups ",
+  FontSlant->"Italic"],
+ "(",
+ StyleBox["Oxford Graduate Texts in Mathematics",
+  FontSlant->"Italic"],
+ "), Oxford: Oxford University Press, 2003."
+}], "DetailNotes",
+ CellChangeTimes->{{3.606888994306842*^9, 3.6068890005401983`*^9}, {
+   3.606889115993802*^9, 3.6068892121653023`*^9}, {3.6068892585109534`*^9, 
+   3.6068896594198837`*^9}, {3.60688970480648*^9, 3.6068897784966946`*^9}, {
+   3.6068898354869547`*^9, 3.606890053983452*^9}, {3.6068900850122266`*^9, 
+   3.6068900965998898`*^9}, 3.607315447599827*^9, {3.609157316381798*^9, 
+   3.609157317567861*^9}},
+ CellID->146355026],
+
+Cell[TextData[{
+ "[2] V. V. Gorbatsevich, A. L. Onishchik, and E. B. Vinberg, ",
+ StyleBox["Foundations of Lie Theory and Lie Transformation Groups",
+  FontSlant->"Italic"],
+ ", Berlin: Springer-Verlag, 1997, \[Section]2.3 \"Virtual Lie Subgroups,\" 
+as well as Theorem 5.4."
+}], "DetailNotes",
+ CellChangeTimes->{{3.6073154545482244`*^9, 3.607315458258436*^9}, {
+   3.607315513070572*^9, 3.60731553699794*^9}, {3.608403054892783*^9, 
+   3.608403069746539*^9}, 3.609091809513646*^9, 3.609092691916606*^9},
+ CellID->605454015],
+
+Cell[TextData[{
+ "[3] R. Vance, \"The Lie Correspondence: Lie's Analogies with Galois Theory,
+\" Chap. 9 in ",
+ StyleBox["Wet Savanna Animals: An Introduction to Lie Theory through Path 
+Geometry",
+  FontSlant->"Italic"],
+ " (May 14, 2014). ",
+ ButtonBox["www.wetsavannaanimals.net/wordpress/the-lie-correspondence-lies-
+analogies-with-galois-theory",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://www.wetsavannaanimals.net/wordpress/the-lie-correspondence-
+lies-analogies-with-galois-theory"], None},
+  ButtonNote->
+   "http://www.wetsavannaanimals.net/wordpress/the-lie-correspondence-lies-
+analogies-with-galois-theory"],
+ "."
+}], "DetailNotes",
+ CellChangeTimes->{{3.606888994306842*^9, 3.6068890005401983`*^9}, {
+   3.606889115993802*^9, 3.6068892121653023`*^9}, {3.6068892585109534`*^9, 
+   3.6068896594198837`*^9}, {3.60688970480648*^9, 3.6068897784966946`*^9}, {
+   3.6068898354869547`*^9, 3.606890053983452*^9}, {3.6068900850122266`*^9, 
+   3.606890091379591*^9}, {3.6068901539651704`*^9, 3.606890189538205*^9}, {
+   3.6068902215240345`*^9, 3.6068902288614545`*^9}, {3.606890267024637*^9, 
+   3.6068902842356215`*^9}, {3.6068903183815746`*^9, 3.606890318385575*^9}, {
+   3.607315443554596*^9, 3.607315445637715*^9}, {3.6090918346807003`*^9, 
+   3.609091844411076*^9}, {3.609092533347067*^9, 3.6090925612429743`*^9}, {
+   3.6090927989286633`*^9, 3.60909281804604*^9}, {3.6091574593316307`*^9, 
+   3.609157460049808*^9}, {3.609157505505241*^9, 3.609157526986575*^9}, {
+   3.609157667166555*^9, 3.6091576828693867`*^9}, 3.609157731701687*^9},
+ CellID->7030000]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ControlSuggestionsSection"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Resize Images"]}],
+  "\"Click inside an image to reveal its orange resize frame.\\nDrag any of 
+the orange resize handles to resize the image.\"",
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.606888227680993*^9},
+ FontFamily->"Verdana",
+ CellTags->"ResizeImages"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Rotate and Zoom in 3D"]}],
+  RowBox[{
+   "\"Drag a 3D graphic to rotate it. Starting the drag near the center 
+tumbles\\nthe graphic; starting near a corner turns it parallel to the plane 
+of the screen.\\nHold down \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" (or \"", 
+    FrameBox[
+    "Cmd", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" on Mac) and drag up and down to zoom.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.606888228281028*^9},
+ FontFamily->"Verdana",
+ CellTags->"RotateAndZoomIn3D"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Drag Locators"]}],
+  RowBox[{"\"Drag any locator (\"", 
+    GraphicsBox[
+     LocatorBox[
+      Scaled[{0.5, 0.5}]], ImageSize -> 20], 
+    "\", etc.) to move it around.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"DragLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Create and Delete Locators"]}],
+  RowBox[{"\"Insert a new locator in the graphic by holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key\\nand clicking where you want it to be. Delete a locator by 
+clicking it\\nwhile holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" key.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"CreateAndDeleteLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Slider Zoom"]}],
+  RowBox[{"\"Hold down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key while moving a slider to make fine adjustments in the slider 
+value.\\nHold \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" and/or \"", 
+    FrameBox[
+    "Shift", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" at the same time as \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" to make ever finer adjustments.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.6068882295531006`*^9},
+ FontFamily->"Verdana",
+ CellTags->"SliderZoom"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Gamepad Controls"]}],
+  "\"Control this Demonstration with a gamepad or other\\nhuman interface 
+device connected to your computer.\"",
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.35696210375764*^9, 3.3895522232313623`*^9, 
+  3.606888230641163*^9},
+ FontFamily->"Verdana",
+ CellTags->"GamepadControls"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Automatic Animation"]}],
+  RowBox[{"\"Animate a slider in this Demonstration by clicking the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJzzTSzJSM1NLMlMTlRwL0osyMhMLlZwyy8CCjEzMjAwcIKwAgOI/R/IhBKc\n
+/4EAyGAG0f+nTZsGwgysIJIRKsWKLAXGIHFmEpUgLADxWUAkI24jZs+eTaEt\n
+IG+wQKRmzJgBlYf5lhEA30OqWA=="], "Graphics", ImageSize -> {9, 9}, ImageMargins -> 
+      0, CellBaseline -> Baseline], BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"button\\nnext to the slider, and then clicking the play button that 
+appears.\\nAnimate all controls by selecting \"", 
+    StyleBox["Autorun", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0, CellBaseline -> Baseline], 
+     BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.6068882312721987`*^9},
+ FontFamily->"Verdana",
+ CellTags->"AutomaticAnimation"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Bookmark Animation"]}],
+  RowBox[{
+   "\"See a prepared animation of this Demonstration by selecting\\n\"", 
+    StyleBox["Animate Bookmarks", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0, CellBaseline -> Baseline], 
+     BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "SearchTermsSection"],
+
+Cell["Lie Group", "SearchTerms",
+ CellChangeTimes->{{3.606890351101446*^9, 3.606890355581702*^9}},
+ CellID->48000739],
+
+Cell["Topology", "SearchTerms",
+ CellChangeTimes->{{3.606890351101446*^9, 3.606890359052901*^9}},
+ CellID->179352691],
+
+Cell["Dense Subgroup", "SearchTerms",
+ CellChangeTimes->{{3.606890351101446*^9, 3.6068903642741995`*^9}},
+ CellID->247599185],
+
+Cell["Lie Correspondence", "SearchTerms",
+ CellChangeTimes->{{3.606890351101446*^9, 3.6068903683624334`*^9}},
+ CellID->9599324],
+
+Cell["Torus", "SearchTerms",
+ CellChangeTimes->{{3.606890351101446*^9, 3.6068903696875095`*^9}},
+ CellID->279208462]
+}, Open  ]],
+
+Cell["", "RelatedLinksSection"],
+
+Cell[CellGroupData[{
+
+Cell["", "AuthorSection"],
+
+Cell[TextData[{
+ "Contributed by: ",
+ ButtonBox["Rod Vance",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://demonstrations.wolfram.com/author.html?author=Rod+Vance"], 
+    None},
+  ButtonNote->
+   "http://demonstrations.wolfram.com/author.html?author=Rod+Vance"],
+ " (a.k.a. The Wet Savanna Animal)"
+}], "Author",
+ CellChangeTimes->{3.6068882245948167`*^9}]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{913, 921},
+WindowMargins->{{393, Automatic}, {13, Automatic}},
+FrontEndVersion->"9.0 for Mac OS X x86 (32-bit, 64-bit Kernel) (January 25, 
+2013)",
+StyleDefinitions->FrontEnd`FileName[{"Wolfram"}, "Demonstration.nb", 
+  CharacterEncoding -> "UTF-8"]
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{
+ "ResizeImages"->{
+  Cell[62852, 1524, 353, 9, 29, "ControlSuggestions",
+   CellTags->"ResizeImages"]},
+ "RotateAndZoomIn3D"->{
+  Cell[63208, 1535, 719, 17, 29, "ControlSuggestions",
+   CellTags->"RotateAndZoomIn3D"]},
+ "DragLocators"->{
+  Cell[63930, 1554, 340, 11, 29, "ControlSuggestions",
+   CellTags->"DragLocators"]},
+ "CreateAndDeleteLocators"->{
+  Cell[64273, 1567, 637, 15, 29, "ControlSuggestions",
+   CellTags->"CreateAndDeleteLocators"]},
+ "SliderZoom"->{
+  Cell[64913, 1584, 887, 22, 29, "ControlSuggestions",
+   CellTags->"SliderZoom"]},
+ "GamepadControls"->{
+  Cell[65803, 1608, 393, 10, 29, "ControlSuggestions",
+   CellTags->"GamepadControls"]},
+ "AutomaticAnimation"->{
+  Cell[66199, 1620, 1507, 32, 29, "ControlSuggestions",
+   CellTags->"AutomaticAnimation"]},
+ "BookmarkAnimation"->{
+  Cell[67709, 1654, 908, 21, 29, "ControlSuggestions",
+   CellTags->"BookmarkAnimation"]}
+ }
+*)
+(*CellTagsIndex
+CellTagsIndex->{
+ {"ResizeImages", 70178, 1736},
+ {"RotateAndZoomIn3D", 70287, 1739},
+ {"DragLocators", 70397, 1742},
+ {"CreateAndDeleteLocators", 70513, 1745},
+ {"SliderZoom", 70627, 1748},
+ {"GamepadControls", 70733, 1751},
+ {"AutomaticAnimation", 70847, 1754},
+ {"BookmarkAnimation", 70964, 1757}
+ }
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[580, 22, 126, 1, 76, "DemoTitle"],
+Cell[CellGroupData[{
+Cell[731, 27, 33, 0, 275, "InitializationSection"],
+Cell[767, 29, 1556, 44, 70, "Input",
+ InitializationCell->True,
+ CellID->428574535],
+Cell[2326, 75, 3889, 91, 70, "Input",
+ InitializationCell->True,
+ CellID->25900378],
+Cell[6218, 168, 380, 9, 70, "Input",
+ InitializationCell->True,
+ CellID->38071206]
+}, Closed]],
+Cell[CellGroupData[{
+Cell[6635, 182, 29, 0, 201, "ManipulateSection"],
+Cell[CellGroupData[{
+Cell[6689, 186, 5684, 120, 169, "Input",
+ CellID->201143310],
+Cell[12376, 308, 6374, 141, 555, "Output",
+ CellID->1375519903]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[18799, 455, 36, 0, 181, "ManipulateCaptionSection"],
+Cell[18838, 457, 2370, 56, 92, "ManipulateCaption"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[21245, 518, 28, 0, 179, "ThumbnailSection"],
+Cell[21276, 520, 6373, 141, 555, "Output",
+ CellID->701549766]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[27686, 666, 28, 0, 149, "SnapshotsSection"],
+Cell[27717, 668, 6381, 142, 555, "Output",
+ CellID->1261695132],
+Cell[34101, 812, 6385, 142, 555, "Output",
+ CellID->1056553046],
+Cell[40489, 956, 6389, 142, 555, "Output",
+ CellID->2092250726]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[46915, 1103, 26, 0, 357, "DetailsSection"],
+Cell[46944, 1105, 6667, 197, 177, "DetailNotes",
+ CellID->22551296],
+Cell[53614, 1304, 923, 18, 23, "DetailNotes",
+ CellID->494396106],
+Cell[54540, 1324, 564, 13, 39, "DetailNotes",
+ CellID->1012762571],
+Cell[55107, 1339, 3731, 95, 140, "DetailNotes",
+ CellID->501868678],
+Cell[58841, 1436, 647, 11, 39, "DetailNotes",
+ CellID->14895378],
+Cell[59491, 1449, 478, 7, 23, "DetailNotes",
+ CellID->122797674],
+Cell[59972, 1458, 688, 15, 39, "DetailNotes",
+ CellID->146355026],
+Cell[60663, 1475, 526, 10, 39, "DetailNotes",
+ CellID->605454015],
+Cell[61192, 1487, 1583, 30, 55, "DetailNotes",
+ CellID->7030000]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[62812, 1522, 37, 0, 131, "ControlSuggestionsSection"],
+Cell[62852, 1524, 353, 9, 29, "ControlSuggestions",
+ CellTags->"ResizeImages"],
+Cell[63208, 1535, 719, 17, 29, "ControlSuggestions",
+ CellTags->"RotateAndZoomIn3D"],
+Cell[63930, 1554, 340, 11, 29, "ControlSuggestions",
+ CellTags->"DragLocators"],
+Cell[64273, 1567, 637, 15, 29, "ControlSuggestions",
+ CellTags->"CreateAndDeleteLocators"],
+Cell[64913, 1584, 887, 22, 29, "ControlSuggestions",
+ CellTags->"SliderZoom"],
+Cell[65803, 1608, 393, 10, 29, "ControlSuggestions",
+ CellTags->"GamepadControls"],
+Cell[66199, 1620, 1507, 32, 29, "ControlSuggestions",
+ CellTags->"AutomaticAnimation"],
+Cell[67709, 1654, 908, 21, 29, "ControlSuggestions",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[68654, 1680, 30, 0, 165, "SearchTermsSection"],
+Cell[68687, 1682, 117, 2, 23, "SearchTerms",
+ CellID->48000739],
+Cell[68807, 1686, 117, 2, 23, "SearchTerms",
+ CellID->179352691],
+Cell[68927, 1690, 125, 2, 23, "SearchTerms",
+ CellID->247599185],
+Cell[69055, 1694, 127, 2, 23, "SearchTerms",
+ CellID->9599324],
+Cell[69185, 1698, 116, 2, 23, "SearchTerms",
+ CellID->279208462]
+}, Open  ]],
+Cell[69316, 1703, 31, 0, 149, "RelatedLinksSection"],
+Cell[CellGroupData[{
+Cell[69372, 1707, 25, 0, 137, "AuthorSection"],
+Cell[69400, 1709, 368, 11, 23, "Author"]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)

@@ -1,0 +1,2088 @@
+(* Content-type: application/mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Mathematica 7.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       145,          7]
+NotebookDataLength[     89092,       2046]
+NotebookOptionsPosition[     84857,       1916]
+NotebookOutlinePosition[     86538,       1969]
+CellTagsIndexPosition[     86210,       1957]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["Damped Spherical Pendulum", "DemoTitle",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.474525612140625*^9, 3.47452562175*^9}, {
+   3.474610703421875*^9, 3.4746107406875*^9}, {3.474610784328125*^9, 
+   3.474610792390625*^9}, 3.475005901869762*^9}],
+
+Cell["", "InitializationSection"],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateSection"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"Manipulate", "[", "
+", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"mEq\[Theta]", "=", 
+     RowBox[{
+      RowBox[{"L", " ", "m", " ", 
+       RowBox[{
+        SuperscriptBox["\[Theta]", "\[Prime]\[Prime]",
+         MultilineFunction->None], "[", "t", "]"}]}], "\[Equal]", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"-", "\[Mu]"}], " ", "L", " ", 
+        RowBox[{
+         SuperscriptBox["\[Theta]", "\[Prime]",
+          MultilineFunction->None], "[", "t", "]"}]}], "+", 
+       RowBox[{"m", " ", 
+        RowBox[{"Sin", "[", 
+         RowBox[{"\[Theta]", "[", "t", "]"}], "]"}], " ", 
+        RowBox[{"(", 
+         RowBox[{
+          RowBox[{"-", "9.81`"}], "+", 
+          RowBox[{"L", " ", 
+           RowBox[{"Cos", "[", 
+            RowBox[{"\[Theta]", "[", "t", "]"}], "]"}], " ", 
+           SuperscriptBox[
+            RowBox[{
+             SuperscriptBox["\[Phi]", "\[Prime]",
+              MultilineFunction->None], "[", "t", "]"}], "2"]}]}], 
+         ")"}]}]}]}]}], ";", "
+", 
+    RowBox[{"mEq\[Phi]", "=", 
+     RowBox[{
+      RowBox[{"L", " ", "m", " ", 
+       RowBox[{
+        SuperscriptBox["\[Phi]", "\[Prime]\[Prime]",
+         MultilineFunction->None], "[", "t", "]"}]}], "\[Equal]", 
+      RowBox[{
+       RowBox[{"-", "L"}], 
+       RowBox[{"(", 
+        RowBox[{"\[Mu]", "+", 
+         RowBox[{"2", " ", "m", " ", 
+          RowBox[{"Cot", "[", 
+           RowBox[{"\[Theta]", "[", "t", "]"}], "]"}], " ", 
+          RowBox[{
+           SuperscriptBox["\[Theta]", "\[Prime]",
+            MultilineFunction->None], "[", "t", "]"}]}]}], ")"}], " ", 
+       RowBox[{
+        SuperscriptBox["\[Phi]", "\[Prime]",
+         MultilineFunction->None], "[", "t", "]"}]}]}]}], ";", 
+    "
+", 
+    RowBox[{"sols", "=", 
+     RowBox[{"NDSolve", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"mEq\[Theta]", ",", "mEq\[Phi]", ",", 
+         RowBox[{
+          RowBox[{"\[Theta]", "[", "0", "]"}], "\[Equal]", "\[Theta]0"}], ",", 
+         RowBox[{
+          RowBox[{"\[Phi]", "[", "0", "]"}], "\[Equal]", "\[Phi]0"}], ",", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"\[Theta]", "'"}], "[", "0", "]"}], "\[Equal]", 
+          "\[Theta]00"}], ",", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"\[Phi]", "'"}], "[", "0", "]"}], "\[Equal]", 
+          "\[Phi]00"}]}], "}"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"\[Theta]", ",", "\[Phi]"}], "}"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"t", ",", "0", ",", 
+         RowBox[{"2", "te"}]}], "}"}], ",", 
+       RowBox[{"PrecisionGoal", "\[Rule]", "6"}], ",", 
+       RowBox[{"MaxSteps", "\[Rule]", "\[Infinity]"}]}], "]"}]}], ";", 
+    "
+", 
+    RowBox[{"Graphics3D", "[", 
+     RowBox[{
+      RowBox[{"{", "
+", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"GrayLevel", "[", ".8", "]"}], ",", 
+          RowBox[{"Opacity", "[", ".25", "]"}], ",", 
+          RowBox[{"Sphere", "[", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", "1"}], "]"}]}], 
+         "}"}], ",", 
+        RowBox[{"(*", " ", 
+         RowBox[{"outer", " ", "bounds", " ", "sphere"}], " ", "*)"}], 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"EdgeForm", "[", 
+           RowBox[{"Directive", "[", 
+            RowBox[{"Gray", ",", "Dashed"}], "]"}], "]"}], ",", 
+          RowBox[{"FaceForm", "[", "]"}], ",", 
+          RowBox[{"Polygon", "[", 
+           RowBox[{"toXYZ", "/@", 
+            RowBox[{"Table", "[", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"\[Pi]", "/", "2"}], ",", "\[Lambda]"}], "}"}], ",", 
+              RowBox[{"{", 
+               RowBox[{"\[Lambda]", ",", "0", ",", 
+                RowBox[{"2", "\[Pi]"}], ",", 
+                RowBox[{"\[Pi]", "/", "16"}]}], "}"}]}], "]"}]}], "]"}]}], 
+         "}"}], ",", 
+        RowBox[{"(*", " ", "equator", " ", "*)"}], "
+", 
+        RowBox[{"{", 
+         RowBox[{"Gray", ",", 
+          RowBox[{"AbsoluteThickness", "[", "2", "]"}], ",", 
+          RowBox[{"Line", "[", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{"0", ",", "0", ",", "1"}], "}"}], ",", 
+             RowBox[{"{", 
+              RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], "}"}], "]"}]}], 
+         "}"}], ",", 
+        RowBox[{"(*", " ", "suspension", " ", "*)"}], "
+", 
+        RowBox[{"{", 
+         RowBox[{"Gray", ",", 
+          RowBox[{"AbsolutePointSize", "[", "4", "]"}], ",", 
+          RowBox[{"Point", "[", 
+           RowBox[{"{", 
+            RowBox[{"0", ",", "0", ",", "0"}], "}"}], "]"}], ",", 
+          RowBox[{"Point", "[", 
+           RowBox[{"{", 
+            RowBox[{"0", ",", "0", ",", "1"}], "}"}], "]"}]}], "}"}], ",", 
+        RowBox[{"(*", " ", "pivot", " ", "*)"}], "
+", 
+        RowBox[{"{", 
+         RowBox[{"Red", ",", 
+          RowBox[{"Sphere", "[", 
+           RowBox[{
+            RowBox[{"toXYZ", "[", 
+             RowBox[{"Flatten", "[", 
+              RowBox[{"{", 
+               RowBox[{"Evaluate", "[", 
+                RowBox[{
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"\[Theta]", "[", "te", "]"}], ",", 
+                   RowBox[{"\[Phi]", "[", "te", "]"}]}], "}"}], "/.", 
+                 "sols"}], "]"}], "}"}], "]"}], "]"}], ",", 
+            RowBox[{".1", " ", 
+             RowBox[{"m", "^", 
+              RowBox[{"(", 
+               RowBox[{"1", "/", "3"}], ")"}]}]}]}], "]"}]}], "}"}], ",", 
+        RowBox[{"(*", " ", "bob", " ", "*)"}], 
+        RowBox[{"{", 
+         RowBox[{"Red", ",", 
+          RowBox[{"AbsoluteThickness", "[", "2", "]"}], ",", 
+          RowBox[{"Line", "[", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+             RowBox[{"toXYZ", "[", 
+              RowBox[{"Flatten", "[", 
+               RowBox[{"{", 
+                RowBox[{"Evaluate", "[", 
+                 RowBox[{
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{"\[Theta]", "[", "te", "]"}], ",", 
+                    RowBox[{"\[Phi]", "[", "te", "]"}]}], "}"}], "/.", 
+                  "sols"}], "]"}], "}"}], "]"}], "]"}]}], "}"}], "]"}]}], 
+         "}"}], ",", 
+        RowBox[{"(*", " ", "rod", " ", "*)"}], 
+        RowBox[{"{", 
+         RowBox[{"Red", ",", 
+          RowBox[{"Line", "/@", 
+           RowBox[{"Partition", "[", 
+            RowBox[{
+             RowBox[{"Table", "[", 
+              RowBox[{
+               RowBox[{"toXYZ", "[", 
+                RowBox[{"Flatten", "[", 
+                 RowBox[{"Evaluate", "[", 
+                  RowBox[{
+                   RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"\[Theta]", "[", "t", "]"}], ",", 
+                    RowBox[{"\[Phi]", "[", "t", "]"}]}], "}"}], "/.", 
+                   "sols"}], "]"}], "]"}], "]"}], ",", 
+               RowBox[{"{", 
+                RowBox[{"t", ",", "0", ",", "te", ",", 
+                 RowBox[{"ControlActive", "[", 
+                  RowBox[{".04", ",", "0.02"}], "]"}]}], "}"}]}], "]"}], ",", 
+             "2", ",", "1"}], "]"}]}]}], "}"}]}], " ", 
+       RowBox[{"(*", " ", "trace", " ", "*)"}], "}"}], ",", 
+      "
+", 
+      RowBox[{"PlotRange", "\[Rule]", 
+       RowBox[{"1.2", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"-", "1"}], ",", "1"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"-", "1"}], ",", "1"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"-", "1"}], ",", "1"}], "}"}]}], "}"}]}]}], ",", 
+      RowBox[{"BoxStyle", "\[Rule]", "Dotted"}], ",", 
+      RowBox[{"ViewPoint", "\[Rule]", "vp"}], ",", 
+      RowBox[{"Lighting", "\[Rule]", "\"\<Neutral\>\""}], ",", 
+      RowBox[{"ImageSize", "\[Rule]", 
+       RowBox[{"{", 
+        RowBox[{"400", ",", "400"}], "}"}]}]}], "]"}]}], ",", 
+   "
+", 
+   RowBox[{"Style", "[", 
+    RowBox[{"\"\<start-pause/ reset\>\"", ",", "Bold"}], "]"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"te", ",", "0", ",", "\"\<\>\""}], "}"}], ",", "0", ",", "50", 
+     ",", "Trigger", ",", 
+     RowBox[{"AppearanceElements", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{"\"\<PlayPauseButton\>\"", ",", "\"\<ResetButton\>\""}], 
+       "}"}]}], ",", 
+     RowBox[{"AnimationRate", "\[Rule]", ".5"}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Large"}]}], "}"}], ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"L", ",", "1", ",", "\"\<\>\""}], "}"}], ",", 
+     RowBox[{"ControlType", "\[Rule]", "None"}]}], "}"}], ",", 
+   "
+", "\"\<mass of bob m\>\"", ",", "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"m", ",", "3", ",", "\"\<\>\""}], "}"}], ",", "0.01", ",", "4", 
+     ",", ".01", ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}], ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "
+", "\"\<damping coefficient \[Mu]\>\"", ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"\[Mu]", ",", ".1", ",", "\"\<\>\""}], "}"}], ",", "0", ",", 
+     "1", ",", ".1", ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}], ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "
+", "Delimiter", ",", "
+", 
+   RowBox[{"Style", "[", 
+    RowBox[{"\"\<initial conditions\>\"", ",", "Bold"}], "]"}], ",", 
+   "
+", 
+   "\"\<position \!\(\*SubscriptBox[\(\[Theta]\), \(0\)]\)\>\"", ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"\[Theta]0", ",", 
+       RowBox[{"60", "\[Degree]"}], ",", "\"\<\>\""}], "}"}], ",", 
+     RowBox[{
+      RowBox[{"-", "90"}], "\[Degree]"}], ",", 
+     RowBox[{"90", "\[Degree]"}], ",", 
+     RowBox[{"1", "\[Degree]"}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}], ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "
+", 
+   "\"\<position \!\(\*SubscriptBox[\(\[Phi]\), \(0\)]\)\>\"", ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"\[Phi]0", ",", 
+       RowBox[{"0", "\[Degree]"}], ",", "\"\<\>\""}], "}"}], ",", 
+     RowBox[{
+      RowBox[{"-", "180"}], "\[Degree]"}], ",", 
+     RowBox[{"180", "\[Degree]"}], ",", 
+     RowBox[{"1", "\[Degree]"}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}], ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "
+", 
+   "\"\<angular speed \!\(\*SubscriptBox[\(\[Theta]\), \(0\)]\)'\>\"", ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"\[Theta]00", ",", 
+       RowBox[{"0", "\[Degree]"}], ",", "\"\<\>\""}], "}"}], ",", 
+     RowBox[{
+      RowBox[{"-", "2"}], " ", "3.14"}], ",", 
+     RowBox[{"2", " ", "3.14"}], ",", ".01", ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}], ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "
+", 
+   "\"\<angular speed \!\(\*SubscriptBox[\(\[Phi]\), \(0\)]\)'\>\"", ",", 
+   "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"\[Phi]00", ",", 
+       RowBox[{"60", "\[Degree]"}], ",", "\"\<\>\""}], "}"}], ",", 
+     RowBox[{
+      RowBox[{"-", "2"}], " ", "3.14"}], ",", 
+     RowBox[{"2", " ", "3.14"}], ",", ".01", ",", 
+     RowBox[{"ImageSize", "\[Rule]", "Tiny"}], ",", 
+     RowBox[{"Appearance", "\[Rule]", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "
+", "Delimiter", ",", "
+", 
+   RowBox[{"Button", "[", 
+    RowBox[{"\"\<randomize\>\"", ",", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+       "L", ",", "m", ",", "\[Mu]", ",", "\[Theta]00", ",", "\[Phi]00"}], 
+       "}"}], "=", 
+      RowBox[{"RandomReal", "/@", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{".1", ",", "10"}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{".01", ",", "4"}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"0", ",", "1"}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"-", "2"}], "\[Pi]"}], ",", 
+           RowBox[{"2", "\[Pi]"}]}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"-", "2"}], "\[Pi]"}], ",", 
+           RowBox[{"2", "\[Pi]"}]}], "}"}]}], "}"}]}]}], ",", 
+     RowBox[{"ImageSize", "\[Rule]", "100"}]}], "]"}], ",", 
+   "
+", "\"\<viewpoint\>\"", ",", "
+", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"vp", ",", 
+       RowBox[{"{", 
+        RowBox[{"1.2", ",", 
+         RowBox[{"-", "1"}], ",", "1.25"}], "}"}], ",", "\"\<\>\""}], "}"}], 
+     ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"1.2", ",", 
+          RowBox[{"-", "1"}], ",", "1.25"}], "}"}], "\[Rule]", 
+        "\"\<default\>\""}], ",", 
+       RowBox[{"Front", "\[Rule]", "\"\<front\>\""}], ",", 
+       RowBox[{"Top", "\[Rule]", "\"\<top\>\""}]}], "}"}], ",", "SetterBar"}],
+     "}"}], ",", "
+", 
+   RowBox[{"ControlPlacement", "\[Rule]", "Left"}], ",", 
+   RowBox[{"SynchronousUpdating", "\[Rule]", "True"}], ",", 
+   RowBox[{"TrackedSymbols", "\[Rule]", "True"}], ",", "
+", 
+   RowBox[{"Initialization", "\[RuleDelayed]", 
+    RowBox[{"(", 
+     RowBox[{
+      RowBox[{"toXYZ", "[", 
+       RowBox[{"{", 
+        RowBox[{"\[Theta]_", ",", "\[Phi]_"}], "}"}], "]"}], ":=", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"Sin", "[", "\[Theta]", "]"}], " ", 
+         RowBox[{"Cos", "[", "\[Phi]", "]"}]}], ",", 
+        RowBox[{
+         RowBox[{"Sin", "[", "\[Theta]", "]"}], " ", 
+         RowBox[{"Sin", "[", "\[Phi]", "]"}]}], ",", 
+        RowBox[{"-", 
+         RowBox[{"Cos", "[", "\[Theta]", "]"}]}]}], "}"}]}], ")"}]}], ",", 
+   "
+", 
+   RowBox[{"AutorunSequencing", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{"1", ",", "3", ",", "5"}], "}"}]}]}], "]"}]], "Input",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.474527701*^9, 3.474527724703125*^9}, {
+   3.474527764078125*^9, 3.474527824296875*^9}, {3.474527929296875*^9, 
+   3.474527933859375*^9}, {3.474528005984375*^9, 3.474528012359375*^9}, {
+   3.474528067*^9, 3.474528178203125*^9}, {3.47452831003125*^9, 
+   3.474528315140625*^9}, {3.474528349171875*^9, 3.4745284*^9}, {
+   3.47452845578125*^9, 3.474528507375*^9}, {3.47452854125*^9, 
+   3.47452857415625*^9}, {3.474528614140625*^9, 3.474528653625*^9}, {
+   3.4745287039375*^9, 3.474528783890625*^9}, {3.474528822625*^9, 
+   3.4745290121875*^9}, {3.47452907775*^9, 3.47452908440625*^9}, {
+   3.474529121359375*^9, 3.4745291719375*^9}, {3.474529293140625*^9, 
+   3.47452933478125*^9}, {3.474535801046875*^9, 3.47453584153125*^9}, {
+   3.4745358945*^9, 3.474535950140625*^9}, 3.474536018390625*^9, {
+   3.474536062765625*^9, 3.47453615575*^9}, {3.474536232078125*^9, 
+   3.4745362384375*^9}, {3.474536275109375*^9, 3.47453628090625*^9}, {
+   3.47453633571875*^9, 3.474536359234375*^9}, {3.47453640159375*^9, 
+   3.4745364195*^9}, {3.47453646440625*^9, 3.474536509875*^9}, 
+   3.4745371885*^9, 3.474537243484375*^9, {3.47453730396875*^9, 
+   3.47453732921875*^9}, {3.474537363125*^9, 3.47453736646875*^9}, {
+   3.4745374235*^9, 3.47453742859375*^9}, 3.474537484203125*^9, {
+   3.474537651765625*^9, 3.474537776359375*^9}, {3.47453780890625*^9, 
+   3.47453784315625*^9}, 3.47453789525*^9, {3.47453802253125*^9, 
+   3.47453802684375*^9}, {3.47455114078125*^9, 3.474551143140625*^9}, {
+   3.4745512005625*^9, 3.474551201140625*^9}, {3.474551256765625*^9, 
+   3.474551295609375*^9}, 3.4745516188125*^9, {3.4745517932307987`*^9, 
+   3.4745518169807987`*^9}, {3.47460203690625*^9, 3.4746020578125*^9}, {
+   3.474603433140625*^9, 3.47460345290625*^9}, {3.474603808234375*^9, 
+   3.47460383259375*^9}, {3.47460554240625*^9, 3.474605549734375*^9}, {
+   3.474605580953125*^9, 3.474605697578125*^9}, {3.474605855046875*^9, 
+   3.474605867953125*^9}, {3.47460596540625*^9, 3.47460612596875*^9}, {
+   3.474606158390625*^9, 3.47460616390625*^9}, {3.47460638734375*^9, 
+   3.474606390796875*^9}, 3.47460643546875*^9, {3.4746065223125*^9, 
+   3.474606567515625*^9}, {3.474606600078125*^9, 3.474606604484375*^9}, {
+   3.474606678078125*^9, 3.474606774546875*^9}, 3.474606820390625*^9, {
+   3.4746104868125*^9, 3.474610572453125*^9}, 3.474610605140625*^9, {
+   3.474617383515625*^9, 3.474617388921875*^9}, {3.474621781171875*^9, 
+   3.474621966859375*^9}, {3.474622080546875*^9, 3.4746220890625*^9}, {
+   3.4746221389375*^9, 3.47462213896875*^9}, {3.4749799747739115`*^9, 
+   3.4749801061820507`*^9}, {3.474992671903024*^9, 3.4749928767493963`*^9}, {
+   3.47499334879134*^9, 3.4749933607134438`*^9}, {3.4749938130327654`*^9, 
+   3.4749938659396925`*^9}, {3.4749969942338395`*^9, 3.474997002577696*^9}, {
+   3.4754292041876445`*^9, 3.47542923294652*^9}, {3.4754292717874036`*^9, 
+   3.475429271961421*^9}}],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`L$$ = 1, $CellContext`m$$ = 
+    3, $CellContext`te$$ = 0, $CellContext`vp$$ = {
+    1.2, -1, 1.25}, $CellContext`\[Theta]0$$ = 60 
+    Degree, $CellContext`\[Theta]00$$ = 0, $CellContext`\[Mu]$$ = 
+    0.1, $CellContext`\[Phi]0$$ = 0, $CellContext`\[Phi]00$$ = 60 Degree, 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{
+      Hold[
+       Style["start-pause/ reset", Bold]], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`te$$], 0, ""}, 0, 50}, {{
+       Hold[$CellContext`L$$], 1, ""}}, {
+      Hold["mass of bob m"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`m$$], 3, ""}, 0.01, 4, 0.01}, {
+      Hold["damping coefficient \[Mu]"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Mu]$$], 0.1, ""}, 0, 1, 0.1}, {
+      Hold[
+       Style["initial conditions", Bold]], 
+      Manipulate`Dump`ThisIsNotAControl}, {
+      Hold["position \!\(\*SubscriptBox[\(\[Theta]\), \(0\)]\)"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Theta]0$$], 60 Degree, ""}, (-90) Degree, 90 
+      Degree, Degree}, {
+      Hold["position \!\(\*SubscriptBox[\(\[Phi]\), \(0\)]\)"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Phi]0$$], 0, ""}, (-180) Degree, 180 Degree, 
+      Degree}, {
+      Hold["angular speed \!\(\*SubscriptBox[\(\[Theta]\), \(0\)]\)'"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Theta]00$$], 0, ""}, -6.28, 6.28, 0.01}, {
+      Hold["angular speed \!\(\*SubscriptBox[\(\[Phi]\), \(0\)]\)'"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Phi]00$$], 60 Degree, ""}, -6.28, 6.28, 0.01}, {
+      Hold[
+       Button[
+       "randomize", {$CellContext`L$$, $CellContext`m$$, 
+$CellContext`\[Mu]$$, $CellContext`\[Theta]00$$, $CellContext`\[Phi]00$$} = 
+        Map[RandomReal, {{0.1, 10}, {0.01, 4}, {0, 
+           1}, {(-2) Pi, 2 Pi}, {(-2) Pi, 2 Pi}}], ImageSize -> 100]], 
+      Manipulate`Dump`ThisIsNotAControl}, {
+      Hold["viewpoint"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`vp$$], {1.2, -1, 1.25}, ""}, {{1.2, -1, 1.25} -> 
+       "default", Front -> "front", Top -> "top"}}}, Typeset`size$$ = {
+    400., {198., 202.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = False, $CellContext`te$101985$$ = 
+    0, $CellContext`m$101986$$ = 0, $CellContext`\[Mu]$101987$$ = 
+    0, $CellContext`\[Theta]0$101988$$ = 0, $CellContext`\[Phi]0$101989$$ = 
+    0, $CellContext`\[Theta]00$101990$$ = 0, $CellContext`\[Phi]00$101991$$ = 
+    0, $CellContext`vp$101992$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`L$$ = 1, $CellContext`m$$ = 
+        3, $CellContext`te$$ = 
+        0, $CellContext`vp$$ = {1.2, -1, 1.25}, $CellContext`\[Theta]0$$ = 
+        60 Degree, $CellContext`\[Theta]00$$ = 0, $CellContext`\[Mu]$$ = 
+        0.1, $CellContext`\[Phi]0$$ = 0, $CellContext`\[Phi]00$$ = 60 Degree},
+       "ControllerVariables" :> {
+        Hold[$CellContext`te$$, $CellContext`te$101985$$, 0], 
+        Hold[$CellContext`m$$, $CellContext`m$101986$$, 0], 
+        Hold[$CellContext`\[Mu]$$, $CellContext`\[Mu]$101987$$, 0], 
+        Hold[$CellContext`\[Theta]0$$, $CellContext`\[Theta]0$101988$$, 0], 
+        Hold[$CellContext`\[Phi]0$$, $CellContext`\[Phi]0$101989$$, 0], 
+        Hold[$CellContext`\[Theta]00$$, $CellContext`\[Theta]00$101990$$, 0], 
+        Hold[$CellContext`\[Phi]00$$, $CellContext`\[Phi]00$101991$$, 0], 
+        Hold[$CellContext`vp$$, $CellContext`vp$101992$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, 
+      "Body" :> ($CellContext`mEq\[Theta] = ($CellContext`L$$ 
+$CellContext`m$$) 
+          Derivative[
+           2][$CellContext`\[Theta]][$CellContext`t] == 
+((-$CellContext`\[Mu]$$) $CellContext`L$$) 
+           Derivative[
+            1][$CellContext`\[Theta]][$CellContext`t] + ($CellContext`m$$ Sin[
+              $CellContext`\[Theta][$CellContext`t]]) (-9.81 + 
+($CellContext`L$$ Cos[
+                $CellContext`\[Theta][$CellContext`t]]) 
+             Derivative[
+               1][$CellContext`\[Phi]][$CellContext`t]^2); $CellContext`mEq
+\[Phi] = ($CellContext`L$$ $CellContext`m$$) 
+          Derivative[
+           2][$CellContext`\[Phi]][$CellContext`t] == ((-$CellContext`L$$) 
+($CellContext`\[Mu]$$ + ((2 $CellContext`m$$) Cot[
+                $CellContext`\[Theta][$CellContext`t]]) 
+             Derivative[1][$CellContext`\[Theta]][$CellContext`t])) 
+          Derivative[
+           1][$CellContext`\[Phi]][$CellContext`t]; $CellContext`sols = 
+        NDSolve[{$CellContext`mEq\[Theta], $CellContext`mEq\[Phi], 
+$CellContext`\[Theta][0] == $CellContext`\[Theta]0$$, $CellContext`\[Phi][
+            0] == $CellContext`\[Phi]0$$, 
+           Derivative[1][$CellContext`\[Theta]][
+            0] == $CellContext`\[Theta]00$$, 
+           Derivative[1][$CellContext`\[Phi]][
+            0] == $CellContext`\[Phi]00$$}, {$CellContext`\[Theta], 
+$CellContext`\[Phi]}, {$CellContext`t, 0, 2 $CellContext`te$$}, PrecisionGoal -> 
+          6, MaxSteps -> Infinity]; Graphics3D[{{
+           GrayLevel[0.8], 
+           Opacity[0.25], 
+           Sphere[{0, 0, 0}, 1]}, {
+           EdgeForm[
+            Directive[Gray, Dashed]], 
+           FaceForm[], 
+           Polygon[
+            Map[$CellContext`toXYZ, 
+             
+             Table[{Pi/2, $CellContext`\[Lambda]}, {$CellContext`\[Lambda], 0,
+                2 Pi, Pi/16}]]]}, {Gray, 
+           AbsoluteThickness[2], 
+           Line[{{0, 0, 1}, {0, 0, 0}}]}, {Gray, 
+           AbsolutePointSize[4], 
+           Point[{0, 0, 0}], 
+           Point[{0, 0, 1}]}, {Red, 
+           Sphere[
+            $CellContext`toXYZ[
+             Flatten[{
+               Evaluate[
+                ReplaceAll[{
+                  $CellContext`\[Theta][$CellContext`te$$], 
+                  $CellContext`\[Phi][$CellContext`te$$]}, 
+$CellContext`sols]]}]], 0.1 $CellContext`m$$^(1/3)]}, {Red, 
+           AbsoluteThickness[2], 
+           Line[{{0, 0, 0}, 
+             $CellContext`toXYZ[
+              Flatten[{
+                Evaluate[
+                 ReplaceAll[{
+                   $CellContext`\[Theta][$CellContext`te$$], 
+                   $CellContext`\[Phi][$CellContext`te$$]}, 
+$CellContext`sols]]}]]}]}, {Red, 
+           Map[Line, 
+            Partition[
+             Table[
+              $CellContext`toXYZ[
+               Flatten[
+                Evaluate[
+                 ReplaceAll[{
+                   $CellContext`\[Theta][$CellContext`t], 
+                   $CellContext`\[Phi][$CellContext`t]}, 
+$CellContext`sols]]]], {$CellContext`t, 0, $CellContext`te$$, 
+               ControlActive[0.04, 0.02]}], 2, 1]]}}, PlotRange -> 
+         1.2 {{-1, 1}, {-1, 1}, {-1, 1}}, BoxStyle -> Dotted, 
+         ViewPoint -> $CellContext`vp$$, Lighting -> "Neutral", 
+         ImageSize -> {400, 400}]), "Specifications" :> {
+        Style[
+        "start-pause/ reset", Bold], {{$CellContext`te$$, 0, ""}, 0, 50, 
+         ControlType -> Trigger, 
+         AppearanceElements -> {"PlayPauseButton", "ResetButton"}, 
+         AnimationRate -> 0.5, ImageSize -> 
+         Large}, {{$CellContext`L$$, 1, ""}, ControlType -> None}, 
+        "mass of bob m", {{$CellContext`m$$, 3, ""}, 0.01, 4, 0.01, ImageSize -> 
+         Tiny, Appearance -> "Labeled"}, 
+        "damping coefficient \[Mu]", {{$CellContext`\[Mu]$$, 0.1, ""}, 0, 1, 
+         0.1, ImageSize -> Tiny, Appearance -> "Labeled"}, Delimiter, 
+        Style["initial conditions", Bold], 
+        "position \!\(\*SubscriptBox[\(\[Theta]\), \(0\)]\)", {{$CellContext`
+\[Theta]0$$, 60 Degree, ""}, (-90) Degree, 90 Degree, Degree, ImageSize -> 
+         Tiny, Appearance -> "Labeled"}, 
+        "position \!\(\*SubscriptBox[\(\[Phi]\), \(0\)]\)", {{$CellContext`
+\[Phi]0$$, 0, ""}, (-180) Degree, 180 Degree, Degree, ImageSize -> Tiny, 
+         Appearance -> "Labeled"}, 
+        "angular speed \!\(\*SubscriptBox[\(\[Theta]\), \(0\)]\)'", 
+{{$CellContext`\[Theta]00$$, 0, ""}, -6.28, 6.28, 0.01, ImageSize -> Tiny, 
+         Appearance -> "Labeled"}, 
+        "angular speed \!\(\*SubscriptBox[\(\[Phi]\), \(0\)]\)'", 
+{{$CellContext`\[Phi]00$$, 60 Degree, ""}, -6.28, 6.28, 0.01, ImageSize -> 
+         Tiny, Appearance -> "Labeled"}, Delimiter, 
+        Button[
+        "randomize", {$CellContext`L$$, $CellContext`m$$, 
+$CellContext`\[Mu]$$, $CellContext`\[Theta]00$$, $CellContext`\[Phi]00$$} = 
+         Map[RandomReal, {{0.1, 10}, {0.01, 4}, {0, 
+            1}, {(-2) Pi, 2 Pi}, {(-2) Pi, 2 Pi}}], ImageSize -> 100], 
+        "viewpoint", {{$CellContext`vp$$, {1.2, -1, 1.25}, 
+          ""}, {{1.2, -1, 1.25} -> "default", Front -> "front", Top -> "top"},
+          ControlType -> SetterBar}}, 
+      "Options" :> {
+       ControlPlacement -> Left, SynchronousUpdating -> True, TrackedSymbols -> 
+        True, AutorunSequencing -> {1, 3, 5}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{589., {228., 233.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>($CellContext`toXYZ[{
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]}] := {
+       Sin[$CellContext`\[Theta]] Cos[$CellContext`\[Phi]], 
+        Sin[$CellContext`\[Theta]] Sin[$CellContext`\[Phi]], -
+        Cos[$CellContext`\[Theta]]}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->21931578]
+}, {2}]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ManipulateCaptionSection"],
+
+Cell[TextData[{
+ "\nThis Demonstration",
+ StyleBox[" ",
+  FontSize->11],
+ "traces the path of the bob on a damped spherical pendulum. The pendulum is 
+suspended at the center of an imaginary sphere that marks the outer bounds of 
+the center of the bob."
+}], "ManipulateCaption",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.474538132734375*^9, 3.47453823703125*^9}, 
+   3.474538320265625*^9, {3.474538379171875*^9, 3.474538509796875*^9}, {
+   3.47453872778125*^9, 3.474538731140625*^9}, {3.474602786671875*^9, 
+   3.47460279071875*^9}, {3.474610677390625*^9, 3.474610677890625*^9}, {
+   3.474992971219986*^9, 3.474993016033633*^9}}],
+
+Cell["The equations of motion are", "ManipulateCaption",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.474538132734375*^9, 3.47453823703125*^9}, 
+   3.474538320265625*^9, {3.474538379171875*^9, 3.474538509796875*^9}, {
+   3.47453872778125*^9, 3.474538753546875*^9}, {3.4745509658125*^9, 
+   3.474550971125*^9}, {3.474980118189252*^9, 3.4749801209895315`*^9}, {
+   3.4749930288933372`*^9, 3.4749930358153896`*^9}, {3.4749931451931896`*^9, 
+   3.4749931594904304`*^9}},
+ CellID->115189722],
+
+Cell[TextData[{
+ Cell[BoxData[
+  FormBox[
+   RowBox[{
+    RowBox[{
+     RowBox[{
+      RowBox[{"g", " ", "m", " ", 
+       RowBox[{"sin", 
+        StyleBox["(",
+         FontSize->11], 
+        StyleBox[
+         RowBox[{"\[Theta]", 
+          RowBox[{"(", "t"}]}],
+         FontSize->11], ")"}]}], ")"}], "+", 
+     RowBox[{"L", " ", "m", " ", 
+      RowBox[{
+       SuperscriptBox["\[Theta]", "\[Prime]\[Prime]",
+        MultilineFunction->None], "(", "t", ")"}]}], "-", 
+     RowBox[{"L", " ", "m", " ", 
+      RowBox[{"sin", "(", 
+       RowBox[{"\[Theta]", "(", "t", ")"}], ")"}], " ", 
+      RowBox[{"cos", "(", 
+       RowBox[{"\[Theta]", "(", "t", ")"}], ")"}], " ", 
+      SuperscriptBox[
+       RowBox[{
+        SuperscriptBox["\[Phi]", "\[Prime]",
+         MultilineFunction->None], "(", "t", ")"}], "2"]}], "+", 
+     RowBox[{"L", " ", "\[Mu]", " ", 
+      RowBox[{
+       SuperscriptBox["\[Theta]", "\[Prime]",
+        MultilineFunction->None], "(", "t", ")"}]}]}], "\[LongEqual]", "0"}], 
+   TraditionalForm]], "InlineMath"],
+ ","
+}], "ManipulateCaption",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.4749930990670085`*^9, 3.4749931051296635`*^9}, 
+   3.474993152193369*^9},
+ CellID->734931232],
+
+Cell[TextData[{
+ Cell[BoxData[
+  FormBox[
+   RowBox[{
+    RowBox[{
+     RowBox[{"2", " ", "L", " ", "m", " ", 
+      RowBox[{
+       SuperscriptBox["\[Theta]", "\[Prime]",
+        MultilineFunction->None], "(", "t", ")"}], " ", 
+      RowBox[{"sin", "(", 
+       RowBox[{"\[Theta]", "(", "t", ")"}], ")"}], " ", 
+      RowBox[{"cos", "(", 
+       RowBox[{"\[Theta]", "(", "t", ")"}], ")"}], " ", 
+      RowBox[{
+       SuperscriptBox["\[Phi]", "\[Prime]",
+        MultilineFunction->None], "(", "t", ")"}]}], "+", 
+     RowBox[{"L", " ", "m", " ", 
+      RowBox[{
+       SuperscriptBox["sin", "2"], "(", 
+       RowBox[{"\[Theta]", "(", "t", ")"}], ")"}], " ", 
+      RowBox[{
+       SuperscriptBox["\[Phi]", "\[Prime]\[Prime]",
+        MultilineFunction->None], "(", "t", ")"}]}], "+", 
+     RowBox[{"L", " ", "\[Mu]", " ", 
+      RowBox[{
+       SuperscriptBox["sin", "2"], "(", 
+       RowBox[{"\[Theta]", "(", "t", ")"}], ")"}], " ", 
+      RowBox[{
+       SuperscriptBox["\[Phi]", "\[Prime]",
+        MultilineFunction->None], "(", "t", ")"}]}]}], "\[LongEqual]", "0"}], 
+   TraditionalForm]], "InlineMath"],
+ ","
+}], "ManipulateCaption",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.474993113458002*^9, 3.4749931637561646`*^9}},
+ CellID->514201719],
+
+Cell[TextData[{
+ "where ",
+ Cell[BoxData[
+  FormBox["\[Theta]", TraditionalForm]], "InlineMath"],
+ " and ",
+ Cell[BoxData[
+  FormBox["\[Phi]", TraditionalForm]], "InlineMath"],
+ " are the spherical coordinates of the center of gravity of the bob. The 
+pendulum rod has length ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"L", "=", "1"}], TraditionalForm]], "InlineMath"],
+ " (with no loss of generality) and bob mass ",
+ Cell[BoxData[
+  FormBox["m", TraditionalForm]], "InlineMath"],
+ ". The damping coefficient of the system is ",
+ Cell[BoxData[
+  FormBox["\[Mu]", TraditionalForm]], "InlineMath"],
+ ". The initial angular positions are ",
+ Cell[BoxData[
+  FormBox[
+   SubscriptBox["\[Theta]", "0"], TraditionalForm]], "InlineMath"],
+ " and ",
+ Cell[BoxData[
+  FormBox[
+   SubscriptBox["\[Phi]", "0"], TraditionalForm]], "InlineMath"],
+ " and the initial angular speeds are ",
+ Cell[BoxData[
+  FormBox[
+   SuperscriptBox[
+    SubscriptBox["\[Theta]", "0"], "\[Prime]",
+    MultilineFunction->None], TraditionalForm]], "InlineMath"],
+ " and ",
+ Cell[BoxData[
+  FormBox[
+   SuperscriptBox[
+    SubscriptBox["\[Phi]", "0"], "\[Prime]",
+    MultilineFunction->None], TraditionalForm]], "InlineMath"],
+ "."
+}], "ManipulateCaption",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.474538132734375*^9, 3.47453823703125*^9}, 
+   3.474538320265625*^9, {3.474538379171875*^9, 3.474538509796875*^9}, {
+   3.47453872778125*^9, 3.474538753546875*^9}, {3.4745509658125*^9, 
+   3.474550975140625*^9}, {3.47460284190625*^9, 3.474602847125*^9}, {
+   3.474606268640625*^9, 3.474606355171875*^9}, {3.47498012477291*^9, 
+   3.474980137516184*^9}, {3.4749931670062475`*^9, 3.474993264805352*^9}, {
+   3.4749933029623346`*^9, 3.4749933350723267`*^9}, {3.4749933847139044`*^9, 
+   3.474993423636527*^9}, {3.475005977219419*^9, 3.475005978629478*^9}},
+ CellID->280939797]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ThumbnailSection"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`L$$ = 1, $CellContext`m$$ = 
+    3.5, $CellContext`te$$ = 18.1484375, $CellContext`vp$$ = {
+    1.2, -1, 1.25}, $CellContext`\[Theta]0$$ = 30 
+    Degree, $CellContext`\[Theta]00$$ = 120 Degree, $CellContext`\[Mu]$$ = 
+    0.1, $CellContext`\[Phi]0$$ = (-90) Degree, $CellContext`\[Phi]00$$ = 120 
+    Degree, Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{
+      Hold[
+       Style["start-pause/ reset", Bold]], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`te$$], 18.1484375, ""}, 0, 50}, {{
+       Hold[$CellContext`L$$], 1, ""}}, {
+      Hold["mass of bob m"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`m$$], 3.5, ""}, 0.01, 4, 0.01}, {
+      Hold["damping coefficient \[Mu]"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Mu]$$], 0.1, ""}, 0, 1, 0.1}, {
+      Hold[
+       Style["initial conditions", Bold]], 
+      Manipulate`Dump`ThisIsNotAControl}, {
+      Hold["position \!\(\*SubscriptBox[\(\[Theta]\), \(0\)]\)"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Theta]0$$], 30 Degree, ""}, (-90) Degree, 90 
+      Degree, Degree}, {
+      Hold["position \!\(\*SubscriptBox[\(\[Phi]\), \(0\)]\)"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Phi]0$$], (-90) Degree, ""}, (-180) Degree, 180 
+      Degree, Degree}, {
+      Hold["angular speed \!\(\*SubscriptBox[\(\[Theta]\), \(0\)]\)'"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Theta]00$$], 120 Degree, ""}, -6.28, 6.28, 0.01}, {
+      Hold["angular speed \!\(\*SubscriptBox[\(\[Phi]\), \(0\)]\)'"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Phi]00$$], 120 Degree, ""}, -6.28, 6.28, 0.01}, {
+      Hold[
+       Button[
+       "randomize", {$CellContext`L$$, $CellContext`m$$, 
+$CellContext`\[Mu]$$, $CellContext`\[Theta]00$$, $CellContext`\[Phi]00$$} = 
+        Map[RandomReal, {{0.1, 10}, {0.01, 4}, {0, 
+           1}, {(-2) Pi, 2 Pi}, {(-2) Pi, 2 Pi}}], ImageSize -> 100]], 
+      Manipulate`Dump`ThisIsNotAControl}, {
+      Hold["viewpoint"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`vp$$], {1.2, -1, 1.25}, ""}, {{1.2, -1, 1.25} -> 
+       "default", Front -> "front", Top -> "top"}}}, Typeset`size$$ = {
+    400., {198., 202.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = False, $CellContext`te$102085$$ = 
+    0, $CellContext`m$102086$$ = 0, $CellContext`\[Mu]$102087$$ = 
+    0, $CellContext`\[Theta]0$102088$$ = 0, $CellContext`\[Phi]0$102089$$ = 
+    0, $CellContext`\[Theta]00$102090$$ = 0, $CellContext`\[Phi]00$102091$$ = 
+    0, $CellContext`vp$102092$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`L$$ = 1, $CellContext`m$$ = 
+        3.5, $CellContext`te$$ = 
+        18.1484375, $CellContext`vp$$ = {
+         1.2, -1, 1.25}, $CellContext`\[Theta]0$$ = 
+        30 Degree, $CellContext`\[Theta]00$$ = 
+        120 Degree, $CellContext`\[Mu]$$ = 
+        0.1, $CellContext`\[Phi]0$$ = (-90) Degree, $CellContext`\[Phi]00$$ = 
+        120 Degree}, "ControllerVariables" :> {
+        Hold[$CellContext`te$$, $CellContext`te$102085$$, 0], 
+        Hold[$CellContext`m$$, $CellContext`m$102086$$, 0], 
+        Hold[$CellContext`\[Mu]$$, $CellContext`\[Mu]$102087$$, 0], 
+        Hold[$CellContext`\[Theta]0$$, $CellContext`\[Theta]0$102088$$, 0], 
+        Hold[$CellContext`\[Phi]0$$, $CellContext`\[Phi]0$102089$$, 0], 
+        Hold[$CellContext`\[Theta]00$$, $CellContext`\[Theta]00$102090$$, 0], 
+        Hold[$CellContext`\[Phi]00$$, $CellContext`\[Phi]00$102091$$, 0], 
+        Hold[$CellContext`vp$$, $CellContext`vp$102092$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, 
+      "Body" :> ($CellContext`mEq\[Theta] = ($CellContext`L$$ 
+$CellContext`m$$) 
+          Derivative[
+           2][$CellContext`\[Theta]][$CellContext`t] == 
+((-$CellContext`\[Mu]$$) $CellContext`L$$) 
+           Derivative[
+            1][$CellContext`\[Theta]][$CellContext`t] + ($CellContext`m$$ Sin[
+              $CellContext`\[Theta][$CellContext`t]]) (-9.81 + 
+($CellContext`L$$ Cos[
+                $CellContext`\[Theta][$CellContext`t]]) 
+             Derivative[
+               1][$CellContext`\[Phi]][$CellContext`t]^2); $CellContext`mEq
+\[Phi] = ($CellContext`L$$ $CellContext`m$$) 
+          Derivative[
+           2][$CellContext`\[Phi]][$CellContext`t] == ((-$CellContext`L$$) 
+($CellContext`\[Mu]$$ + ((2 $CellContext`m$$) Cot[
+                $CellContext`\[Theta][$CellContext`t]]) 
+             Derivative[1][$CellContext`\[Theta]][$CellContext`t])) 
+          Derivative[
+           1][$CellContext`\[Phi]][$CellContext`t]; $CellContext`sols = 
+        NDSolve[{$CellContext`mEq\[Theta], $CellContext`mEq\[Phi], 
+$CellContext`\[Theta][0] == $CellContext`\[Theta]0$$, $CellContext`\[Phi][
+            0] == $CellContext`\[Phi]0$$, 
+           Derivative[1][$CellContext`\[Theta]][
+            0] == $CellContext`\[Theta]00$$, 
+           Derivative[1][$CellContext`\[Phi]][
+            0] == $CellContext`\[Phi]00$$}, {$CellContext`\[Theta], 
+$CellContext`\[Phi]}, {$CellContext`t, 0, 2 $CellContext`te$$}, PrecisionGoal -> 
+          6, MaxSteps -> Infinity]; Graphics3D[{{
+           GrayLevel[0.8], 
+           Opacity[0.25], 
+           Sphere[{0, 0, 0}, 1]}, {
+           EdgeForm[
+            Directive[Gray, Dashed]], 
+           FaceForm[], 
+           Polygon[
+            Map[$CellContext`toXYZ, 
+             
+             Table[{Pi/2, $CellContext`\[Lambda]}, {$CellContext`\[Lambda], 0,
+                2 Pi, Pi/16}]]]}, {Gray, 
+           AbsoluteThickness[2], 
+           Line[{{0, 0, 1}, {0, 0, 0}}]}, {Gray, 
+           AbsolutePointSize[4], 
+           Point[{0, 0, 0}], 
+           Point[{0, 0, 1}]}, {Red, 
+           Sphere[
+            $CellContext`toXYZ[
+             Flatten[{
+               Evaluate[
+                ReplaceAll[{
+                  $CellContext`\[Theta][$CellContext`te$$], 
+                  $CellContext`\[Phi][$CellContext`te$$]}, 
+$CellContext`sols]]}]], 0.1 $CellContext`m$$^(1/3)]}, {Red, 
+           AbsoluteThickness[2], 
+           Line[{{0, 0, 0}, 
+             $CellContext`toXYZ[
+              Flatten[{
+                Evaluate[
+                 ReplaceAll[{
+                   $CellContext`\[Theta][$CellContext`te$$], 
+                   $CellContext`\[Phi][$CellContext`te$$]}, 
+$CellContext`sols]]}]]}]}, {Red, 
+           Map[Line, 
+            Partition[
+             Table[
+              $CellContext`toXYZ[
+               Flatten[
+                Evaluate[
+                 ReplaceAll[{
+                   $CellContext`\[Theta][$CellContext`t], 
+                   $CellContext`\[Phi][$CellContext`t]}, 
+$CellContext`sols]]]], {$CellContext`t, 0, $CellContext`te$$, 
+               ControlActive[0.04, 0.02]}], 2, 1]]}}, PlotRange -> 
+         1.2 {{-1, 1}, {-1, 1}, {-1, 1}}, BoxStyle -> Dotted, 
+         ViewPoint -> $CellContext`vp$$, Lighting -> "Neutral", 
+         ImageSize -> {400, 400}]), "Specifications" :> {
+        Style[
+        "start-pause/ reset", Bold], {{$CellContext`te$$, 18.1484375, ""}, 0, 
+         50, ControlType -> Trigger, 
+         AppearanceElements -> {"PlayPauseButton", "ResetButton"}, 
+         AnimationRate -> 0.5, ImageSize -> 
+         Large}, {{$CellContext`L$$, 1, ""}, ControlType -> None}, 
+        "mass of bob m", {{$CellContext`m$$, 3.5, ""}, 0.01, 4, 0.01, 
+         ImageSize -> Tiny, Appearance -> "Labeled"}, 
+        "damping coefficient \[Mu]", {{$CellContext`\[Mu]$$, 0.1, ""}, 0, 1, 
+         0.1, ImageSize -> Tiny, Appearance -> "Labeled"}, Delimiter, 
+        Style["initial conditions", Bold], 
+        "position \!\(\*SubscriptBox[\(\[Theta]\), \(0\)]\)", {{$CellContext`
+\[Theta]0$$, 30 Degree, ""}, (-90) Degree, 90 Degree, Degree, ImageSize -> 
+         Tiny, Appearance -> "Labeled"}, 
+        "position \!\(\*SubscriptBox[\(\[Phi]\), \(0\)]\)", {{$CellContext`
+\[Phi]0$$, (-90) Degree, ""}, (-180) Degree, 180 Degree, Degree, ImageSize -> 
+         Tiny, Appearance -> "Labeled"}, 
+        "angular speed \!\(\*SubscriptBox[\(\[Theta]\), \(0\)]\)'", 
+{{$CellContext`\[Theta]00$$, 120 Degree, ""}, -6.28, 6.28, 0.01, ImageSize -> 
+         Tiny, Appearance -> "Labeled"}, 
+        "angular speed \!\(\*SubscriptBox[\(\[Phi]\), \(0\)]\)'", 
+{{$CellContext`\[Phi]00$$, 120 Degree, ""}, -6.28, 6.28, 0.01, ImageSize -> 
+         Tiny, Appearance -> "Labeled"}, Delimiter, 
+        Button[
+        "randomize", {$CellContext`L$$, $CellContext`m$$, 
+$CellContext`\[Mu]$$, $CellContext`\[Theta]00$$, $CellContext`\[Phi]00$$} = 
+         Map[RandomReal, {{0.1, 10}, {0.01, 4}, {0, 
+            1}, {(-2) Pi, 2 Pi}, {(-2) Pi, 2 Pi}}], ImageSize -> 100], 
+        "viewpoint", {{$CellContext`vp$$, {1.2, -1, 1.25}, 
+          ""}, {{1.2, -1, 1.25} -> "default", Front -> "front", Top -> "top"},
+          ControlType -> SetterBar}}, 
+      "Options" :> {
+       ControlPlacement -> Left, SynchronousUpdating -> True, TrackedSymbols -> 
+        True, AutorunSequencing -> {1, 3, 5}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{589., {228., 233.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>($CellContext`toXYZ[{
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]}] := {
+       Sin[$CellContext`\[Theta]] Cos[$CellContext`\[Phi]], 
+        Sin[$CellContext`\[Theta]] Sin[$CellContext`\[Phi]], -
+        Cos[$CellContext`\[Theta]]}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->160540501]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "SnapshotsSection"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`L$$ = 
+    3.6176812610549756`, $CellContext`m$$ = 
+    2.7283410614536163`, $CellContext`te$$ = 17.375, $CellContext`vp$$ = {
+    1.2, -1, 1.25}, $CellContext`\[Theta]0$$ = 30 
+    Degree, $CellContext`\[Theta]00$$ = 
+    3.5420638285798183`, $CellContext`\[Mu]$$ = 
+    0., $CellContext`\[Phi]0$$ = (-90) Degree, $CellContext`\[Phi]00$$ = 
+    5.894971452895543, Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{
+      Hold[
+       Style["start-pause/ reset", Bold]], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`te$$], 17.375, ""}, 0, 50}, {{
+       Hold[$CellContext`L$$], 3.6176812610549756`, ""}}, {
+      Hold["mass of bob m"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`m$$], 2.7283410614536163`, ""}, 0.01, 4, 0.01}, {
+      Hold["damping coefficient \[Mu]"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Mu]$$], 0., ""}, 0, 1, 0.1}, {
+      Hold[
+       Style["initial conditions", Bold]], 
+      Manipulate`Dump`ThisIsNotAControl}, {
+      Hold["position \!\(\*SubscriptBox[\(\[Theta]\), \(0\)]\)"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Theta]0$$], 30 Degree, ""}, (-90) Degree, 90 
+      Degree, Degree}, {
+      Hold["position \!\(\*SubscriptBox[\(\[Phi]\), \(0\)]\)"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Phi]0$$], (-90) Degree, ""}, (-180) Degree, 180 
+      Degree, Degree}, {
+      Hold["angular speed \!\(\*SubscriptBox[\(\[Theta]\), \(0\)]\)'"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Theta]00$$], 3.5420638285798183`, ""}, -6.28, 6.28,
+       0.01}, {
+      Hold["angular speed \!\(\*SubscriptBox[\(\[Phi]\), \(0\)]\)'"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Phi]00$$], 5.894971452895543, ""}, -6.28, 6.28, 
+      0.01}, {
+      Hold[
+       Button[
+       "randomize", {$CellContext`L$$, $CellContext`m$$, 
+$CellContext`\[Mu]$$, $CellContext`\[Theta]00$$, $CellContext`\[Phi]00$$} = 
+        Map[RandomReal, {{0.1, 10}, {0.01, 4}, {0, 
+           1}, {(-2) Pi, 2 Pi}, {(-2) Pi, 2 Pi}}], ImageSize -> 100]], 
+      Manipulate`Dump`ThisIsNotAControl}, {
+      Hold["viewpoint"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`vp$$], {1.2, -1, 1.25}, ""}, {{1.2, -1, 1.25} -> 
+       "default", Front -> "front", Top -> "top"}}}, Typeset`size$$ = {
+    400., {198., 202.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = False, $CellContext`te$102185$$ = 
+    0, $CellContext`m$102186$$ = 0, $CellContext`\[Mu]$102187$$ = 
+    0, $CellContext`\[Theta]0$102188$$ = 0, $CellContext`\[Phi]0$102189$$ = 
+    0, $CellContext`\[Theta]00$102190$$ = 0, $CellContext`\[Phi]00$102191$$ = 
+    0, $CellContext`vp$102192$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`L$$ = 
+        3.6176812610549756`, $CellContext`m$$ = 
+        2.7283410614536163`, $CellContext`te$$ = 
+        17.375, $CellContext`vp$$ = {1.2, -1, 1.25}, $CellContext`\[Theta]0$$ = 
+        30 Degree, $CellContext`\[Theta]00$$ = 
+        3.5420638285798183`, $CellContext`\[Mu]$$ = 
+        0., $CellContext`\[Phi]0$$ = (-90) Degree, $CellContext`\[Phi]00$$ = 
+        5.894971452895543}, "ControllerVariables" :> {
+        Hold[$CellContext`te$$, $CellContext`te$102185$$, 0], 
+        Hold[$CellContext`m$$, $CellContext`m$102186$$, 0], 
+        Hold[$CellContext`\[Mu]$$, $CellContext`\[Mu]$102187$$, 0], 
+        Hold[$CellContext`\[Theta]0$$, $CellContext`\[Theta]0$102188$$, 0], 
+        Hold[$CellContext`\[Phi]0$$, $CellContext`\[Phi]0$102189$$, 0], 
+        Hold[$CellContext`\[Theta]00$$, $CellContext`\[Theta]00$102190$$, 0], 
+        Hold[$CellContext`\[Phi]00$$, $CellContext`\[Phi]00$102191$$, 0], 
+        Hold[$CellContext`vp$$, $CellContext`vp$102192$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, 
+      "Body" :> ($CellContext`mEq\[Theta] = ($CellContext`L$$ 
+$CellContext`m$$) 
+          Derivative[
+           2][$CellContext`\[Theta]][$CellContext`t] == 
+((-$CellContext`\[Mu]$$) $CellContext`L$$) 
+           Derivative[
+            1][$CellContext`\[Theta]][$CellContext`t] + ($CellContext`m$$ Sin[
+              $CellContext`\[Theta][$CellContext`t]]) (-9.81 + 
+($CellContext`L$$ Cos[
+                $CellContext`\[Theta][$CellContext`t]]) 
+             Derivative[
+               1][$CellContext`\[Phi]][$CellContext`t]^2); $CellContext`mEq
+\[Phi] = ($CellContext`L$$ $CellContext`m$$) 
+          Derivative[
+           2][$CellContext`\[Phi]][$CellContext`t] == ((-$CellContext`L$$) 
+($CellContext`\[Mu]$$ + ((2 $CellContext`m$$) Cot[
+                $CellContext`\[Theta][$CellContext`t]]) 
+             Derivative[1][$CellContext`\[Theta]][$CellContext`t])) 
+          Derivative[
+           1][$CellContext`\[Phi]][$CellContext`t]; $CellContext`sols = 
+        NDSolve[{$CellContext`mEq\[Theta], $CellContext`mEq\[Phi], 
+$CellContext`\[Theta][0] == $CellContext`\[Theta]0$$, $CellContext`\[Phi][
+            0] == $CellContext`\[Phi]0$$, 
+           Derivative[1][$CellContext`\[Theta]][
+            0] == $CellContext`\[Theta]00$$, 
+           Derivative[1][$CellContext`\[Phi]][
+            0] == $CellContext`\[Phi]00$$}, {$CellContext`\[Theta], 
+$CellContext`\[Phi]}, {$CellContext`t, 0, 2 $CellContext`te$$}, PrecisionGoal -> 
+          6, MaxSteps -> Infinity]; Graphics3D[{{
+           GrayLevel[0.8], 
+           Opacity[0.25], 
+           Sphere[{0, 0, 0}, 1]}, {
+           EdgeForm[
+            Directive[Gray, Dashed]], 
+           FaceForm[], 
+           Polygon[
+            Map[$CellContext`toXYZ, 
+             
+             Table[{Pi/2, $CellContext`\[Lambda]}, {$CellContext`\[Lambda], 0,
+                2 Pi, Pi/16}]]]}, {Gray, 
+           AbsoluteThickness[2], 
+           Line[{{0, 0, 1}, {0, 0, 0}}]}, {Gray, 
+           AbsolutePointSize[4], 
+           Point[{0, 0, 0}], 
+           Point[{0, 0, 1}]}, {Red, 
+           Sphere[
+            $CellContext`toXYZ[
+             Flatten[{
+               Evaluate[
+                ReplaceAll[{
+                  $CellContext`\[Theta][$CellContext`te$$], 
+                  $CellContext`\[Phi][$CellContext`te$$]}, 
+$CellContext`sols]]}]], 0.1 $CellContext`m$$^(1/3)]}, {Red, 
+           AbsoluteThickness[2], 
+           Line[{{0, 0, 0}, 
+             $CellContext`toXYZ[
+              Flatten[{
+                Evaluate[
+                 ReplaceAll[{
+                   $CellContext`\[Theta][$CellContext`te$$], 
+                   $CellContext`\[Phi][$CellContext`te$$]}, 
+$CellContext`sols]]}]]}]}, {Red, 
+           Map[Line, 
+            Partition[
+             Table[
+              $CellContext`toXYZ[
+               Flatten[
+                Evaluate[
+                 ReplaceAll[{
+                   $CellContext`\[Theta][$CellContext`t], 
+                   $CellContext`\[Phi][$CellContext`t]}, 
+$CellContext`sols]]]], {$CellContext`t, 0, $CellContext`te$$, 
+               ControlActive[0.04, 0.02]}], 2, 1]]}}, PlotRange -> 
+         1.2 {{-1, 1}, {-1, 1}, {-1, 1}}, BoxStyle -> Dotted, 
+         ViewPoint -> $CellContext`vp$$, Lighting -> "Neutral", 
+         ImageSize -> {400, 400}]), "Specifications" :> {
+        Style[
+        "start-pause/ reset", Bold], {{$CellContext`te$$, 17.375, ""}, 0, 50, 
+         ControlType -> Trigger, 
+         AppearanceElements -> {"PlayPauseButton", "ResetButton"}, 
+         AnimationRate -> 0.5, ImageSize -> 
+         Large}, {{$CellContext`L$$, 3.6176812610549756`, ""}, ControlType -> 
+         None}, "mass of bob m", {{$CellContext`m$$, 2.7283410614536163`, ""},
+          0.01, 4, 0.01, ImageSize -> Tiny, Appearance -> "Labeled"}, 
+        "damping coefficient \[Mu]", {{$CellContext`\[Mu]$$, 0., ""}, 0, 1, 
+         0.1, ImageSize -> Tiny, Appearance -> "Labeled"}, Delimiter, 
+        Style["initial conditions", Bold], 
+        "position \!\(\*SubscriptBox[\(\[Theta]\), \(0\)]\)", {{$CellContext`
+\[Theta]0$$, 30 Degree, ""}, (-90) Degree, 90 Degree, Degree, ImageSize -> 
+         Tiny, Appearance -> "Labeled"}, 
+        "position \!\(\*SubscriptBox[\(\[Phi]\), \(0\)]\)", {{$CellContext`
+\[Phi]0$$, (-90) Degree, ""}, (-180) Degree, 180 Degree, Degree, ImageSize -> 
+         Tiny, Appearance -> "Labeled"}, 
+        "angular speed \!\(\*SubscriptBox[\(\[Theta]\), \(0\)]\)'", 
+{{$CellContext`\[Theta]00$$, 3.5420638285798183`, ""}, -6.28, 6.28, 0.01, 
+         ImageSize -> Tiny, Appearance -> "Labeled"}, 
+        "angular speed \!\(\*SubscriptBox[\(\[Phi]\), \(0\)]\)'", 
+{{$CellContext`\[Phi]00$$, 5.894971452895543, ""}, -6.28, 6.28, 0.01, 
+         ImageSize -> Tiny, Appearance -> "Labeled"}, Delimiter, 
+        Button[
+        "randomize", {$CellContext`L$$, $CellContext`m$$, 
+$CellContext`\[Mu]$$, $CellContext`\[Theta]00$$, $CellContext`\[Phi]00$$} = 
+         Map[RandomReal, {{0.1, 10}, {0.01, 4}, {0, 
+            1}, {(-2) Pi, 2 Pi}, {(-2) Pi, 2 Pi}}], ImageSize -> 100], 
+        "viewpoint", {{$CellContext`vp$$, {1.2, -1, 1.25}, 
+          ""}, {{1.2, -1, 1.25} -> "default", Front -> "front", Top -> "top"},
+          ControlType -> SetterBar}}, 
+      "Options" :> {
+       ControlPlacement -> Left, SynchronousUpdating -> True, TrackedSymbols -> 
+        True, AutorunSequencing -> {1, 3, 5}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{589., {228., 233.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>($CellContext`toXYZ[{
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]}] := {
+       Sin[$CellContext`\[Theta]] Cos[$CellContext`\[Phi]], 
+        Sin[$CellContext`\[Theta]] Sin[$CellContext`\[Phi]], -
+        Cos[$CellContext`\[Theta]]}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->232822508],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`L$$ = 9.200438150934007, $CellContext`m$$ = 
+    1.0862789573926184`, $CellContext`te$$ = 16.96875, $CellContext`vp$$ = {
+    1, -1, 1.25}, $CellContext`\[Theta]0$$ = 30 
+    Degree, $CellContext`\[Theta]00$$ = 
+    4.843494272257183, $CellContext`\[Mu]$$ = 
+    0.10568727618309426`, $CellContext`\[Phi]0$$ = (-90) 
+    Degree, $CellContext`\[Phi]00$$ = -2.765836043566965, Typeset`show$$ = 
+    True, Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{
+      Hold[
+       Style["start-pause/ reset", Bold]], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`te$$], 16.96875, ""}, 0, 50}, {{
+       Hold[$CellContext`L$$], 9.200438150934007, ""}}, {
+      Hold["mass of bob m"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`m$$], 1.0862789573926184`, ""}, 0.01, 4, 0.01}, {
+      Hold["damping coefficient \[Mu]"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Mu]$$], 0.10568727618309426`, ""}, 0, 1, 0.1}, {
+      Hold[
+       Style["initial conditions", Bold]], 
+      Manipulate`Dump`ThisIsNotAControl}, {
+      Hold["position \!\(\*SubscriptBox[\(\[Theta]\), \(0\)]\)"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Theta]0$$], 30 Degree, ""}, (-90) Degree, 90 
+      Degree, Degree}, {
+      Hold["position \!\(\*SubscriptBox[\(\[Phi]\), \(0\)]\)"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Phi]0$$], (-90) Degree, ""}, (-180) Degree, 180 
+      Degree, Degree}, {
+      Hold["angular speed \!\(\*SubscriptBox[\(\[Theta]\), \(0\)]\)'"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Theta]00$$], 4.843494272257183, ""}, -6.28, 6.28, 
+      0.01}, {
+      Hold["angular speed \!\(\*SubscriptBox[\(\[Phi]\), \(0\)]\)'"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Phi]00$$], -2.765836043566965, ""}, -6.28, 6.28, 
+      0.01}, {
+      Hold[
+       Button[
+       "randomize", {$CellContext`L$$, $CellContext`m$$, 
+$CellContext`\[Mu]$$, $CellContext`\[Theta]00$$, $CellContext`\[Phi]00$$} = 
+        Map[RandomReal, {{0.1, 10}, {0.01, 4}, {0, 
+           1}, {(-2) Pi, 2 Pi}, {(-2) Pi, 2 Pi}}], ImageSize -> 100]], 
+      Manipulate`Dump`ThisIsNotAControl}, {
+      Hold["viewpoint"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`vp$$], {1, -1, 1.25}, ""}, {{1.2, -1, 1.25} -> 
+       "default", Front -> "front", Top -> "top"}}}, Typeset`size$$ = {
+    400., {198., 202.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = False, $CellContext`te$102285$$ = 
+    0, $CellContext`m$102286$$ = 0, $CellContext`\[Mu]$102287$$ = 
+    0, $CellContext`\[Theta]0$102288$$ = 0, $CellContext`\[Phi]0$102289$$ = 
+    0, $CellContext`\[Theta]00$102290$$ = 0, $CellContext`\[Phi]00$102291$$ = 
+    0, $CellContext`vp$102292$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`L$$ = 9.200438150934007, $CellContext`m$$ = 
+        1.0862789573926184`, $CellContext`te$$ = 
+        16.96875, $CellContext`vp$$ = {1, -1, 1.25}, $CellContext`\[Theta]0$$ = 
+        30 Degree, $CellContext`\[Theta]00$$ = 
+        4.843494272257183, $CellContext`\[Mu]$$ = 
+        0.10568727618309426`, $CellContext`\[Phi]0$$ = (-90) 
+         Degree, $CellContext`\[Phi]00$$ = -2.765836043566965}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`te$$, $CellContext`te$102285$$, 0], 
+        Hold[$CellContext`m$$, $CellContext`m$102286$$, 0], 
+        Hold[$CellContext`\[Mu]$$, $CellContext`\[Mu]$102287$$, 0], 
+        Hold[$CellContext`\[Theta]0$$, $CellContext`\[Theta]0$102288$$, 0], 
+        Hold[$CellContext`\[Phi]0$$, $CellContext`\[Phi]0$102289$$, 0], 
+        Hold[$CellContext`\[Theta]00$$, $CellContext`\[Theta]00$102290$$, 0], 
+        Hold[$CellContext`\[Phi]00$$, $CellContext`\[Phi]00$102291$$, 0], 
+        Hold[$CellContext`vp$$, $CellContext`vp$102292$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, 
+      "Body" :> ($CellContext`mEq\[Theta] = ($CellContext`L$$ 
+$CellContext`m$$) 
+          Derivative[
+           2][$CellContext`\[Theta]][$CellContext`t] == 
+((-$CellContext`\[Mu]$$) $CellContext`L$$) 
+           Derivative[
+            1][$CellContext`\[Theta]][$CellContext`t] + ($CellContext`m$$ Sin[
+              $CellContext`\[Theta][$CellContext`t]]) (-9.81 + 
+($CellContext`L$$ Cos[
+                $CellContext`\[Theta][$CellContext`t]]) 
+             Derivative[
+               1][$CellContext`\[Phi]][$CellContext`t]^2); $CellContext`mEq
+\[Phi] = ($CellContext`L$$ $CellContext`m$$) 
+          Derivative[
+           2][$CellContext`\[Phi]][$CellContext`t] == ((-$CellContext`L$$) 
+($CellContext`\[Mu]$$ + ((2 $CellContext`m$$) Cot[
+                $CellContext`\[Theta][$CellContext`t]]) 
+             Derivative[1][$CellContext`\[Theta]][$CellContext`t])) 
+          Derivative[
+           1][$CellContext`\[Phi]][$CellContext`t]; $CellContext`sols = 
+        NDSolve[{$CellContext`mEq\[Theta], $CellContext`mEq\[Phi], 
+$CellContext`\[Theta][0] == $CellContext`\[Theta]0$$, $CellContext`\[Phi][
+            0] == $CellContext`\[Phi]0$$, 
+           Derivative[1][$CellContext`\[Theta]][
+            0] == $CellContext`\[Theta]00$$, 
+           Derivative[1][$CellContext`\[Phi]][
+            0] == $CellContext`\[Phi]00$$}, {$CellContext`\[Theta], 
+$CellContext`\[Phi]}, {$CellContext`t, 0, 2 $CellContext`te$$}, PrecisionGoal -> 
+          6, MaxSteps -> Infinity]; Graphics3D[{{
+           GrayLevel[0.8], 
+           Opacity[0.25], 
+           Sphere[{0, 0, 0}, 1]}, {
+           EdgeForm[
+            Directive[Gray, Dashed]], 
+           FaceForm[], 
+           Polygon[
+            Map[$CellContext`toXYZ, 
+             Table[{
+              Pi/2, $CellContext`\[Lambda]}, {$CellContext`\[Lambda], 0, 2 Pi,
+                Pi/16}]]]}, {Gray, 
+           AbsoluteThickness[2], 
+           Line[{{0, 0, 1}, {0, 0, 0}}]}, {Gray, 
+           AbsolutePointSize[4], 
+           Point[{0, 0, 0}], 
+           Point[{0, 0, 1}]}, {Red, 
+           Sphere[
+            $CellContext`toXYZ[
+             Flatten[{
+               Evaluate[
+                ReplaceAll[{
+                  $CellContext`\[Theta][$CellContext`te$$], 
+                  $CellContext`\[Phi][$CellContext`te$$]}, 
+$CellContext`sols]]}]], 0.1 $CellContext`m$$^(1/3)]}, {Red, 
+           AbsoluteThickness[2], 
+           Line[{{0, 0, 0}, 
+             $CellContext`toXYZ[
+              Flatten[{
+                Evaluate[
+                 ReplaceAll[{
+                   $CellContext`\[Theta][$CellContext`te$$], 
+                   $CellContext`\[Phi][$CellContext`te$$]}, 
+$CellContext`sols]]}]]}]}, {Red, 
+           Map[Line, 
+            Partition[
+             Table[
+              $CellContext`toXYZ[
+               Flatten[
+                Evaluate[
+                 ReplaceAll[{
+                   $CellContext`\[Theta][$CellContext`t], 
+                   $CellContext`\[Phi][$CellContext`t]}, 
+$CellContext`sols]]]], {$CellContext`t, 0, $CellContext`te$$, 
+               ControlActive[0.04, 0.02]}], 2, 1]]}}, PlotRange -> 
+         1.2 {{-1, 1}, {-1, 1}, {-1, 1}}, BoxStyle -> Dotted, 
+         ViewPoint -> $CellContext`vp$$, Lighting -> "Neutral", 
+         ImageSize -> {400, 400}]), "Specifications" :> {
+        Style[
+        "start-pause/ reset", Bold], {{$CellContext`te$$, 16.96875, ""}, 0, 
+         50, ControlType -> Trigger, 
+         AppearanceElements -> {"PlayPauseButton", "ResetButton"}, 
+         AnimationRate -> 0.5, ImageSize -> 
+         Large}, {{$CellContext`L$$, 9.200438150934007, ""}, ControlType -> 
+         None}, "mass of bob m", {{$CellContext`m$$, 1.0862789573926184`, ""},
+          0.01, 4, 0.01, ImageSize -> Tiny, Appearance -> "Labeled"}, 
+        "damping coefficient \[Mu]", {{$CellContext`\[Mu]$$, 
+          0.10568727618309426`, ""}, 0, 1, 0.1, ImageSize -> Tiny, Appearance -> 
+         "Labeled"}, Delimiter, 
+        Style["initial conditions", Bold], 
+        "position \!\(\*SubscriptBox[\(\[Theta]\), \(0\)]\)", {{$CellContext`
+\[Theta]0$$, 30 Degree, ""}, (-90) Degree, 90 Degree, Degree, ImageSize -> 
+         Tiny, Appearance -> "Labeled"}, 
+        "position \!\(\*SubscriptBox[\(\[Phi]\), \(0\)]\)", {{$CellContext`
+\[Phi]0$$, (-90) Degree, ""}, (-180) Degree, 180 Degree, Degree, ImageSize -> 
+         Tiny, Appearance -> "Labeled"}, 
+        "angular speed \!\(\*SubscriptBox[\(\[Theta]\), \(0\)]\)'", 
+{{$CellContext`\[Theta]00$$, 4.843494272257183, ""}, -6.28, 6.28, 0.01, 
+         ImageSize -> Tiny, Appearance -> "Labeled"}, 
+        "angular speed \!\(\*SubscriptBox[\(\[Phi]\), \(0\)]\)'", 
+{{$CellContext`\[Phi]00$$, -2.765836043566965, ""}, -6.28, 6.28, 0.01, 
+         ImageSize -> Tiny, Appearance -> "Labeled"}, Delimiter, 
+        Button[
+        "randomize", {$CellContext`L$$, $CellContext`m$$, 
+$CellContext`\[Mu]$$, $CellContext`\[Theta]00$$, $CellContext`\[Phi]00$$} = 
+         Map[RandomReal, {{0.1, 10}, {0.01, 4}, {0, 
+            1}, {(-2) Pi, 2 Pi}, {(-2) Pi, 2 Pi}}], ImageSize -> 100], 
+        "viewpoint", {{$CellContext`vp$$, {1, -1, 1.25}, 
+          ""}, {{1.2, -1, 1.25} -> "default", Front -> "front", Top -> "top"},
+          ControlType -> SetterBar}}, 
+      "Options" :> {
+       ControlPlacement -> Left, SynchronousUpdating -> True, TrackedSymbols -> 
+        True, AutorunSequencing -> {1, 3, 5}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{596., {228., 233.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>($CellContext`toXYZ[{
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]}] := {
+       Sin[$CellContext`\[Theta]] Cos[$CellContext`\[Phi]], 
+        Sin[$CellContext`\[Theta]] Sin[$CellContext`\[Phi]], -
+        Cos[$CellContext`\[Theta]]}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->489378424],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`L$$ = 2.5, $CellContext`m$$ = 
+    0.5, $CellContext`te$$ = 50., $CellContext`vp$$ = 
+    Top, $CellContext`\[Theta]0$$ = 30 Degree, $CellContext`\[Theta]00$$ = 90 
+    Degree, $CellContext`\[Mu]$$ = 0., $CellContext`\[Phi]0$$ = (-90) 
+    Degree, $CellContext`\[Phi]00$$ = (-360) Degree, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{
+      Hold[
+       Style["start-pause/ reset", Bold]], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`te$$], 50., ""}, 0, 50}, {{
+       Hold[$CellContext`L$$], 2.5, ""}}, {
+      Hold["mass of bob m"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`m$$], 0.5, ""}, 0.01, 4, 0.01}, {
+      Hold["damping coefficient \[Mu]"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Mu]$$], 0., ""}, 0, 1, 0.1}, {
+      Hold[
+       Style["initial conditions", Bold]], 
+      Manipulate`Dump`ThisIsNotAControl}, {
+      Hold["position \!\(\*SubscriptBox[\(\[Theta]\), \(0\)]\)"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Theta]0$$], 30 Degree, ""}, (-90) Degree, 90 
+      Degree, Degree}, {
+      Hold["position \!\(\*SubscriptBox[\(\[Phi]\), \(0\)]\)"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Phi]0$$], (-90) Degree, ""}, (-180) Degree, 180 
+      Degree, Degree}, {
+      Hold["angular speed \!\(\*SubscriptBox[\(\[Theta]\), \(0\)]\)'"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Theta]00$$], 90 Degree, ""}, -6.28, 6.28, 0.01}, {
+      Hold["angular speed \!\(\*SubscriptBox[\(\[Phi]\), \(0\)]\)'"], 
+      Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`\[Phi]00$$], (-360) Degree, ""}, -6.28, 6.28, 0.01}, {
+      Hold[
+       Button[
+       "randomize", {$CellContext`L$$, $CellContext`m$$, 
+$CellContext`\[Mu]$$, $CellContext`\[Theta]00$$, $CellContext`\[Phi]00$$} = 
+        Map[RandomReal, {{0.1, 10}, {0.01, 4}, {0, 
+           1}, {(-2) Pi, 2 Pi}, {(-2) Pi, 2 Pi}}], ImageSize -> 100]], 
+      Manipulate`Dump`ThisIsNotAControl}, {
+      Hold["viewpoint"], Manipulate`Dump`ThisIsNotAControl}, {{
+       Hold[$CellContext`vp$$], Top, ""}, {{1.2, -1, 1.25} -> "default", 
+       Front -> "front", Top -> "top"}}}, Typeset`size$$ = {
+    400., {198., 202.}}, Typeset`update$$ = 0, Typeset`initDone$$, 
+    Typeset`skipInitDone$$ = False, $CellContext`te$102385$$ = 
+    0, $CellContext`m$102386$$ = 0, $CellContext`\[Mu]$102387$$ = 
+    0, $CellContext`\[Theta]0$102388$$ = 0, $CellContext`\[Phi]0$102389$$ = 
+    0, $CellContext`\[Theta]00$102390$$ = 0, $CellContext`\[Phi]00$102391$$ = 
+    0, $CellContext`vp$102392$$ = False}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`L$$ = 2.5, $CellContext`m$$ = 
+        0.5, $CellContext`te$$ = 50., $CellContext`vp$$ = 
+        Top, $CellContext`\[Theta]0$$ = 30 Degree, $CellContext`\[Theta]00$$ = 
+        90 Degree, $CellContext`\[Mu]$$ = 
+        0., $CellContext`\[Phi]0$$ = (-90) 
+         Degree, $CellContext`\[Phi]00$$ = (-360) Degree}, 
+      "ControllerVariables" :> {
+        Hold[$CellContext`te$$, $CellContext`te$102385$$, 0], 
+        Hold[$CellContext`m$$, $CellContext`m$102386$$, 0], 
+        Hold[$CellContext`\[Mu]$$, $CellContext`\[Mu]$102387$$, 0], 
+        Hold[$CellContext`\[Theta]0$$, $CellContext`\[Theta]0$102388$$, 0], 
+        Hold[$CellContext`\[Phi]0$$, $CellContext`\[Phi]0$102389$$, 0], 
+        Hold[$CellContext`\[Theta]00$$, $CellContext`\[Theta]00$102390$$, 0], 
+        Hold[$CellContext`\[Phi]00$$, $CellContext`\[Phi]00$102391$$, 0], 
+        Hold[$CellContext`vp$$, $CellContext`vp$102392$$, False]}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$}, 
+      "Body" :> ($CellContext`mEq\[Theta] = ($CellContext`L$$ 
+$CellContext`m$$) 
+          Derivative[
+           2][$CellContext`\[Theta]][$CellContext`t] == 
+((-$CellContext`\[Mu]$$) $CellContext`L$$) 
+           Derivative[
+            1][$CellContext`\[Theta]][$CellContext`t] + ($CellContext`m$$ Sin[
+              $CellContext`\[Theta][$CellContext`t]]) (-9.81 + 
+($CellContext`L$$ Cos[
+                $CellContext`\[Theta][$CellContext`t]]) 
+             Derivative[
+               1][$CellContext`\[Phi]][$CellContext`t]^2); $CellContext`mEq
+\[Phi] = ($CellContext`L$$ $CellContext`m$$) 
+          Derivative[
+           2][$CellContext`\[Phi]][$CellContext`t] == ((-$CellContext`L$$) 
+($CellContext`\[Mu]$$ + ((2 $CellContext`m$$) Cot[
+                $CellContext`\[Theta][$CellContext`t]]) 
+             Derivative[1][$CellContext`\[Theta]][$CellContext`t])) 
+          Derivative[
+           1][$CellContext`\[Phi]][$CellContext`t]; $CellContext`sols = 
+        NDSolve[{$CellContext`mEq\[Theta], $CellContext`mEq\[Phi], 
+$CellContext`\[Theta][0] == $CellContext`\[Theta]0$$, $CellContext`\[Phi][
+            0] == $CellContext`\[Phi]0$$, 
+           Derivative[1][$CellContext`\[Theta]][
+            0] == $CellContext`\[Theta]00$$, 
+           Derivative[1][$CellContext`\[Phi]][
+            0] == $CellContext`\[Phi]00$$}, {$CellContext`\[Theta], 
+$CellContext`\[Phi]}, {$CellContext`t, 0, 2 $CellContext`te$$}, PrecisionGoal -> 
+          6, MaxSteps -> Infinity]; Graphics3D[{{
+           GrayLevel[0.8], 
+           Opacity[0.25], 
+           Sphere[{0, 0, 0}, 1]}, {
+           EdgeForm[
+            Directive[Gray, Dashed]], 
+           FaceForm[], 
+           Polygon[
+            Map[$CellContext`toXYZ, 
+             
+             Table[{Pi/2, $CellContext`\[Lambda]}, {$CellContext`\[Lambda], 0,
+                2 Pi, Pi/16}]]]}, {Gray, 
+           AbsoluteThickness[2], 
+           Line[{{0, 0, 1}, {0, 0, 0}}]}, {Gray, 
+           AbsolutePointSize[4], 
+           Point[{0, 0, 0}], 
+           Point[{0, 0, 1}]}, {Red, 
+           Sphere[
+            $CellContext`toXYZ[
+             Flatten[{
+               Evaluate[
+                ReplaceAll[{
+                  $CellContext`\[Theta][$CellContext`te$$], 
+                  $CellContext`\[Phi][$CellContext`te$$]}, 
+$CellContext`sols]]}]], 0.1 $CellContext`m$$^(1/3)]}, {Red, 
+           AbsoluteThickness[2], 
+           Line[{{0, 0, 0}, 
+             $CellContext`toXYZ[
+              Flatten[{
+                Evaluate[
+                 ReplaceAll[{
+                   $CellContext`\[Theta][$CellContext`te$$], 
+                   $CellContext`\[Phi][$CellContext`te$$]}, 
+$CellContext`sols]]}]]}]}, {Red, 
+           Map[Line, 
+            Partition[
+             Table[
+              $CellContext`toXYZ[
+               Flatten[
+                Evaluate[
+                 ReplaceAll[{
+                   $CellContext`\[Theta][$CellContext`t], 
+                   $CellContext`\[Phi][$CellContext`t]}, 
+$CellContext`sols]]]], {$CellContext`t, 0, $CellContext`te$$, 
+               ControlActive[0.04, 0.02]}], 2, 1]]}}, PlotRange -> 
+         1.2 {{-1, 1}, {-1, 1}, {-1, 1}}, BoxStyle -> Dotted, 
+         ViewPoint -> $CellContext`vp$$, Lighting -> "Neutral", 
+         ImageSize -> {400, 400}]), "Specifications" :> {
+        Style[
+        "start-pause/ reset", Bold], {{$CellContext`te$$, 50., ""}, 0, 50, 
+         ControlType -> Trigger, 
+         AppearanceElements -> {"PlayPauseButton", "ResetButton"}, 
+         AnimationRate -> 0.5, ImageSize -> 
+         Large}, {{$CellContext`L$$, 2.5, ""}, ControlType -> None}, 
+        "mass of bob m", {{$CellContext`m$$, 0.5, ""}, 0.01, 4, 0.01, 
+         ImageSize -> Tiny, Appearance -> "Labeled"}, 
+        "damping coefficient \[Mu]", {{$CellContext`\[Mu]$$, 0., ""}, 0, 1, 
+         0.1, ImageSize -> Tiny, Appearance -> "Labeled"}, Delimiter, 
+        Style["initial conditions", Bold], 
+        "position \!\(\*SubscriptBox[\(\[Theta]\), \(0\)]\)", {{$CellContext`
+\[Theta]0$$, 30 Degree, ""}, (-90) Degree, 90 Degree, Degree, ImageSize -> 
+         Tiny, Appearance -> "Labeled"}, 
+        "position \!\(\*SubscriptBox[\(\[Phi]\), \(0\)]\)", {{$CellContext`
+\[Phi]0$$, (-90) Degree, ""}, (-180) Degree, 180 Degree, Degree, ImageSize -> 
+         Tiny, Appearance -> "Labeled"}, 
+        "angular speed \!\(\*SubscriptBox[\(\[Theta]\), \(0\)]\)'", 
+{{$CellContext`\[Theta]00$$, 90 Degree, ""}, -6.28, 6.28, 0.01, ImageSize -> 
+         Tiny, Appearance -> "Labeled"}, 
+        "angular speed \!\(\*SubscriptBox[\(\[Phi]\), \(0\)]\)'", 
+{{$CellContext`\[Phi]00$$, (-360) Degree, ""}, -6.28, 6.28, 0.01, ImageSize -> 
+         Tiny, Appearance -> "Labeled"}, Delimiter, 
+        Button[
+        "randomize", {$CellContext`L$$, $CellContext`m$$, 
+$CellContext`\[Mu]$$, $CellContext`\[Theta]00$$, $CellContext`\[Phi]00$$} = 
+         Map[RandomReal, {{0.1, 10}, {0.01, 4}, {0, 
+            1}, {(-2) Pi, 2 Pi}, {(-2) Pi, 2 Pi}}], ImageSize -> 100], 
+        "viewpoint", {{$CellContext`vp$$, Top, ""}, {{1.2, -1, 1.25} -> 
+          "default", Front -> "front", Top -> "top"}, ControlType -> 
+         SetterBar}}, 
+      "Options" :> {
+       ControlPlacement -> Left, SynchronousUpdating -> True, TrackedSymbols -> 
+        True, AutorunSequencing -> {1, 3, 5}}, 
+      "DefaultOptions" :> {ControllerLinking -> True}],
+     ImageSizeCache->{589., {228., 233.}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    Initialization:>($CellContext`toXYZ[{
+         Pattern[$CellContext`\[Theta], 
+          Blank[]], 
+         Pattern[$CellContext`\[Phi], 
+          Blank[]]}] := {
+       Sin[$CellContext`\[Theta]] Cos[$CellContext`\[Phi]], 
+        Sin[$CellContext`\[Theta]] Sin[$CellContext`\[Phi]], -
+        Cos[$CellContext`\[Theta]]}; Typeset`initDone$$ = True),
+    SynchronousInitialization->True,
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellID->509061147]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "DetailsSection"],
+
+Cell["\<
+Choose a set of parameters with the sliders or click the \"randomize\" button 
+and start the animation. Run the animation to the end and press the 
+\"randomize parameters\" button to discover a variety of bob trajectories.
+\>", "DetailNotes",
+ CellChangeTimes->{
+  3.35696210375764*^9, 3.473441661453125*^9, 3.473654614515625*^9, {
+   3.474994057331959*^9, 3.474994066691394*^9}, {3.475346827475358*^9, 
+   3.475346830232707*^9}, 3.475348669926132*^9},
+ CellID->731532017],
+
+Cell["
+A damping term is added to the equations of motion for the spherical pendulum 
+programmed by Franz Brandhofer.
+", "DetailNotes",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.47453905921875*^9, 3.47453922009375*^9}, {
+   3.47453925190625*^9, 3.47453926021875*^9}, {3.4750060703696012`*^9, 
+   3.475006076982184*^9}, {3.4753469619781637`*^9, 3.4753469655994673`*^9}},
+ CellID->295230828],
+
+Cell[TextData[{
+ "See also: A. Ertas and S. Garca, ",
+ "\"Experimental Investigation of Dynamics and Bifurcations of an Impacting 
+Spherical Pendulum,\"",
+ " ",
+ StyleBox["Experimental Mechanics",
+  FontSlant->"Italic"],
+ ", ",
+ StyleBox["49",
+  FontWeight->"Bold"],
+ "(5), 2009 pp. 653\[Dash]662."
+}], "DetailNotes",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.47453937265625*^9, 3.4745394094375*^9}, {
+   3.474539494578125*^9, 3.4745396144375*^9}, {3.474539714859375*^9, 
+   3.474539714859375*^9}, {3.4749940878946543`*^9, 3.4749940943009453`*^9}, {
+   3.47499434345951*^9, 3.4749943474126854`*^9}, {3.475347191969326*^9, 
+   3.475347273819365*^9}, {3.57503967898804*^9, 3.5750396975168924`*^9}},
+ CellID->19096151]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "ControlSuggestionsSection"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Resize Images"]}],
+  "\"Click inside an image to reveal its orange resize frame.\\nDrag any of 
+the orange resize handles to resize the image.\"",
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.35696210375764*^9, 3.4749801495843906`*^9},
+ FontFamily->"Verdana",
+ CellTags->"ResizeImages"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Rotate and Zoom in 3D"]}],
+  RowBox[{
+   "\"Drag a 3D graphic to rotate it. Starting the drag near the center 
+tumbles\\nthe graphic; starting near a corner turns it parallel to the plane 
+of the screen.\\nHold down \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" (or \"", 
+    FrameBox[
+    "Cmd", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" on Mac) and drag up and down to zoom.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.35696210375764*^9, 3.474980150024435*^9},
+ FontFamily->"Verdana",
+ CellTags->"RotateAndZoomIn3D"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Drag Locators"]}],
+  RowBox[{"\"Drag any locator (\"", 
+    GraphicsBox[
+     LocatorBox[
+      Scaled[{0.5, 0.5}]], ImageSize -> 20], 
+    "\", etc.) to move it around.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"DragLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Create and Delete Locators"]}],
+  RowBox[{"\"Insert a new locator in the graphic by holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key\\nand clicking where you want it to be. Delete a locator by 
+clicking it\\nwhile holding down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" key.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"CreateAndDeleteLocators"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Slider Zoom"]}],
+  RowBox[{"\"Hold down the \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], 
+    "\" key while moving a slider to make fine adjustments in the slider 
+value.\\nHold \"", 
+    FrameBox[
+    "Ctrl", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" and/or \"", 
+    FrameBox[
+    "Shift", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" at the same time as \"", 
+    FrameBox[
+    "Alt", Background -> GrayLevel[0.9], FrameMargins -> 2, FrameStyle -> 
+     GrayLevel[0.9]], "\" to make ever finer adjustments.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.35696210375764*^9, 3.47453987284375*^9},
+ FontFamily->"Verdana",
+ CellTags->"SliderZoom"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Gamepad Controls"]}],
+  "\"Control this Demonstration with a gamepad or other\\nhuman interface 
+device connected to your computer.\"",
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.35696210375764*^9, 3.3895522232313623`*^9},
+ FontFamily->"Verdana",
+ CellTags->"GamepadControls"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[True], Cell[" Automatic Animation"]}],
+  RowBox[{"\"Animate a slider in this Demonstration by clicking the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJzzTSzJSM1NLMlMTlRwL0osyMhMLlZwyy8CCjEzMjAwcIKwAgOI/R/IhBKc\n
+/4EAyGAG0f+nTZsGwgysIJIRKsWKLAXGIHFmEpUgLADxWUAkI24jZs+eTaEt\n
+IG+wQKRmzJgBlYf5lhEA30OqWA=="], "Graphics", ImageSize -> {9, 9}, ImageMargins -> 
+      0, CellBaseline -> Baseline], BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"button\\nnext to the slider, and then clicking the play button that 
+appears.\\nAnimate all controls by selecting \"", 
+    StyleBox["Autorun", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0, CellBaseline -> Baseline], 
+     BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ CellChangeTimes->{3.35696210375764*^9, 3.47453987525*^9},
+ FontFamily->"Verdana",
+ CellTags->"AutomaticAnimation"],
+
+Cell[BoxData[
+ TooltipBox[
+  RowBox[{
+   CheckboxBox[False], Cell[" Bookmark Animation"]}],
+  RowBox[{
+   "\"See a prepared animation of this Demonstration by selecting\\n\"", 
+    StyleBox["Animate Bookmarks", FontWeight -> "Bold"], "\" from the\"", 
+    AdjustmentBox[
+     Cell[
+      GraphicsData[
+      "CompressedBitmap", 
+       "eJyNULENwyAQfEySIlMwTVJlCGRFsosokeNtqBmDBagoaZjAI1C8/8GUUUC6\n
+57h7cQ8PvU7Pl17nUav7oj/TPH7V7b2QJAUAXBkKmCPRowxICy64bRvGGNF7\n
+X8CctGoDSN4xhIDGGDhzFXwUh3/ClBKrDQPmnGXtI6u0OOd+tZBVUqy1xSaH\n
+UqiK6pPe4XdEdAz6563tx/gejuORGMxJaz8mdpJn7hc="], "Graphics", 
+      ImageSize -> {10, 10}, ImageMargins -> 0, CellBaseline -> Baseline], 
+     BoxBaselineShift -> 0.1839080459770115, 
+     BoxMargins -> {{0., 0.}, {-0.1839080459770115, 0.1839080459770115}}], 
+    "\"menu.\""}],
+  TooltipDelay->0.35]], "ControlSuggestions",
+ FontFamily->"Verdana",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "SearchTermsSection"],
+
+Cell["spherical pendulum", "SearchTerms",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.47461093746875*^9, 3.47461095309375*^9}},
+ CellID->757277898]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "RelatedLinksSection"],
+
+Cell[TextData[ButtonBox["Spherical Pendulum",
+ BaseStyle->"Hyperlink",
+ ButtonData->{
+   URL["http://demonstrations.wolfram.com/SphericalPendulum/"], None},
+ ButtonNote->
+  "http://demonstrations.wolfram.com/SphericalPendulum/"]], "RelatedLinks",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.474539887671875*^9, 3.47453989415625*^9}, {
+   3.474539971*^9, 3.4745399978125*^9}, {3.474980153712804*^9, 
+   3.4749801583482676`*^9}},
+ CellID->118282908]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "AuthorSection"],
+
+Cell[TextData[{
+ "Contributed by: ",
+ ButtonBox["Erik Mahieu",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["http://demonstrations.wolfram.com/author.html?author=Erik+Mahieu"], 
+    None},
+  ButtonNote->
+   "http://demonstrations.wolfram.com/author.html?author=Erik+Mahieu"]
+}], "Author",
+ CellChangeTimes->{
+  3.35696210375764*^9, {3.47453880928125*^9, 3.474538812390625*^9}}]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{1041, 808},
+WindowMargins->{{0, Automatic}, {Automatic, 0}},
+PrintingCopies->1,
+PrintingPageRange->{Automatic, Automatic},
+Magnification->1.,
+FrontEndVersion->"8.0 for Microsoft Windows (64-bit) (October 6, 2011)",
+StyleDefinitions->FrontEnd`FileName[{"Wolfram"}, "Demonstration.nb", 
+  CharacterEncoding -> "WindowsANSI"]
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{
+ "ResizeImages"->{
+  Cell[77825, 1717, 376, 9, 22, "ControlSuggestions",
+   CellTags->"ResizeImages"]},
+ "RotateAndZoomIn3D"->{
+  Cell[78204, 1728, 740, 17, 22, "ControlSuggestions",
+   CellTags->"RotateAndZoomIn3D"]},
+ "DragLocators"->{
+  Cell[78947, 1747, 340, 11, 22, "ControlSuggestions",
+   CellTags->"DragLocators"]},
+ "CreateAndDeleteLocators"->{
+  Cell[79290, 1760, 637, 15, 22, "ControlSuggestions",
+   CellTags->"CreateAndDeleteLocators"]},
+ "SliderZoom"->{
+  Cell[79930, 1777, 905, 22, 22, "ControlSuggestions",
+   CellTags->"SliderZoom"]},
+ "GamepadControls"->{
+  Cell[80838, 1801, 369, 9, 22, "ControlSuggestions",
+   CellTags->"GamepadControls"]},
+ "AutomaticAnimation"->{
+  Cell[81210, 1812, 1522, 32, 22, "ControlSuggestions",
+   CellTags->"AutomaticAnimation"]},
+ "BookmarkAnimation"->{
+  Cell[82735, 1846, 908, 21, 22, "ControlSuggestions",
+   CellTags->"BookmarkAnimation"]}
+ }
+*)
+(*CellTagsIndex
+CellTagsIndex->{
+ {"ResizeImages", 85311, 1930},
+ {"RotateAndZoomIn3D", 85420, 1933},
+ {"DragLocators", 85530, 1936},
+ {"CreateAndDeleteLocators", 85646, 1939},
+ {"SliderZoom", 85760, 1942},
+ {"GamepadControls", 85866, 1945},
+ {"AutomaticAnimation", 85979, 1948},
+ {"BookmarkAnimation", 86096, 1951}
+ }
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[567, 22, 252, 4, 74, "DemoTitle"],
+Cell[822, 28, 33, 0, 287, "InitializationSection"],
+Cell[CellGroupData[{
+Cell[880, 32, 29, 0, 194, "ManipulateSection"],
+Cell[CellGroupData[{
+Cell[934, 36, 17498, 419, 774, "Input"],
+Cell[18435, 457, 10193, 203, 473, "Output",
+ CellID->21931578]
+}, {2}]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[28674, 666, 36, 0, 169, "ManipulateCaptionSection"],
+Cell[28713, 668, 635, 13, 52, "ManipulateCaption"],
+Cell[29351, 683, 487, 8, 22, "ManipulateCaption",
+ CellID->115189722],
+Cell[29841, 693, 1209, 37, 23, "ManipulateCaption",
+ CellID->734931232],
+Cell[31053, 732, 1255, 35, 23, "ManipulateCaption",
+ CellID->514201719],
+Cell[32311, 769, 1842, 49, 55, "ManipulateCaption",
+ CellID->280939797]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[34190, 823, 28, 0, 173, "ThumbnailSection"],
+Cell[34221, 825, 10343, 205, 473, "Output",
+ CellID->160540501]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[44601, 1035, 28, 0, 143, "SnapshotsSection"],
+Cell[44632, 1037, 10547, 209, 473, "Output",
+ CellID->232822508],
+Cell[55182, 1248, 10618, 210, 473, "Output",
+ CellID->489378424],
+Cell[65803, 1460, 10268, 204, 473, "Output",
+ CellID->509061147]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[76108, 1669, 26, 0, 336, "DetailsSection"],
+Cell[76137, 1671, 485, 9, 37, "DetailNotes",
+ CellID->731532017],
+Cell[76625, 1682, 400, 8, 22, "DetailNotes",
+ CellID->295230828],
+Cell[77028, 1692, 720, 18, 37, "DetailNotes",
+ CellID->19096151]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[77785, 1715, 37, 0, 126, "ControlSuggestionsSection"],
+Cell[77825, 1717, 376, 9, 22, "ControlSuggestions",
+ CellTags->"ResizeImages"],
+Cell[78204, 1728, 740, 17, 22, "ControlSuggestions",
+ CellTags->"RotateAndZoomIn3D"],
+Cell[78947, 1747, 340, 11, 22, "ControlSuggestions",
+ CellTags->"DragLocators"],
+Cell[79290, 1760, 637, 15, 22, "ControlSuggestions",
+ CellTags->"CreateAndDeleteLocators"],
+Cell[79930, 1777, 905, 22, 22, "ControlSuggestions",
+ CellTags->"SliderZoom"],
+Cell[80838, 1801, 369, 9, 22, "ControlSuggestions",
+ CellTags->"GamepadControls"],
+Cell[81210, 1812, 1522, 32, 22, "ControlSuggestions",
+ CellTags->"AutomaticAnimation"],
+Cell[82735, 1846, 908, 21, 22, "ControlSuggestions",
+ CellTags->"BookmarkAnimation"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[83680, 1872, 30, 0, 155, "SearchTermsSection"],
+Cell[83713, 1874, 149, 3, 22, "SearchTerms",
+ CellID->757277898]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[83899, 1882, 31, 0, 141, "RelatedLinksSection"],
+Cell[83933, 1884, 449, 10, 22, "RelatedLinks",
+ CellID->118282908]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[84419, 1899, 25, 0, 141, "AuthorSection"],
+Cell[84447, 1901, 382, 11, 22, "Author"]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)
